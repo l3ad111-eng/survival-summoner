@@ -805,24 +805,36 @@ function deathDraw(ch,view,variant,t,seed,ty,lying){const D=DK[variant]||DK.fall
  if(ty==='freeze'&&t>.3)for(let i=0;i<8;i++)out.fillRect(Math.round(56+(hash(seed,i)-.5)*30),Math.round(150-hash(seed,i+3)*30),1,2);
  return SCR[2]}
 // ---------- สถานะต่อสู้ ----------
-const FXS=new WeakMap(),BT=new WeakMap(),ATK=new WeakMap(),HD=new WeakMap();
+let ANID=0;const FXS=new WeakMap(),BT=new WeakMap(),ATK=new WeakMap(),HD=new WeakMap();
 try{const _db=drawBattle;drawBattle=function(t){try{const b=typeof B!=='undefined'?B:null;if(b&&b.hs)for(const u of b.hs){if(!u.h)continue;BT.set(u.h,{hit:u.hit||0,lunge:u.lunge||0,ko:!!u.ko})}}catch(e){}return _db.apply(this,arguments)}}catch(e){}
 function attackU(h,ch,now,bs,o){let a=ATK.get(h);const L=attackAnims(ch);if(!L.length)return null;
  const on=(bs&&bs.lunge>0)||(o.sw&&Math.abs(o.sw)>=1);if(on&&(!a||now-a.t0>a.dur*1000)){a={t0:now,i:a?(a.i+1)%L.length:Math.floor(hash(+h.id||0,11)*L.length),dur:0};ATK.set(h,a)}
  if(!a)return null;const an=L[a.i];a.dur=Math.min(1.25,an.d*.62+.22);const p=(now-a.t0)/1000/a.dur;if(p>1)return null;return{an,u:cl(p,0,1)}}
-function heading(h,x,y,now,o){if(o.__wx!=null){x=o.__wx;y=o.__wy}let e=HD.get(h);if(!e){e={x,y,t:now,vx:0,vy:0,view:'front',d:o.dir||1,mv:-9e9};HD.set(h,e)}
+const CVS=new WeakMap();function cvMap(cv,name){let m=CVS.get(cv||G);if(!m){m={};CVS.set(cv||G,m)}return m[name]||(m[name]=new WeakMap())}
+function heading(h,x,y,now,o){if(o.__wx!=null){x=o.__wx;y=o.__wy}const HM=cvMap(o.__cv,'hd');let L=HM.get(h);if(!L){L=[];HM.set(h,L)}
+ // หลายช่องต่อ (แคนวาส,ตัวละคร): ตัวเดียวกันถูกวาดหลายจุดในแคนวาสเดียว หรือ NPC ใช้ลุคร่วมกัน → แยกตามตำแหน่งที่ใกล้สุด
+ let e=null,bd=48;for(let i=L.length-1;i>=0;i--){const q=L[i];if(now-q.u>2500){L.splice(i,1);continue}if(q.fr)continue;const dd=Math.hypot(q.x-x,q.y-y);if(dd<bd){bd=dd;e=q}}
+ if(!e){e={x,y,t:now,vx:0,vy:0,view:'front',d:o.dir||1,mv:-9e9,u:now};if(L.length>=8)L.shift();L.push(e)}e.u=now;e.fr=1;queueMicrotask(()=>{e.fr=0})
  const dtm=now-e.t;if(dtm>=30){const dx=x-e.x,dy=y-e.y,k=Math.min(1,dtm/120);if(Math.hypot(dx,dy)<40){e.vx=e.vx*(1-k)+dx/dtm*16*k;e.vy=e.vy*(1-k)+dy/dtm*16*k}else{e.vx=0;e.vy=0}e.x=x;e.y=y;e.t=now}
- const sp=Math.hypot(e.vx,e.vy),moving=o.step!=null?sp>.03:sp>.25;
- if(moving){const ax=Math.abs(e.vx),ay=Math.abs(e.vy),cur=e.view;let v=ax>ay*(cur==='side'?.75:1.25)?'side':e.vy>0?'front':'back';if(cur!=='side'&&v!=='side'&&cur!==v&&ay<ax*.5)v=cur;e.view=v;if(ax>.02)e.d=e.vx>0?1:-1;e.mv=now}
+ const sp=Math.hypot(e.vx,e.vy),moving=o.step!=null?sp>.08:sp>(o.__wx!=null?.07:.25);
+ // ทิศเดินแบบนิ่ง: ต้องเห็นทิศใหม่ต่อเนื่องสักพักก่อนเปลี่ยน (กันสั่น/สลับซ้ายขวาเพราะโดนเพื่อนดัน)
+ if(moving){const ax=Math.abs(e.vx),ay=Math.abs(e.vy),cur=e.view;let v=ax>ay*(cur==='side'?.72:1.3)?'side':e.vy>0?'front':'back';
+  if(v!==cur){if(e.cv!==v){e.cv=v;e.ct=now}if(now-e.ct>=110||now-e.mv>600)e.view=v}else e.cv=null;
+  if(ax>.07&&ax>ay*.35){const nd=e.vx>0?1:-1;if(nd!==e.d){if(e.cd!==nd){e.cd=nd;e.cdt=now}if(now-e.cdt>=90||now-e.mv>600)e.d=nd}else e.cd=0}
+  e.mv=now}
  if(o.view==='b')return['back',e.d];if(o.view==='f')return['front',o.dir||1];
- if(moving||now-e.mv<350)return[e.view,e.view==='front'&&Math.abs(e.vx)<.02?(o.dir||e.d):e.d];return['front',o.dir||e.d]}
+ const idle=now-e.mv,od=o.dir||e.d,fight=!!(o._an||o.sh);
+ // หยุดเดิน: ค้างทิศเดิมไว้ · ต่อสู้/เพิ่งหยุด → หันข้างไปทางที่เกมกำหนด (หาเป้า) · ว่างนาน → หันหน้ากล้อง
+ const R_=(moving||idle<300)?[e.view,e.d,moving]:(fight||idle<2500)?(e.view==='side'||od!==e.d||fight?['side',od]:[e.view,od]):['front',od];if(G.V2H_DBG&&o.__wx!=null)G.V2H_DBG.push([h.id,Math.round(x*10)/10,Math.round(y*10)/10,now|0,R_[0],R_[1],o.dir,o.step!=null?1:0,+e.vx.toFixed(3),+e.vy.toFixed(3)]);return R_}
 // ---------- จุดต่อเข้าเกม ----------
 let READY=false,FAIL=0;const PXG=()=>G.PXGAME,side=()=>{const p=PXG();return!!(p&&p.PXM&&p.PXM.side)};
-function figure(h,o,now){const ch=charOf(h);if(!ch)return null;const sd=side();const HDg=sd?['side',o.dir||1]:heading(h,o.__x,o.__y,now,o);let view=HDg[0],dd=HDg[1],an=null,u=0,face=null,S=null,wi=null;RT=now/1000;
+function figure(h,o,now){const ch=charOf(h);if(!ch)return null;const sd=side();const HDg=sd?['side',o.dir||1]:heading(h,o.__x,o.__y,now,o);if(HDg[2]&&o.step==null&&o.__wx!=null&&!o.lie&&!o.dead)o.step=now/90+(+h.id||0);let view=HDg[0],dd=HDg[1],an=null,u=0,face=null,S=null,wi=null;RT=now/1000;
  const bs=BT.get(h),id=+h.id||0;
- if(o.dead||o.lie){const D=deathDraw(ch,view,['fall','decap','armoff','halved','kneel','legoff'][id%6],o.dead?3:1,id,null,!o.dead);return{cv:D,top:o.dead?30:24}}
+ const small=(o.__k||1)<.5,RCm=cvMap(o.__cv,'rc');
+ const cached=(key,make)=>{let r=RCm.get(h);if(r&&r.key===key&&r.ch===ch)return r.cv;const src=make();if(!r){r={cv:mkC(SCW,SCH)};r.g=r.cv.getContext('2d');RCm.set(h,r)}r.key=key;r.ch=ch;r.g.clearRect(0,0,SCW,SCH);r.g.drawImage(src,0,0);return r.cv};
+ if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][id%6],cv=cached('D|'+view+'|'+v6+'|'+(o.dead?1:0),()=>deathDraw(ch,view,v6,o.dead?3:1,id,null,!o.dead));return{cv,top:o.dead?30:24,d:dd}}
  if(o.kneel)an=animOf(ch,'kneel',KNEEL),u=(now/1600)%1;
- else if(o.pose&&!sd){if(o.pose==='sleep'||o.pose==='sky'){const D=deathDraw(ch,'front','fall',1,id,null,true);return{cv:D,top:24}}
+ else if(o.pose&&!sd){if(o.pose==='sleep'||o.pose==='sky'){const cv=cached('S',()=>deathDraw(ch,'front','fall',1,id,null,true));return{cv,top:24}}
   an=lobbyAnim(ch,o.pose);if(an){const inf=(PXG()&&G.PXF&&G.PXF.POSE&&G.PXF.POSE[o.pose])||{fps:2},f=now/1000*(inf.fps||2)+id*.37,fi=Math.floor(f)%an.n,s=f%1,hs=s<.6?0:EASE.io((s-.6)/.4);u=(fi+hs)/an.n}else an=animOf(ch,'idle',IDLE),u=((now/2600)+id*.13)%1}
  if(!an&&bs&&bs.hit>0){an=animOf(ch,'hurt',HURT);u=cl(1-bs.hit/.3,0,1)}
  if(!an&&o._an==='hurt'){an=animOf(ch,'hurt',HURT);u=cl(((o._fi|0)+.5)/3*.6,0,1)}
@@ -834,8 +846,11 @@ function figure(h,o,now){const ch=charOf(h);if(!ch)return null;const sd=side();c
  if(an&&!sd&&(o._an||(an.hits&&an.hits.length))&&!o.pose)view='side';
  if(!an&&o.step!=null){const it=o.wp&&ch.w&&WP[ch.w]&&WP[ch.w].it;if(it){const cat=it.anim,H0=HOLD(ch,cat).k[0][1];an=animOf(ch,'walkw|'+ch.w,ch2=>{const A=WALK(ch2);for(const q of A.k){q[1].A=H0.A.slice();q[1].W=H0.W.slice()}A.w=ch.w;A.flip=cat==='scythe'&&it.blade_side==='left'?1:0;return A})}else an=animOf(ch,'walk',WALK);u=((o.step%TAU)+TAU)%TAU/TAU}
  if(!an){if(o.wp&&ch.w){const it=WP[ch.w]&&WP[ch.w].it,cat=it?it.anim:'sword';an=animOf(ch,'hold|'+ch.w,ch2=>Object.assign(HOLD(ch2,cat),{w:ch.w,flip:cat==='scythe'&&it.blade_side==='left'?1:0}))}else an=animOf(ch,'idle',IDLE);u=((now/2600)+id*.13)%1}
+  const atk=!!(an.hits&&an.hits.length)||!!o._an||!!(bs&&bs.hit>0),mov=o.step!=null;
+ if(!atk&&small&&!o.sh){const Q=mov?16:an.n?an.n*6:12,uq=Math.floor(u*Q),key=(an.__id||(an.__id=++ANID))+'|'+uq+'|'+view+'|'+(small?1:0);const r=RCm.get(h);
+  if(r&&r.key===key&&r.ch===ch)return{cv:r.cv,top:H2+4,d:dd};o.__ck=key}
   S=ch.v[view];const O=pose(ch,view,an,u);if(O.k.nod){S.S.bones.head.dy+=O.k.nod;solve(S.S)}
- const stk=(h.id!=null?h.id:'x')+'|'+view;let SS=FXS.get(h);if(!SS){SS={};FXS.set(h,SS)}const ST1=SS[view]||(SS[view]={mir:{},whip:null,tip:[],tsp:0,fx:[],segs:null,lu:-1,lt:now,an:null,lastShot:-1,fired:0,shot:0});const st={[view]:ST1};
+ const stk=(h.id!=null?h.id:'x')+'|'+view;const FM=cvMap(o.__cv,'fx');let SS=FM.get(h);if(!SS){SS={};FM.set(h,SS)}const ST1=SS[view]||(SS[view]={mir:{},whip:null,tip:[],tsp:0,fx:[],segs:null,lu:-1,lt:now,an:null,lastShot:-1,fired:0,shot:0});const st={[view]:ST1};
  const dt=cl((now-ST1.lt)/1000,0,.06);ST1.lt=now;ST1.sc=o.__k||1;weaponMap(view,O,ST1,an);
  if(an.hits&&an.hits.length&&an.k){if(ST1.an!==an||u<ST1.lu-.2){ST1.an=an;ST1.lu=-1;ST1.shot=0;ST1.fired=0;ST1.lastShot=-1}
   for(const hh of an.hits)if(ST1.lu<hh.t&&u>=hh.t)try{spawnHit(ch,view,O,ST1,an,hh,{u})}catch(e){}
@@ -848,10 +863,11 @@ function figure(h,o,now){const ch=charOf(h);if(!ch)return null;const sd=side();c
  if(an.whip&&O.W){const W=O.W,hd=O.arm.A.hd,pA=PV(view,O.d3),dr=Math.atan2(pA[1],pA[0]),La=Math.hypot(pA[0],pA[1]),g=W.points.grip,lr=W.points.lash_root||g,al=(g[1]-lr[1])*Math.max(.25,La);AN=an;whipStep(ST1,[hd[0]+Math.cos(dr)*al,hd[1]+Math.sin(dr)*al],dr,1/30)}
  {const V=ch.v[view],bh=V.S.bones.head,bb=V.S.bones.body,k2=22*1/H2,wx=(o.__x!=null&&ST1.px!=null)?(o.__x-ST1.px):0,wy=(o.__y!=null&&ST1.py!=null)?(o.__y-ST1.py):0,sc=ST1.sc||1;ST1.px=o.__x;ST1.py=o.__y;
   const vx=(ST1.hx!=null?bh.wx-ST1.hx:0)+wx/Math.max(.1,sc)*dd,vy=(ST1.hy!=null?bh.wy-ST1.hy:0)+wy/Math.max(.1,sc);ST1.hx=bh.wx;ST1.hy=bh.wy;const ax=cl(vx-(ST1.vx||0),-3.5,3.5),ay=cl(vy-(ST1.vy||0),-3.5,3.5);ST1.vx=vx;ST1.vy=vy;
-  if(dt>0){const cl0=ST1.cl||(ST1.cl={cape:{},sk:{}}),env={phys:true,wind:cl(-(wx/Math.max(.1,sc))*dd*.08,-1.2,1.2)+.04*Math.sin(now/1700),t:now/1000};
+  if(small){ST1.cl=null;ST1.hs=null}else if(dt>0){const cl0=ST1.cl||(ST1.cl={cape:{},sk:{}}),env={phys:true,wind:cl(-(wx/Math.max(.1,sc))*dd*.08,-1.2,1.2)+.04*Math.sin(now/1700),t:now/1000};
    if(V.sp.cape)capeStep(V.sp.cape,cl0.cape,V.S.bones,env,Math.min(dt,.05));if(V.sp.skp)skirtStep(V.sp.skp,cl0.sk,V.pv,V.S.bones,env,Math.min(dt,.05));hairStep(V,ST1,[ax,ay],dt,now/1000);const sw=ST1.sw||(ST1.sw={o:0,v:0,f:0});sw.v+=(-sw.o*.22-cl(vx,-6,6)*.5)*Math.min(2,dt*30);sw.v*=Math.pow(.8,dt*30);sw.o=cl(sw.o+sw.v*Math.min(2,dt*30),-7,7);sw.f=o.step!=null?1.2:Math.max(0,sw.f*.9)}}
  const g=clr(0);g.save();g.beginPath();g.rect(-OXs,-OYs,SCW,151+3+OYs);g.clip();renderFig(g,ch,view,O,an,ST1,face);g.restore();
  // แสงปะทะ (ระหว่างหยุดภาพ)
+ if(o.__ck){let r=RCm.get(h);if(!r){r={cv:mkC(SCW,SCH)};r.g=r.cv.getContext('2d');RCm.set(h,r)}r.key=o.__ck;r.ch=ch;r.g.clearRect(0,0,SCW,SCH);r.g.drawImage(SCR[0],0,0);delete o.__ck;return{cv:r.cv,top:H2+4,d:dd}}
  return{cv:SCR[0],top:H2+4,d:dd}}
 function drawShadow(c,x,y,s){c.fillStyle='#0006';c.beginPath();c.ellipse(x,y,5*s,2*s,0,0,7);c.fill()}
 function nameTag(c,h,o,x,top){if(!o.name)return;c.font=`bold ${o.fs||6}px sans-serif`;c.textAlign='center';c.lineWidth=Math.max(1.5,(o.fs||6)/3);c.strokeStyle='#000b';c.strokeText(o.name,x,top-2);c.fillStyle=h&&h.r>=4&&typeof RC!=='undefined'?RC[h.r]:'#f3ecff';c.fillText(o.name,x,top-2)}
@@ -871,7 +887,9 @@ function preload(){const n=performance.now();if(n-PRE_T<8000)return;PRE_T=n;try{
 const _ch=chibi,WAIT=new WeakMap(),BAD=new WeakSet();
 function pfi(pz,now,h){const n=(PS[pz]&&PS[pz].fr.length)||((G.PXF&&G.PXF.POSE&&G.PXF.POSE[pz]&&G.PXF.POSE[pz].n)||4),f=Math.floor(now/1000*((G.PXF.POSE[pz]||{}).fps||2)+(+h.id||0)*.37);return((f%n)+n)%n}
 chibi=function(c,x,y,s,h,o){o=o||{};if(!h&&(o.col||o.hood)&&!G.PX_OFF&&FAIL<=200&&o.gt==null)h=npcOf(o);if(G.PX_OFF||!h||!h.look||o.gt!=null||!c||!c.drawImage||FAIL>200||BAD.has(h))return _ch.apply(this,arguments);
- try{preload();const now=performance.now(),d=o.dir||1,xx=x+(o.sh?Math.sin(now/25)*1.5:0);o.__x=x;o.__y=y;o.__k=22*s/H2;const F=figure(h,o,now);delete o.__x;delete o.__y;
+ // แสงวาบตอนโดนตี: เกมเดิมใส่ ctx.filter=brightness ก่อนเรียก → หนักมากบน iPhone · ปิดฟิลเตอร์แล้ววาดซ้ำแบบบวกแสง (หน้าตาใกล้เคียง)
+ let FL=0;try{const f=c.filter;if(f&&f!=='none'&&f.indexOf('brightness(')===0){FL=Math.min(1,(parseFloat(f.slice(11))||2)-1);c.filter='none'}}catch(e){}
+ try{preload();const now=performance.now(),d=o.dir||1,xx=x+(o.sh?Math.sin(now/25)*1.5:0);o.__x=x;o.__y=y;o.__k=22*s/H2;o.__cv=c.canvas;const F=figure(h,o,now);delete o.__x;delete o.__y;delete o.__cv;
   if(!F){// ภาพร่าง v2 ยังถอดรหัสไม่เสร็จ: ไม่วาดร่างเก่าแทรก (รอสูงสุด 4 วินาทีต่อตัว แล้วค่อยใช้ของเดิมกันหายถาวร)
    let w=WAIT.get(h);if(w==null){w=now;WAIT.set(h,w)}if(now-w<4000){G.V2H_LAST='wait';return}G.V2H_LAST='old';return _ch.apply(this,arguments)}
   WAIT.delete(h);G.V2H_LAST='v2';
@@ -879,7 +897,7 @@ chibi=function(c,x,y,s,h,o){o=o||{};if(!h&&(o.col||o.hood)&&!G.PX_OFF&&FAIL<=200
   if(h.aw&&!o.lie&&typeof awAura==='function'){c.save();c.translate(xx,y);try{awAura(c,s,h.aw,now,awCol(h))}catch(e){}c.restore()}
   if(ur&&typeof urBack==='function')try{urBack(c,xx,y,s,h,now,o)}catch(e){}
   if(o.pose&&!side()&&G.PXPROP&&G.PXPROP[o.pose+'_b'])try{G.PXPROP[o.pose+'_b'](c,xx,y,22*s/55,d,now,h,pfi(o.pose,now,h))}catch(e){}
-  blit(c,F.cv,xx,y,k,F.d||d);
+  blit(c,F.cv,xx,y,k,F.d||d);if(FL>0){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=FL*.8;blit(c,F.cv,xx,y,k,F.d||d);c.restore()}
   if(o.pose&&!side()&&G.PXPROP&&G.PXPROP[o.pose])try{G.PXPROP[o.pose](c,xx,y,22*s/55,d,now,h,pfi(o.pose,now,h))}catch(e){}
   if(ur&&typeof urFront==='function')try{urFront(c,xx,y,s,h,now,o)}catch(e){}
   nameTag(c,h,o,x,y-F.top*k);READY=true;return}
