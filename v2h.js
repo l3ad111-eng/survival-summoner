@@ -805,10 +805,12 @@ try{const _db=drawBattle;drawBattle=function(t){try{const b=typeof B!=='undefine
 function attackU(h,ch,now,bs,o){let a=ATK.get(h);const L=attackAnims(ch);if(!L.length)return null;
  const on=(bs&&bs.lunge>0)||(o.sw&&Math.abs(o.sw)>=1);if(on&&(!a||now-a.t0>a.dur*1000)){a={t0:now,i:a?(a.i+1)%L.length:Math.floor(hash(+h.id||0,11)*L.length),dur:0};ATK.set(h,a)}
  if(!a)return null;const an=L[a.i];a.dur=Math.min(1.25,an.d*.62+.22);const p=(now-a.t0)/1000/a.dur;if(p>1)return null;return{an,u:cl(p,0,1)}}
-function heading(h,x,y,now,o){let e=HD.get(h);if(!e){e={x,y,t:now,view:'front',d:o.dir||1,mv:-9e9};HD.set(h,e)}const dx=x-e.x,dy=y-e.y;
- if(now-e.t>50){if(Math.hypot(dx,dy)>.7){e.view=Math.abs(dx)>Math.abs(dy)*1.15?'side':dy>0?'front':'back';if(Math.abs(dx)>.35)e.d=dx>0?1:-1;e.mv=now}e.x=x;e.y=y;e.t=now}
- const moving=now-e.mv<450||o.step!=null&&now-e.mv<900;if(o.view==='b')return['back',moving?e.d:(o.dir||e.d)];if(o.view==='f')return['front',o.dir||1];
- if(moving)return[e.view,e.view==='front'?(o.dir||e.d):e.d];return['front',o.dir||1]}
+function heading(h,x,y,now,o){if(o.__wx!=null){x=o.__wx;y=o.__wy}let e=HD.get(h);if(!e){e={x,y,t:now,vx:0,vy:0,view:'front',d:o.dir||1,mv:-9e9};HD.set(h,e)}
+ const dtm=now-e.t;if(dtm>=30){const dx=x-e.x,dy=y-e.y,k=Math.min(1,dtm/120);if(Math.hypot(dx,dy)<40){e.vx=e.vx*(1-k)+dx/dtm*16*k;e.vy=e.vy*(1-k)+dy/dtm*16*k}else{e.vx=0;e.vy=0}e.x=x;e.y=y;e.t=now}
+ const sp=Math.hypot(e.vx,e.vy),moving=o.step!=null?sp>.03:sp>.25;
+ if(moving){const ax=Math.abs(e.vx),ay=Math.abs(e.vy),cur=e.view;let v=ax>ay*(cur==='side'?.75:1.25)?'side':e.vy>0?'front':'back';if(cur!=='side'&&v!=='side'&&cur!==v&&ay<ax*.5)v=cur;e.view=v;if(ax>.02)e.d=e.vx>0?1:-1;e.mv=now}
+ if(o.view==='b')return['back',e.d];if(o.view==='f')return['front',o.dir||1];
+ if(moving||now-e.mv<350)return[e.view,e.view==='front'&&Math.abs(e.vx)<.02?(o.dir||e.d):e.d];return['front',o.dir||e.d]}
 // ---------- จุดต่อเข้าเกม ----------
 let READY=false,FAIL=0;const PXG=()=>G.PXGAME,side=()=>{const p=PXG();return!!(p&&p.PXM&&p.PXM.side)};
 function figure(h,o,now){const ch=charOf(h);if(!ch)return null;const sd=side();const HDg=sd?['side',o.dir||1]:heading(h,o.__x,o.__y,now,o);let view=HDg[0],dd=HDg[1],an=null,u=0,face=null,S=null,wi=null;RT=now/1000;
