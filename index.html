@@ -23848,7 +23848,7 @@ const ICM={hp:['....kkkk....','....kcck....','....kkkk....','.....kk.....','....
  wine:['.....kk.....','.....kk.....','.....kk.....','....kmmk....','....kmmk....','...kmmmmk...','...kmMmmk...','...kmYYmk...','...kmYYmk...','...kmmmmk...','...kmmmmk...','....kkkk....']};
 const ICU={};function icon(k){if(ICU[k])return ICU[k];try{const cv=document.createElement('canvas');cv.width=cv.height=12;const c=cv.getContext('2d');(ICM[k]||[]).forEach((r,y)=>{for(let x=0;x<12;x++){const p=ICP[r[x]];if(p){c.fillStyle=p;c.fillRect(x,y,1,1)}}});ICU[k]=cv.toDataURL()}catch(e){ICU[k]=''}return ICU[k]}
 const IMG=(k,s)=>`<img src="${icon(k)}" alt="" style="width:${s}px;height:${s}px;image-rendering:pixelated;vertical-align:middle">`;
-const PCH={};function hFace(h){const k=h.lv+':'+JSON.stringify(h.look||{});if(PCH[h.id]&&PCH[h.id].k===k)return PCH[h.id].u;let u='';try{const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d');chibi(c,32,118,4.6,h,{wp:null});u=cv.toDataURL()}catch(e){}PCH[h.id]={k,u};return u}
+const PCH={};function hFace(h){const k=h.lv+':'+JSON.stringify(h.look||{});if(PCH[h.id]&&PCH[h.id].k===k)return PCH[h.id].u;let u='';try{const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d');chibi(c,32,118,4.6,h,{wp:null});u=cv.toDataURL()}catch(e){}if(window.V2H_LAST!=='wait')PCH[h.id]={k,u};return u}
 // ---------- ของที่พกได้: ยาทดลอง (แจกฟรีจนกว่าจะมียาเลือด/มานาในเฟส 5) + ของจากคลังจริง S.pot ----------
 // 1.82 เฟส 5ข: ยาฟื้นเลือด/ยามานา F–S จากโบสถ์ (ของจริงในคลัง)
 const P7=['F','E','D','C','B','A','S'],PP=[.15,.2,.27,.35,.45,.6,.8],PKH=P7.map((g,i)=>'hp'+(i+1)),PKM=P7.map((g,i)=>'mp'+(i+1));
@@ -41607,5 +41607,5 @@ T.kill=function(tg){try{if(!G.DG_TEST&&tg&&tg.k&&!tg.obj&&G.COLmon)COLmon({sh:'t
 })();
 
 </script>
-<script src="v2h.js?v=31ff247867"></script>
+<script src="v2h.js?v=a7ffbe1b76"></script>
 </body></html>
