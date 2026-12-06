@@ -47754,9 +47754,11 @@ if(on)G.UMB=function(g,x,y,h,wx,t){
  function shapeMask(kind){const M=[];for(let y=0;y<24;y++){M[y]=[];for(let x=0;x<24;x++){let v=0;
    if(kind===1){const dx=Math.abs(x-11.5),top=y<9?Math.sqrt(Math.max(0,64-(y-9)*(y-9)))*1.02:8;v=y>=2&&y<=21&&dx<=Math.min(8,top)+.3}
    else if(kind===2){v=Math.abs(x-11.5)/9+Math.abs(y-11.5)/11<=1}
+   else if(kind===3){const dx=Math.abs(x-11.5);v=y>=2&&(y<=12?dx<=9.3:dx<=9.3-(y-12)*.95)&&y<=22}
+   else if(kind===4){const dx=Math.abs(x-11.5),dy=Math.abs(y-11.5);v=dy<=10.6&&dx<=9.6&&dx*.55+dy*.5<=9.2}
    else{v=(x-11.5)**2+(y-11.5)**2<=10.6**2}
    M[y][x]=v?1:0}}return M}
- const MK={1:shapeMask(1),2:shapeMask(2),5:shapeMask(5)};
+ const MK={1:shapeMask(1),2:shapeMask(2),3:shapeMask(3),4:shapeMask(4),5:shapeMask(5)};
  function drawStone(c,M,g,tint){const P=(x,y,col)=>{c.fillStyle=col;c.fillRect(x*2,y*2,2,2)},on=(x,y)=>y>=0&&y<24&&x>=0&&x<24&&M[y][x],rim=RIM[g],base=mix('#2a2632',tint,.12);
   for(let y=0;y<24;y++)for(let x=0;x<24;x++){if(!M[y][x])continue;const edge=!on(x-1,y)||!on(x+1,y)||!on(x,y-1)||!on(x,y+1),edge2=!edge&&(!on(x-2,y)||!on(x+2,y)||!on(x,y-2)||!on(x,y+2));
    if(edge){const rc=g===10?['#ff4fd8','#ffd24a','#5ae08a','#5ab0ff','#b07aff'][Math.floor((Math.atan2(y-11.5,x-11.5)+3.1416)/1.2567)%5]:rim;P(x,y,(!on(x-1,y)||!on(x,y-1))?mix(rc,'#ffffff',.35):mix(rc,'#000000',.3));continue}
@@ -47785,30 +47787,40 @@ if(on)G.UMB=function(g,x,y,h,wx,t){
    for(const[x,y,cc]of[[1,3,'#ff4fd8'],[22,4,'#5ab0ff'],[0,18,'#ffd24a'],[23,20,'#5ae08a'],[2,22,'#ff6a4a'],[21,1,'#b07aff']]){P(x,y,cc);P(x+(x<12?1:-1),y+1,mix(cc,'#ffffff',.5))}
    for(const[x,y]of[[8,0],[9,1],[10,0],[11,1],[12,1],[13,0],[14,1],[15,0]])P(x,y,'#ff4fd8');P(11,0,'#ffffff');P(12,0,'#ffffff')}
   if(g>=6&&g<9){P(4,5,'#ffffff');P(19,18,'#ffffff')}}
- function sIcon(t,g){const k='s'+t+g;if(IC[k])return IC[k];const cv=document.createElement('canvas');cv.width=cv.height=48;const c=cv.getContext('2d'),f=FAM[t],kind=f.s.length===1?1:f.s.length===2?2:5;c.imageSmoothingEnabled=false;
-  drawStone(c,MK[kind],g,f.c);
-  // อักขระ: เรืองแสงหลัง + ตัวสีสองโทน + เงาสลักลึก
-  glowAt(c,24,25,15,f.c,[.12,.2,.28,.34,.42,.5,.58,.64,.7,.78,.85][g]);if(!g)c.globalAlpha=.6;const B=f.b.split('|'),oy=kind===1?15:13,Q=3,ox=13;
-  for(let y=0;y<7;y++)for(let x=0;x<7;x++)if(B[y][x]==='1'){const X=ox+x*Q,Y=oy+y*Q;c.fillStyle='rgba(0,0,0,.6)';c.fillRect(X+2,Y+2,Q,Q)}
-  for(let y=0;y<7;y++)for(let x=0;x<7;x++)if(B[y][x]==='1'){const X=ox+x*Q,Y=oy+y*Q,cc=t==='all'?['#ff6a4a','#ffc04a','#5ae08a','#5ab0ff','#b07aff'][(x+y)%5]:f.c;
-   c.fillStyle=cc;c.fillRect(X,Y,Q,Q);c.fillStyle=mix(cc,'#ffffff',.6);c.fillRect(X,Y,Q-1>1?2:1,1);c.fillStyle=mix(cc,'#000000',.3);c.fillRect(X,Y+Q-1,Q,1)}c.globalAlpha=1;
-  // ช่องอักขระสองค่า: จุดคู่ซ้าย-ขวา · ทุกค่า: วงจุด 5 สี
-  if(kind===2){c.fillStyle=f.c;c.fillRect(6,22,2,2);c.fillRect(40,22,2,2)}
-  if(kind===5){const cs=['#ff6a4a','#b07aff','#d8d8e8','#5ab0ff','#5ae08a'];for(let i=0;i<5;i++){const a=-Math.PI/2+i/5*Math.PI*2;c.fillStyle=cs[i];c.fillRect(Math.round(24+Math.cos(a)*17)-1,Math.round(24+Math.sin(a)*17)-1,3,3)}}
-  deco(c,g,f.c,MK[kind]);return IC[k]=cv.toDataURL()}
+ // รูนค่าสถานะ: หน้าตาหินรูนเดิม (PXR แบบเดียวกับหินรูนบึงตกปลา) · สัญลักษณ์ตามสาย · จุดประกายรอบหินไม่ซ้ำกันทุกเกรด · เพิ่ม SSS+ (ทอง) / EX (ห้วงว่าง)
+ const SG2=['#a8a8a8','#c08a58','#5ad07a','#4a9aff','#b06aff','#ffa020','#ff3b3b','#e0218a','#00b8aa','#ffc93a','#ff4fd8'];
+ const FG={patk:[[[-4,4],[4,-4]],[[-4,1],[-1,4]],[[3,-4],[4,-3]]],matk:[[[0,-5],[1,-1],[5,0],[1,1],[0,5],[-1,1],[-5,0],[-1,-1],[0,-5]]],pdef:[[[-4,-4],[4,-4],[4,0],[0,5],[-4,0],[-4,-4]],[[0,-4],[0,3]]],
+  mdef:[[[0,-5],[4,-2],[4,2],[0,5],[-4,2],[-4,-2],[0,-5]],[[0,-2],[0,2]]],hp:[[[0,-5],[3,0],[3,2],[0,4],[-3,2],[-3,0],[0,-5]]],atk:[[[-4,-4],[4,4]],[[4,-4],[-4,4]],[[-4,-1],[-1,-4]],[[4,-1],[1,-4]]],
+  def:[[[-4,4],[-4,-3],[4,-3],[4,4]],[[-4,0],[4,0]],[[-2,-5],[-2,-3]],[[2,-5],[2,-3]]],war:[[[-3,4],[-3,-2],[0,-5],[3,-2],[3,4]],[[-3,0],[3,0]],[[0,0],[0,4]]],
+  arc:[[[-5,0],[0,-3],[5,0],[0,3],[-5,0]],[[0,-1],[0,1]],[[0,-5],[0,-4]],[[0,4],[0,5]]],vit:[[[0,-5],[0,5]],[[-4,0],[4,0]],[[-2,-3],[2,-3]],[[-2,3],[2,3]]],
+  all:[[[0,-5],[0,5]],[[-5,0],[5,0]],[[-3,-3],[3,3]],[[3,-3],[-3,3]]]};
+ const B4=[[3,5],[17,5],[2,16],[18,17]],B7=[[10,1],[1,11],[19,11],[10,21],[5,3],[15,3]],CRN=[[8,0],[10,0],[12,0],[9,1],[11,1]];
+ const GDOT=[[],[[2,12],[18,12]],[[3,5],[17,5]],[[3,5],[17,5],[10,21]],B4,B4.concat([[10,0]]),B4.concat([[1,11],[19,11]]),B4.concat(B7),B4.concat(B7,[[0,7],[19,7],[3,20],[16,20]]),
+  B4.concat(B7,[[0,7],[19,7]],CRN),B4.concat(B7,[[0,7],[19,7],[0,15],[19,15],[3,20],[16,20],[1,3],[18,3]],CRN)];
+ const STONE=['#5a5a64','#5a5a64','#5a5a64','#5a5a64','#5a5a64','#4a4058','#4a4058','#241830','#241830','#3a2a12','#14081e'];
+ function sIcon(t,g){const k='s'+t+g;if(IC[k])return IC[k];let url='';try{const Q=G.PXR,C=Q.canvas(20,22);Q.ell(C,'stone',[10,12],8,9,{seam:'all'});Q.poly(C,'stone',[[3,10],[10,2],[17,10]],{seam:'all'});
+   for(const P of FG[t])for(let i=0;i<P.length-1;i++){Q.line(C,'glow',[11+P[i][0],13+P[i][1]],[11+P[i+1][0],13+P[i+1][1]],1);Q.line(C,'glow',[10+P[i][0],12+P[i][1]],[10+P[i+1][0],12+P[i+1][1]],3)}
+   for(const[a,b]of GDOT[g])Q.px(C,'glow',a,b,g>=7?5:4);
+   url=Q.render(C,{stone:STONE[g],glow:SG2[g]},1).toDataURL()}catch(e){url=''}return IC[k]=url}
+ // ขยาย ×4 แบบพิกเซลคม สำหรับฉากเปิดตู้ (การ์ดใช้ขนาดจริงของภาพ)
+ function sBig(t,g){const k='b'+t+g;if(IC[k])return IC[k];let u=sIcon(t,g);try{const cv=document.createElement('canvas');cv.width=80;cv.height=88;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
+  // วาดใหม่จาก PXR ตรงๆ (ภาพ data URL อาจยังโหลดไม่เสร็จ)
+  const Q=G.PXR,C=Q.canvas(20,22);Q.ell(C,'stone',[10,12],8,9,{seam:'all'});Q.poly(C,'stone',[[3,10],[10,2],[17,10]],{seam:'all'});for(const P of FG[t])for(let i=0;i<P.length-1;i++){Q.line(C,'glow',[11+P[i][0],13+P[i][1]],[11+P[i+1][0],13+P[i+1][1]],1);Q.line(C,'glow',[10+P[i][0],12+P[i][1]],[10+P[i+1][0],12+P[i+1][1]],3)}for(const[a,b]of GDOT[g])Q.px(C,'glow',a,b,g>=7?5:4);
+  c.drawImage(Q.render(C,{stone:STONE[g],glow:SG2[g]},1),0,0,80,88);u=cv.toDataURL()}catch(e){}return IC[k]=u}
+ const sImg=(t,g,sz)=>`<img src="${sIcon(t,g)}" alt="" style="width:${sz}px;height:${Math.round(sz*1.1)}px;image-rendering:pixelated;vertical-align:middle">`;
  // รูนสกิล: เหรียญตราวงกลม ขอบหยักอักขระ 12 ขีด สีตามเกรด · แก่นกลางเรืองสีตามหมวดสกิล · สัญลักษณ์สกิลตรงกลาง
  const KCAT={atk:['dbl','crit','exec','spl','rage','hs','pen','ric','chn','fst','hi','crush','hunt','cxp','dth'],dot:['psn','burn','brk','slow','stun','frz','blind','cur'],sup:['ls','regen','shd','soul','bond','aeg','hym'],def:['thorn','dodge','parry','skin','stand','rev']};
  const KCOL={atk:'#ff6a4a',dot:'#b07aff',sup:'#5ae08a',def:'#5ab0ff'};
  const kCol=k=>{for(const c in KCAT)if(KCAT[c].includes(k))return KCOL[c];return'#ffd27a'};
- const KM=shapeMask(5);
- function kIcon(k,g){const key='k'+k+g;if(IC[key])return IC[key];const cv=document.createElement('canvas');cv.width=cv.height=48;const c=cv.getContext('2d'),col=kCol(k),rim=RIM[g];c.imageSmoothingEnabled=false;
-  const P=(x,y,cc)=>{c.fillStyle=cc;c.fillRect(x*2,y*2,2,2)};
-  for(let y=0;y<24;y++)for(let x=0;x<24;x++){const d=Math.hypot(x-11.5,y-11.5);
-   if(d<=11.2&&d>10.2)P(x,y,'#08060c');else if(d<=10.2&&d>8.6){const a=Math.atan2(y-11.5,x-11.5),notch=Math.abs(((a/(Math.PI*2)*12)%1+1)%1-.5)<.12;P(x,y,notch?mix(rim,'#000000',.55):(x+y<23?mix(rim,'#ffffff',.3):rim))}
-   else if(d<=8.6&&d>7.8)P(x,y,'#0c0812');else if(d<=7.8)P(x,y,mix('#1a1426',col,.1+.25*(1-d/7.8)))}
-  glowAt(c,24,24,15,col,[.15,.22,.3,.36,.44,.52,.6,.66,.72,.8,.88][g]);
-  c.font='19px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(tr(()=>SRK[k].ic,'✴️'),24,25.5);
-  deco(c,g,col,KM);return IC[key]=cv.toDataURL()}
+ // รูนสกิล: ตราสลัก 1 แบบต่อ 1 สกิล (รูปทรงตามหมวด × สีประจำสกิล × สัญลักษณ์สกิล) · กรอบเฉพาะเกรด 11 แบบ
+ const KSH={atk:2,dot:4,sup:5,def:3};
+ const kTint=k=>{const K=tr(()=>Object.keys(SRK),[]),i=Math.max(0,K.indexOf(k));const h=(i*137.5)%360;const f=(n,kk=(n+h/30)%12)=>.55-.4*Math.max(Math.min(kk-3,9-kk,1),-1);const c=[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');return'#'+c};
+ const kCat=k=>{for(const c in KCAT)if(KCAT[c].includes(k))return c;return'atk'};
+ function kIcon(k,g){const key='k'+k+g;if(IC[key])return IC[key];const cv=document.createElement('canvas');cv.width=cv.height=48;const c=cv.getContext('2d'),cat=kCat(k),col=kTint(k),kind=KSH[cat]||5;c.imageSmoothingEnabled=false;
+  drawStone(c,MK[kind],g,col);
+  glowAt(c,24,25,15,col,[.2,.26,.32,.38,.46,.54,.6,.66,.72,.8,.88][g]);
+  c.font='18px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(tr(()=>SRK[k].ic,'✴️'),24,kind===3?22:25.5);
+  deco(c,g,col,MK[kind]);return IC[key]=cv.toDataURL()}
  const oIcon=g=>tr(()=>PXFISH.runeURL(g),'');
  const img=(src,sz)=>`<img src="${src}" alt="" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;vertical-align:middle">`;
  const valTx=r=>FAM[r.t].s.map(k=>`${STN[k]} +${r.v}%`).join(' · ');
@@ -47848,7 +47860,7 @@ if(on)G.UMB=function(g,x,y,h,wx,t){
  // ---------- เลือกรูนใส่ ----------
  G.r22Pick=function(iid){const it=itemOf(iid);if(!it)return;const L=R22().filter(okR).sort((a,b)=>b.g-a.g||b.v-a.v),O=tr(()=>RUNE.runes(),[]),free=slots(it)-used(it);
   let h=shead('🔮 เลือกรูนใส่ '+esc(it.n))+`<p class="lg" style="margin:0 0 8px">ช่องว่าง ${free}/${slots(it)} · ถอดคืนได้ฟรีทุกเมื่อ</p>`;
-  if(L.length)h+=`<div class="sec">รูนค่าสถานะ</div><div style="display:grid;gap:6px;max-height:46vh;overflow:auto">${L.slice(0,120).map(r=>`<button class="tbtn" onclick="r22Ins(${iid},${r.i})">${img(sIcon(r.t,r.g),30)}<span style="text-align:left">${nmTx(r)} ${tag(r.g)} <small class="lg">คุณภาพ ${r.q}%</small><br><small style="font:400 12px var(--fb);opacity:.85">${valTx(r)}</small></span><span class="ch">›</span></button>`).join('')}</div>`;
+  if(L.length)h+=`<div class="sec">รูนค่าสถานะ</div><div style="display:grid;gap:6px;max-height:46vh;overflow:auto">${L.slice(0,120).map(r=>`<button class="tbtn" onclick="r22Ins(${iid},${r.i})">${sImg(r.t,r.g,30)}<span style="text-align:left">${nmTx(r)} ${tag(r.g)} <small class="lg">คุณภาพ ${r.q}%</small><br><small style="font:400 12px var(--fb);opacity:.85">${valTx(r)}</small></span><span class="ch">›</span></button>`).join('')}</div>`;
   const OL=O.map((n,g)=>[g,n]).filter(x=>x[1]>0).reverse();
   if(OL.length)h+=`<div class="sec" style="margin-top:8px">หินรูนเดิม</div><div style="display:grid;gap:6px">${OL.map(([g,n])=>`<button class="tbtn" onclick="r22OldIns(${iid},${g})">${img(oIcon(g),26)}<span style="text-align:left">หินรูน ${tag(g)} <small class="lg">มี ${n}</small><br><small style="font:400 12px var(--fb);opacity:.85">${it.k==='w'?`ทุกค่าสถานะฮีโร่ +${RUNE.RBON[g]}% (คูณตามระดับฮีโร่)`:`ทุกค่าของชิ้นนี้ +${RUNE.RBON[g]}%`}</small></span><span class="ch">›</span></button>`).join('')}</div>`;
   if(!L.length&&!OL.length)h+=`<p>ยังไม่มีรูน</p><p class="lg">สุ่มได้ที่ <b>ตู้สุ่ม → 🔮 สุ่มรูน</b> หรือสลักเองที่ <b>คลัง → 🔮 รูน</b></p>`;
@@ -47859,7 +47871,7 @@ if(on)G.UMB=function(g,x,y,h,wx,t){
    if(!L.length)html+='<p class="lg" style="margin:4px 0 0">ยังไม่ได้สวมอุปกรณ์</p>';
    for(const[k,it]of L){const O=oldOf(it),N=newOf(it),n=slots(it);html+=`<div style="margin:6px 0 2px"><small class="lg">${esc(SN[k]||k)}</small> <b>${esc(it.n)}</b> <small style="color:${GC[it.g|0]}">[${GN[it.g|0]}]</small></div><div style="display:flex;gap:6px;flex-wrap:wrap">`;
     let i=0;for(let j=0;j<O.length&&i<n;j++,i++){const g=O[j];html+=`<button class="btn g s" style="display:flex;align-items:center;gap:5px" onclick="r22OldOut(${it.id},${j})">${img(oIcon(g),22)}<span style="text-align:left">หินรูน ${tag(g)}<br><small class="lg">+${RUNE.RBON[g]}% · แตะถอด</small></span></button>`}
-    for(let j=0;j<N.length&&i<n;j++,i++){const r=N[j];html+=`<button class="btn g s" style="display:flex;align-items:center;gap:5px" onclick="r22Out(${it.id},${j})">${img(sIcon(r.t,r.g),24)}<span style="text-align:left">${nmTx(r)} ${tag(r.g)}<br><small class="lg">${valTx(r)} · แตะถอด</small></span></button>`}
+    for(let j=0;j<N.length&&i<n;j++,i++){const r=N[j];html+=`<button class="btn g s" style="display:flex;align-items:center;gap:5px" onclick="r22Out(${it.id},${j})">${sImg(r.t,r.g,24)}<span style="text-align:left">${nmTx(r)} ${tag(r.g)}<br><small class="lg">${valTx(r)} · แตะถอด</small></span></button>`}
     for(;i<n;i++)html+=`<button class="btn s" onclick="r22Pick(${it.id})">➕ ใส่รูน</button>`;html+='</div>'}
    html+='</div>';const sr=d.querySelector('.srcard');if(sr)sr.insertAdjacentHTML('beforebegin',html);else{const c=d.querySelector('.card')||d;c.insertAdjacentHTML('beforeend',html)}}catch(e){console.warn('rune22 dm',e)}};
   dmUI=W}
@@ -47936,7 +47948,7 @@ if(on)G.UMB=function(g,x,y,h,wx,t){
  // ======================================================================
  const GS=()=>S.r22g||(S.r22g={n:0,res:[]});
  let RTAB=0,BUSY=0;
- const entS=r=>({kind:'rune',o:r,r:Math.max(0,r.g-1),col:GC[r.g],gn:GN[r.g],nm:nmTx(r),sub:[valTx(r)+` · คุณภาพ ${r.q}%`],src:sIcon(r.t,r.g)});
+ const entS=r=>({kind:'rune',o:r,r:Math.max(0,r.g-1),col:GC[r.g],gn:GN[r.g],nm:nmTx(r),sub:[valTx(r)+` · คุณภาพ ${r.q}%`],src:sBig(r.t,r.g)});
  const entK=(k,g)=>({kind:'rune',o:{k,g},r:Math.max(0,g-1),col:GC[g],gn:GN[g],nm:'รูนสกิล '+tr(()=>SRK[k].n,k),sub:[tr(()=>SR_DESC(k,g),'')],src:kIcon(k,g)});
  const KEYS=()=>tr(()=>Object.keys(SRK),[]);
  function play(L,title,cap,again){const ok=G.GACHAFX&&GACHAFX.play&&GACHAFX.play({type:'rune',title,list:L,cap,close:()=>{try{refresh()}catch(e){}},again});if(!ok){toast(cap);refresh()}}
@@ -47951,10 +47963,10 @@ if(on)G.UMB=function(g,x,y,h,wx,t){
   finally{BUSY=0}};
  function vGacha(){const D=GS(),res=(D.res||[]).slice(0,10);
   return`<div class="card" style="border-color:#c08aff;background:linear-gradient(160deg,#1a1030,#0c0a16)"><div class="row"><b style="font:800 17px var(--fh)">🔮 ตู้สุ่มรูน</b><span class="lg">สุ่มแล้ว ${fmtN(D.n)} ครั้ง</span></div>
-  <div style="display:flex;justify-content:center;gap:6px;margin:8px 0">${[['patk',3],['arc',5],['all',7],['def',8]].map(([t,g])=>img(sIcon(t,g),38)).join('')}${['chn','rev'].map((k,i)=>img(kIcon(k,[6,9][i]),38)).join('')}</div>
+  <div style="display:flex;justify-content:center;gap:6px;margin:8px 0">${[['patk',3],['arc',5],['all',7],['def',8]].map(([t,g])=>sImg(t,g,38)).join('')}${['chn','rev'].map((k,i)=>img(kIcon(k,[6,9][i]),38)).join('')}</div>
   <p class="lg" style="margin:4px 0">ต่อครั้ง <b style="color:#ffd27a">รูนค่าสถานะ ${100-SKILLP}%</b> (ค่าเดี่ยว · ค่าคู่ · ทุกค่า สุ่มค่าในช่วงของเกรด) · <b style="color:#c8a0ff">รูนสกิล ${SKILLP}%</b> (${KEYS().length} แบบ · อัตราเกรดยากกว่า 2 เท่า) · ใส่ในช่องรูนของอุปกรณ์ทุกชิ้น · สุ่ม 10 ครั้งการันตีรูนค่าสถานะ C ขึ้นไป 1 ก้อน</p>
   <div class="row" style="gap:8px"><button class="btn" style="flex:1" onclick="R22pull(1)">สุ่ม ×1<br><small>เพชร ${P1}</small></button><button class="btn" style="flex:1" onclick="R22pull(10)">สุ่ม ×10<br><small>เพชร ${fmtN(P10)} (ลด 10%)</small></button></div></div>
-  ${res.length?`<div class="card"><b>ผลลัพธ์ล่าสุด</b>${res.map(x=>x.t&&FAM[x.t]?`<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)">${img(sIcon(x.t,x.g),30)}<span style="flex:1;min-width:0"><b style="color:${GC[x.g]}">${nmTx(x)}</b><br><small class="lg">${valTx(x)} · คุณภาพ ${x.q}%</small></span><span class="tag" style="background:${GC[x.g]}">${GN[x.g]}</span></div>`:x.k&&tr(()=>SRK[x.k],0)?`<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)">${img(kIcon(x.k,x.g),30)}<span style="flex:1;min-width:0"><b style="color:${GC[x.g]}">รูนสกิล ${SRK[x.k].n}</b><br><small class="lg">${SR_DESC(x.k,x.g)}</small></span><span class="tag" style="background:${GC[x.g]}">${GN[x.g]}</span></div>`:'').join('')}<button class="btn g s" style="margin-top:6px" onclick="isub='rune';try{UI2.go('inv')}catch(e){}">ไปที่คลังรูน</button></div>`:''}
+  ${res.length?`<div class="card"><b>ผลลัพธ์ล่าสุด</b>${res.map(x=>x.t&&FAM[x.t]?`<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)">${sImg(x.t,x.g,30)}<span style="flex:1;min-width:0"><b style="color:${GC[x.g]}">${nmTx(x)}</b><br><small class="lg">${valTx(x)} · คุณภาพ ${x.q}%</small></span><span class="tag" style="background:${GC[x.g]}">${GN[x.g]}</span></div>`:x.k&&tr(()=>SRK[x.k],0)?`<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)">${img(kIcon(x.k,x.g),30)}<span style="flex:1;min-width:0"><b style="color:${GC[x.g]}">รูนสกิล ${SRK[x.k].n}</b><br><small class="lg">${SR_DESC(x.k,x.g)}</small></span><span class="tag" style="background:${GC[x.g]}">${GN[x.g]}</span></div>`:'').join('')}<button class="btn g s" style="margin-top:6px" onclick="isub='rune';try{UI2.go('inv')}catch(e){}">ไปที่คลังรูน</button></div>`:''}
   <div class="card"><b>อัตราเกรด — รูนค่าสถานะ</b><p class="lg" style="margin:4px 0">${GN.map((g,i)=>`<span style="color:${GC[i]}">${g} ${WR[i]}%</span>`).join(' · ')}</p><b>อัตราเกรด — รูนสกิล (ยากกว่า ×2)</b><p class="lg" style="margin:4px 0">${GN.map((g,i)=>`<span style="color:${GC[i]}">${g} ${+KR[i].toFixed(5)}%</span>`).join(' · ')}</p></div>
   <details class="card"><summary><b>ช่วงค่าของรูนค่าสถานะแต่ละเกรด</b></summary><p class="lg" style="margin:6px 0">ค่าเดี่ยว (ต่อค่า) · ค่าคู่ ×0.6 ต่อค่า · ทุกค่า ×0.35 ต่อค่า</p>${GN.map((g,i)=>`<div style="font-size:12px"><b style="color:${GC[i]}">${g}</b> เดี่ยว ${rng('patk',i).join('–')}% · คู่ ${rng('atk',i).join('–')}% · ทุกค่า ${rng('all',i).join('–')}%</div>`).join('')}<p class="lg" style="margin:6px 0 0">สาย: ${Object.values(FAM).map(f=>f.n).join(' · ')}</p></details>
   <details class="card"><summary><b>รูนสกิลทั้งหมด ${KEYS().length} แบบ</b></summary>${KEYS().map(k=>`<div style="display:flex;gap:6px;align-items:center;padding:3px 0;font-size:12px">${img(kIcon(k,6),24)}<span><b>${SRK[k].n}</b><br><small class="lg">S: ${SR_DESC(k,6)}</small></span></div>`).join('')}</details>`}
@@ -47988,7 +48000,7 @@ if(on)G.UMB=function(g,x,y,h,wx,t){
  // รายละเอียด
  G.R22info=function(kind,id){let h='';
   if(kind==='s'){const r=R22().find(x=>x.i===id);if(!okR(r))return;const[lo,hi]=rng(r.t,r.g);
-   h=shead(`${nmTx(r)} [${GN[r.g]}]`)+`<div style="display:flex;gap:12px;align-items:center">${img(sIcon(r.t,r.g),72)}<div><b style="color:${GC[r.g]}">${GN[r.g]}</b> · ${FAM[r.t].s.length===1?'ค่าเดี่ยว':FAM[r.t].s.length===2?'ค่าคู่':'ทุกค่า'}<br><b>${valTx(r)}</b><br><small class="lg">ช่วงของเกรดนี้ ${lo}–${hi}% · คุณภาพ ${r.q}%</small></div></div>
+   h=shead(`${nmTx(r)} [${GN[r.g]}]`)+`<div style="display:flex;gap:12px;align-items:center">${sImg(r.t,r.g,72)}<div><b style="color:${GC[r.g]}">${GN[r.g]}</b> · ${FAM[r.t].s.length===1?'ค่าเดี่ยว':FAM[r.t].s.length===2?'ค่าคู่':'ทุกค่า'}<br><b>${valTx(r)}</b><br><small class="lg">ช่วงของเกรดนี้ ${lo}–${hi}% · คุณภาพ ${r.q}%</small></div></div>
     <p class="lg">ใส่ในช่องรูนของอุปกรณ์ชิ้นใดก็ได้ที่หน้าฮีโร่ → 🔮 ช่องรูน · สลายได้ ✨ ${DUST[r.g]} ฝุ่น</p><div class="row" style="gap:6px"><select onchange="if(this.value)R22put(+this.value,${r.i})"><option value="">ใส่ให้ฮีโร่…</option>${heroOpts(()=>true)}</select><button class="btn g s" onclick="R22melt1(${r.i})">สลาย +✨${DUST[r.g]}</button></div>`}
   else if(kind==='k'){const K=SRB(),[k,g]=String(id).split('|');if(!tr(()=>SRK[k],0)||!(K[id]>0))return;
    h=shead(`รูนสกิล ${SRK[k].n} [${GN[+g]}]`)+`<div style="display:flex;gap:12px;align-items:center">${img(kIcon(k,+g),72)}<div><b style="color:${GC[+g]}">${GN[+g]}</b> · มี ${K[id]} ก้อน<br><b>${SR_DESC(k,+g)}</b></div></div>
