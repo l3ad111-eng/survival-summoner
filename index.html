@@ -48449,11 +48449,19 @@ function bar(c,u,label,col){const w=150,x=(W-w)/2,y=157;c.fillStyle='rgba(8,5,10
  c.font='bold 7px Kanit,sans-serif';c.textAlign='left';c.fillStyle='#f2e6c8';c.fillText(label,x,y-2);c.textAlign='right';c.fillStyle=col;c.fillText(Math.floor(f*100)+'%',x+w,y-2)}
 function motes(o,c,t,col){for(let i=0;i<10;i++){const x=(i*37+t/60*(4+i%3))%W,y=30+((i*53)%90)+Math.sin(t/900+i)*6;c.globalAlpha=.18+.15*Math.sin(t/500+i*2);c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),1,1)}c.globalAlpha=1}
 const sample=(o,x,y)=>{try{const d=o.base.getContext('2d').getImageData(x,y,1,1).data;return'#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){return o.col}};
+// ---------- เปลวไฟทรงธรรมชาติ (ใช้ร่วมกับ props23) ----------
+// fire(c,x0,x1,by,h,t,k): เปลวหลายลิ้นซ้อน 3 ชั้น (แดง→ส้ม→เหลือง) ปลายเลียแกว่ง · k = ความแรง 0–1.5
+function tongue(c,x,by,w,h,sw,col){c.fillStyle=col;c.beginPath();c.moveTo(x-w/2,by);c.bezierCurveTo(x-w/2,by-h*.45,x+sw*.4-w*.25,by-h*.7,x+sw,by-h);c.bezierCurveTo(x+sw*.4+w*.25,by-h*.7,x+w/2,by-h*.45,x+w/2,by);c.closePath();c.fill()}
+function fire(c,x0,x1,by,h,t,k){k=k==null?1:k;const n=Math.max(3,Math.round((x1-x0)/7)),sp=(x1-x0)/n;
+ const g=c.createRadialGradient((x0+x1)/2,by-2,1,(x0+x1)/2,by-h*.3,(x1-x0)*.7);g.addColorStop(0,`rgba(255,170,60,${.35*k})`);g.addColorStop(1,'rgba(255,90,20,0)');c.fillStyle=g;c.fillRect(x0-10,by-h*1.6,x1-x0+20,h*1.6+4);
+ for(const[L,col,wm,hm]of[[0,'#c8381a',1.25,1],[1,'#ff8a24',1,.78],[2,'#ffd25a',.62,.52],[3,'#fff4c8',.3,.26]])for(let i=0;i<n;i++){const s=i*1.73+L*.31,x=x0+sp*(i+.5)+Math.sin(t/230+s)*sp*.15,
+  hh=h*k*(.62+.28*Math.sin(t/(95+i*7)+s*2.1)+.14*Math.sin(t/41+s*5))*hm*(i%2?.85:1),sw=Math.sin(t/120+s*1.7)*sp*.55;if(hh>1)tongue(c,x,by,sp*wm*1.15,hh,sw,col)}}
+G.FIRE23=fire;
 // ---------- ห้องครัว ----------
 function kitchen(o,c,t,dt,K){const ck=K&&K.cook;motes(o,c,t,'#ffd8a0');if(!ck)return;const run=!ck.done,u=run?Math.min(1,(t-ck.t0)/ck.dur):1,qc=tr(()=>PM.QC[ck.q],'#ffd27a');
  if(o.key!==ck){o.key=ck;o.st=0}
  if(run){// ไฟใต้หม้อลุก + แสงสะท้อน
-  c.globalCompositeOperation='lighter';glow(c,182,108,40,'#ff7a20',.35+.1*Math.sin(t/70));for(let i=0;i<9;i++){const h=6+Math.sin(t/60+i*1.3)*4+R()*3;c.fillStyle=i%3?'rgba(255,150,40,.55)':'rgba(255,230,120,.6)';c.fillRect(158+i*5.5,111-h,3,h)}c.globalCompositeOperation='source-over';
+  c.globalCompositeOperation='lighter';glow(c,182,104,42,'#ff7a20',.22+.08*Math.sin(t/70));c.globalCompositeOperation='source-over';if(R()<dt*8)add(o,{t:'px',x:168+R()*28,y:100,vx:(R()-.5)*10,vy:-20-R()*20,g:-10,c:R()<.5?'#ffb040':'#ffe08a',r:1,ml:.6});
   // วัตถุดิบโยนลงหม้อ
   for(const s of[.06,.15,.24])if(u>=s&&o.st<s){o.st=s;const cols=['#c84a3a','#6ab04a','#e8c85a','#a8703a','#e8e0d0'];for(let i=0;i<4;i++)add(o,{t:'px',x:148+R()*6,y:84,vx:40+R()*22,vy:-70-R()*30,g:260,c:cols[(R()*cols.length)|0],r:2+(R()<.4?1:0),ml:.45})}
   // น้ำซุปเดือด
@@ -48470,7 +48478,7 @@ function forge(o,c,t,dt,F){const j=F&&F.job;motes(o,c,t,'#ffb070');
  if(R()<dt*(j&&!j.done?16:4))add(o,{t:'px',x:40+R()*32,y:76,vx:(R()-.5)*14,vy:-22-R()*30,g:-6,c:R()<.5?'#ffb040':'#ff6a2a',r:1,ml:1+R()});
  if(!j){o.w.style.transform='';return}const run=!j.done,u=run?Math.min(1,(t-j.t0)/j.dur):1,ph=!run?3:u<.28?0:u<.42?1:u<.84?2:3;if(o.key!==j){o.key=j;o.st=0;o.lb=-1}
  if(run){
-  if(ph===0){c.globalCompositeOperation='lighter';for(let i=0;i<8;i++){const h=10+Math.sin(t/55+i*1.7)*7+R()*4;c.fillStyle=i%2?'rgba(255,170,60,.5)':'rgba(255,90,30,.5)';c.fillRect(37+i*5,100-h,4,h)}glow(c,62,88,18,'#fff0b0',.45+.2*Math.sin(t/60));c.globalCompositeOperation='source-over';
+  if(ph===0){c.save();c.beginPath();c.moveTo(32,106);c.lineTo(32,82);c.quadraticCurveTo(55,62,78,82);c.lineTo(78,106);c.clip();c.globalAlpha=.7;fire(c,36,76,104,26,t+500,1.2);c.restore();c.globalCompositeOperation='lighter';glow(c,62,88,18,'#fff0b0',.4+.2*Math.sin(t/60));c.globalCompositeOperation='source-over';
    if(R()<dt*10)add(o,{t:'sm',x:55,y:40,vx:(R()-.5)*6,vy:-18,r:3,gr:9,c:'#3a3036',a:.45,ml:1.4})}
   if(ph===1){const k=(u-.28)/.14,hx=104+k*68;add(o,{t:'px',x:hx+14,y:101,vx:-20-R()*20,vy:-10-R()*20,g:120,c:'#ffb040',r:1,ml:.35})}
   if(ph===2){const hot=1-(u-.42)/.42,el=t-j.t0,bt=Math.floor(el/220),ph2=(el%220)/220;
@@ -48591,7 +48599,7 @@ const KS=mk(c=>{stone(c,0,92,'#3a2a30',11);// ผนังล่างไม้
  vign(c)});
 G.KBG23=function(c,t){c.drawImage(KS,0,0);const K=G.KC_,ck=K&&K.cook&&!K.cook.done,fl=ck?1:.5;
  // ไฟในเตา
- for(let i=0;i<10;i++){const h=(5+Math.sin(t/80+i*1.6)*3.5)*fl+3;R(c,163+i*4,115-h,3,h,i%3?'#ff8a2a':'#ffd060')}
+ c.save();c.beginPath();c.moveTo(160,116);c.lineTo(160,104);c.quadraticCurveTo(182,94,204,104);c.lineTo(204,116);c.closePath();c.clip();G.FIRE23&&G.FIRE23(c,163,201,114,ck?17:11,t,ck?1.1:.7);c.restore();R(c,164,113,36,3,'#3a2010');for(let i=0;i<9;i++)R(c,165+i*4,114,3,2,(i+Math.floor(t/260))%3?'#c84a14':'#ffb040')
  const g=c.createRadialGradient(182,110,2,182,108,34);g.addColorStop(0,`rgba(255,150,50,${.25*fl+.08})`);g.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=g;c.fillRect(148,74,68,44);
  // น้ำในหม้อ
  R(c,161,79,42,2,ck?'#d8843a':'#7a5a3a');if(ck)for(let i=0;i<5;i++){const x=163+((t/9+i*9)%38),y=79-((t/150+i*.3)%1)*3;R(c,x|0,y|0,2,2,'#f0b070')}
@@ -48624,7 +48632,7 @@ const FS=mk(c=>{stone(c,0,112,'#2e2632',31,12);for(const x of[118,244])R(c,x,0,8
  vign(c)});
 G.FBG23=function(c,t,heat){c.drawImage(FS,0,0);const g=.6+.25*Math.sin(t/160)+heat*.4;
  const fg=c.createRadialGradient(55,98,2,55,92,30);fg.addColorStop(0,`rgba(255,240,180,${Math.min(1,g)})`);fg.addColorStop(.5,`rgba(255,120,30,${g*.85})`);fg.addColorStop(1,'rgba(120,20,0,0)');c.fillStyle=fg;c.fillRect(32,66,46,40);
- for(let i=0;i<9;i++){const h=(5+Math.sin(t/75+i*1.9)*4)*(.6+heat*.7);R(c,35+i*4.6,104-h,3,h,i%2?'#ffb040':'#ff5a1a')}R(c,34,103,42,3,'#ff9a3a');for(let i=0;i<8;i++)R(c,35+i*5,104,3,2,(i+Math.floor(t/200))%3?'#c83a10':'#ffd27a');
+ c.save();c.beginPath();c.moveTo(32,106);c.lineTo(32,82);c.quadraticCurveTo(55,62,78,82);c.lineTo(78,106);c.closePath();c.clip();G.FIRE23&&G.FIRE23(c,35,75,104,16+heat*8,t,.8+heat*.5);c.restore();R(c,34,103,42,3,'#ff9a3a');for(let i=0;i<8;i++)R(c,35+i*5,104,3,2,(i+Math.floor(t/200))%3?'#c83a10':'#ffd27a');
  c.fillStyle=`rgba(255,120,40,${.08+heat*.12})`;c.fillRect(0,40,130,80)};
 // ===================== ห้องปรุงยา =====================
 const BS=mk(c=>{stone(c,0,114,'#26342c',41,12);const r=rnd(42);for(let i=0;i<40;i++)R(c,r()*W|0,(r()*110|0),2+(r()*3|0),1,'#3a5a3a');
@@ -48645,19 +48653,21 @@ const BS=mk(c=>{stone(c,0,114,'#26342c',41,12);const r=rnd(42);for(let i=0;i<40;
  R(c,48,80,8,12,'rgba(200,220,230,.5)');R(c,49,85,6,6,'#e0484a');R(c,48,79,8,1,'rgba(235,245,255,.8)');
  // ขาตั้ง 3 ขา + ฟืน
  R(c,BX-30,111,60,4,'#5a3a22');R(c,BX-30,111,60,1,'#7a5432');R(c,BX-22,108,44,3,'#4a2e1a');for(const x of[-26,-6,14])R(c,BX+x,109,12,2,'#6a4426');
+ // เทียนบนชั้น/โต๊ะ ตำแหน่งให้ลูปวาด
+ vign(c)});
+const BC=mk(c=>{
  // หม้อเหล็กใบใหญ่ + หมุดย้ำ
  c.fillStyle='#22222a';c.beginPath();c.moveTo(BX-38,BY);c.quadraticCurveTo(BX-44,BY+26,BX-14,BY+25);c.lineTo(BX+14,BY+25);c.quadraticCurveTo(BX+44,BY+26,BX+38,BY);c.closePath();c.fill();
  c.fillStyle='#3a3a46';c.beginPath();c.moveTo(BX-34,BY+2);c.quadraticCurveTo(BX-37,BY+19,BX-18,BY+21);c.lineTo(BX-12,BY+21);c.quadraticCurveTo(BX-28,BY+16,BX-26,BY+2);c.closePath();c.fill();
  R(c,BX-36,BY+8,72,2,'#16161c');for(let i=-3;i<=3;i++)R(c,BX+i*10,BY+7,2,2,'#6a6a78');R(c,BX-31,BY+23,5,7,'#16161c');R(c,BX+26,BY+23,5,7,'#16161c');R(c,BX-3,BY+25,6,5,'#16161c');
  c.fillStyle='#4a4a58';c.beginPath();c.ellipse(BX,BY,41,7,0,0,7);c.fill();c.fillStyle='#7a7a8a';c.beginPath();c.ellipse(BX,BY-1,41,6,0,Math.PI,0);c.fill();c.fillStyle='#14141a';c.beginPath();c.ellipse(BX,BY,35,5,0,0,7);c.fill();
  R(c,BX-44,BY-1,6,3,'#3a3a46');R(c,BX+38,BY-1,6,3,'#3a3a46');
- // เทียนบนชั้น/โต๊ะ ตำแหน่งให้ลูปวาด
- vign(c)});
+});
 G.BWBG23=function(c,t,liq,heat){c.drawImage(BS,0,0);
  for(const[i,x,y]of[[0,262,17],[1,302,61],[2,26,81]])candle(c,x,y,t,i);
- const fl=.5+heat*.6;for(let i=0;i<10;i++){const h=(5+Math.sin(t/80+i*1.7)*4)*fl+2;R(c,BX-25+i*5,109-h,3,h,i%2?'#ffb040':'#ff5a1a')}
+ const fl=.5+heat*.6;G.FIRE23&&G.FIRE23(c,BX-36,BX+36,111,14+heat*8,t,.7+heat*.5);
  const hg=c.createRadialGradient(BX,108,2,BX,104,50);hg.addColorStop(0,`rgba(255,140,50,${.16+heat*.2})`);hg.addColorStop(1,'rgba(255,100,30,0)');c.fillStyle=hg;c.fillRect(BX-52,56,104,62);
- c.fillStyle=liq;c.beginPath();c.ellipse(BX,BY+1,33,4,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.22)';c.fillRect(BX-22+Math.round(Math.sin(t/400)*3),BY-1,10,1);c.fillRect(BX+6,BY+1,5,1)};
+ c.drawImage(BC,0,0);c.fillStyle=liq;c.beginPath();c.ellipse(BX,BY+1,33,4,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.22)';c.fillRect(BX-22+Math.round(Math.sin(t/400)*3),BY-1,10,1);c.fillRect(BX+6,BY+1,5,1)};
 // ===================== บาร์โรงเตี๊ยม =====================
 const IS=mk(c=>{planks(c,0,104,'#4a2e1c',51,1);R(c,0,0,W,8,'#2a1a10');R(c,0,8,W,2,'#5a3a22');
  // กระดานเมนู
