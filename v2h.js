@@ -548,7 +548,7 @@ function armorOf(h,L){const it=itm(h.eqp&&h.eqp.a);if(it&&it.n){if(ANAME[it.n])r
  return DATA.armor.base_linen?'base_linen':'base_tunic'}// 2.41.0 ไม่ใส่เกราะ = ชุดเริ่มต้นตาม asset (ทูนิกลินิน คาดเอวแดง กางเกง รองเท้าหนัง) ทุกตัว
 function weaponOf(h){const it=itm(h.eqp&&h.eqp.w);if(!it){const wt=h.wp;if(!wt||typeof wt!=='string')return null;const gl=h.wgl!=null&&h.wgl>=0?h.wgl|0:-1,wv=(h.wv|0)%3;
   if(gl>=0&&DATA.wi['g_'+wt+'_'+gl])return'g_'+wt+'_'+gl;return DATA.wi['d_'+wt+'_'+wv+'_0']?'d_'+wt+'_'+wv+'_0':null}return WNAME[it.n]||WGAME[it.wt+'|'+it.wv+'|'+it.g]||(DATA.wi['d_'+it.wt+'_'+(it.wv|0)+'_'+(it.g|0)]?'d_'+it.wt+'_'+(it.wv|0)+'_'+(it.g|0):null)}
-function specOf(h){if(h._npc)return npcSpec(h);const L=h.look||{},id=+h.id||0,HX=hairOf(L,id),sx=HX[0];
+function specOf(h){if(h._npc)return npcSpec(h);const L=h.look||{},id=+(L.dgn&&L.nid?L.nid:h.id)||0,HX=hairOf(L,id),sx=HX[0];
  const bq=hash(id,5),E40=DATA.eyes40[sx];let ey=0;try{const P=G.PXGAME&&G.PXGAME.pxSpec&&G.PXGAME.pxSpec(h,{});if(P&&P.eyes!=null)ey=P.eyes|0}catch(e){}if(L.ey&&E40&&E40.names.indexOf(L.ey)>=0&&!(L.ac==='eyepatch'||L.mk==='scar'))ey=E40.names.indexOf(L.ey);
  const MO={smile:'smile',smirk:'smirk',grin:'grin',fang:'grin',frown:'frown',open:'open'},fq=hash(id,13);
  const sp={sx,bd:bq<.25?'slim':bq<.75?'normal':'broad',ey:cl(ey,0,39),mo:MO[L.mo]||(sx==='f'?'soft':'line'),fh:sx==='m'?(fq<5/9?'none':['stubble','mustache','beard','goatee'][Math.floor((fq-5/9)/(4/9)*4)%4]):'none',hd:['round','oval','heart','square'][Math.floor(hash(id,7)*4)],hair:HX[1],sk:okHex(L.sk)||'#e7c09c',hc:okHex(L.hc)||'#2a2230',ec:okHex(L.ec)||'#5fb3ff',ar:armorOf(h,L),w:weaponOf(h),race:null};
@@ -556,6 +556,9 @@ function specOf(h){if(h._npc)return npcSpec(h);const L=h.look||{},id=+h.id||0,HX
  else if(L.race==='demon'&&typeof L.rk==='string'){const m=L.rk.match(/^d_([a-z]+)(_w)?$/);sp.race='demon';sp.horn=m&&m[1]||'hcurve';sp.wing=!!(m&&m[2]);sp.rc1=okHex(L.rc1);sp.rc2=okHex(L.rc2)}
  if(L.ac&&L.ac!=='none'&&L.ac!=='eyepatch')sp.ac=L.ac;if(L.mk&&L.mk!=='scar'&&L.mk!=='none')sp.mk2=L.mk;
  if(L.race==='demon'||L.race==='beast'){const q=hash(id,17),M=['tribal','veins','scales','abyss'];if(q<(L.race==='demon'?.75:.35))sp.mk=M[Math.floor(hash(id,19)*4)]}
+ // 2.45.1 NPC ในหอคอยเนื้อเรื่อง (L.dgn จาก nlk): ไม่มีเกราะในคลัง → ชุดประจำตัว L.ar (NPC หลัก) หรือชุดตามแบบเดิม L.ot (ทหาร = เกราะเหล็กสีเหล็กเข้ม · ชาวบ้าน = ทูนิก/เสื้อขาด/เสื้อกั๊ก/โค้ต) แทนชุดเริ่มต้น · ot ที่ไม่มีในตาราง = ชุดชาวบ้านสุ่มตาม id · NPC หลักใช้ id คงที่จากชื่อ (L.nid) หน้า/หนวด/ทรงเหมือนกันทุกชั้น · เด็ก (L.kid) ไม่มีหนวดเครา
+ if(L.dgn&&!itm(h.eqp&&h.eqp.a)){const ot=OTM[L.ot]&&DATA.armor[OTM[L.ot]]?L.ot:['tunic','rags','vest','coat'][Math.floor(hash(id,29)*4)%4],a=L.ar&&DATA.armor[L.ar]?L.ar:(OTM[ot]&&DATA.armor[OTM[ot]]?OTM[ot]:null);if(a){sp.ar=a;if(!L.ar&&L.ot==='plate'&&L.cl)sp.tint=okHex(L.cl[0])||null}}
+ if(L.kid)sp.fh='none';
  return sp}
 // NPC (พ่อค้า ทหาร ทูต มาสเตอร์ ฯลฯ): ร่าง v2 · สีชุดตามสีเดิมของ NPC (o.col) · ฮู้ด = ผ้าคลุม · ถืออาวุธตามประเภทเดิม
 const NPCS=new Map();
