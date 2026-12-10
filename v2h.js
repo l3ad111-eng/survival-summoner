@@ -776,7 +776,8 @@ function lobbyFrame(ch,o,name){const R3=ch.R3,sq=(o.sq||0)*RQ,up=(o.up||0)*RQ,dx
  const face=o.b==='z'?'z':o.b==='hp'?'hp':o.b==='st'?'st':(name==='sing'||name==='eat'&&o.R&&o.R[1]<40)?'o':'n';
  const k=baseKey(ch,{P:[sit?-3:cr?-1:0,-(sq+up)-dy,dx],lean:sit?4:cr?14:0,FA:[sit?7:cr?5:0,lo],FB:[sit?7:cr?-3:0,-lo],face,nod:(o.nod||0)*RQ});
  if(o.lift)k[o.lift==='L'?'FBlift':'FAlift']=4;
- const tf=.6;for(const[s,src,inn]of[['A',o.R,o.ri],['B',o.L,o.li]]){if(!src){k[s]=R3[s].hang.slice();continue}const T=toV(src[0]+(o.dx||0),src[1]+(o.dy||0)),sh3=bodyX(R3,k,s,V3.sub(R3[s].sh,R3.pel),tf);
+ if(o.K)Object.assign(k,o.K);
+ const tf=.6;for(const[s,src,inn]of[['A',o.R,o.ri],['B',o.L,o.li]]){const a3=s==='A'?o.A3:o.B3;if(a3){k[s]=V3.sub(a3,bodyX(R3,k,s,V3.sub(R3[s].sh,R3.pel),tf));continue}if(!src){k[s]=R3[s].hang.slice();continue}const T=toV(src[0]+(o.dx||0),src[1]+(o.dy||0)),sh3=bodyX(R3,k,s,V3.sub(R3[s].sh,R3.pel),tf);
   const f=inn==='in'?8:T[1]<sh3[1]?3:5,T3=[f,151-T[1]+f*K,T[0]-56];k[s]=V3.sub(T3,sh3)}
  return k}
 function lobbyAnim(ch,name){const P=PS[name];if(!P)return null;return animOf(ch,'@'+name,ch2=>{const L=P.fr.map(o=>lobbyFrame(ch2,o,name));return{k:L.map((k,i)=>[i/L.length,k,'io']).concat([[1,L[0]]]),n:L.length}})}
@@ -828,7 +829,7 @@ function deathDraw(ch,view,variant,t,seed,ty,lying){const D=DK[variant]||DK.fall
  if(ty==='freeze'&&t>.3)for(let i=0;i<8;i++)out.fillRect(Math.round(56+(hash(seed,i)-.5)*30),Math.round(150-hash(seed,i+3)*30),1,2);
  return SCR[2]}
 // ---------- สถานะต่อสู้ ----------
-let ANID=0;const FXS=new WeakMap(),BT=new WeakMap(),ATK=new WeakMap(),HD=new WeakMap();
+let ANID=0;const HPF=new WeakMap(),HW=new WeakMap();G.V2H_HW=HW;const FXS=new WeakMap(),BT=new WeakMap(),ATK=new WeakMap(),HD=new WeakMap();
 try{const _db=drawBattle;drawBattle=function(t){try{const b=typeof B!=='undefined'?B:null;if(b&&b.hs)for(const u of b.hs){if(!u.h)continue;BT.set(u.h,{hit:u.hit||0,lunge:u.lunge||0,ko:!!u.ko})}}catch(e){}return _db.apply(this,arguments)}}catch(e){}
 function attackU(h,ch,now,bs,o){let a=ATK.get(h);const L=attackAnims(ch);if(!L.length)return null;
  const on=(bs&&bs.lunge>0)||(o.sw&&Math.abs(o.sw)>=1);if(on&&(!a||now-a.t0>a.dur*1000)){a={t0:now,i:a?(a.i+1)%L.length:Math.floor(hash(+h.id||0,11)*L.length),dur:0};ATK.set(h,a)}
@@ -845,7 +846,7 @@ function heading(h,x,y,now,o){if(o.__wx!=null){x=o.__wx;y=o.__wy}const HM=cvMap(
   if(v!==cur){if(e.cv!==v){e.cv=v;e.ct=now}if(now-e.ct>=110||now-e.mv>600)e.view=v}else e.cv=null;
   if(ax>.07&&ax>ay*.35){const nd=e.vx>0?1:-1;if(nd!==e.d){if(e.cd!==nd){e.cd=nd;e.cdt=now}if(now-e.cdt>=90||now-e.mv>600)e.d=nd}else e.cd=0}
   e.mv=now}
- if(o.view==='b')return['back',e.d];if(o.view==='f')return['front',o.dir||1];
+ if(o.view==='b')return['back',e.d];if(o.view==='f')return['front',o.dir||1];if(o.view==='s')return['side',o.dir||e.d];if(o.view==='k')return['back',o.dir||e.d];
  const idle=now-e.mv,od=o.dir||e.d,fight=!!(o._an||o.sh);
  // หยุดเดิน: ค้างทิศเดิมไว้ · ต่อสู้/เพิ่งหยุด → หันข้างไปทางที่เกมกำหนด (หาเป้า) · ว่างนาน → หันหน้ากล้อง
  const R_=(moving||idle<300)?[e.view,e.d,moving]:(fight||idle<2500)?(e.view==='side'||od!==e.d||fight?['side',od]:[e.view,od]):['front',od];if(G.V2H_DBG&&o.__wx!=null)G.V2H_DBG.push([h.id,Math.round(x*10)/10,Math.round(y*10)/10,now|0,R_[0],R_[1],o.dir,o.step!=null?1:0,+e.vx.toFixed(3),+e.vy.toFixed(3)]);return R_}
@@ -856,7 +857,8 @@ function figure(h,o,now){const ch=charOf(h);if(!ch)return null;const sd=side();c
  const small=(o.__k||1)<.5,RCm=cvMap(o.__cv,'rc');
  const cached=(key,make)=>{let r=RCm.get(h);if(r&&r.key===key&&r.ch===ch)return r.cv;const src=make();if(!r){r={cv:mkC(SCW,SCH)};r.g=r.cv.getContext('2d');RCm.set(h,r)}r.key=key;r.ch=ch;r.g.clearRect(0,0,SCW,SCH);r.g.drawImage(src,0,0);return r.cv};
  if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][((id%6)+6)%6],cv=cached('D|'+view+'|'+v6+'|'+(o.dead?1:0),()=>deathDraw(ch,view,v6,o.dead?3:1,id,null,!o.dead));return{cv,top:o.dead?30:24,d:dd}}
- if(o.kneel)an=animOf(ch,'kneel',KNEEL),u=(now/1600)%1;
+ if(o.pk&&!o.lie&&!o.dead){an={k:null,n:1,__pk:1,__id:'pk|'+(o.pkKey!=null?o.pkKey:Math.random())};u=0}
+ else if(o.kneel)an=animOf(ch,'kneel',KNEEL),u=(now/1600)%1;
  else if(o.pose&&!sd){if(o.pose==='sleep'||o.pose==='sky'){const cv=cached('S',()=>deathDraw(ch,'front','fall',1,id,null,true));return{cv,top:24}}
   an=lobbyAnim(ch,o.pose);if(an){const inf=(PXG()&&G.PXF&&G.PXF.POSE&&G.PXF.POSE[o.pose])||{fps:2},f=now/1000*(inf.fps||2)+id*.37,fi=Math.floor(f)%an.n,s=f%1,hs=s<.6?0:EASE.io((s-.6)/.4);u=(fi+hs)/an.n}else an=animOf(ch,'idle',IDLE),u=((now/2600)+id*.13)%1}
  if(!an&&bs&&bs.hit>0){an=animOf(ch,'hurt',HURT);u=cl(1-bs.hit/.3,0,1)}
@@ -872,7 +874,9 @@ function figure(h,o,now){const ch=charOf(h);if(!ch)return null;const sd=side();c
   const atk=!!(an.hits&&an.hits.length)||!!o._an||!!(bs&&bs.hit>0),mov=o.step!=null;
  if(!atk&&small&&!o.sh){const Q=mov?16:an.n?an.n*6:12,uq=Math.floor(u*Q),key=(an.__id||(an.__id=++ANID))+'|'+uq+'|'+view+'|'+(small?1:0);const r=RCm.get(h);
   if(r&&r.key===key&&r.ch===ch)return{cv:r.cv,top:H2+4,d:dd};o.__ck=key}
+  if(an.__pk&&!an.k){const kk=lobbyFrame(ch,o.pk,o.pose||'');an.k=[[0,kk,'lin'],[1,kk]]}
   S=ch.v[view];const O=pose(ch,view,an,u);if(O.k.nod){S.S.bones.head.dy+=O.k.nod;solve(S.S)}
+ try{const bh0=S.S.bones.head;HPF.set(h,{A:O.arm.A.hd.slice(),B:O.arm.B.hd.slice(),EA:O.arm.A.el.slice(),EB:O.arm.B.el.slice(),H:[bh0.wx,bh0.wy],view})}catch(e){}
  const stk=(h.id!=null?h.id:'x')+'|'+view;const FM=cvMap(o.__cv,'fx');let SS=FM.get(h);if(!SS){SS={};FM.set(h,SS)}const ST1=SS[view]||(SS[view]={mir:{},whip:null,tip:[],tsp:0,fx:[],segs:null,lu:-1,lt:now,an:null,lastShot:-1,fired:0,shot:0});const st={[view]:ST1};
  const dt=cl((now-ST1.lt)/1000,0,.06);ST1.lt=now;ST1.sc=o.__k||1;weaponMap(view,O,ST1,an);
  if(an.hits&&an.hits.length&&an.k){if(ST1.an!==an||u<ST1.lu-.2){ST1.an=an;ST1.lu=-1;ST1.shot=0;ST1.fired=0;ST1.lastShot=-1}
@@ -926,7 +930,8 @@ chibi=function(c,x,y,s,h,o){o=o||{};if(!h&&(o.col||o.hood)&&!G.PX_OFF&&FAIL<=200
   if(!F){// ภาพร่าง v2 ยังถอดรหัสไม่เสร็จ: ไม่วาดร่างเก่าแทรก (รอสูงสุด 4 วินาทีต่อตัว แล้วค่อยใช้ของเดิมกันหายถาวร)
    let w=WAIT.get(h);if(w==null){w=now;WAIT.set(h,w)}if(now-w<4000){G.V2H_LAST='wait';return}G.V2H_LAST='old';return _ch.apply(this,arguments)}
   WAIT.delete(h);G.V2H_LAST='v2';
-  const cm=1,k=22*s*cm/H2,ur=h.r>=6&&!o.lie&&!o.dead;if(!o.lie&&!o.dead)drawShadow(c,xx,y,s);
+  const cm=1,k=22*s*cm/H2,ur=h.r>=6&&!o.lie&&!o.dead;
+  {const hp=HPF.get(h);if(hp&&!o.lie&&!o.dead){const dd=F.d||d,W=q=>[xx+dd*(q[0]-56)*k,y+(q[1]-151)*k];HW.set(h,{A:W(hp.A),B:W(hp.B),EA:W(hp.EA),EB:W(hp.EB),H:W(hp.H),view:hp.view,d:dd,k,t:now,x:xx,y})}else HW.delete(h)}if(!o.lie&&!o.dead)drawShadow(c,xx,y,s);
   if(h.aw&&!o.lie&&typeof awAura==='function'){c.save();c.translate(xx,y);try{awAura(c,s,h.aw,now,awCol(h))}catch(e){}c.restore()}
   if(ur&&typeof urBack==='function')try{urBack(c,xx,y,s,h,now,o)}catch(e){}
   if(o.pose&&!side()&&G.PXPROP&&G.PXPROP[o.pose+'_b'])try{G.PXPROP[o.pose+'_b'](c,xx,y,22*s/55,d,now,h,pfi(o.pose,now,h))}catch(e){}
