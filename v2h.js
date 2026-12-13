@@ -545,6 +545,10 @@ const ANAME={},WNAME={},WGAME={};for(const k in DATA.armor)if(DATA.armor[k].n)AN
 const APRE=[['ชุดเกราะ','drop_leather'],['เกราะหนัง','gacha_leather'],['เสื้อคลุมเวท','gacha_robe'],['เสื้อคลุม','drop_robe'],['ผ้าคลุม','gacha_cloak'],['เกราะเหล็ก','gacha_plate'],['เกราะ','drop_plate']];
 const itm=id=>{try{return id!=null&&typeof itemOf==='function'?itemOf(id):null}catch(e){return null}};
 function armorOf(h,L){const it=itm(h.eqp&&h.eqp.a);if(it&&it.n){if(ANAME[it.n])return ANAME[it.n];const g=String(cl(+it.g||0,0,10)).padStart(2,'0');for(const[p,k]of APRE)if(it.n.indexOf(p)===0&&DATA.armor[k+'_'+g])return k+'_'+g}
+ if(it&&['plate','robe','leather','cloak'].includes(it.at)){
+  const alt='gacha_'+it.at+'_'+String(cl(it.g|0,0,10)).padStart(2,'0');
+  if(DATA.armor[alt])return alt
+ }
  return DATA.armor.base_linen?'base_linen':'base_tunic'}// 2.41.0 ไม่ใส่เกราะ = ชุดเริ่มต้นตาม asset (ทูนิกลินิน คาดเอวแดง กางเกง รองเท้าหนัง) ทุกตัว
 function weaponOf(h){const it=itm(h.eqp&&h.eqp.w);if(!it){const wt=h.wp;if(!wt||typeof wt!=='string')return null;const gl=h.wgl!=null&&h.wgl>=0?h.wgl|0:-1,wv=(h.wv|0)%3;
   if(gl>=0&&DATA.wi['g_'+wt+'_'+gl])return'g_'+wt+'_'+gl;return DATA.wi['d_'+wt+'_'+wv+'_0']?'d_'+wt+'_'+wv+'_0':null}return WNAME[it.n]||WGAME[it.wt+'|'+it.wv+'|'+it.g]||(DATA.wi['d_'+it.wt+'_'+(it.wv|0)+'_'+(it.g|0)]?'d_'+it.wt+'_'+(it.wv|0)+'_'+(it.g|0):null)}
@@ -558,6 +562,10 @@ function specOf(h){if(h._npc)return npcSpec(h);const L=h.look||{},id=+(L.dgn&&L.
  if(L.race==='demon'||L.race==='beast'){const q=hash(id,17),M=['tribal','veins','scales','abyss'];if(q<(L.race==='demon'?.75:.35))sp.mk=M[Math.floor(hash(id,19)*4)]}
  // 2.45.1 NPC ในหอคอยเนื้อเรื่อง (L.dgn จาก nlk): ไม่มีเกราะในคลัง → ชุดประจำตัว L.ar (NPC หลัก) หรือชุดตามแบบเดิม L.ot (ทหาร = เกราะเหล็กสีเหล็กเข้ม · ชาวบ้าน = ทูนิก/เสื้อขาด/เสื้อกั๊ก/โค้ต) แทนชุดเริ่มต้น · ot ที่ไม่มีในตาราง = ชุดชาวบ้านสุ่มตาม id · NPC หลักใช้ id คงที่จากชื่อ (L.nid) หน้า/หนวด/ทรงเหมือนกันทุกชั้น · เด็ก (L.kid) ไม่มีหนวดเครา
  if(L.dgn&&!itm(h.eqp&&h.eqp.a)){const ot=OTM[L.ot]&&DATA.armor[OTM[L.ot]]?L.ot:['tunic','rags','vest','coat'][Math.floor(hash(id,29)*4)%4],a=L.ar&&DATA.armor[L.ar]?L.ar:(OTM[ot]&&DATA.armor[OTM[ot]]?OTM[ot]:null);if(a){sp.ar=a;if(!L.ar&&L.ot==='plate'&&L.cl)sp.tint=okHex(L.cl[0])||null}}
+ if(['slim','normal','broad'].includes(L.bd))sp.bd=L.bd;
+ if(sx==='m'&&['none','stubble','mustache','beard','goatee'].includes(L.fh))sp.fh=L.fh;
+ if(L.ac==='eyepatch')sp.ey=11;else if(L.mk==='scar')sp.ey=10;
+ sp.ec2=okHex(L.ec2);sp.equipped=!!itm(h.eqp&&h.eqp.a);
  if(L.kid)sp.fh='none';
  return sp}
 // NPC (พ่อค้า ทหาร ทูต มาสเตอร์ ฯลฯ): ร่าง v2 · สีชุดตามสีเดิมของ NPC (o.col) · ฮู้ด = ผ้าคลุม · ถืออาวุธตามประเภทเดิม
@@ -593,12 +601,213 @@ function msOf(sp){const M=DATA.mside[sp.sx];return M&&M[nearTone(sp.sk)]}
 function closedEyes(sp,ey){if(!sp)return null;const c=mkC(sp.w,sp.h),g=c.getContext('2d');g.drawImage(sp.c,0,0);g.clearRect(0,ey-5-sp.y,sp.w,10);g.fillStyle='#26161e';
  for(const k of[-1,1])for(let dx=0;dx<6;dx++){const x=56+k*(3+dx)-sp.x,y=ey+1+(dx===0||dx===5?1:0)-sp.y;g.fillRect(x,y,1,1)}return{c,x:sp.x,y:sp.y,w:sp.w,h:sp.h}}
 function need(sp){const L=[],B=DATA.body[sp.sx+'_'+sp.bd+'_'+sp.hd],A=DATA.armor[sp.ar],AA=A&&A[sp.sx+'_'+sp.bd],HH=DATA.hair[sp.hair];
- for(const v of['front','side','back']){if(B&&B[v])L.push(B[v][0]);if(AA&&AA[v])L.push(AA[v][0]);if(HH&&HH[v])L.push(HH[v][0]);const R=sp.race&&DATA.race[sp.race];if(R&&R[v])L.push(R[v][0]);const F=sp.race&&sp.race[0]==='b'&&DATA.fur[sp.sx+'_'+sp.bd];if(F&&F[v])L.push(F[v][0])}
+ for(const v of['front','side','back']){if(sp.ac==='wings')L.push(DATA.race.demon[v][0]);
+ if(sp.ac==='cape')L.push(DATA.armor.base_cape_s[sp.sx+'_'+sp.bd][v][0]);
+ if(B&&B[v])L.push(B[v][0]);if(AA&&AA[v])L.push(AA[v][0]);if(HH&&HH[v])L.push(HH[v][0]);const R=sp.race&&DATA.race[sp.race];if(R&&R[v])L.push(R[v][0]);const F=sp.race&&sp.race[0]==='b'&&DATA.fur[sp.sx+'_'+sp.bd];if(F&&F[v])L.push(F[v][0])}
  L.push(DATA.eyes40[sp.sx].img,DATA.mouth[sp.sx].img,DATA.facial.img);const HP=DATA.hphys&&DATA.hphys[sp.hair];if(HP)for(const v in HP)L.push(HP[v][0]);if(sp.mk)for(const v of['front','side','back']){const M=DATA.marks[sp.sx+'_'+sp.bd+'|'+v];if(M)L.push(M[0])}const MS=msOf(sp);if(MS)L.push(MS[0]);if(sp.fh!=='none'&&DATA.fside[sp.hd])L.push(DATA.fside[sp.hd][0]);
  const E=DATA.eyes[sp.sx];if(E)L.push(E[0]);if(sp.w&&DATA.wi[sp.w]){const w=DATA.wi[sp.w];L.push(w.a);if(w.open)L.push(w.open.a)}return L}
+// Painted directly in the existing 112 x 152 skeleton space. Only baked on a wardrobe change.
+function nocturneLook(S,sp,v,mkSp){
+ const side=v==='side',back=v==='back',f=sp.sx==='f',rgb=a=>'rgb('+a.join(',')+')';
+ const ink='#1b1023',gold='#edae64',ice='#ffefbb',wine='#812039',red='#c13a4b',dark='#39162c';
+ const hair=rampFrom(sp.hc).map(rgb),jewel=iris(sp.ec).map(rgb);
+ function stamp(g,x,y,rows,col,m=1){
+  rows.forEach((row,i)=>{for(let j=0;j<row.length;j++)if(col[row[j]]){g.fillStyle=col[row[j]];g.fillRect(x+j*m,y+i,1,1)}})
+ }
+ function edit(p,fn){
+  if(!p)return;
+  const g=p.c.getContext('2d'),im=g.getImageData(0,0,p.w,p.h),d=im.data;
+  for(let i=0;i<d.length;i+=4)if(d[i+3]>100){
+   const x=i/4%p.w,y=Math.floor(i/4/p.w),b=(d[i]*3+d[i+1]*5+d[i+2]*2)/10;
+   const t=fn(x+p.x,y+p.y,b,x,y,p.w,p.h,d,i);
+   if(t){d[i]=t>>16;d[i+1]=(t>>8)&255;d[i+2]=t&255}
+  }
+  g.putImageData(im,0,0)
+ }
+ // Rebuild the portrait at native resolution, retaining the rig's neck, eye and ear anchors.
+ if(!back&&S.head){
+  const skin=skinPal(sp.sk).map(rgb),beast=sp.race&&sp.race.startsWith('b_');
+  const jaw={round:[10,10,9,8,7,5,3],oval:[10,9,9,8,7,6,4,2],heart:[10,9,8,7,6,4,2],square:[10,10,10,9,8,6,4]}[sp.hd]||[10,9,9,8,7,5,3];
+  const widths=[4,6,8,9,10,10,11,11,11,11,11,11,11,10,10,10,...jaw];
+  S.head=markOn(pxSp(27,24,43,45,g=>{
+   g.translate(-43,-45);
+   const px=(x,y,c,w=1)=>{g.fillStyle=c;g.fillRect(x,y,w,1)};
+   for(let j=0;j<widths.length;j++){
+    const y=j+45,w=widths[j],l=side?56-w+Math.max(0,j-13):56-w;
+    const r=side?56+[4,6,8,9,10,10,11,11,11,11,11,10,10,11,12,11,10,10,10,9,9,8,6,4][j]:55+w;
+    const last=j===widths.length-1;
+    px(l,y,skin[0],r-l+1);if(last)break;
+    px(l+1,y,skin[1],r-l-1);
+    if(j>1&&j<widths.length-2){
+     const left=l+2,right=r-(side?1:2);
+     px(left,y,skin[2],right-left+1);
+     if(j>5)px(left+(j>9?0:2),y,skin[3],right-left-(side?0:1)-(j<10?3:0))
+    }
+   }
+   if(!beast)for(const s of side?[-1]:[-1,1])stamp(g,side?55:s<0?46:65,57,
+    ['.oo.','scho','ssdo','sdo.','co..'],{o:skin[0],c:skin[2],s:skin[3],h:skin[4],d:skin[1]},s);
+   if(!side){px(56,60,skin[4]);px(55,61,skin[2],2);px(54,65,skin[2],3)}
+   else px(67,59,skin[4]);
+  }),mkSp)
+ }
+ if(!back){
+  const kind=sp.ey,sharp=[2,5,7,19,21,27,28,30,31,38].includes(kind),sleepy=[3,13,20,22,27].includes(kind);
+  function eyes(mood){return pxSp(27,14,43,51,g=>{
+   g.translate(-43,-51);
+   for(const s of side?[1]:[-1,1]){
+    const x=side?62:s===1?58:53;
+    let [deep,tone,li]=iris(kind===9&&s===-1?sp.ec2||'#ec9b52':sp.ec).map(rgb);
+    const colors={k:'#211423',w:'#fff3e7',d:deep,i:tone,l:li,a:hair[1],p:'#fff9d7',b:skinPal(sp.sk).map(rgb)[1]};
+    if(mood==='hp'||mood==='z'||(mood==='n'&&kind===4)){
+     stamp(g,x,58,mood==='z'?['k...k','.kkk.']:['.kkk.','k...k'],colors,s)
+    }else{
+     // Each of the forty original expression masks has its own brow, lid and iris pattern.
+     const source=G.PXC&&G.PXC.EYES[kind];
+     if(source&&mood==='n'&&![0,2,9,10,11].includes(kind)){
+      const color={b:hair[1],l:colors.k,p:ink,w:colors.w,i:tone,I:li,h:'#fffce0',t:'#81ccfc',g:li,s:colors.b};
+      for(let row=0;row<6;row++){
+       let m=source[1][row].split('').reverse().join('');
+       if(side)m=m.slice(0,4);
+       stamp(g,x,row<2?53+row:55+row,[m],color,s)
+      }
+      if(kind===25)stamp(g,x,58,['rrrr'],{r:'#bd3039'},s);
+      if(kind===18)stamp(g,x+s*2,61,['t','t'],color,s)
+     }else{
+     if(!side){
+      const brow=sharp||!f?['....aa','..aa..','aa....']:kind===6||kind===29?['aa....','..aaaa']:['.aaaa.','a....a'];
+      stamp(g,x,53,brow,colors,s)
+     }else stamp(g,x,54,['aa..','..aa'],colors);
+     const lashes=side?['kkkk','kdpk','widk','.ll.']:sleepy?['.kkkkk','kwidk.','.wll..']:sharp||!f?['...kkk','kkkdkk','wdidw.','.ill..']:['.kkkkk','kdwdk.','wdidw.','.illw.'];
+     stamp(g,x,61-lashes.length,lashes,colors,s);
+     if(mood==='st')stamp(g,x+2*s,58,['.p.','ppp'],colors,s);
+     }
+    }
+    if(f){g.fillStyle='rgba(199,72,72,.24)';g.fillRect(side?60:s>0?61:48,61,3,1)}
+   }
+  })}
+  S.eyes_n=eyes('n');
+  if(kind===10||kind===11){
+   const g=S.head.c.getContext('2d');
+   const patch=pxSp(27,16,43,50,c=>{
+    c.translate(-43,-50);
+    if(kind===10&&!side)stamp(c,47,53,['....a','...a.','...a.','..a..','..a..','.a...','.a...','a....','a....'],{a:'#9e4846'});
+    if(kind===11){
+     stamp(c,side?61:57,55,['.kkkkkk.','kbbbbbbk','kbd dddbk'.replace(' ',''),'kbddddbk','kbddddbk','.kbbbbk.','..kkkk..'],{k:ink,b:'#553039',d:'#291c2b'});
+     for(let i=0;i<12;i++){c.fillStyle=ink;c.fillRect((side?51:46)+i,52+(i>>2),1,2)}
+    }
+   });
+   for(const k of ['n','hp','z','st'])S['eyes_'+k]=ov(k==='n'?S.eyes_n:eyes(k),patch)
+  }
+  else{S.eyes_hp=eyes('hp');S.eyes_z=eyes('z');S.eyes_st=eyes('st')}S.eyes_o=S.eyes_n;
+ }
+ // Curved fringe, fine tapered side locks, broken bands of reflected light.
+ if(!/shaved|bald|^fz_|crew|mohawk|afro/.test(sp.hair)){
+  const sweep=/wolf|messy|curtain|side|wave|wavy|shaggy|spiky/.test(sp.hair);
+  const tips=pxSp(32,27,40,40,g=>{
+   g.translate(-40,-40);
+   const pal={o:hair[0],d:hair[1],m:hair[2],l:hair[3],h:hair[4]};
+   for(const s of side?[-1]:[-1,1]){
+    const x=side?57:s===1?65:46;
+    stamp(g,x,48,['mmlmd','lmhmm','mhhlm','mllmd','mmlmd','dmmlm','odmmd','.dmlm','.omlm','..dmd','..dmd','..omd','...md','...dm','..dm.','..o..'].slice(0,(back?10:f?16:12)),pal,s);
+    if(!side)stamp(g,s===1?58:53,47,['..lll..','.mlhmhl','lhhmlmm','mlmmm.m'],pal,s)
+   }
+   if(!back)stamp(g,side?63:sweep?60:55,46,
+    sweep?['..mllm.','.mmlmmd','.lhmmd.','lhmmd..','mlmmd..','mmmd...','mmd....','md.....','d......']:
+    ['mlmm','mlmm','mhml','mlmm','dmml','dmmm','.dmm','.dmm','..dm','...d'],pal,side?1:sweep?-1:1)
+  });
+  if(S.hp)S.hp.F.push({sp:tips});else S.hair_front=ov(S.hair_front,tips)
+ }
+ if(sp.equipped||sp.ar!=='base_linen'&&sp.ar!=='base_tunic')return;
+ // Travel coat, corded sleeves, boot straps and garnet mantle.
+ const cloth=f?[0x190f23,0x32203e,0x523057,0x734464,0x995c73]:[0x100f21,0x222139,0x313556,0x465475,0x637396];
+ const brass=0xc88952,thread=0xffdb86,leather=0x482738;
+ function tailor(p,type){
+  edit(p,(x,y,b,u,j,w,h,d,i)=>{
+   const k=b<52?0:b<96?1:b<135?2:b<162?3:4;
+   const dx=Math.abs(x-(side?62:55.5)),edge=u===0||u===w-1||!d[i-1]||!d[i+7];
+   if(type==='boot'){
+    if(edge)return cloth[0];
+    if([130,136,144].includes(y))return u===2?thread:brass;
+    if(y===131||y===137||y===145)return leather;
+    return b<40?0x1b1324:b<65?0x382333:0x61404a
+   }
+   if(type==='leg')return b<39?0x151222:b<55?0x292036:0x3b304c;
+   if(edge||k===0)return cloth[0];
+   if(type==='sleeve'){
+    if(j===5||j===17||j===h-3)return u===2?thread:brass;
+    if(j>17)return j===19?0x70413b:leather;
+    if(j<5)return j===1?0xd95655:u<4?0x9b243e:0x621934;
+    return cloth[Math.min(4,k-(u>w/2?1:0))]
+   }
+   if(y>=90&&y<=96)return y===90||y===96?0x2a1828:y===91?brass:y===94?0x814636:leather;
+   if(y>=97){
+    if(j===h-3||dx===2.5)return brass;
+    if(j===h-2||dx<2)return cloth[1];
+    if(j===h-5&&u%4===1)return thread;
+    return cloth[Math.max(1,k-1-((dx+j*.13)%6<2?1:0))]
+   }
+   if(!back&&dx<2)return cloth[1];
+   if(!back&&dx===Math.floor((90-y)*.45)+2.5)return brass;
+   return cloth[Math.max(1,k-1)]
+  })
+ }
+ for(const s of ['L','R']){
+  tailor(S['arm_upper_'+s],'sleeve');tailor(S['leg_upper_'+s],'leg');tailor(S['leg_lower_'+s],'boot');
+  const p=S['arm_lower_'+s];
+  edit(p,(x,y,b,u,j,w,h)=>y>=86&&y<103?(u<1||u>=w-1?0x221425:y===88||y===94||y===101?brass:leather):null)
+ }
+ tailor(S.torso_upper,'coat');tailor(S.torso_lower,'coat');tailor(S.skirt,'coat');
+ const cape=pxSp(34,32,39,66,g=>{
+  g.translate(-39,-66);
+  const colors={o:ink,b:dark,d:wine,r:red,g:gold,h:ice,j:jewel[1],l:jewel[2],s:'#ee7264'};
+  const ox=side?50:43;
+  if(side)stamp(g,47,67,['..obbbbbbbbbbo....','.odrrrrrrrdddbo...','odrrddddddrrrrrro.','odddbbbdddddddggbo','obbrddddddbbbghgbo','.oorrdddbbbbogjgo.','...obbbbbboo.ogo..'],colors);
+  else{
+   stamp(g,ox,67,['......obbbbbbbbbbbbo......','....oodrrrrdddddddrrbo....','..oodrssrrrddddbbdddrdbo..','.odrrddddrrrrrrrrrrrdddbo.','odrddbbddddddddddddbbdrddo','obddrrrddbbbbbbbdrrrdddbbo','.obdddsrrrrddddrrrdddbbbo.','..oobbddddrrrrrddddbbbbo..','....oobbbbdddddbbbbboo....','.......ooobbbbbbooo.......'],colors);
+   if(!back){
+    stamp(g,53,71,['..gg..','.ghhgg','ogjjgo','ogljgo','.ogg..','..g...','..h...'],colors);
+    stamp(g,52,91,['ggghgggg','gobbbbgg','gobgghgg','gobbbbgg','gggggggg'],colors);
+    for(let j=0;j<4;j++)stamp(g,54,79+j*3,['g..g','.gg.'],colors)
+   }
+  }
+ });
+ if(S.skp)for(const [name,part] of Object.entries(S.skp.parts)){tailor(part.sp,'coat');S.skp.parts[name]=rowsOf(part.sp)}
+ S.front=ov(S.front,cape)
+}
+
+// Preserve armour silhouette, heraldry, colours and material. Add clustered
+// highlights to the original pieces before the cloak/skirt physics bake.
+function moonlightGear(p,n,sp){
+ if(!p||!sp.equipped)return p;
+ const ctx=p.c.getContext('2d'),im=ctx.getImageData(0,0,p.w,p.h),d=im.data;
+ const metal=/plate|knight|lord/.test(sp.ar),cloth=/cloak|robe|cape/.test(sp.ar);
+ for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++){
+  const a=4*(j*p.w+i);if(d[a+3]<150)continue;
+  const x=i+p.x,y=j+p.y,b=(d[a]+d[a+1]*2+d[a+2])/4;
+  if(b<32||b>228)continue;
+  let gain=0;
+  const left=i<1||d[a-1]<80,top=j<1||d[a-4*p.w+3]<80,right=i===p.w-1||d[a+7]<80;
+  if(top||left)gain=b>64?(metal?38:19):0;
+  else if(right)gain=-22;
+  else if(n==='torso'){
+   const l=Math.abs(x-55.5),r=Math.floor(l*.55);
+   if(y+r===81||y+r===82)gain=y+r===81?14:-15;
+   else if(l>6||y>=87)gain=-14;
+   else if(x<54&&y<81)gain=14;
+  }else if(/skirt|cape/.test(n)){
+   const a=Math.floor((x-56)*24/(Math.max(0,y-99)*.32+24)+60)%6;
+   gain=a===1?9:a>=4?-13:0;
+  }else if(/arm|leg/.test(n))gain=i<p.w*.3?13:i>p.w*.62?-17:0;
+  if(gain){
+   d[a]+=gain;d[a+1]+=gain;d[a+2]+=gain>0?gain+5:gain+4
+  }
+ }
+ ctx.putImageData(im,0,0);return p
+}
+
 function buildView(sp,v,pal){const RG=DATA.rig[sp.sx+'_'+sp.bd][v],B=DATA.body[sp.sx+'_'+sp.bd+'_'+sp.hd][v],AA=(DATA.armor[sp.ar]||{})[sp.sx+'_'+sp.bd],A=AA&&AA[v],HH=DATA.hair[sp.hair],H=HH&&HH[v];
  const MK=sp.mk&&DATA.marks[sp.sx+'_'+sp.bd+'|'+v],mkSp=MK&&MK[1][sp.mk]?crop(MK[0],MK[1][sp.mk],sp.mk==='veins'?{src:rampFrom(MK[2]||'#d0404e'),dst:rampFrom(sp.ec)}:sp.mk==='tribal'?null:{src:REFS,dst:pal.map(c=>c.map(x=>Math.floor(x*.8)))}):null;
- const skin={src:REFS,dst:pal},bp=n=>B&&B[1][n]?markOn(crop(B[0],B[1][n],skin),mkSp):null,ATR=sp.tint&&A?armorTint(A,sp.tint):null,ap=n=>A&&A[1][n]?crop(A[0],A[1][n],n.indexOf('leg_')===0?null:ATR):null,S={};
+ const skin={src:REFS,dst:pal},bp=n=>B&&B[1][n]?markOn(crop(B[0],B[1][n],skin),mkSp):null,ATR=sp.tint&&A?armorTint(A,sp.tint):null,ap=n=>A&&A[1][n]?moonlightGear(crop(A[0],A[1][n],n.indexOf('leg_')===0?null:ATR),n,sp):null,S={};
  const beast=sp.race&&sp.race[0]==='b',FF=beast&&DATA.fur[sp.sx+'_'+sp.bd],FU=FF&&FF[v],frc=FF&&sp.fur?{src:rampFrom(FF.fur),dst:rampFrom(sp.fur)}:null,fp=n=>FU&&(FU[1][(sp.pat||'solid')+':'+n]||FU[1]['solid:'+n])?crop(FU[0],FU[1][(sp.pat||'solid')+':'+n]||FU[1]['solid:'+n],frc):null;
  for(const s of['L','R'])for(const n of['arm_upper_','arm_lower_','leg_upper_','leg_lower_'])S[n+s]=ov(bp(n+s),fp(n+s),ap(n+s));
  S.torso_lower=ov(bp('torso'),ap('torso_u'));S.torso_upper=ap('torso');S.neck=bp('neck');S.head=beast?(bp('head_none')||bp('head')):bp('head');
@@ -618,6 +827,12 @@ function buildView(sp,v,pal){const RG=DATA.rig[sp.sx+'_'+sp.bd][v],B=DATA.body[s
   if(sp.fh!=='none'){const F=DATA.facial;S.facial=crop(F.img,F.p[sp.fh+'|'+sp.hd],{src:F.ref.map(hexRGB),dst:ramp6(sp.hc)})}}
  if(v==='side'){S.eyes_n=eyesSide(sp,'n');S.eyes_z=eyesSide(sp,'z');const MS=msOf(sp);if(MS){const mrc={src:skinPal(nearTone(sp.sk)),dst:pal};S.mouth_n=crop(MS[0],MS[1][sp.mo],mrc);S.mouth_o=crop(MS[0],MS[1].open,mrc)||S.mouth_n;S.mouth_hp=crop(MS[0],MS[1].smile,mrc)||S.mouth_n}
   if(sp.fh!=='none'&&DATA.fside[sp.hd]){const F=DATA.fside[sp.hd];S.facial=crop(F[0],F[1][sp.fh],{src:ramp6(F[2]),dst:ramp6(sp.hc)})}}
+ if(sp.ac==='wings'&&!S.wings&&!S.back){const D=DATA.race.demon[v];S.wings=ov(crop(D[0],D[1].wing_L),crop(D[0],D[1].wing_R))}
+ if(sp.ac==='cape'&&!S.cape&&!S.capeb&&!S.capeo){
+  const D=DATA.armor.base_cape_s[sp.sx+'_'+sp.bd][v];
+  if(v==='back')S.capeo=crop(D[0],D[1].cape_over);else S.capeb=crop(D[0],D[1].cape_back)
+ }
+ nocturneLook(S,sp,v,mkSp);
  try{S.acc=buildAcc(S,{an:RG.an},v,sp)}catch(e){S.acc=[]}
  for(const s of['L','R']){const ll=S['leg_lower_'+s];if(!ll)continue;const ay=RG.pv['ankle_'+s][1];S['shin_'+s]=cut(ll,0,ay-.5);S['foot_'+s]=cut(ll,ay-.5,400)}
  return{view:v,sp:S,S:makeSkeleton(RG.pv,RG.an),hand:RG.hand,pv:RG.pv,an:RG.an,mir:{}}}
@@ -900,10 +1115,10 @@ function drawShadow(c,x,y,s){c.fillStyle='#0006';c.beginPath();c.ellipse(x,y,5*s
 function nameTag(c,h,o,x,top){if(!o.name)return;c.font=`bold ${o.fs||6}px sans-serif`;c.textAlign='center';c.lineWidth=Math.max(1.5,(o.fs||6)/3);c.strokeStyle='#000b';c.strokeText(o.name,x,top-2);c.fillStyle=h&&h.r>=4&&typeof RC!=='undefined'?RC[h.r]:'#f3ecff';c.fillText(o.name,x,top-2)}
 // 2.41.0 ขยาย/ย่อภาพตัวละครให้หน้าไม่เพี้ยน: ขยายแบบเท่ากันทุกพิกเซลเป็นจำนวนเต็มเท่าก่อน (ทุกพิกเซลของ sprite โผล่ครบ ขนาดเท่ากัน) แล้วเกลี่ยส่วนที่เหลือ · ถ้าต้องย่อ ใช้เกลี่ยแบบนุ่ม (ไม่ทิ้งแถว/คอลัมน์)
 const UPC=[];function upC(n){let e=UPC[n];if(!e){const cv=mkC(SCW*n,SCH*n),g=cv.getContext('2d');g.imageSmoothingEnabled=false;e=UPC[n]={cv,g}}return e}
-function blit(c,cv,x,y,k,d){c.save();const sm=c.imageSmoothingEnabled,sq=c.imageSmoothingQuality;c.translate(x,y);c.scale(d,1);
+function blit(c,cv,x,y,k,d){c.save();const sm=c.imageSmoothingEnabled,sq=c.imageSmoothingQuality;c.translate(Math.round(x),Math.round(y));c.scale(d,1);
  let E=k;try{const t=c.getTransform();E=k*Math.sqrt(Math.abs(t.a*t.d-t.b*t.c))}catch(e){}
  const X=-(56+OXs)*k,Y=-(151+OYs)*k,W=SCW*k,H=SCH*k;
- if(G.V2H_NN||!(E>0)){c.imageSmoothingEnabled=false;c.drawImage(cv,X,Y,W,H)}
+ if(G.V2H_NN!==false||!(E>0)){c.imageSmoothingEnabled=false;c.drawImage(cv,X,Y,W,H)}
  else{const n=Math.floor(E+1e-3);
   if(n>=1&&Math.abs(E-n)<.02){c.imageSmoothingEnabled=false;c.drawImage(cv,X,Y,W,H)}
   else if(n>=2){const u=upC(Math.min(n,6)),m=Math.min(n,6);u.g.clearRect(0,0,SCW*m,SCH*m);u.g.drawImage(cv,0,0,SCW*m,SCH*m);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(u.cv,X,Y,W,H)}
@@ -1028,6 +1243,38 @@ const ACC={
  wings(P,G,v){},cape(P,G,v){},none(){}};
 const ACK={hood:'hood',wizhat:'wizhat',helm:'helm',horns:'horns',crown:'crown',circlet:'circlet',wrap:'wrap',straw:'straw',beret:'beret',witchhat:'witchhat',tophat:'tophat',kabuto:'kabuto',feather:'feather',ninjahood:'ninjahood',bandana:'bandana',turban:'turban',catears:'catears',flower:'flower',plague:'plague',pirhat:'pirhat',glasses:'glasses',monocle:'monocle',mask:'mask',earring:'earring',halo:'halo',scarf:'scarf',veil:'veil'};
 const MKK={rune:'rune',tear:'tear',stitch:'stitch',paint:'paint'};
+// Bring the legacy accessory collection across to the head bone.
+const oldHats='goggles sailorcap chefhat cowboy ribbon beanie bunnyband thorncrown halo2 trapper shako facemask mushroom ngob earflower mitre cnhat masque cap flowercrown'.split(' ');
+oldHats.forEach((name,j)=>{
+ ACK[name]=name;
+ ACC[name]=(P,H,v)=>{
+  const A=G.PXC,id=20+j,hat=A.HATS[id],face=j===11||j===17;
+  if(BACK(v)&&face)return;
+  const L={m:new Uint8Array(A.W*A.H),l:new Int8Array(A.W*A.H)},pal=A.palette({hat:id});
+  hat[1].f(L);
+  for(let i=0;i<L.m.length;i++)if(L.m[i]){
+   const mat=A.MATS[L.m[i]-1];if(mat==='hair')continue;
+   const x=i%A.W-20,y=Math.floor(i/A.W);
+   if(SIDE(v)&&face&&x<0)continue;
+   if(BACK(v)&&j===0&&y>14)continue;
+   const k=SIDE(v)&&face?1:1.46,xx=Math.round(x*k),ww=Math.round((x+1)*k)-xx;
+   const yy=Math.round(y*1.25),hh=Math.round((y+1)*1.25)-yy;
+   if(j===17&&y>=20&&y<=21&&mat==='dark')continue;
+   P.r(H.cx+xx+(SIDE(v)&&face?4:0),H.top+yy-12,ww,hh,pal[mat][L.l[i]])
+  }
+  if(j!==17)P.outline('#1a1122');
+  if([1,2,3,5,9,10,12,13,15,16,18].includes(j))return{clip:H.top+4}
+ }
+});
+for(const [name,rows] of Object.entries({freckle:['a..a.','..a..'],plaster:['..bcc','.bcbb','cbb..'],tattoo:['...a','..aa','aaa.','.a..','..a.']})){
+ MKK[name]=name;ACC[name]=(P,H,v)=>{
+  if(BACK(v))return;
+  for(const s of name==='freckle'&&!SIDE(v)?[-1,1]:[1])rows.forEach((row,y)=>[...row].forEach((c,x)=>{
+   if(c!=='.')P.p(H.cx+(SIDE(v)?2:4)*s+x*s,H.ey+2+y,c==='a'?name==='tattoo'?'#50325c':'#a05546':c==='b'?'#d39c74':'#ffe1b1')
+  }))
+ }
+}
+
 function buildAcc(S,V,view,sp){const L=[];if(sp.ac&&ACK[sp.ac]){const fn=ACC[ACK[sp.ac]];const s=accSprite(fn,{sp:S,an:V.an},view,sp.ac==='catears'?sp.hc:sp.acol);if(s)L.push(s)}
  if(sp.ac2&&ACK[sp.ac2]){const s=accSprite(ACC[ACK[sp.ac2]],{sp:S,an:V.an},view,sp.acol2);if(s)L.push(s)}
  if(sp.mk2&&MKK[sp.mk2]){const s=accSprite(ACC[MKK[sp.mk2]],{sp:S,an:V.an},view);if(s)L.push(s)}return L}
