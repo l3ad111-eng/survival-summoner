@@ -31,10 +31,89 @@ function sampleK(keys,u){let i=0;while(i<keys.length-2&&u>keys[i+1][0])i++;const
 // ---------- ท่า ----------
 // A/B = ตำแหน่งมือเทียบไหล่ของมือนั้น (แกนโลก) · W = ทิศอาวุธ · P = เชิงกราน [f,u,l] · lean = เอนหน้า · tw = บิดตัว (+ = ไหล่มือหลักไปหน้า) · FA/FB = เท้า [Δf,Δl]
 const ang=v=>Math.atan2(v[1],v[0]);
-function PR(view,p){if(view==='side')return[56+p[0],151-p[1]];if(view==='front')return[56+p[2],151-p[1]+p[0]*K];return[56-p[2],151-p[1]-p[0]*K]}
-function PV(view,v){if(view==='side')return[v[0],-v[1]];if(view==='front')return[v[2],-v[1]+v[0]*K];return[-v[2],-v[1]-v[0]*K]}
-function depth(view,v){if(view==='side')return v[2];if(view==='front')return v[0];return -v[0]}
-const BN=(view,s)=>view==='back'?(s==='A'?'L':'R'):(s==='A'?'R':'L');
+// ชุดทดลอง 8 ทิศ ปิดด้วย ?turn8=0
+const turn8=(()=>{try{const p=new URLSearchParams(location.search).get('turn8');if(p==='0'||p==='1')localStorage.setItem('ss_turn8',p);return localStorage.getItem('ss_turn8')!=='0'}catch(_){return true}})();
+const rear8=v=>v==='back'||v==='br',diag8=v=>v==='fr'||v==='br';
+function point8(v,p){
+ const s=v==='br'?-1:1;
+ return [.67*p[0]+.76*s*p[2],-p[1]+(.74*s*p[0]-.61*p[2])*K]
+}
+function newHeading8(e,now){
+ const ax=Math.abs(e.vx),ay=Math.abs(e.vy),ang=Math.atan2(ay,ax);
+ const old=diag8(e.view)?1:e.view==='side'?0:2;
+ const a=Math.abs(ang-old*Math.PI/4)<.502?old:Math.round(ang*4/Math.PI);
+ const v=a===0?'side':a===1?(e.vy>0?'fr':'br'):(e.vy>0?'front':'back');
+ const d=a===2?1:e.vx<0?-1:1;
+ if(e.view===v&&e.d===d){e.pending=null;return}
+ if(e.pending!==v+d){e.pending=v+d;e.from=now}
+ if(now-e.from>=56||now-e.mv>400){e.view=v;e.d=d;e.pending=null}
+}
+function step8(ch,old){
+ const a=ch.R3.A.hang,b=ch.R3.B.hang,L=[];
+ for(let j=0;j<16;j++){
+  const p=j*Math.PI/8,s=Math.sin(p),d=Math.cos(p);
+  L.push({P:[0,-1.24*d*d,1.05*d],FA:[7*d,0],FB:[-7*d,0],FAlift:Math.max(0,-s)*3.8,FBlift:Math.max(0,s)*3.8,
+    tw:4*d,lean:1.3,sl:.65*s,hd:.5*s,A:V3.add(a,[-6*d,.8*d*d,0]),B:V3.add(b,[6*d,.8*d*d,0])})
+ }
+ return {...old,k:loopK(ch,L,'lin')}
+}
+// ชิ้นส่วนมุมเฉียงใช้โครงหน้าและชุดเดียวกับตัวหลัก แยกกระดูกกับฟิสิกส์แต่ละมุม
+function buildTurn8(ch,v,left){
+ const key=v+(left?'L':'');if(ch.v[key])return ch.v[key];
+ const sp={...ch.sp,_left8:left},base=v==='fr'?'front':v==='br'?'back':v;
+ const V=buildView(sp,base,ch.pal),S=V.sp;
+ if(diag8(v)){
+  const rear=rear8(v);
+  function fold(p,ratio,offset){
+   if(!p)return p;
+   const x=Math.round(56+(p.x-56)*ratio+offset),w=Math.max(1,Math.round(p.w*ratio));
+   return pxSp(w,p.h,x,p.y,g=>{g.imageSmoothingEnabled=false;g.drawImage(p.c,0,0,w,p.h)})
+  }
+  for(const n of ['torso_upper','torso_lower','front','back','capef','capeb','capeo','skirt','skirtb','wings','tail','neck'])if(S[n]){
+   S[n]=fold(S[n],n==='wings'?.77:.89,n==='tail'?-4:n==='front'&&!rear?2:0)
+  }
+  for(const n of ['mouth_n','mouth_o','mouth_hp','facial','eyes_n','eyes_z','eyes_o','eyes_hp','eyes_st']){
+   if(S[n])S[n]=fold(S[n],n.startsWith('mouth')?1:.83,4)
+  }
+  if(!rear&&S.head){
+   const H=S.head,g=H.c.getContext('2d'),im=g.getImageData(0,0,H.w,H.h),d=im.data;
+   const sk=ch.pal,beast=sp.race&&sp.race.startsWith('b_');
+   for(let y=10;y<H.h;y++){
+    const off=Math.max(0,Math.floor((y-13)*.43));let l=0,r=H.w-1;
+    const i=x=>(y*H.w+x)*4;
+    while(l<r&&!d[i(l)+3])l++;while(r>l&&!d[i(r)+3])r--;
+    if(l===r)continue;
+    for(let x=l;x<=r+off&&x<H.w;x++){
+     if(x<l+off){d[i(x)+3]=0;continue}
+     const b=x===l+off||x===r+off?0:x<l+off+3?1:2;
+     if(x<=l+off+2||x>=r){d.set(sk[b],i(x));d[i(x)+3]=255}
+    }
+   }
+   g.putImageData(im,0,0);
+   if(!beast){g.fillStyle='rgb('+sk[2].join(',')+')';g.fillRect(49-H.x,58-H.y,3,4)}
+  }
+  for(const n of ['hair_mid','hair_front'])if(S[n])S[n]=fold(S[n],.97,rear?-1:2);
+  if(S.hp)for(const sg of S.hp.F)if(sg.sp)sg.sp=fold(sg.sp,.97,rear?-1:2);
+  for(const a of S.acc||[])a.x+=rear?-1:2;
+ }
+ if(!S.wings&&sp.wing&&v==='side'){
+  const W=ch.v.back.sp.wings;
+  if(W){const w=Math.round(W.w*.41);S.wings=pxSp(w,W.h,55-w,W.y,g=>{g.imageSmoothingEnabled=false;g.drawImage(W.c,0,0,W.w/2,W.h,0,0,w,W.h)})}
+ }
+ V.view=v;ch.v[key]=V;return V
+}
+function footOrigin8(c,x,y){
+ const t=c.getTransform();if(t.b||t.c||!t.a||!t.d)return c.translate(x,y);
+ c.translate((Math.round(t.a*x+t.e)-t.e)/t.a,(Math.round(t.d*y+t.f)-t.f)/t.d)
+}
+
+function PR(view,p){
+if(diag8(view)){const q=point8(view,p);return [56+q[0],151+q[1]]}if(view==='side')return[56+p[0],151-p[1]];if(view==='front')return[56+p[2],151-p[1]+p[0]*K];return[56-p[2],151-p[1]-p[0]*K]}
+function PV(view,v){
+if(diag8(view))return point8(view,v);if(view==='side')return[v[0],-v[1]];if(view==='front')return[v[2],-v[1]+v[0]*K];return[-v[2],-v[1]-v[0]*K]}
+function depth(view,v){
+if(diag8(view))return .74*(view==='fr'?1:-1)*v[0]-.67*v[2];if(view==='side')return v[2];if(view==='front')return v[0];return -v[0]}
+const BN=(view,s)=>rear8(view)?(s==='A'?'L':'R'):(s==='A'?'R':'L');
 function ik3(T,L1,L2,pole,lim){let d=V3.len(T),over=0;const dm=(L1+L2)*(lim||.995);if(d>dm){over=d-dm;T=V3.mul(T,dm/d);d=dm}if(d<.001)d=.001;const n=V3.nrm(T);
  let p=V3.sub(pole,V3.mul(n,V3.dot(pole,n)));if(V3.len(p)<.001)p=[0,-1,0];p=V3.nrm(p);const c=(L1*L1+d*d-L2*L2)/(2*L1*d),A=Math.acos(Math.max(-1,Math.min(1,c)));
  return{E:V3.add(V3.mul(n,Math.cos(A)*L1),V3.mul(p,Math.sin(A)*L1)),T,over}}
@@ -656,7 +735,7 @@ function nocturneLook(S,sp,v,mkSp){
    g.translate(-43,-51);
    for(const s of side?[1]:[-1,1]){
     const x=side?62:s===1?58:53;
-    let [deep,tone,li]=iris(kind===9&&s===-1?sp.ec2||'#ec9b52':sp.ec).map(rgb);
+    let [deep,tone,li]=iris(kind===9&&s===(sp._left8?1:-1)?sp.ec2||'#ec9b52':sp.ec).map(rgb);
     const colors={k:'#211423',w:'#fff3e7',d:deep,i:tone,l:li,a:hair[1],p:'#fff9d7',b:skinPal(sp.sk).map(rgb)[1]};
     if(mood==='hp'||mood==='z'||(mood==='n'&&kind===4)){
      stamp(g,x,58,mood==='z'?['k...k','.kkk.']:['.kkk.','k...k'],colors,s)
@@ -690,9 +769,9 @@ function nocturneLook(S,sp,v,mkSp){
    const g=S.head.c.getContext('2d');
    const patch=pxSp(27,16,43,50,c=>{
     c.translate(-43,-50);
-    if(kind===10&&!side)stamp(c,47,53,['....a','...a.','...a.','..a..','..a..','.a...','.a...','a....','a....'],{a:'#9e4846'});
-    if(kind===11){
-     stamp(c,side?61:57,55,['.kkkkkk.','kbbbbbbk','kbd dddbk'.replace(' ',''),'kbddddbk','kbddddbk','.kbbbbk.','..kkkk..'],{k:ink,b:'#553039',d:'#291c2b'});
+    if(kind===10&&(!side||sp._left8))stamp(c,sp._left8?60:47,53,['....a','...a.','...a.','..a..','..a..','.a...','.a...','a....','a....'],{a:'#9e4846'});
+    if(kind===11&&!(side&&sp._left8)){
+     stamp(c,side?61:sp._left8?47:57,55,['.kkkkkk.','kbbbbbbk','kbd dddbk'.replace(' ',''),'kbddddbk','kbddddbk','.kbbbbk.','..kkkk..'],{k:ink,b:'#553039',d:'#291c2b'});
      for(let i=0;i<12;i++){c.fillStyle=ink;c.fillRect((side?51:46)+i,52+(i>>2),1,2)}
     }
    });
@@ -859,21 +938,30 @@ function attackAnims(ch){const id=ch.w,it=id&&WP[id]&&WP[id].it,cat=it?it.anim:'
  ANC.set(key,L);return L}
 // ---------- วาด (แปลงด้วย transform ของแคนวาส · ไม่สร้างภาพหมุนค้างไว้) ----------
 let g_=null;
-function drawAt(g,sp,deg,pv,wx,wy,fx,fy,mir){if(!sp)return;g.save();g.translate(Math.round(wx),Math.round(wy));if(deg)g.rotate(Math.round(deg)*D2R);if(fx!=null&&(fx!==1||fy!==1||mir))g.scale(mir?-fx:fx,fy);g.drawImage(sp.c,Math.round(sp.x-pv[0]),Math.round(sp.y-pv[1]));g.restore()}
+function drawAt(g,sp,deg,pv,wx,wy,fx,fy,mir){if(!sp)return;
+if(G.SSRender?.fast&&!Math.round(deg)&&(fx==null||fx===1&&fy===1&&!mir)){
+ g.drawImage(sp.c,Math.round(wx)+Math.round(sp.x-pv[0]),Math.round(wy)+Math.round(sp.y-pv[1]));return}g.save();g.translate(Math.round(wx),Math.round(wy));if(deg)g.rotate(Math.round(deg)*D2R);if(fx!=null&&(fx!==1||fy!==1||mir))g.scale(mir?-fx:fx,fy);g.drawImage(sp.c,Math.round(sp.x-pv[0]),Math.round(sp.y-pv[1]));g.restore()}
 function drawLimb(g,V,spn,pvA,pvB,a2,b2){const sp=V.sp[spn];if(!sp)return;const r=[pvB[0]-pvA[0],pvB[1]-pvA[1]],v=[b2[0]-a2[0],b2[1]-a2[1]],deg=(ang(v)-ang(r))/D2R,sc=cl(Math.hypot(v[0],v[1])/(Math.hypot(r[0],r[1])||1),.35,1.35);
- g.save();g.translate(Math.round(a2[0]),Math.round(a2[1]));g.rotate(Math.round(deg)*D2R);g.scale(1,Math.round(sc*20)/20);g.drawImage(sp.c,Math.round(sp.x-pvA[0]),Math.round(sp.y-pvA[1]));g.restore()}
+ if(G.SSRender?.fast&&Math.round(deg)===0&&Math.round(sc*20)===20){
+ g.drawImage(sp.c,Math.round(a2[0])+Math.round(sp.x-pvA[0]),Math.round(a2[1])+Math.round(sp.y-pvA[1]));return}
+g.save();g.translate(Math.round(a2[0]),Math.round(a2[1]));g.rotate(Math.round(deg)*D2R);g.scale(1,Math.round(sc*20)/20);g.drawImage(sp.c,Math.round(sp.x-pvA[0]),Math.round(sp.y-pvA[1]));g.restore()}
 function drawArm(g,ch,V,O,s){const A=O.arm[s];if(!A||A.cut)return;const n=A.bn,pv=V.pv;drawLimb(g,V,'arm_upper_'+n,pv['shoulder_'+n],pv['elbow_'+n],A.anc,A.el);drawLimb(g,V,'arm_lower_'+n,pv['elbow_'+n],V.hand[n],A.el,A.hd)}
 function drawShin(g,V,O,s){const L=O.leg[s];if(!L)return;const n=L.bn,pv=V.pv;drawLimb(g,V,'shin_'+n,pv['knee_'+n],pv['ankle_'+n],L.kn,L.an);
  const f=V.sp['foot_'+n];if(f){const a=pv['ankle_'+n];g.drawImage(f.c,Math.round(f.x+L.an[0]-a[0]),Math.round(f.y+L.an[1]-a[1]))}}
 function drawThigh(g,V,O,s){const L=O.leg[s];if(!L)return;const n=L.bn,pv=V.pv;drawLimb(g,V,'leg_upper_'+n,pv['hip_'+n],pv['knee_'+n],L.hip,L.kn)}
 const BONE2=Object.assign({},BONE_OF,{capef:'chest',skirt:'body',skirtb:'body',tail:'body',wings:'chest',ears:'head',horns:'head',mouth:'head',eyes_n:'head',eyes_z:'head',eyes_hp:'head',eyes_st:'head',eyes_o:'head',mouth_n:'head',mouth_hp:'head',mouth_o:'head',facial:'head',mane:'head'});
 function drawB(g,V,list,off){const B=V.S.bones;for(const n of list){const sp=V.sp[n];if(!sp)continue;const b=B[BONE2[n]];if(!b)continue;const o=off&&off[n]||[0,0];
- g.save();g.translate(Math.round(b.wx+o[0]),Math.round(b.wy+o[1]));if(b.wa)g.rotate(Math.round(b.wa)*D2R);g.drawImage(sp.c,Math.round(sp.x-b.rx),Math.round(sp.y-b.ry));g.restore()}}
+ if(G.SSRender?.fast&&!Math.round(b.wa)){
+ g.drawImage(sp.c,Math.round(b.wx+o[0])+Math.round(sp.x-b.rx),Math.round(b.wy+o[1])+Math.round(sp.y-b.ry));continue}
+g.save();g.translate(Math.round(b.wx+o[0]),Math.round(b.wy+o[1]));if(b.wa)g.rotate(Math.round(b.wa)*D2R);g.drawImage(sp.c,Math.round(sp.x-b.rx),Math.round(sp.y-b.ry));g.restore()}}
 // ผมพลิ้ว: โซ่ชิ้นผมหมุนสะสมตามแรงเฉื่อยของหัว (สปริงมุม · ไม่มีภาพหมุนค้าง)
 function hairDraw(g,V,S,side){const L=V.sp.hp&&V.sp.hp[side];if(!L||!L.length)return;const b=V.S.bones.head,a0=(b.wa||0)*D2R,ca=Math.cos(a0),sa=Math.sin(a0),X=p=>[b.wx+(p[0]-b.rx)*ca-(p[1]-b.ry)*sa,b.wy+(p[0]-b.rx)*sa+(p[1]-b.ry)*ca],HS=S&&S.hs;
- L.forEach((sg,si)=>{if(sg.sp){const q=sg.sp;g.save();g.translate(Math.round(b.wx),Math.round(b.wy));if(a0)g.rotate(Math.round(b.wa||0)*D2R);g.drawImage(q.c,Math.round(q.x-b.rx),Math.round(q.y-b.ry));g.restore();return}
+ L.forEach((sg,si)=>{if(sg.sp){const q=sg.sp;
+if(G.SSRender?.fast&&!Math.round(b.wa)){g.drawImage(q.c,Math.round(b.wx)+Math.round(q.x-b.rx),Math.round(b.wy)+Math.round(q.y-b.ry));return}g.save();g.translate(Math.round(b.wx),Math.round(b.wy));if(a0)g.rotate(Math.round(b.wa||0)*D2R);g.drawImage(q.c,Math.round(q.x-b.rx),Math.round(q.y-b.ry));g.restore();return}
   const th=HS&&HS[side+si]||null;let p=X(sg.links[0].pv),c=0;
-  sg.links.forEach((l,i)=>{c+=th?th.t[i]||0:0;const ang=a0+c,cs=Math.cos(ang),sn=Math.sin(ang);if(l.sp){g.save();g.translate(Math.round(p[0]),Math.round(p[1]));g.rotate(Math.round(ang/D2R)*D2R);g.drawImage(l.sp.c,Math.round(l.sp.x-l.pv[0]),Math.round(l.sp.y-l.pv[1]));g.restore()}
+  sg.links.forEach((l,i)=>{c+=th?th.t[i]||0:0;const ang=a0+c,cs=Math.cos(ang),sn=Math.sin(ang);if(l.sp&&G.SSRender?.fast&&Math.round(ang/D2R)===0){
+ g.drawImage(l.sp.c,Math.round(p[0])+Math.round(l.sp.x-l.pv[0]),Math.round(p[1])+Math.round(l.sp.y-l.pv[1]))
+ }else if(l.sp){g.save();g.translate(Math.round(p[0]),Math.round(p[1]));g.rotate(Math.round(ang/D2R)*D2R);g.drawImage(l.sp.c,Math.round(l.sp.x-l.pv[0]),Math.round(l.sp.y-l.pv[1]));g.restore()}
    const r=[l.nx[0]-l.pv[0],l.nx[1]-l.pv[1]];p=[p[0]+r[0]*cs-r[1]*sn,p[1]+r[0]*sn+r[1]*cs]})})}
 function hairStep(V,S,acc,dt,t){const L=V.sp.hp;if(!L)return;S.hs=S.hs||{};for(const side of['B','M','F'])(L[side]||[]).forEach((sg,si)=>{if(!sg.links)return;const k=side+si,P=sg.ph,n=sg.links.length;let st=S.hs[k];if(!st)st=S.hs[k]={t:new Array(n).fill(0),w:new Array(n).fill(0)};
  for(let i=0;i<n;i++){const f=(1+i*.6)*(P.mass||1),down=sg.links[i].nx[1]-sg.links[i].pv[1]>=0?1:-1;st.w[i]+=(-(P.stiff||.3)*.55*st.t[i]+acc[0]*.0024*f*down-acc[1]*.0008*f*Math.sign(sg.links[i].nx[0]-sg.links[i].pv[0]||0)+(P.wind||.4)*.0016*Math.sin(t*1.9+i*.8+k.length))*Math.min(2,dt*30);
@@ -941,11 +1029,13 @@ function drawBow(g,ch,view,O,S){const W=WP[AN.w];if(!W||!W.spT)return;const bw=O
  if(bw.arrow>.5){const tip=P(V3.add(bw.nock3,V3.mul(F,26)));lineP(g,nk,tip,'#d8cfb4',1);pxl(g,tip[0],tip[1],'#dfe6ee')}lineP(g,top,nk,'#efe6cc',1);lineP(g,nk,bot,'#efe6cc',1);fing(g,ch,h)}
 // ตัวละครทั้งตัว (ลำดับความลึกเหมือนหน้าทดสอบ) · cut = ชิ้นที่ขาดออก (ไม่วาดติดตัว)
 function renderFig(g,ch,view,O,an,S,face,vis){g_=g;AN=an;const V=ch.v[view],k=O.k,hide=n=>vis?vis[n]===false:false;
- const ho=null,fc=face||k.face||'n',mo=fc==='hp'?'mouth_hp':fc==='o'?'mouth_o':'mouth_n',eyes=view==='back'?[]:view==='front'?[mo,'facial','eyes_'+fc]:[mo,'facial',fc==='z'||fc==='hp'?'eyes_z':'eyes_n'];
+ const ho=null,fc=face||k.face||'n',mo=fc==='hp'?'mouth_hp':fc==='o'?'mouth_o':'mouth_n',eyes=rear8(view)?[]:(view==='front'||view==='fr')?[mo,'facial','eyes_'+fc]:[mo,'facial',fc==='z'||fc==='hp'?'eyes_z':'eyes_n'];
  const AC=V.sp.acc||[],hb=V.S.bones.head,clipY=AC.reduce((m,a)=>a.clip!=null?Math.max(m,a.clip):m,-1e9),cw=clipY>-1e9?clipY+(hb.wy-hb.ry):null;
  const hclip=f=>{if(cw==null)return f();g.save();g.beginPath();g.rect(-OXs-50,cw,SCW+100,SCH+100);g.clip();f();g.restore()};
- const accD=()=>{for(const a of AC){g.save();g.translate(Math.round(hb.wx),Math.round(hb.wy));if(hb.wa)g.rotate(Math.round(hb.wa)*D2R);g.drawImage(a.c,Math.round(a.x-hb.rx),Math.round(a.y-hb.ry));g.restore()}};
- const head=()=>{if(hide('head'))return;drawB(g,V,['front']);if(view!=='back')drawB(g,V,['mane']);hclip(()=>hairDraw(g,V,S,'M'));drawB(g,V,['head',...eyes]);hclip(()=>{drawB(g,V,['hair_mid','hair_front'],ho);hairDraw(g,V,S,'F')});if(view==='back')drawB(g,V,['mane']);drawB(g,V,['ears','horns'],ho);accD()};
+ const accD=()=>{for(const a of AC){
+if(G.SSRender?.fast&&!Math.round(hb.wa)){
+ g.drawImage(a.c,Math.round(hb.wx)+Math.round(a.x-hb.rx),Math.round(hb.wy)+Math.round(a.y-hb.ry));continue}g.save();g.translate(Math.round(hb.wx),Math.round(hb.wy));if(hb.wa)g.rotate(Math.round(hb.wa)*D2R);g.drawImage(a.c,Math.round(a.x-hb.rx),Math.round(a.y-hb.ry));g.restore()}};
+ const head=()=>{if(hide('head'))return;drawB(g,V,['front']);if(!rear8(view))drawB(g,V,['mane']);hclip(()=>hairDraw(g,V,S,'M'));drawB(g,V,['head',...eyes]);hclip(()=>{drawB(g,V,['hair_mid','hair_front'],ho);hairDraw(g,V,S,'F')});if(rear8(view))drawB(g,V,['mane']);drawB(g,V,['ears','horns'],ho);accD()};
  const W=O.W;
  const itemA=()=>{if(hide('armA')||an.bow||an.worn||!W||!O.wr)return;if(S.segs)drawTrailH(g,S,'A');const A=O.arm.A,r=O.wr;drawAt(g,W.sp,r.deg,r.g,A.hd[0],A.hd[1],r.fx,r.fy,r.mir);
   if(an.whip&&S.whip){whipDraw(g,S);fing(g,ch,A.hd);return}fing(g,ch,A.hd);
@@ -962,16 +1052,16 @@ function renderFig(g,ch,view,O,an,S,face,vis){g_=g;AN=an;const V=ch.v[view],k=O.
  if(view!=='side'){if(O.d3&&W&&!an.worn)behA=depth(view,V3.sub(V3.add(O.arm.A.hand3,V3.mul(O.d3,16)),O.chest3))<-4;
   const bp=an.bow&&O.bow?O.bow.grip3:an.book&&O.book3?O.book3:O.d3b?V3.add(O.arm.B.hand3,V3.mul(O.d3b,8)):O.arm.B.hand3;behB=(an.bow||an.book||an.shield||O.W2)?depth(view,V3.sub(bp,O.chest3))<-3:false}
  const bFront=view==='side'&&(an.bow||an.shield||an.book||O.W2)&&(((an.book&&O.book3)?O.book3[0]:O.arm.B.hand3[0])-O.chest3[0])>3;
- if(S.fx&&(k.circle||0)>.02)magicCircle(g,view,O,k.circle,RT);if(S.fx&&view==='back')fxDraw(g,S,O,view,1);
- if(view!=='back'){if(!hide('upper'))drawB(g,V,['wings','back']);if(!hide('torso'))drawB(g,V,['tail'])}if(view!=='back'&&!hide('upper')){if(V.sp.cape)drawCape(g,V.sp.cape,S&&S.cl&&S.cl.cape,V.S.bones);else sway(g,V,'capeb','chest',S)}if(!hide('torso')){if(V.sp.skp)drawSkirt(g,V.sp.skp,S&&S.cl&&S.cl.sk,V.S.bones,'back');sway(g,V,'skirtb','body',S)}if(!hide('head')){const hb0=V.S.bones.head,AC0=V.sp.acc||[],cy0=AC0.reduce((m,a)=>a.clip!=null?Math.max(m,a.clip):m,-1e9);if(cy0>-1e9){g.save();g.beginPath();g.rect(-OXs-50,cy0+(hb0.wy-hb0.ry),SCW+100,SCH+100);g.clip()}drawB(g,V,['hair_back']);hairDraw(g,V,S,'B');if(cy0>-1e9)g.restore()}
+ if(S.fx&&(k.circle||0)>.02)magicCircle(g,view,O,k.circle,RT);if(S.fx&&rear8(view))fxDraw(g,S,O,view,1);
+ if(!rear8(view)){if(!hide('upper'))drawB(g,V,['wings','back']);if(!hide('torso'))drawB(g,V,['tail'])}if(!rear8(view)&&!hide('upper')){if(V.sp.cape)drawCape(g,V.sp.cape,S&&S.cl&&S.cl.cape,V.S.bones);else sway(g,V,'capeb','chest',S)}if(!hide('torso')){if(V.sp.skp)drawSkirt(g,V.sp.skp,S&&S.cl&&S.cl.sk,V.S.bones,'back');sway(g,V,'skirtb','body',S)}if(!hide('head')){const hb0=V.S.bones.head,AC0=V.sp.acc||[],cy0=AC0.reduce((m,a)=>a.clip!=null?Math.max(m,a.clip):m,-1e9);if(cy0>-1e9){g.save();g.beginPath();g.rect(-OXs-50,cy0+(hb0.wy-hb0.ry),SCW+100,SCH+100);g.clip()}drawB(g,V,['hair_back']);hairDraw(g,V,S,'B');if(cy0>-1e9)g.restore()}
  if(behA)itemA();if(behB)itemB();
  if(view==='side'){arm('B');if(!bFront)itemB();shin('B');thigh('B');shin('A');if(!hide('torso'))drawB(g,V,['torso_lower']);thigh('A')}
  else{shin('A');shin('B');if(!hide('torso'))drawB(g,V,['torso_lower']);thigh('A');thigh('B')}
- if(!hide('torso')){if(V.sp.skp)drawSkirt(g,V.sp.skp,S&&S.cl&&S.cl.sk,V.S.bones,'front');sway(g,V,'skirt','body',S)}if(!hide('upper')){drawB(g,V,['torso_upper']);if(view==='back'){if(V.sp.cape)drawCape(g,V.sp.cape,S&&S.cl&&S.cl.cape,V.S.bones);else sway(g,V,'capeo','chest',S)}drawB(g,V,['capef']);if(view==='back')drawB(g,V,['back','wings']);drawB(g,V,['neck'])}if(view==='back'&&!hide('torso'))drawB(g,V,['tail']);
+ if(!hide('torso')){if(V.sp.skp)drawSkirt(g,V.sp.skp,S&&S.cl&&S.cl.sk,V.S.bones,'front');sway(g,V,'skirt','body',S)}if(!hide('upper')){drawB(g,V,['torso_upper']);if(rear8(view)){if(V.sp.cape)drawCape(g,V.sp.cape,S&&S.cl&&S.cl.cape,V.S.bones);else sway(g,V,'capeo','chest',S)}drawB(g,V,['capef']);if(rear8(view))drawB(g,V,['back','wings']);drawB(g,V,['neck'])}if(rear8(view)&&!hide('torso'))drawB(g,V,['tail']);
  if(view==='side'){head();if(bFront)itemB();arm('A');itemA()}
  else{const ord=['A','B'].sort((x,y)=>depth(view,O.arm[x].hand3)-depth(view,O.arm[y].hand3)),bh=s=>depth(view,V3.sub(O.arm[s].hand3,O.chest3))<-6;
   const one=s=>{arm(s);if(s==='A'&&!behA)itemA();if(s==='B'&&!behB)itemB()};for(const s of ord)if(bh(s))one(s);head();for(const s of ord)if(!bh(s))one(s)}
- if(S.fx){chanFx(g,view,O,k);fxDraw(g,S,O,view,view==='back'?2:0)}}
+ if(S.fx){chanFx(g,view,O,k);fxDraw(g,S,O,view,rear8(view)?2:0)}}
 // ---------- ท่าทั่วไป (ยืน เดิน เจ็บ คุกเข่า) ----------
 const HANG=r=>r.hang;
 function baseKey(ch,o){const R3=ch.R3;return Object.assign({P:[0,0,0],lean:0,tw:0,sl:0,FA:[0,0],FB:[0,0],hd:0,A:R3.A.hang.slice(),B:R3.B.hang.slice()},o||{})}
@@ -979,7 +1069,7 @@ const KC=new Map();
 function animOf(ch,name,build){const key=ch.sp.sx+ch.sp.bd+'|'+name;let a=KC.get(key);if(!a){a=build(ch);a.hits=a.hits||[];KC.set(key,a)}return a}
 const loopK=(ch,keys,ez)=>{const n=keys.length;return keys.map((k,i)=>[i/n,baseKey(ch,k),ez||'io']).concat([[1,baseKey(ch,keys[0])]])};
 const IDLE=ch=>({k:loopK(ch,[{P:[0,0,0]},{P:[0,-.8,0],A:V3.add(ch.R3.A.hang,[0,.5,.6]),B:V3.add(ch.R3.B.hang,[0,.5,-.6])}])});
-const WALK=ch=>{const a=ch.R3.A.hang,b=ch.R3.B.hang,K=[];for(let i=0;i<4;i++){const s=i<2?1:-1,m=i%2;K.push(m?{P:[0,-1.6,0],FA:[0,0],FB:[0,0],FAlift:s<0?3:0,FBlift:s>0?3:0,A:a,B:b}:{P:[0,0,0],FA:[7*s,0],FB:[-7*s,0],A:V3.add(a,[-6*s,1,0]),B:V3.add(b,[6*s,1,0])})}return{k:loopK(ch,K,'lin')}};
+const WALK=ch=>{const r=baseWalk8(ch);return turn8?step8(ch,r):r};const baseWalk8=ch=>{const a=ch.R3.A.hang,b=ch.R3.B.hang,K=[];for(let i=0;i<4;i++){const s=i<2?1:-1,m=i%2;K.push(m?{P:[0,-1.6,0],FA:[0,0],FB:[0,0],FAlift:s<0?3:0,FBlift:s>0?3:0,A:a,B:b}:{P:[0,0,0],FA:[7*s,0],FB:[-7*s,0],A:V3.add(a,[-6*s,1,0]),B:V3.add(b,[6*s,1,0])})}return{k:loopK(ch,K,'lin')}};
 const HURT=ch=>({k:[[0,baseKey(ch,{}),'out'],[.25,baseKey(ch,{P:[-3,-1.5,0],lean:-12,A:[-4,-14,6],B:[-4,-14,-6],FB:[4,0],face:'z'}),'io'],[1,baseKey(ch,{}),'io']]});
 const KNEEL=ch=>({k:[[0,baseKey(ch,{P:[2,-17,0],lean:12,FA:[9,0],FB:[-9,0],A:[6,-16,2],B:[6,-16,-2]}),'io'],[1,baseKey(ch,{P:[2,-17.5,0],lean:13,FA:[9,0],FB:[-9,0],A:[6,-16,2],B:[6,-16,-2]})]]});
 const UPR={staff:1,spear:1,scepter:1,scythe:1,bow:1,crossbow:1,sniper:1,hmg:1};
@@ -1048,7 +1138,7 @@ let ANID=0;const HPF=new WeakMap(),HW=new WeakMap();G.V2H_HW=HW;const FXS=new We
 try{const _db=drawBattle;drawBattle=function(t){try{const b=typeof B!=='undefined'?B:null;if(b&&b.hs)for(const u of b.hs){if(!u.h)continue;BT.set(u.h,{hit:u.hit||0,lunge:u.lunge||0,ko:!!u.ko})}}catch(e){}return _db.apply(this,arguments)}}catch(e){}
 function attackU(h,ch,now,bs,o){let a=ATK.get(h);const L=attackAnims(ch);if(!L.length)return null;
  const on=(bs&&bs.lunge>0)||(o.sw&&Math.abs(o.sw)>=1);if(on&&(!a||now-a.t0>a.dur*1000)){a={t0:now,i:a?(a.i+1)%L.length:Math.floor(hash(+h.id||0,11)*L.length),dur:0};ATK.set(h,a)}
- if(!a)return null;const an=L[a.i];a.dur=Math.min(1.25,an.d*.62+.22);const p=(now-a.t0)/1000/a.dur;if(p>1)return null;return{an,u:cl(p,0,1)}}
+ if(!a||turn8&&a.tw===1)return null;const an=L[a.i];a.dur=Math.min(1.25,an.d*.62+.22);const p=(now-a.t0)/1000/a.dur;if(p>1)return null;return{an,u:cl(p,0,1)}}
 const CVS=new WeakMap();function cvMap(cv,name){let m=CVS.get(cv||G);if(!m){m={};CVS.set(cv||G,m)}return m[name]||(m[name]=new WeakMap())}
 function heading(h,x,y,now,o){if(o.__wx!=null){x=o.__wx;y=o.__wy}const HM=cvMap(o.__cv,'hd');let L=HM.get(h);if(!L){L=[];HM.set(h,L)}
  // หลายช่องต่อ (แคนวาส,ตัวละคร): ตัวเดียวกันถูกวาดหลายจุดในแคนวาสเดียว หรือ NPC ใช้ลุคร่วมกัน → แยกตามตำแหน่งที่ใกล้สุด
@@ -1057,21 +1147,23 @@ function heading(h,x,y,now,o){if(o.__wx!=null){x=o.__wx;y=o.__wy}const HM=cvMap(
  const dtm=now-e.t;if(dtm>=30){const dx=x-e.x,dy=y-e.y,k=Math.min(1,dtm/120);if(Math.hypot(dx,dy)<40){e.vx=e.vx*(1-k)+dx/dtm*16*k;e.vy=e.vy*(1-k)+dy/dtm*16*k}else{e.vx=0;e.vy=0}e.x=x;e.y=y;e.t=now}
  const sp=Math.hypot(e.vx,e.vy),moving=o.step!=null?sp>.08:sp>(o.__wx!=null?.07:.25);
  // ทิศเดินแบบนิ่ง: ต้องเห็นทิศใหม่ต่อเนื่องสักพักก่อนเปลี่ยน (กันสั่น/สลับซ้ายขวาเพราะโดนเพื่อนดัน)
- if(moving){const ax=Math.abs(e.vx),ay=Math.abs(e.vy),cur=e.view;let v=ax>ay*(cur==='side'?.72:1.3)?'side':e.vy>0?'front':'back';
+ if(turn8&&moving){newHeading8(e,now);e.mv=now}else if(moving){const ax=Math.abs(e.vx),ay=Math.abs(e.vy),cur=e.view;let v=ax>ay*(cur==='side'?.72:1.3)?'side':e.vy>0?'front':'back';
   if(v!==cur){if(e.cv!==v){e.cv=v;e.ct=now}if(now-e.ct>=110||now-e.mv>600)e.view=v}else e.cv=null;
   if(ax>.07&&ax>ay*.35){const nd=e.vx>0?1:-1;if(nd!==e.d){if(e.cd!==nd){e.cd=nd;e.cdt=now}if(now-e.cdt>=90||now-e.mv>600)e.d=nd}else e.cd=0}
   e.mv=now}
- if(o.view==='b')return['back',e.d];if(o.view==='f')return['front',o.dir||1];if(o.view==='s')return['side',o.dir||e.d];if(o.view==='k')return['back',o.dir||e.d];
+ if(turn8&&diag8(o.view))return[o.view,o.dir||1];
+if(o.view==='b')return['back',e.d];if(o.view==='f')return['front',o.dir||1];if(o.view==='s')return['side',o.dir||e.d];if(o.view==='k')return['back',o.dir||e.d];
  const idle=now-e.mv,od=o.dir||e.d,fight=!!(o._an||o.sh);
  // หยุดเดิน: ค้างทิศเดิมไว้ · ต่อสู้/เพิ่งหยุด → หันข้างไปทางที่เกมกำหนด (หาเป้า) · ว่างนาน → หันหน้ากล้อง
- const R_=(moving||idle<300)?[e.view,e.d,moving]:(fight||idle<2500)?(e.view==='side'||od!==e.d||fight?['side',od]:[e.view,od]):['front',od];if(G.V2H_DBG&&o.__wx!=null)G.V2H_DBG.push([h.id,Math.round(x*10)/10,Math.round(y*10)/10,now|0,R_[0],R_[1],o.dir,o.step!=null?1:0,+e.vx.toFixed(3),+e.vy.toFixed(3)]);return R_}
+ const R_=(moving||idle<300||turn8&&idle<2500&&!fight)?[e.view,e.d,moving]:(fight||idle<2500)?(e.view==='side'||od!==e.d||fight?['side',od]:[e.view,od]):['front',od];if(G.V2H_DBG&&o.__wx!=null)G.V2H_DBG.push([h.id,Math.round(x*10)/10,Math.round(y*10)/10,now|0,R_[0],R_[1],o.dir,o.step!=null?1:0,+e.vx.toFixed(3),+e.vy.toFixed(3)]);return R_}
 // ---------- จุดต่อเข้าเกม ----------
 let READY=false,FAIL=0;const PXG=()=>G.PXGAME,side=()=>{const p=PXG();return!!(p&&p.PXM&&p.PXM.side)};
-function figure(h,o,now){const ch=charOf(h);if(!ch)return null;const sd=side();const HDg=sd?['side',o.dir||1]:heading(h,o.__x,o.__y,now,o);if(HDg[2]&&o.step==null&&o.__wx!=null&&!o.lie&&!o.dead)o.step=now/90+(+h.id||0);let view=HDg[0],dd=HDg[1],an=null,u=0,face=null,S=null,wi=null;RT=now/1000;
+function figure(h,o,now){let ch=charOf(h);if(!ch)return null;const sd=side();const HDg=sd?['side',o.dir||1]:heading(h,o.__x,o.__y,now,o);if(HDg[2]&&o.step==null&&o.__wx!=null&&!o.lie&&!o.dead)o.step=now/90+(+h.id||0);let view=HDg[0],dd=HDg[1],an=null,u=0,face=null,S=null,wi=null;RT=now/1000;
  const bs=BT.get(h),id=+h.id||0;
  const small=(o.__k||1)<.5,RCm=cvMap(o.__cv,'rc');
  const cached=(key,make)=>{let r=RCm.get(h);if(r&&r.key===key&&r.ch===ch)return r.cv;const src=make();if(!r){r={cv:mkC(SCW,SCH)};r.g=r.cv.getContext('2d');RCm.set(h,r)}r.key=key;r.ch=ch;r.g.clearRect(0,0,SCW,SCH);r.g.drawImage(src,0,0);return r.cv};
- if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][((id%6)+6)%6],cv=cached('D|'+view+'|'+v6+'|'+(o.dead?1:0),()=>deathDraw(ch,view,v6,o.dead?3:1,id,null,!o.dead));return{cv,top:o.dead?30:24,d:dd}}
+ if(turn8&&(o.dead||o.lie)&&diag8(view))view=view==='br'?'back':'front';
+if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][((id%6)+6)%6],cv=cached('D|'+view+'|'+v6+'|'+(o.dead?1:0),()=>deathDraw(ch,view,v6,o.dead?3:1,id,null,!o.dead));return{cv,top:o.dead?30:24,d:dd}}
  if(o.pk&&!o.lie&&!o.dead){an={k:null,n:1,__pk:1,__id:'pk|'+(o.pkKey!=null?o.pkKey:Math.random())};u=0}
  else if(o.kneel)an=animOf(ch,'kneel',KNEEL),u=(now/1600)%1;
  else if(o.pose&&!sd){if(o.pose==='sleep'||o.pose==='sky'){const cv=cached('S',()=>deathDraw(ch,'front','fall',1,id,null,true));return{cv,top:24}}
@@ -1079,21 +1171,27 @@ function figure(h,o,now){const ch=charOf(h);if(!ch)return null;const sd=side();c
  if(!an&&bs&&bs.hit>0){an=animOf(ch,'hurt',HURT);u=cl(1-bs.hit/.3,0,1)}
  if(!an&&o._an==='hurt'){an=animOf(ch,'hurt',HURT);u=cl(((o._fi|0)+.5)/3*.6,0,1)}
  if(!an&&o._an==='attack'){const L=attackAnims(ch);let a=ATK.get(h);const fi=o._fi|0;if(!a||a.tw!==1||fi<a.fi||now-a.tc>600){a={tw:1,i:a&&a.tw===1?(a.i+1)%L.length:Math.floor(hash(id,11)*L.length),fi,tc:now,fd:90,t0:now};ATK.set(h,a)}
-  if(fi!==a.fi){a.fd=cl(now-a.tc,30,220);a.fi=fi;a.tc=now}const fr=cl((now-a.tc)/a.fd,0,1);an=L[a.i];u=cl((fi+fr)/6,0,1)}
+  if(fi!==a.fi){a.fd=cl(now-a.tc,30,220);a.fi=fi;a.tc=now}const fr=cl((now-a.tc)/a.fd,0,1);an=L[a.i];u=turn8&&Number.isFinite(o._phase8)?cl(o._phase8,0,1):cl((fi+fr)/6,0,1)}
  if(!an&&o.__u!=null){const L=attackAnims(ch);an=L[(o.__ai||0)%L.length];u=o.__u}
  if(!an){const A=attackU(h,ch,now,bs,o);if(A){an=A.an;u=A.u}}
  // ท่าโจมตี/เจ็บนอกล็อบบี้ (หอคอย บุก ดวล ฯลฯ): หันข้างเข้าหาศัตรูตามทิศ dir ให้เห็นวงฟันชัด
- if(an&&!sd&&(o._an||(an.hits&&an.hits.length))&&!o.pose)view='side';
+ if(an&&!sd&&(o._an||(an.hits&&an.hits.length))&&!o.pose){view='side';if(turn8)dd=o.dir||dd}
  if(!an&&o.step!=null){const it=o.wp&&ch.w&&WP[ch.w]&&WP[ch.w].it;if(it){const cat=it.anim,H0=HOLD(ch,cat).k[0][1];an=animOf(ch,'walkw|'+ch.w,ch2=>{const A=WALK(ch2);for(const q of A.k){q[1].A=H0.A.slice();q[1].W=H0.W.slice()}A.w=ch.w;A.flip=cat==='scythe'&&it.blade_side==='left'?1:0;return A})}else an=animOf(ch,'walk',WALK);u=((o.step%TAU)+TAU)%TAU/TAU}
  if(!an){if(o.wp&&ch.w){const it=WP[ch.w]&&WP[ch.w].it,cat=it?it.anim:'sword';an=animOf(ch,'hold|'+ch.w,ch2=>Object.assign(HOLD(ch2,cat),{w:ch.w,flip:cat==='scythe'&&it.blade_side==='left'?1:0}))}else an=animOf(ch,'idle',IDLE);u=((now/2600)+id*.13)%1}
   const atk=!!(an.hits&&an.hits.length)||!!o._an||!!(bs&&bs.hit>0),mov=o.step!=null;
- if(!atk&&small&&!o.sh){const Q=mov?16:an.n?an.n*6:12,uq=Math.floor(u*Q),key=(an.__id||(an.__id=++ANID))+'|'+uq+'|'+view+'|'+(small?1:0);const r=RCm.get(h);
+ if(turn8){
+ if(diag8(view)||view==='side'&&dd<0){
+ const left=dd<0&&[9,10,11].includes(ch.sp.ey),V=buildTurn8(ch,view,left);
+ if(left)ch=V.unit8||(V.unit8={...ch,v:{...ch.v,[view]:V}})
+ }
+}
+if(!atk&&small&&!o.sh){const Q=mov?(turn8?36:16):an.n?an.n*6:12,uq=Math.floor(u*Q),key=(an.__id||(an.__id=++ANID))+'|'+uq+'|'+view+'|'+(small?1:0);const r=RCm.get(h);
   if(r&&r.key===key&&r.ch===ch)return{cv:r.cv,top:H2+4,d:dd};o.__ck=key}
   if(an.__pk&&!an.k){const kk=lobbyFrame(ch,o.pk,o.pose||'');an.k=[[0,kk,'lin'],[1,kk]]}
   S=ch.v[view];const O=pose(ch,view,an,u);if(O.k.nod){S.S.bones.head.dy+=O.k.nod;solve(S.S)}
  try{const bh0=S.S.bones.head;HPF.set(h,{A:O.arm.A.hd.slice(),B:O.arm.B.hd.slice(),EA:O.arm.A.el.slice(),EB:O.arm.B.el.slice(),H:[bh0.wx,bh0.wy],view})}catch(e){}
  const stk=(h.id!=null?h.id:'x')+'|'+view;const FM=cvMap(o.__cv,'fx');let SS=FM.get(h);if(!SS){SS={};FM.set(h,SS)}const ST1=SS[view]||(SS[view]={mir:{},whip:null,tip:[],tsp:0,fx:[],segs:null,lu:-1,lt:now,an:null,lastShot:-1,fired:0,shot:0});const st={[view]:ST1};
- const dt=cl((now-ST1.lt)/1000,0,.06);ST1.lt=now;ST1.sc=o.__k||1;weaponMap(view,O,ST1,an);
+ if(turn8&&SS.last8!==view){ST1.px=ST1.py=ST1.hx=ST1.hy=null;ST1.vx=ST1.vy=0;SS.last8=view}const dt=cl((now-ST1.lt)/1000,0,.06);ST1.lt=now;ST1.sc=o.__k||1;weaponMap(view,O,ST1,an);
  if(an.hits&&an.hits.length&&an.k){if(ST1.an!==an||u<ST1.lu-.2){ST1.an=an;ST1.lu=-1;ST1.shot=0;ST1.fired=0;ST1.lastShot=-1}
   for(const hh of an.hits)if(ST1.lu<hh.t&&u>=hh.t)try{spawnHit(ch,view,O,ST1,an,hh,{u})}catch(e){}
   try{ST1.segs=trailSegs(ch,view,an,{u},ST1)}catch(e){ST1.segs=null}
@@ -1115,7 +1213,7 @@ function drawShadow(c,x,y,s){c.fillStyle='#0006';c.beginPath();c.ellipse(x,y,5*s
 function nameTag(c,h,o,x,top){if(!o.name)return;c.font=`bold ${o.fs||6}px sans-serif`;c.textAlign='center';c.lineWidth=Math.max(1.5,(o.fs||6)/3);c.strokeStyle='#000b';c.strokeText(o.name,x,top-2);c.fillStyle=h&&h.r>=4&&typeof RC!=='undefined'?RC[h.r]:'#f3ecff';c.fillText(o.name,x,top-2)}
 // 2.41.0 ขยาย/ย่อภาพตัวละครให้หน้าไม่เพี้ยน: ขยายแบบเท่ากันทุกพิกเซลเป็นจำนวนเต็มเท่าก่อน (ทุกพิกเซลของ sprite โผล่ครบ ขนาดเท่ากัน) แล้วเกลี่ยส่วนที่เหลือ · ถ้าต้องย่อ ใช้เกลี่ยแบบนุ่ม (ไม่ทิ้งแถว/คอลัมน์)
 const UPC=[];function upC(n){let e=UPC[n];if(!e){const cv=mkC(SCW*n,SCH*n),g=cv.getContext('2d');g.imageSmoothingEnabled=false;e=UPC[n]={cv,g}}return e}
-function blit(c,cv,x,y,k,d){c.save();const sm=c.imageSmoothingEnabled,sq=c.imageSmoothingQuality;c.translate(Math.round(x),Math.round(y));c.scale(d,1);
+function blit(c,cv,x,y,k,d){c.save();const sm=c.imageSmoothingEnabled,sq=c.imageSmoothingQuality;if(turn8)footOrigin8(c,x,y);else c.translate(Math.round(x),Math.round(y));c.scale(d,1);
  let E=k;try{const t=c.getTransform();E=k*Math.sqrt(Math.abs(t.a*t.d-t.b*t.c))}catch(e){}
  const X=-(56+OXs)*k,Y=-(151+OYs)*k,W=SCW*k,H=SCH*k;
  if(G.V2H_NN!==false||!(E>0)){c.imageSmoothingEnabled=false;c.drawImage(cv,X,Y,W,H)}
@@ -1171,7 +1269,7 @@ function wIconURL(it,bg){const k=wKeyOfItem(it);if(!k)return null;const ck=k+'|'
 try{const _wi=wIcon;wIcon=function(it){try{const u=it&&wIconURL(it,true);if(u){const g=it.g|0,SG=typeof SGC!=='undefined'?SGC:['#8a8a8a'],C=SG[g]||'#888';
   return`<img src="${u}" alt="" style="width:40px;height:40px;vertical-align:middle;border-radius:8px;background:#0007;border:1.5px solid ${C};box-shadow:0 0 ${g>=4?6+g:0}px ${C}88;margin-right:4px">`}}catch(e){}return _wi.apply(this,arguments)}}catch(e){}
 G.V2H_wIcon=(c,it,x,y,size)=>{const u=wIconURL(it,false);if(!u)return false;let I=WIC2.get('img|'+u);if(!I){I=new Image();I.src=u;WIC2.set('img|'+u,I)}if(!I.complete)return false;c.save();c.imageSmoothingEnabled=false;c.drawImage(I,x-size/2,y-size/2,size,size);c.restore();return true};
-G.V2H={DATA,charOf,specOf,figure,deathDraw,PS,on:true,ready:()=>READY};
+G.V2H={DATA,charOf,specOf,figure,deathDraw,PS,on:true,turn8,ready:()=>READY};
 
 // ===================== v2h: ของสวมหัว/เครื่องประดับ/รอยบนหน้า (พิกเซลอาร์ตเส้นเดียวกับร่าง v2 · 3 มุม) =====================
 // ทุกชิ้นวาดเป็นพิกเซลจริง (ไม่มีเส้นเบลอ) ขอบเข้ม 1 พิกเซล + เงา/ไฮไลต์ 3 โทน · ผูกกับกระดูกหัว · หมวกที่คลุมหัวซ่อนผมส่วนที่ทับ
