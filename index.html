@@ -13910,7 +13910,7 @@ document.addEventListener('visibilitychange',()=>{if(!AU.ac)return;try{if(docume
 // =====================================================================
 (function(){const T=window.AU.T,add=d=>{T[d.id]=d};
 // 1 หน้าแรก — บัลลังก์เถ้าธุลี
-add({id:'title',n:'บัลลังก์เถ้าธุลี',key:'D',mode:'aeo',bpm:66,beats:4,sub:2,vol:.85,atm:'wind',
+add({id:'title',n:'Blade of the Forgotten Heir',key:'D',mode:'aeo',bpm:66,beats:4,sub:2,vol:0,atm:'',
  S:{A:{bars:8,ch:'1 6 3 7 1 6 4 5M'},B:{bars:8,ch:'4 1 6 5M 4 6 7 1'},C:{bars:8,ch:'6 7 1 1 6 7 5M 5M'}},
  L:{org:{t:'pad',i:'organ',o:3,v:.55},dr:{t:'drone',i:'drone',o:2,v:.45},bel:{t:'hit',i:'bell',o:4,e:2,len:5,v:.45},
   cho:{t:'pad',i:'choir',o:4,v:.5,vc:[1,2,3],lv:2},hrp:{t:'arp',i:'harp',o:4,p:'01232123',lv:2,v:.35,only:['B','C'],pan:-.3},
@@ -56590,12 +56590,14 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
     const _origVol  = G.AU.vol;
     G.AU.play = function(id, fade){
       if(id === 'title'){
-        try{ if(_origStop) _origStop.call(G.AU); }catch(e){}
+        try{ if(G.AU.cur && _origStop) _origStop.call(G.AU); }catch(e){}
+        try{ if(G.AU.ac && G.AU.mus) G.AU.mus.gain.setTargetAtTime(0, G.AU.ac.currentTime, 0.05); }catch(e){}
         G.AU.scene = 'title';
-        startLoginBgm(fade || 1.2);
+        if(!active || (el && el.paused)) startLoginBgm(fade || 1.2);
         return;
       }
       stopLoginBgm(0.8);
+      try{ _origVol.call(G.AU); }catch(e){}
       return _origPlay.apply(G.AU, arguments);
     };
     G.AU.stop = function(){
@@ -56605,6 +56607,7 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
     G.AU.vol = function(){
       const r = _origVol.apply(G.AU, arguments);
       if(active || isOnTitle()){
+        try{ if(G.AU.ac && G.AU.mus) G.AU.mus.gain.setTargetAtTime(0, G.AU.ac.currentTime, 0.05); }catch(e){}
         const tv = wantVol();
         if(tv > 0 && !document.hidden) startLoginBgm(0.35);
         else if(el) fadeTo(0, 250, true);
@@ -56639,7 +56642,12 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
     if(document.hidden){ try{ el.pause(); }catch(e){} }
     else if((active || isOnTitle()) && wantVol() > 0){ startLoginBgm(0.5); }
   });
-  if(isOnTitle() && wantVol() > 0){ startLoginBgm(1.0); }
+  if(isOnTitle()){
+    try{ if(G.AU && G.AU.cur) G.AU.stop(); }catch(e){}
+    try{ if(G.AU && G.AU.ac && G.AU.mus) G.AU.mus.gain.setTargetAtTime(0, G.AU.ac.currentTime, 0.02); }catch(e){}
+    try{ if(typeof bgmStop === 'function') bgmStop(); }catch(e){}
+    if(wantVol() > 0) startLoginBgm(1.0);
+  }
 })();
 </script>
 </body></html>
