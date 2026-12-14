@@ -26032,7 +26032,7 @@ function ntHeroTag(n){
 }
 const NT={
  s:n=>[n,''],
- w:n=>{const w=R&&WX[R.wx];return[(w&&w[1]?w[1]+' ':'')+'สภาพอากาศประจำชั้น',n]},
+ w:n=>{const w=R&&WX[R.wx],ic=w&&w[1]?w[1]+' ':'';return[R&&R.fb?`${ic}สภาพอากาศสนามรบ · ${R.fbNt>.25?'🌙 กลางคืน':'☀️ กลางวัน'}`:`${ic}สภาพอากาศประจำชั้น`,n]},
  a:n=>[`${ntHeroTag(n)} ปลุกพลังที่หลับใหล!`,'ก้าวข้ามขีดจำกัดในช่วงความเป็นความตาย'],
  c:n=>[`${ntHeroTag(n)} อยู่ในช่วงความเป็นความตาย`,'ชีวิตของเขาตกอยู่ในอันตรายอย่างยิ่ง'],
  d:n=>[`${ntHeroTag(n)} ได้กลับสู่อ้อมแขนของเทพธิดา`,'จิตวิญญาณนักสู้ของเขาจะถูกจดจำไว้ชั่วนิรันดร์'],
@@ -35394,18 +35394,16 @@ function fbStart(cfg){if(!FBS.on||fbBusy())return false;const team=(cfg.team||[]
   if(atk||ar)for(const a of R.hs)R.fx.push({x:a.x,y:a.y-4,t:1.2,ring:1,c:'#7ac8ff',r:14});
   if(typeof pxSetup==='function'&&PREP.on)try{pxSetup()}catch(e){}R.px0=1;
   if(window.TLIGHT&&!window.TLIGHT._fb){const _t=window.TLIGHT;window.TLIGHT=function(){if(R&&R.fb&&!(R.night>.08))return;return _t.apply(this,arguments)};window.TLIGHT._fb=1}
-   const _fbWxI=fbWxMeta(R);
-  ui();try{const t=document.querySelector('#dgov .tt');if(t)t.innerHTML=`<b>${esc(cfg.title)}</b><small>${esc(cfg.sub||'สนามรบล็อบบี้')}${!wp?` · ${_fbWxI.ic} ${_fbWxI.nm} · ${_fbWxI.ni} ${_fbWxI.nt}`:''}</small>`;const q=document.querySelector('#dgov .pb.r');if(q)q.textContent=cfg.quitT||'ถอยหนี'}catch(e){}
-   try{if(window.AU26WX)AU26WX(R.wx==='clear'?null:R.wx)}catch(e){}
-  if(wp){R.bt=3;fbW3Hold(1);cap([cfg.title,cfg.sub||'มอนสเตอร์กำลังเข้ามา! ตั้งรับ!'],2.6)}else if(cfg.watch){R.bt=1e9;cap([cfg.wT||'รอฝ่ายตั้งรับตอบสนอง',`${_fbWxI.ic} ${_fbWxI.nm} · ${_fbWxI.ni} ${_fbWxI.nt} — ${_fbWxI.fx}`],4)}else fbCount();
+  const _wxD=WX[R.wx]||WX.clear,_ntI=R.fbNt>.25?'🌙 กลางคืน':'☀️ กลางวัน';
+  ui();try{const t=document.querySelector('#dgov .tt');if(t)t.innerHTML=`<b>${esc(cfg.title)}</b><small>${esc(cfg.sub||'สนามรบล็อบบี้')}${!wp?` · ${_wxD[1]} ${_ntI}`:''}</small>`;const q=document.querySelector('#dgov .pb.r');if(q)q.textContent=cfg.quitT||'ถอยหนี'}catch(e){}
+  try{if(window.AU26WX)AU26WX(R.wx==='clear'?null:R.wx)}catch(e){}
+  if(!wp&&WX[R.wx]){after(.8,()=>{if(R&&!R.over&&WX[R.wx])note('w',WX[R.wx][2])});after(.2,()=>{if(R&&!R.over&&WX[R.wx])lg(`${WX[R.wx][1]} สภาพอากาศ (${_ntI}): ${WX[R.wx][2]}`)})}
+  if(wp){R.bt=3;fbW3Hold(1);cap([cfg.title,cfg.sub||'มอนสเตอร์กำลังเข้ามา! ตั้งรับ!'],2.6)}else if(cfg.watch){R.bt=1e9;cap([cfg.wT||'รอฝ่ายตั้งรับตอบสนอง',cfg.wS||'ทีมของเรายืนรออยู่หน้าประตูวาร์ปของล็อบบี้นี้'],4)}else fbCount();
   lg(`${cfg.title} · ฝ่ายเรา ${team.length} ตน (พลัง ${fmtN?fmtN(Math.round(tp)):Math.round(tp)}) · ${ar?`ฝ่ายตรงข้าม ${R.mobs.length} ตน`:wp?`มอนสเตอร์ ${U.W.length} ระลอกกำลังเข้ามา`:atk?`ฝ่ายตั้งรับ ${R.mobs.length} ตนยืนรอบผลึก`:`ศัตรู ${R.mobs.length} ตนออกมาจากประตูวาร์ป`}`);
-   if(!wp)lg(`สภาพอากาศสนามรบ: ${_fbWxI.ic} ${_fbWxI.nm} (${_fbWxI.ni} ${_fbWxI.nt}) — ${_fbWxI.fx}`);
   return true}catch(e){console.error('FB start',e);fbW3Hold(0);try{const d=document.getElementById('dgov');if(d)d.remove()}catch(_){}R=null;FLOOR=cfg._fl||1;MAPID=null;return false}}
 // นับถอยหลัง 10 วิ (เรียกตอนเริ่ม หรือเมื่อได้ผลจากฝ่ายตั้งรับในโหมดบุกผู้เล่น)
-const _FBWXT={clear:['☀️','ท้องฟ้าโปร่ง','ไม่มีผลกระทบจากสภาพอากาศ'],rain:['🌧️','ฝนตกหนัก','ยิงไกล/เวทพลาด 18% · น้ำ/สายฟ้า +20% · ไฟ -25%'],fog:['🌫️','หมอกหนา','ระยะยิง -25% (ยกเว้นมีสอดแนม) · มืด +15% · แสง -10% · ครึ่งสัตว์ +12%'],storm:['⛈️','พายุโหมกระหน่ำ','เดินช้าลง 15% · พลังโจมตี -8% · ลม/สายฟ้า +25%'],snow:['❄️','หิมะตก','พลังงานหมดเร็วขึ้น 50% · น้ำแข็ง +25% · ไฟ -15%'],blood:['🩸','จันทร์เลือด','ศัตรูตีแรง +20% · หวาดกลัวง่าย +50% · มืด +25% · แสง -15%']};
-function fbWxMeta(r){const w=(r&&r.wx)||'clear',d=_FBWXT[w]||_FBWXT.clear,nt=(r&&r.fbNt>.25);return{k:w,ic:d[0],nm:d[1],fx:d[2],ni:nt?'🌙':'☀️',nt:nt?'กลางคืน':'กลางวัน'}}
-function fbCount(){const cfg=R.fb,atk=!!cfg.atk,wi=fbWxMeta(R);R.bt=10;for(const m of R.mobs)if(!m.dead&&m.gd&&!m.ch){m.para=10.2;m.fbP=1}
- for(let i=0;i<10;i++)after(i,()=>{if(R&&R.fb&&R.ph==='break'&&R.wave===0)cap([`${10-i}`,i<4?`${wi.ic} ${wi.nm} · ${wi.ni} ${wi.nt} — ${wi.fx}`:atk?'เตรียมบุก!':cfg.ar?'เตรียมประลอง!':'เตรียมรับมือ!'],1.05)})}
+function fbCount(){const cfg=R.fb,atk=!!cfg.atk;R.bt=10;for(const m of R.mobs)if(!m.dead&&m.gd&&!m.ch){m.para=10.2;m.fbP=1}
+ for(let i=0;i<10;i++)after(i,()=>{if(R&&R.fb&&R.ph==='break'&&R.wave===0)cap([`${10-i}`,i<3?(atk?`${cfg.title} · ทีมเราออกจากประตูวาร์ป ฝ่ายตั้งรับยืนรอบผลึก`:`${cfg.title} · ทั้งสองฝ่ายยืนประจำตำแหน่ง`):atk?'เตรียมบุก!':cfg.ar?'เตรียมประลอง!':'เตรียมรับมือ!'],1.05)})}
 // คลื่นถัดไป: พักสั้น (6 วิ) ไม่ใช่ 14 วิ แบบหอคอย
 {const _b=brk;brk=function(){if(R&&R.fb){unhide();R.ph='break';R.bt=6;cap([`ผ่านคลื่นที่ ${R.wave}`,R.fb.wp?'มอนสเตอร์ระลอกถัดไปกำลังเข้ามา':'ศัตรูระลอกถัดไปกำลังออกจากประตูวาร์ป'],2.2);return}return _b.apply(this,arguments)}}
 // โหมดบุก: เริ่มคลื่นแล้วฝ่ายตั้งรับยังยืนเฝ้าผลึก (ไม่วิ่งเข้าใส่ทันทีแบบหอคอย)
@@ -35430,11 +35428,11 @@ function fbCount(){const cfg=R.fb,atk=!!cfg.atk,wi=fbWxMeta(R);R.bt=10;for(const
 // แผงมุมซ้ายบน: หอคอยใช้แสดง "เควสประจำชั้น" · สนามรบล็อบบี้ไม่มีเควส → แทนด้วยสถานการณ์รบ (เวลา · ระลอก · ศัตรูที่เหลือ · ทีมเรา · ผลึก)
 {const _h=hud;hud=function(){const r=_h.apply(this,arguments);if(R&&R.fb)try{fbHud()}catch(e){}return r}}
 function fbHud(){const e=document.getElementById('dgqs');if(!e)return;const W=(R.fbU&&R.fbU.W)||[],n=R.mobs.filter(m=>!m.dead).length,q=W.slice(Math.max(1,R.wave)).reduce((t,L)=>t+L.reduce((u,x)=>u+x[1],0),0),a=R.hs.filter(o=>!o.dead).length,atk=R.fb.atk,
- tl=Math.max(0,R.tl||0),wv=R.fb.ar&&R.ph==='wave'?'กำลังประลอง':R.fb.watch?'รอผล':R.ph==='wave'?`ระลอก ${R.wave}/${W.length}`:R.wave?'พักระหว่างระลอก':'นับถอยหลัง',cr=!atk&&!R.fb.wp&&!R.fb.ar&&R.cry?Math.max(0,Math.round(100*R.cry.hp/R.cry.mx)):-1,wi=fbWxMeta(R),k=[n,q,a,Math.floor(tl),wv,cr,wi.k,wi.nt,R.qmin?1:0].join('|');if(e._fb===k&&e.querySelector('.fbh'))return;e._fb=k;
+ tl=Math.max(0,R.tl||0),wv=R.fb.ar&&R.ph==='wave'?'กำลังประลอง':R.fb.watch?'รอผล':R.ph==='wave'?`ระลอก ${R.wave}/${W.length}`:R.wave?'พักระหว่างระลอก':'นับถอยหลัง',cr=!atk&&!R.fb.wp&&!R.fb.ar&&R.cry?Math.max(0,Math.round(100*R.cry.hp/R.cry.mx)):-1,w=R.wx&&WX[R.wx]?WX[R.wx]:null,nt=R.fbNt>.25?1:0,k=[n,q,a,Math.floor(tl),wv,cr,R.wx||'',nt,R.qmin?1:0].join('|');if(e._fb===k&&e.querySelector('.fbh'))return;e._fb=k;
   if(R.qmin==null){try{R.qmin=localStorage.getItem('dgqs_min')==='1'?1:0}catch(er){R.qmin=0}}e.classList.toggle('min',!!R.qmin);
-  const wxRow=!R.fb.wp?`<div class="fbwx" style="margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;line-height:1.35"><div style="color:#f5e6c8;font-weight:700">${wi.ic} ${wi.nm} · ${wi.ni} ${wi.nt}</div><div style="color:#c8bedc;font-size:10px;margin-top:1px">${wi.fx}</div></div>`:'';
-  const wxPill=!R.fb.wp?`<span style="margin-right:4px;font-size:11px;color:#e8daf8">${wi.ic}${wi.ni}</span>`:'';
-  e.innerHTML=`<div class="qsin"><div class="h fbh" onclick="DG._qmin()">สถานการณ์รบ<span>${wxPill}<b style="color:${tl<60?'#ff6a5a':tl<180?'#ffb03a':'#f3e6c8'}">⏳${Math.floor(tl/60)}:${String(Math.floor(tl%60)).padStart(2,'0')}</b>${!R.qmin?' · '+wv:''}<i class="qstog">${R.qmin?'▼':'▲'}</i></span></div><div class="qsbody"><div class="cr"><span>${atk?'ฝ่ายตั้งรับ':'ศัตรู'} <b style="color:#ff8a7a">${n}</b>${q?` (+${q} ระลอกหลัง)`:''}</span><span>ทีมเรา <b style="color:#9fe8ff">${a}</b></span>${cr>=0?`<span>ผลึก <b style="color:${cr<35?'#ff7a6a':'#9fe8ff'}">${cr}%</b></span>`:''}</div>${wxRow}</div></div>`}
+  const wxBar=!R.fb.wp&&w?`<div style="font-size:10px;line-height:1.35;color:${R.wx==='clear'?'#cfe8ff':'#ffe8a8'};margin:0 0 4px;padding:3px 5px;border-radius:3px;background:rgba(12,8,20,.55);border-left:2px solid ${R.wx==='clear'?'#7ab8ff':R.wx==='blood'?'#ff5a6a':'#ffd27a'}">${w[1]} ${nt?'🌙 กลางคืน':'☀️ กลางวัน'} · ${w[2]}</div>`:'';
+  const wxIc=!R.fb.wp&&w?`${w[1]}${nt?'🌙':'☀️'}`:'';
+  e.innerHTML=`<div class="qsin"><div class="h fbh" onclick="DG._qmin()">สถานการณ์รบ<span>${wxIc}<b style="color:${tl<60?'#ff6a5a':tl<180?'#ffb03a':'#f3e6c8'}">⏳${Math.floor(tl/60)}:${String(Math.floor(tl%60)).padStart(2,'0')}</b>${!R.qmin?' · '+wv:''}<i class="qstog">${R.qmin?'▼':'▲'}</i></span></div><div class="qsbody">${wxBar}<div class="cr"><span>${atk?'ฝ่ายตั้งรับ':'ศัตรู'} <b style="color:#ff8a7a">${n}</b>${q?` (+${q} ระลอกหลัง)`:''}</span><span>ทีมเรา <b style="color:#9fe8ff">${a}</b></span>${cr>=0?`<span>ผลึก <b style="color:${cr<35?'#ff7a6a':'#9fe8ff'}">${cr}%</b></span>`:''}</div></div></div>`}
 // โหมดบุก: เลื่อนจุดกลางแถวเข้าหาฝ่ายตั้งรับที่ใกล้ที่สุด (หยุดห่าง ~50) · ฝ่ายตั้งรับที่ตื่นแล้วปลุกพวกที่ยืนใกล้กัน
 function fbAdv(dt){R.fbTk=(R.fbTk||0)-dt;if(R.fbTk>0)return;R.fbTk=.6;const c0=R.fbF||{x:FB_PT.x,y:FB_PT.y-56};let t=null,bd=1e9;
  for(const m of R.mobs){if(m.dead)continue;const d=dist(m,c0);if(d<bd){bd=d;t=m}}
@@ -62272,7 +62270,7 @@ try{CHANGES['2.78.0']=[
 /* 2.81.0 — Changelog */
 (function(){'use strict';
 try{CHANGES['2.81.0']=[
- '🌦️ เพิ่มระบบสุ่มสภาพอากาศและกลางวัน/กลางคืนใน อารีน่า, บุกลอบบี้ และป้องกันลอบบี้ พร้อมเอฟเฟกต์ภาพ/แสงคบเพลิงกลางคืน/เสียงบรรยากาศ และผลต่อการต่อสู้เหมือนหอคอยครบถ้วน (แสดงทั้งหัวข้อด้านบน แผงสถานการณ์รบ แบนเนอร์นับถอยหลัง และบันทึกการรบ)',
+ '🌦️ เพิ่มระบบสุ่มสภาพอากาศและกลางวัน/กลางคืนใน อารีน่า, บุกลอบบี้ และป้องกันลอบบี้ ใช้ UI แจ้งเตือนแบบหอคอยครบชุด (ป๊อปอัปกรอบ 4 มุมพร้อมเสียงติ๊ง + แถบสีในกรอบสถานการณ์รบ + บันทึกการรบ) พร้อมเอฟเฟกต์ภาพ/แสงคบเพลิงกลางคืน/เสียงบรรยากาศ และผลต่อการต่อสู้เหมือนหอคอยทุกประการ',
  '🖼️ ปรับปรุงระบบโหลดตอนเข้าล็อบบี้ให้รอแคนวาสล็อบบี้พร้อมก่อนปิดหน้าจอโหลด ลดอาการหน้าจอมืด/เห็นแต่ตัวหนังสือหลังเข้าเกมบนมือถือสเปกต่ำ'
 ];}catch(e){}
 })();
