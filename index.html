@@ -2075,7 +2075,7 @@ let _thmMo=null,_thmQ=new Set(),_thmRaf=0;
 function themeNode(root){if(!root||root.nodeType!==1)return;const _tn=root.tagName;if(_tn==='IMG'||_tn==='CANVAS'||_tn==='SVG'||_tn==='STYLE'||_tn==='SCRIPT'||_tn==='SPAN'&&root.className&&/\b(e|ic)\b/.test(root.className))return;if(root.closest('select,option,textarea,script,style,.e,.ic'))return;const _tc=root.textContent;if(!_tc||!_THM_PRE.test(_tc))return;ERX.lastIndex=0;if(!ERX.test(_tc))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const nv=n.nodeValue;if(!nv||!_THM_PRE.test(nv))return NodeFilter.FILTER_SKIP;const p=n.parentElement;if(!p||p.className==='e'||p.className==='ic'||p.closest('select,option,textarea,script,style,.e,.ic'))return NodeFilter.FILTER_REJECT;ERX.lastIndex=0;return ERX.test(nv)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}}),L=[];while(w.nextNode())L.push(w.currentNode);
 if(!L.length)return;if(_thmMo)_thmMo.disconnect();
 try{for(const n of L){const s=n.nodeValue,f=document.createDocumentFragment();let i=0,m;ERX.lastIndex=0;while((m=ERX.exec(s))){if(m.index>i)f.append(s.slice(i,m.index));const k=m[0].replace(/️/g,''),sp=document.createElement('span');if(ICO[k]){sp.className='ic';sp.innerHTML=ICO[k]}else{sp.className='e';sp.textContent=m[0]}f.append(sp);i=m.index+m[0].length}if(i<s.length)f.append(s.slice(i));n.replaceWith(f)}}finally{if(_thmMo)_thmMo.observe(document.body,{childList:true,subtree:true})}}
-_thmMo=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1){if(n.className==='e'||n.className==='ic')continue;_thmQ.add(n)}else if(n.nodeType===3&&n.parentElement&&_THM_PRE.test(n.nodeValue||''))_thmQ.add(n.parentElement)}if(_thmQ.size&&!_thmRaf)_thmRaf=requestAnimationFrame(()=>{_thmRaf=0;const arr=[..._thmQ];_thmQ.clear();for(const el of arr)if(el.isConnected)themeNode(el)})});_thmMo.observe(document.body,{childList:true,subtree:true});
+_thmMo=new MutationObserver(ms=>{const q=[];for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1){if(n.className==='e'||n.className==='ic'||n.className==='pxi')continue;q.push(n)}else if(n.nodeType===3&&n.parentElement&&_THM_PRE.test(n.nodeValue||''))q.push(n.parentElement)}if(!q.length)return;_thmMo.disconnect();try{for(const el of q)if(el.isConnected)themeNode(el)}finally{_thmMo.observe(document.body,{childList:true,subtree:true})}});_thmMo.observe(document.body,{childList:true,subtree:true});
 // ================= หน้าตาตัวละครแบบสุ่ม =================
 const SKIN=['#b8a8c8','#8c6a58','#f0c8b0','#f2d6bf','#e7c09c','#cf9a76','#a8755a','#7d553f','#e9dcd6','#f6e0cf','#c9c4d0','#9aa6c4','#5e3f2e','#d8b8a0'],HAIRC=['#a01828','#5a2a8a','#1a3a2a','#f0f0f0','#17141c','#3a2a22','#6b4a32','#b0a8bc','#ece6f0','#7a1f2a','#3b2e6b','#24344f','#4a5a3a','#c8a55a','#8a2a5a','#2a5a5a','#d0d8e8'],EYEC=['#d0404e','#a77bff','#e0b85a','#5fb3ff','#3ad09a','#f0eef6','#ff8a2a','#1a1a1a'],
 OUTF=['robe','cloak','armor','coat','tunic','vest','plate','leather','noble','rags','samurai','kimono','assassin','priest','knight','battlemage'],CLOT=[['#2a2235','#463858'],['#1c1c24','#3a3a48'],['#3a1e26','#5e2c38'],['#212834','#3a4558'],['#2e2a22','#4e4636'],['#1d2925','#32463d'],['#2b1f35','#4a3460'],['#2a1414','#4a2222'],['#1a2030','#2e3a52'],['#301a2a','#52304a'],['#2a2620','#4a4234']],HST=['short','long','spiky','tail','bob','undercut','braid','mohawk','twin','wavy','hime','messy','high','shaggy','buns','sidecut'],ACCS=['none','none','none','scarf','eyepatch','mask','horns','circlet','hood','none','glasses','bandana','crown','halo','wings','cape','earring'],EYT=['norm','sharp','sleepy','round','glow','hetero'],MOU=['none','none','smile','frown','fang','smirk'],MRK=['none','none','none','scar','rune','tear','stitch','paint'];
@@ -6975,9 +6975,7 @@ function fixText(n){const t=n.nodeValue;if(!t||!has(t))return;const p=n.parentNo
  for(const[i,full,key]of parts){if(i>last)f.appendChild(D.createTextNode(s.slice(last,i).replace(RXANY,'')));const u=PXI.url(key);if(u){const im=D.createElement('img');im.className='pxi';im.src=u;im.alt='';im.setAttribute('aria-hidden','true');f.appendChild(im)}last=i+full.length}
  if(last<s.length)f.appendChild(D.createTextNode(s.slice(last).replace(RXANY,'')));p.replaceChild(f,n)}
 function walk(root){if(root.nodeType===3){fixText(root);return}if(root.nodeType!==1||SKIP.has(root.nodeName))return;const tw=D.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;while((n=tw.nextNode()))L.push(n);L.forEach(fixText)}
-let _pxQ=new Set(),_pxRaf=0;
-const _pxFlush=()=>{_pxRaf=0;const arr=[..._pxQ];_pxQ.clear();mo.disconnect();try{for(const n of arr)if(n&&n.isConnected)walk(n)}finally{mo.observe(D.body,{childList:true,subtree:true,characterData:true})}};
-const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){if(has(m.target.nodeValue))_pxQ.add(m.target)}else for(const n of m.addedNodes){if(n.nodeType===1&&n.className==='pxi')continue;if(n.nodeType===3&&!has(n.nodeValue))continue;_pxQ.add(n)}}if(_pxQ.size&&!_pxRaf)_pxRaf=requestAnimationFrame(_pxFlush)});
+const mo=new MutationObserver(ms=>{const q=[];for(const m of ms){if(m.type==='characterData'){if(has(m.target.nodeValue))q.push(m.target)}else for(const n of m.addedNodes){if(n.nodeType===1&&n.className==='pxi')continue;if(n.nodeType===3&&!has(n.nodeValue))continue;q.push(n)}}if(!q.length)return;mo.disconnect();try{for(const n of q)if(n&&n.isConnected)walk(n)}finally{mo.observe(D.body,{childList:true,subtree:true,characterData:true})}});
 const start=()=>{walk(D.body);mo.observe(D.body,{childList:true,subtree:true,characterData:true})};
 if(D.body)start();else D.addEventListener('DOMContentLoaded',start);
 // ---------- แทนอิโมจิในข้อความที่วาดบนแคนวาส ----------
@@ -45921,10 +45919,13 @@ body.uix.hubhome #insb{top:calc(max(8px,env(safe-area-inset-top,0px)) + 62px)}
 #insb .it small{display:block;font:600 10.5px var(--fb,sans-serif);color:#c8b8a0}
 body.uxin #sbn,body.uix.hubhome.uxin #sbn,body.uxin .uxg,body.uix.hubhome.uxin .uxg,body.uxin #uxdr,body.uix.hubhome.uxin #uxdr,body.uxin #wvb,body.uix.hubhome.uxin #wvb,body.uxin #camb,body.uix.hubhome.uxin #camb,body.uxin.uix.hubhome #mlb,body.uxin.uix.hubhome #chtb,body.uxin.uix.hubhome #res>span.al12,body.uxin.uix.hubhome #netb,body.uxin.uix.hubhome #wx,body.uxin.uix.hubhome #res>span.hc12{display:none!important}`;
  document.head.appendChild(st);const w=document.getElementById('cvw');if(w)w.appendChild(bar);return bar}
-function upBar(){if(!bar||!I.k)return;const R=ROOMS[I.k],o=occ(I.k),n=o.g.length+o.sl.length+o.st.length;bar.querySelector('.it b').textContent=R.icon+' '+R.n;
- const wa=act().filter(h=>h.job===I.k).length;bar.querySelector('.it small').textContent=`ฮีโร่ข้างใน ${o.g.length+o.sl.length} คน${o.sl.length?` (${I.k==='inn'?'หลับ':'พักฟื้น'} ${o.sl.length})`:''} · ${wa?(o.st.length?`คนงานเข้ากะ ${o.st.length}/${wa}`:`คนงาน ${wa} · นอกกะ`):'ยังไม่มีคนงาน'} · บนลาน ${outN}`;
- bar.querySelector('.im').textContent=R.menu;
- const nb=bar.querySelector('.inur');if(nb){const show=I.k==='inn'&&G.FAM&&G.FAM.ON;nb.hidden=!show;if(show){const ks=(G.FAM.D().kids||[]).filter(x=>x&&!x.claimed),ad=ks.filter(x=>x.stage==='adult').length;nb.textContent=ad?`✨ อนุบาล (โตแล้ว ${ad}!)`:(ks.length?`👶 อนุบาล (${ks.length})`:'👶 อนุบาล');nb.style.borderColor=ad?'#ffd86b':'';nb.style.boxShadow=ad?'0 0 10px rgba(255,216,107,.55)':''}}}
+function upBar(){if(!bar||!I.k)return;const R=ROOMS[I.k],o=occ(I.k);
+ const bEl=bar.querySelector('.it b');if(bEl&&bEl.dataset.rk!==I.k){bEl.dataset.rk=I.k;bEl.textContent=R.icon+' '+R.n}
+ const wa=act().filter(h=>h.job===I.k).length;
+ const smTx=`ฮีโร่ข้างใน ${o.g.length+o.sl.length} คน${o.sl.length?` (${I.k==='inn'?'หลับ':'พักฟื้น'} ${o.sl.length})`:''} · ${wa?(o.st.length?`คนงานเข้ากะ ${o.st.length}/${wa}`:`คนงาน ${wa} · นอกกะ`):'ยังไม่มีคนงาน'} · บนลาน ${outN}`;
+ const smEl=bar.querySelector('.it small');if(smEl&&smEl.textContent!==smTx)smEl.textContent=smTx;
+ const imEl=bar.querySelector('.im');if(imEl&&imEl.textContent!==R.menu)imEl.textContent=R.menu;
+ const nb=bar.querySelector('.inur');if(nb){const show=I.k==='inn'&&G.FAM&&G.FAM.ON;if(nb.hidden!==!show)nb.hidden=!show;if(show){const ks=(G.FAM.D().kids||[]).filter(x=>x&&!x.claimed),ad=ks.filter(x=>x.stage==='adult').length,nt=ad?`✨ อนุบาล (โตแล้ว ${ad}!)`:(ks.length?`👶 อนุบาล (${ks.length})`:'👶 อนุบาล');if(nb.dataset.nt!==nt){nb.dataset.nt=nt;nb.textContent=nt}nb.style.borderColor=ad?'#ffd86b':'';nb.style.boxShadow=ad?'0 0 10px rgba(255,216,107,.55)':''}}}
 function open(k,auto){if(!ROOMS[k]||!hasB(k))return;I.k=k;I.auto=auto?1:0;mkBar();document.body.classList.add('uxin');const D=roomData(k);D.pos={};D.wait={};D.V={};D.SO={};D.Q=[];D.PLT={};D.EX={};D.STP={};D.fresh=1;I.zm=1;camReset(D);upBar();zoneBar(k,D);topInset();try{AU.x('tap')}catch(e){}try{if(G.FAM&&G.FAM.updAlert)G.FAM.updAlert()}catch(e){}}
 function topInset(){try{const cv=document.getElementById('cv'),r=Element.prototype.getBoundingClientRect.call(cv),b=bar.getBoundingClientRect();let y=b.bottom+6-r.top;
  if(zmb&&zmb.classList.contains('has')){const w=zmb.parentElement.getBoundingClientRect();zmb.style.top=(b.bottom+6-w.top)+'px'}
@@ -46156,11 +46157,11 @@ let lastT=0,barT=0;
   if(!I.k)return _dw.apply(this,arguments);
   if(typeof tab!=='undefined'&&tab!=='city'){close();return _dw.apply(this,arguments)}
   if(!hasB(I.k)){close();return _dw.apply(this,arguments)}
-  // ระบบชีวิต/การเดินบนลานยังทำงาน แต่ไม่วาดอะไรลงจอ
-  ox.save();ox.beginPath();ox.rect(0,0,1,1);ox.clip();try{_dw.apply(this,arguments)}finally{ox.restore()}
+  // ระบบชีวิต/การเดินบนลานยังทำงาน แต่ลดความถี่ลงเหลือ ~3 Hz เพื่อไม่ให้กินสเปกซ้อนกับฉากในอาคาร
   const ms=t-(lastT||t);lastT=t;
+  if(!I._bgT||t-I._bgT>330){const bdt=Math.min(.25,(t-(I._bgT||t))/1000||dt);I._bgT=t;ox.save();ox.beginPath();ox.rect(0,0,1,1);ox.clip();try{_dw.call(this,bdt,t)}finally{ox.restore()}}
   try{drawRoom(ox,oc.width,oc.height,Math.min(.1,ms/1000),t)}catch(e){if(!I._e){I._e=1;console.warn('inside',e)}}
-  if(t-barT>500){barT=t;upBar();topInset()}}}
+  if(t-barT>600){barT=t;upBar()}}}
 {const _fx=drawFx;drawFx=function(dt,t,iso){if(I.k&&iso&&!I.pause){try{if(G.HLDB)HLDB(t)}catch(e){}return}if((I.k||I.pause)&&iso)return;return _fx.apply(this,arguments)}}
 // ติดตามฮีโร่ที่เดินเข้าอาคาร → กล้องตามเข้าไป · ออกมาแล้วกลับลาน
 function autoFollow(){let v,f;try{v=view;f=fid}catch(e){return}
@@ -70431,18 +70432,20 @@ function buildArmorSet(key,metaInfo,builderFn,itemNames){
   for(const bd of BODIES){
     const B0=DATA.body[bd+'_oval'];
     if(!B0)continue;
-    def[bd]={};
+    const slot={};
     for(const view of['front','side','back']){
       const bm=B0[view]&&B0[view][1];
       if(!bm)continue;
-      const geo={};
-      for(const k in bm){
-        const r=bm[k];
-        geo[k]={w:r[2],h:r[3],x:r[4],y:r[5],cx:r[4]+r[2]/2};
-      }
-      const res=builderFn(bd,view,geo,mkPix,ramp,mixHex);
-      def[bd][view]=packView(res.parts,res.meta);
+      Object.defineProperty(slot,view,{configurable:true,enumerable:true,get(){
+        const geo={};
+        for(const k in bm){const r=bm[k];geo[k]={w:r[2],h:r[3],x:r[4],y:r[5],cx:r[4]+r[2]/2};}
+        const res=builderFn(bd,view,geo,mkPix,ramp,mixHex);
+        const packed=packView(res.parts,res.meta);
+        Object.defineProperty(slot,view,{value:packed,writable:true,enumerable:true,configurable:true});
+        return packed;
+      }});
     }
+    def[bd]=slot;
   }
   V.regArmor(key,def,itemNames);
 }
