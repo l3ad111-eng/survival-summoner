@@ -26250,7 +26250,7 @@ function heroDraw(c,a,X,Y,sc,o,wp,kneel,shake,now){const pp=a.at>0&&a.ad?1-a.at/
  if(!kneel&&!down){if(shake&&a.hit>.1){q._an='hurt';q._fi=a.hit>.15?0:a.hit>.12?1:2}else if(pp>=0){q._an='attack';q._phase8=pp;q._fi=Math.min(5,Math.floor(pp*6))}}
  try{chibi(c,X,Y,sc,a.h,q)}catch(er){}}
 const _DG_MOB=(()=>{try{return /iP(ad|hone|od)|Android|Mobile/i.test(navigator.userAgent||'')||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)}catch(e){return false}})();
-const _dgPerf={ft:16,dpr:_DG_MOB?Math.min(1.25,G.devicePixelRatio||1):Math.min(2,G.devicePixelRatio||1),low:_DG_MOB,lastDraw:0};
+const _dgPerf={ft:16,dpr:Math.min(2,G.devicePixelRatio||1),low:_DG_MOB,lastDraw:0};
 function _freeOCS(){try{if(OCS&&OCS.size){for(const sp of OCS.values()){if(sp){sp.width=0;sp.height=0}}OCS.clear()}}catch(e){}}
 function _freeOtherMaps(keepId){try{_freeOCS();for(const k in MAPS){if(String(k)===String(keepId))continue;const m=MAPS[k];if(!m)continue;if(m.src&&m.img){try{m.img.src=''}catch(e){}m.img=null}if(m.osrc&&m.occ){try{m.occ.src=''}catch(e){}m.occ=null}}if(window.SS65OPT&&SS65OPT.trim)SS65OPT.trim(48)}catch(e){}}
 // ---------------- มอนสเตอร์: อาวุธ ท่าตี ท่าตายตามสาเหตุ ----------------
@@ -26764,7 +26764,7 @@ function draw(now){const cv=R.cv,c=R.c;if(!cv||!c)return;const dpr=Math.min(_dgP
  for(let i=0;i<R.npc.length;i++){const n=R.npc[i];if(Math.abs(n.x-cx0)<hxW&&Math.abs(n.y-cy0)<hyH)E.push({y:n.dead?n.y-2:n.y,n})}
  for(let i=0;i<R.mobs.length;i++){const m=R.mobs[i];if(Math.abs(m.x-cx0)<hxW&&Math.abs(m.y-cy0)<hyH)E.push({y:m.dead?m.y-3:m.y,m})}
  for(let i=0;i<R.hs.length;i++){const a=R.hs[i];if((!a.dead||a.gore)&&!a.hid&&Math.abs(a.x-cx0)<hxW&&Math.abs(a.y-cy0)<hyH)E.push({y:a.dead?a.y-2:a.y,a})}
- {const ocL=occIn(vx,vy,vw,vh);for(let i=0;i<ocL.length;i++)E.push(ocL[i])}
+ {const ocL=occIn(vx,vy,vw,vh),_ms=MD.ms||2,_en=E.length;for(let i=0;i<ocL.length;i++){const _it=ocL[i],o=OCC[_it.oc],ox0=o[4]-42,oy0=o[5]-14,ox1=o[4]+o[2]*_ms+42,oy1=o[5]+o[3]*_ms+68,oy=_it.y;for(let j=0;j<_en;j++){const u=E[j],uu=u.a||u.m||u.n;if(uu&&u.y<oy&&uu.x>=ox0&&uu.x<=ox1&&uu.y>=oy0&&uu.y<=oy1){E.push(_it);break}}}}
  if(R.ph==='wave'||R.ph==='break'){c.strokeStyle=`rgba(127,216,255,${.12+Math.sin(now/500)*.05})`;c.lineWidth=1.5;c.beginPath();c.ellipse(C0.x,C0.y-20,230,120,0,0,7);c.stroke()}
  if(FO())for(let i=0;i<R.hs.length;i++){const a=R.hs[i];if(!a.dead&&a.carry&&a.carry.go)E.push({y:a.y+.05,crt:a})}
  if(R.defs)for(let i=0;i<R.defs.length;i++){const q=R.defs[i];if(q!==R.cry&&!q.dead&&propVisible(q.x,q.y))E.push({y:q.y,cr:q})}
@@ -36648,10 +36648,10 @@ const _endAu=end;end=function(win){try{if(R&&R._bpact&&window.BPACT)BPACT.onEnd(
 
 
 function loop(now){if(!R||R.over)return;const rawMs=now-(R.last||now),dt=Math.min(.05,Math.max(0,rawMs)/1000);R.last=now;
- if(rawMs>0&&rawMs<250){_dgPerf.ft=_dgPerf.ft*.9+rawMs*.1;if(_DG_MOB&&_dgPerf.ft>30&&_dgPerf.dpr>1.05)_dgPerf.dpr=1}
+ if(rawMs>0&&rawMs<250){_dgPerf.ft=_dgPerf.ft*.9+rawMs*.1}
  // 1.88.4 กันเกมค้าง: เฟรมไหนพัง ข้ามเฟรมนั้นแล้วเดินต่อ (บันทึกข้อผิดพลาดไว้ดูทีหลัง)
  try{step(dt)}catch(e){R.errN=(R.errN||0)+1;if(R.errN<4)console.error('DG step',e)}if(R.over)return;
- const minDraw=_DG_MOB?(_dgPerf.ft>28?31:20):0;
+ const minDraw=0;
  if(!(window.SS64OPT&&SS64OPT.on&&document.hidden)&&(!minDraw||now-_dgPerf.lastDraw>=minDraw)){_dgPerf.lastDraw=now;try{draw(now)}catch(e){R.errN=(R.errN||0)+1;if(R.errN<4)console.error('DG draw',e)}}
  R.raf=requestAnimationFrame(loop)}
 try{const b=document.getElementById('dgfab');if(b)b.remove()}catch(e){}
@@ -36747,7 +36747,8 @@ function render(model,R,seed){const gs=model.gs;let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e
   for(const g of gs){g.bb=[1e9,1e9,-1e9,-1e9];for(const p of g.ps){const b=bboxP(p);g.bb[0]=Math.min(g.bb[0],b[0]);g.bb[1]=Math.min(g.bb[1],b[1]);g.bb[2]=Math.max(g.bb[2],b[2]);g.bb[3]=Math.max(g.bb[3],b[3])}
     X0=Math.min(X0,g.bb[0]);Y0=Math.min(Y0,g.bb[1]);X1=Math.max(X1,g.bb[2]);Y1=Math.max(Y1,g.bb[3])}
   const ox=Math.floor(X0*R)-2,oy=Math.floor(Y0*R)-2,W=Math.ceil(X1*R)-ox+3,H=Math.ceil(Y1*R)-oy+3,N=W*H;
-  const dep=new Float32Array(N).fill(-1e9),gid=new Int16Array(N).fill(-1),mat=new Int16Array(N),lv=new Float32Array(N),uu=new Float32Array(N),vv=new Float32Array(N),ny=new Float32Array(N),nz=new Float32Array(N);
+  const _P=render._P||(render._P={cap:0});if(_P.cap<N){const C=Math.max(N,_P.cap*2,4096);_P.cap=C;_P.dep=new Float32Array(C);_P.gid=new Int16Array(C);_P.mat=new Int16Array(C);_P.lv=new Float32Array(C);_P.uu=new Float32Array(C);_P.vv=new Float32Array(C);_P.ny=new Float32Array(C);_P.nz=new Float32Array(C);_P.lev=new Int8Array(C);_P.img=new Uint32Array(C);_P.out=new Uint32Array(C)}
+  const dep=_P.dep,gid=_P.gid,mat=_P.mat,lv=_P.lv,uu=_P.uu,vv=_P.vv,ny=_P.ny,nz=_P.nz;dep.fill(-1e9,0,N);gid.fill(-1,0,N);mat.fill(0,0,N);
   const inv=1/R,eps=.45*inv,pal=model.pal;
   for(let gi=0;gi<gs.length;gi++){const g=gs[gi],ps=g.ps;if(!ps.length)continue;const k=g.k,bx0=Math.max(0,Math.floor(g.bb[0]*R)-ox-1),bx1=Math.min(W-1,Math.ceil(g.bb[2]*R)-ox+1),by0=Math.max(0,Math.floor(g.bb[1]*R)-oy-1),by1=Math.min(H-1,Math.ceil(g.bb[3]*R)-oy+1);
     const F=(x,y,o)=>{let d=1e9,best=null,bd=1e9;for(let i=0;i<ps.length;i++){const p=ps[i],v=p.t==='e'?sdE(x,y,p):p.t==='c'?sdC(x,y,p):sdP(x,y,p);if(v<bd){bd=v;best=p;if(o){o.u=p._u;o.v=p._v}}
@@ -36760,7 +36761,7 @@ function render(model,R,seed){const gs=model.gs;let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e
       dep[i]=D;gid[i]=gi;mat[i]=pal.idx[p.m||g.m]??pal.idx[g.m]??0;uu[i]=u0;vv[i]=v0;ny[i]=nY;nz[i]=nZ;
       lv[i]=nx*Lx+nY*Ly+nZ*Lz}}
   // ---------- แสง + พื้นผิว ----------
-  const lev=new Int8Array(N).fill(-1);
+  const lev=_P.lev;lev.fill(-1,0,N);
   for(let py=0;py<H;py++)for(let px=0;px<W;px++){const i=py*W+px,gi=gid[i];if(gi<0)continue;const g=gs[gi],sl=pal.sl[mat[i]];
     let v=lv[i]*.6+.42;const tx=TEX[sl.tex||g.tex]||[.05,.03],U=uu[i],V=vv[i];
     v+=BAY[(py&3)*4+(px&3)]*tx[0];
@@ -36786,15 +36787,15 @@ function render(model,R,seed){const gs=model.gs;let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e
   // contact shadow: ส่วนที่ถูกชิ้นที่อยู่หน้ากว่าบังแสง (ทิศเข้าหาแสง = ซ้ายบน)
   for(let py=2;py<H;py++)for(let px=2;px<W;px++){const i=py*W+px;if(lev[i]<0||gs[gid[i]].emi)continue;for(let s=1;s<=Math.max(1,Math.round(R*.9));s++){const j=(py-s)*W+(px-s);if(gid[j]>=0&&gid[j]!==gid[i]&&dep[j]>dep[i]+.55){lev[i]=Math.max(0,lev[i]-1);break}}}
   // ---------- ประกอบภาพ ----------
-  const img=new Uint32Array(N),SL=pal.sl;
+  const img=_P.img,SL=pal.sl;img.fill(0,0,N);
   for(let i=0;i<N;i++)if(lev[i]>=0){const sl=SL[mat[i]];img[i]=sl.c[lev[i]];if(gs[gid[i]].a<1)img[i]=(img[i]&0xffffff|Math.round(255*gs[gid[i]].a)<<24)>>>0}
   // เส้นขอบใน: ชิ้นที่อยู่ไกลกว่าได้เส้นเข้มตรงรอยต่อ
   for(let py=1;py<H-1;py++)for(let px=1;px<W-1;px++){const i=py*W+px,gi=gid[i];if(gi<0||gs[gi].noIn)continue;const D=dep[i];
-    const nb=[i-1,i+1,i-W,i+W];for(const j of nb){const gj=gid[j];if(gj>=0&&gj!==gi&&dep[j]>D+.6&&!gs[gj].a1){const sl=SL[mat[i]];img[i]=sl.c[Math.max(0,Math.min(1,lev[i]-2))];break}}}
+    let _hit=0,gj=gid[i-1];if(gj>=0&&gj!==gi&&dep[i-1]>D+.6&&!gs[gj].a1)_hit=1;else if((gj=gid[i+1])>=0&&gj!==gi&&dep[i+1]>D+.6&&!gs[gj].a1)_hit=1;else if((gj=gid[i-W])>=0&&gj!==gi&&dep[i-W]>D+.6&&!gs[gj].a1)_hit=1;else if((gj=gid[i+W])>=0&&gj!==gi&&dep[i+W]>D+.6&&!gs[gj].a1)_hit=1;if(_hit){const sl=SL[mat[i]];img[i]=sl.c[Math.max(0,Math.min(1,lev[i]-2))]}}
   // เก็บกวาดพิกเซลหลง
   for(let py=1;py<H-1;py++)for(let px=1;px<W-1;px++){const i=py*W+px;if(gid[i]<0)continue;if(gid[i-1]<0&&gid[i+1]<0&&gid[i-W]<0&&gid[i+W]<0){gid[i]=-1;img[i]=0}}
   // เส้นขอบนอก (selout: ด้านที่โดนแสงใช้สีเข้มของตัวเอง ไม่ใช่ดำ)
-  const out=new Uint32Array(img);
+  const out=_P.out;out.set(img.subarray(0,N),0);
   for(let py=0;py<H;py++)for(let px=0;px<W;px++){const i=py*W+px;if(gid[i]>=0)continue;let j=-1,lit=0;
     if(px+1<W&&gid[i+1]>=0){j=i+1;lit=1}else if(py+1<H&&gid[i+W]>=0){j=i+W;lit=1}else if(px>0&&gid[i-1]>=0)j=i-1;else if(py>0&&gid[i-W]>=0)j=i-W;
     if(j<0)continue;const g=gs[gid[j]];if(g.noOut)continue;const sl=SL[mat[j]];out[i]=g.emi?(sl.c[2]&0xffffff|0x99000000)>>>0:(lit&&lev[j]>=4)?sl.c[1]:sl.c[6];if(g.a<1)out[i]=(out[i]&0xffffff|Math.round(200*g.a)<<24)>>>0}
@@ -36804,7 +36805,7 @@ function render(model,R,seed){const gs=model.gs;let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e
       if(e.sock&&(x===0||y===0||x===n-1||y===n-1)&&n>2){out[i]=pack(hex2rgb('#140a10'));continue}
       out[i]=pack(rp[(x===0&&y===0&&n>1)?5:n>2&&(x===n-1||y===n-1)?3:4])}
   }
-  return{img:out,W,H,ox,oy}}
+  return{img:out.subarray(0,N),W,H,ox,oy}}
 // ---------- แคชเฟรม + งบเวลา ----------
 const CACHE=new Map();let budget=0,lastT=-1,BUD=(()=>{try{return matchMedia('(pointer:coarse)').matches?3:5}catch(e){return 4}})();
 function palOf(spec,col,sh){const k=spec.pal(col),idx={},sl=[];if(window.SSE62)SSE62.materials(k,sh,col);for(const n in k){const v=k[n];const hx=typeof v==='string'?v:v.c,o=typeof v==='string'?{}:v;idx[n]=sl.length;const r=ramp(hx,o).map(c=>pack(c));sl.push({c:r,tex:o.tex,pat:o.pat})}return{idx,sl}}
@@ -43642,8 +43643,8 @@ function veil(c,col,a,W,H){if(a<=0)return;c.globalAlpha=Math.min(.9,a);c.fillSty
 // ---------- ฝน (กลางแจ้ง) ----------
 function rain(c,k,dt,W,H){const cf=RAIN[k],n=Math.round(W*H*cf.d);while(S.p.length<n)S.p.push(newDrop(cf,W,H,true));if(S.p.length>n)S.p.length=n;
  const sl=cf.sl,vdt=cf.v*dt;for(let j=0;j<S.p.length;j++){const p=S.p[j];p.y+=vdt*p.v;p.x-=vdt*sl*p.v;p._x=Math.round(p.x);p._y=Math.round(p.y);p._L=Math.round(cf.l*(.55+p.z*.6))}
- c.fillStyle=cf.c[0];c.globalAlpha=.9;for(let j=0;j<S.p.length;j++){const p=S.p[j];if(p.z>.4)for(let i=1;i<p._L;i++)c.fillRect(Math.round(p._x+i*sl),p._y-i,1,1)}
- c.globalAlpha=.55;for(let j=0;j<S.p.length;j++){const p=S.p[j];if(p.z<=.4)for(let i=1;i<p._L;i++)c.fillRect(Math.round(p._x+i*sl),p._y-i,1,1)}
+ c.strokeStyle=cf.c[0];c.lineWidth=1;c.globalAlpha=.9;c.beginPath();for(let j=0;j<S.p.length;j++){const p=S.p[j];if(p.z>.4&&p._L>1){const L1=p._L-1;c.moveTo(p._x+sl+.5,p._y-.5);c.lineTo(p._x+L1*sl+.5,p._y-L1+.5)}}c.stroke();
+ c.globalAlpha=.55;c.beginPath();for(let j=0;j<S.p.length;j++){const p=S.p[j];if(p.z<=.4&&p._L>1){const L1=p._L-1;c.moveTo(p._x+sl+.5,p._y-.5);c.lineTo(p._x+L1*sl+.5,p._y-L1+.5)}}c.stroke();
  c.globalAlpha=1;c.fillStyle=cf.c[1];for(let j=0;j<S.p.length;j++){const p=S.p[j];c.fillRect(p._x,p._y,1,1);if(p.y>=p.ty){if(p.z>.3&&p.ty<=H-1)S.sp.push({x:p._x,y:Math.round(p.ty),f:0});const ty=rnd(6,H+4),fall=rnd(40,Math.max(60,Math.min(180,H*.45))),ny=ty-fall,gx=rnd(-4,W+4);p.x=gx+fall*sl;p.y=ny;p.ty=ty;p.v=rnd(.75,1.15);p.z=RN()}}
  splash(c,dt,cf.c)}
 function splash(c,dt,C){S.sp=S.sp.filter(s=>(s.f+=dt*16)<3);for(const s of S.sp){const f=s.f|0;c.fillStyle=C[1];
@@ -44267,8 +44268,8 @@ body.uix.hubhome #sbn .hbc.big .hbi{animation:uxglow 2.6s ease-in-out infinite}
 // ================= แมพคมชัด (LV): วาดเฉพาะส่วนที่มองเห็น ที่ความละเอียดจอ =================
 // พิกัดตรรกะของเกม 400×300 ไม่เปลี่ยน · ช่องที่มองเห็น = (LV.x, LV.y, LV.w, LV.h) · 1 หน่วยตรรกะ = LV.k พิกเซลจริง
 const _IS_IOS=(()=>{try{return /iP(ad|hone|od)/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}catch(e){return false}})();
-const LV=G.LV={on:false,k:2,x:0,y:0,w:400,h:300,q:1,qcap:_IS_IOS?1.85:2.5,cw:0,ch:0,fps:60};
-const PXMAX=_IS_IOS?1.0e6:2.6e6;// 2.87.1 คุมเพดาน VRAM บน iOS Safari ไม่ให้ชน Jetsam (ยังคมระดับ Retina ~2.2x)
+const LV=G.LV={on:false,k:2,x:0,y:0,w:400,h:300,q:1,qcap:3,cw:0,ch:0,fps:60};
+const PXMAX=3.2e6;// คงความคมชัดเต็มรูปแบบตามกฎไม่ลดคุณภาพกราฟิก
 let cvEl=null,natRect=Element.prototype.getBoundingClientRect;
 function virt(r){// กรอบเสมือน 4:3 (แบบเดิม) → ให้โค้ดแตะ/ลาก 12+ จุดของเกมคำนวณตรงเหมือนเดิม
  const W=r.width*400/LV.w,H=r.height*300/LV.h,x=r.left-LV.x*W/400,y=r.top-LV.y*H/300;return new DOMRect(x,y,W,H)}
@@ -55474,7 +55475,7 @@ if(G.DG&&typeof G.DG.open==='function'){
 }
 })();
 </script>
-<script src="v2h.js?v=2871perf"></script>
+<script src="v2h.js?v=2871perf2"></script>
 <script>
 (function(){const G=window;if(!G.V2H||typeof chibi!=='function')return;
 const mkLook=(h,o)=>{const c=(o&&o.col)||'#5a5068';return{sk:'#e7c09c',hc:(o&&o.hair)||'#3a2a1a',ec:'#ddd',ot:'tunic',cl:[c,c],hs:'short',ac:(o&&o.hood)?'hood':'none'}};

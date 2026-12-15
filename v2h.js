@@ -929,12 +929,14 @@ function buildView(sp,v,pal){const RG=DATA.rig[sp.sx+'_'+sp.bd][v],B=DATA.body[s
  try{S.acc=buildAcc(S,{an:RG.an},v,sp)}catch(e){S.acc=[]}
  for(const s of['L','R']){const ll=S['leg_lower_'+s];if(!ll)continue;const ay=RG.pv['ankle_'+s][1];S['shin_'+s]=cut(ll,0,ay-.5);S['foot_'+s]=cut(ll,ay-.5,400)}
  return{view:v,sp:S,S:makeSkeleton(RG.pv,RG.an),hand:RG.hand,pv:RG.pv,an:RG.an,mir:{}}}
-const CH=new Map();
-function charOf(h){const sp=specOf(h),key=JSON.stringify(sp);let c=CH.get(key);if(c){CH.delete(key);CH.set(key,c);return c}
+const CH=new Map(),_CH_FAST=new WeakMap();
+function _hSig(h){if(h._npc)return'N|'+h.id+'|'+(h.wp||'')+'|'+(h._npc.col||'')+'|'+(h._npc.hood?1:0);const L=h.look||{},e=h.eqp;return h.id+'|'+(h.r|0)+'|'+(h.wp||'')+'|'+(h.wgl??-1)+'|'+(h.wv|0)+'|'+(e?(e.w||'')+'|'+(e.a||'')+'|'+(e.hd||''):'')+'|'+(L.hs||'')+'|'+(L.rhx||'')+'|'+(L.sk||'')+'|'+(L.hc||'')+'|'+(L.ec||'')+'|'+(L.ec2||'')+'|'+(L.ey||'')+'|'+(L.mo||'')+'|'+(L.ac||'')+'|'+(L.mk||'')+'|'+(L.race||'')+'|'+(L.rk||'')+'|'+(L.rc1||'')+'|'+(L.rc2||'')+'|'+(L.bd||'')+'|'+(L.fh||'')+'|'+(L.ot||'')+'|'+(L.ar||'')+'|'+(L.kid?1:0)+'|'+(L.dgn||'')+'|'+(L.nid||'')}
+function charOf(h){const sig=_hSig(h),fc=_CH_FAST.get(h);if(fc&&fc.sig===sig){const c0=CH.get(fc.key);if(c0){if(CH.size>=_CH_MAX-4){CH.delete(fc.key);CH.set(fc.key,c0)}return c0}}
+ const sp=specOf(h),key=JSON.stringify(sp);let c=CH.get(key);if(c){if(CH.size>=_CH_MAX-4){CH.delete(key);CH.set(key,c)}_CH_FAST.set(h,{sig,key});return c}
  if(c===null)return null;const L=need(sp);for(const i of L)im(i);if(!L.every(i=>im(i)))return null;
  const pal=skinPal(sp.sk),rg=DATA.rig[sp.sx+'_'+sp.bd],D3={front:{pivots:rg.front.pv,hand:rg.front.hand},side:{pivots:rg.side.pv,hand:rg.side.hand}};
  c={sp,pal,R3:rig3(D3),v:{},w:sp.w?wReg(sp.w):null,fing:pxSp(4,4,0,0,g=>{const o=`rgb(${pal[0]})`,m=`rgb(${pal[3]})`,s=`rgb(${pal[2]})`;g.fillStyle=o;g.fillRect(0,0,4,4);g.fillStyle=m;g.fillRect(1,1,2,2);g.fillStyle=s;g.fillRect(1,2,2,1);g.clearRect(0,0,1,1);g.clearRect(3,3,1,1)})};
- for(const v of['front','side','back'])c.v[v]=buildView(sp,v,pal);CH.set(key,c);if(CH.size>_CH_MAX){const k0=CH.keys().next().value;_freeChar(CH.get(k0));CH.delete(k0)}return c}
+ for(const v of['front','side','back'])c.v[v]=buildView(sp,v,pal);CH.set(key,c);if(CH.size>_CH_MAX){const k0=CH.keys().next().value;_freeChar(CH.get(k0));CH.delete(k0)}_CH_FAST.set(h,{sig,key});return c}
 // ---------- อาวุธ ----------
 const mirP=(P,w)=>Object.fromEntries(Object.entries(P).map(([k,v])=>[k,[w-v[0],v[1]]]));
 function wCrop(a,r,mir,clip){const I=im(a);const c=mkC(r[2],r[3]),g=c.getContext('2d');if(mir){g.translate(r[2],0);g.scale(-1,1)}g.drawImage(I,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);if(clip){g.setTransform(1,0,0,1,0,0);g.clearRect(0,clip[0],r[2],clip[1]-clip[0])}return{c,x:0,y:0,w:r[2],h:r[3]}}
@@ -1199,8 +1201,9 @@ if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][(
  if(left)ch=V.unit8||(V.unit8={...ch,v:{...ch.v,[view]:V}})
  }
 }
-if(!atk&&small&&!o.sh){const Q=mov?(turn8?36:16):an.n?an.n*6:12,uq=Math.floor(u*Q),key=(an.__id||(an.__id=++ANID))+'|'+uq+'|'+view+'|'+(small?1:0);const r=RCm.get(h);
-  if(r&&r.key===key&&r.ch===ch)return{cv:r.cv,top:H2+4,d:dd};o.__ck=key}
+{const _fm0=atk&&small&&!o.sh?cvMap(o.__cv,'fx').get(h):null,_st0=_fm0&&_fm0[view],_canAtk=atk&&small&&!o.sh&&!an.whip&&!an.bow&&!an.gun&&!(_st0&&_st0.fx&&_st0.fx.length);
+ if((!atk&&small&&!o.sh)||_canAtk){const Q=atk?20:(mov?(turn8?36:16):an.n?an.n*6:12),uq=Math.floor(u*Q),key=(an.__id||(an.__id=++ANID))+'|'+uq+'|'+view+'|'+(small?1:0)+(atk?'|a':'');const r=RCm.get(h);
+  if(r&&r.key===key&&r.ch===ch)return{cv:r.cv,top:H2+4,d:dd};o.__ck=key}}
   if(an.__pk&&!an.k){const kk=lobbyFrame(ch,o.pk,o.pose||'');an.k=[[0,kk,'lin'],[1,kk]]}
   S=ch.v[view];const O=pose(ch,view,an,u);if(O.k.nod){S.S.bones.head.dy+=O.k.nod;solve(S.S)}
  try{const bh0=S.S.bones.head;HPF.set(h,{A:O.arm.A.hd.slice(),B:O.arm.B.hd.slice(),EA:O.arm.A.el.slice(),EB:O.arm.B.el.slice(),H:[bh0.wx,bh0.wy],view})}catch(e){}
@@ -1224,7 +1227,10 @@ if(!atk&&small&&!o.sh){const Q=mov?(turn8?36:16):an.n?an.n*6:12,uq=Math.floor(u*
  if(o.__ck){let r=RCm.get(h);if(!r){r={cv:mkC(SCW,SCH)};r.g=r.cv.getContext('2d');RCm.set(h,r)}r.key=o.__ck;r.ch=ch;r.g.clearRect(0,0,SCW,SCH);r.g.drawImage(SCR[0],0,0);delete o.__ck;return{cv:r.cv,top:H2+4,d:dd}}
  return{cv:SCR[0],top:H2+4,d:dd}}
 function drawShadow(c,x,y,s){c.fillStyle='#0006';c.beginPath();c.ellipse(x,y,5*s,2*s,0,0,7);c.fill()}
-function nameTag(c,h,o,x,top){if(!o.name)return;c.font=`bold ${o.fs||6}px sans-serif`;c.textAlign='center';c.lineWidth=Math.max(1.5,(o.fs||6)/3);c.strokeStyle='#000b';c.strokeText(o.name,x,top-2);c.fillStyle=h&&h.r>=4&&typeof RC!=='undefined'?RC[h.r]:'#f3ecff';c.fillText(o.name,x,top-2)}
+const _NTC=new Map(),_NT_MAX=220;
+function nameTag(c,h,o,x,top){if(!o.name)return;const fs=o.fs||6,col=h&&h.r>=4&&typeof RC!=='undefined'?RC[h.r]:'#f3ecff',k=fs+'|'+col+'|'+o.name;let e=_NTC.get(k);
+ if(!e){const q=3,lw=Math.max(1.5,fs/3),fnt=`bold ${fs}px sans-serif`,cv=mkC(4,4),g=cv.getContext('2d');g.font=fnt;const w=Math.ceil(g.measureText(o.name).width+lw*2+4),h2=Math.ceil(fs*1.6+lw*2+4);cv.width=Math.ceil(w*q);cv.height=Math.ceil(h2*q);g.scale(q,q);g.font=fnt;g.textAlign='center';g.textBaseline='alphabetic';g.lineWidth=lw;g.strokeStyle='#000b';g.strokeText(o.name,w/2,h2-lw-2);g.fillStyle=col;g.fillText(o.name,w/2,h2-lw-2);e={cv,w,h:h2,oy:h2-lw-2};_NTC.set(k,e);if(_NTC.size>_NT_MAX){const k0=_NTC.keys().next().value,o0=_NTC.get(k0);if(o0&&o0.cv){o0.cv.width=0;o0.cv.height=0}_NTC.delete(k0)}}
+ const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;c.drawImage(e.cv,x-e.w/2,top-2-e.oy,e.w,e.h);c.imageSmoothingEnabled=sm}
 // 2.41.0 ขยาย/ย่อภาพตัวละครให้หน้าไม่เพี้ยน: ขยายแบบเท่ากันทุกพิกเซลเป็นจำนวนเต็มเท่าก่อน (ทุกพิกเซลของ sprite โผล่ครบ ขนาดเท่ากัน) แล้วเกลี่ยส่วนที่เหลือ · ถ้าต้องย่อ ใช้เกลี่ยแบบนุ่ม (ไม่ทิ้งแถว/คอลัมน์)
 const UPC=[];function upC(n){let e=UPC[n];if(!e){const cv=mkC(SCW*n,SCH*n),g=cv.getContext('2d');g.imageSmoothingEnabled=false;e=UPC[n]={cv,g}}return e}
 function blit(c,cv,x,y,k,d){c.save();const sm=c.imageSmoothingEnabled,sq=c.imageSmoothingQuality;if(turn8)footOrigin8(c,x,y);else c.translate(Math.round(x),Math.round(y));c.scale(d,1);
