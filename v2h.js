@@ -94,7 +94,7 @@ function buildTurn8(ch,v,left){
   }
   for(const n of ['hair_mid','hair_front'])if(S[n])S[n]=fold(S[n],.97,rear?-1:2);
   if(S.hp)for(const sg of S.hp.F)if(sg.sp)sg.sp=fold(sg.sp,.97,rear?-1:2);
-  for(const a of S.acc||[])a.x+=rear?-1:2;
+  for(const a of S.acc||[]){const fa=fold(a,.95,rear?-1:2);a.c=fa.c;a.x=fa.x;a.y=fa.y;a.w=fa.w;a.h=fa.h;}
  }
  if(!S.wings&&sp.wing&&v==='side'){
   const W=ch.v.back.sp.wings;
@@ -581,7 +581,7 @@ const SH=[],IM=[];
 function sh(s){if(s==null||s<0||s>=DATA.sheetCount)return null;let o=SH[s];if(!o){o=SH[s]=new Image();o.decoding='async';let ci=Math.max(0,_V2H_CANDS.indexOf(_V2H_PREFIX));o.onerror=function(){ci++;if(ci<_V2H_CANDS.length)o.src=_v2hUrl(_V2H_CANDS[ci],s);else o.onerror=null};o.onload=function(){if(ci>=0&&ci<_V2H_CANDS.length)_V2H_PREFIX=_V2H_CANDS[ci];o.onload=o.onerror=null};o.src=_v2hUrl(_V2H_PREFIX,s)}return o.complete&&o.naturalWidth?o:null}
 /* V2H_IOS_MEM_FIX */
 const _V2H_MOB=(()=>{try{return /iP(ad|hone|od)|Android|Mobile/i.test(navigator.userAgent||'')||innerWidth<900}catch(e){return false}})();
-const _IM_MAX=_V2H_MOB?72:160,_CH_MAX=_V2H_MOB?18:48,_WIC_MAX=_V2H_MOB?120:300;
+const _IM_MAX=_V2H_MOB?160:220,_CH_MAX=_V2H_MOB?44:64,_WIC_MAX=_V2H_MOB?160:320;
 const _IM_LRU=new Map();
 function _freeCv(c){try{if(c&&c.tagName==='CANVAS'&&!c._keep){c.width=0;c.height=0}}catch(e){}}
 function _freeChar(ch){try{if(!ch)return;if(ch.fing)_freeCv(ch.fing.c);if(ch.v)for(const vk in ch.v){const V=ch.v[vk];if(!V||!V.sp)continue;const S=V.sp;for(const k in S){const p=S[k];if(!p)continue;if(p.c)_freeCv(p.c);else if(Array.isArray(p))for(const x of p)if(x&&x.c)_freeCv(x.c);else if(k==='hp'){for(const sd of['B','M','F'])if(p[sd])for(const sg of p[sd]){if(sg.sp)_freeCv(sg.sp.c);if(sg.links)for(const l of sg.links)if(l.sp)_freeCv(l.sp.c)}}else if(k==='skp'&&p.parts){for(const pk in p.parts)if(Array.isArray(p.parts[pk]))for(const r of p.parts[pk])if(r&&r.c)_freeCv(r.c)}else if(k==='cape'&&p.seg){for(const r of p.seg)if(r&&r.c)_freeCv(r.c)}}}}catch(e){}}
@@ -1387,11 +1387,13 @@ for(const [name,rows] of Object.entries({freckle:['a..a.','..a..'],plaster:['..b
  }
 }
 
+G.V2H.getCanvas=i=>IM[i];
 G.V2H.addCanvas=cv=>{if(cv)cv._keep=1;const i=DATA.imgCount!=null?DATA.imgCount++:(DATA.img?DATA.img.length:0);if(DATA.img)DATA.img.push('');IM[i]=cv;return i};
 G.V2H.trim=function(keep){try{const lim=keep==null?(_V2H_MOB?10:24):keep;while(CH.size>lim){const k0=CH.keys().next().value;_freeChar(CH.get(k0));CH.delete(k0)}for(const[k,cv]of _IM_LRU){if(cv&&!cv._keep){_freeCv(cv);IM[k]=null}}_IM_LRU.clear();while(WIC2.size>Math.min(60,_WIC_MAX))WIC2.delete(WIC2.keys().next().value);return{ch:CH.size,im:_IM_LRU.size,wic:WIC2.size}}catch(e){return null}};
 try{document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.V2H&&G.V2H.trim)G.V2H.trim(_V2H_MOB?8:20)})}catch(e){}
 G.V2H.regArmor=(k,def,names)=>{DATA.armor[k]=def;if(names)for(const n of names)ANAME[n]=k;CH.clear()};
 G.V2H.regHat=(k,fn,names)=>{ACC[k]=fn;ACK[k]=k;if(names)for(const n of names)HNAME[n]=k;CH.clear()};
+G.V2H.renderView=(h,view,dir)=>{const ch=charOf(h);if(!ch)return null;const V=turn8?buildTurn8(ch,view,false):ch.v[view==='fr'?'front':view==='br'?'back':view];if(!V)return null;const an=step8(ch,{});const O=pose(ch,view,an,0);const S={mir:{}};const c=mkC(SCW,SCH),g=c.getContext('2d');g.imageSmoothingEnabled=false;renderFig(g,ch,view,O,an,S,'n',null);return {cv:c,d:dir||1};};
 G.V2H.regWeapon=(k,def,names)=>{DATA.wi[k]=def;if(names)for(const n of names)WNAME[n]=k;CH.clear()};
 G.V2H.AP=AP;G.V2H.PXC=PXC;
 function buildAcc(S,V,view,sp){const L=[];if(sp.ac&&ACK[sp.ac]){const fn=ACC[ACK[sp.ac]];const s=accSprite(fn,{sp:S,an:V.an},view,sp.ac==='catears'?sp.hc:sp.acol);if(s)L.push(s)}
