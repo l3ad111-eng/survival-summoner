@@ -62496,21 +62496,49 @@ function hasZone(fl){
   return !!ZONES[z];
 }
 
-// Roll a single tower drop for floor `fl` (keeping exact tower drop rate balance from WDR/WDRK)
-function roll(fl,big,isBoss,tab){
+// Strictly decreasing drop rate by Grade (F -> EX) & Sub-tier mult: ยิ่งเกรดสูง/ชั้นสูง ยิ่งดรอปยากขึ้นแบบทวีคูณ
+// [normalMob, elite/knight, boss(el=2)] per grade g=0..10 (F, E, D, C, B, A, S, SS, SSS, SSS+, EX)
+const DROP_BY_G=[
+  [.0040,   .040,   .120  ], // 0: F
+  [.0025,   .025,   .080  ], // 1: E
+  [.0015,   .016,   .055  ], // 2: D
+  [.0009,   .010,   .035  ], // 3: C
+  [.0005,   .0060,  .022  ], // 4: B
+  [.00025,  .0035,  .013  ], // 5: A
+  [.00010,  .0018,  .0075 ], // 6: S
+  [.00004,  .00080, .0038 ], // 7: SS
+  [.000015, .00035, .0018 ], // 8: SSS
+  [.000005, .00012, .00070], // 9: SSS+
+  [.0000015,.000040,.00025]  // 10: EX
+];
+
+function dropRateForTier(T,big,isBoss){
+  if(!T)return 0;
+  const g=Math.max(0,Math.min(10,T.g|0));
+  const row=DROP_BY_G[g];
+  const base=isBoss?row[2]:(big?row[1]:row[0]);
+  return base/Math.max(1,T.mult||1);
+}
+
+function dropRate(fl,big,isBoss){
+  const z=Math.ceil((fl|0)/10),Z=ZONES[z];
+  if(!Z)return 0;
+  const subFl=((fl-1)%10)+1;
+  if(subFl<=5)return dropRateForTier(Z.tiers[0],big,isBoss);
+  const pB=isBoss?.7:.55;
+  return (1-pB)*dropRateForTier(Z.tiers[0],big,isBoss)+pB*dropRateForTier(Z.tiers[1],big,isBoss);
+}
+
+// Roll a single tower drop for floor `fl`
+function roll(fl,big,isBoss,tab,_force){
   const z=Math.ceil((fl|0)/10),Z=ZONES[z];
   if(!Z)return null;
-  // Total drop chance matches existing WDR/WDRK table sum (capped safely)
-  let totalP=0;
-  if(Array.isArray(tab))for(const[,p0]of tab)totalP+=p0*(isBoss?2:1);
-  else totalP=big?.04:.003;
-  // Boost slightly so players actually experience armor + accessory + weapon variety without inflating power
-  if(Math.random()>=Math.min(.65,totalP*1.35))return null;
 
   const subFl=((fl-1)%10)+1; // 1..10 within zone
   // Floors 1-5: Tier A ONLY. Floors 6-10: Tier A (45%) + Tier B (55%, or 70% on boss)
   const ti=(subFl<=5)?0:(Math.random()<(isBoss?.7:.55)?1:0);
   const T=Z.tiers[ti];
+  if(!_force&&Math.random()>=dropRateForTier(T,big,isBoss))return null;
 
   // Category split: 45% Weapon (17 types), 35% Armor (1 of 7 parts), 20% Accessory (1 of 5 parts)
   const r=Math.random();
@@ -63078,7 +63106,7 @@ if(typeof G.dmUI==='function'&&!G.dmUI._tweqSet){
   wdm._tweqSet=1;G.dmUI=wdm;
 }
 
-G.TWEQ={regZone,hasZone,roll,make,drawGround,wvOf,decodeWv,setInfo,setStats,fmtBonTxt,getSetDef,setTagHtml,ZONES,TIERS,W_SLOTS,A_SLOTS,C_SLOTS,OUTFIT_MAP,HAT_MAP};
+G.TWEQ={regZone,hasZone,roll,dropRate,dropRateForTier,DROP_BY_G,make,drawGround,wvOf,decodeWv,setInfo,setStats,fmtBonTxt,getSetDef,setTagHtml,ZONES,TIERS,W_SLOTS,A_SLOTS,C_SLOTS,OUTFIT_MAP,HAT_MAP};
 })();
 </script>
 
