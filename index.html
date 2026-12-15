@@ -2070,9 +2070,12 @@ const ICO={'🪙':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill
 '📜':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 4h11a2 2 0 0 1 0 4h-1v10a2 2 0 0 1-2 2H6a2 2 0 0 1 0-4h1z"/><path d="M10 9h4M10 12.5h4"/></svg>'};
 const EMOF='grayscale(.72) sepia(.32) hue-rotate(218deg) saturate(1.7) brightness(1.08)';
 const ERX=/(?:\p{Extended_Pictographic}|[☀-➿])(?:️|‍(?:\p{Extended_Pictographic}|[☀-➿])️?)*/gu;
-function themeNode(root){if(!root||root.nodeType!==1)return;const _tn=root.tagName;if(_tn==='IMG'||_tn==='CANVAS'||_tn==='SVG'||_tn==='STYLE'||_tn==='SCRIPT')return;if(root.closest('select,option,textarea,script,style,.e,.ic'))return;const _tc=root.textContent;if(!_tc)return;ERX.lastIndex=0;if(!ERX.test(_tc))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest('select,option,textarea,script,style,.e,.ic'))return NodeFilter.FILTER_REJECT;ERX.lastIndex=0;return ERX.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}}),L=[];while(w.nextNode())L.push(w.currentNode);
-for(const n of L){const s=n.nodeValue,f=document.createDocumentFragment();let i=0,m;ERX.lastIndex=0;while((m=ERX.exec(s))){if(m.index>i)f.append(s.slice(i,m.index));const k=m[0].replace(/️/g,''),sp=document.createElement('span');if(ICO[k]){sp.className='ic';sp.innerHTML=ICO[k]}else{sp.className='e';sp.textContent=m[0]}f.append(sp);i=m.index+m[0].length}if(i<s.length)f.append(s.slice(i));n.replaceWith(f)}}
-new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1)themeNode(n);else if(n.nodeType===3&&n.parentElement)themeNode(n.parentElement)}}).observe(document.body,{childList:true,subtree:true});
+const _THM_PRE=/[\u2600-\u27BF\uD800-\uDBFF\uFE0F]/;
+let _thmMo=null,_thmQ=new Set(),_thmRaf=0;
+function themeNode(root){if(!root||root.nodeType!==1)return;const _tn=root.tagName;if(_tn==='IMG'||_tn==='CANVAS'||_tn==='SVG'||_tn==='STYLE'||_tn==='SCRIPT'||_tn==='SPAN'&&root.className&&/\b(e|ic)\b/.test(root.className))return;if(root.closest('select,option,textarea,script,style,.e,.ic'))return;const _tc=root.textContent;if(!_tc||!_THM_PRE.test(_tc))return;ERX.lastIndex=0;if(!ERX.test(_tc))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const nv=n.nodeValue;if(!nv||!_THM_PRE.test(nv))return NodeFilter.FILTER_SKIP;const p=n.parentElement;if(!p||p.className==='e'||p.className==='ic'||p.closest('select,option,textarea,script,style,.e,.ic'))return NodeFilter.FILTER_REJECT;ERX.lastIndex=0;return ERX.test(nv)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}}),L=[];while(w.nextNode())L.push(w.currentNode);
+if(!L.length)return;if(_thmMo)_thmMo.disconnect();
+try{for(const n of L){const s=n.nodeValue,f=document.createDocumentFragment();let i=0,m;ERX.lastIndex=0;while((m=ERX.exec(s))){if(m.index>i)f.append(s.slice(i,m.index));const k=m[0].replace(/️/g,''),sp=document.createElement('span');if(ICO[k]){sp.className='ic';sp.innerHTML=ICO[k]}else{sp.className='e';sp.textContent=m[0]}f.append(sp);i=m.index+m[0].length}if(i<s.length)f.append(s.slice(i));n.replaceWith(f)}}finally{if(_thmMo)_thmMo.observe(document.body,{childList:true,subtree:true})}}
+_thmMo=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1){if(n.className==='e'||n.className==='ic')continue;_thmQ.add(n)}else if(n.nodeType===3&&n.parentElement&&_THM_PRE.test(n.nodeValue||''))_thmQ.add(n.parentElement)}if(_thmQ.size&&!_thmRaf)_thmRaf=requestAnimationFrame(()=>{_thmRaf=0;const arr=[..._thmQ];_thmQ.clear();for(const el of arr)if(el.isConnected)themeNode(el)})});_thmMo.observe(document.body,{childList:true,subtree:true});
 // ================= หน้าตาตัวละครแบบสุ่ม =================
 const SKIN=['#b8a8c8','#8c6a58','#f0c8b0','#f2d6bf','#e7c09c','#cf9a76','#a8755a','#7d553f','#e9dcd6','#f6e0cf','#c9c4d0','#9aa6c4','#5e3f2e','#d8b8a0'],HAIRC=['#a01828','#5a2a8a','#1a3a2a','#f0f0f0','#17141c','#3a2a22','#6b4a32','#b0a8bc','#ece6f0','#7a1f2a','#3b2e6b','#24344f','#4a5a3a','#c8a55a','#8a2a5a','#2a5a5a','#d0d8e8'],EYEC=['#d0404e','#a77bff','#e0b85a','#5fb3ff','#3ad09a','#f0eef6','#ff8a2a','#1a1a1a'],
 OUTF=['robe','cloak','armor','coat','tunic','vest','plate','leather','noble','rags','samurai','kimono','assassin','priest','knight','battlemage'],CLOT=[['#2a2235','#463858'],['#1c1c24','#3a3a48'],['#3a1e26','#5e2c38'],['#212834','#3a4558'],['#2e2a22','#4e4636'],['#1d2925','#32463d'],['#2b1f35','#4a3460'],['#2a1414','#4a2222'],['#1a2030','#2e3a52'],['#301a2a','#52304a'],['#2a2620','#4a4234']],HST=['short','long','spiky','tail','bob','undercut','braid','mohawk','twin','wavy','hime','messy','high','shaggy','buns','sidecut'],ACCS=['none','none','none','scarf','eyepatch','mask','horns','circlet','hood','none','glasses','bandana','crown','halo','wings','cape','earring'],EYT=['norm','sharp','sleepy','round','glow','hetero'],MOU=['none','none','smile','frown','fang','smirk'],MRK=['none','none','none','scar','rune','tear','stitch','paint'];
@@ -6972,7 +6975,9 @@ function fixText(n){const t=n.nodeValue;if(!t||!has(t))return;const p=n.parentNo
  for(const[i,full,key]of parts){if(i>last)f.appendChild(D.createTextNode(s.slice(last,i).replace(RXANY,'')));const u=PXI.url(key);if(u){const im=D.createElement('img');im.className='pxi';im.src=u;im.alt='';im.setAttribute('aria-hidden','true');f.appendChild(im)}last=i+full.length}
  if(last<s.length)f.appendChild(D.createTextNode(s.slice(last).replace(RXANY,'')));p.replaceChild(f,n)}
 function walk(root){if(root.nodeType===3){fixText(root);return}if(root.nodeType!==1||SKIP.has(root.nodeName))return;const tw=D.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;while((n=tw.nextNode()))L.push(n);L.forEach(fixText)}
-const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fixText(m.target);else m.addedNodes.forEach(walk)}});
+let _pxQ=new Set(),_pxRaf=0;
+const _pxFlush=()=>{_pxRaf=0;const arr=[..._pxQ];_pxQ.clear();mo.disconnect();try{for(const n of arr)if(n&&n.isConnected)walk(n)}finally{mo.observe(D.body,{childList:true,subtree:true,characterData:true})}};
+const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){if(has(m.target.nodeValue))_pxQ.add(m.target)}else for(const n of m.addedNodes){if(n.nodeType===1&&n.className==='pxi')continue;if(n.nodeType===3&&!has(n.nodeValue))continue;_pxQ.add(n)}}if(_pxQ.size&&!_pxRaf)_pxRaf=requestAnimationFrame(_pxFlush)});
 const start=()=>{walk(D.body);mo.observe(D.body,{childList:true,subtree:true,characterData:true})};
 if(D.body)start();else D.addEventListener('DOMContentLoaded',start);
 // ---------- แทนอิโมจิในข้อความที่วาดบนแคนวาส ----------
@@ -19390,7 +19395,7 @@ const byPath=s=>{let el=document.body;for(const i of s.split('/')){el=el&&el.chi
 const key=()=>{try{return[tab,typeof sub!=='undefined'?sub:'',typeof ssub!=='undefined'?ssub:'',typeof isub!=='undefined'?isub:'',typeof view!=='undefined'?view:'',typeof dId!=='undefined'?dId:''].join('|')}catch(e){return''}};
 let busy=0;
 const _r=refresh;refresh=function(){if(busy)return _r.apply(this,arguments);let k0='',L=[],wy=0;
- try{k0=key();wy=G.scrollY;const all=document.body.getElementsByTagName('*');for(let i=0;i<all.length;i++){const el=all[i];if(el.scrollTop>0&&el.scrollHeight>el.clientHeight){const p=pathOf(el);if(p)L.push([p,el.scrollTop,el.className||el.id||''])}}}catch(e){}
+ try{k0=key();wy=G.scrollY;const all=document.body.querySelectorAll('div,section,main,ul,#sheet,#pn');for(let i=0;i<all.length;i++){const el=all[i];if(el.scrollTop>0&&el.scrollHeight>el.clientHeight){const p=pathOf(el);if(p)L.push([p,el.scrollTop,el.className||el.id||''])}}}catch(e){}
  busy=1;let r;try{r=_r.apply(this,arguments)}finally{busy=0}
  try{if(key()===k0){for(const[p,t,c]of L){const el=byPath(p);if(el&&(el.className||el.id||'')===c&&el.scrollHeight>el.clientHeight)el.scrollTop=t}if(Math.abs(G.scrollY-wy)>2)G.scrollTo(0,wy)}}catch(e){}
  return r};
@@ -25630,7 +25635,7 @@ try{CHANGES['1.81.5']=['🔒 ระบบเซฟใหม่ฝั่งเซ
    for(const b of m.querySelectorAll('.tbtn.p')){const isNew=/เริ่มเกมใหม่/.test(b.textContent),g=b.dataset.tg;
     if(s==='load'&&g!=='load'){b.dataset.tg='load';b.onclick=null;b.removeAttribute('onclick');b.disabled=true;b.style.opacity='.6';b.innerHTML='<span>⏳</span><span>กำลังโหลดเซฟของไอดี…<br><small style="font-weight:400;opacity:.8">รอสักครู่ ปุ่มเล่นต่อจะขึ้นเอง</small></span><span class="ch"></span>'}
     else if(s==='off'&&isNew&&g!=='off'){b.dataset.tg='off';b.removeAttribute('onclick');b.onclick=()=>{try{G.OUTG_go?OUTG_go():location.reload()}catch(e){location.reload()}};b.innerHTML='<span>🔄</span><span>ลองเชื่อมต่อใหม่<br><small style="font-weight:400;opacity:.8">ยังโหลดเซฟของไอดีไม่ได้ · เซฟบนเซิร์ฟเวอร์ยังอยู่ครบ</small></span><span class="ch">›</span>'}}}catch(e){}}
- setInterval(()=>{if(typeof scr==='undefined'||scr==='title')fix()},300);try{let _fq=0;const _fk=()=>{if(typeof scr!=='undefined'&&scr==='game')return;if(_fq)return;_fq=1;requestAnimationFrame(()=>{_fq=0;fix()})};const _fmo=new MutationObserver(_fk);_fmo.observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(e){}
+ setInterval(()=>{if(typeof scr==='undefined'||scr==='title')fix()},300);try{let _fq=0;let _fmo=null;const _fk=()=>{if(typeof scr!=='undefined'&&scr==='game'){if(_fmo){_fmo.disconnect();_fmo=null}return}if(_fq)return;_fq=1;requestAnimationFrame(()=>{_fq=0;fix()})};_fmo=new MutationObserver(_fk);_fmo.observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(e){}
  try{const f=startNew;startNew=function(){const s=st();if(s==='load'){try{toast('กำลังโหลดเซฟของไอดี รอสักครู่')}catch(e){}return}if(s==='off'){try{toast('ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กดลองเชื่อมต่อใหม่ก่อน (เซฟยังอยู่ครบ)')}catch(e){}return}return f.apply(this,arguments)}}catch(e){}
 })();
 </script><script>try{CHANGES['1.81.6']=['🔁 คืนความถี่อัปเดตข้อมูลออนไลน์ (แชท จดหมาย Raid กิลด์ ฯลฯ) และการเช็กสถานะเซิร์ฟเวอร์ เป็นค่าเดิมก่อน 1.81.5 · ระบบกันเซฟหายของ 1.81.5 ยังอยู่ครบ']}catch(e){}</script><script>try{CHANGES['1.81.7']=['⚡ แชทโลกและจดหมายรับข้อความใหม่จากข้อมูลที่เซิร์ฟเวอร์ส่งมาโดยตรง ไม่ต้องให้ทุกเครื่องโหลดแชท/จดหมายทั้งชุดใหม่ทุกครั้งที่มีคนพิมพ์ → ลดภาระเซิร์ฟเวอร์ตามจำนวนผู้เล่น · ความเร็วและการแสดงผลเหมือนเดิม · ยังโหลดกันพลาดทุก 90 วิเหมือนเดิม']}catch(e){}</script><script>try{CHANGES['1.81.8']=['🔑 ถ้าเปลี่ยนไอดีหรือออกจากระบบจากอีกแท็บ/หน้าต่าง แท็บเดิมจะหยุดบันทึกและให้กดโหลดเกมใหม่ (กันเซฟไปผิดไอดี)','📉 รายงานเกมปิดผิดปกติไม่นับซ้ำเมื่อเปิดเกมหลายแท็บพร้อมกัน']}catch(e){}</script><script>try{CHANGES['1.81.9']=['🛡️ แก้เซฟถอยหลังเมื่อเปิดไอดีเดียวกันหลายเครื่อง: เครื่องที่เปิดค้างไว้จะไม่เอาเซฟเก่าขึ้นไปทับเซฟใหม่อีก','📱 ถ้าเครื่องนี้ถูกหยุดบันทึกเพราะมีการเล่นจากอุปกรณ์อื่น จะมีข้อความแจ้งทุกครั้ง']}catch(e){}</script><script>/* 1.81.9 · หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง) — โหมดทดลอง ไม่แตะเซฟ ไม่ส่งอะไรขึ้นเซิร์ฟเวอร์
@@ -55467,7 +55472,7 @@ if(G.DG&&typeof G.DG.open==='function'){
 }
 })();
 </script>
-<script src="v2h.js?v=b450b44d9da3"></script>
+<script src="v2h.js?v=47d6464be66c"></script>
 <script>
 (function(){const G=window;if(!G.V2H||typeof chibi!=='function')return;
 const mkLook=(h,o)=>{const c=(o&&o.col)||'#5a5068';return{sk:'#e7c09c',hc:(o&&o.hair)||'#3a2a1a',ec:'#ddd',ot:'tunic',cl:[c,c],hs:'short',ac:(o&&o.hood)?'hood':'none'}};
@@ -70446,816 +70451,2582 @@ G.TWEQ_V2H={ramp,mixHex,mkPix,buildArmorSet,regHat:V.regHat};
 })();
 </script>
 <script id="tweq-v2h-z1">
-/* =====================================================================
-   TWEQ-V2H-Z1 — โซน 1: อาณาจักรเวลเดรนที่ล่มสลาย (ชั้น 1–10)
-   • สร้างใหม่ 100% บนร่าง V2H (112×160 · 6 รูปร่าง × 3 มุม หน้า/ข้าง/หลัง)
-   • 8 ชุดเกราะ (z1a + z1b × plate/leather/robe/cloak) + 2 หมวก (z1a + z1b)
-   ===================================================================== */
 (function(){'use strict';
-const G=window,E=G.TWEQ_V2H;
-if(!E||!G.V2H)return;
+const E=window.TWEQ_V2H,V=window.V2H;
+if(!E||!V)return;
 const {ramp,mkPix,buildArmorSet,regHat}=E;
 
-// จานสีเฉพาะโซน 1
-const P1A={
-  steel:ramp('#7d8798','metal'),
-  iron:ramp('#4b5260','metal'),
-  dark:ramp('#2c2e38','cloth'),
-  crimson:ramp('#96343e','cloth'),
-  brass:ramp('#b5904e','gold'),
-  leather:ramp('#6a4e3c','cloth'),
-  ash:ramp('#5a5e6b','cloth'),
-  oil:ramp('#3a424d','cloth')
+// พาเลตเกรด F แท้ๆ (ผ้าดิบ กระสอบ หนังฟอกหยาบ เศษเหล็กด้าน เชือกป่าน)
+const F1A={
+  linen:  ramp('#b4aa96','cloth'), // ผ้าดิบสีครีมหม่น
+  burlap: ramp('#8c7b62','cloth'), // ผ้ากระสอบสีน้ำตาลอ่อน
+  cloth:  ramp('#686258','cloth'), // ผ้าหยาบสีเทาตุ่น
+  leather:ramp('#6e4e38','cloth'), // หนังเก่าสีน้ำตาล
+  dark:   ramp('#3a332d','cloth'), // หนังเข้ม/กางเกงผ้าหยาบ
+  scrap:  ramp('#676d75','metal'), // เศษเหล็กเก่า (ใช้แค่ชิ้นเล็ก)
+  rope:   ramp('#a8936d','cloth'), // เชือกป่าน
+  rust:   ramp('#7a513c','cloth')  // ผ้าพันแผล/ปะชุน
 };
-const P1B={
-  steel:ramp('#5d7094','metal'),
-  bright:ramp('#9bb0d1','metal'),
-  dark:ramp('#232234','cloth'),
-  crimson:ramp('#c92d40','cloth'),
-  gold:ramp('#e4b84e','gold'),
-  leather:ramp('#4c342b','cloth'),
-  royal:ramp('#2b3c68','cloth')
+const F1B={
+  jerkin: ramp('#5e4637','cloth'), // หนังฟอกสีน้ำตาลเข้ม
+  tunic:  ramp('#4e525c','cloth'), // ผ้าลินินย้อมเทาเข้ม
+  maroon: ramp('#7a3e40','cloth'), // ผ้าทอสีแดงหม่น (ยามเมือง)
+  linen:  ramp('#9e9585','cloth'), // เสื้อซับในผ้าดิบ
+  iron:   ramp('#6b7482','metal'), // แผ่นเหล็กบาง (เฉพาะหน้าอก/ข้อศอก)
+  dark:   ramp('#312d33','cloth'), // กางเกง/บูทหนังเข้ม
+  buckle: ramp('#9c8659','cloth')  // หัวเข็มขัดทองเหลืองด้าน
 };
 
-// Helper: สร้างชิ้นแขน/ขาพื้นฐานที่พอดีกับกระดูก V2H
-function drawLegPiece(geo,k,R,opts){
+// Helper: กางเกงผ้าหยาบ + ผ้าพันแข้ง/รองเท้าหนังเก่า (ไม่มีเกราะขาเหล็ก!)
+function drawClothLeg(geo,k,R,opts){
   opts=opts||{};
   const b=geo[k];if(!b)return null;
-  const pad=opts.pad||1,side=!!opts.side;
-  const P=mkPix(b.w+pad*2+2,b.h+2);
-  const ox=pad+1,oy=1;
-  P.cyl(ox,oy,b.w,b.h,R,{metal:opts.metal,side});
-  if(opts.knee){
-    const ky=b.h-9;
-    if(side){P.cyl(ox+b.w-5,oy+ky,6,7,opts.knee,{metal:true,side:true});}
-    else{P.cyl(ox+1,oy+ky,b.w-2,6,opts.knee,{metal:true});}
+  const side=!!opts.side,pad=1;
+  const P=mkPix(b.w+pad*2+2,b.h+2),ox=pad+1,oy=1;
+  P.cyl(ox,oy,b.w,b.h,R,{side});
+  if(opts.patch){
+    P.r(ox+1,oy+Math.floor(b.h*0.4),Math.max(2,b.w-2),5,opts.patch.m);
+    P.hline(ox+1,ox+b.w-2,oy+Math.floor(b.h*0.4),opts.patch.d);
   }
   if(opts.boot){
-    const bt=opts.boot,cy=Math.floor(b.h*0.30);
-    P.cyl(ox-1,oy+cy,b.w+2,b.h-cy,bt,{metal:opts.bootMetal,side});
-    // ขอบรองเท้าด้านบน (Cuff)
-    const cuff=opts.cuff||bt;
-    P.hline(ox-1,ox+b.w,oy+cy,cuff.l);
-    P.hline(ox-1,ox+b.w,oy+cy+1,cuff.m);
-    if(opts.goldTrim)P.hline(ox-1,ox+b.w,oy+cy+2,opts.goldTrim.l);
-    // ปลายรองเท้า/พื้นรองเท้า
-    P.r(ox-1,oy+b.h-3,b.w+2,3,bt.dd);
-    if(side){P.r(ox+b.w-3,oy+b.h-4,5,4,bt.d);P.p(ox+b.w+1,oy+b.h-3,bt.m);}
-  }
-  if(opts.stripe){
-    const sx=side?ox+Math.floor(b.w*0.5):ox+Math.floor(b.w/2);
-    P.vline(sx,oy+2,oy+b.h-4,opts.stripe.l);
-  }
-  P.outline('#140d1a');
-  return{P,dx:b.x-ox,dy:b.y-oy};
-}
-
-function drawArmPiece(geo,k,R,opts){
-  opts=opts||{};
-  const b=geo[k];if(!b)return null;
-  const side=!!opts.side,isL=k.endsWith('_L');
-  const px=opts.pauldron?3:1,py=opts.pauldron?3:1;
-  const P=mkPix(b.w+px*2+2,b.h+py+2);
-  const ox=px+1,oy=py;
-  // แขนเสื้อ / ปลอกแขน
-  P.cyl(ox,oy+2,b.w,b.h-2,R,{metal:opts.metal,side});
-  // ขอบข้อมือ
-  if(opts.cuff){
-    P.r(ox-1,oy+b.h-5,b.w+2,4,opts.cuff.m);
-    P.hline(ox-1,ox+b.w,oy+b.h-5,opts.cuff.h||opts.cuff.l);
-  }
-  // เกราะไหล่ (Pauldron) แบบมีชั้นและโครงสร้างจริง
-  if(opts.pauldron){
-    const PR=opts.pauldron,pw=b.w+4,ph=opts.pauldronH||11;
-    const px0=side?ox-2:(isL?ox-3:ox-1);
-    if(opts.winged){
-      // ไหล่ปีกซ้อน 2 ชั้นแบบราชองครักษ์
-      P.ell(px0+pw/2,oy+4,pw/2+1,5,PR.m);
-      P.ell(px0+pw/2-1,oy+3,pw/2-1,3,PR.l);
-      P.r(px0,oy+5,pw,4,PR.m);
-      P.hline(px0,px0+pw-1,oy+5,PR.h);
-      P.hline(px0,px0+pw-1,oy+8,PR.d);
-      // ชั้นล่าง + ขอบทอง
-      P.r(px0+1,oy+9,pw-2,3,PR.d);
-      if(opts.trim){
-        P.hline(px0,px0+pw-1,oy+4,opts.trim.h);
-        P.hline(px0+1,px0+pw-2,oy+11,opts.trim.l);
-      }
-      // ยอดปีกแหลมด้านนอก
-      if(!side){
-        const tipX=isL?px0-1:px0+pw-1;
-        P.r(tipX,oy+1,2,4,opts.trim?opts.trim.l:PR.h);
-        P.p(tipX,oy,opts.trim?opts.trim.h:PR.h);
-      }
-    }else if(opts.asym && !isL && !side){
-      // ไหล่ขวาแบบสายรัดหนังเบา (อสมมาตรสไตล์ทหารยาม)
-      P.r(ox,oy+1,b.w,5,opts.strap?opts.strap.m:PR.d);
-      P.hline(ox,ox+b.w-1,oy+2,opts.strap?opts.strap.l:PR.m);
-      P.p(ox+2,oy+3,P1A.brass.l);
-    }else{
-      // เกราะไหล่เหล็กยึดหมุด
-      P.ell(px0+pw/2,oy+5,pw/2,5,PR.m);
-      P.ell(px0+pw/2-1,oy+4,pw/2-2,3,PR.l);
-      P.hline(px0+1,px0+pw-2,oy+8,PR.d);
-      if(opts.trim)P.hline(px0+1,px0+pw-2,oy+9,opts.trim.l);
-      P.p(px0+2,oy+6,PR.h);P.p(px0+pw-3,oy+6,PR.h);
+    const bh=Math.max(10,Math.floor(b.h*0.52)),by=oy+b.h-bh;
+    P.cyl(ox,by,b.w,bh,opts.boot,{side});
+    if(opts.wrap){
+      // ผ้าพันแข้ง/เชือกผูกรองเท้า
+      P.hline(ox,ox+b.w-1,by+1,opts.wrap.l);
+      P.hline(ox,ox+b.w-1,by+4,opts.wrap.m);
+      P.hline(ox,ox+b.w-1,by+7,opts.wrap.d);
     }
   }
   P.outline('#140d1a');
   return{P,dx:b.x-ox,dy:b.y-oy};
 }
 
-function drawForePiece(geo,k,R,opts){
+// Helper: แขนเสื้อผ้าดิบ/หนังธรรมดา (ไม่มีเกราะไหล่เหล็กอัศวิน!)
+function drawClothArm(geo,k,R,opts){
   opts=opts||{};
   const b=geo[k];if(!b)return null;
-  const side=!!opts.side;
-  const P=mkPix(b.w+4,18);
-  const ox=2,oy=1;
-  P.cyl(ox,oy,b.w,14,R,{metal:opts.metal,side});
-  if(opts.trim){
-    P.hline(ox,ox+b.w-1,oy+1,opts.trim.h);
-    P.hline(ox,ox+b.w-1,oy+11,opts.trim.l);
+  const side=!!opts.side,pad=1;
+  const P=mkPix(b.w+pad*2+2,b.h+2),ox=pad+1,oy=1;
+  if(opts.sleeveless){
+    // แขนกุด/แขนสั้นเหนือศอก เห็นแขนเสื้อผ้าดิบแค่ท่อนบน
+    const sh=Math.max(5,Math.floor(b.h*0.48));
+    P.cyl(ox,oy,b.w,sh,R,{side});
+    P.hline(ox,ox+b.w-1,oy+sh-1,R.d);
+  }else{
+    P.cyl(ox,oy,b.w,b.h,R,{side});
+    if(opts.padScrap){
+      // เศษเหล็ก/หนังผูกเชือกที่ไหล่เล็กน้อย (เฉพาะข้างเดียวหรือชิ้นเล็ก)
+      P.cyl(ox-1,oy,b.w+2,7,opts.padScrap,{metal:!!opts.metal,side});
+      if(opts.strap)P.hline(ox,ox+b.w-1,oy+6,opts.strap.m);
+    }
+    if(opts.cuff){
+      P.r(ox,oy+b.h-4,b.w,4,opts.cuff.m);
+      P.hline(ox,ox+b.w-1,oy+b.h-4,opts.cuff.l);
+    }
   }
-  if(opts.rivet)P.p(ox+Math.floor(b.w/2),oy+5,R.h);
   P.outline('#140d1a');
   return{P,dx:b.x-ox,dy:b.y-oy};
 }
 
 // =========================================================================
-// 1A. เซ็ตทหารยามเวลเดรน — PLATE: เกราะเหล็กทหารเกณฑ์เวลเดรน
+// 1A-1 (เกรด F ต้น · ช่อง Plate): เสื้อนวมผ้าบุฟาง + แผ่นเศษเหล็กผูกเชือก (ไม่ใช่ชุดอัศวิน!)
 // =========================================================================
 buildArmorSet('tw_z1a_plate',{n:'เกราะเหล็กทหารเกณฑ์เวลเดรน',g:0,at:'plate'},(bd,v,geo)=>{
-  const side=v==='side',back=v==='back',T=geo.torso;
-  const parts={};
-  // torso_u: เสื้อนวม (Gambeson) สีแดงเข้มหม่นใต้เกราะ
-  {
-    const P=mkPix(T.w+4,T.h);
-    P.cyl(2,1,T.w,T.h-3,P1A.dark,{side});
-    P.cyl(2,Math.floor(T.h*0.58),T.w,14,P1A.crimson,{side});
-    P.outline('#140d1a');
-    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
-  }
-  // torso: แผ่นเกราะอกเหล็กตีมือ + รอยบิ่นทแยง + สายสะพายหนัง + เข็มขัดทองเหลือง
-  {
-    const tw=T.w+2,th=29;
-    const P=mkPix(tw+4,th+4);
-    const ox=2,oy=2;
-    P.cyl(ox,oy+1,tw,th-5,P1A.steel,{metal:true,side,taper:side?0:1});
-    // คอเกราะ (Gorget)
-    P.r(ox+2,oy,tw-4,4,P1A.iron.m);
-    P.hline(ox+3,ox+tw-4,oy+1,P1A.steel.l);
-    // เส้นแบ่งแผ่นเกราะท้อง (Fauld lames)
-    P.hline(ox+2,ox+tw-3,oy+15,P1A.iron.d);
-    P.hline(ox+2,ox+tw-3,oy+16,P1A.steel.l);
-    P.hline(ox+2,ox+tw-3,oy+19,P1A.iron.d);
-    if(!back&&!side){
-      // สายหนังสะพายเฉียง + รอยฟันบิ่นบนอก
-      for(let i=0;i<11;i++){
-        P.p(ox+4+i,oy+3+i,P1A.leather.d);
-        P.p(ox+5+i,oy+3+i,P1A.leather.m);
-      }
-      // รอยบิ่นเหล็ก
-      P.p(ox+tw-7,oy+7,P1A.iron.dd);P.p(ox+tw-6,oy+8,P1A.iron.dd);P.p(ox+tw-5,oy+9,P1A.steel.h);
-      // หมุดย้ำมุมอก
-      P.p(ox+3,oy+5,P1A.brass.l);P.p(ox+tw-4,oy+5,P1A.brass.l);
-    }else if(back){
-      // แผ่นสันหลังเหล็ก + สายรัดไขว้
-      P.vline(ox+Math.floor(tw/2),oy+4,oy+21,P1A.iron.d);
-      P.hline(ox+3,ox+tw-4,oy+9,P1A.leather.m);
-      P.hline(ox+3,ox+tw-4,oy+10,P1A.leather.d);
-    }
-    // เข็มขัดหนังหนา + หัวเข็มขัดทองเหลือง
-    P.r(ox+1,oy+22,tw-2,4,P1A.leather.d);
-    P.hline(ox+1,ox+tw-2,oy+23,P1A.leather.m);
-    if(!back){
-      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
-      P.r(bx,oy+22,4,4,P1A.brass.m);P.p(bx+1,oy+23,P1A.brass.h);
-    }
-    P.outline('#140d1a');
-    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
-  }
-  // skirt: ชายเสื้อนวม + แผ่นเกราะสะโพกสั้น (Tassets)
-  {
-    const sw=side?T.w+2:T.w+2,sh=14;
-    const P=mkPix(sw+4,sh+2);
-    const ox=2,oy=1;
-    P.folds(ox,oy,sw,sh-2,P1A.crimson,4,1);
-    if(!side){
-      // แผ่นเหล็กข้างสะโพกซ้าย/ขวา
-      P.cyl(ox,oy,7,10,P1A.steel,{metal:true});
-      P.cyl(ox+sw-7,oy,7,10,P1A.steel,{metal:true});
-      P.hline(ox,ox+6,oy+9,P1A.brass.m);
-      P.hline(ox+sw-7,ox+sw-1,oy+9,P1A.brass.m);
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const tw=T.w+4,th=T.h+4,P=mkPix(tw+2,th+2),ox=3,oy=2;
+  // ตัวเสื้อนวมผ้ากระสอบบุฟางเย็บตาราง
+  P.cyl(ox,oy,T.w,T.h,F1A.burlap,{side});
+  for(let y=oy+4;y<oy+T.h-6;y+=5)P.hline(ox+1,ox+T.w-2,y,F1A.burlap.d);
+  // แผ่นเศษเหล็กเก่าผูกเชือกแปะกลางอกชิ้นเดียว (ไม่หุ้มทั้งตัว)
+  if(!back){
+    if(side){
+      P.cyl(ox+T.w-6,oy+5,6,13,F1A.scrap,{metal:true,side:true});
     }else{
-      P.cyl(ox+3,oy,sw-5,10,P1A.steel,{metal:true,side:true});
+      P.cyl(ox+3,oy+5,T.w-6,13,F1A.scrap,{metal:true});
+      P.p(ox+4,oy+7,F1A.dark.d);P.p(ox+T.w-5,oy+7,F1A.dark.d); // หมุดตอกหยาบ
     }
-    P.outline('#140d1a');
-    parts.skirt={P,dx:T.x-ox-1,dy:97};
   }
+  // สายหนังสะพายเฉียง + เชือกป่านคาดเอว
+  P.r(ox,oy+T.h-10,T.w,3,F1A.leather.m);
+  P.hline(ox,ox+T.w-1,oy+T.h-9,F1A.rope.l);
+  P.r(ox+1,oy+T.h-7,T.w-2,7,F1A.cloth.m); // ชายเสื้อผ้าหยาบ
+  P.outline('#140d1a');
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+
   for(const s of['L','R']){
-    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1A.dark,{side,pauldron:P1A.steel,asym:true,strap:P1A.leather,trim:P1A.iron});
-    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1A.steel,{side,metal:true,trim:P1A.iron,rivet:true});
-    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1A.dark,{side,knee:P1A.steel});
-    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1A.iron,{side,metal:true,boot:P1A.leather,cuff:P1A.steel});
+    // เศษเหล็กผูกเชือกที่ไหล่ซ้ายข้างเดียว อีกข้างเป็นแขนเสื้อผ้าดิบ
+    parts['arm_upper_'+s]=drawClothArm(geo,'arm_upper_'+s,F1A.linen,{side,padScrap:s==='L'?F1A.scrap:null,metal:true,strap:F1A.rope});
+    parts['arm_lower_'+s]=drawClothArm(geo,'arm_lower_'+s,F1A.linen,{side,cuff:F1A.leather});
+    parts['leg_upper_'+s]=drawClothLeg(geo,'leg_upper_'+s,F1A.dark,{side,patch:s==='R'?F1A.burlap:null});
+    parts['leg_lower_'+s]=drawClothLeg(geo,'leg_lower_'+s,F1A.dark,{side,boot:F1A.leather,wrap:F1A.rope});
   }
-  return{parts,meta:{sk:{top:97,hem:110,cx:56},cp:null}};
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
 },['เกราะเหล็กทหารเกณฑ์เวลเดรน']);
 
 // =========================================================================
-// 1A. เซ็ตทหารยามเวลเดรน — LEATHER: เกราะหนังลาดตระเวนกำแพง
+// 1A-2 (เกรด F ต้น · ช่อง Leather): เสื้อกั๊กหนังเก่าเย็บปะทับเสื้อผ้าดิบแขนสั้น
 // =========================================================================
 buildArmorSet('tw_z1a_leather',{n:'เกราะหนังลาดตระเวนกำแพง',g:0,at:'leather'},(bd,v,geo)=>{
-  const side=v==='side',back=v==='back',T=geo.torso;
-  const parts={};
-  {
-    const P=mkPix(T.w+4,T.h);
-    P.cyl(2,1,T.w,T.h-3,P1A.ash,{side});
-    P.outline('#140d1a');
-    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const tw=T.w+4,th=T.h+4,P=mkPix(tw+2,th+2),ox=3,oy=2;
+  // เสื้อผ้าดิบด้านใน
+  P.cyl(ox,oy,T.w,T.h,F1A.linen,{side});
+  // เสื้อกั๊กหนังเก่าเปิดคอ V + รอยเย็บปะชุน
+  P.cyl(ox,oy+2,T.w,T.h-8,F1A.leather,{side});
+  if(!side&&!back){
+    P.poly([[ox+Math.floor(T.w/2)-3,oy+1],[ox+Math.floor(T.w/2)+3,oy+1],[ox+Math.floor(T.w/2),oy+9]],F1A.linen.l);
+    // รอยเชือกร้อยอก
+    P.hline(ox+Math.floor(T.w/2)-2,ox+Math.floor(T.w/2)+2,oy+4,F1A.rope.l);
+    P.hline(ox+Math.floor(T.w/2)-1,ox+Math.floor(T.w/2)+1,oy+7,F1A.rope.l);
+    // รอยปะผ้ามุมเสื้อ
+    P.r(ox+2,oy+14,5,5,F1A.rust.m);
   }
-  // เสื้อเกราะหนังตอกหมุด (Brigandine) + สายสะพายกระเป๋ากระสุน/มีด
-  {
-    const tw=T.w+2,th=29;
-    const P=mkPix(tw+4,th+4);
-    const ox=2,oy=2;
-    P.cyl(ox,oy+1,tw,th-4,P1A.leather,{side,taper:side?0:1});
-    // ปกคอผ้าพันคอสีแดงหม่น
-    P.r(ox+2,oy,tw-4,4,P1A.crimson.m);
-    P.hline(ox+3,ox+tw-4,oy+1,P1A.crimson.l);
-    if(!back&&!side){
-      // แนวกระดุม/หมุดเหล็กคู่หน้าอก
-      for(let y=6;y<=18;y+=4){
-        P.p(ox+5,oy+y,P1A.brass.l);P.p(ox+tw-6,oy+y,P1A.brass.l);
-      }
-      // สายสะพายเฉียง + ซองหนังข้างเอว
-      for(let i=0;i<14;i++){
-        P.p(ox+3+Math.floor(i*0.9),oy+4+i,P1A.dark.m);
-        P.p(ox+4+Math.floor(i*0.9),oy+4+i,P1A.dark.l);
-      }
-      P.r(ox+tw-7,oy+19,5,6,P1A.dark.m);P.p(ox+tw-5,oy+20,P1A.brass.h);
-    }else if(back){
-      // เชือกร้อยหลังเกราะหนัง
-      for(let y=6;y<=18;y+=3)P.hline(ox+Math.floor(tw/2)-2,ox+Math.floor(tw/2)+1,oy+y,P1A.dark.l);
-    }
-    // เข็มขัดคู่
-    P.r(ox+1,oy+21,tw-2,4,P1A.dark.m);
-    if(!back){
-      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
-      P.r(bx,oy+21,4,4,P1A.brass.m);P.p(bx+1,oy+22,P1A.brass.h);
-    }
-    P.outline('#140d1a');
-    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
-  }
-  // ชายเสื้อหนังผ่ากลาง
-  {
-    const sw=T.w+2,sh=11;
-    const P=mkPix(sw+4,sh+2);
-    P.cyl(2,1,sw,sh-1,P1A.leather,{side});
-    if(!side)P.r(2+Math.floor(sw/2)-1,4,2,sh-3,P1A.dark.dd);
-    P.outline('#140d1a');
-    parts.skirt={P,dx:T.x-3,dy:97};
-  }
+  // เชือกป่านคาดเอว + กระเป๋าหนังเล็ก
+  P.r(ox,oy+T.h-10,T.w,3,F1A.rope.m);
+  P.r(ox+T.w-6,oy+T.h-9,5,6,F1A.dark.m);
+  P.outline('#140d1a');
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+
   for(const s of['L','R']){
-    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1A.ash,{side,pauldron:P1A.leather,trim:P1A.brass});
-    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1A.leather,{side,trim:P1A.dark,rivet:true});
-    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1A.ash,{side,knee:P1A.leather});
-    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1A.leather,{side,boot:P1A.dark,cuff:P1A.leather});
+    parts['arm_upper_'+s]=drawClothArm(geo,'arm_upper_'+s,F1A.linen,{side,sleeveless:true});
+    parts['arm_lower_'+s]=drawClothArm(geo,'arm_lower_'+s,F1A.linen,{side,sleeveless:true});
+    parts['leg_upper_'+s]=drawClothLeg(geo,'leg_upper_'+s,F1A.cloth,{side});
+    parts['leg_lower_'+s]=drawClothLeg(geo,'leg_lower_'+s,F1A.cloth,{side,boot:F1A.leather,wrap:F1A.rope});
   }
-  return{parts,meta:{sk:{top:97,hem:107,cx:56},cp:null}};
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
 },['เกราะหนังลาดตระเวนกำแพง']);
 
 // =========================================================================
-// 1A. เซ็ตทหารยามเวลเดรน — ROBE: เสื้อคลุมเวทเถ้าเมือง
+// 1A-3 (เกรด F ต้น · ช่อง Robe): เสื้อผ้ากระสอบหยาบผูกเชือกป่าน (ทรงชาวบ้าน/ศิษย์ฝึกหัด)
 // =========================================================================
 buildArmorSet('tw_z1a_robe',{n:'เสื้อคลุมเวทเถ้าเมือง',g:0,at:'robe'},(bd,v,geo)=>{
-  const side=v==='side',back=v==='back',T=geo.torso;
-  const parts={};
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const tw=T.w+4,th=T.h+4,P=mkPix(tw+2,th+2),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,F1A.cloth,{side});
+  // ผ้าพันคอผ้าดิบเก่า
+  P.r(ox+1,oy,T.w-2,5,F1A.burlap.m);
+  P.hline(ox+2,ox+T.w-3,oy+1,F1A.burlap.l);
+  // เชือกป่านคาดเอวผูกปม
+  P.r(ox,oy+T.h-10,T.w,3,F1A.rope.m);
+  if(!side&&!back)P.r(ox+Math.floor(T.w/2)-1,oy+T.h-8,2,6,F1A.rope.l);
+  P.outline('#140d1a');
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+
+  // ชายเสื้อคลุมยาวระดับเข่า (ขาดๆ หยาบๆ ไม่หรูหรา)
   {
-    const P=mkPix(T.w+4,T.h);
-    P.cyl(2,1,T.w,T.h-2,P1A.dark,{side});
-    P.outline('#140d1a');
-    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
-  }
-  // ตัวเสื้อคลุมสีเถ้า + แถบผ้ากลางอกสีแดงเข้ม + ปกตั้งขอบทองเหลือง
-  {
-    const tw=T.w+2,th=30;
-    const P=mkPix(tw+4,th+4);
-    const ox=2,oy=2;
-    P.cyl(ox,oy+1,tw,th-3,P1A.ash,{side});
-    // ปกเสื้อคลุมตั้งสูง
-    P.r(ox+1,oy,tw-2,5,P1A.crimson.m);
-    P.hline(ox+2,ox+tw-3,oy+1,P1A.brass.l);
-    if(!back&&!side){
-      // แถบผ้ายาวกลางอก + อักขระทองเหลือง
-      const mx=ox+Math.floor(tw/2)-2;
-      P.r(mx,oy+5,5,21,P1A.crimson.m);
-      P.vline(mx,oy+5,oy+25,P1A.brass.m);
-      P.vline(mx+4,oy+5,oy+25,P1A.brass.m);
-      for(let y=8;y<=20;y+=4)P.p(mx+2,oy+y,P1A.brass.h);
-    }else if(back){
-      P.vline(ox+Math.floor(tw/2),oy+5,oy+25,P1A.dark.m);
-    }
-    // ผ้าคาดเอว + เชือกรัด
-    P.r(ox,oy+22,tw,4,P1A.leather.m);
-    P.hline(ox,ox+tw-1,oy+23,P1A.brass.l);
-    P.outline('#140d1a');
-    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
-  }
-  // กระโปรงเสื้อคลุมยาวถึงข้อเท้า (มีฟิสิกส์ sk) + ชายขาดเล็กน้อยสไตล์เมืองล่ม
-  {
-    const sw=side?T.w+5:T.w+4,sh=47;
-    const P=mkPix(sw+6,sh+2);
-    const ox=3,oy=1;
-    P.folds(ox,oy,sw,sh-2,P1A.ash,5,2);
-    if(!back&&!side){
-      const mx=ox+Math.floor(sw/2)-2;
-      P.r(mx,oy,5,sh-5,P1A.crimson.m);
-      P.vline(mx,oy,oy+sh-5,P1A.brass.m);
-      P.vline(mx+4,oy,oy+sh-5,P1A.brass.m);
-    }
-    // ขอบชายล่าง
-    P.hline(ox-2,ox+sw+1,oy+sh-4,P1A.crimson.d);
-    P.hline(ox-2,ox+sw+1,oy+sh-3,P1A.brass.m);
-    P.outline('#140d1a');
-    parts.skirt={P,dx:T.x-ox-2,dy:97};
+    const sw=side?16:T.w+8,sh=34;
+    const S=mkPix(sw+2,sh+2),sx=1,sy=1;
+    S.folds(sx+1,sy,sw-2,sh-2,F1A.cloth,3,2);
+    S.hline(sx+1,sx+sw-2,sy+sh-3,F1A.burlap.d);
+    S.outline('#140d1a');
+    parts.skirt={P:S,dx:Math.round(56-sw/2),dy:99};
   }
   for(const s of['L','R']){
-    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1A.ash,{side,cuff:P1A.crimson});
-    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1A.crimson,{side,trim:P1A.brass});
-    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1A.dark,{side});
-    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1A.dark,{side,boot:P1A.leather});
+    parts['arm_upper_'+s]=drawClothArm(geo,'arm_upper_'+s,F1A.cloth,{side});
+    parts['arm_lower_'+s]=drawClothArm(geo,'arm_lower_'+s,F1A.burlap,{side,cuff:F1A.rope});
+    parts['leg_upper_'+s]=drawClothLeg(geo,'leg_upper_'+s,F1A.dark,{side});
+    parts['leg_lower_'+s]=drawClothLeg(geo,'leg_lower_'+s,F1A.dark,{side,boot:F1A.leather});
   }
-  return{parts,meta:{sk:{top:97,hem:144,cx:56},cp:null}};
+  return{parts,meta:{sk:{top:99,hem:132,cx:56}}};
 },['เสื้อคลุมเวทเถ้าเมือง']);
 
 // =========================================================================
-// 1A. เซ็ตทหารยามเวลเดรน — CLOAK: ผ้าคลุมกันฝนป้อมยาม (มีฟิสิกส์ cp!)
+// 1A-4 (เกรด F ต้น · ช่อง Cloak): เสื้อผ้าดิบ + ผ้าคลุมกันฝนกระสอบสั้นคลุมไหล่
 // =========================================================================
 buildArmorSet('tw_z1a_cloak',{n:'ผ้าคลุมกันฝนป้อมยาม',g:0,at:'cloak'},(bd,v,geo)=>{
-  const side=v==='side',back=v==='back',T=geo.torso;
-  const parts={};
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const tw=T.w+4,th=T.h+4,P=mkPix(tw+2,th+2),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,F1A.linen,{side});
+  // ผ้าคลุมไหล่กันฝน (Poncho สั้น)
+  P.poly([[ox-1,oy],[ox+T.w+1,oy],[ox+T.w+2,oy+14],[ox-2,oy+14]],F1A.burlap.m);
+  P.hline(ox-1,ox+T.w,oy+13,F1A.burlap.d);
+  P.r(ox,oy+T.h-10,T.w,3,F1A.leather.m);
+  P.outline('#140d1a');
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+
+  // ผ้าคลุมหลังสั้นระดับเอว-ต้นขา (ไม่ใช่ผ้าคลุมยาวลากพื้นแบบอัศวิน)
   {
-    const P=mkPix(T.w+4,T.h);
-    P.cyl(2,1,T.w,T.h-3,P1A.dark,{side});
-    P.outline('#140d1a');
-    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
-  }
-  {
-    const tw=T.w+2,th=29;
-    const P=mkPix(tw+4,th+4);
-    const ox=2,oy=2;
-    P.cyl(ox,oy+1,tw,th-4,P1A.leather,{side});
-    P.r(ox+1,oy+21,tw-2,4,P1A.dark.m);
-    if(!back){
-      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
-      P.r(bx,oy+21,4,4,P1A.brass.m);
-    }
-    P.outline('#140d1a');
-    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
-  }
-  // เข็มกลัดคอผ้าคลุมกันฝน (front) + ผ้าคลุมไหล่กันฝน (cape_front)
-  {
-    const fw=side?16:T.w+6,fh=10;
-    const P=mkPix(fw+4,fh+2);
-    const ox=2,oy=1;
-    P.cyl(ox,oy+1,fw,fh-2,P1A.oil,{side});
-    P.hline(ox,ox+fw-1,oy+fh-2,P1A.brass.m);
-    if(!back){
-      const cx=side?ox+fw-4:ox+Math.floor(fw/2)-1;
-      P.r(cx,oy+2,3,3,P1A.brass.h);
-    }
-    P.outline('#140d1a');
-    parts.cape_front={P,dx:side?T.x-1:T.x-5,dy:66};
-  }
-  // ผ้าคลุมยาวเต็มตัวด้านหลัง (cape_back / cape_over + ฟิสิกส์ cp)
-  {
-    const cw=side?19:42,ch=72;
-    const P=mkPix(cw+2,ch+2);
-    const ox=1,oy=1;
+    const cw=side?15:34,ch=44;
+    const C=mkPix(cw+2,ch+2),cx=1,cy=1;
     if(side){
-      P.poly([[ox+10,oy],[ox+17,oy],[ox+15,oy+ch-2],[ox+1,oy+ch-2],[ox+4,oy+24]],P1A.oil.m);
-      P.poly([[ox+11,oy+2],[ox+15,oy+2],[ox+13,oy+ch-4],[ox+5,oy+ch-4]],P1A.oil.l);
-      P.hline(ox+2,ox+14,oy+ch-4,P1A.crimson.d);
+      C.poly([[cx+7,cy],[cx+13,cy],[cx+12,cy+ch-2],[cx+2,cy+ch-2],[cx+4,cy+14]],F1A.burlap.m);
     }else{
-      P.folds(ox+5,oy,cw-10,ch-2,P1A.oil,5,5);
-      // ขอบผ้ากันฝนสีแดงหม่น + เย็บขอบ
-      P.hline(ox+1,ox+cw-2,oy+ch-5,P1A.crimson.d);
-      P.hline(ox+1,ox+cw-2,oy+ch-4,P1A.oil.d);
-      // รอยปะผ้าบนผ้าคลุมยาม
-      P.r(ox+cw-13,oy+ch-18,6,6,P1A.ash.m);
-      P.p(ox+cw-13,oy+ch-18,P1A.brass.m);P.p(ox+cw-8,oy+ch-13,P1A.brass.m);
+      C.folds(cx+3,cy,cw-6,ch-2,F1A.burlap,4,3);
+      C.hline(cx+2,cx+cw-3,cy+ch-4,F1A.burlap.d);
     }
-    P.outline('#140d1a');
-    if(back)parts.cape_over={P,dx:34,dy:68};
-    else parts.cape_back={P,dx:side?38:34,dy:68};
+    C.outline('#140d1a');
+    if(back)parts.cape_over={P:C,dx:39,dy:68};
+    else parts.cape_back={P:C,dx:side?40:39,dy:68};
   }
   for(const s of['L','R']){
-    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1A.oil,{side});
-    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1A.leather,{side,trim:P1A.brass});
-    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1A.dark,{side});
-    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1A.leather,{side,boot:P1A.dark,cuff:P1A.oil});
+    parts['arm_upper_'+s]=drawClothArm(geo,'arm_upper_'+s,F1A.linen,{side});
+    parts['arm_lower_'+s]=drawClothArm(geo,'arm_lower_'+s,F1A.linen,{side,cuff:F1A.rope});
+    parts['leg_upper_'+s]=drawClothLeg(geo,'leg_upper_'+s,F1A.dark,{side});
+    parts['leg_lower_'+s]=drawClothLeg(geo,'leg_lower_'+s,F1A.dark,{side,boot:F1A.leather,wrap:F1A.rope});
   }
   const cp=side
-    ?{rootL:[47.5,70],rootR:[49.5,70],tipL:[39,137],tipR:[50,137],top:70,hem:137}
-    :{rootL:[42,68],rootR:[70,68],tipL:[34,138],tipR:[78,138],top:68,hem:138};
-  return{parts,meta:{sk:{top:97,hem:97,cx:56},cp}};
+    ?{rootL:[48,69],rootR:[50,69],tipL:[42,112],tipR:[51,112],top:69,hem:112}
+    :{rootL:[43,68],rootR:[69,68],tipL:[39,112],tipR:[73,112],top:68,hem:112};
+  return{parts,meta:{sk:{top:102,hem:102,cx:56},cp}};
 },['ผ้าคลุมกันฝนป้อมยาม']);
 
 // =========================================================================
-// 1B. เซ็ตราชองครักษ์เวลเดรน — PLATE: เกราะเหล็กราชองครักษ์เวลเดรน
+// 1B-1 (เกรด F สูง · ช่อง Plate): เสื้อหนังบริแกนดีนตอกหมุด + แผ่นอกเหล็กบาง (ไม่ใช่เกราะเหล็กทั้งตัว!)
 // =========================================================================
 buildArmorSet('tw_z1b_plate',{n:'เกราะเหล็กราชองครักษ์เวลเดรน',g:0,at:'plate'},(bd,v,geo)=>{
-  const side=v==='side',back=v==='back',T=geo.torso;
-  const parts={};
-  {
-    const P=mkPix(T.w+4,T.h);
-    P.cyl(2,1,T.w,T.h-2,P1B.dark,{side});
-    P.outline('#140d1a');
-    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
-  }
-  // เกราะอกราชองครักษ์สีน้ำเงินเหล็กขลิบทอง + ตราสิงโตทองบนอกแดงชาด
-  {
-    const tw=T.w+4,th=30;
-    const P=mkPix(tw+4,th+4);
-    const ox=2,oy=2;
-    P.cyl(ox,oy+2,tw,th-5,P1B.steel,{metal:true,side,taper:side?0:1});
-    // ปกคอเกราะทอง (Royal Gorget)
-    P.r(ox+2,oy,tw-4,4,P1B.gold.m);
-    P.hline(ox+3,ox+tw-4,oy+1,P1B.gold.h);
-    // ขอบทองรอบเกราะอก
-    P.hline(ox+1,ox+tw-2,oy+4,P1B.gold.l);
-    P.hline(ox+2,ox+tw-3,oy+19,P1B.gold.m);
-    if(!back&&!side){
-      // แถบผ้าทับเกราะสีแดงชาด (Royal Tabard) + ตราสิงโตทอง
-      const mx=ox+Math.floor(tw/2)-4;
-      P.r(mx,oy+5,9,17,P1B.crimson.m);
-      P.vline(mx,oy+5,oy+21,P1B.gold.l);
-      P.vline(mx+8,oy+5,oy+21,P1B.gold.l);
-      // ตราสิงโตทองคำตรงกลางอก
-      P.r(mx+3,oy+8,3,4,P1B.gold.h);
-      P.p(mx+2,oy+9,P1B.gold.l);P.p(mx+6,oy+9,P1B.gold.l);
-      P.p(mx+4,oy+12,P1B.gold.m);P.p(mx+3,oy+14,P1B.gold.l);P.p(mx+5,oy+14,P1B.gold.l);
-    }else if(back){
-      // แผ่นหลังสีเหล็กขลิบทองรูปตัว V
-      P.vline(ox+Math.floor(tw/2),oy+4,oy+21,P1B.gold.l);
-      P.r(ox+4,oy+7,tw-8,3,P1B.crimson.m);
-    }else{
-      // ขอบอกด้านข้างมีเส้นทอง
-      P.vline(ox+tw-3,oy+5,oy+20,P1B.gold.l);
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const tw=T.w+4,th=T.h+4,P=mkPix(tw+2,th+2),ox=3,oy=2;
+  // เสื้อหนังฟอกหนา + ผ้าคาดสีแดงหม่นของทหารยาม
+  P.cyl(ox,oy,T.w,T.h,F1B.jerkin,{side});
+  // แผ่นอกเหล็กบางตอกหมุด (Breastplate แบบเบา ครอบเฉพาะอกบน)
+  if(!back){
+    if(side)P.cyl(ox+T.w-7,oy+3,7,16,F1B.iron,{metal:true,side:true});
+    else{
+      P.cyl(ox+2,oy+3,T.w-4,15,F1B.iron,{metal:true});
+      P.p(ox+4,oy+5,F1B.buckle.l);P.p(ox+T.w-5,oy+5,F1B.buckle.l);
+      P.p(ox+4,oy+15,F1B.buckle.l);P.p(ox+T.w-5,oy+15,F1B.buckle.l);
     }
-    // เข็มขัดราชองครักษ์ประดับทอง + อัญมณีแดง
-    P.r(ox+1,oy+22,tw-2,4,P1B.gold.d);
-    P.hline(ox+1,ox+tw-2,oy+23,P1B.gold.l);
-    if(!back){
-      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
-      P.r(bx,oy+21,5,5,P1B.gold.h);
-      P.r(bx+1,oy+22,3,3,P1B.crimson.l);
-    }
-    P.outline('#140d1a');
-    parts.torso={P,dx:T.x-ox-2,dy:T.y-oy};
+  }else{
+    P.r(ox+3,oy+4,T.w-6,12,F1B.jerkin.d);
   }
-  // ผ้าคลุมเอวราชองครักษ์ผ่ากลางสีชาดขลิบทอง + เกราะข้างสะโพก
-  {
-    const sw=side?T.w+3:T.w+4,sh=31;
-    const P=mkPix(sw+4,sh+2);
-    const ox=2,oy=1;
-    if(!side){
-      // ผ้าคลุมเอวซ้าย/ขวา + ชายกลางสีแดงชาดขลิบทอง
-      P.folds(ox+1,oy,sw-2,sh-2,P1B.crimson,4,1);
-      // ขอบทองแนวตั้งและชายล่าง
-      P.vline(ox+1,oy,oy+sh-3,P1B.gold.l);
-      P.vline(ox+sw-2,oy,oy+sh-3,P1B.gold.l);
-      P.hline(ox,ox+sw-1,oy+sh-3,P1B.gold.h);
-      // แผ่นเกราะข้างสะโพกซ้อน 2 ชั้น
-      P.cyl(ox,oy,7,12,P1B.steel,{metal:true});
-      P.cyl(ox+sw-7,oy,7,12,P1B.steel,{metal:true});
-      P.hline(ox,ox+6,oy+11,P1B.gold.h);
-      P.hline(ox+sw-7,ox+sw-1,oy+11,P1B.gold.h);
-    }else{
-      P.folds(ox,oy,sw,sh-2,P1B.crimson,3,1);
-      P.hline(ox,ox+sw-1,oy+sh-3,P1B.gold.h);
-      P.cyl(ox+2,oy,sw-4,12,P1B.steel,{metal:true,side:true});
-    }
-    P.outline('#140d1a');
-    parts.skirt={P,dx:T.x-ox-2,dy:97};
-  }
+  // เข็มขัดหนัง + ผ้าคาดเอวสีแดงหม่นสั้น
+  P.r(ox,oy+T.h-10,T.w,3,F1B.dark.m);
+  if(!side&&!back)P.r(ox+Math.floor(T.w/2)-2,oy+T.h-10,4,3,F1B.buckle.m);
+  P.r(ox+1,oy+T.h-7,T.w-2,7,F1B.maroon.m);
+  P.outline('#140d1a');
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+
   for(const s of['L','R']){
-    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1B.steel,{side,metal:true,pauldron:P1B.bright,winged:true,trim:P1B.gold});
-    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1B.bright,{side,metal:true,trim:P1B.gold,rivet:true});
-    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1B.steel,{side,metal:true,knee:P1B.gold});
-    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1B.bright,{side,metal:true,boot:P1B.steel,bootMetal:true,cuff:P1B.gold,goldTrim:P1B.gold});
+    // แขนเสื้อผ้า + แผ่นรองไหล่หนัง (ไม่ใช่เกราะแขนเหล็ก)
+    parts['arm_upper_'+s]=drawClothArm(geo,'arm_upper_'+s,F1B.tunic,{side,padScrap:F1B.jerkin,strap:F1B.dark});
+    parts['arm_lower_'+s]=drawClothArm(geo,'arm_lower_'+s,F1B.tunic,{side,cuff:F1B.jerkin});
+    parts['leg_upper_'+s]=drawClothLeg(geo,'leg_upper_'+s,F1B.tunic,{side});
+    parts['leg_lower_'+s]=drawClothLeg(geo,'leg_lower_'+s,F1B.tunic,{side,boot:F1B.dark,wrap:F1B.jerkin});
   }
-  return{parts,meta:{sk:{top:97,hem:127,cx:56},cp:null}};
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
 },['เกราะเหล็กราชองครักษ์เวลเดรน']);
 
 // =========================================================================
-// 1B. เซ็ตราชองครักษ์เวลเดรน — LEATHER: เกราะหนังหน่วยข่าวกรองหลวง
+// 1B-2 (เกรด F สูง · ช่อง Leather): ชุดหนังลาดตระเวนเย็บตะเข็บ + สายสะพายหนัง
 // =========================================================================
 buildArmorSet('tw_z1b_leather',{n:'เกราะหนังหน่วยข่าวกรองหลวง',g:0,at:'leather'},(bd,v,geo)=>{
-  const side=v==='side',back=v==='back',T=geo.torso;
-  const parts={};
-  {
-    const P=mkPix(T.w+4,T.h);
-    P.cyl(2,1,T.w,T.h-2,P1B.dark,{side});
-    P.outline('#140d1a');
-    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const tw=T.w+4,th=T.h+4,P=mkPix(tw+2,th+2),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,F1B.jerkin,{side});
+  // คอปกผ้าสีแดงหม่น + สายสะพายหนังพาดเฉียง
+  P.r(ox+2,oy,T.w-4,4,F1B.maroon.m);
+  if(!side){
+    for(let i=0;i<T.h-10;i++)P.r(ox+2+Math.round(i*(T.w-6)/(T.h-10)),oy+3+i,3,2,F1B.dark.m);
   }
-  // โค้ทหนังกรมท่าเข้มปกตั้งซับในแดงชาด + สายคาดไขว้หัวทอง
-  {
-    const tw=T.w+2,th=30;
-    const P=mkPix(tw+4,th+4);
-    const ox=2,oy=2;
-    P.cyl(ox,oy+1,tw,th-3,P1B.royal,{side,taper:side?0:1});
-    // ปกคอตั้งสูงซับในแดง
-    P.r(ox+1,oy,tw-2,5,P1B.dark.m);
-    P.hline(ox+3,ox+tw-4,oy+1,P1B.crimson.l);
-    if(!back&&!side){
-      // สาบโค้ทตัว V ซับในสีชาด + กระดุมทองคู่
-      const cx=ox+Math.floor(tw/2);
-      P.poly([[cx-5,oy+4],[cx+5,oy+4],[cx,oy+14]],P1B.crimson.m);
-      P.vline(cx-4,oy+5,oy+21,P1B.gold.l);
-      P.vline(cx+4,oy+5,oy+21,P1B.gold.l);
-      for(let y=8;y<=18;y+=4){P.p(cx-6,oy+y,P1B.gold.h);P.p(cx+6,oy+y,P1B.gold.h);}
-    }else if(back){
-      P.r(ox+3,oy+5,tw-6,3,P1B.gold.m);
-      P.vline(ox+Math.floor(tw/2),oy+8,oy+22,P1B.dark.l);
-    }
-    P.r(ox,oy+22,tw,4,P1B.leather.m);
-    if(!back){
-      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
-      P.r(bx,oy+22,4,4,P1B.gold.h);
-    }
-    P.outline('#140d1a');
-    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
-  }
-  // ชายโค้ทหางยาวผ่าหน้าแบบหน่วยข่าวกรอง
-  {
-    const sw=side?T.w+3:T.w+4,sh=34;
-    const P=mkPix(sw+4,sh+2);
-    const ox=2,oy=1;
-    P.folds(ox,oy,sw,sh-2,P1B.royal,4,1);
-    if(!side&&!back){
-      // ผ่าหน้าเห็นซับในสีชาด
-      const cx=ox+Math.floor(sw/2);
-      P.poly([[cx-1,oy+4],[cx+2,oy+4],[cx+5,oy+sh-2],[cx-4,oy+sh-2]],P1B.crimson.d);
-      P.vline(cx-2,oy+4,oy+sh-3,P1B.gold.l);
-      P.vline(cx+2,oy+4,oy+sh-3,P1B.gold.l);
-    }
-    P.hline(ox,ox+sw-1,oy+sh-3,P1B.gold.m);
-    P.outline('#140d1a');
-    parts.skirt={P,dx:T.x-ox-2,dy:97};
-  }
+  P.r(ox,oy+T.h-10,T.w,3,F1B.dark.m);
+  if(!side&&!back)P.r(ox+Math.floor(T.w/2)-1,oy+T.h-10,3,3,F1B.buckle.m);
+  P.outline('#140d1a');
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+
   for(const s of['L','R']){
-    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1B.royal,{side,pauldron:P1B.dark,trim:P1B.gold,cuff:P1B.crimson});
-    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1B.leather,{side,trim:P1B.gold,rivet:true});
-    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1B.dark,{side,stripe:P1B.gold});
-    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1B.dark,{side,boot:P1B.leather,cuff:P1B.crimson,goldTrim:P1B.gold});
+    parts['arm_upper_'+s]=drawClothArm(geo,'arm_upper_'+s,F1B.tunic,{side});
+    parts['arm_lower_'+s]=drawClothArm(geo,'arm_lower_'+s,F1B.jerkin,{side,cuff:F1B.dark});
+    parts['leg_upper_'+s]=drawClothLeg(geo,'leg_upper_'+s,F1B.dark,{side});
+    parts['leg_lower_'+s]=drawClothLeg(geo,'leg_lower_'+s,F1B.dark,{side,boot:F1B.jerkin});
   }
-  return{parts,meta:{sk:{top:97,hem:130,cx:56},cp:null}};
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
 },['เกราะหนังหน่วยข่าวกรองหลวง']);
 
 // =========================================================================
-// 1B. เซ็ตราชองครักษ์เวลเดรน — ROBE: เสื้อคลุมจอมเวทราชสำนัก
+// 1B-3 (เกรด F สูง · ช่อง Robe): เสื้อคลุมผ้าลินินย้อมสีหม่น + ผ้าพันคอแดงหม่น
 // =========================================================================
 buildArmorSet('tw_z1b_robe',{n:'เสื้อคลุมจอมเวทราชสำนัก',g:0,at:'robe'},(bd,v,geo)=>{
-  const side=v==='side',back=v==='back',T=geo.torso;
-  const parts={};
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const tw=T.w+4,th=T.h+4,P=mkPix(tw+2,th+2),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,F1B.tunic,{side});
+  P.r(ox+1,oy,T.w-2,5,F1B.maroon.m);
+  P.r(ox,oy+T.h-10,T.w,3,F1B.jerkin.m);
+  if(!side&&!back)P.r(ox+Math.floor(T.w/2)-1,oy+T.h-10,3,3,F1B.buckle.m);
+  P.outline('#140d1a');
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+
   {
-    const P=mkPix(T.w+4,T.h);
-    P.cyl(2,1,T.w,T.h-2,P1B.royal,{side});
-    P.outline('#140d1a');
-    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
-  }
-  // เสื้อคลุมราชสำนักสีแดงชาด-น้ำเงินหลวง ปกทองตั้งสูง + ผ้าพาดบ่าลายทอง
-  {
-    const tw=T.w+2,th=30;
-    const P=mkPix(tw+4,th+4);
-    const ox=2,oy=2;
-    P.cyl(ox,oy+2,tw,th-4,P1B.crimson,{side});
-    // ปกคอตั้งสูงขลิบทอง
-    P.r(ox,oy,tw,5,P1B.royal.m);
-    P.hline(ox+1,ox+tw-2,oy+1,P1B.gold.h);
-    if(!back&&!side){
-      // ผ้าพาดอกสีน้ำเงินหลวงขลิบทองคู่ + เหรียญตราเวททองกลางอก
-      const cx=ox+Math.floor(tw/2);
-      P.r(cx-4,oy+5,9,18,P1B.royal.m);
-      P.vline(cx-4,oy+5,oy+22,P1B.gold.h);
-      P.vline(cx+4,oy+5,oy+22,P1B.gold.h);
-      P.ell(cx,oy+11,3,3,P1B.gold.h);
-      P.p(cx,oy+11,P1B.bright.h);
-    }else if(back){
-      const cx=ox+Math.floor(tw/2);
-      P.r(cx-3,oy+5,7,17,P1B.royal.d);
-      P.vline(cx-3,oy+5,oy+21,P1B.gold.m);
-      P.vline(cx+3,oy+5,oy+21,P1B.gold.m);
-    }
-    // ผ้าคาดเอวทองคำ
-    P.r(ox,oy+22,tw,4,P1B.gold.m);
-    P.hline(ox,ox+tw-1,oy+23,P1B.gold.h);
-    P.outline('#140d1a');
-    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
-  }
-  // กระโปรงยาวจอมเวทราชสำนัก (สีชาดซ้อนชั้น + แผงกลางน้ำเงินขลิบทอง + ฟิสิกส์ sk)
-  {
-    const sw=side?T.w+6:T.w+5,sh=48;
-    const P=mkPix(sw+6,sh+2);
-    const ox=3,oy=1;
-    P.folds(ox,oy,sw,sh-2,P1B.crimson,6,2);
-    if(!side&&!back){
-      const cx=ox+Math.floor(sw/2);
-      P.r(cx-4,oy,9,sh-4,P1B.royal.m);
-      P.vline(cx-4,oy,oy+sh-4,P1B.gold.h);
-      P.vline(cx+4,oy,oy+sh-4,P1B.gold.h);
-      for(let y=8;y<=sh-10;y+=9){
-        P.p(cx,oy+y,P1B.gold.h);P.p(cx-1,oy+y+1,P1B.gold.l);P.p(cx+1,oy+y+1,P1B.gold.l);P.p(cx,oy+y+2,P1B.gold.h);
-      }
-    }
-    P.hline(ox-2,ox+sw+1,oy+sh-5,P1B.gold.m);
-    P.hline(ox-2,ox+sw+1,oy+sh-4,P1B.gold.h);
-    P.hline(ox-2,ox+sw+1,oy+sh-3,P1B.royal.d);
-    P.outline('#140d1a');
-    parts.skirt={P,dx:T.x-ox-2,dy:97};
+    const sw=side?16:T.w+8,sh=36;
+    const S=mkPix(sw+2,sh+2),sx=1,sy=1;
+    S.folds(sx+1,sy,sw-2,sh-2,F1B.tunic,3,2);
+    S.hline(sx+1,sx+sw-2,sy+sh-4,F1B.maroon.m);
+    S.outline('#140d1a');
+    parts.skirt={P:S,dx:Math.round(56-sw/2),dy:99};
   }
   for(const s of['L','R']){
-    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1B.crimson,{side,pauldron:P1B.royal,trim:P1B.gold,cuff:P1B.gold});
-    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1B.royal,{side,trim:P1B.gold});
-    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1B.royal,{side});
-    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1B.dark,{side,boot:P1B.royal,cuff:P1B.gold});
+    parts['arm_upper_'+s]=drawClothArm(geo,'arm_upper_'+s,F1B.tunic,{side});
+    parts['arm_lower_'+s]=drawClothArm(geo,'arm_lower_'+s,F1B.tunic,{side,cuff:F1B.maroon});
+    parts['leg_upper_'+s]=drawClothLeg(geo,'leg_upper_'+s,F1B.dark,{side});
+    parts['leg_lower_'+s]=drawClothLeg(geo,'leg_lower_'+s,F1B.dark,{side,boot:F1B.jerkin});
   }
-  return{parts,meta:{sk:{top:97,hem:145,cx:56},cp:null}};
+  return{parts,meta:{sk:{top:99,hem:134,cx:56}}};
 },['เสื้อคลุมจอมเวทราชสำนัก']);
 
 // =========================================================================
-// 1B. เซ็ตราชองครักษ์เวลเดรน — CLOAK: ผ้าคลุมสีชาดตราสิงโต (มีฟิสิกส์ cp!)
+// 1B-4 (เกรด F สูง · ช่อง Cloak): เสื้อหนังยามป้อม + ผ้าคลุมขนสัตว์สีแดงหม่น (สั้นระดับเข่า)
 // =========================================================================
 buildArmorSet('tw_z1b_cloak',{n:'ผ้าคลุมสีชาดตราสิงโต',g:0,at:'cloak'},(bd,v,geo)=>{
-  const side=v==='side',back=v==='back',T=geo.torso;
-  const parts={};
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const tw=T.w+4,th=T.h+4,P=mkPix(tw+2,th+2),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,F1B.jerkin,{side});
+  P.r(ox+1,oy,T.w-2,4,F1B.maroon.m);
+  P.r(ox,oy+T.h-10,T.w,3,F1B.dark.m);
+  P.outline('#140d1a');
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+
   {
-    const P=mkPix(T.w+4,T.h);
-    P.cyl(2,1,T.w,T.h-2,P1B.dark,{side});
-    P.outline('#140d1a');
-    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
-  }
-  // เกราะเบาข้างในสีน้ำเงินเหล็กขลิบทอง
-  {
-    const tw=T.w+2,th=29;
-    const P=mkPix(tw+4,th+4);
-    const ox=2,oy=2;
-    P.cyl(ox,oy+1,tw,th-4,P1B.steel,{metal:true,side});
-    P.hline(ox+1,ox+tw-2,oy+10,P1B.gold.l);
-    P.r(ox+1,oy+21,tw-2,4,P1B.gold.d);
-    if(!back){
-      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
-      P.r(bx,oy+21,4,4,P1B.gold.h);
-    }
-    P.outline('#140d1a');
-    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
-  }
-  // ปกผ้าคลุมราชสำนัก + เข็มกลัดหัวสิงโตทองคำ (cape_front)
-  {
-    const fw=side?16:T.w+8,fh=11;
-    const P=mkPix(fw+4,fh+2);
-    const ox=2,oy=1;
-    P.cyl(ox,oy+1,fw,fh-2,P1B.crimson,{side});
-    P.hline(ox,ox+fw-1,oy+1,P1B.gold.h);
-    P.hline(ox,ox+fw-1,oy+fh-2,P1B.gold.l);
-    if(!back){
-      const cx=side?ox+fw-4:ox+Math.floor(fw/2)-2;
-      P.r(cx,oy+3,4,4,P1B.gold.h);P.p(cx+1,oy+4,P1B.crimson.l);
-    }
-    P.outline('#140d1a');
-    parts.cape_front={P,dx:side?T.x-1:T.x-6,dy:65};
-  }
-  // ผ้าคลุมยาวสีชาดปักขอบทอง + ตราสิงโตทองกลางหลัง (cape_back / cape_over + cp)
-  {
-    const cw=side?20:44,ch=74;
-    const P=mkPix(cw+2,ch+2);
-    const ox=1,oy=1;
+    const cw=side?16:36,ch=52;
+    const C=mkPix(cw+2,ch+2),cx=1,cy=1;
     if(side){
-      P.poly([[ox+10,oy],[ox+18,oy],[ox+16,oy+ch-2],[ox+1,oy+ch-2],[ox+4,oy+22]],P1B.crimson.m);
-      P.poly([[ox+11,oy+2],[ox+16,oy+2],[ox+14,oy+ch-4],[ox+5,oy+ch-4]],P1B.crimson.l);
-      P.hline(ox+2,ox+15,oy+ch-4,P1B.gold.h);
-      P.hline(ox+2,ox+15,oy+ch-6,P1B.gold.m);
+      C.poly([[cx+8,cy],[cx+14,cy],[cx+13,cy+ch-2],[cx+2,cy+ch-2],[cx+4,cy+18]],F1B.maroon.m);
     }else{
-      P.folds(ox+5,oy,cw-10,ch-2,P1B.crimson,6,5);
-      // ขอบทองคำหรูหรารอบชายล่าง
-      P.hline(ox+1,ox+cw-2,oy+ch-6,P1B.gold.m);
-      P.hline(ox+1,ox+cw-2,oy+ch-5,P1B.gold.h);
-      P.hline(ox+1,ox+cw-2,oy+ch-3,P1B.crimson.dd);
-      // ตราสิงโตทองคำขนาดใหญ่กลางหลังผ้าคลุม
-      if(back){
-        const cx=ox+Math.floor(cw/2),cy=oy+26;
-        P.ell(cx,cy,7,8,P1B.gold.d);
-        P.ell(cx,cy,6,7,P1B.gold.m);
-        P.ell(cx,cy-1,4,4,P1B.gold.h);
-        P.r(cx-3,cy+3,7,4,P1B.gold.l);
-        P.p(cx-2,cy-1,P1B.crimson.d);P.p(cx+2,cy-1,P1B.crimson.d);
-        P.r(cx-5,cy-7,2,3,P1B.gold.h);P.r(cx+4,cy-7,2,3,P1B.gold.h);
-      }
+      C.folds(cx+4,cy,cw-8,ch-2,F1B.maroon,4,3);
+      C.hline(cx+2,cx+cw-3,cy+ch-4,F1B.dark.m);
     }
-    P.outline('#140d1a');
-    if(back)parts.cape_over={P,dx:33,dy:67};
-    else parts.cape_back={P,dx:side?37:33,dy:67};
+    C.outline('#140d1a');
+    if(back)parts.cape_over={P:C,dx:38,dy:68};
+    else parts.cape_back={P:C,dx:side?39:38,dy:68};
   }
   for(const s of['L','R']){
-    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1B.steel,{side,metal:true,pauldron:P1B.crimson,trim:P1B.gold});
-    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1B.bright,{side,metal:true,trim:P1B.gold});
-    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1B.dark,{side,knee:P1B.gold});
-    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1B.steel,{side,metal:true,boot:P1B.dark,cuff:P1B.gold});
+    parts['arm_upper_'+s]=drawClothArm(geo,'arm_upper_'+s,F1B.tunic,{side});
+    parts['arm_lower_'+s]=drawClothArm(geo,'arm_lower_'+s,F1B.jerkin,{side,cuff:F1B.dark});
+    parts['leg_upper_'+s]=drawClothLeg(geo,'leg_upper_'+s,F1B.dark,{side});
+    parts['leg_lower_'+s]=drawClothLeg(geo,'leg_lower_'+s,F1B.dark,{side,boot:F1B.jerkin});
   }
   const cp=side
-    ?{rootL:[47.5,69],rootR:[49.5,69],tipL:[38,139],tipR:[50,139],top:69,hem:139}
-    :{rootL:[41,67],rootR:[71,67],tipL:[33,139],tipR:[79,139],top:67,hem:139};
-  return{parts,meta:{sk:{top:97,hem:97,cx:56},cp}};
+    ?{rootL:[48,69],rootR:[50,69],tipL:[41,120],tipR:[51,120],top:69,hem:120}
+    :{rootL:[42,68],rootR:[70,68],tipL:[38,120],tipR:[74,120],top:68,hem:120};
+  return{parts,meta:{sk:{top:102,hem:102,cx:56},cp}};
 },['ผ้าคลุมสีชาดตราสิงโต']);
 
 // =========================================================================
-// หมวกโซน 1A: หมวกเหล็กขอบบิ่นเวลเดรน (V2H ACC · 3 มุม หน้า/ข้าง/หลัง)
+// หมวกโซน 1A (เกรด F ต้น): หมวกผ้าดิบหยาบ / ผ้าโพกหัวทหารเกณฑ์ (ไม่ใช่หมวกเหล็ก!)
 // =========================================================================
 regHat('tw_z1a_hat',(P,H,v)=>{
-  const S=P1A.steel,I=P1A.iron,B=P1A.brass,L=P1A.leather;
+  const B=F1A.burlap,R=F1A.rope,D=F1A.leather;
   const cx=H.cx,t=H.top,hw=H.hw;
   const side=v==='side',back=v==='back';
-  // โดมหมวกเหล็กทหารยาม (Kettle Helm)
-  P.ell(cx,t+6,hw+2,11,S.m,t-6,t+9);
-  P.ell(cx-(side?-1:2),t+4,hw-1,8,S.l,t-5,t+7);
-  P.ell(cx-(side?-2:3),t+2,Math.max(3,hw-5),4,S.h,t-4,t+4);
-  // สันกลางหมวก
-  if(!side)P.r(cx-1,t-5,3,13,S.h);
-  else P.r(cx-2,t-5,4,4,S.h);
-  // ปีกหมวกเหล็กกว้าง (Brim) + รอยบิ่นด้านขวา
-  const bw=side?hw+7:hw+6;
-  P.r(cx-bw,t+8,bw*2,3,I.m);
-  P.r(cx-bw+1,t+7,bw*2-2,2,S.l);
-  // รอยบิ่นบนปีกหมวก
-  P.g.clearRect(Math.round(cx+bw-4),Math.round(t+8),2,3);
-  // สายคาดหมวกทองเหลือง + หมุด
-  P.r(cx-hw-1,t+6,hw*2+2,2,B.m);
-  P.p(cx-hw+2,t+6,B.h);P.p(cx+hw-3,t+6,B.h);
-  if(!back){
-    // สายรัดคางหนัง
-    if(side){P.r(cx-2,t+11,2,12,L.d);}
-    else{P.r(cx-hw-1,t+11,2,11,L.d);P.r(cx+hw-1,t+11,2,11,L.d);}
-  }else{
-    // แผ่นกันท้ายทอยเหล็ก
-    P.r(cx-hw-1,t+11,hw*2+2,7,I.m);
-    P.r(cx-hw,t+13,hw*2,2,S.m);
+  // หมวกผ้าคลุมหัวทรงนุ่ม + สายผูกเชือกป่าน (เห็นผมหน้า/ข้างชัด)
+  P.ell(cx,t+6,hw+1,8,B.m,t-2,t+9);
+  P.ell(cx-(side?-1:2),t+4,hw-2,5,B.l,t-1,t+7);
+  // แถบผ้าพับขอบหมวก
+  P.r(cx-hw-1,t+6,hw*2+2,3,D.m);
+  P.hline(cx-hw,cx+hw-1,t+7,R.l);
+  // ปมผ้าห้อยสั้นด้านหลัง
+  if(back){
+    P.r(cx-2,t+8,4,5,R.m);
+  }else if(side){
+    P.r(cx-hw-2,t+8,3,5,R.m);
   }
   P.outline('#140d1a');
-  return{clip:t+9};
+  return{clip:t+8};
 },['หมวกเหล็กขอบบิ่นเวลเดรน']);
 
 // =========================================================================
-// หมวกโซน 1B: หมวกเกราะยอดหงอนเวลเดรน (V2H ACC · 3 มุม หน้า/ข้าง/หลัง)
+// หมวกโซน 1B (เกรด F สูง): หมวกหนังเย็บมีปีกเล็ก (ไม่ใช่หมวกอัศวินเหล็ก!)
 // =========================================================================
 regHat('tw_z1b_hat',(P,H,v)=>{
-  const S=P1B.steel,Br=P1B.bright,G0=P1B.gold,Cr=P1B.crimson;
+  const L=F1B.jerkin,M=F1B.maroon,D=F1B.dark,B=F1B.buckle;
   const cx=H.cx,t=H.top,hw=H.hw;
   const side=v==='side',back=v==='back';
-  // พู่หงอนขนม้าสีแดงชาดเหนือยอดหมวก (Plume Crest)
+  // หมวกหนังทรงโค้งเย็บตะเข็บกลาง + แถบผ้าแดงหม่น
+  P.ell(cx,t+6,hw+2,9,L.m,t-3,t+10);
+  P.ell(cx-(side?-1:2),t+4,hw-1,6,L.l,t-2,t+8);
+  P.r(cx-hw-2,t+6,hw*2+4,3,M.m);
+  // ปีกหมวกหนังยื่นด้านหน้าเล็กน้อย
   if(side){
-    P.poly([[cx+3,t-14],[cx-8,t-14],[cx-15,t-4],[cx-14,t+8],[cx-9,t+5],[cx-6,t-6],[cx+4,t-9]],Cr.m);
-    P.poly([[cx+1,t-13],[cx-7,t-13],[cx-12,t-5],[cx-10,t+1],[cx-6,t-7]],Cr.l);
-    P.r(cx-2,t-10,4,5,G0.h);
+    P.r(cx+hw-1,t+8,5,2,D.m);
+    P.r(cx-hw-1,t+9,hw+2,4,L.d); // แผ่นหนังบังท้ายทอยสั้น
+  }else if(back){
+    P.r(cx-hw-1,t+9,hw*2+2,4,L.d);
   }else{
-    P.ell(cx,t-10,5,7,Cr.m);
-    P.ell(cx-1,t-11,3,5,Cr.l);
-    P.r(cx-2,t-6,4,4,G0.h);
-  }
-  // โดมหมวกอัศวินราชองครักษ์สีน้ำเงินเหล็กขลิบทอง
-  P.ell(cx,t+7,hw+3,12,S.m,t-6,t+12);
-  P.ell(cx-(side?-1:2),t+5,hw,8,Br.l,t-5,t+9);
-  P.ell(cx-(side?-2:3),t+3,Math.max(3,hw-4),4,Br.h,t-4,t+5);
-  // มงกุฎหน้าผากทองคำ (Royal Brow Band)
-  P.r(cx-hw-2,t+6,hw*2+4,3,G0.m);
-  P.r(cx-hw-1,t+6,hw*2+2,1,G0.h);
-  if(!side){
-    P.r(cx-1,t-4,3,13,G0.h); // สันกลางทอง
-    P.r(cx-2,t+4,5,3,G0.h);
-  }
-  // แผ่นกันแก้ม / ท้ายทอย (Barbute Cheek Guards)
-  if(back){
-    P.r(cx-hw-2,t+9,hw*2+4,12,S.m);
-    P.r(cx-hw-1,t+18,hw*2+2,2,G0.l);
-  }else if(side){
-    P.r(cx-hw-2,t+9,hw+3,12,S.m);
-    P.r(cx-hw-1,t+18,hw+2,2,G0.l);
-    P.r(cx+hw-1,t+8,4,3,G0.h); // ยอดกะบังหน้า
-  }else{
-    // กันแก้มซ้าย-ขวาเปิดให้เห็นตา/หน้าฮีโร่ V2H ชัดๆ
-    P.r(cx-hw-2,t+9,5,12,S.m);
-    P.r(cx+hw-3,t+9,5,12,S.m);
-    P.r(cx-hw-1,t+10,2,10,Br.l);
-    P.r(cx+hw-2,t+10,2,10,Br.l);
-    P.r(cx-hw-2,t+19,5,2,G0.l);
-    P.r(cx+hw-3,t+19,5,2,G0.l);
-    // สันจมูกทองสั้น (Nasal Guard)
-    P.r(cx-1,t+8,2,5,G0.h);
+    P.r(cx-hw-2,t+8,hw*2+4,2,D.m);
+    P.p(cx,t+7,B.l); // หมุดทองเหลืองเล็กเม็ดเดียว
   }
   P.outline('#140d1a');
-  return{clip:t+9};
+  return{clip:t+8};
 },['หมวกเกราะยอดหงอนเวลเดรน']);
+})();
+
+
+// =========================================================================
+// อาวุธโซน 1 เกรด F ทั้ง 34 ชิ้น (1A ทหารเกณฑ์/ชาวบ้าน 17 ชิ้น + 1B ยามป้อม 17 ชิ้น)
+// งานพิกเซลอาร์ตละเอียดระดับ V2H: เงา 5 โทน, ลายไม้, เชือกพันเฉียง, หมุดย้ำ, โกร่งไก, รอยตีเหล็ก
+// =========================================================================
+(function(){
+const E=window.TWEQ_V2H,V=window.V2H;
+if(!E||!V||!V.addCanvas||!V.regWeapon)return;
+const {ramp,mkPix}=E;
+const O='#120b18';
+
+function makeWpn(key,name,w,h,cfg,drawFn){
+  const P=mkPix(w,h);
+  drawFn(P);
+  P.outline(O);
+  const aIdx=V.addCanvas(P.cv);
+  const def=Object.assign({
+    name,wt:cfg.wt,v:cfg.v||0,g:cfg.g||0,
+    anim:cfg.anim,rect:[0,0,w,h],points:cfg.points,
+    orient:cfg.orient||'up',src:'tweq',a:aIdx
+  },cfg.extra||{});
+  V.regWeapon('tw_'+key,def,[name]);
+}
+
+// พาเลต 1A (เกรด F ต้น: เหล็กตีหยาบมีคราบสนิมจาง, ไม้สนดิบ, เชือกป่าน, หนังเก่า)
+const A={
+  st:ramp('#7d8590','metal'),  // เหล็กหยาบ
+  dk:ramp('#3f444d','metal'),  // เหล็กดำ/เงาลึก
+  rs:ramp('#754c38','cloth'),  // คราบสนิม/หนังเก่า
+  wd:ramp('#7b573b','cloth'),  // ไม้สนดิบ
+  rp:ramp('#b39e7a','cloth'),  // เชือกป่าน
+  cl:ramp('#7a4540','cloth'),  // ผ้าแดงหม่นเก่า
+  fl:ramp('#d89c4a','cloth')   // แสงตะเกียงอ่อนๆ
+};
+// พาเลต 1B (เกรด F สูง: เหล็กตีสะอาด, เหล็กเข้ม, ไม้โอ๊คเข้ม, หนังฟอก, ทองเหลืองด้าน)
+const B={
+  st:ramp('#96a1b0','metal'),  // เหล็กกล้าทหารยาม
+  dk:ramp('#424a59','metal'),  // เหล็กเข้ม
+  br:ramp('#a68952','cloth'),  // ทองเหลืองด้าน
+  wd:ramp('#5a3d2b','cloth'),  // ไม้โอ๊ค
+  lt:ramp('#4d3629','cloth'),  // หนังฟอกเข้ม
+  cl:ramp('#8a3c40','cloth'),  // ผ้าแดงเลือดหมูยามป้อม
+  fl:ramp('#e08a42','cloth')   // เปลวคบเพลิง
+};
+
+// --- Pixel-Art Craft Helpers ---
+// 1. ด้ามจับพันเชือก/หนังแบบเฉียง (diagonal crisscross wrap + AO + pommel)
+function gripWrap(P,cx,y0,len,W,Wrap,Cap,tassel){
+  for(let dy=0;dy<len;dy++){
+    const ph=dy%3;
+    P.p(cx-1,y0+dy,ph===0?W.d:(ph===1?Wrap.d:Wrap.m));
+    P.p(cx,  y0+dy,ph===1?W.d:(ph===2?Wrap.l:Wrap.m));
+    P.p(cx+1,y0+dy,ph===2?W.m:(ph===0?Wrap.h:Wrap.l));
+  }
+  // เงา AO ใต้กั้นดาบ + เหนือหัวด้าม
+  P.r(cx-1,y0,3,1,W.dd||W.d);
+  // หัวด้าม (Pommel) มีสันไฮไลต์
+  P.r(cx-2,y0+len,5,2,Cap.m);
+  P.r(cx-1,y0+len+2,3,1,Cap.d);
+  P.p(cx+1,y0+len,Cap.h);P.p(cx,y0+len,Cap.l);
+  P.p(cx-2,y0+len,Cap.d);
+  if(tassel){
+    P.p(cx,y0+len+3,tassel.m);
+    P.p(cx-1,y0+len+4,tassel.l);P.p(cx,y0+len+4,tassel.d);
+    P.p(cx-1,y0+len+5,tassel.d);
+  }
+}
+
+// 2. ด้ามไม้ยาวลายเสี้ยนไม้ + ปลอกเหล็ก/เชือกรัดเป็นช่วงๆ
+function woodShaft(P,cx,y0,len,W,Band,step,crooked){
+  for(let dy=0;dy<len;dy++){
+    const ox=crooked?Math.round(Math.sin(dy*0.14)*0.6):0;
+    const x=cx+ox;
+    const isBand=(dy%step===0||dy%step===1);
+    if(isBand){
+      const hi=(dy%step===0);
+      P.p(x-1,y0+dy,Band.d);P.p(x,y0+dy,hi?Band.l:Band.m);P.p(x+1,y0+dy,hi?Band.h:Band.l);
+    }else{
+      const grain=((dy*7+3)%11===0);
+      P.p(x-1,y0+dy,W.d);
+      P.p(x,  y0+dy,grain?W.d:W.m);
+      P.p(x+1,y0+dy,grain?W.m:W.l);
+    }
+  }
+  // ส้นด้ามหุ้มเหล็ก
+  P.r(cx-1,y0+len,3,3,Band.m);P.p(cx+1,y0+len,Band.h);P.p(cx-1,y0+len+2,Band.d);
+}
+
+// 3. ใบมีดเหล็กตีมือ 5 โทน + ร่องเลือด (fuller) + รอยบิ่น/คราบสนิม
+function forgedBlade(P,cx,y0,y1,hw,S,D,opts){
+  opts=opts||{};
+  const len=Math.max(1,y1-y0);
+  for(let y=y0;y<=y1;y++){
+    const t=(y-y0)/len;
+    const tipH=opts.tipH||6;
+    let w=hw;
+    if(y<y0+tipH)w=Math.max(1,Math.round(hw*(y-y0+1)/tipH));
+    else if(opts.taper&&t>0.15)w=Math.max(1,Math.round(hw*(1-(t-0.15)*opts.taper)));
+    for(let dx=-w;dx<=w;dx++){
+      if(opts.nicks&&((y===y0+11&&dx===-w)||(y===y0+22&&dx===w)||(y===y0+30&&dx===-w)))continue;
+      let col=S.m;
+      if(dx===w)col=(y%6===0)?S.l:S.h;       // คมรับแสงด้านขวา
+      else if(dx===w-1)col=S.l;
+      else if(dx===-w)col=S.d;               // เงาคมด้านซ้าย
+      else if(dx===0&&opts.fuller&&y>y0+tipH&&y<y1-3)col=(y%2===0)?D.m:D.d; // ร่องเลือด
+      else if(opts.rust&&((y*5+dx*3)%19===0))col=opts.rust.m;
+      else if(dx<0)col=(y%4===0)?S.d:S.m;
+      P.p(cx+dx,y,col);
+    }
+  }
+  P.p(cx,y0-1,S.h);
+}
+
+// =========================================================================
+// 1. SWORD
+// 1A: ดาบเหล็กกำแพงเวลเดรน (ใบสั้นบิ่น+คราบสนิม+กั้นดาบเหล็กตรง+พันเชือกป่าน)
+// 1B: ดาบราชองครักษ์เวลเดรน (ดาบทหารยามมีร่องเลือด+กั้นดาบโค้งเล็ก+หมุดทองเหลือง+พู่ผ้าหม่น)
+// =========================================================================
+makeWpn('z1a_sword','ดาบเหล็กกำแพงเวลเดรน',19,62,{
+  wt:'sword',anim:'sword',orient:'up',
+  points:{grip:[9,46],grip2:[9,51],tip:[9,2],pivot:[9,46]}
+},P=>{
+  forgedBlade(P,9,4,40,2,A.st,A.dk,{tipH:5,nicks:true,rust:A.rs,fuller:false});
+  // กั้นดาบเหล็กตีตรงมีรอยบาก
+  P.r(4,40,11,3,A.dk.m);P.hline(5,13,40,A.st.l);P.p(4,40,A.dk.d);P.p(14,41,A.st.h);
+  P.r(8,40,3,3,A.st.m);P.p(9,41,A.rs.m);
+  gripWrap(P,9,43,10,A.wd,A.rp,A.dk,null);
+});
+makeWpn('z1b_sword','ดาบราชองครักษ์เวลเดรน',21,66,{
+  wt:'sword',anim:'sword',orient:'up',
+  points:{grip:[10,49],grip2:[10,55],tip:[10,1],pivot:[10,49]}
+},P=>{
+  forgedBlade(P,10,3,42,2,B.st,B.dk,{tipH:6,fuller:true});
+  // กั้นดาบโค้งเล็กทหารยาม + ขอบไฮไลต์
+  P.poly([[3,41],[7,42],[13,42],[17,41],[16,44],[13,45],[7,45],[4,44]],B.dk.m);
+  P.hline(4,16,42,B.st.l);P.p(16,41,B.st.h);
+  P.r(9,42,3,3,B.br.m);P.p(10,43,B.br.h);
+  gripWrap(P,10,45,11,B.wd,B.cl,B.br,B.cl);
+});
+
+// =========================================================================
+// 2. DAGGER
+// 1A: มีดพกทหารเกณฑ์ (ใบโค้งสั้นคมเดียวแบบมีดนายพราน)
+// 1B: มีดสั้นหน่วยสอดแนมหลวง (ใบสองคมเรียวมีร่องกลาง+กั้นมือทองเหลืองด้าน)
+// =========================================================================
+makeWpn('z1a_dagger','มีดพกทหารเกณฑ์',13,32,{
+  wt:'dagger',anim:'dual_daggers',orient:'up',
+  points:{grip:[6,23],pivot:[6,23],tip:[6,2]}
+},P=>{
+  // ใบโค้งสั้นแบบมีดพกใช้งานจริง
+  P.poly([[6,2],[8,6],[8,18],[5,18],[4,10]],A.st.m);
+  P.r(7,5,1,13,A.st.h);P.r(5,10,1,8,A.st.d);P.p(5,13,A.rs.m);
+  P.r(4,18,5,2,A.dk.m);P.p(7,18,A.st.l);
+  gripWrap(P,6,20,7,A.wd,A.rp,A.dk,null);
+});
+makeWpn('z1b_dagger','มีดสั้นหน่วยสอดแนมหลวง',15,34,{
+  wt:'dagger',anim:'dual_daggers',orient:'up',
+  points:{grip:[7,24],pivot:[7,24],tip:[7,1]}
+},P=>{
+  forgedBlade(P,7,2,19,2,B.st,B.dk,{tipH:6,fuller:true});
+  P.poly([[3,19],[11,19],[10,21],[4,21]],B.br.m);P.hline(4,10,19,B.br.h);
+  gripWrap(P,7,21,7,B.lt,B.cl,B.br,B.cl);
+});
+
+// =========================================================================
+// 3. SPEAR
+// 1A: หอกยามประตูเมือง (ด้ามไม้สนคดนิดๆ ผูกเชือกป่านรัดใบหอกเหล็ก)
+// 1B: หอกธงสิงโตเหล็ก (ด้ามไม้โอ๊คปลอกเหล็ก + ใบหอกปีกกันแทง + ธงผ้าแดงหม่นขาดชาย)
+// =========================================================================
+makeWpn('z1a_spear','หอกยามประตูเมือง',17,134,{
+  wt:'spear',anim:'spear',orient:'up',
+  points:{grip:[8,86],grip2:[8,64],tip:[8,2],pivot:[8,86]}
+},P=>{
+  woodShaft(P,8,20,106,A.wd,A.rp,20,true);
+  // เชือกรัดคอหอกไขว้
+  P.r(6,18,5,4,A.rp.m);P.p(7,19,A.rp.d);P.p(9,20,A.rp.h);P.p(6,21,A.rs.m);
+  forgedBlade(P,8,3,17,2,A.st,A.dk,{tipH:6,nicks:true,rust:A.rs});
+});
+makeWpn('z1b_spear','หอกธงสิงโตเหล็ก',21,138,{
+  wt:'spear',anim:'spear',orient:'up',
+  points:{grip:[9,88],grip2:[9,66],tip:[9,1],pivot:[9,88]}
+},P=>{
+  woodShaft(P,9,22,108,B.wd,B.dk,16,false);
+  // ปลอกเหล็ก + แง่งกันแทงข้าง
+  P.r(7,20,5,3,B.dk.m);P.r(5,21,9,2,B.st.m);P.p(9,21,B.br.h);
+  forgedBlade(P,9,2,19,2,B.st,B.dk,{tipH:7,fuller:true});
+  // ธงผ้าทหารยามผืนเล็กขาดชาย
+  P.poly([[11,23],[18,25],[16,31],[19,36],[11,33]],B.cl.m);
+  P.hline(12,16,26,B.cl.l);P.hline(12,15,30,B.cl.d);
+  P.r(13,27,2,3,B.br.m);
+});
+
+// =========================================================================
+// 4. AXE
+// 1A: ขวานฟืนป้อมยาม (ขวานผ่าฟืนด้ามไม้โค้ง + เชือกพัน + คมเหล็กมีรอยบิ่น)
+// 1B: ขวานศึกผู้คุมคุกหลวง (ขวานทหารยามทรงเคราโค้งเว้า + สันตอกหมุดหลัง)
+// =========================================================================
+makeWpn('z1a_axe','ขวานฟืนป้อมยาม',24,58,{
+  wt:'axe',anim:'axe',orient:'up',
+  points:{grip:[8,46],grip2:[8,32],tip:[19,10],pivot:[8,46]}
+},P=>{
+  woodShaft(P,8,8,45,A.wd,A.rp,16,true);
+  // หัวขวานผ่าฟืนหนา + ปลอกเหล็กหุ้มด้าม
+  P.poly([[9,7],[19,6],[20,16],[16,20],[9,16]],A.st.m);
+  P.poly([[9,9],[14,9],[14,15],[9,15]],A.dk.m);
+  P.r(18,7,2,9,A.st.h);P.p(19,12,A.st.d); // รอยบิ่นบนคม
+  P.r(7,9,4,6,A.dk.m);P.p(8,11,A.rp.l);
+});
+makeWpn('z1b_axe','ขวานศึกผู้คุมคุกหลวง',26,62,{
+  wt:'axe',anim:'axe',orient:'up',
+  points:{grip:[9,49],grip2:[9,34],tip:[22,10],pivot:[9,49]}
+},P=>{
+  woodShaft(P,9,7,49,B.wd,B.dk,14,false);
+  // ขวานทรงเครา (Bearded Axe) + เดือยหลัง
+  P.poly([[10,6],[22,4],[23,14],[20,23],[15,21],[16,15],[10,15]],B.st.m);
+  P.poly([[10,8],[16,8],[15,14],[10,14]],B.dk.m);
+  P.r(21,5,2,10,B.st.h);P.r(19,15,2,7,B.st.l);
+  P.poly([[5,9],[9,9],[9,13],[6,12]],B.dk.m); // เดือยหลัง
+  P.r(8,8,4,7,B.br.m);P.p(9,10,B.br.h);
+});
+
+// =========================================================================
+// 5. HAMMER
+// 1A: ค้อนตอกสลักกำแพง (ค้อนไม้/กระบองหุ้มปลอกเหล็กตอกตะปู)
+// 1B: ค้อนเหล็กทุบประตูวัง (ค้อนเหล็กหกเหลี่ยมขอบบาก+หมุดย้ำ)
+// =========================================================================
+makeWpn('z1a_hammer','ค้อนตอกสลักกำแพง',24,58,{
+  wt:'hammer',anim:'hammer',orient:'up',
+  points:{grip:[12,47],grip2:[12,31],tip:[12,6],head:[12,10],pivot:[12,47]},extra:{heavy:true}
+},P=>{
+  woodShaft(P,12,15,38,A.wd,A.rp,14,true);
+  // หัวค้อนไม้โอ๊ครัดปลอกเหล็กสองข้าง (สมเกรด F ต้น!)
+  P.r(5,6,14,10,A.wd.m);P.hline(6,17,7,A.wd.l);P.hline(6,17,14,A.wd.d);
+  P.r(4,6,3,10,A.st.m);P.r(17,6,3,10,A.st.m);
+  P.r(4,7,1,8,A.st.d);P.r(19,7,1,8,A.st.h);
+  P.r(10,6,4,10,A.dk.m);P.p(12,10,A.rs.m);
+});
+makeWpn('z1b_hammer','ค้อนเหล็กทุบประตูวัง',26,60,{
+  wt:'hammer',anim:'hammer',orient:'up',
+  points:{grip:[13,49],grip2:[13,33],tip:[13,6],head:[13,10],pivot:[13,49]},extra:{heavy:true}
+},P=>{
+  woodShaft(P,13,16,39,B.wd,B.dk,12,false);
+  // หัวค้อนเหล็กตีลบมุม + แถบรัดทองเหลืองด้าน + หมุด 4 มุม
+  P.poly([[4,5],[22,5],[23,7],[23,14],[22,16],[4,16],[3,14],[3,7]],B.st.m);
+  P.hline(5,21,6,B.st.h);P.hline(5,21,15,B.dk.d);
+  P.r(3,7,2,7,B.st.d);P.r(21,7,2,7,B.st.h);
+  P.r(10,5,6,11,B.dk.m);P.r(11,6,4,9,B.br.m);
+  P.p(7,8,B.st.h);P.p(19,8,B.st.h);P.p(7,13,B.dk.d);P.p(19,13,B.dk.d);
+});
+
+// =========================================================================
+// 6. BOW
+// 1A: ธนูไม้แนวหน้า (กิ่งไม้ดัดโค้งไม่สมมาตร+เชือกป่านพันด้าม)
+// 1B: ธนูยาวหอคอยปราสาท (ธนูไม้โอ๊คทรงโค้งหุ้มเขาสัตว์+ด้ามพันหนังแดงหม่น)
+// =========================================================================
+makeWpn('z1a_bow','ธนูไม้แนวหน้า',15,52,{
+  wt:'bow',anim:'bow',orient:'vertical',
+  points:{grip:[7,26],pivot:[7,26],string_top:[2,3],string_bot:[2,49],nock:[2,26]},extra:{string:'#d8ceb8'}
+},P=>{
+  P.poly([[2,3],[7,10],[10,20],[10,32],[7,42],[2,49],[5,41],[7,31],[7,21],[5,11]],A.wd.m);
+  P.poly([[6,12],[8,21],[8,31],[6,40],[7,31],[7,21]],A.wd.l);
+  P.r(7,22,4,8,A.rp.m);P.hline(7,10,24,A.rp.d);P.hline(7,10,27,A.rp.h);
+});
+makeWpn('z1b_bow','ธนูยาวหอคอยปราสาท',17,58,{
+  wt:'bow',anim:'bow',orient:'vertical',
+  points:{grip:[8,29],pivot:[8,29],string_top:[2,3],string_bot:[2,55],nock:[2,29]},extra:{string:'#eae0c8'}
+},P=>{
+  P.poly([[2,3],[9,9],[12,19],[11,29],[12,39],[9,49],[2,55],[6,48],[9,38],[8,20],[6,10]],B.wd.m);
+  P.poly([[8,11],[10,20],[10,38],[8,47],[9,38],[9,20]],B.wd.l);
+  P.r(8,24,4,10,B.cl.m);P.hline(8,11,26,B.br.m);P.hline(8,11,31,B.br.m);
+  // ปลายธนูหุ้มเหล็ก/เขาสัตว์
+  P.r(2,2,4,3,B.st.l);P.r(2,53,4,3,B.st.l);
+});
+
+// =========================================================================
+// 7. STAFF
+// 1A: ไม้เท้าเถ้าตะเกียง (กิ่งไม้คด+ตะเกียงเหล็กแขวนเปลวไฟอ่อน)
+// 1B: ไม้เท้าคบเพลิงโถงบัลลังก์ (ไม้โอ๊คปลอกเหล็ก+กระถางคบเพลิงเหล็กดัด)
+// =========================================================================
+makeWpn('z1a_staff','ไม้เท้าเถ้าตะเกียง',20,130,{
+  wt:'staff',anim:'staff',orient:'up',
+  points:{grip:[9,74],grip2:[9,56],head:[9,12],pivot:[9,74]}
+},P=>{
+  woodShaft(P,9,20,104,A.wd,A.rp,18,true);
+  // กิ่งง่ามไม้ + โคมเหล็กห้อย
+  P.poly([[8,12],[15,8],[16,12],[10,18]],A.wd.m);
+  P.r(12,12,6,9,A.dk.m);P.r(13,14,4,5,A.fl.m);P.r(14,15,2,3,A.fl.h);
+  P.r(11,11,8,2,A.st.l);P.r(12,21,6,2,A.dk.d);
+});
+makeWpn('z1b_staff','ไม้เท้าคบเพลิงโถงบัลลังก์',20,134,{
+  wt:'staff',anim:'staff',orient:'up',
+  points:{grip:[10,76],grip2:[10,58],head:[10,12],pivot:[10,76]}
+},P=>{
+  woodShaft(P,10,20,108,B.wd,B.dk,16,false);
+  // กระถางคบเพลิงซี่เหล็กดัด + เปลวไฟ
+  P.poly([[5,12],[15,12],[13,20],[7,20]],B.dk.m);
+  P.r(6,13,2,6,B.st.l);P.r(12,13,2,6,B.st.l);P.hline(6,14,12,B.br.m);
+  P.poly([[10,3],[14,8],[13,12],[7,12],[6,8]],B.cl.m);
+  P.poly([[10,5],[12,9],[10,12],[8,9]],B.fl.h);
+});
+
+// =========================================================================
+// 8. SCEPTER
+// 1A: คทาสวดสนามรบ (ไม้แกะสลักผูกกางเขนเหล็กหยาบ)
+// 1B: คทาโบสถ์ปราสาทหลวง (คทาไม้โอ๊คหัวตะเกียงทองเหลืองด้าน)
+// =========================================================================
+makeWpn('z1a_scepter','คทาสวดสนามรบ',16,58,{
+  wt:'scepter',anim:'scepter',orient:'up',
+  points:{grip:[8,45],grip2:[8,37],pivot:[8,45],head:[8,9]}
+},P=>{
+  woodShaft(P,8,17,36,A.wd,A.rp,12,true);
+  P.r(6,4,4,13,A.st.m);P.r(3,8,10,3,A.st.m);
+  P.hline(4,12,8,A.st.h);P.r(7,8,2,3,A.rp.m);
+});
+makeWpn('z1b_scepter','คทาโบสถ์ปราสาทหลวง',16,60,{
+  wt:'scepter',anim:'scepter',orient:'up',
+  points:{grip:[8,46],grip2:[8,38],pivot:[8,46],head:[8,9]}
+},P=>{
+  woodShaft(P,8,18,37,B.wd,B.dk,11,false);
+  P.ell(8,10,5,6,B.br.m);P.ell(8,9,3,4,B.dk.m);P.r(7,8,2,4,B.br.h);
+  P.r(6,16,5,2,B.dk.m);P.p(8,3,B.br.h);
+});
+
+// =========================================================================
+// 9. SCYTHE
+// 1A: เคียวเกี่ยวเถากำแพง (เคียวชาวนาไม้คดผูกเชือกรัดใบเคียวบิ่น)
+// 1B: เคียวผู้เฝ้าสุสานปราสาท (เคียวเหล็กด้ามไม้โอ๊คมีปลอกรัด+สันคมชัด)
+// =========================================================================
+makeWpn('z1a_scythe','เคียวเกี่ยวเถากำแพง',36,128,{
+  wt:'scythe',anim:'scythe',orient:'up',
+  points:{grip:[27,80],grip2:[27,54],tip:[3,17],pivot:[27,80]},extra:{blade_side:'left'}
+},P=>{
+  woodShaft(P,27,12,110,A.wd,A.rp,18,true);
+  P.poly([[27,10],[14,9],[4,17],[9,20],[17,15],[27,15]],A.st.m);
+  P.hline(6,25,10,A.st.h);P.hline(9,24,14,A.dk.m);
+  P.r(25,11,5,5,A.rp.m);P.p(26,13,A.rp.d);
+});
+makeWpn('z1b_scythe','เคียวผู้เฝ้าสุสานปราสาท',40,134,{
+  wt:'scythe',anim:'scythe',orient:'up',
+  points:{grip:[30,84],grip2:[30,56],tip:[3,19],pivot:[30,84]},extra:{blade_side:'left'}
+},P=>{
+  woodShaft(P,30,12,116,B.wd,B.dk,16,false);
+  P.poly([[30,9],[13,7],[3,19],[8,23],[17,15],[30,16]],B.st.m);
+  P.hline(7,28,9,B.st.h);P.hline(10,27,14,B.dk.m);
+  P.r(28,10,5,7,B.dk.m);P.r(29,11,3,5,B.br.m);
+});
+
+// =========================================================================
+// 10. WHIP: 1A แส้เชือกหนังเก่า vs 1B แส้โซ่เหล็กด้าน
+// =========================================================================
+makeWpn('z1a_whip','แส้หนังคุมเสบียง',13,22,{
+  wt:'whip',anim:'whip',orient:'up',
+  points:{grip:[6,14],pivot:[6,14],lash_root:[6,3]},
+  extra:{lash:{n:12,seg:3.0,col:'#7b573b',col2:'#4a3222',tip:'#b39e7a',style:'whip'}}
+},P=>{
+  gripWrap(P,6,4,11,A.wd,A.rp,A.dk,null);
+  P.r(5,2,3,2,A.rp.l);
+});
+makeWpn('z1b_whip','แส้โซ่ผู้คุมหอคอย',13,22,{
+  wt:'whip',anim:'whip',orient:'up',
+  points:{grip:[6,14],pivot:[6,14],lash_root:[6,3]},
+  extra:{lash:{n:13,seg:3.0,col:'#808996',col2:'#424a59',tip:'#a68952',style:'chain'}}
+},P=>{
+  gripWrap(P,6,4,11,B.lt,B.cl,B.br,B.cl);
+  P.r(5,2,3,2,B.st.l);
+});
+
+// =========================================================================
+// 11. FIST: 1A ผ้าพันมือ+แผ่นเหล็กตอกหมุด vs 1B ถุงมือหนังตอกหมุดเหล็กยามป้อม
+// =========================================================================
+makeWpn('z1a_fist','สนับมือเหล็กหยาบ',13,22,{
+  wt:'fist',anim:'fist',orient:'down',
+  points:{grip:[6,15],pivot:[6,7],knuckle:[6,19]}
+},P=>{
+  P.r(4,5,5,11,A.rp.m);P.hline(4,8,7,A.rp.d);P.hline(4,8,10,A.rp.h);P.hline(4,8,13,A.rp.d);
+  P.r(3,14,7,5,A.st.m);P.hline(4,8,15,A.st.h);P.p(4,17,A.dk.d);P.p(8,17,A.dk.d);
+});
+makeWpn('z1b_fist','ปลอกหมัดองครักษ์เหล็ก',15,24,{
+  wt:'fist',anim:'fist',orient:'down',
+  points:{grip:[7,16],pivot:[7,8],knuckle:[7,21]}
+},P=>{
+  P.r(4,5,7,12,B.lt.m);P.hline(4,10,8,B.cl.m);P.hline(4,10,12,B.dk.m);
+  P.r(3,15,9,6,B.st.m);P.hline(4,10,16,B.st.h);
+  P.p(4,18,B.br.h);P.p(7,18,B.br.h);P.p(10,18,B.br.h);
+});
+
+// =========================================================================
+// 12. TOME: 1A สมุดหนังเก่าเย็บเชือก vs 1B บันทึกปกหนังคาดมุมทองเหลือง
+// =========================================================================
+makeWpn('z1a_tome','สมุดคำสั่งแนวหน้า',17,20,{
+  wt:'tome',anim:'grimoire',orient:'face',
+  points:{grip:[3,12],pivot:[8,10],cast:[8,0]}
+},P=>{
+  P.r(2,2,13,16,A.wd.m);P.r(2,2,3,16,A.rs.d);
+  P.hline(2,4,5,A.rp.l);P.hline(2,4,10,A.rp.l);P.hline(2,4,14,A.rp.l); // เย็บสันเชือก
+  P.r(6,5,7,10,A.wd.d);P.r(7,6,5,8,A.rp.m);
+  P.r(14,3,1,14,A.rp.h); // ขอบกระดาษ
+});
+makeWpn('z1b_tome','บันทึกเวทราชสำนักเวลเดรน',18,21,{
+  wt:'tome',anim:'grimoire',orient:'face',
+  points:{grip:[3,12],pivot:[9,10],cast:[9,0]}
+},P=>{
+  P.r(2,2,14,17,B.cl.m);P.r(2,2,3,17,B.lt.d);
+  // มุมหุ้มทองเหลืองด้าน 4 มุม
+  P.r(13,2,3,3,B.br.m);P.r(13,16,3,3,B.br.m);
+  P.r(6,5,8,11,B.lt.m);P.r(7,6,6,9,B.br.m);P.r(8,7,4,7,B.cl.d);
+  P.r(15,3,1,15,A.rp.h);
+});
+
+// =========================================================================
+// 13. SHIELD:
+// 1A: โล่ไม้กระดาน 3 แผ่นตอกหมุด+ขอบเหล็กเก่า (ลายไม้ชัด)
+// 1B: โล่ไม้ทรงว่าวขอบเหล็กตอกหมุด+แถบกากบาททหารยาม
+// =========================================================================
+makeWpn('z1a_shield','โล่ไม้ตอกเหล็กเวลเดรน',24,28,{
+  wt:'shield',anim:'shield',orient:'face',
+  points:{grip:[12,16],strap:[12,10],pivot:[12,16],bash:[12,4]}
+},P=>{
+  P.ell(12,14,10,11,A.dk.m);
+  P.ell(12,14,8,9,A.wd.m);
+  // แนวร่องไม้กระดาน 3 แผ่น
+  P.r(9,6,1,16,A.wd.d);P.r(15,6,1,16,A.wd.d);
+  P.r(10,7,1,14,A.wd.l);P.r(16,8,1,12,A.wd.l);
+  // หมุดเหล็กตรงกลาง + ขอบรับแสง
+  P.ell(12,14,3,3,A.st.m);P.p(11,13,A.st.h);P.p(13,15,A.dk.d);
+  P.p(12,4,A.st.l);P.p(20,14,A.st.l);P.p(4,14,A.dk.d);
+});
+makeWpn('z1b_shield','โล่ตราสิงโตเวลเดรน',26,30,{
+  wt:'shield',anim:'shield',orient:'face',
+  points:{grip:[13,17],strap:[13,11],pivot:[13,17],bash:[13,4]}
+},P=>{
+  P.poly([[3,3],[23,3],[21,19],[13,27],[5,19]],B.st.m);
+  P.hline(4,22,4,B.st.h);
+  P.poly([[5,5],[21,5],[19,18],[13,24],[7,18]],B.cl.m);
+  P.poly([[6,6],[13,6],[13,22],[8,17]],B.cl.l); // แสงเงาซ้าย-ขวา
+  // กากบาททองเหลืองด้าน + หมุดขอบ
+  P.r(12,7,2,14,B.br.m);P.r(8,12,10,2,B.br.m);P.p(12,12,B.br.h);
+  P.p(5,5,B.dk.d);P.p(21,5,B.dk.d);P.p(13,25,B.dk.d);
+});
+
+// =========================================================================
+// 14. GUN0 (Pistol): ปืนคาบศิลาไม้เก่า vs ปืนพกทหารยาม (มีโกร่งไก นกสับ ลำกล้องชัด)
+// =========================================================================
+makeWpn('z1a_gun0','ปืนพกเหล็กคาบศิลาเวลเดรน',30,19,{
+  wt:'gun',v:0,anim:'pistol',orient:'right',
+  points:{grip:[8,12],grip2:[9,14],muzzle:[28,5],mag:[8,16],pivot:[8,12]}
+},P=>{
+  // ลำกล้องเหล็ก + แถบรัดลำกล้อง
+  P.r(6,4,22,4,A.st.m);P.hline(7,27,4,A.st.h);P.hline(7,27,7,A.dk.d);
+  P.r(19,4,2,5,A.rs.m);P.r(26,3,2,5,A.dk.m);
+  // รางไม้ใต้ลำกล้อง + ด้ามโค้งคาบศิลา + นกสับ + โกร่งไก
+  P.r(6,8,15,2,A.wd.m);P.poly([[3,7],[12,7],[9,16],[4,15]],A.wd.m);
+  P.poly([[5,8],[9,8],[7,14],[5,14]],A.wd.l);
+  P.r(7,2,2,2,A.dk.m); // นกสับ
+  P.r(11,10,4,3,A.dk.m);P.r(12,10,2,2,'rgba(0,0,0,0)'); // โกร่งไก
+});
+makeWpn('z1b_gun0','ปืนพกนายกองเวลเดรน',32,20,{
+  wt:'gun',v:0,anim:'pistol',orient:'right',
+  points:{grip:[8,12],grip2:[9,15],muzzle:[30,5],mag:[8,16],pivot:[8,12]}
+},P=>{
+  P.r(6,4,24,4,B.st.m);P.hline(7,29,4,B.st.h);P.hline(7,29,7,B.dk.d);
+  P.r(19,4,2,5,B.br.m);P.r(28,3,2,5,B.dk.m);
+  P.r(6,8,17,2,B.wd.m);P.poly([[3,7],[12,7],[9,16],[4,15]],B.lt.m);
+  P.r(10,8,5,2,B.br.m);P.r(7,2,2,2,B.br.m);
+  P.r(11,10,4,3,B.dk.m);P.r(12,10,2,2,'rgba(0,0,0,0)');
+});
+
+// =========================================================================
+// 15. GUN1 (SMG): ปืนยิงเร็วลำกล้องสั้น vs ปืนกลเบาทหารยาม
+// =========================================================================
+makeWpn('z1a_gun1','ปืนยิงเร็วลำกล้องสั้น',38,18,{
+  wt:'gun',v:1,anim:'smg',orient:'right',
+  points:{grip:[14,10],grip2:[24,9],muzzle:[36,5],mag:[20,12],stock:[2,6],pivot:[14,10]}
+},P=>{
+  P.poly([[2,6],[9,5],[9,11],[2,12]],A.wd.m);P.hline(3,8,6,A.wd.l);
+  P.r(9,4,27,5,A.dk.m);P.hline(10,35,4,A.st.l);P.r(26,5,10,3,A.st.m);
+  P.r(13,9,3,7,A.wd.d);P.r(19,9,4,8,A.dk.d);P.r(20,10,2,6,A.st.d);
+  P.r(15,9,3,3,A.dk.m);P.p(16,10,'rgba(0,0,0,0)'); // โกร่งไก
+});
+makeWpn('z1b_gun1','ปืนกลเบาราชองครักษ์',40,19,{
+  wt:'gun',v:1,anim:'smg',orient:'right',
+  points:{grip:[14,11],grip2:[25,9],muzzle:[38,5],mag:[20,13],stock:[2,6],pivot:[14,11]}
+},P=>{
+  P.poly([[2,6],[10,5],[10,11],[2,12]],B.wd.m);P.r(2,6,2,6,B.dk.m);
+  P.r(10,4,28,5,B.st.m);P.hline(11,37,4,B.st.h);P.r(11,7,14,2,B.dk.m);
+  P.r(13,9,3,7,B.lt.m);P.r(19,9,4,9,B.dk.m);P.r(20,10,2,7,B.br.m);
+  P.r(34,3,3,2,B.dk.m); // ศูนย์หน้า
+});
+
+// =========================================================================
+// 16. GUN2 (HMG): ปืนกลตั้งแท่นกำแพง vs ปืนกลหนักป้อมปราสาท
+// =========================================================================
+makeWpn('z1a_gun2','ปืนกลตั้งแท่นกำแพง',58,20,{
+  wt:'gun',v:2,anim:'hmg',orient:'right',
+  points:{grip:[15,13],grip2:[26,2],muzzle:[56,6],mag:[24,14],stock:[1,9],pivot:[15,13]}
+},P=>{
+  P.poly([[2,7],[10,6],[10,13],[2,14]],A.wd.m);P.hline(3,9,7,A.wd.l);
+  P.r(10,5,46,5,A.dk.m);P.hline(11,55,5,A.st.l);
+  // ปลอกระบายความร้อนเจาะรู
+  P.r(34,5,20,4,A.st.m);for(let x=36;x<52;x+=4)P.r(x,6,2,2,A.dk.d);
+  P.r(14,10,3,7,A.wd.d);P.r(22,10,8,8,A.dk.m);P.r(23,11,6,6,A.rs.m);
+  P.r(21,2,8,3,A.st.l);P.r(23,3,4,2,'rgba(0,0,0,0)'); // หูหิ้ว
+});
+makeWpn('z1b_gun2','ปืนกลหนักป้อมปราสาท',60,21,{
+  wt:'gun',v:2,anim:'hmg',orient:'right',
+  points:{grip:[15,14],grip2:[26,2],muzzle:[58,6],mag:[24,15],stock:[1,9],pivot:[15,14]}
+},P=>{
+  P.poly([[2,7],[10,6],[10,13],[2,14]],B.wd.m);P.r(2,7,2,7,B.dk.m);
+  P.r(10,5,48,5,B.st.m);P.hline(11,57,5,B.st.h);
+  P.r(34,5,22,4,B.st.l);for(let x=36;x<54;x+=4)P.r(x,6,2,2,B.dk.d);
+  P.r(14,10,3,8,B.lt.m);P.r(22,10,9,8,B.dk.m);P.r(23,11,7,6,B.br.m);
+  P.r(21,2,9,3,B.st.l);P.r(23,3,5,2,'rgba(0,0,0,0)');
+  P.r(55,4,3,6,B.dk.m);
+});
+
+// =========================================================================
+// 17. GUN3 (Sniper): ปืนยาวหอสังเกตการณ์ vs ปืนสไนเปอร์ยอดหอคอยหลวง
+// =========================================================================
+makeWpn('z1a_gun3','ปืนยาวหอสังเกตการณ์',64,16,{
+  wt:'gun',v:3,anim:'sniper',orient:'right',
+  points:{grip:[13,11],grip2:[36,9],muzzle:[62,6],stock:[1,9],bolt:[24,9],pivot:[13,11]}
+},P=>{
+  P.poly([[1,8],[16,7],[16,11],[1,13]],A.wd.m);P.hline(2,15,8,A.wd.l);
+  P.r(15,6,47,3,A.st.m);P.hline(16,61,6,A.st.h);P.r(16,9,22,2,A.wd.m);
+  P.r(19,3,13,2,A.dk.m);P.hline(20,31,3,A.st.l);P.r(21,5,2,1,A.dk.m);P.r(28,5,2,1,A.dk.m); // กล้องเล็งเก่า
+  P.r(12,10,3,5,A.wd.d);
+});
+makeWpn('z1b_gun3','ปืนสไนเปอร์ยอดหอคอยหลวง',66,17,{
+  wt:'gun',v:3,anim:'sniper',orient:'right',
+  points:{grip:[14,12],grip2:[37,9],muzzle:[64,7],stock:[1,9],bolt:[25,9],pivot:[14,12]}
+},P=>{
+  P.poly([[1,8],[16,7],[16,11],[1,13]],B.wd.m);P.r(1,8,2,5,B.dk.m);
+  P.r(15,6,49,3,B.st.m);P.hline(16,63,6,B.st.h);P.r(16,9,24,2,B.lt.m);
+  P.r(19,2,15,3,B.dk.m);P.hline(20,33,2,B.br.m);P.r(21,5,2,1,B.br.m);P.r(30,5,2,1,B.br.m);
+  P.r(13,10,3,5,B.lt.m);P.r(61,5,3,5,B.dk.m);
+});
+})();
+</script>
+<script id="tweq-v2h-z2">
+// =========================================================================
+// TWEQ V2H โซน 2 · ป่ามืดบนเกาะลอย (ชั้น 11–20 · เกรด E)
+// เกราะ 8 แบบ + หมวก 2 แบบ (ครบ 6 รูปร่าง × 8 ทิศ) + อาวุธ/โล่เฉพาะโซน 34 ชิ้น
+// =========================================================================
+(function(){'use strict';
+const E=window.TWEQ_V2H,V=window.V2H;
+if(!E||!V||!V.addCanvas||!V.regWeapon)return;
+const {ramp,mkPix,buildArmorSet,regHat}=E;
+const O='#120b18';
+
+// พาเลต 2A (เกรด E ต้น: เปลือกไม้เข้ม, มอสเขียวหม่น, หนังจิ้งจอกเทา-น้ำตาล, กระดูก/เขี้ยว, แสงวิญญาณจาง)
+const Z2A={
+  bark:  ramp('#5c4636','cloth'),
+  moss:  ramp('#3e5a42','cloth'),
+  leaf:  ramp('#4e704c','cloth'),
+  fur:   ramp('#6e5c52','cloth'),
+  dark:  ramp('#282e2b','cloth'),
+  bone:  ramp('#c8bda4','cloth'),
+  vine:  ramp('#364d34','cloth'),
+  wisp:  ramp('#68c8a8','cloth'),
+  iron:  ramp('#5e6b6b','metal')
+};
+// พาเลต 2B (เกรด E สูง: กระดองแมงมุมม่วงคล้ำ, ขนหมาป่าเทาดำ, รากไม้เข้ม, แดงโลหิตหม่น, อำพันป่า)
+const Z2B={
+  chitin:ramp('#4b2e3d','metal'),
+  blood: ramp('#8f2d3e','cloth'),
+  pelt:  ramp('#4a464f','cloth'),
+  root:  ramp('#4a352c','cloth'),
+  dark:  ramp('#221822','cloth'),
+  bone:  ramp('#bfb19a','cloth'),
+  amber: ramp('#c98d3c','cloth'),
+  iron:  ramp('#665c6b','metal')
+};
+
+// --- Helpers แขน/ขาเฉพาะโซน 2 (เปลือกไม้ / ขนสัตว์ / กระดองแมงมุม / พันเถาวัลย์) ---
+function drawZ2Leg(geo,k,R,opts){
+  opts=opts||{};
+  const b=geo[k];if(!b)return null;
+  const side=!!opts.side,pad=1;
+  const P=mkPix(b.w+pad*2+2,b.h+2),ox=pad+1,oy=1;
+  P.cyl(ox,oy,b.w,b.h,R,{side,metal:!!opts.metal});
+  if(opts.guard){
+    // สนับเข่าเปลือกไม้หรือกระดอง
+    const ky=Math.floor(b.h*0.36);
+    P.cyl(ox,oy+ky,b.w,7,opts.guard,{side,metal:!!opts.gMetal});
+  }
+  if(opts.boot){
+    const bh=Math.max(10,Math.floor(b.h*0.52)),by=oy+b.h-bh;
+    P.cyl(ox,by,b.w,bh,opts.boot,{side});
+    if(opts.furTop){
+      // ขอบขนสัตว์/ใบไม้บนบูท
+      P.r(ox-1,by,b.w+2,3,opts.furTop.m);
+      P.hline(ox,ox+b.w-1,by,opts.furTop.l);
+    }else if(opts.vine){
+      P.hline(ox,ox+b.w-1,by+2,opts.vine.l);
+      P.hline(ox,ox+b.w-1,by+5,opts.vine.m);
+    }
+  }
+  P.outline(O);
+  return{P,dx:b.x-ox,dy:b.y-oy};
+}
+
+function drawZ2Arm(geo,k,R,opts){
+  opts=opts||{};
+  const b=geo[k];if(!b)return null;
+  const side=!!opts.side,pad=1;
+  const P=mkPix(b.w+pad*2+2,b.h+2),ox=pad+1,oy=1;
+  P.cyl(ox,oy,b.w,b.h,R,{side});
+  if(opts.shoulder){
+    P.cyl(ox-1,oy,b.w+2,8,opts.shoulder,{side,metal:!!opts.sMetal});
+    if(opts.trim)P.hline(ox-1,ox+b.w,oy+7,opts.trim.l);
+  }
+  if(opts.cuff){
+    P.r(ox,oy+b.h-5,b.w,5,opts.cuff.m);
+    P.hline(ox,ox+b.w-1,oy+b.h-5,opts.cuff.l);
+  }
+  P.outline(O);
+  return{P,dx:b.x-ox,dy:b.y-oy};
+}
+
+// =========================================================================
+// 2A-1 (Plate · เกรด E ต้น): เกราะเปลือกไม้ป่ามืด (แผ่นเปลือกไม้ซ้อนรัดเถาวัลย์)
+// =========================================================================
+buildArmorSet('tw_z2a_plate',{n:'เกราะเปลือกไม้ป่ามืด',g:1,at:'plate'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const P=mkPix(T.w+6,T.h+6),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,Z2A.dark,{side});
+  // แผ่นเปลือกไม้ซ้อน 3 ชั้น + ลายเสี้ยนไม้แนวตั้ง
+  for(let ly=0;ly<3;ly++){
+    const yy=oy+2+ly*9;
+    P.cyl(ox,yy,T.w,8,Z2A.bark,{side});
+    P.hline(ox+1,ox+T.w-2,yy+7,Z2A.bark.d);
+  }
+  // เถาวัลย์รัดเฉียง + ใบมอสเกาะไหล่
+  if(!side){
+    for(let i=0;i<T.h-10;i++)P.r(ox+2+Math.round(i*(T.w-6)/(T.h-10)),oy+2+i,2,2,Z2A.moss.l);
+  }
+  P.r(ox,oy+T.h-10,T.w,3,Z2A.vine.m);
+  P.r(ox+1,oy+T.h-7,T.w-2,7,Z2A.moss.m);
+  P.outline(O);
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ2Arm(geo,'arm_upper_'+s,Z2A.dark,{side,shoulder:Z2A.bark,trim:Z2A.moss});
+    parts['arm_lower_'+s]=drawZ2Arm(geo,'arm_lower_'+s,Z2A.dark,{side,cuff:Z2A.bark});
+    parts['leg_upper_'+s]=drawZ2Leg(geo,'leg_upper_'+s,Z2A.dark,{side,guard:Z2A.bark});
+    parts['leg_lower_'+s]=drawZ2Leg(geo,'leg_lower_'+s,Z2A.dark,{side,boot:Z2A.bark,vine:Z2A.moss});
+  }
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
+},['เกราะเปลือกไม้ป่ามืด']);
+
+// =========================================================================
+// 2A-2 (Leather · เกรด E ต้น): เกราะหนังจิ้งจอกเงา (เสื้อกั๊กหนังพราน + ปกขนจิ้งจอก)
+// =========================================================================
+buildArmorSet('tw_z2a_leather',{n:'เกราะหนังจิ้งจอกเงา',g:1,at:'leather'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const P=mkPix(T.w+6,T.h+6),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,Z2A.fur,{side});
+  // ปกขนจิ้งจอกฟูรอบคอ
+  P.r(ox-1,oy,T.w+2,6,Z2A.bone.m);
+  P.hline(ox,ox+T.w-1,oy+1,Z2A.bone.l);
+  P.hline(ox,ox+T.w-1,oy+5,Z2A.fur.d);
+  // สายสะพายหนัง + เข็มขัดพรานป่า
+  if(!side&&!back){
+    P.r(ox+Math.floor(T.w/2)-1,oy+6,2,T.h-16,Z2A.dark.m);
+    P.p(ox+Math.floor(T.w/2),oy+10,Z2A.bone.h);P.p(ox+Math.floor(T.w/2),oy+16,Z2A.bone.h);
+  }
+  P.r(ox,oy+T.h-10,T.w,3,Z2A.dark.m);
+  P.r(ox+1,oy+T.h-7,T.w-2,7,Z2A.moss.m);
+  P.outline(O);
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ2Arm(geo,'arm_upper_'+s,Z2A.dark,{side,shoulder:Z2A.fur});
+    parts['arm_lower_'+s]=drawZ2Arm(geo,'arm_lower_'+s,Z2A.fur,{side,cuff:Z2A.bone});
+    parts['leg_upper_'+s]=drawZ2Leg(geo,'leg_upper_'+s,Z2A.dark,{side});
+    parts['leg_lower_'+s]=drawZ2Leg(geo,'leg_lower_'+s,Z2A.dark,{side,boot:Z2A.fur,furTop:Z2A.bone});
+  }
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
+},['เกราะหนังจิ้งจอกเงา']);
+
+// =========================================================================
+// 2A-3 (Robe · เกรด E ต้น): เสื้อคลุมขลุ่ยซาเทอร์ (ชุดดรูอิดสีมอส + ชายใบไม้ซ้อน)
+// =========================================================================
+buildArmorSet('tw_z2a_robe',{n:'เสื้อคลุมขลุ่ยซาเทอร์',g:1,at:'robe'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const P=mkPix(T.w+6,T.h+6),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,Z2A.moss,{side});
+  P.r(ox,oy,T.w,5,Z2A.leaf.m);P.hline(ox+1,ox+T.w-2,oy+4,Z2A.vine.d);
+  P.r(ox,oy+T.h-10,T.w,3,Z2A.bark.m);
+  if(!side&&!back)P.r(ox+Math.floor(T.w/2)-1,oy+T.h-10,3,3,Z2A.wisp.l);
+  P.outline(O);
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+  {
+    const sw=side?16:T.w+8,sh=36;
+    const S=mkPix(sw+2,sh+2),sx=1,sy=1;
+    S.folds(sx+1,sy,sw-2,sh-2,Z2A.moss,4,2);
+    // ชายใบไม้ซิกแซก
+    for(let x=sx+1;x<sx+sw-2;x+=4)S.r(x,sy+sh-5,3,3,Z2A.leaf.l);
+    S.outline(O);
+    parts.skirt={P:S,dx:Math.round(56-sw/2),dy:99};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ2Arm(geo,'arm_upper_'+s,Z2A.moss,{side});
+    parts['arm_lower_'+s]=drawZ2Arm(geo,'arm_lower_'+s,Z2A.leaf,{side,cuff:Z2A.bark});
+    parts['leg_upper_'+s]=drawZ2Leg(geo,'leg_upper_'+s,Z2A.dark,{side});
+    parts['leg_lower_'+s]=drawZ2Leg(geo,'leg_lower_'+s,Z2A.dark,{side,boot:Z2A.bark,vine:Z2A.leaf});
+  }
+  return{parts,meta:{sk:{top:99,hem:134,cx:56}}};
+},['เสื้อคลุมขลุ่ยซาเทอร์']);
+
+// =========================================================================
+// 2A-4 (Cloak · เกรด E ต้น): ผ้าคลุมหมอกเกาะลอย (ผ้าคลุมพรานชายขาดรูปใบไม้)
+// =========================================================================
+buildArmorSet('tw_z2a_cloak',{n:'ผ้าคลุมหมอกเกาะลอย',g:1,at:'cloak'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const P=mkPix(T.w+6,T.h+6),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,Z2A.fur,{side});
+  P.r(ox-1,oy,T.w+2,6,Z2A.moss.m);
+  if(!side&&!back)P.p(ox+Math.floor(T.w/2),oy+3,Z2A.wisp.h); // เข็มกลัดแสงวิญญาณเม็ดเล็ก
+  P.r(ox,oy+T.h-10,T.w,3,Z2A.bark.m);
+  P.outline(O);
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+  {
+    const cw=side?16:38,ch=54;
+    const C=mkPix(cw+2,ch+2),cx=1,cy=1;
+    if(side){
+      C.poly([[cx+8,cy],[cx+14,cy],[cx+13,cy+ch-2],[cx+2,cy+ch-2],[cx+4,cy+18]],Z2A.moss.m);
+    }else{
+      C.folds(cx+4,cy,cw-8,ch-3,Z2A.moss,4,3);
+      for(let x=cx+4;x<cx+cw-6;x+=5)C.r(x,cy+ch-5,3,3,Z2A.leaf.l);
+    }
+    C.outline(O);
+    if(back)parts.cape_over={P:C,dx:37,dy:68};
+    else parts.cape_back={P:C,dx:side?39:37,dy:68};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ2Arm(geo,'arm_upper_'+s,Z2A.dark,{side});
+    parts['arm_lower_'+s]=drawZ2Arm(geo,'arm_lower_'+s,Z2A.fur,{side,cuff:Z2A.moss});
+    parts['leg_upper_'+s]=drawZ2Leg(geo,'leg_upper_'+s,Z2A.dark,{side});
+    parts['leg_lower_'+s]=drawZ2Leg(geo,'leg_lower_'+s,Z2A.dark,{side,boot:Z2A.bark,vine:Z2A.leaf});
+  }
+  const cp=side
+    ?{rootL:[48,69],rootR:[50,69],tipL:[41,122],tipR:[51,122],top:69,hem:122}
+    :{rootL:[41,68],rootR:[71,68],tipL:[37,122],tipR:[75,122],top:68,hem:122};
+  return{parts,meta:{sk:{top:102,hem:102,cx:56},cp}};
+},['ผ้าคลุมหมอกเกาะลอย']);
+
+// =========================================================================
+// 2B-1 (Plate · เกรด E สูง): เกราะกระดองแม่แมงมุมเลือด (ปล้องกระดองม่วงคล้ำ + ตะเข็บเลือดหม่น)
+// =========================================================================
+buildArmorSet('tw_z2b_plate',{n:'เกราะกระดองแม่แมงมุมเลือด',g:1,at:'plate'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const P=mkPix(T.w+6,T.h+6),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,Z2B.dark,{side});
+  // ปล้องกระดองแมงมุมซ้อนโค้ง 3 ปล้อง + ร่องแดงโลหิต
+  for(let ly=0;ly<3;ly++){
+    const yy=oy+2+ly*9;
+    P.cyl(ox,yy,T.w,8,Z2B.chitin,{side,metal:true});
+    P.hline(ox+2,ox+T.w-3,yy+7,Z2B.blood.m);
+  }
+  if(!side&&!back){
+    // ตาแมงมุมสีอำพันเล็กๆ กลางอก
+    P.p(ox+Math.floor(T.w/2)-2,oy+7,Z2B.amber.h);
+    P.p(ox+Math.floor(T.w/2)+2,oy+7,Z2B.amber.h);
+  }
+  P.r(ox,oy+T.h-10,T.w,3,Z2B.dark.m);
+  P.r(ox+1,oy+T.h-7,T.w-2,7,Z2B.blood.m);
+  P.outline(O);
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ2Arm(geo,'arm_upper_'+s,Z2B.dark,{side,shoulder:Z2B.chitin,sMetal:true,trim:Z2B.blood});
+    parts['arm_lower_'+s]=drawZ2Arm(geo,'arm_lower_'+s,Z2B.chitin,{side,cuff:Z2B.blood});
+    parts['leg_upper_'+s]=drawZ2Leg(geo,'leg_upper_'+s,Z2B.dark,{side,guard:Z2B.chitin,gMetal:true});
+    parts['leg_lower_'+s]=drawZ2Leg(geo,'leg_lower_'+s,Z2B.dark,{side,boot:Z2B.chitin,vine:Z2B.blood});
+  }
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
+},['เกราะกระดองแม่แมงมุมเลือด']);
+
+// =========================================================================
+// 2B-2 (Leather · เกรด E สูง): เกราะหนังมนุษย์หมาป่า (เสื้อหนังเทาคล้ำ + ขนหมาป่าฟู)
+// =========================================================================
+buildArmorSet('tw_z2b_leather',{n:'เกราะหนังมนุษย์หมาป่า',g:1,at:'leather'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const P=mkPix(T.w+6,T.h+6),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,Z2B.pelt,{side});
+  // แผงขนหมาป่ารอบบ่า-คอ
+  P.r(ox-2,oy,T.w+4,7,Z2B.pelt.d);
+  P.hline(ox-1,ox+T.w,oy+1,Z2B.bone.m);
+  P.hline(ox-1,ox+T.w,oy+5,Z2B.pelt.l);
+  // สายเข็มขัด + เขี้ยวหมาป่าห้อยเอว
+  P.r(ox,oy+T.h-10,T.w,3,Z2B.blood.m);
+  if(!side&&!back){
+    P.p(ox+Math.floor(T.w/2)-2,oy+T.h-8,Z2B.bone.h);
+    P.p(ox+Math.floor(T.w/2)+2,oy+T.h-8,Z2B.bone.h);
+  }
+  P.outline(O);
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ2Arm(geo,'arm_upper_'+s,Z2B.dark,{side,shoulder:Z2B.pelt});
+    parts['arm_lower_'+s]=drawZ2Arm(geo,'arm_lower_'+s,Z2B.pelt,{side,cuff:Z2B.blood});
+    parts['leg_upper_'+s]=drawZ2Leg(geo,'leg_upper_'+s,Z2B.dark,{side});
+    parts['leg_lower_'+s]=drawZ2Leg(geo,'leg_lower_'+s,Z2B.dark,{side,boot:Z2B.pelt,furTop:Z2B.bone});
+  }
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
+},['เกราะหนังมนุษย์หมาป่า']);
+
+// =========================================================================
+// 2B-3 (Robe · เกรด E สูง): เสื้อคลุมรากไม้ทรีแอนต์ (ชุดหมอผีป่ามืดพันรากไม้)
+// =========================================================================
+buildArmorSet('tw_z2b_robe',{n:'เสื้อคลุมรากไม้ทรีแอนต์',g:1,at:'robe'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const P=mkPix(T.w+6,T.h+6),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,Z2B.root,{side});
+  P.r(ox,oy,T.w,5,Z2B.blood.m);
+  P.r(ox,oy+T.h-10,T.w,3,Z2B.dark.m);
+  if(!side&&!back)P.r(ox+Math.floor(T.w/2)-1,oy+T.h-10,3,3,Z2B.amber.h);
+  P.outline(O);
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+  {
+    const sw=side?16:T.w+8,sh=38;
+    const S=mkPix(sw+2,sh+2),sx=1,sy=1;
+    S.folds(sx+1,sy,sw-2,sh-2,Z2B.root,4,2);
+    S.hline(sx+1,sx+sw-2,sy+sh-5,Z2B.blood.m);
+    S.outline(O);
+    parts.skirt={P:S,dx:Math.round(56-sw/2),dy:99};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ2Arm(geo,'arm_upper_'+s,Z2B.root,{side});
+    parts['arm_lower_'+s]=drawZ2Arm(geo,'arm_lower_'+s,Z2B.dark,{side,cuff:Z2B.blood});
+    parts['leg_upper_'+s]=drawZ2Leg(geo,'leg_upper_'+s,Z2B.dark,{side});
+    parts['leg_lower_'+s]=drawZ2Leg(geo,'leg_lower_'+s,Z2B.dark,{side,boot:Z2B.root});
+  }
+  return{parts,meta:{sk:{top:99,hem:136,cx:56}}};
+},['เสื้อคลุมรากไม้ทรีแอนต์']);
+
+// =========================================================================
+// 2B-4 (Cloak · เกรด E สูง): ผ้าคลุมใยโลหิตเกาะลอย (ผ้าคลุมเลือดหม่นปักลายใย)
+// =========================================================================
+buildArmorSet('tw_z2b_cloak',{n:'ผ้าคลุมใยโลหิตเกาะลอย',g:1,at:'cloak'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso,parts={};
+  const P=mkPix(T.w+6,T.h+6),ox=3,oy=2;
+  P.cyl(ox,oy,T.w,T.h,Z2B.chitin,{side});
+  P.r(ox-1,oy,T.w+2,5,Z2B.blood.m);
+  P.r(ox,oy+T.h-10,T.w,3,Z2B.dark.m);
+  P.outline(O);
+  parts.torso={P,dx:T.x-ox,dy:T.y-oy};
+  {
+    const cw=side?16:38,ch=58;
+    const C=mkPix(cw+2,ch+2),cx=1,cy=1;
+    if(side){
+      C.poly([[cx+8,cy],[cx+14,cy],[cx+13,cy+ch-2],[cx+2,cy+ch-2],[cx+4,cy+18]],Z2B.blood.m);
+    }else{
+      C.folds(cx+4,cy,cw-8,ch-2,Z2B.blood,4,3);
+      // เส้นใยสีเทาอ่อนพาดเฉียงบนผ้าคลุมด้านหลัง
+      if(back){
+        for(let i=0;i<14;i++){
+          C.p(cx+10+i,cy+12+i,Z2B.bone.m);
+          C.p(cx+cw-11-i,cy+12+i,Z2B.bone.m);
+        }
+      }
+      C.hline(cx+2,cx+cw-3,cy+ch-4,Z2B.dark.m);
+    }
+    C.outline(O);
+    if(back)parts.cape_over={P:C,dx:37,dy:68};
+    else parts.cape_back={P:C,dx:side?39:37,dy:68};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ2Arm(geo,'arm_upper_'+s,Z2B.dark,{side});
+    parts['arm_lower_'+s]=drawZ2Arm(geo,'arm_lower_'+s,Z2B.chitin,{side,cuff:Z2B.blood});
+    parts['leg_upper_'+s]=drawZ2Leg(geo,'leg_upper_'+s,Z2B.dark,{side});
+    parts['leg_lower_'+s]=drawZ2Leg(geo,'leg_lower_'+s,Z2B.dark,{side,boot:Z2B.chitin});
+  }
+  const cp=side
+    ?{rootL:[48,69],rootR:[50,69],tipL:[41,126],tipR:[51,126],top:69,hem:126}
+    :{rootL:[41,68],rootR:[71,68],tipL:[37,126],tipR:[75,126],top:68,hem:126};
+  return{parts,meta:{sk:{top:102,hem:102,cx:56},cp}};
+},['ผ้าคลุมใยโลหิตเกาะลอย']);
+
+// =========================================================================
+// หมวก 2A (เกรด E ต้น): ฮู้ดใบไม้เงาป่ามืด (ฮู้ดพรานสีมอสมีใบไม้ประดับด้านข้าง)
+// =========================================================================
+regHat('tw_z2a_hat',(P,H,v)=>{
+  const M=Z2A.moss,L=Z2A.leaf,V0=Z2A.vine,W=Z2A.wisp;
+  const cx=H.cx,t=H.top,hw=H.hw;
+  const side=v==='side',back=v==='back';
+  P.ell(cx,t+7,hw+3,10,M.m,t-4,t+12);
+  P.ell(cx-(side?-1:2),t+5,hw,6,L.l,t-3,t+9);
+  if(side){
+    // ปลายฮู้ดแหลมลู่ไปด้านหลัง
+    P.poly([[cx-hw,t+2],[cx-hw-8,t+6],[cx-hw-4,t+12],[cx-hw+2,t+10]],M.d);
+    P.r(cx-hw-1,t+10,hw+3,9,M.m);
+    P.p(cx+hw-2,t+6,W.h); // จุดแสงวิญญาณเล็กข้างฮู้ด
+  }else if(back){
+    P.r(cx-hw-2,t+9,hw*2+4,11,M.m);
+    P.poly([[cx-3,t+10],[cx+3,t+10],[cx,t+17]],L.m);
+  }else{
+    P.r(cx-hw-2,t+9,4,10,M.m);P.r(cx+hw-2,t+9,4,10,M.m);
+    P.r(cx-hw,t+6,hw*2,1,V0.d);
+    P.r(cx+hw-4,t+2,4,3,L.h); // ใบไม้ปักข้างฮู้ด
+  }
+  P.outline(O);
+  return{clip:t+9};
+},['ฮู้ดใบไม้เงาป่ามืด']);
+
+// =========================================================================
+// หมวก 2B (เกรด E สูง): มงกุฎเขากวางทรีแอนต์ (วงกิ่งไม้ถัก + เขากวางไม้กิ่งสั้น)
+// =========================================================================
+regHat('tw_z2b_hat',(P,H,v)=>{
+  const R=Z2B.root,B=Z2B.blood,A0=Z2B.amber,Bn=Z2B.bone;
+  const cx=H.cx,t=H.top,hw=H.hw;
+  const side=v==='side',back=v==='back';
+  // วงกิ่งไม้ถักรัดหน้าผาก
+  P.r(cx-hw-1,t+5,hw*2+2,4,R.m);
+  P.r(cx-hw,t+5,hw*2,1,R.l);
+  if(!side&&!back){P.r(cx-1,t+5,3,3,B.m);P.p(cx,t+6,A0.h);}
+  // เขากวางกิ่งไม้ซ้าย-ขวา (ทรงธรรมชาติไม่ใหญ่เวอร์)
+  if(side){
+    P.poly([[cx,t+5],[cx-5,t-6],[cx-2,t-7],[cx+3,t+5]],R.m);
+    P.r(cx-7,t-4,3,2,Bn.m);P.r(cx-1,t-8,2,3,R.l);
+  }else{
+    // เขาซ้าย
+    P.poly([[cx-hw+2,t+5],[cx-hw-4,t-6],[cx-hw-1,t-6],[cx-hw+4,t+5]],R.m);
+    P.r(cx-hw-6,t-4,3,2,R.l);P.r(cx-hw-2,t-9,2,4,Bn.m);
+    // เขาขวา
+    P.poly([[cx+hw-2,t+5],[cx+hw+4,t-6],[cx+hw+1,t-6],[cx+hw-4,t+5]],R.m);
+    P.r(cx+hw+3,t-4,3,2,R.l);P.r(cx+hw,t-9,2,4,Bn.m);
+  }
+  P.outline(O);
+  return{clip:null};
+},['มงกุฎเขากวางทรีแอนต์']);
+
+// =========================================================================
+// อาวุธโซน 2 ทั้ง 34 ชิ้น (2A ป่ามืด 17 ชิ้น + 2B แมงมุมเลือด/ทรีแอนต์ 17 ชิ้น)
+// งานพิกเซลอาร์ตละเอียด: ใบมีดเขี้ยว/แก่นไม้, หนามเถาวัลย์, กะโหลกกวาง, ขาแมงมุม, ปืนพรานป่า
+// =========================================================================
+function makeWpn(key,name,w,h,cfg,drawFn){
+  const P=mkPix(w,h);
+  drawFn(P);
+  P.outline(O);
+  const aIdx=V.addCanvas(P.cv);
+  const def=Object.assign({
+    name,wt:cfg.wt,v:cfg.v||0,g:cfg.g||1,
+    anim:cfg.anim,rect:[0,0,w,h],points:cfg.points,
+    orient:cfg.orient||'up',src:'tweq',a:aIdx
+  },cfg.extra||{});
+  V.regWeapon('tw_'+key,def,[name]);
+}
+function grip2(P,cx,y0,len,W,Wrap,Cap,tas){
+  for(let dy=0;dy<len;dy++){
+    const ph=dy%3;
+    P.p(cx-1,y0+dy,ph===0?W.d:(ph===1?Wrap.d:Wrap.m));
+    P.p(cx,  y0+dy,ph===1?W.d:(ph===2?Wrap.l:Wrap.m));
+    P.p(cx+1,y0+dy,ph===2?W.m:(ph===0?Wrap.h:Wrap.l));
+  }
+  P.r(cx-2,y0+len,5,2,Cap.m);P.p(cx+1,y0+len,Cap.h);P.r(cx-1,y0+len+2,3,1,Cap.d);
+  if(tas){P.p(cx,y0+len+3,tas.m);P.p(cx-1,y0+len+4,tas.l);P.p(cx-1,y0+len+5,tas.d);}
+}
+function shaft2(P,cx,y0,len,W,Band,step,thorns){
+  for(let dy=0;dy<len;dy++){
+    const ox=thorns?Math.round(Math.sin(dy*0.16)*0.7):0;
+    const x=cx+ox;
+    if(dy%step===0||dy%step===1){
+      P.p(x-1,y0+dy,Band.d);P.p(x,y0+dy,Band.m);P.p(x+1,y0+dy,Band.l);
+    }else{
+      P.p(x-1,y0+dy,W.d);P.p(x,y0+dy,W.m);P.p(x+1,y0+dy,W.l);
+    }
+    if(thorns&&dy%13===4)P.p(x+(dy%26<13?2:-2),y0+dy,Band.l); // หนามเถาข้างด้าม
+  }
+  P.r(cx-1,y0+len,3,3,Band.m);
+}
+
+// 1. SWORD: 2A ดาบเขี้ยวเงาป่ามืด (ใบโค้งฟันเลื่อยเขี้ยว) vs 2B ดาบแก่นไม้ทรีแอนต์โบราณ (ดาบแก่นไม้พันรากเลือด)
+makeWpn('z2a_sword','ดาบเขี้ยวเงาป่ามืด',20,64,{
+  wt:'sword',anim:'sword',orient:'up',points:{grip:[10,47],grip2:[10,53],tip:[10,2],pivot:[10,47]}
+},P=>{
+  P.poly([[10,2],[13,10],[12,41],[8,41],[7,14]],Z2A.iron.m);
+  P.r(11,6,1,34,Z2A.iron.h);P.r(8,14,1,26,Z2A.iron.d);
+  // ฟันหยักเขี้ยวด้านซ้าย + ลายแสงวิญญาณจาง
+  for(let y=12;y<=34;y+=7)P.p(6,y,Z2A.bone.l);
+  P.r(10,16,1,16,Z2A.wisp.m);
+  P.poly([[4,40],[16,40],[14,43],[6,43]],Z2A.bark.m);P.p(10,41,Z2A.wisp.h);
+  grip2(P,10,43,11,Z2A.bark,Z2A.moss,Z2A.bone,Z2A.leaf);
+});
+makeWpn('z2b_sword','ดาบแก่นไม้ทรีแอนต์โบราณ',22,68,{
+  wt:'sword',anim:'sword',orient:'up',points:{grip:[11,50],grip2:[11,56],tip:[11,1],pivot:[11,50]}
+},P=>{
+  P.poly([[11,1],[14,10],[13,43],[9,43],[8,10]],Z2B.root.m);
+  P.r(12,5,2,37,Z2B.bone.l);P.r(9,10,1,32,Z2B.root.d);
+  P.r(11,12,1,24,Z2B.blood.m);
+  P.poly([[3,41],[8,43],[14,43],[19,41],[17,46],[5,46]],Z2B.root.d);
+  P.p(11,44,Z2B.amber.h);
+  grip2(P,11,46,11,Z2B.root,Z2B.blood,Z2B.amber,Z2B.blood);
+});
+
+// 2. DAGGER: 2A มีดเขี้ยวจิ้งจอกสามหาง vs 2B กริชพิษแมงมุมเลือด
+makeWpn('z2a_dagger','มีดเขี้ยวจิ้งจอกสามหาง',14,32,{
+  wt:'dagger',anim:'dual_daggers',orient:'up',points:{grip:[7,23],pivot:[7,23],tip:[7,2]}
+},P=>{
+  P.poly([[8,2],[10,8],[9,19],[5,19],[5,10]],Z2A.bone.m);
+  P.r(9,6,1,12,Z2A.bone.h);P.r(6,11,1,7,Z2A.bone.d);
+  P.r(4,19,7,2,Z2A.fur.m);
+  grip2(P,7,21,6,Z2A.bark,Z2A.moss,Z2A.bone,null);
+});
+makeWpn('z2b_dagger','กริชพิษแมงมุมเลือด',15,34,{
+  wt:'dagger',anim:'dual_daggers',orient:'up',points:{grip:[7,24],pivot:[7,24],tip:[7,1]}
+},P=>{
+  P.poly([[7,1],[10,8],[8,20],[6,20],[4,8]],Z2B.chitin.m);
+  P.r(8,5,1,13,Z2B.blood.l);P.p(7,2,Z2B.amber.h);
+  P.poly([[3,19],[11,19],[10,22],[4,22]],Z2B.chitin.d);P.p(7,20,Z2B.amber.h);
+  grip2(P,7,22,6,Z2B.dark,Z2B.blood,Z2B.chitin,Z2B.blood);
+});
+
+// 3. SPEAR: 2A หอกหนามพฤกษาเกาะลอย vs 2B หอกเขี้ยวแม่แมงมุมเลือด
+makeWpn('z2a_spear','หอกหนามพฤกษาเกาะลอย',18,136,{
+  wt:'spear',anim:'spear',orient:'up',points:{grip:[9,88],grip2:[9,66],tip:[9,2],pivot:[9,88]}
+},P=>{
+  shaft2(P,9,22,106,Z2A.bark,Z2A.vine,14,true);
+  P.poly([[9,2],[12,11],[11,21],[7,21],[6,11]],Z2A.iron.m);
+  P.r(10,5,1,15,Z2A.iron.h);P.p(5,15,Z2A.leaf.l);P.p(13,15,Z2A.leaf.l);
+  P.r(7,20,5,3,Z2A.moss.m);
+});
+makeWpn('z2b_spear','หอกเขี้ยวแม่แมงมุมเลือด',20,140,{
+  wt:'spear',anim:'spear',orient:'up',points:{grip:[10,90],grip2:[10,68],tip:[10,1],pivot:[10,90]}
+},P=>{
+  shaft2(P,10,24,108,Z2B.root,Z2B.blood,14,true);
+  P.poly([[10,1],[13,10],[12,23],[8,23],[7,10]],Z2B.chitin.m);
+  P.r(11,4,1,18,Z2B.blood.l);
+  P.poly([[4,17],[8,19],[8,23],[5,22]],Z2B.bone.m);
+  P.poly([[16,17],[12,19],[12,23],[15,22]],Z2B.bone.m);
+  P.p(10,21,Z2B.amber.h);
+});
+
+// 4. AXE: 2A ขวานเขี้ยวหมูป่าหิน vs 2B ขวานจันทร์เสี้ยวหมาป่าคลั่ง
+makeWpn('z2a_axe','ขวานเขี้ยวหมูป่าหิน',26,60,{
+  wt:'axe',anim:'axe',orient:'up',points:{grip:[9,48],grip2:[9,34],tip:[22,10],pivot:[9,48]}
+},P=>{
+  shaft2(P,9,9,45,Z2A.bark,Z2A.vine,14,true);
+  P.poly([[10,7],[21,5],[23,16],[17,22],[10,17]],Z2A.bone.m);
+  P.r(20,7,2,9,Z2A.bone.h);P.r(10,9,5,8,Z2A.iron.m);
+  P.r(8,9,4,6,Z2A.vine.m);
+});
+makeWpn('z2b_axe','ขวานจันทร์เสี้ยวหมาป่าคลั่ง',28,64,{
+  wt:'axe',anim:'axe',orient:'up',points:{grip:[10,51],grip2:[10,36],tip:[24,10],pivot:[10,51]}
+},P=>{
+  shaft2(P,10,8,50,Z2B.root,Z2B.blood,13,false);
+  P.poly([[11,6],[24,3],[26,14],[22,25],[16,22],[18,14],[11,15]],Z2B.iron.m);
+  P.r(24,5,2,10,Z2B.iron.h);P.r(21,15,2,8,Z2B.blood.l);
+  P.r(8,9,5,7,Z2B.pelt.m);P.p(10,12,Z2B.bone.h);
+});
+
+// 5. HAMMER: 2A ค้อนเปลือกไม้หมีป่า vs 2B ค้อนกะโหลกกวางเขากิ่งไม้
+makeWpn('z2a_hammer','ค้อนเปลือกไม้หมีป่า',26,60,{
+  wt:'hammer',anim:'hammer',orient:'up',points:{grip:[13,48],grip2:[13,32],tip:[13,6],head:[13,10],pivot:[13,48]},extra:{heavy:true}
+},P=>{
+  shaft2(P,13,16,38,Z2A.bark,Z2A.vine,12,true);
+  P.poly([[4,6],[22,6],[23,16],[3,16]],Z2A.bark.m);
+  P.r(4,7,3,8,Z2A.iron.m);P.r(19,7,3,8,Z2A.iron.m);
+  P.hline(6,19,7,Z2A.bark.l);P.r(11,6,4,10,Z2A.moss.m);
+});
+makeWpn('z2b_hammer','ค้อนกะโหลกกวางเขากิ่งไม้',28,62,{
+  wt:'hammer',anim:'hammer',orient:'up',points:{grip:[14,50],grip2:[14,34],tip:[14,6],head:[14,10],pivot:[14,50]},extra:{heavy:true}
+},P=>{
+  shaft2(P,14,17,39,Z2B.root,Z2B.blood,12,true);
+  P.poly([[5,6],[23,6],[21,17],[7,17]],Z2B.bone.m);
+  P.hline(6,22,7,Z2B.bone.h);P.p(10,11,Z2B.dark.d);P.p(18,11,Z2B.dark.d);
+  // เขากิ่งไม้ยื่นสองข้างหัวค้อน
+  P.r(2,4,3,4,Z2B.root.l);P.r(23,4,3,4,Z2B.root.l);
+  P.r(12,6,4,11,Z2B.blood.m);
+});
+
+// 6. BOW: 2A ธนูไม้บิดแสงวิญญาณ vs 2B ธนูเขากวางทรีแอนต์
+makeWpn('z2a_bow','ธนูไม้บิดแสงวิญญาณ',16,54,{
+  wt:'bow',anim:'bow',orient:'vertical',points:{grip:[8,27],pivot:[8,27],string_top:[2,3],string_bot:[2,51],nock:[2,27]},extra:{string:'#b8e0d0'}
+},P=>{
+  P.poly([[2,3],[9,11],[11,27],[9,43],[2,51],[6,42],[8,27],[6,12]],Z2A.bark.m);
+  P.r(8,23,4,8,Z2A.moss.m);P.p(9,27,Z2A.wisp.h);
+  P.p(3,4,Z2A.wisp.l);P.p(3,49,Z2A.wisp.l);
+});
+makeWpn('z2b_bow','ธนูเขากวางทรีแอนต์',18,58,{
+  wt:'bow',anim:'bow',orient:'vertical',points:{grip:[9,29],pivot:[9,29],string_top:[2,3],string_bot:[2,55],nock:[2,29]},extra:{string:'#d8b8b8'}
+},P=>{
+  P.poly([[2,3],[10,10],[13,20],[11,29],[13,38],[10,48],[2,55],[7,47],[9,37],[8,21],[7,11]],Z2B.bone.m);
+  P.r(9,25,4,8,Z2B.blood.m);P.p(10,29,Z2B.amber.h);
+  P.r(2,2,4,3,Z2B.root.l);P.r(2,53,4,3,Z2B.root.l);
+});
+
+// 7. STAFF: 2A ไม้เท้าดวงไฟผีป่ามืด vs 2B คทารากเลือดทรีแอนต์
+makeWpn('z2a_staff','ไม้เท้าดวงไฟผีป่ามืด',20,132,{
+  wt:'staff',anim:'staff',orient:'up',points:{grip:[10,75],grip2:[10,56],head:[10,11],pivot:[10,75]}
+},P=>{
+  shaft2(P,10,20,106,Z2A.bark,Z2A.vine,16,true);
+  P.poly([[6,14],[4,7],[8,4],[12,4],[16,7],[14,14],[12,20],[8,20]],Z2A.bark.m);
+  P.ell(10,10,3,4,Z2A.wisp.m);P.p(10,9,Z2A.wisp.h);
+});
+makeWpn('z2b_staff','คทารากเลือดทรีแอนต์',22,136,{
+  wt:'staff',anim:'staff',orient:'up',points:{grip:[11,77],grip2:[11,58],head:[11,11],pivot:[11,77]}
+},P=>{
+  shaft2(P,11,22,108,Z2B.root,Z2B.blood,14,true);
+  P.poly([[4,11],[7,3],[15,3],[18,11],[14,22],[8,22]],Z2B.root.m);
+  P.ell(11,11,4,4,Z2B.blood.m);P.p(10,10,Z2B.amber.h);
+});
+
+// 8. SCEPTER: 2A คทาพฤกษาเรืองแสง vs 2B คทาอำพันป่าดึกดำบรรพ์
+makeWpn('z2a_scepter','คทาพฤกษาเรืองแสง',16,58,{
+  wt:'scepter',anim:'scepter',orient:'up',points:{grip:[8,45],grip2:[8,37],pivot:[8,45],head:[8,9]}
+},P=>{
+  shaft2(P,8,17,36,Z2A.bark,Z2A.moss,12,true);
+  P.ell(8,10,5,6,Z2A.leaf.m);P.ell(8,10,3,3,Z2A.wisp.m);P.p(7,9,Z2A.wisp.h);
+});
+makeWpn('z2b_scepter','คทาอำพันป่าดึกดำบรรพ์',17,60,{
+  wt:'scepter',anim:'scepter',orient:'up',points:{grip:[8,46],grip2:[8,38],pivot:[8,46],head:[8,9]}
+},P=>{
+  shaft2(P,8,18,37,Z2B.root,Z2B.blood,11,true);
+  P.poly([[8,2],[14,9],[11,17],[5,17],[2,9]],Z2B.root.m);
+  P.ell(8,10,3,4,Z2B.amber.m);P.p(7,9,Z2B.amber.h);
+});
+
+// 9. SCYTHE: 2A เคียวเถาหนามเกาะลอย vs 2B เคียวขาแมงมุมเลือด
+makeWpn('z2a_scythe','เคียวเถาหนามเกาะลอย',40,132,{
+  wt:'scythe',anim:'scythe',orient:'up',points:{grip:[29,84],grip2:[29,56],tip:[2,24],pivot:[29,84]},extra:{blade_side:'left'}
+},P=>{
+  shaft2(P,29,12,114,Z2A.bark,Z2A.vine,16,true);
+  // ใบเคียวโค้งคม + เถาหนามรัดโคนใบ
+  P.poly([[30,9],[14,5],[4,13],[2,25],[7,22],[13,15],[23,14],[30,17]],Z2A.iron.m);
+  P.poly([[29,9],[14,5],[5,12],[7,14],[15,9],[28,11]],Z2A.iron.h);
+  P.poly([[12,16],[5,23],[8,21],[16,15]],Z2A.iron.d);
+  // กิ่งหนามและใบไม้เกาะโคนเคียว
+  P.r(26,9,7,8,Z2A.moss.m);P.hline(26,32,11,Z2A.vine.l);P.r(31,7,3,4,Z2A.leaf.l);
+  P.p(18,5,Z2A.leaf.m);P.p(11,7,Z2A.wisp.h);P.p(28,13,Z2A.wisp.h);
+});
+makeWpn('z2b_scythe','เคียวขาแมงมุมเลือด',44,138,{
+  wt:'scythe',anim:'scythe',orient:'up',points:{grip:[32,86],grip2:[32,58],tip:[2,28],pivot:[32,86]},extra:{blade_side:'left'}
+},P=>{
+  shaft2(P,32,12,120,Z2B.root,Z2B.blood,14,true);
+  // ใบเคียวทรงขาแมงมุมหักข้อ + ฟันเลื่อยเลือดด้านใน
+  P.poly([[33,8],[18,4],[8,10],[2,28],[8,24],[13,15],[22,13],[33,17]],Z2B.chitin.m);
+  P.poly([[32,8],[18,4],[9,10],[11,12],[19,8],[31,10]],Z2B.blood.l);
+  // ฟันหยักด้านใน + ข้อต่อกระดอง
+  P.p(19,14,Z2B.bone.h);P.p(15,15,Z2B.bone.h);P.p(11,19,Z2B.bone.h);P.p(8,23,Z2B.blood.h);
+  P.r(29,9,7,8,Z2B.blood.m);P.r(31,11,3,3,Z2B.amber.h);
+  P.r(34,7,3,5,Z2B.bone.m);
+});
+
+// 10. WHIP: 2A แส้เถาวัลย์มีหนาม vs 2B แส้ใยไหมโลหิต
+makeWpn('z2a_whip','แส้เถาวัลย์มีหนาม',18,26,{
+  wt:'whip',anim:'whip',orient:'up',points:{grip:[7,17],pivot:[7,17],lash_root:[7,3]},
+  extra:{lash:{n:13,seg:3.0,col:'#3e5a42',col2:'#253828',tip:'#68c8a8',style:'whip'}}
+},P=>{
+  // ขดเถาวัลย์หนามม้วนข้างด้าม
+  P.ell(12,11,5,6,Z2A.vine.m);P.g.clearRect(10,8,4,6);
+  P.p(16,8,Z2A.leaf.l);P.p(16,14,Z2A.wisp.h);P.p(12,5,Z2A.leaf.l);
+  grip2(P,6,4,15,Z2A.bark,Z2A.vine,Z2A.leaf,Z2A.moss);
+  P.r(5,2,3,3,Z2A.moss.l);
+});
+makeWpn('z2b_whip','แส้ใยไหมโลหิต',18,26,{
+  wt:'whip',anim:'whip',orient:'up',points:{grip:[7,17],pivot:[7,17],lash_root:[7,3]},
+  extra:{lash:{n:14,seg:3.1,col:'#8f2d3e',col2:'#4b1d28',tip:'#c98d3c',style:'whip'}}
+},P=>{
+  // ขดใยโลหิต + เขี้ยวเกี่ยวปลายขด
+  P.ell(12,11,5,6,Z2B.blood.m);P.g.clearRect(10,8,4,6);
+  P.p(16,7,Z2B.bone.h);P.p(16,15,Z2B.bone.h);P.p(13,5,Z2B.amber.h);
+  grip2(P,6,4,15,Z2B.root,Z2B.blood,Z2B.chitin,Z2B.blood);
+  P.r(5,2,3,3,Z2B.blood.l);P.p(6,2,Z2B.bone.h);
+});
+
+// 11. FIST: 2A กรงเล็บแมวป่าสี่ตา vs 2B กรงเล็บมนุษย์หมาป่าคลั่ง
+makeWpn('z2a_fist','กรงเล็บแมวป่าสี่ตา',14,24,{
+  wt:'fist',anim:'fist',orient:'down',points:{grip:[7,15],pivot:[7,7],knuckle:[7,20]}
+},P=>{
+  P.r(4,5,6,11,Z2A.fur.m);P.hline(4,9,8,Z2A.moss.m);
+  P.r(3,14,8,4,Z2A.bark.m);
+  P.r(3,18,2,5,Z2A.bone.h);P.r(6,18,2,6,Z2A.bone.h);P.r(9,18,2,5,Z2A.bone.h);
+});
+makeWpn('z2b_fist','กรงเล็บมนุษย์หมาป่าคลั่ง',16,26,{
+  wt:'fist',anim:'fist',orient:'down',points:{grip:[8,16],pivot:[8,8],knuckle:[8,22]}
+},P=>{
+  P.r(4,5,8,12,Z2B.pelt.m);P.hline(4,11,9,Z2B.blood.m);
+  P.r(3,15,10,4,Z2B.chitin.m);
+  P.r(3,19,2,6,Z2B.bone.h);P.r(7,19,2,7,Z2B.bone.h);P.r(11,19,2,6,Z2B.bone.h);
+});
+
+// 12. TOME: 2A คัมภีร์ภูตป่าแสงหลอน (ปกเปลือกไม้+ใบไม้คั่นหน้า) vs 2B ตำราต้องห้ามเห็ดพิษ (ปกเห็ดจุดแดง+เข็มขัดกระดูก)
+makeWpn('z2a_tome','คัมภีร์ภูตป่าแสงหลอน',19,23,{
+  wt:'tome',anim:'grimoire',orient:'face',points:{grip:[3,13],pivot:[9,11],cast:[9,0]}
+},P=>{
+  // ปกเปลือกไม้ + สันหนา + มุมเถาวัลย์
+  P.r(2,2,14,17,Z2A.bark.m);P.r(2,2,3,17,Z2A.bark.d);
+  P.hline(3,15,3,Z2A.bark.l);P.r(15,3,2,15,Z2A.bone.h);P.r(16,4,1,13,Z2A.bone.d);
+  // แผ่นมอส + อักขระแสงวิญญาณตรงกลาง
+  P.r(6,5,8,10,Z2A.moss.m);P.r(7,6,6,8,Z2A.moss.d);
+  P.ell(10,10,2,3,Z2A.wisp.m);P.p(10,9,Z2A.wisp.h);
+  // ที่คั่นหน้าใบไม้ห้อยลงล่าง + สายรัดเถาวัลย์
+  P.r(13,9,4,2,Z2A.vine.l);
+  P.poly([[8,19],[12,19],[11,22],[9,21]],Z2A.leaf.l);
+});
+makeWpn('z2b_tome','ตำราต้องห้ามเห็ดพิษ',20,23,{
+  wt:'tome',anim:'grimoire',orient:'face',points:{grip:[3,13],pivot:[10,11],cast:[10,0]}
+},P=>{
+  // ปกกระดองโค้ง + หมวกเห็ดพิษงอกมุมบน
+  P.r(2,4,15,17,Z2B.chitin.m);P.r(2,4,3,17,Z2B.root.d);
+  P.r(16,5,2,15,Z2B.bone.h);
+  // มุมกระดูก 4 มุม + สายรัดเลือด
+  P.r(3,4,3,3,Z2B.bone.m);P.r(13,4,3,3,Z2B.bone.m);
+  P.r(3,18,3,3,Z2B.bone.m);P.r(13,18,3,3,Z2B.bone.m);
+  // ดอกเห็ดพิษสีแดงจุดขาวกลางปก + งอกขอบบน
+  P.ell(10,10,4,3,Z2B.blood.m);P.p(8,9,Z2B.bone.h);P.p(12,9,Z2B.bone.h);P.p(10,11,Z2B.amber.h);
+  P.r(9,13,2,4,Z2B.bone.m);
+  P.ell(13,3,3,2,Z2B.blood.l);P.p(12,2,Z2B.bone.h);P.p(14,3,Z2B.bone.h);
+});
+
+// 13. SHIELD: 2A โล่เปลือกไม้โบราณเกาะลอย vs 2B โล่กระดองแม่แมงมุมเลือด
+makeWpn('z2a_shield','โล่เปลือกไม้โบราณเกาะลอย',24,28,{
+  wt:'shield',anim:'shield',orient:'face',points:{grip:[12,16],strap:[12,10],pivot:[12,16],bash:[12,4]}
+},P=>{
+  P.ell(12,14,10,11,Z2A.vine.m);P.ell(12,14,8,9,Z2A.bark.m);
+  P.r(9,6,1,16,Z2A.bark.d);P.r(14,6,1,16,Z2A.bark.d);
+  P.ell(12,14,3,3,Z2A.moss.l);P.p(12,14,Z2A.wisp.h);
+});
+makeWpn('z2b_shield','โล่กระดองแม่แมงมุมเลือด',26,30,{
+  wt:'shield',anim:'shield',orient:'face',points:{grip:[13,17],strap:[13,11],pivot:[13,17],bash:[13,4]}
+},P=>{
+  P.poly([[4,4],[22,4],[23,17],[13,27],[3,17]],Z2B.chitin.m);
+  P.poly([[6,6],[20,6],[20,16],[13,24],[6,16]],Z2B.blood.m);
+  P.hline(7,19,12,Z2B.chitin.d);P.hline(8,18,17,Z2B.chitin.d);
+  P.p(10,10,Z2B.amber.h);P.p(16,10,Z2B.amber.h);
+});
+
+// 14-17. GUN0-3 (ปืนพรานป่ามืดระดับสูง: มีโกร่งไก ศูนย์เล็ง ลายไม้ สายรัด ช่องระบายความร้อน และรูปทรงต่างกันชัด 2A vs 2B)
+makeWpn('z2a_gun0','ปืนพกไม้เงาป่ามืด',32,20,{
+  wt:'gun',v:0,anim:'pistol',orient:'right',points:{grip:[8,13],grip2:[9,15],muzzle:[30,6],mag:[8,17],pivot:[8,13]}
+},P=>{
+  // ปืนพกพรานป่าลำกล้องเหล็กหม่น+ศูนย์หน้า+รางไม้พันเถา
+  P.r(6,4,24,4,Z2A.iron.m);P.hline(7,29,4,Z2A.iron.h);P.hline(7,29,7,Z2A.iron.d);
+  P.r(27,2,2,2,Z2A.wisp.h);P.r(7,3,2,2,Z2A.iron.l); // ศูนย์เล็งหน้า-หลัง
+  P.r(6,8,18,3,Z2A.bark.m);P.r(14,4,2,7,Z2A.vine.m);P.r(21,5,2,6,Z2A.moss.l);
+  // ด้ามไม้โค้ง + ลายไม้ + โกร่งไกทะลุโปร่ง
+  P.poly([[3,8],[11,8],[8,18],[2,17]],Z2A.bark.m);P.r(5,10,2,6,Z2A.bark.d);
+  P.r(10,11,6,4,Z2A.iron.d);P.g.clearRect(11,11,4,3);P.p(12,12,Z2A.iron.l);
+});
+makeWpn('z2b_gun0','ปืนพกเขี้ยวเลือดป่ามืด',34,21,{
+  wt:'gun',v:0,anim:'pistol',orient:'right',points:{grip:[9,13],grip2:[10,15],muzzle:[32,6],mag:[9,17],pivot:[9,13]}
+},P=>{
+  // ปืนพกกระดองแมงมุมทรงรีโวลเวอร์+เขี้ยวปลายลำกล้อง
+  P.r(6,4,26,4,Z2B.chitin.m);P.hline(7,31,4,Z2B.blood.l);
+  P.r(12,5,7,5,Z2B.blood.m);P.hline(13,18,7,Z2B.chitin.d); // โม่กระสุนเลือด
+  P.poly([[27,8],[33,7],[29,12]],Z2B.bone.h); // เขี้ยวปลายปืน
+  P.r(29,2,2,2,Z2B.amber.h);P.r(5,4,2,3,Z2B.bone.m); // นกสับ+ศูนย์
+  P.poly([[3,9],[11,9],[9,19],[3,18]],Z2B.root.m);P.r(5,11,2,6,Z2B.blood.d);
+  P.r(11,11,6,4,Z2B.chitin.d);P.g.clearRect(12,11,4,3);P.p(13,12,Z2B.amber.m);
+});
+
+makeWpn('z2a_gun1','ปืนยิงเร็วพรานเกาะลอย',40,20,{
+  wt:'gun',v:1,anim:'smg',orient:'right',points:{grip:[14,11],grip2:[25,10],muzzle:[38,6],mag:[21,14],stock:[2,7],pivot:[14,11]}
+},P=>{
+  // พานท้ายไม้พรานเจาะช่อง + ตัวปืนเหล็กหุ้มมอส + แม็กกาซีนเฉียง
+  P.poly([[1,6],[10,5],[10,12],[1,14]],Z2A.bark.m);P.g.clearRect(3,8,4,3);
+  P.r(10,4,28,5,Z2A.iron.m);P.hline(11,37,4,Z2A.iron.h);
+  P.r(23,5,10,4,Z2A.moss.m);P.hline(24,32,6,Z2A.vine.l); // ประกับมอส
+  P.r(35,3,2,2,Z2A.wisp.h);P.r(12,3,4,1,Z2A.iron.l);
+  P.r(13,9,3,8,Z2A.bark.d);
+  P.r(16,9,5,4,Z2A.iron.d);P.g.clearRect(17,9,3,3);
+  P.poly([[21,9],[25,9],[27,18],[23,18]],Z2A.dark.m);P.r(23,11,2,5,Z2A.iron.d);
+});
+makeWpn('z2b_gun1','ปืนกลเบาใยโลหิต',42,21,{
+  wt:'gun',v:1,anim:'smg',orient:'right',points:{grip:[14,12],grip2:[26,10],muzzle:[40,6],mag:[22,14],stock:[2,7],pivot:[14,12]}
+},P=>{
+  // พานท้ายโครงกระดูก + ตัวปืนกระดองเลือด + ดรัมแม็กใยโลหิต
+  P.r(1,6,9,2,Z2B.bone.m);P.r(1,11,9,2,Z2B.bone.m);P.r(1,6,2,7,Z2B.root.m);
+  P.r(10,4,30,5,Z2B.chitin.m);P.hline(11,39,4,Z2B.blood.l);
+  P.r(28,5,8,4,Z2B.iron.m);for(let x=29;x<35;x+=2)P.p(x,6,Z2B.dark.d);
+  P.poly([[36,3],[41,5],[36,5]],Z2B.bone.h);
+  P.r(13,9,3,8,Z2B.root.d);
+  P.r(16,9,5,4,Z2B.chitin.d);P.g.clearRect(17,9,3,3);
+  P.ell(24,14,4,4,Z2B.blood.m);P.p(24,14,Z2B.amber.h); // ดรัมแม็ก
+});
+
+makeWpn('z2a_gun2','ปืนกลหนักขุนเขาหมอก',60,22,{
+  wt:'gun',v:2,anim:'hmg',orient:'right',points:{grip:[15,14],grip2:[27,3],muzzle:[58,7],mag:[25,15],stock:[1,10],pivot:[15,14]}
+},P=>{
+  P.poly([[1,7],[10,6],[10,14],[1,15]],Z2A.bark.m);P.r(2,8,2,6,Z2A.iron.d);
+  P.r(10,5,48,6,Z2A.iron.m);P.hline(11,57,5,Z2A.iron.h);
+  // ปลอกระบายความร้อนหุ้มมอส + รูระบาย + ขาทรายพับใต้ลำกล้อง
+  P.r(34,5,21,5,Z2A.moss.m);for(let x=36;x<53;x+=4)P.r(x,7,2,2,Z2A.dark.d);
+  P.r(55,4,3,7,Z2A.iron.l); // ปลอกลดแสง
+  P.r(42,11,10,2,Z2A.bark.d);P.p(52,12,Z2A.iron.m);
+  // หูหิ้วบน + กล่องกระสุนไม้พันเถา + โกร่งไก
+  P.r(20,2,11,3,Z2A.iron.l);P.g.clearRect(22,3,7,2);
+  P.r(13,11,3,8,Z2A.bark.d);P.r(16,11,5,4,Z2A.iron.d);P.g.clearRect(17,11,3,3);
+  P.r(22,11,9,9,Z2A.bark.m);P.hline(23,30,14,Z2A.vine.l);P.r(25,12,3,2,Z2A.wisp.h);
+});
+makeWpn('z2b_gun2','ปืนกลหนักปราการรากไม้',62,23,{
+  wt:'gun',v:2,anim:'hmg',orient:'right',points:{grip:[15,15],grip2:[27,3],muzzle:[60,7],mag:[25,16],stock:[1,10],pivot:[15,15]}
+},P=>{
+  P.poly([[1,7],[10,6],[10,14],[1,16]],Z2B.root.m);P.r(2,8,2,7,Z2B.bone.m);
+  P.r(10,5,50,6,Z2B.chitin.m);P.hline(11,59,5,Z2B.blood.l);
+  // ลำกล้องคู่ + เกราะกันหน้ากระดอง + รูระบายความร้อน
+  P.r(35,5,22,5,Z2B.iron.m);for(let x=37;x<55;x+=4)P.r(x,7,2,2,Z2B.dark.d);
+  P.poly([[32,3],[36,5],[36,12],[32,12]],Z2B.bone.m); // แผ่นโล่กันหน้าปืนกล
+  P.r(57,4,4,7,Z2B.blood.l);
+  // หูหิ้วกระดูก + กล่องกระสุนเลือด + โกร่งไก
+  P.r(20,2,11,3,Z2B.bone.m);P.g.clearRect(22,3,7,2);
+  P.r(13,11,3,9,Z2B.root.d);P.r(16,11,5,4,Z2B.chitin.d);P.g.clearRect(17,11,3,3);
+  P.r(22,11,10,9,Z2B.blood.m);P.r(24,13,6,2,Z2B.amber.h);P.hline(23,31,17,Z2B.chitin.d);
+});
+
+makeWpn('z2a_gun3','ปืนยาวซุ่มยิงยอดไม้',66,18,{
+  wt:'gun',v:3,anim:'sniper',orient:'right',points:{grip:[14,13],grip2:[37,10],muzzle:[64,7],stock:[1,10],bolt:[25,10],pivot:[14,13]}
+},P=>{
+  // พานท้ายไม้ยาวมีที่รองแก้ม + ลำกล้องยาวเรียว + ผ้าพรางมอสพันลำกล้อง
+  P.poly([[1,8],[17,7],[17,12],[1,15]],Z2A.bark.m);P.r(4,7,6,2,Z2A.moss.m);
+  P.r(16,7,48,3,Z2A.iron.m);P.hline(17,63,7,Z2A.iron.h);
+  P.r(17,10,24,2,Z2A.bark.l);P.r(42,6,4,5,Z2A.moss.m);P.r(50,6,3,5,Z2A.vine.l);
+  P.r(61,6,3,5,Z2A.iron.d); // ปลอกเก็บเสียงปลายลำกล้อง
+  // กล้องเล็งแสงวิญญาณ + ขาจับกล้อง + ลูกเลื่อน + โกร่งไก
+  P.r(19,2,16,3,Z2A.dark.m);P.hline(20,34,2,Z2A.iron.l);P.r(34,2,2,3,Z2A.wisp.h);
+  P.r(21,5,2,2,Z2A.iron.d);P.r(31,5,2,2,Z2A.iron.d);
+  P.r(13,12,3,5,Z2A.bark.d);P.r(16,12,5,3,Z2A.iron.d);P.g.clearRect(17,12,3,2);
+});
+makeWpn('z2b_gun3','ปืนสไนเปอร์กวางเงา',68,19,{
+  wt:'gun',v:3,anim:'sniper',orient:'right',points:{grip:[15,13],grip2:[38,10],muzzle:[66,7],stock:[1,10],bolt:[26,10],pivot:[15,13]}
+},P=>{
+  // พานท้ายรากไม้+โครงกระดูก + ลำกล้องกระดองยาว + ปลอกลดแสงทรงเขากวาง
+  P.poly([[1,8],[17,7],[17,12],[1,15]],Z2B.root.m);P.g.clearRect(5,10,5,2);
+  P.r(16,7,50,3,Z2B.chitin.m);P.hline(17,65,7,Z2B.blood.l);
+  P.r(17,10,26,2,Z2B.bone.m);P.r(39,12,4,5,Z2B.root.d); // ขาทรายพับ
+  P.poly([[63,5],[67,4],[67,12],[63,11]],Z2B.bone.h); // ปากลำกล้องทรงเขากวาง
+  // กล้องเล็งอำพันใหญ่ + ขาจับ + โกร่งไก + แม็กกาซีนเลือด
+  P.r(19,2,18,3,Z2B.dark.m);P.hline(20,36,2,Z2B.amber.m);P.r(36,2,2,3,Z2B.amber.h);
+  P.r(22,5,2,2,Z2B.blood.m);P.r(33,5,2,2,Z2B.blood.m);
+  P.r(14,12,3,6,Z2B.root.d);P.r(17,12,5,3,Z2B.chitin.d);P.g.clearRect(18,12,3,2);
+  P.r(24,12,4,5,Z2B.blood.m);
+});
+})();
+</script>
+<script id="tweq-v2h-z3">
+// =========================================================================
+// TWEQ V2H โซน 3 · เหมืองคนแคระร้าง (ชั้น 21–30 · เกรด E+ / D)
+// เกราะ 8 แบบ + หมวก 2 แบบ (ครบ 6 รูปร่าง × 8 ทิศ) + อาวุธ/โล่เฉพาะโซน 34 ชิ้น
+// =========================================================================
+(function(){'use strict';
+const E=window.TWEQ_V2H,V=window.V2H;
+if(!E||!V||!V.addCanvas||!V.regWeapon)return;
+const {ramp,mkPix,buildArmorSet,regHat}=E;
+const O='#120b18';
+
+// พาเลต 3A (เกรด E+: เหล็กเหมืองหม่น, หนังค้างคาวถ้ำ, ผ้าสีหินชนวน, ทองเหลืองตะเกียง, ผลึกคริสตัลฟ้า)
+const Z3A={
+  iron:  ramp('#637282','metal'),
+  slate: ramp('#3d4e5e','cloth'),
+  dark:  ramp('#252a34','cloth'),
+  bat:   ramp('#56443a','cloth'),
+  wood:  ramp('#6b4d36','cloth'),
+  brass: ramp('#b6924a','gold'),
+  crys:  ramp('#4ac6e8','gold'),
+  glow:  ramp('#98f0ff','gold'),
+  coat:  ramp('#2c4b62','cloth'),
+  dust:  ramp('#434f5c','cloth'),
+};
+
+// พาเลต 3B (เกรด D: เหล็กหลอมเขม่าดำ, แผ่นเหล็กเตาไฟ, หนังซาลาแมนเดอร์แดงหม่น, ทองแดง/บรอนซ์, ลาวา/ถ่านเพลิง)
+const Z3B={
+  soot:  ramp('#3d363c','metal'),
+  iron:  ramp('#6b5e62','metal'),
+  dark:  ramp('#221b1e','cloth'),
+  sala:  ramp('#6e2f24','cloth'),
+  wood:  ramp('#4a3126','cloth'),
+  bronze:ramp('#b57c3c','gold'),
+  lava:  ramp('#e05428','gold'),
+  ember: ramp('#ffb444','gold'),
+  ash:   ramp('#362c30','cloth'),
+  coat:  ramp('#72291e','cloth'),
+};
+
+function drawZ3Arm(geo,part,R,opts){
+  opts=opts||{};
+  const b=geo[part];if(!b)return null;
+  const P=mkPix(b.w+2,b.h+2);
+  P.cyl(1,1,b.w,b.h,R,{side:opts.side,metal:opts.metal});
+  if(opts.band)P.r(1,Math.floor(b.h*0.45),b.w,2,opts.band.m);
+  if(opts.cuff)P.r(1,b.h-2,b.w,3,opts.cuff.m);
+  if(opts.rivet)P.p(Math.floor(b.w/2)+1,Math.floor(b.h/2)+1,opts.rivet.h);
+  P.outline(O);
+  return{P,dx:b.x-1,dy:b.y-1};
+}
+function drawZ3Leg(geo,part,R,opts){
+  opts=opts||{};
+  const b=geo[part];if(!b)return null;
+  const P=mkPix(b.w+2,b.h+2);
+  P.cyl(1,1,b.w,b.h,R,{side:opts.side,metal:opts.metal});
+  if(opts.boot){
+    const by=Math.max(1,Math.floor(b.h*0.38));
+    P.cyl(1,by,b.w,b.h-by+1,opts.boot,{side:opts.side,metal:opts.bootMetal});
+    if(opts.toe)P.r(1,b.h-2,b.w,3,opts.toe.m);
+    if(opts.strap)P.r(1,by,b.w,2,opts.strap.m);
+  }
+  P.outline(O);
+  return{P,dx:b.x-1,dy:b.y-1};
+}
+
+// -------------------------------------------------------------------------
+// 3A-1 เกราะหนัก (เกรด E+): เกราะเหล็กคนงานเหมืองคนแคระ (เอี๊ยมเกราะเหล็กตอกหมุด + ตะเกียงเอว)
+// -------------------------------------------------------------------------
+buildArmorSet('tw_z3a_plate',{n:'เกราะเหล็กคนงานเหมืองคนแคระ',g:1,at:'plate'},(bd,v,geo)=>{
+  const parts={},side=v==='side',back=v==='back';
+  const tb=geo.torso,P=mkPix(tb.w+8,tb.h+8),ox=4,oy=4;
+  // เสื้อผ้าหยาบด้านใน + แผ่นเกราะอกเหล็กคนงานเหมือง
+  P.cyl(ox,oy,tb.w,tb.h,Z3A.slate,{side},['เกราะเหล็กคนงานเหมืองคนแคระ']);
+  const pw=side?tb.w-2:tb.w-2;
+  P.cyl(ox+1,oy+4,pw,tb.h-10,Z3A.iron,{side,metal:true});
+  // สายเอี๊ยมหนังพาดบ่า + หมุดทองเหลือง
+  if(!side){
+    P.r(ox+2,oy,3,8,Z3A.bat.m);P.r(ox+tb.w-5,oy,3,8,Z3A.bat.m);
+    P.p(ox+3,oy+5,Z3A.brass.h);P.p(ox+tb.w-4,oy+5,Z3A.brass.h);
+    // แผ่นเหล็กหน้าอกประกบ 2 ชั้น + คริสตัลส่องสว่างเล็กตรงกลางอก
+    P.hline(ox+2,ox+tb.w-3,oy+11,Z3A.iron.d);
+    if(!back){
+      P.r(ox+Math.floor(tb.w/2)-2,oy+7,4,4,Z3A.brass.m);
+      P.r(ox+Math.floor(tb.w/2)-1,oy+8,2,2,Z3A.crys.h);
+    }
+  }else{
+    P.r(ox+2,oy,3,8,Z3A.bat.m);P.p(ox+3,oy+5,Z3A.brass.h);
+  }
+  // เข็มขัดอุปกรณ์ช่างเหมือง + หัวเข็มขัดทองเหลือง
+  P.r(ox,oy+tb.h-6,tb.w,4,Z3A.bat.d);P.hline(ox+1,ox+tb.w-2,oy+tb.h-5,Z3A.brass.m);
+  if(!side&&!back)P.r(ox+Math.floor(tb.w/2)-2,oy+tb.h-6,4,4,Z3A.brass.h);
+  // แผ่นไหล่เหล็กสั้น (ทรงช่างเหมืองไม่ใหญ่เวอร์)
+  if(!side){
+    P.r(ox-2,oy+1,5,6,Z3A.iron.m);P.p(ox,oy+3,Z3A.brass.h);
+    P.r(ox+tb.w-3,oy+1,5,6,Z3A.iron.m);P.p(ox+tb.w-1,oy+3,Z3A.brass.h);
+  }
+  P.outline(O);
+  parts.torso={P,dx:tb.x-ox,dy:tb.y-oy};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ3Arm(geo,'arm_upper_'+s,Z3A.slate,{side,band:Z3A.bat});
+    parts['arm_lower_'+s]=drawZ3Arm(geo,'arm_lower_'+s,Z3A.iron,{side,metal:true,cuff:Z3A.brass});
+    parts['leg_upper_'+s]=drawZ3Leg(geo,'leg_upper_'+s,Z3A.dark,{side});
+    parts['leg_lower_'+s]=drawZ3Leg(geo,'leg_lower_'+s,Z3A.dark,{side,boot:Z3A.bat,toe:Z3A.iron,strap:Z3A.brass});
+  }
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
+},['เกราะเหล็กคนงานเหมืองคนแคระ']);
+
+// -------------------------------------------------------------------------
+// 3A-2 เกราะเบา (เกรด E+): เกราะหนังค้างคาวถ้ำ (เสื้อกั๊กหนังปีกค้างคาว + สายสะพายอุปกรณ์)
+// -------------------------------------------------------------------------
+buildArmorSet('tw_z3a_leather',{n:'เกราะหนังค้างคาวถ้ำ',g:1,at:'leather'},(bd,v,geo)=>{
+  const parts={},side=v==='side',back=v==='back';
+  const tb=geo.torso,P=mkPix(tb.w+6,tb.h+6),ox=3,oy=3;
+  P.cyl(ox,oy,tb.w,tb.h,Z3A.dark,{side},['เกราะหนังค้างคาวถ้ำ']);
+  P.cyl(ox+1,oy+2,tb.w-2,tb.h-5,Z3A.bat,{side});
+  // ตะเข็บปีกค้างคาว + สายสะพายเฉียงติดผลึกนำทาง
+  if(!side){
+    for(let i=0;i<Math.min(tb.w-4,tb.h-8);i++){
+      P.r(ox+2+i,oy+3+i,2,2,Z3A.iron.m);
+    }
+    if(!back){
+      P.r(ox+Math.floor(tb.w/2)-1,oy+9,3,3,Z3A.crys.h);
+    }
+    // ปกคอหนังหยักทรงปีกค้างคาว
+    P.poly([[ox,oy+1],[ox+6,oy+1],[ox+3,oy+6]],Z3A.dark.m);
+    P.poly([[ox+tb.w-1,oy+1],[ox+tb.w-7,oy+1],[ox+tb.w-4,oy+6]],Z3A.dark.m);
+  }
+  P.r(ox,oy+tb.h-5,tb.w,3,Z3A.wood.d);P.p(ox+Math.floor(tb.w/2),oy+tb.h-4,Z3A.brass.h);
+  P.outline(O);
+  parts.torso={P,dx:tb.x-ox,dy:tb.y-oy};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ3Arm(geo,'arm_upper_'+s,Z3A.dark,{side});
+    parts['arm_lower_'+s]=drawZ3Arm(geo,'arm_lower_'+s,Z3A.bat,{side,cuff:Z3A.iron});
+    parts['leg_upper_'+s]=drawZ3Leg(geo,'leg_upper_'+s,Z3A.dark,{side});
+    parts['leg_lower_'+s]=drawZ3Leg(geo,'leg_lower_'+s,Z3A.dark,{side,boot:Z3A.bat,strap:Z3A.iron});
+  }
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
+},['เกราะหนังค้างคาวถ้ำ']);
+
+// -------------------------------------------------------------------------
+// 3A-3 เสื้อคลุม (เกรด E+): เสื้อคลุมผลึกคริสตัลเหมือง (เสื้อคลุมช่างสำรวจสีน้ำเงินหินชนวน + แถบคริสตัล)
+// -------------------------------------------------------------------------
+buildArmorSet('tw_z3a_robe',{n:'เสื้อคลุมผลึกคริสตัลเหมือง',g:1,at:'robe'},(bd,v,geo)=>{
+  const parts={},side=v==='side',back=v==='back';
+  const tb=geo.torso,P=mkPix(tb.w+6,tb.h+6),ox=3,oy=3;
+  P.cyl(ox,oy,tb.w,tb.h,Z3A.coat,{side},['เสื้อคลุมผลึกคริสตัลเหมือง']);
+  if(!side){
+    // สาบเสื้อกลางสีคริสตัล + ขอบทองเหลือง
+    P.r(ox+Math.floor(tb.w/2)-2,oy+2,4,tb.h-4,Z3A.dark.m);
+    if(!back)P.r(ox+Math.floor(tb.w/2)-1,oy+4,2,tb.h-10,Z3A.crys.m);
+    P.r(ox+1,oy,tb.w-2,3,Z3A.brass.m);
+  }
+  P.r(ox,oy+tb.h-5,tb.w,3,Z3A.bat.d);P.r(ox+Math.floor(tb.w/2)-1,oy+tb.h-5,3,3,Z3A.crys.h);
+  P.outline(O);
+  parts.torso={P,dx:tb.x-ox,dy:tb.y-oy};
+  // ชายเสื้อคลุมยาวระดับเข่า + ขอบคริสตัล
+  const sw=side?16:30,sh=26,SK=mkPix(sw+4,sh+4);
+  SK.folds(2,2,sw,sh,Z3A.coat,3,3);
+  SK.hline(2,sw+1,sh-1,Z3A.brass.m);
+  SK.hline(2,sw+1,sh-3,Z3A.crys.m);
+  if(!side&&!back)SK.r(Math.floor(sw/2)+1,2,2,sh-3,Z3A.crys.m);
+  SK.outline(O);
+  parts.skirt={P:SK,dx:56-Math.floor((sw+4)/2),dy:99};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ3Arm(geo,'arm_upper_'+s,Z3A.coat,{side});
+    parts['arm_lower_'+s]=drawZ3Arm(geo,'arm_lower_'+s,Z3A.coat,{side,cuff:Z3A.brass});
+    parts['leg_upper_'+s]=drawZ3Leg(geo,'leg_upper_'+s,Z3A.dark,{side});
+    parts['leg_lower_'+s]=drawZ3Leg(geo,'leg_lower_'+s,Z3A.dark,{side,boot:Z3A.bat,toe:Z3A.iron});
+  }
+  return{parts,meta:{sk:{top:100,hem:125,cx:56}}};
+},['เสื้อคลุมผลึกคริสตัลเหมือง']);
+
+// -------------------------------------------------------------------------
+// 3A-4 ผ้าคลุม (เกรด E+): ผ้าคลุมกันฝุ่นเหมืองลึก (ผ้าคลุมกันฝุ่นหนา + เข็มกลัดตะเกียงคริสตัล)
+// -------------------------------------------------------------------------
+buildArmorSet('tw_z3a_cloak',{n:'ผ้าคลุมกันฝุ่นเหมืองลึก',g:1,at:'cloak'},(bd,v,geo)=>{
+  const parts={},side=v==='side',back=v==='back';
+  const tb=geo.torso,P=mkPix(tb.w+6,tb.h+6),ox=3,oy=3;
+  P.cyl(ox,oy,tb.w,tb.h,Z3A.slate,{side},['ผ้าคลุมกันฝุ่นเหมืองลึก']);
+  P.r(ox,oy,tb.w,5,Z3A.dust.m);
+  if(!side&&!back){
+    P.r(ox+Math.floor(tb.w/2)-2,oy+3,4,3,Z3A.iron.l);
+    P.p(ox+Math.floor(tb.w/2),oy+4,Z3A.crys.h);
+  }
+  P.r(ox,oy+tb.h-5,tb.w,3,Z3A.bat.d);
+  P.outline(O);
+  parts.torso={P,dx:tb.x-ox,dy:tb.y-oy};
+  const cw=side?18:36,ch=54,C=mkPix(cw+2,ch+2),cx=1,cy=1;
+  if(side){
+    C.poly([[cx+7,cy],[cx+14,cy],[cx+13,cy+ch-2],[cx+2,cy+ch-2],[cx+4,cy+18]],Z3A.dust.m);
+    C.hline(cx+2,cx+13,cy+ch-4,Z3A.slate.d);
+  }else{
+    C.folds(cx+4,cy,cw-8,ch-2,Z3A.dust,4,3);
+    C.hline(cx+4,cx+cw-5,cy+ch-4,Z3A.brass.m);
+    if(back)C.r(cx+Math.floor(cw/2)-2,cy+10,4,6,Z3A.crys.m);
+  }
+  C.outline(O);
+  if(back)parts.cape_over={P:C,dx:37,dy:68};
+  else parts.cape_back={P:C,dx:side?39:37,dy:68};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ3Arm(geo,'arm_upper_'+s,Z3A.slate,{side});
+    parts['arm_lower_'+s]=drawZ3Arm(geo,'arm_lower_'+s,Z3A.bat,{side,cuff:Z3A.iron});
+    parts['leg_upper_'+s]=drawZ3Leg(geo,'leg_upper_'+s,Z3A.dark,{side});
+    parts['leg_lower_'+s]=drawZ3Leg(geo,'leg_lower_'+s,Z3A.dark,{side,boot:Z3A.bat,toe:Z3A.iron});
+  }
+  const cp=side
+    ?{rootL:[48,69],rootR:[50,69],tipL:[41,122],tipR:[51,122],top:69,hem:122}
+    :{rootL:[41,68],rootR:[71,68],tipL:[37,122],tipR:[75,122],top:68,hem:122};
+  return{parts,meta:{sk:{top:102,hem:102,cx:56},cp}};
+},['ผ้าคลุมกันฝุ่นเหมืองลึก']);
+
+// -------------------------------------------------------------------------
+// 3B-1 เกราะหนัก (เกรด D): เกราะเหล็กหลอมโกเลมเตาไฟ (เกราะเหล็กเขม่าดำ + ตะแกรงเตาหลอมเรืองแสงกลางอก)
+// -------------------------------------------------------------------------
+buildArmorSet('tw_z3b_plate',{n:'เกราะเหล็กหลอมโกเลมเตาไฟ',g:2,at:'plate'},(bd,v,geo)=>{
+  const parts={},side=v==='side',back=v==='back';
+  const tb=geo.torso,P=mkPix(tb.w+10,tb.h+8),ox=5,oy=4;
+  P.cyl(ox,oy,tb.w,tb.h,Z3B.soot,{side,metal:true},['เกราะเหล็กหลอมโกเลมเตาไฟ']);
+  // ขอบบ่าบรอนซ์หนาแบบเกราะโกเลมเตาหลอม (ระดับ D: หนาและแข็งแรงขึ้นแต่ยังไม่ใช่อัศวินเทพ)
+  if(!side){
+    P.r(ox-3,oy,6,8,Z3B.iron.m);P.hline(ox-2,ox+2,oy+1,Z3B.bronze.l);P.p(ox,oy+4,Z3B.ember.h);
+    P.r(ox+tb.w-3,oy,6,8,Z3B.iron.m);P.hline(ox+tb.w-2,ox+tb.w+2,oy+1,Z3B.bronze.l);P.p(ox+tb.w-1,oy+4,Z3B.ember.h);
+    // ตะแกรงเตาหลอมกลางอก
+    const mx=ox+Math.floor(tb.w/2);
+    if(!back){
+      P.r(mx-4,oy+5,8,9,Z3B.dark.d);
+      P.r(mx-3,oy+6,6,7,Z3B.lava.m);
+      P.r(mx-2,oy+7,4,5,Z3B.ember.h);
+      // ซี่เหล็กตะแกรงคาดหน้าเตา
+      P.hline(mx-4,mx+3,oy+8,Z3B.soot.d);
+      P.hline(mx-4,mx+3,oy+11,Z3B.soot.d);
+    }else{
+      // ปล่องระบายความร้อนด้านหลัง
+      P.r(mx-3,oy+5,6,8,Z3B.iron.d);P.r(mx-2,oy+7,4,2,Z3B.lava.m);P.r(mx-2,oy+10,4,2,Z3B.lava.m);
+    }
+  }else{
+    P.r(ox-1,oy,tb.w+2,6,Z3B.iron.m);P.hline(ox,ox+tb.w,oy+1,Z3B.bronze.l);
+    P.r(ox+2,oy+7,tb.w-4,4,Z3B.lava.m);P.p(ox+4,oy+8,Z3B.ember.h);
+  }
+  P.r(ox,oy+tb.h-6,tb.w,4,Z3B.bronze.m);P.r(ox+Math.floor(tb.w/2)-2,oy+tb.h-6,4,4,Z3B.ember.h);
+  P.outline(O);
+  parts.torso={P,dx:tb.x-ox,dy:tb.y-oy};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ3Arm(geo,'arm_upper_'+s,Z3B.soot,{side,metal:true,band:Z3B.bronze});
+    parts['arm_lower_'+s]=drawZ3Arm(geo,'arm_lower_'+s,Z3B.iron,{side,metal:true,cuff:Z3B.lava});
+    parts['leg_upper_'+s]=drawZ3Leg(geo,'leg_upper_'+s,Z3B.dark,{side});
+    parts['leg_lower_'+s]=drawZ3Leg(geo,'leg_lower_'+s,Z3B.dark,{side,boot:Z3B.soot,bootMetal:true,toe:Z3B.bronze,strap:Z3B.lava});
+  }
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
+},['เกราะเหล็กหลอมโกเลมเตาไฟ']);
+
+// -------------------------------------------------------------------------
+// 3B-2 เกราะเบา (เกรด D): เกราะหนังซาลาแมนเดอร์ (เกล็ดหนังทนไฟ + สายคาดบรอนซ์)
+// -------------------------------------------------------------------------
+buildArmorSet('tw_z3b_leather',{n:'เกราะหนังซาลาแมนเดอร์',g:2,at:'leather'},(bd,v,geo)=>{
+  const parts={},side=v==='side',back=v==='back';
+  const tb=geo.torso,P=mkPix(tb.w+6,tb.h+6),ox=3,oy=3;
+  P.cyl(ox,oy,tb.w,tb.h,Z3B.dark,{side},['เกราะหนังซาลาแมนเดอร์']);
+  P.cyl(ox+1,oy+2,tb.w-2,tb.h-5,Z3B.sala,{side});
+  // ลายเกล็ดซาลาแมนเดอร์ + สายสะพายบรอนซ์เฉียง
+  if(!side){
+    for(let y=oy+4;y<oy+tb.h-6;y+=4){
+      P.p(ox+4,y,Z3B.lava.l);P.p(ox+tb.w-5,y+2,Z3B.lava.l);
+    }
+    for(let i=0;i<Math.min(tb.w-4,tb.h-7);i++){
+      P.r(ox+2+i,oy+3+i,2,2,Z3B.bronze.m);
+    }
+    if(!back)P.r(ox+Math.floor(tb.w/2)-1,oy+8,3,3,Z3B.ember.h);
+  }
+  P.r(ox,oy+tb.h-5,tb.w,3,Z3B.soot.d);P.r(ox+Math.floor(tb.w/2)-1,oy+tb.h-5,3,3,Z3B.bronze.h);
+  P.outline(O);
+  parts.torso={P,dx:tb.x-ox,dy:tb.y-oy};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ3Arm(geo,'arm_upper_'+s,Z3B.dark,{side});
+    parts['arm_lower_'+s]=drawZ3Arm(geo,'arm_lower_'+s,Z3B.sala,{side,cuff:Z3B.bronze});
+    parts['leg_upper_'+s]=drawZ3Leg(geo,'leg_upper_'+s,Z3B.dark,{side});
+    parts['leg_lower_'+s]=drawZ3Leg(geo,'leg_lower_'+s,Z3B.dark,{side,boot:Z3B.sala,strap:Z3B.bronze});
+  }
+  return{parts,meta:{sk:{top:102,hem:102,cx:56}}};
+},['เกราะหนังซาลาแมนเดอร์']);
+
+// -------------------------------------------------------------------------
+// 3B-3 เสื้อคลุม (เกรด D): เสื้อคลุมเพลิงธาตุไฟ (เสื้อคลุมช่างหลอมสีแดงเพลิง + ลายถ่านลาวา)
+// -------------------------------------------------------------------------
+buildArmorSet('tw_z3b_robe',{n:'เสื้อคลุมเพลิงธาตุไฟ',g:2,at:'robe'},(bd,v,geo)=>{
+  const parts={},side=v==='side',back=v==='back';
+  const tb=geo.torso,P=mkPix(tb.w+6,tb.h+6),ox=3,oy=3;
+  P.cyl(ox,oy,tb.w,tb.h,Z3B.coat,{side},['เสื้อคลุมเพลิงธาตุไฟ']);
+  if(!side){
+    P.r(ox+Math.floor(tb.w/2)-2,oy+2,4,tb.h-4,Z3B.dark.m);
+    if(!back)P.r(ox+Math.floor(tb.w/2)-1,oy+4,2,tb.h-9,Z3B.ember.m);
+    P.r(ox+1,oy,tb.w-2,3,Z3B.bronze.l);
+  }
+  P.r(ox,oy+tb.h-5,tb.w,3,Z3B.bronze.m);P.r(ox+Math.floor(tb.w/2)-1,oy+tb.h-5,3,3,Z3B.ember.h);
+  P.outline(O);
+  parts.torso={P,dx:tb.x-ox,dy:tb.y-oy};
+  const sw=side?16:32,sh=28,SK=mkPix(sw+4,sh+4);
+  SK.folds(2,2,sw,sh,Z3B.coat,3,3);
+  SK.hline(2,sw+1,sh-1,Z3B.lava.m);
+  SK.hline(2,sw+1,sh-3,Z3B.bronze.l);
+  if(!side&&!back)SK.r(Math.floor(sw/2)+1,2,2,sh-3,Z3B.ember.m);
+  SK.outline(O);
+  parts.skirt={P:SK,dx:56-Math.floor((sw+4)/2),dy:99};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ3Arm(geo,'arm_upper_'+s,Z3B.coat,{side});
+    parts['arm_lower_'+s]=drawZ3Arm(geo,'arm_lower_'+s,Z3B.coat,{side,cuff:Z3B.ember});
+    parts['leg_upper_'+s]=drawZ3Leg(geo,'leg_upper_'+s,Z3B.dark,{side});
+    parts['leg_lower_'+s]=drawZ3Leg(geo,'leg_lower_'+s,Z3B.dark,{side,boot:Z3B.soot,toe:Z3B.bronze});
+  }
+  return{parts,meta:{sk:{top:100,hem:127,cx:56}}};
+},['เสื้อคลุมเพลิงธาตุไฟ']);
+
+// -------------------------------------------------------------------------
+// 3B-4 ผ้าคลุม (เกรด D): ผ้าคลุมเถ้าถ่านเตาหลอม (ผ้าคลุมสีเถ้าถ่านขอบถ่านไฟเรืองแสง)
+// -------------------------------------------------------------------------
+buildArmorSet('tw_z3b_cloak',{n:'ผ้าคลุมเถ้าถ่านเตาหลอม',g:2,at:'cloak'},(bd,v,geo)=>{
+  const parts={},side=v==='side',back=v==='back';
+  const tb=geo.torso,P=mkPix(tb.w+6,tb.h+6),ox=3,oy=3;
+  P.cyl(ox,oy,tb.w,tb.h,Z3B.soot,{side,metal:true},['ผ้าคลุมเถ้าถ่านเตาหลอม']);
+  P.r(ox,oy,tb.w,5,Z3B.ash.m);
+  if(!side&&!back){
+    P.r(ox+Math.floor(tb.w/2)-2,oy+3,4,3,Z3B.bronze.h);
+    P.p(ox+Math.floor(tb.w/2),oy+4,Z3B.ember.h);
+  }
+  P.r(ox,oy+tb.h-5,tb.w,3,Z3B.bronze.m);
+  P.outline(O);
+  parts.torso={P,dx:tb.x-ox,dy:tb.y-oy};
+  const cw=side?18:38,ch=58,C=mkPix(cw+2,ch+2),cx=1,cy=1;
+  if(side){
+    C.poly([[cx+7,cy],[cx+14,cy],[cx+13,cy+ch-2],[cx+2,cy+ch-2],[cx+4,cy+18]],Z3B.ash.m);
+    C.hline(cx+2,cx+13,cy+ch-4,Z3B.lava.m);
+  }else{
+    C.folds(cx+4,cy,cw-8,ch-2,Z3B.ash,4,3);
+    C.hline(cx+4,cx+cw-5,cy+ch-4,Z3B.lava.m);
+    C.hline(cx+5,cx+cw-6,cy+ch-6,Z3B.bronze.m);
+    if(back){
+      // ตราเตาหลอมเรืองแสงกลางหลัง
+      C.r(cx+Math.floor(cw/2)-2,cy+12,4,8,Z3B.lava.m);
+      C.r(cx+Math.floor(cw/2)-1,cy+14,2,4,Z3B.ember.h);
+    }
+  }
+  C.outline(O);
+  if(back)parts.cape_over={P:C,dx:36,dy:68};
+  else parts.cape_back={P:C,dx:side?39:36,dy:68};
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawZ3Arm(geo,'arm_upper_'+s,Z3B.ash,{side});
+    parts['arm_lower_'+s]=drawZ3Arm(geo,'arm_lower_'+s,Z3B.soot,{side,metal:true,cuff:Z3B.bronze});
+    parts['leg_upper_'+s]=drawZ3Leg(geo,'leg_upper_'+s,Z3B.dark,{side});
+    parts['leg_lower_'+s]=drawZ3Leg(geo,'leg_lower_'+s,Z3B.dark,{side,boot:Z3B.soot,toe:Z3B.lava});
+  }
+  const cp=side
+    ?{rootL:[48,69],rootR:[50,69],tipL:[41,126],tipR:[51,126],top:69,hem:126}
+    :{rootL:[40,68],rootR:[72,68],tipL:[36,126],tipR:[76,126],top:68,hem:126};
+  return{parts,meta:{sk:{top:102,hem:102,cx:56},cp}};
+},['ผ้าคลุมเถ้าถ่านเตาหลอม']);
+
+// =========================================================================
+// หมวก 3A (เกรด E+): หมวกนิรภัยตะเกียงคนแคระ (หมวกเหล็กโดมมีปีก + ตะเกียงคริสตัลส่องสว่างหน้าผาก)
+// หมายเหตุ: P ใน regHat คือ PXC ของ V2H (ใช้ P.r, P.p, P.ell, P.poly, P.outline เท่านั้น)
+// =========================================================================
+regHat('tw_z3a_hat',(P,H,v)=>{
+  const I=Z3A.iron,B=Z3A.brass,C=Z3A.crys,G=Z3A.glow;
+  const cx=H.cx,t=H.top,hw=H.hw;
+  const side=v==='side',back=v==='back';
+  // โดมหมวกเหล็กนิรภัยคนงานเหมือง + สันกลาง
+  P.ell(cx,t+7,hw+2,10,I.m,t-4,t+11);
+  P.ell(cx-(side?-1:2),t+4,hw-1,5,I.l,t-3,t+7);
+  P.r(cx-1,t-3,3,10,I.h); // สันเสริมแรงบนหมวก
+  // ปีกหมวกเหล็กยื่นรอบหัว
+  P.r(cx-hw-4,t+8,hw*2+8,3,I.d);
+  P.r(cx-hw-3,t+8,hw*2+6,1,B.m);
+  if(side){
+    // ตะเกียงคริสตัลยื่นด้านหน้าหมวก (ด้านขวาของมุมข้าง)
+    P.r(cx+hw-1,t+2,5,6,B.m);
+    P.r(cx+hw+2,t+3,3,4,C.m);
+    P.p(cx+hw+3,t+4,G.h);
+  }else if(!back){
+    // ตะเกียงคริสตัลส่องสว่างกลางหน้าผาก
+    P.r(cx-3,t+2,6,6,B.m);
+    P.r(cx-2,t+3,4,4,C.m);
+    P.r(cx-1,t+4,2,2,G.h);
+  }else{
+    // สายรัดหมวกด้านหลัง
+    P.r(cx-hw,t+10,hw*2,3,Z3A.bat.m);
+  }
+  P.outline(O);
+  return{clip:t+9};
+},['หมวกนิรภัยตะเกียงคนแคระ']);
+
+// =========================================================================
+// หมวก 3B (เกรด D): หมวกเกราะมีเขาเตาหลอม (หมวกเหล็กเขม่าดำ + เขาบรอนซ์โค้ง + ช่องถ่านไฟหน้าผาก)
+// =========================================================================
+regHat('tw_z3b_hat',(P,H,v)=>{
+  const S=Z3B.soot,I=Z3B.iron,B=Z3B.bronze,L=Z3B.lava,Em=Z3B.ember;
+  const cx=H.cx,t=H.top,hw=H.hw;
+  const side=v==='side',back=v==='back';
+  // โดมหมวกเหล็กเตาหลอมตอกหมุดบรอนซ์
+  P.ell(cx,t+7,hw+2,10,S.m,t-4,t+11);
+  P.ell(cx-(side?-1:2),t+4,hw-1,5,I.l,t-3,t+7);
+  P.r(cx-hw-2,t+7,hw*2+4,3,B.m);
+  P.r(cx-hw-1,t+7,hw*2+2,1,B.h);
+  if(side){
+    // เขาบรอนซ์โค้งขึ้นด้านข้าง + แผ่นกันแก้ม
+    P.poly([[cx,t+5],[cx-4,t-5],[cx-1,t-7],[cx+3,t+4]],B.m);
+    P.p(cx-2,t-6,B.h);
+    P.r(cx-hw,t+10,hw+2,6,S.d);
+    P.r(cx+hw-2,t+5,3,3,L.m);P.p(cx+hw-1,t+6,Em.h);
+  }else{
+    // เขาบรอนซ์โค้งซ้าย-ขวา
+    P.poly([[cx-hw+1,t+6],[cx-hw-5,t+1],[cx-hw-6,t-6],[cx-hw-2,t-3],[cx-hw+3,t+5]],B.m);
+    P.p(cx-hw-5,t-5,B.h);
+    P.poly([[cx+hw-1,t+6],[cx+hw+5,t+1],[cx+hw+6,t-6],[cx+hw+2,t-3],[cx+hw-3,t+5]],B.m);
+    P.p(cx+hw+5,t-5,B.h);
+    if(!back){
+      // แกนถ่านไฟกลางหน้าผาก + แผ่นกันดั้งจมูกสั้นแบบหมวกคนแคระ
+      P.r(cx-2,t+4,4,5,L.m);P.r(cx-1,t+5,2,3,Em.h);
+      P.r(cx-1,t+9,2,4,S.d);
+    }else{
+      P.r(cx-hw,t+10,hw*2,5,S.d);
+    }
+  }
+  P.outline(O);
+  return{clip:t+9};
+},['หมวกเกราะมีเขาเตาหลอม']);
+
+// =========================================================================
+// อาวุธโซน 3 ทั้ง 34 ชิ้น (3A เหมืองคริสตัล 17 ชิ้น + 3B เตาหลอมโกเลม 17 ชิ้น)
+// =========================================================================
+function makeWpn(key,name,w,h,cfg,drawFn){
+  const P=mkPix(w,h);
+  drawFn(P);
+  P.outline(O);
+  const aIdx=V.addCanvas(P.cv);
+  const def=Object.assign({
+    name,wt:cfg.wt,v:cfg.v||0,g:cfg.g||2,
+    anim:cfg.anim,rect:[0,0,w,h],points:cfg.points,
+    orient:cfg.orient||'up',src:'tweq',a:aIdx
+  },cfg.extra||{});
+  V.regWeapon('tw_'+key,def,[name]);
+}
+function grip3(P,cx,y0,len,W,Wrap,Cap){
+  P.r(cx-1,y0,3,len,W.m);
+  P.vline(cx-1,y0,y0+len-1,W.d);
+  P.vline(cx+1,y0,y0+len-1,W.l);
+  for(let y=y0+2;y<y0+len-2;y+=3){
+    P.hline(cx-1,cx+1,y,Wrap.m);
+    P.p(cx+1,y,Wrap.l);
+  }
+  P.r(cx-2,y0+len,5,3,Cap.m);P.hline(cx-2,cx+2,y0+len,Cap.h);
+}
+function shaft3(P,cx,y0,len,W,Band,bandStep){
+  P.r(cx-1,y0,3,len,W.m);
+  P.vline(cx-1,y0,y0+len-1,W.d);
+  P.vline(cx+1,y0,y0+len-1,W.l);
+  for(let y=y0+6;y<y0+len-6;y+=bandStep){
+    P.r(cx-2,y,5,2,Band.m);P.p(cx,y,Band.h);
+  }
+}
+
+// 1. SWORD: 3A ดาบผลึกคริสตัลเหมืองร้าง (ดาบสั้นกว้างใบคริสตัลเหลี่ยม) vs 3B ดาบเหล็กหลอมเตาคนแคระ (ดาบปังตอเตาหลอมร่องลาวา)
+makeWpn('z3a_sword','ดาบผลึกคริสตัลเหมืองร้าง',20,66,{
+  wt:'sword',anim:'sword',orient:'up',points:{grip:[10,55],grip2:[10,59],tip:[10,3],pivot:[10,55]}
+},P=>{
+  grip3(P,10,48,11,Z3A.wood,Z3A.bat,Z3A.brass);
+  // โกร่งดาบเหล็กคนแคระทรงเหลี่ยม + คริสตัลกลาง
+  P.poly([[3,45],[17,45],[16,49],[4,49]],Z3A.iron.m);
+  P.hline(4,16,45,Z3A.iron.h);P.r(9,46,2,2,Z3A.glow.h);
+  // ใบดาบผลึกคริสตัลเหลี่ยม 2 คม
+  P.poly([[10,3],[15,13],[14,45],[6,45],[5,13]],Z3A.crys.m);
+  P.poly([[10,4],[14,13],[13,44],[10,44]],Z3A.crys.l);
+  P.vline(10,6,43,Z3A.glow.h);
+  P.r(6,38,8,7,Z3A.iron.m);P.p(10,41,Z3A.brass.h);
+});
+makeWpn('z3b_sword','ดาบเหล็กหลอมเตาคนแคระ',22,70,{
+  wt:'sword',anim:'sword',orient:'up',points:{grip:[11,59],grip2:[11,63],tip:[11,3],pivot:[11,59]}
+},P=>{
+  grip3(P,11,51,12,Z3B.wood,Z3B.sala,Z3B.bronze);
+  // โกร่งดาบเหล็กหลอมตอกหมุด
+  P.poly([[3,47],[19,47],[17,51],[5,51]],Z3B.soot.m);
+  P.hline(4,18,47,Z3B.bronze.h);P.r(10,48,2,2,Z3B.ember.h);
+  // ใบดาบเหล็กหนักบ่ากว้าง + ร่องลาวาเรืองแสงกลางใบ
+  P.poly([[11,3],[17,12],[16,47],[6,47],[5,12]],Z3B.soot.m);
+  P.poly([[15,12],[17,12],[16,46],[14,46]],Z3B.iron.h);
+  P.r(9,11,4,33,Z3B.lava.m);P.r(10,13,2,29,Z3B.ember.h);
+  P.r(7,41,8,6,Z3B.bronze.m);
+});
+
+// 2. DAGGER: 3A มีดสกัดผลึกปูคริสตัล (มีดสกัดทรงสิ่วผลึก) vs 3B มีดเหล็กแดงโรงหลอม (มีดเหล็กเผาแดงปลายคม)
+makeWpn('z3a_dagger','มีดสกัดผลึกปูคริสตัล',15,36,{
+  wt:'dagger',anim:'dagger',orient:'up',points:{grip:[7,28],tip:[7,3],pivot:[7,28]}
+},P=>{
+  grip3(P,7,23,8,Z3A.wood,Z3A.bat,Z3A.brass);
+  P.r(3,21,9,3,Z3A.iron.m);P.p(7,22,Z3A.glow.h);
+  P.poly([[7,3],[11,10],[10,21],[4,21],[3,10]],Z3A.crys.m);
+  P.poly([[7,4],[10,10],[9,20],[7,20]],Z3A.crys.l);
+  P.vline(7,5,19,Z3A.glow.h);
+});
+makeWpn('z3b_dagger','มีดเหล็กแดงโรงหลอม',16,38,{
+  wt:'dagger',anim:'dagger',orient:'up',points:{grip:[8,30],tip:[8,3],pivot:[8,30]}
+},P=>{
+  grip3(P,8,25,8,Z3B.wood,Z3B.sala,Z3B.bronze);
+  P.r(3,23,10,3,Z3B.bronze.m);P.p(8,24,Z3B.ember.h);
+  P.poly([[8,3],[12,11],[11,23],[5,23],[4,11]],Z3B.soot.m);
+  P.r(7,7,2,14,Z3B.lava.m);P.vline(8,9,19,Z3B.ember.h);
+  P.p(11,13,Z3B.iron.h);P.p(11,17,Z3B.iron.h);
+});
+
+// 3. SPEAR: 3A หอกเจาะศิลาคนแคระ (หอกหัวสว่านคริสตัล) vs 3B หอกซาลาแมนเดอร์เพลิง (ง้าวฉมวกเตาหลอม 3 แฉก)
+makeWpn('z3a_spear','หอกเจาะศิลาคนแคระ',18,136,{
+  wt:'spear',anim:'spear',orient:'up',points:{grip:[9,82],grip2:[9,58],tip:[9,2],pivot:[9,82]}
+},P=>{
+  shaft3(P,9,24,106,Z3A.wood,Z3A.iron,18);
+  P.r(7,20,5,5,Z3A.brass.m);P.p(9,22,Z3A.glow.h);
+  // หัวเจาะคริสตัลทรงเกลียวสว่าน
+  P.poly([[9,2],[14,12],[12,20],[6,20],[4,12]],Z3A.crys.m);
+  P.hline(6,12,10,Z3A.glow.h);P.hline(5,13,14,Z3A.crys.l);P.hline(6,12,17,Z3A.iron.m);
+  P.r(7,128,5,4,Z3A.iron.m);
+});
+makeWpn('z3b_spear','หอกซาลาแมนเดอร์เพลิง',22,142,{
+  wt:'spear',anim:'spear',orient:'up',points:{grip:[11,86],grip2:[11,62],tip:[11,2],pivot:[11,86]}
+},P=>{
+  shaft3(P,11,26,110,Z3B.soot,Z3B.bronze,16);
+  P.r(8,22,6,5,Z3B.bronze.m);P.r(10,23,2,3,Z3B.ember.h);
+  // ปลายหอกเหล็กหลอม + เงี่ยงเพลิงสองข้าง
+  P.poly([[11,2],[15,13],[13,22],[9,22],[7,13]],Z3B.soot.m);
+  P.vline(11,5,20,Z3B.ember.h);
+  P.poly([[8,16],[2,11],[4,22],[9,21]],Z3B.lava.m);
+  P.poly([[14,16],[20,11],[18,22],[13,21]],Z3B.lava.m);
+  P.r(9,134,5,5,Z3B.bronze.m);
+});
+
+// 4. AXE: 3A ขวานจอบขุดแร่คนแคระ (ด้านหนึ่งคมขวาน อีกด้านปลายจอบคริสตัล) vs 3B ขวานยักษ์โกเลมเตาหลอม (ขวานสองคมขอบลาวา)
+makeWpn('z3a_axe','ขวานจอบขุดแร่คนแคระ',28,60,{
+  wt:'axe',anim:'axe',orient:'up',points:{grip:[14,48],grip2:[14,34],tip:[24,10],head:[14,12],pivot:[14,48]}
+},P=>{
+  shaft3(P,14,8,48,Z3A.wood,Z3A.brass,14);
+  // คมขวานด้านขวา
+  P.poly([[15,7],[25,5],[26,17],[22,22],[15,18]],Z3A.iron.m);
+  P.vline(25,6,17,Z3A.iron.h);
+  // ปลายจอบแหลมขุดแร่ด้านซ้าย
+  P.poly([[13,8],[2,12],[3,15],[13,14]],Z3A.crys.m);
+  P.hline(3,12,12,Z3A.glow.h);
+  P.r(12,9,5,8,Z3A.brass.m);P.p(14,12,Z3A.glow.h);
+});
+makeWpn('z3b_axe','ขวานยักษ์โกเลมเตาหลอม',30,64,{
+  wt:'axe',anim:'axe',orient:'up',points:{grip:[15,52],grip2:[15,36],tip:[27,10],head:[15,13],pivot:[15,52]},extra:{heavy:true}
+},P=>{
+  shaft3(P,15,7,52,Z3B.soot,Z3B.bronze,13);
+  // คมขวานใหญ่ด้านขวา + คมหลังด้านซ้ายขอบลาวา
+  P.poly([[16,6],[27,3],[29,14],[25,25],[16,20]],Z3B.soot.m);
+  P.poly([[26,4],[29,14],[25,24],[23,22],[26,14],[24,6]],Z3B.lava.m);
+  P.vline(28,8,18,Z3B.ember.h);
+  P.poly([[14,8],[4,6],[2,14],[6,21],[14,18]],Z3B.soot.m);
+  P.vline(3,8,16,Z3B.lava.m);
+  P.r(12,9,6,9,Z3B.bronze.m);P.r(14,11,2,5,Z3B.ember.h);
+});
+
+// 5. HAMMER: 3A ค้อนทุบแร่ด้วงเจาะหิน (ค้อนแปดเหลี่ยมรัดปลอกทองเหลือง) vs 3B ค้อนตีเหล็กหัวหน้าคนงาน (ค้อนทั่งเหล็กเตาหลอม)
+makeWpn('z3a_hammer','ค้อนทุบแร่ด้วงเจาะหิน',28,60,{
+  wt:'hammer',anim:'hammer',orient:'up',points:{grip:[14,48],grip2:[14,32],tip:[14,6],head:[14,11],pivot:[14,48]},extra:{heavy:true}
+},P=>{
+  shaft3(P,14,17,39,Z3A.wood,Z3A.iron,12);
+  P.poly([[5,5],[23,5],[26,9],[26,15],[23,19],[5,19],[2,15],[2,9]],Z3A.iron.m);
+  P.hline(6,22,6,Z3A.iron.h);P.r(11,5,6,14,Z3A.brass.m);
+  P.r(13,9,2,6,Z3A.crys.h);
+  P.r(3,8,2,8,Z3A.iron.d);P.r(23,8,2,8,Z3A.iron.l);
+});
+makeWpn('z3b_hammer','ค้อนตีเหล็กหัวหน้าคนงาน',30,64,{
+  wt:'hammer',anim:'hammer',orient:'up',points:{grip:[15,52],grip2:[15,36],tip:[15,5],head:[15,11],pivot:[15,52]},extra:{heavy:true}
+},P=>{
+  shaft3(P,15,18,41,Z3B.soot,Z3B.bronze,12);
+  // หัวค้อนทรงทั่งเหล็กหลอม + หน้าค้อนเรืองแสงลาวาทั้งสองด้าน
+  P.poly([[4,4],[26,4],[28,11],[26,19],[4,19],[2,11]],Z3B.soot.m);
+  P.r(3,6,3,11,Z3B.lava.m);P.vline(3,7,15,Z3B.ember.h);
+  P.r(24,6,3,11,Z3B.lava.m);P.vline(26,7,15,Z3B.ember.h);
+  P.r(11,5,8,13,Z3B.bronze.m);P.r(13,8,4,6,Z3B.ember.h);
+});
+
+// 6. BOW: 3A ธนูเหล็กกล้าสายเหมือง (คันธนูแหนบเหล็กคนแคระ) vs 3B ธนูโครงเหล็กเตาหลอม (ธนูเหล็กหนามีรอกและแกนไฟ)
+makeWpn('z3a_bow','ธนูเหล็กกล้าสายเหมือง',16,54,{
+  wt:'bow',anim:'bow',orient:'vertical',points:{grip:[9,27],pivot:[9,27],string_top:[2,3],string_bot:[2,51],nock:[2,27]},extra:{string:'#b8e8f6'}
+},P=>{
+  P.poly([[2,3],[10,9],[13,20],[13,34],[10,45],[2,51],[7,43],[9,33],[9,21],[7,11]],Z3A.iron.m);
+  P.vline(12,18,36,Z3A.iron.h);
+  P.r(9,23,5,8,Z3A.brass.m);P.p(11,27,Z3A.glow.h);
+  P.r(2,2,4,3,Z3A.crys.m);P.r(2,49,4,3,Z3A.crys.m);
+});
+makeWpn('z3b_bow','ธนูโครงเหล็กเตาหลอม',18,58,{
+  wt:'bow',anim:'bow',orient:'vertical',points:{grip:[10,29],pivot:[10,29],string_top:[2,3],string_bot:[2,55],nock:[2,29]},extra:{string:'#ffd088'}
+},P=>{
+  P.poly([[2,3],[11,8],[15,19],[13,29],[15,39],[11,50],[2,55],[8,48],[10,38],[9,20],[8,10]],Z3B.soot.m);
+  P.r(10,25,5,8,Z3B.bronze.m);P.r(11,27,3,4,Z3B.ember.h);
+  // ลูกรอกเฟืองปลายคันธนู
+  P.ell(4,5,3,3,Z3B.bronze.m);P.p(4,5,Z3B.ember.h);
+  P.ell(4,53,3,3,Z3B.bronze.m);P.p(4,53,Z3B.ember.h);
+});
+
+// 7. STAFF: 3A ไม้เท้าตะเกียงวิญญาณเหมือง (ไม้เท้าแขวนตะเกียงคริสตัล) vs 3B ไม้เท้าแกนธาตุไฟลาวา (ไม้เท้าเบ้าหลอมลาวา)
+makeWpn('z3a_staff','ไม้เท้าตะเกียงวิญญาณเหมือง',22,132,{
+  wt:'staff',anim:'staff',orient:'up',points:{grip:[11,76],grip2:[11,56],head:[11,12],pivot:[11,76]}
+},P=>{
+  shaft3(P,11,24,102,Z3A.wood,Z3A.brass,16);
+  // กรงตะเกียงเหล็กคนแคระ + แท่งคริสตัลส่องแสงด้านใน
+  P.poly([[11,2],[18,7],[17,22],[5,22],[4,7]],Z3A.iron.m);
+  P.r(7,8,8,11,Z3A.crys.m);P.r(9,9,4,9,Z3A.glow.h);
+  P.vline(11,7,20,Z3A.iron.d);P.hline(6,16,7,Z3A.brass.h);P.hline(6,16,20,Z3A.brass.h);
+});
+makeWpn('z3b_staff','ไม้เท้าแกนธาตุไฟลาวา',24,136,{
+  wt:'staff',anim:'staff',orient:'up',points:{grip:[12,78],grip2:[12,58],head:[12,12],pivot:[12,78]}
+},P=>{
+  shaft3(P,12,24,106,Z3B.soot,Z3B.bronze,15);
+  // เบ้าหลอมเหล็กมีเขาสองข้าง + แกนลาวาเดือด
+  P.poly([[4,6],[8,2],[16,2],[20,6],[17,22],[7,22]],Z3B.soot.m);
+  P.r(7,7,10,11,Z3B.lava.m);P.ell(12,12,3,4,Z3B.ember.h);
+  P.r(3,4,3,7,Z3B.bronze.m);P.r(18,4,3,7,Z3B.bronze.m);
+  P.hline(7,17,21,Z3B.bronze.h);
+});
+
+// 8. SCEPTER: 3A คทาจีโอดเรืองแสง (คทาผลึกจีโอดเปิดหน้า) vs 3B คทาเฟืองเพลิงสุริยะ (คทาเฟืองทองแดงหมุนแกนไฟ)
+makeWpn('z3a_scepter','คทาจีโอดเรืองแสง',18,58,{
+  wt:'scepter',anim:'scepter',orient:'up',points:{grip:[9,45],grip2:[9,37],pivot:[9,45],head:[9,10]}
+},P=>{
+  shaft3(P,9,18,36,Z3A.iron,Z3A.brass,12);
+  P.ell(9,10,7,8,Z3A.slate.m);
+  P.ell(9,10,5,6,Z3A.crys.m);
+  P.r(8,7,3,6,Z3A.glow.h);P.p(7,9,Z3A.glow.h);P.p(11,11,Z3A.glow.h);
+});
+makeWpn('z3b_scepter','คทาเฟืองเพลิงสุริยะ',20,60,{
+  wt:'scepter',anim:'scepter',orient:'up',points:{grip:[10,46],grip2:[10,38],pivot:[10,46],head:[10,10]}
+},P=>{
+  shaft3(P,10,19,37,Z3B.soot,Z3B.bronze,11);
+  // หัวคทาเฟืองจักร 8 ซี่ + แกนเพลิงกลาง
+  P.ell(10,10,6,6,Z3B.bronze.m);
+  P.r(9,1,2,18,Z3B.bronze.l);P.r(1,9,18,2,Z3B.bronze.l);
+  P.r(3,3,3,3,Z3B.bronze.m);P.r(14,3,3,3,Z3B.bronze.m);
+  P.r(3,14,3,3,Z3B.bronze.m);P.r(14,14,3,3,Z3B.bronze.m);
+  P.ell(10,10,3,3,Z3B.lava.m);P.p(10,10,Z3B.ember.h);
+});
+
+// 9. SCYTHE: 3A เคียวเกี่ยวผลึกถ้ำลึก vs 3B เคียวโซ่ตรวนโกเลม
+makeWpn('z3a_scythe','เคียวเกี่ยวผลึกถ้ำลึก',40,132,{
+  wt:'scythe',anim:'scythe',orient:'up',points:{grip:[29,84],grip2:[29,56],tip:[2,24],pivot:[29,84]},extra:{blade_side:'left'}
+},P=>{
+  shaft3(P,29,12,114,Z3A.wood,Z3A.iron,16);
+  // ใบเคียวคริสตัลเหลี่ยมคม + ปลอกยึดทองเหลือง
+  P.poly([[30,9],[14,5],[4,13],[2,25],[8,21],[14,14],[24,14],[30,17]],Z3A.crys.m);
+  P.poly([[29,9],[14,5],[5,12],[7,14],[15,9],[28,11]],Z3A.glow.h);
+  P.r(26,9,7,8,Z3A.brass.m);P.r(28,11,3,4,Z3A.iron.l);
+  P.poly([[33,10],[38,7],[34,15]],Z3A.iron.m); // แง่งถ่วงสมดุลด้านหลัง
+});
+makeWpn('z3b_scythe','เคียวโซ่ตรวนโกเลม',44,138,{
+  wt:'scythe',anim:'scythe',orient:'up',points:{grip:[32,86],grip2:[32,58],tip:[2,28],pivot:[32,86]},extra:{blade_side:'left'}
+},P=>{
+  shaft3(P,32,12,120,Z3B.soot,Z3B.bronze,14);
+  // ใบเคียวเหล็กหลอมหนักขอบลาวา + ห่วงโซ่ห้อยโคนใบ
+  P.poly([[33,8],[16,4],[6,11],[2,28],[9,23],[15,15],[24,14],[33,17]],Z3B.soot.m);
+  P.poly([[32,8],[16,4],[7,11],[9,13],[17,8],[31,10]],Z3B.lava.m);
+  P.hline(12,28,7,Z3B.ember.h);
+  P.r(29,9,7,8,Z3B.bronze.m);P.r(31,11,3,3,Z3B.ember.h);
+  // ห่วงโซ่ห้อยลงใต้โคนเคียว
+  P.r(25,17,4,4,Z3B.iron.m);P.g.clearRect(26,18,2,2);
+  P.r(24,21,4,4,Z3B.lava.m);P.g.clearRect(25,22,2,2);
+});
+
+// 10. WHIP: 3A แส้สายเคเบิลรางแร่ vs 3B แส้โซ่เหล็กแดงเตาหลอม
+makeWpn('z3a_whip','แส้สายเคเบิลรางแร่',19,26,{
+  wt:'whip',anim:'whip',orient:'up',points:{grip:[7,17],pivot:[7,17],lash_root:[7,3]},
+  extra:{lash:{n:13,seg:3.0,col:'#637282',col2:'#3d4e5e',tip:'#98f0ff',style:'whip'}}
+},P=>{
+  // ขดลวดสลิงเหล็ก + ตุ้มคริสตัลปลายสาย
+  P.ell(13,11,5,6,Z3A.iron.m);P.g.clearRect(11,8,4,6);
+  P.r(16,13,3,4,Z3A.crys.h);
+  grip3(P,6,4,15,Z3A.wood,Z3A.brass,Z3A.iron);
+  P.r(5,2,3,3,Z3A.brass.h);
+});
+makeWpn('z3b_whip','แส้โซ่เหล็กแดงเตาหลอม',19,26,{
+  wt:'whip',anim:'whip',orient:'up',points:{grip:[7,17],pivot:[7,17],lash_root:[7,3]},
+  extra:{lash:{n:14,seg:3.1,col:'#e05428',col2:'#3d363c',tip:'#ffb444',style:'whip'}}
+},P=>{
+  // ขดห่วงโซ่เหล็กหลอมเรืองแสง + ตุ้มหนามเตาไฟ
+  P.ell(13,11,5,6,Z3B.lava.m);P.g.clearRect(11,8,4,6);
+  P.p(13,5,Z3B.soot.m);P.p(17,11,Z3B.soot.m);P.r(16,14,3,3,Z3B.ember.h);
+  grip3(P,6,4,15,Z3B.soot,Z3B.bronze,Z3B.lava);
+  P.r(5,2,3,3,Z3B.ember.h);
+});
+
+// 11. FIST: 3A สว่านหมัดด้วงศิลา (หมัดเหล็กติดหัวสว่านกรวยคริสตัล) vs 3B หมัดลูกสูบโกเลมเตาหลอม (ปลอกหมัดลูกสูบไอน้ำ)
+makeWpn('z3a_fist','สว่านหมัดด้วงศิลา',16,26,{
+  wt:'fist',anim:'fist',orient:'down',points:{grip:[8,15],pivot:[8,7],knuckle:[8,21]}
+},P=>{
+  P.r(4,4,8,10,Z3A.iron.m);P.hline(4,11,7,Z3A.brass.m);P.r(3,12,10,4,Z3A.slate.m);
+  // หัวสว่านกรวยคริสตัลชี้ลง
+  P.poly([[4,16],[12,16],[8,25]],Z3A.crys.m);
+  P.hline(5,11,18,Z3A.glow.h);P.hline(6,10,21,Z3A.iron.d);
+});
+makeWpn('z3b_fist','หมัดลูกสูบโกเลมเตาหลอม',18,26,{
+  wt:'fist',anim:'fist',orient:'down',points:{grip:[9,15],pivot:[9,7],knuckle:[9,22]}
+},P=>{
+  // ปลอกแขนลูกสูบเหล็กหนัก + ท่อไอน้ำด้านข้าง + สนับมือลาวา
+  P.r(4,4,10,12,Z3B.soot.m);P.r(2,6,2,8,Z3B.bronze.m);P.r(14,6,2,8,Z3B.bronze.m);
+  P.r(3,15,12,6,Z3B.iron.m);P.r(4,18,10,3,Z3B.lava.m);
+  P.p(6,19,Z3B.ember.h);P.p(9,19,Z3B.ember.h);P.p(12,19,Z3B.ember.h);
+});
+
+// 12. TOME: 3A แผนผังอุโมงค์คนแคระ (ม้วนแผนที่/สมุดปกทองเหลืองมีเข็มทิศ) vs 3B คัมภีร์วิศวกรรมเตาหลอม (แผ่นศิลาเหล็กตอกหมุด+เฟืองไฟ)
+makeWpn('z3a_tome','แผนผังอุโมงค์คนแคระ',19,22,{
+  wt:'tome',anim:'grimoire',orient:'face',points:{grip:[3,12],pivot:[9,11],cast:[9,0]}
+},P=>{
+  P.r(2,2,14,17,Z3A.coat.m);P.r(2,2,3,17,Z3A.bat.d);
+  P.r(15,3,2,15,Z3A.glow.l);
+  // ขอบมุมทองเหลือง + เข็มทิศคริสตัลกลางปก
+  P.r(3,2,3,2,Z3A.brass.h);P.r(13,2,3,2,Z3A.brass.h);
+  P.r(3,17,3,2,Z3A.brass.h);P.r(13,17,3,2,Z3A.brass.h);
+  P.ell(10,10,3,3,Z3A.brass.m);P.r(9,9,2,2,Z3A.crys.h);
+  // สายคล้องหนังห้อยด้านล่าง
+  P.r(12,19,2,3,Z3A.bat.m);
+});
+makeWpn('z3b_tome','คัมภีร์วิศวกรรมเตาหลอม',20,23,{
+  wt:'tome',anim:'grimoire',orient:'face',points:{grip:[3,12],pivot:[10,11],cast:[10,0]}
+},P=>{
+  // ปกแผ่นเหล็กหนาตอกหมุด 4 มุม + เฟืองไฟตรงกลาง + สายรัดเหล็ก
+  P.r(2,2,16,18,Z3B.soot.m);P.r(2,2,3,18,Z3B.iron.d);
+  P.r(17,4,2,14,Z3B.lava.m);
+  P.r(4,3,12,2,Z3B.bronze.m);P.r(4,17,12,2,Z3B.bronze.m);
+  P.p(5,4,Z3B.ember.h);P.p(14,4,Z3B.ember.h);P.p(5,18,Z3B.ember.h);P.p(14,18,Z3B.ember.h);
+  P.ell(10,11,4,4,Z3B.bronze.m);P.r(9,10,2,2,Z3B.ember.h);
+});
+
+// 13. SHIELD: 3A โล่คริสตัลปูเหมือง (โล่แปดเหลี่ยมฝังผลึก) vs 3B โล่ประตูเตาหลอมคนแคระ (โล่สี่เหลี่ยมใหญ่บานประตูเตาหลอมมีช่องไฟ)
+makeWpn('z3a_shield','โล่คริสตัลปูเหมือง',25,28,{
+  wt:'shield',anim:'shield',orient:'face',points:{grip:[12,16],strap:[12,10],pivot:[12,16],bash:[12,4]}
+},P=>{
+  P.poly([[7,3],[18,3],[23,9],[23,19],[18,25],[7,25],[2,19],[2,9]],Z3A.iron.m);
+  P.poly([[8,5],[17,5],[20,10],[20,18],[17,23],[8,23],[5,18],[5,10]],Z3A.slate.m);
+  P.poly([[12,7],[17,14],[12,21],[7,14]],Z3A.crys.m);
+  P.r(11,11,2,6,Z3A.glow.h);
+  P.p(8,5,Z3A.brass.h);P.p(17,5,Z3A.brass.h);P.p(8,23,Z3A.brass.h);P.p(17,23,Z3A.brass.h);
+});
+makeWpn('z3b_shield','โล่ประตูเตาหลอมคนแคระ',26,32,{
+  wt:'shield',anim:'shield',orient:'face',points:{grip:[13,18],strap:[13,11],pivot:[13,18],bash:[13,4]}
+},P=>{
+  P.poly([[3,3],[23,3],[24,22],[13,30],[2,22]],Z3B.soot.m);
+  P.r(5,5,16,18,Z3B.iron.d);
+  // ช่องตะแกรงเตาหลอมเรืองแสงกลางโล่
+  P.r(7,8,12,11,Z3B.lava.m);P.r(9,10,8,7,Z3B.ember.h);
+  P.hline(7,18,11,Z3B.soot.d);P.hline(7,18,15,Z3B.soot.d);
+  P.vline(13,8,18,Z3B.soot.d);
+  // บานพับบรอนซ์ด้านข้าง
+  P.r(3,7,3,3,Z3B.bronze.h);P.r(3,17,3,3,Z3B.bronze.h);
+  P.r(20,7,3,3,Z3B.bronze.h);P.r(20,17,3,3,Z3B.bronze.h);
+});
+
+// 14-17. GUN0-3 (ปืนวิศวกรรมคนแคระ: 3A แรงดันคริสตัล-ไอน้ำ vs 3B ปืนเตาหลอมลาวา-บรอนซ์)
+makeWpn('z3a_gun0','ปืนพกสกัดหินคนแคระ',32,20,{
+  wt:'gun',v:0,anim:'pistol',orient:'right',points:{grip:[8,13],grip2:[9,15],muzzle:[30,6],mag:[8,17],pivot:[8,13]}
+},P=>{
+  // ลำกล้องหนาแบบปืนเจาะหิน + หลอดคริสตัลด้านบน + โกร่งไกโปร่ง
+  P.r(6,4,24,5,Z3A.iron.m);P.hline(7,29,4,Z3A.iron.h);
+  P.r(12,5,10,2,Z3A.crys.h);P.r(25,3,4,6,Z3A.brass.m); // ปลอกหัวเจาะ
+  P.r(28,2,2,2,Z3A.glow.h);
+  P.poly([[3,9],[11,9],[8,18],[2,17]],Z3A.wood.m);P.r(5,11,2,5,Z3A.bat.d);
+  P.r(10,10,6,4,Z3A.iron.d);P.g.clearRect(11,10,4,3);P.p(12,11,Z3A.brass.h);
+});
+makeWpn('z3b_gun0','ปืนพกปะทุลาวาคนแคระ',34,21,{
+  wt:'gun',v:0,anim:'pistol',orient:'right',points:{grip:[9,13],grip2:[10,15],muzzle:[32,6],mag:[9,17],pivot:[9,13]}
+},P=>{
+  // ปืนพกปากบานแบบปืนคาบศิลาเตาหลอม + โม่ถ่านเพลิง
+  P.r(6,4,24,5,Z3B.soot.m);P.hline(7,29,4,Z3B.bronze.l);
+  P.poly([[28,3],[33,2],[33,10],[28,9]],Z3B.bronze.m);P.r(31,4,2,4,Z3B.lava.m);
+  P.r(13,5,7,5,Z3B.lava.m);P.hline(14,19,7,Z3B.ember.h);
+  P.poly([[3,9],[11,9],[9,19],[3,18]],Z3B.wood.m);P.r(4,16,5,2,Z3B.bronze.m);
+  P.r(11,10,6,4,Z3B.soot.d);P.g.clearRect(12,10,4,3);P.p(13,11,Z3B.ember.h);
+});
+
+makeWpn('z3a_gun1','ปืนกลเบาแรงดันไอน้ำ',40,21,{
+  wt:'gun',v:1,anim:'smg',orient:'right',points:{grip:[14,12],grip2:[25,10],muzzle:[38,6],mag:[22,15],stock:[2,7],pivot:[14,12]}
+},P=>{
+  P.poly([[1,6],[10,5],[10,12],[1,14]],Z3A.wood.m);P.r(2,7,2,6,Z3A.brass.m);
+  P.r(10,4,28,5,Z3A.iron.m);P.hline(11,37,4,Z3A.iron.h);
+  // ถังแรงดันคริสตัลใต้ลำกล้อง + มาตรวัดทองเหลือง
+  P.r(22,9,13,3,Z3A.brass.m);P.r(24,10,9,1,Z3A.crys.h);
+  P.r(15,2,5,2,Z3A.brass.h);P.r(35,3,2,2,Z3A.glow.h);
+  P.r(12,9,3,8,Z3A.bat.d);P.r(15,9,5,4,Z3A.iron.d);P.g.clearRect(16,9,3,3);
+  P.r(20,12,4,7,Z3A.slate.m);
+});
+makeWpn('z3b_gun1','ปืนกลเบาหม้อไอน้ำ',42,22,{
+  wt:'gun',v:1,anim:'smg',orient:'right',points:{grip:[14,12],grip2:[26,10],muzzle:[40,6],mag:[22,15],stock:[2,7],pivot:[14,12]}
+},P=>{
+  // พานท้ายท่อเหล็ก + หม้อต้มไอน้ำทองแดงด้านบน + ช่องไฟ
+  P.r(1,6,9,2,Z3B.soot.m);P.r(1,11,9,2,Z3B.soot.m);P.r(1,6,2,7,Z3B.bronze.m);
+  P.r(10,4,30,6,Z3B.soot.m);P.hline(11,39,4,Z3B.iron.l);
+  P.r(14,2,14,3,Z3B.bronze.m);P.r(16,3,10,1,Z3B.ember.h); // หม้อไอน้ำบนปืน
+  P.r(32,5,7,4,Z3B.bronze.m);for(let x=33;x<39;x+=2)P.p(x,7,Z3B.lava.m);
+  P.r(12,10,3,8,Z3B.wood.d);P.r(15,10,5,4,Z3B.soot.d);P.g.clearRect(16,10,3,3);
+  P.ell(24,15,4,4,Z3B.lava.m);P.p(24,15,Z3B.ember.h);
+});
+
+makeWpn('z3a_gun2','ปืนกลหนักรางรถแร่',60,23,{
+  wt:'gun',v:2,anim:'hmg',orient:'right',points:{grip:[15,14],grip2:[27,3],muzzle:[58,7],mag:[25,16],stock:[1,10],pivot:[15,14]}
+},P=>{
+  P.poly([[1,7],[10,6],[10,14],[1,15]],Z3A.wood.m);P.r(2,8,2,6,Z3A.brass.m);
+  P.r(10,5,48,6,Z3A.iron.m);P.hline(11,57,5,Z3A.iron.h);
+  // ปลอกระบายความร้อนทองเหลือง + ท่อคริสตัล + ปากลำกล้องคู่
+  P.r(34,5,21,5,Z3A.slate.m);for(let x=36;x<53;x+=4)P.r(x,7,2,2,Z3A.crys.h);
+  P.r(55,4,4,7,Z3A.brass.m);
+  P.r(20,2,11,3,Z3A.brass.m);P.g.clearRect(22,3,7,2);
+  P.r(13,11,3,9,Z3A.bat.d);P.r(16,11,5,4,Z3A.iron.d);P.g.clearRect(17,11,3,3);
+  P.r(22,11,10,9,Z3A.slate.m);P.hline(23,31,14,Z3A.brass.h);P.r(25,12,4,2,Z3A.crys.h);
+});
+makeWpn('z3b_gun2','ปืนใหญ่ไอน้ำโกเลม',62,24,{
+  wt:'gun',v:2,anim:'hmg',orient:'right',points:{grip:[15,15],grip2:[27,3],muzzle:[60,8],mag:[25,17],stock:[1,10],pivot:[15,15]}
+},P=>{
+  P.poly([[1,7],[10,6],[10,15],[1,16]],Z3B.soot.m);P.r(2,8,2,7,Z3B.bronze.m);
+  // ลำกล้องปืนใหญ่เตาหลอมหนา + ปลอกบรอนซ์ + ปากกระบอกไฟ
+  P.r(10,5,49,7,Z3B.soot.m);P.hline(11,58,5,Z3B.iron.l);
+  P.r(34,5,22,6,Z3B.bronze.m);for(let x=36;x<54;x+=4)P.r(x,7,2,3,Z3B.lava.m);
+  P.poly([[56,4],[61,3],[61,13],[56,12]],Z3B.iron.m);P.r(59,5,2,6,Z3B.ember.h);
+  P.r(20,2,12,3,Z3B.bronze.h);P.g.clearRect(22,3,8,2);
+  P.r(13,12,3,9,Z3B.wood.d);P.r(16,12,5,4,Z3B.soot.d);P.g.clearRect(17,12,3,3);
+  P.r(22,12,11,9,Z3B.lava.m);P.r(24,14,7,3,Z3B.ember.h);P.hline(23,32,19,Z3B.soot.d);
+});
+
+makeWpn('z3a_gun3','ปืนยาวส่องไฟอุโมงค์',66,18,{
+  wt:'gun',v:3,anim:'sniper',orient:'right',points:{grip:[14,13],grip2:[37,10],muzzle:[64,7],stock:[1,10],bolt:[25,10],pivot:[14,13]}
+},P=>{
+  P.poly([[1,8],[17,7],[17,12],[1,15]],Z3A.wood.m);P.r(4,7,6,2,Z3A.bat.m);
+  P.r(16,7,48,3,Z3A.iron.m);P.hline(17,63,7,Z3A.iron.h);
+  P.r(17,10,25,2,Z3A.brass.m);P.r(44,9,6,3,Z3A.brass.h);P.r(49,9,2,3,Z3A.glow.h); // ไฟฉายส่องอุโมงค์ใต้ลำกล้อง
+  P.r(61,6,4,5,Z3A.iron.d);
+  // กล้องเล็งคริสตัล
+  P.r(19,2,17,3,Z3A.slate.m);P.hline(20,35,2,Z3A.brass.l);P.r(35,2,2,3,Z3A.glow.h);
+  P.r(22,5,2,2,Z3A.iron.d);P.r(32,5,2,2,Z3A.iron.d);
+  P.r(13,12,3,5,Z3A.wood.d);P.r(16,12,5,3,Z3A.iron.d);P.g.clearRect(17,12,3,2);
+});
+makeWpn('z3b_gun3','ปืนสไนเปอร์ลำกล้องเพลิง',68,19,{
+  wt:'gun',v:3,anim:'sniper',orient:'right',points:{grip:[15,13],grip2:[38,10],muzzle:[66,7],stock:[1,10],bolt:[26,10],pivot:[15,13]}
+},P=>{
+  P.poly([[1,8],[17,7],[17,12],[1,15]],Z3B.soot.m);P.g.clearRect(5,10,5,2);
+  P.r(16,7,50,3,Z3B.soot.m);P.hline(17,65,7,Z3B.lava.m);P.hline(20,60,8,Z3B.ember.h);
+  P.r(17,10,26,2,Z3B.bronze.m);P.r(40,12,4,5,Z3B.soot.d);
+  P.poly([[63,5],[67,4],[67,12],[63,11]],Z3B.bronze.h);P.r(66,6,1,4,Z3B.ember.h);
+  P.r(19,2,18,3,Z3B.soot.d);P.hline(20,36,2,Z3B.bronze.l);P.r(36,2,2,3,Z3B.ember.h);
+  P.r(22,5,2,2,Z3B.bronze.m);P.r(33,5,2,2,Z3B.bronze.m);
+  P.r(14,12,3,6,Z3B.wood.d);P.r(17,12,5,3,Z3B.soot.d);P.g.clearRect(18,12,3,2);
+  P.r(24,12,5,5,Z3B.lava.m);
+});
 })();
 </script>
 <script id="tweq-integrate">
