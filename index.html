@@ -44264,7 +44264,7 @@ body.uix.hubhome #sbn .hbc.big .hbi{animation:uxglow 2.6s ease-in-out infinite}
 // ================= แมพคมชัด (LV): วาดเฉพาะส่วนที่มองเห็น ที่ความละเอียดจอ =================
 // พิกัดตรรกะของเกม 400×300 ไม่เปลี่ยน · ช่องที่มองเห็น = (LV.x, LV.y, LV.w, LV.h) · 1 หน่วยตรรกะ = LV.k พิกเซลจริง
 const LV=G.LV={on:false,k:2,x:0,y:0,w:400,h:300,q:1,qcap:3,cw:0,ch:0,fps:60};
-const PXMAX=3.2e6;// 2.84.0 คงความคมชัดเต็มรูปแบบตามกฎไม่ลดคุณภาพกราฟิก
+const _IS_IOS=(()=>{try{return /iP(ad|hone|od)/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}catch(e){return false}})();const PXMAX=_IS_IOS?1.85e6:3.2e6;// 2.87.1 คุมเพดาน VRAM บน iOS Safari ไม่ให้ชน Jetsam (ยังคมระดับ Retina ~2.2x)
 let cvEl=null,natRect=Element.prototype.getBoundingClientRect;
 function virt(r){// กรอบเสมือน 4:3 (แบบเดิม) → ให้โค้ดแตะ/ลาก 12+ จุดของเกมคำนวณตรงเหมือนเดิม
  const W=r.width*400/LV.w,H=r.height*300/LV.h,x=r.left-LV.x*W/400,y=r.top-LV.y*H/300;return new DOMRect(x,y,W,H)}
@@ -61120,7 +61120,7 @@ function run(label,fn,opts){
         if(opts.mode==='tower'&&el<2600){
           try{
             const cv=document.getElementById('dgcv');
-            if(!cv||!cv.clientWidth)waitMore=true;
+            if(!cv||!cv.clientWidth||!cv.width)waitMore=true;
           }catch(e){}
         }else if(opts.mode==='lobby'&&el<2400){
           try{
@@ -62396,6 +62396,101 @@ try{CHANGES['2.81.0']=[
 ];
 CHANGES['2.83.0']=['⚡ ปรับปรุงต้นเหตุอาการกระตุกในหน้าล็อบบี้โดยตรง: คุมความละเอียดจอมือถือให้เหมาะสม (ลดภาระ VRAM/พิกเซลลงครึ่งหนึ่งโดยภาพพิกเซลคมชัดเท่าเดิม) และหยุดสร้างพื้นผิวแคนวาสใหม่ซ้ำทุกครั้งที่สลับแท็บกลับหน้าล็อบบี้','✨ ถอด shadowBlur ในลูปวาดอาคาร/โคมไฟ/คริสตัล/ดวงจันทร์ของล็อบบี้มาใช้แคชแสง SS65OPT แทน, รวมคำสั่งวาดอนุภาคสภาพอากาศ (ฝน/หิมะ/พายุ/ลม) จากสูงสุด 240 ครั้ง/เฟรม เหลือครั้งเดียว, เลิกใช้ canvas filter ที่ดึง CPU กลับบน iOS และเพิ่มทางลัดให้ตัวจับ DOM ทำงานเร็วขึ้น','🛒 แก้รูปสินค้าในตลาดกลางโชว์ไม่ครบ: แสดงรูปพิกเซลจริงครบทุกหมวดทั้งอาวุธ/เกราะ/เครื่องประดับ (wIcon), อาหารบัฟและวัตถุดิบ (PXMAT), อาหารประจำวัน/โรงเตี๊ยม (FOOD11/PX24), รูนสกิล/รูนค่าสถานะ (R22F), เมล็ดพืชและสัตว์ฟาร์ม']}catch(e){}</script>
 
+<script id="ios-mem-guard">
+/* =====================================================================
+   2.87.1 IOS-MEM-GUARD — แก้ iOS Safari จอดำ 2 ครั้งหลุด ("เว็บไซต์มีปัญหา")
+   และอาการหน้าหอคอยสลับไปมากับหน้าลอบบี้ โดยไม่ทำให้ลอบบี้กลับมาตุก
+   ===================================================================== */
+(function(G){'use strict';
+if(G.__IOS_MEM_GUARD)return;
+G.__IOS_MEM_GUARD=1;
+
+const isIOS=(()=>{try{return /iP(ad|hone|od)/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}catch(e){return false}})();
+
+// 1) CSS: ซ่อน #cvw ด้วย visibility:hidden (ห้ามใช้ display:none หรือย่อ cv.width=1)
+//    เพื่อไม่ให้หน้าลอบบี้โผล่ทะลุสลับไปมาหลังหน้าหอคอย และไม่ทำให้ WebKit ปลด GPU ของลอบบี้
+try{
+  const st=document.createElement('style');
+  st.id='ios-mem-guard-css';
+  st.textContent=
+    'body.dg-open #cvw,body.dg-open #uifx{visibility:hidden!important;pointer-events:none!important}'+
+    '#dgov{background:#05030a!important;isolation:isolate;transform:translateZ(0)}';
+  document.head.appendChild(st);
+}catch(e){}
+
+let dgOpen=false;
+function syncDgState(){
+  const hasDg=!!document.getElementById('dgov');
+  if(hasDg===dgOpen)return;
+  dgOpen=hasDg;
+  try{document.body.classList.toggle('dg-open',dgOpen)}catch(e){}
+  // คืนแคช GPU ส่วนเกินทันทีตอนเข้าและออกจากหอคอย
+  try{if(G.V2H&&G.V2H.trim)G.V2H.trim(dgOpen?(isIOS?8:14):(isIOS?12:20))}catch(e){}
+  try{if(G.SS65OPT&&G.SS65OPT.trim)G.SS65OPT.trim(dgOpen?20:36)}catch(e){}
+}
+
+// เฝ้าดูเฉพาะ direct children ของ document.body (ไม่สแกน subtree → เบาเครื่อง 0%)
+try{
+  const mo=new MutationObserver(syncDgState);
+  const startObs=()=>{
+    if(document.body){
+      mo.observe(document.body,{childList:true});
+      syncDgState();
+    }else setTimeout(startObs,100);
+  };
+  startObs();
+}catch(e){}
+
+// 2) กันกดเข้าหอคอยซ้ำซ้อนระหว่างที่หน้าโหลดกำลังเปิด/สร้าง #dgov (ลดอาการหน้าสลับไปมา)
+function guardDgGo(){
+  try{
+    if(G.DG&&typeof G.DG._go==='function'&&!G.DG._go._iosG){
+      const orig=G.DG._go;
+      let lockUntil=0;
+      const wrapped=function(){
+        const now=performance.now();
+        if(now<lockUntil||document.getElementById('dgov'))return;
+        lockUntil=now+1400;
+        // คืนแคช V2H ก่อนสร้างแผนที่และแคนวาสหอคอย เพื่อกันยอด RAM พุ่งชน Jetsam บน iOS
+        try{if(G.V2H&&G.V2H.trim)G.V2H.trim(isIOS?6:12)}catch(e){}
+        try{if(G.SS65OPT&&G.SS65OPT.trim)G.SS65OPT.trim(16)}catch(e){}
+        return orig.apply(this,arguments);
+      };
+      wrapped._iosG=1;
+      G.DG._go=wrapped;
+    }
+  }catch(e){}
+}
+guardDgGo();
+setTimeout(guardDgGo,300);
+setTimeout(guardDgGo,1500);
+
+// 3) คืนแคชเมื่อสลับออก/เข้าโหมดใหญ่ (วาร์ป / เรด / ตกปลา / สนามรบ)
+function guardScenes(){
+  for(const fn of['W3open','W3close','fishStart','fishExit','rdClose']){
+    try{
+      if(typeof G[fn]==='function'&&!G[fn]._iosTrim){
+        const o=G[fn];
+        const w=function(){
+          try{if(G.V2H&&G.V2H.trim)G.V2H.trim(isIOS?8:16)}catch(e){}
+          return o.apply(this,arguments);
+        };
+        w._iosTrim=1;G[fn]=w;
+      }
+    }catch(e){}
+  }
+}
+guardScenes();
+setTimeout(guardScenes,500);
+
+G.IOS_MEM_GUARD={isIOS,syncDgState,trim:()=>{
+  const r={};
+  try{if(G.V2H&&G.V2H.trim)r.v2h=G.V2H.trim(isIOS?8:16)}catch(e){}
+  try{if(G.SS65OPT&&G.SS65OPT.trim)r.opt65=G.SS65OPT.trim(24)}catch(e){}
+  return r;
+}};
+})(window);
+</script>
 <script id="tweq-engine">
 /* =====================================================================
    TWEQ — ระบบอุปกรณ์เฉพาะโซนหอคอย 200 ชั้น (20 โซน × 2 ขั้น × 29 ชิ้น)
@@ -62439,6 +62534,7 @@ function decodeWv(v){
 
 // Register custom armor outfits into PXC.OUTFITS & PXS.OUT (works in Front, Side, and 8-Dir Back via PXE!)
 function regArmorOutfits(zone,tierIdx,tierObj){
+  return; // Replaced by native V2H modular armor engine (tweq-v2h-engine)
   if(!G.PXC||!G.PXS||!PXC.OUTFITS||!PXS.OUT||!G.ROK)return;
   const FO=PXC.OUTFITS,SO=PXS.OUT,MI={};
   (PXC.MATS||[]).forEach((m,i)=>MI[m]=i+1);
@@ -69558,6 +69654,1608 @@ TWEQ.regZone(20,{
     }
   ]
 });
+})();
+</script>
+<script id="tweq-art-hd">
+/* =====================================================================
+   TWEQ-ART-HD — อัปเกรดงานภาพอุปกรณ์หอคอยครบทั้ง 20 โซน (1,160 ชิ้น)
+   เป็น Pixel-Art Grid ระดับกาชา (ตัดเส้นพิกเซล 1px อัตโนมัติ + ไล่เฉด 4 ระดับ +
+   ออร่าตามเกรด + โครงร่างเฉพาะโซนและขั้น B)
+   ===================================================================== */
+(function(){'use strict';
+const G=window;
+if(!G.TWEQ||G.__TWEQ_ART_HD)return;
+G.__TWEQ_ART_HD=1;
+
+const SGCOL=['#9aa0a6','#c08a58','#5ad07a','#4a9aff','#b06aff','#ffa020','#ff3b3b','#e0218a','#00b8aa','#ffc93a','#ff4fd8'];
+
+// Color utilities: lift dark colors so nothing disappears into dark UI, build 4-tone pixel ramp
+function hex2rgb(h){
+  h=String(h||'#8890a4').replace('#','');
+  if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  const n=parseInt(h.slice(0,6),16);
+  if(isNaN(n))return[136,144,164];
+  return[(n>>16)&255,(n>>8)&255,n&255];
+}
+function rgb2hex(r,g,b){
+  const c=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0');
+  return'#'+c(r)+c(g)+c(b);
+}
+function mix(c1,c2,t){
+  const a=hex2rgb(c1),b=hex2rgb(c2);
+  return rgb2hex(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t);
+}
+function liftMin(hex,minL){
+  const[r,g,b]=hex2rgb(hex);
+  const lum=0.299*r+0.587*g+0.114*b;
+  if(lum>=minL)return hex;
+  const t=Math.min(0.62,(minL-lum)/200);
+  return mix(hex,'#b8c2dc',t);
+}
+function makeRamp(hex,minL=68){
+  const base=liftMin(hex,minL);
+  return[
+    '#0d0814',             // 0: outline
+    mix(base,'#0e0818',.46),// 1: deep shadow
+    base,                  // 2: midtone
+    mix(base,'#ffffff',.34),// 3: highlight
+    mix(base,'#ffffff',.72) // 4: specular
+  ];
+}
+
+// Integer pixel grid with auto-1px-outline & symmetry helpers
+function mkGrid(W,H){
+  const buf=new Array(W*H).fill(null);
+  const px=(x,y,col)=>{
+    x=Math.round(x);y=Math.round(y);
+    if(x<1||x>=W-1||y<1||y>=H-1||col===undefined)return;
+    buf[y*W+x]=col;
+  };
+  const spx=(x,y,col)=>{px(x,y,col);px(W-1-x,y,col)};
+  const rect=(x,y,w,h,col)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,col)};
+  const srect=(x,y,w,h,col)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)spx(x+i,y+j,col)};
+  const line=(x0,y0,x1,y1,col)=>{
+    x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);
+    let dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,err=dx-dy;
+    for(let k=0;k<80;k++){
+      px(x0,y0,col);
+      if(x0===x1&&y0===y1)break;
+      const e2=2*err;
+      if(e2>-dy){err-=dy;x0+=sx}
+      if(e2<dx){err+=dx;y0+=sy}
+    }
+  };
+  const circ=(cx,cy,r,col)=>{
+    const r2=r*r;
+    for(let y=Math.floor(cy-r);y<=Math.ceil(cy+r);y++)
+      for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++)
+        if((x-cx)*(x-cx)+(y-cy)*(y-cy)<=r2)px(x,y,col);
+  };
+  const toCanvas=(outCol='#0c0714')=>{
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const c=cv.getContext('2d');
+    // 1px dark RPG pixel outline pass
+    c.fillStyle=outCol;
+    for(let y=0;y<H;y++){
+      for(let x=0;x<W;x++){
+        if(buf[y*W+x])continue;
+        if((x>0&&buf[y*W+x-1])||(x<W-1&&buf[y*W+x+1])||(y>0&&buf[(y-1)*W+x])||(y<H-1&&buf[(y+1)*W+x])){
+          c.fillRect(x,y,1,1);
+        }
+      }
+    }
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const col=buf[y*W+x];
+      if(col){c.fillStyle=col;c.fillRect(x,y,1,1)}
+    }
+    return cv;
+  };
+  return{W,H,px,spx,rect,srect,line,circ,toCanvas,buf};
+}
+
+function palRamps(T){
+  const p=T.pal||{};
+  return{
+    m:makeRamp(p.m||'#9aa6bc',78), // primary metal/body
+    a:makeRamp(p.a||'#d04868',72), // accent / gem / cloth
+    g:makeRamp(p.g||'#e2b850',95), // gold / trim / energy
+    w:makeRamp(p.w||'#846244',62), // wood / leather
+    hi:T.tier>0,
+    z:T.zone|0
+  };
+}
+
+// =====================================================================
+// 1) Crisp 24x24 Pixel-Art Armor & Accessory Sprite Generator (Gacha Quality)
+// =====================================================================
+function buildGearSprite(part,T){
+  const G2=mkGrid(24,24);
+  const{m,a,g,w,hi,z}=palRamps(T);
+  const{px,spx,rect,srect,line,circ}=G2;
+  const v=z%5; // 5 distinct silhouette families across 20 zones
+
+  if(part==='plate'){
+    // Sculpted RPG breastplate with pauldrons, collar, waist taper, trim & gem core
+    // Pauldrons (variant shapes by zone family)
+    if(v===1||v===4){
+      // Spiked/winged pauldrons
+      srect(2,4,5,5,m[2]);srect(3,4,4,1,m[3]);srect(2,8,5,1,m[1]);
+      spx(2,3,hi?g[3]:m[3]);spx(1,5,hi?g[3]:a[3]);
+    }else{
+      // Rounded knight pauldrons
+      srect(3,5,4,4,m[2]);srect(4,5,3,1,m[3]);srect(3,8,4,1,m[1]);
+      if(hi){spx(3,4,g[3]);spx(4,4,g[3])}
+    }
+    // Torso cuirass
+    srect(6,5,6,12,m[2]);
+    srect(7,4,5,1,m[3]); // upper collar
+    srect(6,6,5,1,m[3]); // chest highlight
+    srect(6,13,6,2,m[1]); // lower shadow
+    srect(7,17,5,2,m[2]);srect(8,19,4,1,m[1]); // faulds/tassets
+    // Neck cutout
+    rect(10,4,4,2,null);
+    // Chest plate shading & center rib
+    line(11,6,11,16,m[3]);line(12,6,12,16,m[1]);
+    // Zone accent sash / V-plate
+    if(v===0||v===3){
+      spx(8,7,a[2]);spx(9,8,a[2]);spx(10,9,a[3]);spx(11,10,a[3]);
+    }else{
+      rect(10,7,4,7,a[2]);rect(11,7,2,6,a[3]);
+    }
+    // Belt & buckle
+    rect(6,15,12,2,w[1]);rect(10,15,4,2,g[2]);rect(11,15,2,1,g[4]);
+    // Core emblem gem
+    rect(11,9,2,2,hi?g[4]:a[3]);px(11,9,'#fff');
+    if(hi){srect(6,17,5,1,g[2]);spx(5,5,g[3])}
+  }else if(part==='leather'){
+    // Sculpted ranger/assassin leather vest with crossed straps & shoulder guards
+    srect(3,5,4,4,w[2]);srect(4,5,3,1,w[3]);srect(3,8,4,1,w[1]);
+    srect(6,5,6,13,w[2]);srect(6,6,5,1,w[3]);srect(7,18,5,1,w[1]);
+    rect(10,4,4,2,null);
+    // Crossed leather straps + metal studs
+    for(let i=0;i<8;i++){px(7+i,6+i,g[2]);px(16-i,6+i,g[2])}
+    spx(7,6,m[3]);spx(9,8,m[3]);
+    // Cloth/accent tunic underneath
+    rect(10,6,4,3,a[2]);rect(11,6,2,2,a[3]);
+    // Belt + pouches
+    rect(6,15,12,2,w[1]);rect(10,15,4,2,g[3]);
+    srect(7,16,2,2,a[2]);
+    if(hi){spx(4,5,g[3]);rect(11,10,2,2,a[3]);px(11,10,'#fff')}
+  }else if(part==='robe'){
+    // Flared wizard/priest robe with wide sleeves, vertical gold stole & gem clasp
+    srect(7,4,5,16,a[2]);
+    srect(4,7,3,8,a[2]);srect(3,10,2,5,a[1]); // sleeves
+    srect(5,16,2,4,a[2]);srect(6,19,6,1,a[1]); // flared hem
+    srect(7,5,4,1,a[3]);srect(4,7,3,1,a[3]); // highlights
+    rect(10,4,4,2,null);
+    // Gold vertical stole & trim
+    rect(10,6,4,14,g[2]);rect(11,6,2,13,g[3]);
+    srect(3,14,3,1,g[2]); // sleeve cuff trim
+    // Sash + glowing gem
+    rect(7,12,10,2,m[2]);rect(10,11,4,3,g[3]);rect(11,12,2,1,hi?'#fff':m[4]);
+    if(hi){srect(7,4,3,1,g[3]);srect(5,19,7,1,g[2])}
+  }else if(part==='cloak'){
+    // Dramatic hooded RPG mantle/cape with shoulder clasp & scalloped hem
+    srect(7,3,5,3,a[2]);srect(8,3,4,1,a[3]); // high collar/hood
+    srect(5,6,7,12,a[2]);srect(4,9,2,9,a[1]);
+    srect(6,6,5,2,a[3]);
+    // Inner lining shadow
+    rect(9,7,6,11,a[1]);rect(10,8,4,9,m[1]);
+    // Scalloped bottom hem
+    spx(4,18,a[1]);spx(5,19,a[2]);spx(7,18,a[2]);spx(9,19,a[2]);rect(11,18,2,2,a[2]);
+    // Twin gold shoulder clasps + chain
+    srect(7,6,2,2,g[3]);rect(9,7,6,1,g[2]);
+    rect(11,6,2,2,hi?g[4]:m[4]);
+    if(hi){srect(5,17,4,1,g[2]);spx(6,6,g[4])}
+  }else if(part==='hat'){
+    // Distinct RPG headgear silhouettes per zone family!
+    if(v===1){
+      // Horned / antlered battle crown
+      srect(6,10,6,7,m[2]);srect(7,9,5,1,m[3]);srect(6,16,6,1,m[1]);
+      srect(5,14,2,3,m[2]); // cheekguards
+      // Curved horns
+      spx(5,9,g[2]);spx(4,8,g[3]);spx(3,6,g[3]);spx(4,5,g[4]);spx(5,6,g[2]);
+      rect(10,12,4,3,a[2]);rect(11,12,2,2,hi?g[4]:a[3]);
+    }else if(v===2){
+      // Wizard/scholar pointed hat with gold band
+      for(let y=4;y<=13;y++){const hw=Math.min(6,Math.floor((y-3)*0.65)+1);srect(12-hw,y,hw,1,a[2]);if(y<12)px(12-hw,y,a[3])}
+      rect(4,14,16,3,a[2]);rect(5,14,14,1,a[3]);rect(4,16,16,1,a[1]);
+      rect(7,12,10,2,g[2]);rect(11,12,2,2,hi?g[4]:m[4]);
+    }else if(v===3){
+      // Royal/Celestial multi-spire crown
+      rect(5,13,14,5,g[2]);rect(6,13,12,1,g[3]);rect(5,17,14,1,g[1]);
+      // Spires
+      srect(5,8,2,5,g[2]);spx(5,7,g[4]);
+      srect(8,9,2,4,g[3]);spx(8,8,g[4]);
+      rect(11,6,2,7,g[3]);rect(11,5,2,1,g[4]);
+      // Jewels
+      rect(11,14,2,2,a[3]);px(11,14,'#fff');spx(7,15,m[3]);
+    }else if(v===4){
+      // Celestial halo / ophanim circlet crown
+      circ(12,11,6.5,g[2]);circ(12,11,4.8,null);
+      rect(6,13,12,4,m[2]);rect(7,13,10,1,m[3]);
+      rect(10,10,4,4,g[3]);rect(11,11,2,2,a[3]);px(11,11,'#fff');
+      spx(5,11,g[4]);
+    }else{
+      // Classic knight visored war helm with plume
+      srect(6,8,6,10,m[2]);srect(7,7,5,1,m[3]);srect(6,9,4,1,m[3]);
+      rect(8,13,8,2,m[1]);rect(9,13,6,1,'#0d0814'); // visor slit
+      rect(11,8,2,9,g[2]); // noseguard/ridge
+      // Crest plume
+      rect(10,4,4,3,a[2]);rect(11,3,2,2,a[3]);
+      if(hi){spx(6,12,g[3]);rect(11,9,2,2,g[4])}
+    }
+  }else if(part==='pants'){
+    // Tailored armored greaves / trousers with belt & knee guards
+    rect(6,5,12,4,w[2]);rect(6,5,12,2,g[2]);rect(10,5,4,2,g[4]); // belt
+    srect(6,9,5,11,m[2]);srect(6,9,2,10,m[3]);srect(10,9,1,11,m[1]);
+    // Knee plates
+    srect(6,13,5,3,hi?g[2]:a[2]);srect(7,13,3,1,hi?g[4]:a[3]);
+    srect(6,19,5,1,m[1]);
+  }else if(part==='boots'){
+    // Pair of RPG armored boots with cuffed tops & soles
+    // Left boot
+    rect(4,6,6,11,m[2]);rect(4,6,2,10,m[3]);rect(3,15,7,4,m[2]);rect(3,18,7,1,w[1]);
+    rect(4,6,6,2,hi?g[2]:a[2]);rect(4,6,5,1,hi?g[4]:a[3]);
+    // Right boot
+    rect(14,6,6,11,m[2]);rect(14,6,2,10,m[3]);rect(14,15,7,4,m[2]);rect(14,18,7,1,w[1]);
+    rect(14,6,6,2,hi?g[2]:a[2]);rect(14,6,5,1,hi?g[4]:a[3]);
+  }else if(part==='neck'){
+    // V-chain amulet with faceted gem pendant
+    for(let i=0;i<7;i++){spx(6+i,4+Math.floor(i*1.15),g[2]);if(i%2===0)spx(6+i,4+Math.floor(i*1.15),g[3])}
+    // Pendant housing
+    rect(9,12,6,7,g[2]);rect(10,11,4,1,g[3]);rect(10,19,4,1,g[1]);
+    rect(10,13,4,5,a[2]);rect(10,13,2,2,a[3]);px(10,13,'#fff');
+    if(hi){spx(8,14,g[4]);px(11,19,g[3]);px(12,19,g[3])}
+  }else if(part==='ring'){
+    // Thick metallic band + prong-set faceted gem
+    circ(12,14,6,m[2]);circ(12,14,3.4,null);
+    // Highlight on left/top of band
+    px(7,12,m[3]);px(7,13,m[3]);px(8,11,m[4]);px(16,16,m[1]);
+    // Prong-set gem on top
+    rect(9,5,6,5,g[2]);rect(10,4,4,5,a[2]);rect(10,4,2,2,a[3]);px(10,4,'#fff');
+    if(hi){spx(8,7,g[4]);px(11,9,g[3]);px(12,9,g[3])}
+  }else if(part==='ear'){
+    // Twin ornate dangling RPG earrings
+    for(const cx of[7,16]){
+      rect(cx-1,4,3,2,g[3]);px(cx,6,g[2]);
+      rect(cx-2,7,5,6,m[2]);rect(cx-1,8,3,4,a[2]);px(cx-1,8,a[3]);px(cx-1,8,'#fff');
+      rect(cx-1,13,3,4,g[2]);px(cx,17,hi?g[4]:a[3]);
+    }
+  }else if(part==='brace'){
+    // Sculpted vambrace/bracelet with central jewel & gold rims
+    rect(4,8,16,9,m[2]);rect(5,8,14,2,m[3]);rect(4,16,16,1,m[1]);
+    rect(4,8,16,1,g[2]);rect(4,16,16,1,g[2]);
+    rect(9,10,6,5,g[2]);rect(10,11,4,3,a[2]);rect(10,11,2,1,a[3]);px(10,11,'#fff');
+    if(hi){spx(6,12,g[4])}
+  }else if(part==='belt'){
+    // Heavy RPG war belt with ornate buckle & side plates
+    rect(2,9,20,6,w[2]);rect(3,9,18,1,w[3]);rect(2,14,20,1,w[1]);
+    srect(4,10,3,4,m[2]);spx(4,10,m[3]);
+    rect(9,8,6,8,g[2]);rect(10,8,4,1,g[4]);rect(10,10,4,4,a[2]);rect(10,10,2,2,a[3]);px(10,10,'#fff');
+  }
+  return G2.toCanvas();
+}
+
+// =====================================================================
+// 2) Crisp 32x32 Pixel-Art Weapon Sprite Generator (All 17 Weapon Types)
+//    Drawn diagonally like gacha weapons (bottom-left hilt -> top-right tip)
+// =====================================================================
+function buildWeaponSprite(wt,sub,T){
+  const G2=mkGrid(32,32);
+  const{m,a,g,w,hi,z}=palRamps(T);
+  const{px,spx,rect,line,circ}=G2;
+  const v=z%4;
+
+  // Helper: draw thick diagonal shaft/blade from (x0,y0) to (x1,y1)
+  const diag=(x0,y0,x1,y1,col,thick=1)=>{
+    line(x0,y0,x1,y1,col);
+    if(thick>=2){line(x0+1,y0,x1+1,y1,col);line(x0,y0+1,x1,y1+1,col)}
+    if(thick>=3){line(x0-1,y0,x1-1,y1,col);line(x0,y0-1,x1,y1-1,col)}
+  };
+
+  if(wt==='sword'){
+    // Pommel + grip
+    rect(4,25,3,3,g[2]);px(4,25,g[4]);
+    diag(6,25,10,21,w[2],2);
+    // Crossguard (distinct per zone family)
+    line(7,17,15,25,g[2]);line(8,17,15,24,g[3]);
+    if(hi){px(6,16,g[4]);px(16,26,g[4])}
+    // Blade: 3-tone shaded diagonal greatsword/katana/runeblade
+    diag(11,19,25,5,m[2],3);
+    line(11,18,26,3,m[4]); // bright top edge
+    line(12,20,25,7,m[1]); // dark bottom edge
+    line(12,19,22,9,hi?g[3]:a[3]); // glowing fuller/rune line
+    px(27,3,m[4]);px(26,4,m[3]);
+    if(v===1||v===3){px(17,12,a[3]);px(21,8,a[3])} // serrated/rune pips
+    rect(10,20,2,2,a[3]);px(10,20,'#fff');
+  }else if(wt==='spear'){
+    diag(4,27,21,10,w[2],2);line(4,26,20,10,w[3]);
+    // Spearhead
+    diag(20,10,28,2,m[2],2);line(20,9,28,2,m[4]);line(22,11,27,6,m[1]);
+    // Wings / tassel at collar
+    rect(19,10,3,3,g[3]);
+    if(v%2===0){line(19,9,17,6,a[3]);line(22,12,25,14,a[3])}
+    else{line(18,12,18,16,a[2]);line(19,12,20,16,a[3])}
+    px(4,27,g[3]);
+  }else if(wt==='bow'){
+    // Curved bow limbs + string + notched energy arrow
+    for(let i=0;i<=14;i++){
+      const t=i/14,ang=-Math.PI*0.78+t*Math.PI*1.06;
+      const bx=13+Math.cos(ang)*11,by=18+Math.sin(ang)*11;
+      px(bx,by,w[2]);px(bx+1,by,w[3]);px(bx,by+1,w[1]);
+      if(i===0||i===14){px(bx,by,g[3]);px(bx+1,by-1,g[4])}
+    }
+    // Bowstring
+    line(6,11,21,26,m[3]);
+    // Arrow across bow
+    diag(8,23,26,5,g[2],1);line(23,5,27,4,a[3]);line(26,4,26,8,a[3]);px(27,4,'#fff');
+    rect(19,11,3,3,g[3]);
+  }else if(wt==='axe'){
+    diag(5,26,21,10,w[2],2);line(5,25,20,10,w[3]);
+    // Heavy double/crescent battle-axe blade
+    for(let dy=-4;dy<=6;dy++){
+      for(let dx=-1;dx<=6;dx++){
+        if(dx+dy*0.4>=1&&dx*dx+dy*dy<=42){
+          px(18+dx,10+dy,dx>=4?m[4]:dx>=2?m[2]:m[1]);
+        }
+      }
+    }
+    if(hi||v>=2){
+      // Back spike/blade
+      for(let i=0;i<5;i++){px(17-i,8-i,m[3]);px(16-i,9-i,m[2])}
+    }
+    rect(18,10,3,3,g[3]);px(19,11,a[3]);px(5,26,g[3]);
+  }else if(wt==='staff'){
+    diag(5,26,20,11,w[2],2);line(5,25,19,11,w[3]);
+    // Ornate staff head (orb / ring / crescent)
+    circ(23,8,5,g[2]);circ(23,8,3.2,a[2]);circ(22,7,1.6,a[3]);px(22,7,'#fff');
+    if(hi){px(23,2,g[4]);px(29,8,g[4]);px(17,8,g[4])}
+    rect(17,12,3,3,g[3]);px(5,26,g[3]);
+  }else if(wt==='dagger'){
+    rect(6,23,3,3,g[2]);diag(8,23,12,19,w[2],2);
+    line(9,16,16,23,g[3]);
+    // Curved assassin blade
+    diag(13,18,24,7,m[2],2);line(13,17,25,6,m[4]);line(14,19,23,10,m[1]);
+    line(14,18,21,11,a[3]);px(25,6,'#fff');
+  }else if(wt==='hammer'){
+    diag(5,26,19,12,w[2],2);
+    // Massive warhammer head
+    for(let u=-4;u<=4;u++)for(let s=-3;s<=3;s++){
+      const x=21+u-s,y=10+u+s,col=s<=-2?m[3]:s>=2?m[1]:m[2];
+      px(x,y,col);px(x+1,y,col);
+    }
+    line(17,6,25,14,g[2]);rect(20,9,3,3,a[3]);px(20,9,'#fff');px(5,26,g[3]);
+  }else if(wt==='fist'){
+    // Armored gauntlet/knuckles with spikes & gem
+    rect(9,10,14,12,m[2]);rect(10,10,12,2,m[3]);rect(9,20,14,2,m[1]);
+    rect(8,19,16,4,g[2]);rect(9,19,14,1,g[4]);
+    // Knuckle spikes
+    for(const kx of[10,13,16,19]){rect(kx,7,2,3,m[3]);px(kx,6,hi?g[4]:m[4])}
+    rect(14,13,4,4,a[2]);rect(14,13,2,2,a[3]);px(14,13,'#fff');
+  }else if(wt==='scythe'){
+    diag(5,27,22,10,w[2],2);
+    // Sweeping crescent reaper blade curving left from top-right
+    for(let i=0;i<=14;i++){
+      const t=i/14,bx=22-i*1.05,by=8-Math.sin(t*Math.PI)*4+i*0.35;
+      px(bx,by,m[3]);px(bx,by+1,m[2]);px(bx,by+2,m[1]);
+      if(i>3&&i<12)px(bx,by+1,hi?g[3]:a[3]);
+    }
+    rect(21,9,3,3,g[3]);px(5,27,g[3]);
+  }else if(wt==='whip'){
+    // Hilt + coiled S-curve lash with glowing barbs
+    diag(5,25,10,20,w[2],2);rect(9,19,3,3,g[3]);
+    for(let i=0;i<=26;i++){
+      const t=i/26;
+      const wx=11+t*15+Math.sin(t*Math.PI*2.4)*4;
+      const wy=19-t*13+Math.cos(t*Math.PI*2.4)*3.5;
+      px(wx,wy,i%4===0?a[3]:m[2]);px(wx+1,wy,m[1]);
+    }
+    px(26,6,hi?g[4]:a[3]);
+  }else if(wt==='tome'){
+    // Thick ornate grimoire with gold corners, spine & glowing seal
+    rect(7,5,18,22,a[2]);rect(7,5,4,22,a[1]); // spine
+    rect(11,5,14,2,a[3]);rect(24,6,2,20,'#e8dfc8'); // pages edge
+    // Gold corners & frame
+    rect(7,5,18,2,g[2]);rect(7,25,18,2,g[2]);rect(23,5,2,22,g[2]);
+    // Central arcane seal
+    circ(16,16,4.5,g[2]);circ(16,16,2.8,m[2]);rect(15,15,2,2,hi?'#fff':g[4]);
+  }else if(wt==='shield'){
+    // Sculpted kite/heater shield with beveled rim & crest
+    for(let y=5;y<=26;y++){
+      const hw=y<15?9:Math.max(1,Math.round(9-(y-15)*0.82));
+      for(let x=16-hw;x<=16+hw;x++){
+        const edge=(x===16-hw||x===16+hw||y===5||y===26);
+        px(x,y,edge?g[2]:(x<16?m[3]:m[2]));
+      }
+    }
+    // Inner heraldic crest
+    rect(14,9,4,11,a[2]);rect(11,12,10,4,a[2]);
+    rect(15,12,2,4,hi?g[4]:a[3]);px(15,12,'#fff');
+  }else if(wt==='scepter'){
+    diag(6,25,19,12,g[2],2);line(6,24,18,12,g[4]);
+    // Winged holy/arcane finial
+    circ(22,9,4.2,g[3]);circ(22,9,2.4,a[3]);px(21,8,'#fff');
+    line(17,8,14,5,m[3]);line(23,14,26,17,m[3]);
+    px(6,25,a[3]);
+  }else if(wt==='gun'){
+    // 4 distinct gun subtypes (0: Pistol, 1: SMG, 2: Cannon, 3: Sniper) drawn crisp!
+    if(sub===0){
+      // Pistol
+      rect(8,11,17,5,m[2]);rect(9,11,15,1,m[3]);rect(8,15,17,1,m[1]);
+      rect(8,16,5,8,w[2]);rect(9,16,2,7,w[3]); // grip
+      rect(13,16,4,3,m[1]); // trigger guard
+      rect(18,12,5,2,a[3]);px(24,12,hi?g[4]:a[3]); // glowing barrel core
+      rect(10,12,3,2,g[3]);
+    }else if(sub===1){
+      // SMG / Rapid carbine with drum/curved mag
+      rect(4,12,22,5,m[2]);rect(5,12,20,1,m[3]);rect(4,16,22,1,m[1]);
+      rect(26,13,3,3,m[3]); // muzzle
+      rect(5,17,4,6,w[2]); // grip
+      rect(13,17,4,8,m[1]);rect(14,17,2,7,g[2]); // vertical mag
+      rect(18,13,6,2,a[3]); // energy rail
+      rect(10,10,6,2,g[2]); // top rail
+    }else if(sub===2){
+      // Heavy Siege Cannon / Launcher
+      rect(3,10,24,9,m[2]);rect(4,10,22,2,m[3]);rect(3,17,24,2,m[1]);
+      rect(25,9,4,11,g[2]);rect(26,10,2,9,g[3]); // heavy flared muzzle
+      rect(7,19,5,6,w[2]);rect(16,19,6,4,g[2]); // grip + energy drum
+      rect(8,13,14,3,a[2]);rect(9,13,12,1,a[3]);px(22,14,'#fff');
+    }else{
+      // Long Scoped Sniper Rifle
+      rect(2,14,27,4,m[2]);rect(3,14,25,1,m[3]);rect(2,17,27,1,m[1]);
+      rect(2,15,6,5,w[2]);rect(3,15,4,2,w[3]); // stock
+      rect(10,18,3,5,w[2]);rect(14,18,3,4,m[1]); // grip + mag
+      rect(11,10,10,3,g[2]);rect(12,10,8,1,g[4]);px(20,11,a[3]); // scope + lens
+      rect(27,13,3,5,g[3]); // muzzle brake
+      line(18,15,26,15,a[3]);
+    }
+  }
+  return G2.toCanvas();
+}
+
+// Cache rendered canvases
+const SP_CACHE={};
+const HD_IC_CACHE={};
+
+function getSprite(it,T){
+  const sub=it.k==='w'?(it.wt==='gun'?(((it.wv|0)-50)%4+4)%4:0):0;
+  const part=it.k==='w'?`${it.wt}_${sub}`:(it.k==='a'?it.at:it.ct);
+  const key=`${T.id}|${it.k}|${part}`;
+  if(!SP_CACHE[key]){
+    SP_CACHE[key]=it.k==='w'?buildWeaponSprite(it.wt,sub,T):buildGearSprite(part,T);
+  }
+  return SP_CACHE[key];
+}
+
+// =====================================================================
+// 3) Hook wIcon() with Gacha-Grade Pixel Icons + Radial Grade Glow
+// =====================================================================
+if(typeof G.wIcon==='function'){
+  const _prevWI=G.wIcon;
+  G.wIcon=function(it){
+    if(it&&it.tw&&TWEQ.TIERS[it.tw]){
+      const T=TWEQ.TIERS[it.tw],g=Math.max(0,Math.min(10,it.g|0));
+      const sub=it.k==='w'?(it.wt==='gun'?(((it.wv|0)-50)%4+4)%4:0):0;
+      const part=it.k==='w'?`${it.wt}_${sub}`:(it.k==='a'?it.at:it.ct);
+      const key=`hd|${T.id}|${it.k}|${part}|${g}`;
+      if(!HD_IC_CACHE[key]){
+        try{
+          const cv=document.createElement('canvas');cv.width=cv.height=96;
+          const c=cv.getContext('2d');
+          const gcol=(typeof SGC!=='undefined'&&SGC[g])||SGCOL[g]||'#a8a8a8';
+          // Rich gacha-style radial glow behind the pixel art
+          const gd=c.createRadialGradient(48,48,4,48,48,50);
+          gd.addColorStop(0,gcol+'78');
+          gd.addColorStop(0.55,gcol+'26');
+          gd.addColorStop(1,'rgba(0,0,0,0)');
+          c.fillStyle=gd;c.fillRect(0,0,96,96);
+          c.imageSmoothingEnabled=false;
+          const sp=getSprite(it,T);
+          // Scale pixel art crisply (3x for 24x24 -> 72x72, 2.5x for 32x32 -> 80x80)
+          const sz=it.k==='w'?80:72;
+          const off=(96-sz)/2;
+          c.drawImage(sp,off,off,sz,sz);
+          // Subtle corner tier pip (gold for Tier B, silver for Tier A)
+          c.fillStyle='#0c0714';c.fillRect(79,9,8,8);
+          c.fillStyle=T.tier?'#ffd84a':'#c8d4e8';c.fillRect(80,10,6,6);
+          HD_IC_CACHE[key]=cv.toDataURL();
+        }catch(e){return _prevWI.apply(this,arguments)}
+      }
+      const bcol=T.tier?'#e8b948':((typeof SGC!=='undefined'&&SGC[g])||SGCOL[g]||'#a8a8a8');
+      return`<img src="${HD_IC_CACHE[key]}" alt="" style="width:40px;height:40px;vertical-align:middle;border-radius:8px;background:#0a0712;border:1.5px solid ${bcol};box-shadow:0 0 ${T.tier?7:3}px ${bcol}99;image-rendering:pixelated">`;
+    }
+    return _prevWI.apply(this,arguments);
+  };
+}
+
+// =====================================================================
+// 4) Hook wpn() so in-hand weapons on heroes ALSO use the crisp pixel art!
+// =====================================================================
+if(typeof G.wpn==='function'){
+  const _prevWpn=G.wpn;
+  G.wpn=function(c,wp,sw,v,gl){
+    const d=TWEQ.decodeWv(v|0);
+    if(d&&TWEQ.ZONES[d.zone]){
+      const T=TWEQ.ZONES[d.zone].tiers[d.tier];
+      if(T){
+        try{
+          const sp=getSprite({k:'w',wt:wp,wv:v|0},T);
+          c.save();c.translate(4.4,-6.6);
+          if(wp==='gun'){
+            c.rotate(sw===-.35?0:Math.max(-.5,Math.min(.5,(sw||0)*.35))-.08);
+            c.translate(0,1);
+            c.imageSmoothingEnabled=false;
+            c.drawImage(sp,-9,-9,18,18);
+          }else if(wp==='tome'||wp==='shield'){
+            c.rotate(sw===-.35?0:(sw||0)*.25);
+            c.imageSmoothingEnabled=false;
+            c.drawImage(sp,-8,-8,16,16);
+          }else{
+            // Weapon sprite is drawn bottom-left->top-right (-45 deg), rotate to upright held angle
+            c.rotate(-.45+(sw||0));
+            c.imageSmoothingEnabled=false;
+            c.drawImage(sp,-6,-16,20,20);
+          }
+          c.restore();
+          return;
+        }catch(e){}
+      }
+    }
+    return _prevWpn.apply(this,arguments);
+  };
+}
+
+// =====================================================================
+// 5) Enhance Equipped Character Hats & Armor Detail in PXC.parts (Front/Back)
+//    Add crisp multi-tone pauldrons, collar trim, waist emblem & shaded hat crest
+// =====================================================================
+if(G.PXC&&typeof PXC.parts==='function'){
+  const _pt2=PXC.parts;
+  const MI={};(PXC.MATS||[]).forEach((m,i)=>MI[m]=i+1);
+  PXC.parts=function(spec){
+    const res=_pt2.apply(this,arguments);
+    try{
+      if(spec&&res&&res.front&&!spec.__bk&&typeof spec.outfit==='number'){
+        // Check if outfit is a TWEQ outfit
+        const isTwOut=spec.__twPt||spec.__twBt||(G.ROK&&Object.keys(G.ROK).some(k=>k.startsWith('tw_')&&G.ROK[k]===spec.outfit));
+        if(isTwOut){
+          const F=res.front,W=PXC.W||40;
+          const setPx=(x,y,mat,lv)=>{const m=MI[mat];if(!m||x<0||x>=W||y<0||y>=64)return;const i=y*W+x;F.m[i]=m;F.l[i]=lv;if(F.t)F.t[i]=1};
+          // Layered sculpted pauldrons (4-tone shoulder armor trim)
+          for(const sx of[10,27]){
+            setPx(sx,30,'gold',4);setPx(sx+1,30,'gold',3);setPx(sx+2,30,'metal',3);
+            setPx(sx,31,'metal',3);setPx(sx+1,31,'c1',3);setPx(sx+2,31,'metal',2);
+            setPx(sx,32,'metal',2);setPx(sx+1,32,'c1',2);setPx(sx+2,32,'metal',1);
+          }
+          // Glowing chest emblem & ornate belt buckle
+          setPx(19,35,'gem',4);setPx(20,35,'gem',3);setPx(19,36,'gold',3);setPx(20,36,'gold',2);
+          setPx(18,42,'gold',3);setPx(19,42,'gold',4);setPx(20,42,'gold',4);setPx(21,42,'gold',3);
+        }
+      }
+    }catch(e){}
+    return res;
+  };
+}
+})();
+</script>
+<script id="tweq-v2h-engine">
+/* =====================================================================
+   TWEQ-V2H-ENGINE — ระบบวาดชุดเกราะ & หมวกเฉพาะโซนแบบสร้างใหม่ 100% สำหรับร่าง V2H
+   • วาดชิ้นส่วนพิกเซลอาร์ตจริงตามกระดูก V2H (112×160 · 6 รูปร่าง × 3 มุม หน้า/ข้าง/หลัง)
+   • รองรับฟิสิกส์ผ้าคลุม (cp) และกระโปรง/ชายเสื้อคลุม (sk) เหมือนชุดกาชา V2H แท้ๆ
+   • ไม่คัดลอกหรือย้อมสีชุดเก่าแม้แต่พิกเซลเดียว
+   ===================================================================== */
+(function(){'use strict';
+const G=window;
+if(!G.V2H||!G.V2H.regArmor||!G.V2H.addCanvas)return;
+const V=G.V2H,DATA=V.DATA;
+
+// ---- จานสี 5 ระดับแบบพิกเซลอาร์ต V2H (ขอบ · เงาลึก · กลาง · สว่าง · ประกาย) ----
+function hex2rgb(hx){
+  hx=String(hx||'#888').replace('#','');
+  if(hx.length===3)hx=hx.split('').map(c=>c+c).join('');
+  const n=parseInt(hx.slice(0,6),16)||0;
+  return[(n>>16)&255,(n>>8)&255,n&255];
+}
+function rgb2hex(r,g,b){
+  const c=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0');
+  return '#'+c(r)+c(g)+c(b);
+}
+function mixHex(a,b,t){
+  const A=hex2rgb(a),B=hex2rgb(b);
+  return rgb2hex(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t);
+}
+function ramp(hx,kind){
+  const [r,g,b]=hex2rgb(hx);
+  const k=kind||'cloth';
+  const hiMix=k==='metal'?0.52:k==='gold'?0.58:0.34;
+  const ltMix=k==='metal'?0.26:k==='gold'?0.30:0.18;
+  const dkMul=k==='metal'?0.56:k==='gold'?0.58:0.62;
+  const ddMul=k==='metal'?0.30:k==='gold'?0.34:0.36;
+  const warm=k==='gold'?[255,248,200]:k==='metal'?[232,242,255]:[255,246,236];
+  const cool=[18,14,28];
+  const M=(t,tgt)=>rgb2hex(r+(tgt[0]-r)*t,g+(tgt[1]-g)*t,b+(tgt[2]-b)*t);
+  return{
+    o:'#140d1a',
+    dd:rgb2hex(r*ddMul+cool[0]*.25,g*ddMul+cool[1]*.25,b*ddMul+cool[2]*.25),
+    d:rgb2hex(r*dkMul+cool[0]*.12,g*dkMul+cool[1]*.12,b*dkMul+cool[2]*.12),
+    m:rgb2hex(r,g,b),
+    l:M(ltMix,warm),
+    h:M(hiMix,warm)
+  };
+}
+
+// ---- ผืนวาดพิกเซลอาร์ตระดับพิกเซลจริง (Integer Scanline · ไม่มีเบลอ) ----
+function mkPix(w,h){
+  const cv=document.createElement('canvas');
+  cv.width=Math.max(1,w);cv.height=Math.max(1,h);
+  const g=cv.getContext('2d');
+  const P={
+    cv,g,w,h,
+    p(x,y,col){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x,y,1,1)},
+    r(x,y,ww,hh,col){
+      x=Math.round(x);y=Math.round(y);ww=Math.round(ww);hh=Math.round(hh);
+      if(ww<=0||hh<=0)return;
+      g.fillStyle=col;g.fillRect(x,y,ww,hh);
+    },
+    hline(x0,x1,y,col){
+      const a=Math.round(Math.min(x0,x1)),b=Math.round(Math.max(x0,x1));
+      if(b>=a){g.fillStyle=col;g.fillRect(a,Math.round(y),b-a+1,1)}
+    },
+    vline(x,y0,y1,col){
+      const a=Math.round(Math.min(y0,y1)),b=Math.round(Math.max(y0,y1));
+      if(b>=a){g.fillStyle=col;g.fillRect(Math.round(x),a,1,b-a+1)}
+    },
+    ell(cx,cy,rx,ry,col,y0,y1){
+      g.fillStyle=col;
+      for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++){
+        if(y0!=null&&y<y0)continue;if(y1!=null&&y>y1)continue;
+        const t=(y+.5-cy)/ry;if(Math.abs(t)>1)continue;
+        const hw=rx*Math.sqrt(1-t*t),a=Math.round(cx-hw),b=Math.round(cx+hw);
+        if(b>a)g.fillRect(a,y,b-a,1);
+      }
+    },
+    poly(pts,col){
+      g.fillStyle=col;
+      const ys=pts.map(p=>p[1]),y0=Math.floor(Math.min(...ys)),y1=Math.ceil(Math.max(...ys));
+      for(let y=y0;y<=y1;y++){
+        const yy=y+.5,xs=[];
+        for(let i=0;i<pts.length;i++){
+          const a=pts[i],b=pts[(i+1)%pts.length];
+          if((a[1]<=yy&&b[1]>yy)||(b[1]<=yy&&a[1]>yy))xs.push(a[0]+(yy-a[1])*(b[0]-a[0])/(b[1]-a[1]));
+        }
+        xs.sort((p,q)=>p-q);
+        for(let i=0;i+1<xs.length;i+=2){
+          const a=Math.round(xs[i]),b=Math.round(xs[i+1]);
+          if(b>a)g.fillRect(a,y,b-a,1);
+        }
+      }
+    },
+    // ทรงกระบอกไล่แสงเงาพิกเซล 4 โทน (แสงเข้าซ้ายบนตาม V2H)
+    cyl(x,y,ww,hh,R,opts){
+      opts=opts||{};
+      const metal=!!opts.metal,side=!!opts.side,taper=opts.taper||0;
+      for(let dy=0;dy<hh;dy++){
+        const ty=hh>1?dy/(hh-1):0;
+        const inset=Math.round(taper*ty);
+        const x0=Math.round(x+inset),x1=Math.round(x+ww-1-inset);
+        if(x1<x0)continue;
+        const span=Math.max(1,x1-x0);
+        for(let xx=x0;xx<=x1;xx++){
+          const tx=(xx-x0)/span;
+          let col=R.m;
+          if(side){
+            if(tx<0.18)col=R.d;
+            else if(tx>0.78)col=metal&&dy%5<3?R.h:R.l;
+            else if(tx>0.55)col=R.l;
+            else if(tx<0.32)col=R.m;
+          }else{
+            if(tx<0.14)col=R.d;
+            else if(tx>0.84)col=R.dd;
+            else if(tx>0.70)col=R.d;
+            else if(tx>=0.20&&tx<=0.38)col=(metal&&ty<0.75)?R.h:R.l;
+            else if(tx>=0.14&&tx<=0.50)col=R.l;
+          }
+          if(dy===0&&!opts.noTopHi)col=metal?R.h:R.l;
+          if(dy===hh-1&&!opts.noBotSh)col=R.d;
+          P.p(xx,y+dy,col);
+        }
+      }
+    },
+    // จีบผ้าแนวดิ่ง (สำหรับกระโปรง/ผ้าคลุม V2H)
+    folds(x,y,ww,hh,R,count,flare){
+      const fl=flare||0;
+      for(let dy=0;dy<hh;dy++){
+        const ty=hh>1?dy/(hh-1):0;
+        const ex=Math.round(fl*ty);
+        const x0=Math.round(x-ex),x1=Math.round(x+ww-1+ex);
+        const span=Math.max(1,x1-x0);
+        for(let xx=x0;xx<=x1;xx++){
+          const tx=(xx-x0)/span;
+          const wave=Math.sin(tx*Math.PI*count);
+          let col=R.m;
+          if(tx<0.08||tx>0.92)col=R.d;
+          else if(wave<-0.45)col=R.d;
+          else if(wave>0.55)col=R.l;
+          if(ty>0.88&&col===R.l)col=R.m;
+          P.p(xx,y+dy,col);
+        }
+      }
+    },
+    // ขอบพิกเซลเข้ม 1px รอบรูป (4-neighbor) เหมือน V2H แท้
+    outline(col){
+      const id=g.getImageData(0,0,w,h),d=id.data,o=new Uint8Array(w*h);
+      for(let i=0;i<w*h;i++)o[i]=d[i*4+3]>120?1:0;
+      const C=hex2rgb(col||'#140d1a');
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        if(o[y*w+x])continue;
+        if((x>0&&o[y*w+x-1])||(x<w-1&&o[y*w+x+1])||(y>0&&o[(y-1)*w+x])||(y<h-1&&o[(y+1)*w+x])){
+          const i=(y*w+x)*4;d[i]=C[0];d[i+1]=C[1];d[i+2]=C[2];d[i+3]=255;
+        }
+      }
+      g.putImageData(id,0,0);
+    }
+  };
+  return P;
+}
+
+// แพ็กชิ้นส่วน (dict of {name: {P, dx, dy}}) ลงแคนวาสแผ่นเดียวแล้วคืน [atlasIdx, rects, meta]
+function packView(parts,meta){
+  const entries=Object.entries(parts).filter(([,v])=>v&&v.P);
+  let totalW=1,maxH=1;
+  for(const[,v]of entries){totalW+=v.P.w+1;if(v.P.h>maxH)maxH=v.P.h;}
+  const cv=document.createElement('canvas');
+  cv.width=totalW;cv.height=maxH;
+  const g=cv.getContext('2d');
+  const rects={};
+  let cx=0;
+  for(const[k,v]of entries){
+    g.drawImage(v.P.cv,cx,0);
+    rects[k]=[cx,0,v.P.w,v.P.h,Math.round(v.dx),Math.round(v.dy)];
+    cx+=v.P.w+1;
+  }
+  const idx=V.addCanvas(cv);
+  return[idx,rects,meta||{sk:{top:97,hem:97,cx:56},cp:null}];
+}
+
+// สร้างชุดเกราะครบ 6 รูปร่าง × 3 มุม จากฟังก์ชันวาดชุด (builderFn)
+const BODIES=['m_normal','m_slim','m_broad','f_normal','f_slim','f_broad'];
+function buildArmorSet(key,metaInfo,builderFn,itemNames){
+  const def={n:metaInfo.n||key,g:metaInfo.g||0,at:metaInfo.at||'plate'};
+  for(const bd of BODIES){
+    const B0=DATA.body[bd+'_oval'];
+    if(!B0)continue;
+    def[bd]={};
+    for(const view of['front','side','back']){
+      const bm=B0[view]&&B0[view][1];
+      if(!bm)continue;
+      const geo={};
+      for(const k in bm){
+        const r=bm[k];
+        geo[k]={w:r[2],h:r[3],x:r[4],y:r[5],cx:r[4]+r[2]/2};
+      }
+      const res=builderFn(bd,view,geo,mkPix,ramp,mixHex);
+      def[bd][view]=packView(res.parts,res.meta);
+    }
+  }
+  V.regArmor(key,def,itemNames);
+}
+
+G.TWEQ_V2H={ramp,mixHex,mkPix,buildArmorSet,regHat:V.regHat};
+})();
+</script>
+<script id="tweq-v2h-z1">
+/* =====================================================================
+   TWEQ-V2H-Z1 — โซน 1: อาณาจักรเวลเดรนที่ล่มสลาย (ชั้น 1–10)
+   • สร้างใหม่ 100% บนร่าง V2H (112×160 · 6 รูปร่าง × 3 มุม หน้า/ข้าง/หลัง)
+   • 8 ชุดเกราะ (z1a + z1b × plate/leather/robe/cloak) + 2 หมวก (z1a + z1b)
+   ===================================================================== */
+(function(){'use strict';
+const G=window,E=G.TWEQ_V2H;
+if(!E||!G.V2H)return;
+const {ramp,mkPix,buildArmorSet,regHat}=E;
+
+// จานสีเฉพาะโซน 1
+const P1A={
+  steel:ramp('#7d8798','metal'),
+  iron:ramp('#4b5260','metal'),
+  dark:ramp('#2c2e38','cloth'),
+  crimson:ramp('#96343e','cloth'),
+  brass:ramp('#b5904e','gold'),
+  leather:ramp('#6a4e3c','cloth'),
+  ash:ramp('#5a5e6b','cloth'),
+  oil:ramp('#3a424d','cloth')
+};
+const P1B={
+  steel:ramp('#5d7094','metal'),
+  bright:ramp('#9bb0d1','metal'),
+  dark:ramp('#232234','cloth'),
+  crimson:ramp('#c92d40','cloth'),
+  gold:ramp('#e4b84e','gold'),
+  leather:ramp('#4c342b','cloth'),
+  royal:ramp('#2b3c68','cloth')
+};
+
+// Helper: สร้างชิ้นแขน/ขาพื้นฐานที่พอดีกับกระดูก V2H
+function drawLegPiece(geo,k,R,opts){
+  opts=opts||{};
+  const b=geo[k];if(!b)return null;
+  const pad=opts.pad||1,side=!!opts.side;
+  const P=mkPix(b.w+pad*2+2,b.h+2);
+  const ox=pad+1,oy=1;
+  P.cyl(ox,oy,b.w,b.h,R,{metal:opts.metal,side});
+  if(opts.knee){
+    const ky=b.h-9;
+    if(side){P.cyl(ox+b.w-5,oy+ky,6,7,opts.knee,{metal:true,side:true});}
+    else{P.cyl(ox+1,oy+ky,b.w-2,6,opts.knee,{metal:true});}
+  }
+  if(opts.boot){
+    const bt=opts.boot,cy=Math.floor(b.h*0.30);
+    P.cyl(ox-1,oy+cy,b.w+2,b.h-cy,bt,{metal:opts.bootMetal,side});
+    // ขอบรองเท้าด้านบน (Cuff)
+    const cuff=opts.cuff||bt;
+    P.hline(ox-1,ox+b.w,oy+cy,cuff.l);
+    P.hline(ox-1,ox+b.w,oy+cy+1,cuff.m);
+    if(opts.goldTrim)P.hline(ox-1,ox+b.w,oy+cy+2,opts.goldTrim.l);
+    // ปลายรองเท้า/พื้นรองเท้า
+    P.r(ox-1,oy+b.h-3,b.w+2,3,bt.dd);
+    if(side){P.r(ox+b.w-3,oy+b.h-4,5,4,bt.d);P.p(ox+b.w+1,oy+b.h-3,bt.m);}
+  }
+  if(opts.stripe){
+    const sx=side?ox+Math.floor(b.w*0.5):ox+Math.floor(b.w/2);
+    P.vline(sx,oy+2,oy+b.h-4,opts.stripe.l);
+  }
+  P.outline('#140d1a');
+  return{P,dx:b.x-ox,dy:b.y-oy};
+}
+
+function drawArmPiece(geo,k,R,opts){
+  opts=opts||{};
+  const b=geo[k];if(!b)return null;
+  const side=!!opts.side,isL=k.endsWith('_L');
+  const px=opts.pauldron?3:1,py=opts.pauldron?3:1;
+  const P=mkPix(b.w+px*2+2,b.h+py+2);
+  const ox=px+1,oy=py;
+  // แขนเสื้อ / ปลอกแขน
+  P.cyl(ox,oy+2,b.w,b.h-2,R,{metal:opts.metal,side});
+  // ขอบข้อมือ
+  if(opts.cuff){
+    P.r(ox-1,oy+b.h-5,b.w+2,4,opts.cuff.m);
+    P.hline(ox-1,ox+b.w,oy+b.h-5,opts.cuff.h||opts.cuff.l);
+  }
+  // เกราะไหล่ (Pauldron) แบบมีชั้นและโครงสร้างจริง
+  if(opts.pauldron){
+    const PR=opts.pauldron,pw=b.w+4,ph=opts.pauldronH||11;
+    const px0=side?ox-2:(isL?ox-3:ox-1);
+    if(opts.winged){
+      // ไหล่ปีกซ้อน 2 ชั้นแบบราชองครักษ์
+      P.ell(px0+pw/2,oy+4,pw/2+1,5,PR.m);
+      P.ell(px0+pw/2-1,oy+3,pw/2-1,3,PR.l);
+      P.r(px0,oy+5,pw,4,PR.m);
+      P.hline(px0,px0+pw-1,oy+5,PR.h);
+      P.hline(px0,px0+pw-1,oy+8,PR.d);
+      // ชั้นล่าง + ขอบทอง
+      P.r(px0+1,oy+9,pw-2,3,PR.d);
+      if(opts.trim){
+        P.hline(px0,px0+pw-1,oy+4,opts.trim.h);
+        P.hline(px0+1,px0+pw-2,oy+11,opts.trim.l);
+      }
+      // ยอดปีกแหลมด้านนอก
+      if(!side){
+        const tipX=isL?px0-1:px0+pw-1;
+        P.r(tipX,oy+1,2,4,opts.trim?opts.trim.l:PR.h);
+        P.p(tipX,oy,opts.trim?opts.trim.h:PR.h);
+      }
+    }else if(opts.asym && !isL && !side){
+      // ไหล่ขวาแบบสายรัดหนังเบา (อสมมาตรสไตล์ทหารยาม)
+      P.r(ox,oy+1,b.w,5,opts.strap?opts.strap.m:PR.d);
+      P.hline(ox,ox+b.w-1,oy+2,opts.strap?opts.strap.l:PR.m);
+      P.p(ox+2,oy+3,P1A.brass.l);
+    }else{
+      // เกราะไหล่เหล็กยึดหมุด
+      P.ell(px0+pw/2,oy+5,pw/2,5,PR.m);
+      P.ell(px0+pw/2-1,oy+4,pw/2-2,3,PR.l);
+      P.hline(px0+1,px0+pw-2,oy+8,PR.d);
+      if(opts.trim)P.hline(px0+1,px0+pw-2,oy+9,opts.trim.l);
+      P.p(px0+2,oy+6,PR.h);P.p(px0+pw-3,oy+6,PR.h);
+    }
+  }
+  P.outline('#140d1a');
+  return{P,dx:b.x-ox,dy:b.y-oy};
+}
+
+function drawForePiece(geo,k,R,opts){
+  opts=opts||{};
+  const b=geo[k];if(!b)return null;
+  const side=!!opts.side;
+  const P=mkPix(b.w+4,18);
+  const ox=2,oy=1;
+  P.cyl(ox,oy,b.w,14,R,{metal:opts.metal,side});
+  if(opts.trim){
+    P.hline(ox,ox+b.w-1,oy+1,opts.trim.h);
+    P.hline(ox,ox+b.w-1,oy+11,opts.trim.l);
+  }
+  if(opts.rivet)P.p(ox+Math.floor(b.w/2),oy+5,R.h);
+  P.outline('#140d1a');
+  return{P,dx:b.x-ox,dy:b.y-oy};
+}
+
+// =========================================================================
+// 1A. เซ็ตทหารยามเวลเดรน — PLATE: เกราะเหล็กทหารเกณฑ์เวลเดรน
+// =========================================================================
+buildArmorSet('tw_z1a_plate',{n:'เกราะเหล็กทหารเกณฑ์เวลเดรน',g:0,at:'plate'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso;
+  const parts={};
+  // torso_u: เสื้อนวม (Gambeson) สีแดงเข้มหม่นใต้เกราะ
+  {
+    const P=mkPix(T.w+4,T.h);
+    P.cyl(2,1,T.w,T.h-3,P1A.dark,{side});
+    P.cyl(2,Math.floor(T.h*0.58),T.w,14,P1A.crimson,{side});
+    P.outline('#140d1a');
+    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
+  }
+  // torso: แผ่นเกราะอกเหล็กตีมือ + รอยบิ่นทแยง + สายสะพายหนัง + เข็มขัดทองเหลือง
+  {
+    const tw=T.w+2,th=29;
+    const P=mkPix(tw+4,th+4);
+    const ox=2,oy=2;
+    P.cyl(ox,oy+1,tw,th-5,P1A.steel,{metal:true,side,taper:side?0:1});
+    // คอเกราะ (Gorget)
+    P.r(ox+2,oy,tw-4,4,P1A.iron.m);
+    P.hline(ox+3,ox+tw-4,oy+1,P1A.steel.l);
+    // เส้นแบ่งแผ่นเกราะท้อง (Fauld lames)
+    P.hline(ox+2,ox+tw-3,oy+15,P1A.iron.d);
+    P.hline(ox+2,ox+tw-3,oy+16,P1A.steel.l);
+    P.hline(ox+2,ox+tw-3,oy+19,P1A.iron.d);
+    if(!back&&!side){
+      // สายหนังสะพายเฉียง + รอยฟันบิ่นบนอก
+      for(let i=0;i<11;i++){
+        P.p(ox+4+i,oy+3+i,P1A.leather.d);
+        P.p(ox+5+i,oy+3+i,P1A.leather.m);
+      }
+      // รอยบิ่นเหล็ก
+      P.p(ox+tw-7,oy+7,P1A.iron.dd);P.p(ox+tw-6,oy+8,P1A.iron.dd);P.p(ox+tw-5,oy+9,P1A.steel.h);
+      // หมุดย้ำมุมอก
+      P.p(ox+3,oy+5,P1A.brass.l);P.p(ox+tw-4,oy+5,P1A.brass.l);
+    }else if(back){
+      // แผ่นสันหลังเหล็ก + สายรัดไขว้
+      P.vline(ox+Math.floor(tw/2),oy+4,oy+21,P1A.iron.d);
+      P.hline(ox+3,ox+tw-4,oy+9,P1A.leather.m);
+      P.hline(ox+3,ox+tw-4,oy+10,P1A.leather.d);
+    }
+    // เข็มขัดหนังหนา + หัวเข็มขัดทองเหลือง
+    P.r(ox+1,oy+22,tw-2,4,P1A.leather.d);
+    P.hline(ox+1,ox+tw-2,oy+23,P1A.leather.m);
+    if(!back){
+      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
+      P.r(bx,oy+22,4,4,P1A.brass.m);P.p(bx+1,oy+23,P1A.brass.h);
+    }
+    P.outline('#140d1a');
+    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
+  }
+  // skirt: ชายเสื้อนวม + แผ่นเกราะสะโพกสั้น (Tassets)
+  {
+    const sw=side?T.w+2:T.w+2,sh=14;
+    const P=mkPix(sw+4,sh+2);
+    const ox=2,oy=1;
+    P.folds(ox,oy,sw,sh-2,P1A.crimson,4,1);
+    if(!side){
+      // แผ่นเหล็กข้างสะโพกซ้าย/ขวา
+      P.cyl(ox,oy,7,10,P1A.steel,{metal:true});
+      P.cyl(ox+sw-7,oy,7,10,P1A.steel,{metal:true});
+      P.hline(ox,ox+6,oy+9,P1A.brass.m);
+      P.hline(ox+sw-7,ox+sw-1,oy+9,P1A.brass.m);
+    }else{
+      P.cyl(ox+3,oy,sw-5,10,P1A.steel,{metal:true,side:true});
+    }
+    P.outline('#140d1a');
+    parts.skirt={P,dx:T.x-ox-1,dy:97};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1A.dark,{side,pauldron:P1A.steel,asym:true,strap:P1A.leather,trim:P1A.iron});
+    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1A.steel,{side,metal:true,trim:P1A.iron,rivet:true});
+    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1A.dark,{side,knee:P1A.steel});
+    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1A.iron,{side,metal:true,boot:P1A.leather,cuff:P1A.steel});
+  }
+  return{parts,meta:{sk:{top:97,hem:110,cx:56},cp:null}};
+},['เกราะเหล็กทหารเกณฑ์เวลเดรน']);
+
+// =========================================================================
+// 1A. เซ็ตทหารยามเวลเดรน — LEATHER: เกราะหนังลาดตระเวนกำแพง
+// =========================================================================
+buildArmorSet('tw_z1a_leather',{n:'เกราะหนังลาดตระเวนกำแพง',g:0,at:'leather'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso;
+  const parts={};
+  {
+    const P=mkPix(T.w+4,T.h);
+    P.cyl(2,1,T.w,T.h-3,P1A.ash,{side});
+    P.outline('#140d1a');
+    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
+  }
+  // เสื้อเกราะหนังตอกหมุด (Brigandine) + สายสะพายกระเป๋ากระสุน/มีด
+  {
+    const tw=T.w+2,th=29;
+    const P=mkPix(tw+4,th+4);
+    const ox=2,oy=2;
+    P.cyl(ox,oy+1,tw,th-4,P1A.leather,{side,taper:side?0:1});
+    // ปกคอผ้าพันคอสีแดงหม่น
+    P.r(ox+2,oy,tw-4,4,P1A.crimson.m);
+    P.hline(ox+3,ox+tw-4,oy+1,P1A.crimson.l);
+    if(!back&&!side){
+      // แนวกระดุม/หมุดเหล็กคู่หน้าอก
+      for(let y=6;y<=18;y+=4){
+        P.p(ox+5,oy+y,P1A.brass.l);P.p(ox+tw-6,oy+y,P1A.brass.l);
+      }
+      // สายสะพายเฉียง + ซองหนังข้างเอว
+      for(let i=0;i<14;i++){
+        P.p(ox+3+Math.floor(i*0.9),oy+4+i,P1A.dark.m);
+        P.p(ox+4+Math.floor(i*0.9),oy+4+i,P1A.dark.l);
+      }
+      P.r(ox+tw-7,oy+19,5,6,P1A.dark.m);P.p(ox+tw-5,oy+20,P1A.brass.h);
+    }else if(back){
+      // เชือกร้อยหลังเกราะหนัง
+      for(let y=6;y<=18;y+=3)P.hline(ox+Math.floor(tw/2)-2,ox+Math.floor(tw/2)+1,oy+y,P1A.dark.l);
+    }
+    // เข็มขัดคู่
+    P.r(ox+1,oy+21,tw-2,4,P1A.dark.m);
+    if(!back){
+      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
+      P.r(bx,oy+21,4,4,P1A.brass.m);P.p(bx+1,oy+22,P1A.brass.h);
+    }
+    P.outline('#140d1a');
+    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
+  }
+  // ชายเสื้อหนังผ่ากลาง
+  {
+    const sw=T.w+2,sh=11;
+    const P=mkPix(sw+4,sh+2);
+    P.cyl(2,1,sw,sh-1,P1A.leather,{side});
+    if(!side)P.r(2+Math.floor(sw/2)-1,4,2,sh-3,P1A.dark.dd);
+    P.outline('#140d1a');
+    parts.skirt={P,dx:T.x-3,dy:97};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1A.ash,{side,pauldron:P1A.leather,trim:P1A.brass});
+    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1A.leather,{side,trim:P1A.dark,rivet:true});
+    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1A.ash,{side,knee:P1A.leather});
+    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1A.leather,{side,boot:P1A.dark,cuff:P1A.leather});
+  }
+  return{parts,meta:{sk:{top:97,hem:107,cx:56},cp:null}};
+},['เกราะหนังลาดตระเวนกำแพง']);
+
+// =========================================================================
+// 1A. เซ็ตทหารยามเวลเดรน — ROBE: เสื้อคลุมเวทเถ้าเมือง
+// =========================================================================
+buildArmorSet('tw_z1a_robe',{n:'เสื้อคลุมเวทเถ้าเมือง',g:0,at:'robe'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso;
+  const parts={};
+  {
+    const P=mkPix(T.w+4,T.h);
+    P.cyl(2,1,T.w,T.h-2,P1A.dark,{side});
+    P.outline('#140d1a');
+    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
+  }
+  // ตัวเสื้อคลุมสีเถ้า + แถบผ้ากลางอกสีแดงเข้ม + ปกตั้งขอบทองเหลือง
+  {
+    const tw=T.w+2,th=30;
+    const P=mkPix(tw+4,th+4);
+    const ox=2,oy=2;
+    P.cyl(ox,oy+1,tw,th-3,P1A.ash,{side});
+    // ปกเสื้อคลุมตั้งสูง
+    P.r(ox+1,oy,tw-2,5,P1A.crimson.m);
+    P.hline(ox+2,ox+tw-3,oy+1,P1A.brass.l);
+    if(!back&&!side){
+      // แถบผ้ายาวกลางอก + อักขระทองเหลือง
+      const mx=ox+Math.floor(tw/2)-2;
+      P.r(mx,oy+5,5,21,P1A.crimson.m);
+      P.vline(mx,oy+5,oy+25,P1A.brass.m);
+      P.vline(mx+4,oy+5,oy+25,P1A.brass.m);
+      for(let y=8;y<=20;y+=4)P.p(mx+2,oy+y,P1A.brass.h);
+    }else if(back){
+      P.vline(ox+Math.floor(tw/2),oy+5,oy+25,P1A.dark.m);
+    }
+    // ผ้าคาดเอว + เชือกรัด
+    P.r(ox,oy+22,tw,4,P1A.leather.m);
+    P.hline(ox,ox+tw-1,oy+23,P1A.brass.l);
+    P.outline('#140d1a');
+    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
+  }
+  // กระโปรงเสื้อคลุมยาวถึงข้อเท้า (มีฟิสิกส์ sk) + ชายขาดเล็กน้อยสไตล์เมืองล่ม
+  {
+    const sw=side?T.w+5:T.w+4,sh=47;
+    const P=mkPix(sw+6,sh+2);
+    const ox=3,oy=1;
+    P.folds(ox,oy,sw,sh-2,P1A.ash,5,2);
+    if(!back&&!side){
+      const mx=ox+Math.floor(sw/2)-2;
+      P.r(mx,oy,5,sh-5,P1A.crimson.m);
+      P.vline(mx,oy,oy+sh-5,P1A.brass.m);
+      P.vline(mx+4,oy,oy+sh-5,P1A.brass.m);
+    }
+    // ขอบชายล่าง
+    P.hline(ox-2,ox+sw+1,oy+sh-4,P1A.crimson.d);
+    P.hline(ox-2,ox+sw+1,oy+sh-3,P1A.brass.m);
+    P.outline('#140d1a');
+    parts.skirt={P,dx:T.x-ox-2,dy:97};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1A.ash,{side,cuff:P1A.crimson});
+    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1A.crimson,{side,trim:P1A.brass});
+    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1A.dark,{side});
+    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1A.dark,{side,boot:P1A.leather});
+  }
+  return{parts,meta:{sk:{top:97,hem:144,cx:56},cp:null}};
+},['เสื้อคลุมเวทเถ้าเมือง']);
+
+// =========================================================================
+// 1A. เซ็ตทหารยามเวลเดรน — CLOAK: ผ้าคลุมกันฝนป้อมยาม (มีฟิสิกส์ cp!)
+// =========================================================================
+buildArmorSet('tw_z1a_cloak',{n:'ผ้าคลุมกันฝนป้อมยาม',g:0,at:'cloak'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso;
+  const parts={};
+  {
+    const P=mkPix(T.w+4,T.h);
+    P.cyl(2,1,T.w,T.h-3,P1A.dark,{side});
+    P.outline('#140d1a');
+    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
+  }
+  {
+    const tw=T.w+2,th=29;
+    const P=mkPix(tw+4,th+4);
+    const ox=2,oy=2;
+    P.cyl(ox,oy+1,tw,th-4,P1A.leather,{side});
+    P.r(ox+1,oy+21,tw-2,4,P1A.dark.m);
+    if(!back){
+      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
+      P.r(bx,oy+21,4,4,P1A.brass.m);
+    }
+    P.outline('#140d1a');
+    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
+  }
+  // เข็มกลัดคอผ้าคลุมกันฝน (front) + ผ้าคลุมไหล่กันฝน (cape_front)
+  {
+    const fw=side?16:T.w+6,fh=10;
+    const P=mkPix(fw+4,fh+2);
+    const ox=2,oy=1;
+    P.cyl(ox,oy+1,fw,fh-2,P1A.oil,{side});
+    P.hline(ox,ox+fw-1,oy+fh-2,P1A.brass.m);
+    if(!back){
+      const cx=side?ox+fw-4:ox+Math.floor(fw/2)-1;
+      P.r(cx,oy+2,3,3,P1A.brass.h);
+    }
+    P.outline('#140d1a');
+    parts.cape_front={P,dx:side?T.x-1:T.x-5,dy:66};
+  }
+  // ผ้าคลุมยาวเต็มตัวด้านหลัง (cape_back / cape_over + ฟิสิกส์ cp)
+  {
+    const cw=side?19:42,ch=72;
+    const P=mkPix(cw+2,ch+2);
+    const ox=1,oy=1;
+    if(side){
+      P.poly([[ox+10,oy],[ox+17,oy],[ox+15,oy+ch-2],[ox+1,oy+ch-2],[ox+4,oy+24]],P1A.oil.m);
+      P.poly([[ox+11,oy+2],[ox+15,oy+2],[ox+13,oy+ch-4],[ox+5,oy+ch-4]],P1A.oil.l);
+      P.hline(ox+2,ox+14,oy+ch-4,P1A.crimson.d);
+    }else{
+      P.folds(ox+5,oy,cw-10,ch-2,P1A.oil,5,5);
+      // ขอบผ้ากันฝนสีแดงหม่น + เย็บขอบ
+      P.hline(ox+1,ox+cw-2,oy+ch-5,P1A.crimson.d);
+      P.hline(ox+1,ox+cw-2,oy+ch-4,P1A.oil.d);
+      // รอยปะผ้าบนผ้าคลุมยาม
+      P.r(ox+cw-13,oy+ch-18,6,6,P1A.ash.m);
+      P.p(ox+cw-13,oy+ch-18,P1A.brass.m);P.p(ox+cw-8,oy+ch-13,P1A.brass.m);
+    }
+    P.outline('#140d1a');
+    if(back)parts.cape_over={P,dx:34,dy:68};
+    else parts.cape_back={P,dx:side?38:34,dy:68};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1A.oil,{side});
+    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1A.leather,{side,trim:P1A.brass});
+    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1A.dark,{side});
+    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1A.leather,{side,boot:P1A.dark,cuff:P1A.oil});
+  }
+  const cp=side
+    ?{rootL:[47.5,70],rootR:[49.5,70],tipL:[39,137],tipR:[50,137],top:70,hem:137}
+    :{rootL:[42,68],rootR:[70,68],tipL:[34,138],tipR:[78,138],top:68,hem:138};
+  return{parts,meta:{sk:{top:97,hem:97,cx:56},cp}};
+},['ผ้าคลุมกันฝนป้อมยาม']);
+
+// =========================================================================
+// 1B. เซ็ตราชองครักษ์เวลเดรน — PLATE: เกราะเหล็กราชองครักษ์เวลเดรน
+// =========================================================================
+buildArmorSet('tw_z1b_plate',{n:'เกราะเหล็กราชองครักษ์เวลเดรน',g:0,at:'plate'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso;
+  const parts={};
+  {
+    const P=mkPix(T.w+4,T.h);
+    P.cyl(2,1,T.w,T.h-2,P1B.dark,{side});
+    P.outline('#140d1a');
+    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
+  }
+  // เกราะอกราชองครักษ์สีน้ำเงินเหล็กขลิบทอง + ตราสิงโตทองบนอกแดงชาด
+  {
+    const tw=T.w+4,th=30;
+    const P=mkPix(tw+4,th+4);
+    const ox=2,oy=2;
+    P.cyl(ox,oy+2,tw,th-5,P1B.steel,{metal:true,side,taper:side?0:1});
+    // ปกคอเกราะทอง (Royal Gorget)
+    P.r(ox+2,oy,tw-4,4,P1B.gold.m);
+    P.hline(ox+3,ox+tw-4,oy+1,P1B.gold.h);
+    // ขอบทองรอบเกราะอก
+    P.hline(ox+1,ox+tw-2,oy+4,P1B.gold.l);
+    P.hline(ox+2,ox+tw-3,oy+19,P1B.gold.m);
+    if(!back&&!side){
+      // แถบผ้าทับเกราะสีแดงชาด (Royal Tabard) + ตราสิงโตทอง
+      const mx=ox+Math.floor(tw/2)-4;
+      P.r(mx,oy+5,9,17,P1B.crimson.m);
+      P.vline(mx,oy+5,oy+21,P1B.gold.l);
+      P.vline(mx+8,oy+5,oy+21,P1B.gold.l);
+      // ตราสิงโตทองคำตรงกลางอก
+      P.r(mx+3,oy+8,3,4,P1B.gold.h);
+      P.p(mx+2,oy+9,P1B.gold.l);P.p(mx+6,oy+9,P1B.gold.l);
+      P.p(mx+4,oy+12,P1B.gold.m);P.p(mx+3,oy+14,P1B.gold.l);P.p(mx+5,oy+14,P1B.gold.l);
+    }else if(back){
+      // แผ่นหลังสีเหล็กขลิบทองรูปตัว V
+      P.vline(ox+Math.floor(tw/2),oy+4,oy+21,P1B.gold.l);
+      P.r(ox+4,oy+7,tw-8,3,P1B.crimson.m);
+    }else{
+      // ขอบอกด้านข้างมีเส้นทอง
+      P.vline(ox+tw-3,oy+5,oy+20,P1B.gold.l);
+    }
+    // เข็มขัดราชองครักษ์ประดับทอง + อัญมณีแดง
+    P.r(ox+1,oy+22,tw-2,4,P1B.gold.d);
+    P.hline(ox+1,ox+tw-2,oy+23,P1B.gold.l);
+    if(!back){
+      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
+      P.r(bx,oy+21,5,5,P1B.gold.h);
+      P.r(bx+1,oy+22,3,3,P1B.crimson.l);
+    }
+    P.outline('#140d1a');
+    parts.torso={P,dx:T.x-ox-2,dy:T.y-oy};
+  }
+  // ผ้าคลุมเอวราชองครักษ์ผ่ากลางสีชาดขลิบทอง + เกราะข้างสะโพก
+  {
+    const sw=side?T.w+3:T.w+4,sh=31;
+    const P=mkPix(sw+4,sh+2);
+    const ox=2,oy=1;
+    if(!side){
+      // ผ้าคลุมเอวซ้าย/ขวา + ชายกลางสีแดงชาดขลิบทอง
+      P.folds(ox+1,oy,sw-2,sh-2,P1B.crimson,4,1);
+      // ขอบทองแนวตั้งและชายล่าง
+      P.vline(ox+1,oy,oy+sh-3,P1B.gold.l);
+      P.vline(ox+sw-2,oy,oy+sh-3,P1B.gold.l);
+      P.hline(ox,ox+sw-1,oy+sh-3,P1B.gold.h);
+      // แผ่นเกราะข้างสะโพกซ้อน 2 ชั้น
+      P.cyl(ox,oy,7,12,P1B.steel,{metal:true});
+      P.cyl(ox+sw-7,oy,7,12,P1B.steel,{metal:true});
+      P.hline(ox,ox+6,oy+11,P1B.gold.h);
+      P.hline(ox+sw-7,ox+sw-1,oy+11,P1B.gold.h);
+    }else{
+      P.folds(ox,oy,sw,sh-2,P1B.crimson,3,1);
+      P.hline(ox,ox+sw-1,oy+sh-3,P1B.gold.h);
+      P.cyl(ox+2,oy,sw-4,12,P1B.steel,{metal:true,side:true});
+    }
+    P.outline('#140d1a');
+    parts.skirt={P,dx:T.x-ox-2,dy:97};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1B.steel,{side,metal:true,pauldron:P1B.bright,winged:true,trim:P1B.gold});
+    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1B.bright,{side,metal:true,trim:P1B.gold,rivet:true});
+    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1B.steel,{side,metal:true,knee:P1B.gold});
+    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1B.bright,{side,metal:true,boot:P1B.steel,bootMetal:true,cuff:P1B.gold,goldTrim:P1B.gold});
+  }
+  return{parts,meta:{sk:{top:97,hem:127,cx:56},cp:null}};
+},['เกราะเหล็กราชองครักษ์เวลเดรน']);
+
+// =========================================================================
+// 1B. เซ็ตราชองครักษ์เวลเดรน — LEATHER: เกราะหนังหน่วยข่าวกรองหลวง
+// =========================================================================
+buildArmorSet('tw_z1b_leather',{n:'เกราะหนังหน่วยข่าวกรองหลวง',g:0,at:'leather'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso;
+  const parts={};
+  {
+    const P=mkPix(T.w+4,T.h);
+    P.cyl(2,1,T.w,T.h-2,P1B.dark,{side});
+    P.outline('#140d1a');
+    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
+  }
+  // โค้ทหนังกรมท่าเข้มปกตั้งซับในแดงชาด + สายคาดไขว้หัวทอง
+  {
+    const tw=T.w+2,th=30;
+    const P=mkPix(tw+4,th+4);
+    const ox=2,oy=2;
+    P.cyl(ox,oy+1,tw,th-3,P1B.royal,{side,taper:side?0:1});
+    // ปกคอตั้งสูงซับในแดง
+    P.r(ox+1,oy,tw-2,5,P1B.dark.m);
+    P.hline(ox+3,ox+tw-4,oy+1,P1B.crimson.l);
+    if(!back&&!side){
+      // สาบโค้ทตัว V ซับในสีชาด + กระดุมทองคู่
+      const cx=ox+Math.floor(tw/2);
+      P.poly([[cx-5,oy+4],[cx+5,oy+4],[cx,oy+14]],P1B.crimson.m);
+      P.vline(cx-4,oy+5,oy+21,P1B.gold.l);
+      P.vline(cx+4,oy+5,oy+21,P1B.gold.l);
+      for(let y=8;y<=18;y+=4){P.p(cx-6,oy+y,P1B.gold.h);P.p(cx+6,oy+y,P1B.gold.h);}
+    }else if(back){
+      P.r(ox+3,oy+5,tw-6,3,P1B.gold.m);
+      P.vline(ox+Math.floor(tw/2),oy+8,oy+22,P1B.dark.l);
+    }
+    P.r(ox,oy+22,tw,4,P1B.leather.m);
+    if(!back){
+      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
+      P.r(bx,oy+22,4,4,P1B.gold.h);
+    }
+    P.outline('#140d1a');
+    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
+  }
+  // ชายโค้ทหางยาวผ่าหน้าแบบหน่วยข่าวกรอง
+  {
+    const sw=side?T.w+3:T.w+4,sh=34;
+    const P=mkPix(sw+4,sh+2);
+    const ox=2,oy=1;
+    P.folds(ox,oy,sw,sh-2,P1B.royal,4,1);
+    if(!side&&!back){
+      // ผ่าหน้าเห็นซับในสีชาด
+      const cx=ox+Math.floor(sw/2);
+      P.poly([[cx-1,oy+4],[cx+2,oy+4],[cx+5,oy+sh-2],[cx-4,oy+sh-2]],P1B.crimson.d);
+      P.vline(cx-2,oy+4,oy+sh-3,P1B.gold.l);
+      P.vline(cx+2,oy+4,oy+sh-3,P1B.gold.l);
+    }
+    P.hline(ox,ox+sw-1,oy+sh-3,P1B.gold.m);
+    P.outline('#140d1a');
+    parts.skirt={P,dx:T.x-ox-2,dy:97};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1B.royal,{side,pauldron:P1B.dark,trim:P1B.gold,cuff:P1B.crimson});
+    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1B.leather,{side,trim:P1B.gold,rivet:true});
+    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1B.dark,{side,stripe:P1B.gold});
+    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1B.dark,{side,boot:P1B.leather,cuff:P1B.crimson,goldTrim:P1B.gold});
+  }
+  return{parts,meta:{sk:{top:97,hem:130,cx:56},cp:null}};
+},['เกราะหนังหน่วยข่าวกรองหลวง']);
+
+// =========================================================================
+// 1B. เซ็ตราชองครักษ์เวลเดรน — ROBE: เสื้อคลุมจอมเวทราชสำนัก
+// =========================================================================
+buildArmorSet('tw_z1b_robe',{n:'เสื้อคลุมจอมเวทราชสำนัก',g:0,at:'robe'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso;
+  const parts={};
+  {
+    const P=mkPix(T.w+4,T.h);
+    P.cyl(2,1,T.w,T.h-2,P1B.royal,{side});
+    P.outline('#140d1a');
+    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
+  }
+  // เสื้อคลุมราชสำนักสีแดงชาด-น้ำเงินหลวง ปกทองตั้งสูง + ผ้าพาดบ่าลายทอง
+  {
+    const tw=T.w+2,th=30;
+    const P=mkPix(tw+4,th+4);
+    const ox=2,oy=2;
+    P.cyl(ox,oy+2,tw,th-4,P1B.crimson,{side});
+    // ปกคอตั้งสูงขลิบทอง
+    P.r(ox,oy,tw,5,P1B.royal.m);
+    P.hline(ox+1,ox+tw-2,oy+1,P1B.gold.h);
+    if(!back&&!side){
+      // ผ้าพาดอกสีน้ำเงินหลวงขลิบทองคู่ + เหรียญตราเวททองกลางอก
+      const cx=ox+Math.floor(tw/2);
+      P.r(cx-4,oy+5,9,18,P1B.royal.m);
+      P.vline(cx-4,oy+5,oy+22,P1B.gold.h);
+      P.vline(cx+4,oy+5,oy+22,P1B.gold.h);
+      P.ell(cx,oy+11,3,3,P1B.gold.h);
+      P.p(cx,oy+11,P1B.bright.h);
+    }else if(back){
+      const cx=ox+Math.floor(tw/2);
+      P.r(cx-3,oy+5,7,17,P1B.royal.d);
+      P.vline(cx-3,oy+5,oy+21,P1B.gold.m);
+      P.vline(cx+3,oy+5,oy+21,P1B.gold.m);
+    }
+    // ผ้าคาดเอวทองคำ
+    P.r(ox,oy+22,tw,4,P1B.gold.m);
+    P.hline(ox,ox+tw-1,oy+23,P1B.gold.h);
+    P.outline('#140d1a');
+    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
+  }
+  // กระโปรงยาวจอมเวทราชสำนัก (สีชาดซ้อนชั้น + แผงกลางน้ำเงินขลิบทอง + ฟิสิกส์ sk)
+  {
+    const sw=side?T.w+6:T.w+5,sh=48;
+    const P=mkPix(sw+6,sh+2);
+    const ox=3,oy=1;
+    P.folds(ox,oy,sw,sh-2,P1B.crimson,6,2);
+    if(!side&&!back){
+      const cx=ox+Math.floor(sw/2);
+      P.r(cx-4,oy,9,sh-4,P1B.royal.m);
+      P.vline(cx-4,oy,oy+sh-4,P1B.gold.h);
+      P.vline(cx+4,oy,oy+sh-4,P1B.gold.h);
+      for(let y=8;y<=sh-10;y+=9){
+        P.p(cx,oy+y,P1B.gold.h);P.p(cx-1,oy+y+1,P1B.gold.l);P.p(cx+1,oy+y+1,P1B.gold.l);P.p(cx,oy+y+2,P1B.gold.h);
+      }
+    }
+    P.hline(ox-2,ox+sw+1,oy+sh-5,P1B.gold.m);
+    P.hline(ox-2,ox+sw+1,oy+sh-4,P1B.gold.h);
+    P.hline(ox-2,ox+sw+1,oy+sh-3,P1B.royal.d);
+    P.outline('#140d1a');
+    parts.skirt={P,dx:T.x-ox-2,dy:97};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1B.crimson,{side,pauldron:P1B.royal,trim:P1B.gold,cuff:P1B.gold});
+    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1B.royal,{side,trim:P1B.gold});
+    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1B.royal,{side});
+    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1B.dark,{side,boot:P1B.royal,cuff:P1B.gold});
+  }
+  return{parts,meta:{sk:{top:97,hem:145,cx:56},cp:null}};
+},['เสื้อคลุมจอมเวทราชสำนัก']);
+
+// =========================================================================
+// 1B. เซ็ตราชองครักษ์เวลเดรน — CLOAK: ผ้าคลุมสีชาดตราสิงโต (มีฟิสิกส์ cp!)
+// =========================================================================
+buildArmorSet('tw_z1b_cloak',{n:'ผ้าคลุมสีชาดตราสิงโต',g:0,at:'cloak'},(bd,v,geo)=>{
+  const side=v==='side',back=v==='back',T=geo.torso;
+  const parts={};
+  {
+    const P=mkPix(T.w+4,T.h);
+    P.cyl(2,1,T.w,T.h-2,P1B.dark,{side});
+    P.outline('#140d1a');
+    parts.torso_u={P,dx:T.x-2,dy:T.y-1};
+  }
+  // เกราะเบาข้างในสีน้ำเงินเหล็กขลิบทอง
+  {
+    const tw=T.w+2,th=29;
+    const P=mkPix(tw+4,th+4);
+    const ox=2,oy=2;
+    P.cyl(ox,oy+1,tw,th-4,P1B.steel,{metal:true,side});
+    P.hline(ox+1,ox+tw-2,oy+10,P1B.gold.l);
+    P.r(ox+1,oy+21,tw-2,4,P1B.gold.d);
+    if(!back){
+      const bx=side?ox+tw-5:ox+Math.floor(tw/2)-2;
+      P.r(bx,oy+21,4,4,P1B.gold.h);
+    }
+    P.outline('#140d1a');
+    parts.torso={P,dx:T.x-ox-1,dy:T.y-oy};
+  }
+  // ปกผ้าคลุมราชสำนัก + เข็มกลัดหัวสิงโตทองคำ (cape_front)
+  {
+    const fw=side?16:T.w+8,fh=11;
+    const P=mkPix(fw+4,fh+2);
+    const ox=2,oy=1;
+    P.cyl(ox,oy+1,fw,fh-2,P1B.crimson,{side});
+    P.hline(ox,ox+fw-1,oy+1,P1B.gold.h);
+    P.hline(ox,ox+fw-1,oy+fh-2,P1B.gold.l);
+    if(!back){
+      const cx=side?ox+fw-4:ox+Math.floor(fw/2)-2;
+      P.r(cx,oy+3,4,4,P1B.gold.h);P.p(cx+1,oy+4,P1B.crimson.l);
+    }
+    P.outline('#140d1a');
+    parts.cape_front={P,dx:side?T.x-1:T.x-6,dy:65};
+  }
+  // ผ้าคลุมยาวสีชาดปักขอบทอง + ตราสิงโตทองกลางหลัง (cape_back / cape_over + cp)
+  {
+    const cw=side?20:44,ch=74;
+    const P=mkPix(cw+2,ch+2);
+    const ox=1,oy=1;
+    if(side){
+      P.poly([[ox+10,oy],[ox+18,oy],[ox+16,oy+ch-2],[ox+1,oy+ch-2],[ox+4,oy+22]],P1B.crimson.m);
+      P.poly([[ox+11,oy+2],[ox+16,oy+2],[ox+14,oy+ch-4],[ox+5,oy+ch-4]],P1B.crimson.l);
+      P.hline(ox+2,ox+15,oy+ch-4,P1B.gold.h);
+      P.hline(ox+2,ox+15,oy+ch-6,P1B.gold.m);
+    }else{
+      P.folds(ox+5,oy,cw-10,ch-2,P1B.crimson,6,5);
+      // ขอบทองคำหรูหรารอบชายล่าง
+      P.hline(ox+1,ox+cw-2,oy+ch-6,P1B.gold.m);
+      P.hline(ox+1,ox+cw-2,oy+ch-5,P1B.gold.h);
+      P.hline(ox+1,ox+cw-2,oy+ch-3,P1B.crimson.dd);
+      // ตราสิงโตทองคำขนาดใหญ่กลางหลังผ้าคลุม
+      if(back){
+        const cx=ox+Math.floor(cw/2),cy=oy+26;
+        P.ell(cx,cy,7,8,P1B.gold.d);
+        P.ell(cx,cy,6,7,P1B.gold.m);
+        P.ell(cx,cy-1,4,4,P1B.gold.h);
+        P.r(cx-3,cy+3,7,4,P1B.gold.l);
+        P.p(cx-2,cy-1,P1B.crimson.d);P.p(cx+2,cy-1,P1B.crimson.d);
+        P.r(cx-5,cy-7,2,3,P1B.gold.h);P.r(cx+4,cy-7,2,3,P1B.gold.h);
+      }
+    }
+    P.outline('#140d1a');
+    if(back)parts.cape_over={P,dx:33,dy:67};
+    else parts.cape_back={P,dx:side?37:33,dy:67};
+  }
+  for(const s of['L','R']){
+    parts['arm_upper_'+s]=drawArmPiece(geo,'arm_upper_'+s,P1B.steel,{side,metal:true,pauldron:P1B.crimson,trim:P1B.gold});
+    parts['arm_lower_'+s]=drawForePiece(geo,'arm_lower_'+s,P1B.bright,{side,metal:true,trim:P1B.gold});
+    parts['leg_upper_'+s]=drawLegPiece(geo,'leg_upper_'+s,P1B.dark,{side,knee:P1B.gold});
+    parts['leg_lower_'+s]=drawLegPiece(geo,'leg_lower_'+s,P1B.steel,{side,metal:true,boot:P1B.dark,cuff:P1B.gold});
+  }
+  const cp=side
+    ?{rootL:[47.5,69],rootR:[49.5,69],tipL:[38,139],tipR:[50,139],top:69,hem:139}
+    :{rootL:[41,67],rootR:[71,67],tipL:[33,139],tipR:[79,139],top:67,hem:139};
+  return{parts,meta:{sk:{top:97,hem:97,cx:56},cp}};
+},['ผ้าคลุมสีชาดตราสิงโต']);
+
+// =========================================================================
+// หมวกโซน 1A: หมวกเหล็กขอบบิ่นเวลเดรน (V2H ACC · 3 มุม หน้า/ข้าง/หลัง)
+// =========================================================================
+regHat('tw_z1a_hat',(P,H,v)=>{
+  const S=P1A.steel,I=P1A.iron,B=P1A.brass,L=P1A.leather;
+  const cx=H.cx,t=H.top,hw=H.hw;
+  const side=v==='side',back=v==='back';
+  // โดมหมวกเหล็กทหารยาม (Kettle Helm)
+  P.ell(cx,t+6,hw+2,11,S.m,t-6,t+9);
+  P.ell(cx-(side?-1:2),t+4,hw-1,8,S.l,t-5,t+7);
+  P.ell(cx-(side?-2:3),t+2,Math.max(3,hw-5),4,S.h,t-4,t+4);
+  // สันกลางหมวก
+  if(!side)P.r(cx-1,t-5,3,13,S.h);
+  else P.r(cx-2,t-5,4,4,S.h);
+  // ปีกหมวกเหล็กกว้าง (Brim) + รอยบิ่นด้านขวา
+  const bw=side?hw+7:hw+6;
+  P.r(cx-bw,t+8,bw*2,3,I.m);
+  P.r(cx-bw+1,t+7,bw*2-2,2,S.l);
+  // รอยบิ่นบนปีกหมวก
+  P.g.clearRect(Math.round(cx+bw-4),Math.round(t+8),2,3);
+  // สายคาดหมวกทองเหลือง + หมุด
+  P.r(cx-hw-1,t+6,hw*2+2,2,B.m);
+  P.p(cx-hw+2,t+6,B.h);P.p(cx+hw-3,t+6,B.h);
+  if(!back){
+    // สายรัดคางหนัง
+    if(side){P.r(cx-2,t+11,2,12,L.d);}
+    else{P.r(cx-hw-1,t+11,2,11,L.d);P.r(cx+hw-1,t+11,2,11,L.d);}
+  }else{
+    // แผ่นกันท้ายทอยเหล็ก
+    P.r(cx-hw-1,t+11,hw*2+2,7,I.m);
+    P.r(cx-hw,t+13,hw*2,2,S.m);
+  }
+  P.outline('#140d1a');
+  return{clip:t+9};
+},['หมวกเหล็กขอบบิ่นเวลเดรน']);
+
+// =========================================================================
+// หมวกโซน 1B: หมวกเกราะยอดหงอนเวลเดรน (V2H ACC · 3 มุม หน้า/ข้าง/หลัง)
+// =========================================================================
+regHat('tw_z1b_hat',(P,H,v)=>{
+  const S=P1B.steel,Br=P1B.bright,G0=P1B.gold,Cr=P1B.crimson;
+  const cx=H.cx,t=H.top,hw=H.hw;
+  const side=v==='side',back=v==='back';
+  // พู่หงอนขนม้าสีแดงชาดเหนือยอดหมวก (Plume Crest)
+  if(side){
+    P.poly([[cx+3,t-14],[cx-8,t-14],[cx-15,t-4],[cx-14,t+8],[cx-9,t+5],[cx-6,t-6],[cx+4,t-9]],Cr.m);
+    P.poly([[cx+1,t-13],[cx-7,t-13],[cx-12,t-5],[cx-10,t+1],[cx-6,t-7]],Cr.l);
+    P.r(cx-2,t-10,4,5,G0.h);
+  }else{
+    P.ell(cx,t-10,5,7,Cr.m);
+    P.ell(cx-1,t-11,3,5,Cr.l);
+    P.r(cx-2,t-6,4,4,G0.h);
+  }
+  // โดมหมวกอัศวินราชองครักษ์สีน้ำเงินเหล็กขลิบทอง
+  P.ell(cx,t+7,hw+3,12,S.m,t-6,t+12);
+  P.ell(cx-(side?-1:2),t+5,hw,8,Br.l,t-5,t+9);
+  P.ell(cx-(side?-2:3),t+3,Math.max(3,hw-4),4,Br.h,t-4,t+5);
+  // มงกุฎหน้าผากทองคำ (Royal Brow Band)
+  P.r(cx-hw-2,t+6,hw*2+4,3,G0.m);
+  P.r(cx-hw-1,t+6,hw*2+2,1,G0.h);
+  if(!side){
+    P.r(cx-1,t-4,3,13,G0.h); // สันกลางทอง
+    P.r(cx-2,t+4,5,3,G0.h);
+  }
+  // แผ่นกันแก้ม / ท้ายทอย (Barbute Cheek Guards)
+  if(back){
+    P.r(cx-hw-2,t+9,hw*2+4,12,S.m);
+    P.r(cx-hw-1,t+18,hw*2+2,2,G0.l);
+  }else if(side){
+    P.r(cx-hw-2,t+9,hw+3,12,S.m);
+    P.r(cx-hw-1,t+18,hw+2,2,G0.l);
+    P.r(cx+hw-1,t+8,4,3,G0.h); // ยอดกะบังหน้า
+  }else{
+    // กันแก้มซ้าย-ขวาเปิดให้เห็นตา/หน้าฮีโร่ V2H ชัดๆ
+    P.r(cx-hw-2,t+9,5,12,S.m);
+    P.r(cx+hw-3,t+9,5,12,S.m);
+    P.r(cx-hw-1,t+10,2,10,Br.l);
+    P.r(cx+hw-2,t+10,2,10,Br.l);
+    P.r(cx-hw-2,t+19,5,2,G0.l);
+    P.r(cx+hw-3,t+19,5,2,G0.l);
+    // สันจมูกทองสั้น (Nasal Guard)
+    P.r(cx-1,t+8,2,5,G0.h);
+  }
+  P.outline('#140d1a');
+  return{clip:t+9};
+},['หมวกเกราะยอดหงอนเวลเดรน']);
 })();
 </script>
 <script id="tweq-integrate">
