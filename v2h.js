@@ -60,8 +60,25 @@ function step8(ch,old){
 // ชิ้นส่วนมุมเฉียงใช้โครงหน้าและชุดเดียวกับตัวหลัก แยกกระดูกกับฟิสิกส์แต่ละมุม
 function buildTurn8(ch,v,left){
  const key=v+(left?'L':'');if(ch.v[key])return ch.v[key];
- const sp={...ch.sp,_left8:left},base=v==='fr'?'front':v==='br'?'back':v;
- const V=buildView(sp,base,ch.pal),S=V.sp;
+ const sp=left?{...ch.sp,_left8:left}:ch.sp,base=v==='fr'?'front':v==='br'?'back':v;
+ let V,S;
+ if(left){
+  V=buildView(sp,base,ch.pal);S=V.sp;
+ }else{
+  const BV=_baseView(ch,base);
+  if(!diag8(v)){
+   V=BV;S=V.sp;
+   if(!S.wings&&sp.wing&&v==='side'){
+    const W=_baseView(ch,'back').sp.wings;
+    if(W){const w=Math.round(W.w*.41);S.wings=pxSp(w,W.h,55-w,W.y,g=>{g.imageSmoothingEnabled=false;g.drawImage(W.c,0,0,W.w/2,W.h,0,0,w,W.h)})}
+   }
+   ch.v[key]=V;return V;
+  }
+  S=Object.assign({},BV.sp);
+  if(S.hp)S.hp={B:S.hp.B,M:S.hp.M,F:S.hp.F.map(sg=>sg.sp?{...sg}:sg)};
+  if(S.acc)S.acc=S.acc.map(a=>Object.assign({},a));
+  V={view:v,sp:S,S:makeSkeleton(BV.pv,BV.an),hand:BV.hand,pv:BV.pv,an:BV.an,mir:{}};
+ }
  if(diag8(v)){
   const rear=rear8(v);
   function fold(p,ratio,offset){
@@ -76,7 +93,8 @@ function buildTurn8(ch,v,left){
    if(S[n])S[n]=fold(S[n],n.startsWith('mouth')?1:.83,4)
   }
   if(!rear&&S.head){
-   const H=S.head,g=H.c.getContext('2d'),im=g.getImageData(0,0,H.w,H.h),d=im.data;
+   const H0=S.head,hc=mkC(H0.w,H0.h),g=hc.getContext('2d');g.drawImage(H0.c,0,0);
+   const H=S.head={c:hc,x:H0.x,y:H0.y,w:H0.w,h:H0.h},im=g.getImageData(0,0,H.w,H.h),d=im.data;
    const sk=ch.pal,beast=sp.race&&sp.race.startsWith('b_');
    for(let y=10;y<H.h;y++){
     const off=Math.max(0,Math.floor((y-13)*.43));let l=0,r=H.w-1;
@@ -97,7 +115,7 @@ function buildTurn8(ch,v,left){
   for(const a of S.acc||[]){const fa=fold(a,.95,rear?-1:2);a.c=fa.c;a.x=fa.x;a.y=fa.y;a.w=fa.w;a.h=fa.h;}
  }
  if(!S.wings&&sp.wing&&v==='side'){
-  const W=ch.v.back.sp.wings;
+  const W=_baseView(ch,'back').sp.wings;
   if(W){const w=Math.round(W.w*.41);S.wings=pxSp(w,W.h,55-w,W.y,g=>{g.imageSmoothingEnabled=false;g.drawImage(W.c,0,0,W.w/2,W.h,0,0,w,W.h)})}
  }
  V.view=v;ch.v[key]=V;return V
@@ -383,7 +401,7 @@ const CATS={
 };
 
 function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
-function pose(ch,view,an,u){const V=ch.v[view],R3=ch.R3,S=V.S,b=S.bones,pv=V.pv,k=sampleK(an.k,u),tf=view==='side'?.75:.6,O={k,view};
+function pose(ch,view,an,u){const V=ch.v[view]||_baseView(ch,view),R3=ch.R3,S=V.S,b=S.bones,pv=V.pv,k=sampleK(an.k,u),tf=view==='side'?.75:.6,O={k,view};
  // ปืนยิงรัว: แรงดีดต่อนัด (ปากกระบอกเชิด มือถอย ตัวโยก)
  if(an.auto){const a=an.auto;if(u>=a.t0&&u<=a.t1){const n=(u-a.t0)*an.d*a.rate,ph=n%1,kk=a.kick*(1-ph)*(1-ph);O.shotN=Math.floor(n);
   k.W=V3.nrm(V3.add(k.W,[0,kk,0]));k.A=V3.add(k.A,[-kk*9,kk*2,0]);k.P=[k.P[0]-kk*a.body,k.P[1],k.P[2]];k.lean=(k.lean||0)-kk*a.body*2}}
@@ -936,7 +954,8 @@ function charOf(h){const sig=_hSig(h),fc=_CH_FAST.get(h);if(fc&&fc.sig===sig){co
  if(c===null)return null;const L=need(sp);for(const i of L)im(i);if(!L.every(i=>im(i)))return null;
  const pal=skinPal(sp.sk),rg=DATA.rig[sp.sx+'_'+sp.bd],D3={front:{pivots:rg.front.pv,hand:rg.front.hand},side:{pivots:rg.side.pv,hand:rg.side.hand}};
  c={sp,pal,R3:rig3(D3),v:{},w:sp.w?wReg(sp.w):null,fing:pxSp(4,4,0,0,g=>{const o=`rgb(${pal[0]})`,m=`rgb(${pal[3]})`,s=`rgb(${pal[2]})`;g.fillStyle=o;g.fillRect(0,0,4,4);g.fillStyle=m;g.fillRect(1,1,2,2);g.fillStyle=s;g.fillRect(1,2,2,1);g.clearRect(0,0,1,1);g.clearRect(3,3,1,1)})};
- for(const v of['front','side','back'])c.v[v]=buildView(sp,v,pal);CH.set(key,c);if(CH.size>_CH_MAX){const k0=CH.keys().next().value;_freeChar(CH.get(k0));CH.delete(k0)}_CH_FAST.set(h,{sig,key});return c}
+ CH.set(key,c);if(CH.size>_CH_MAX){const k0=CH.keys().next().value;_freeChar(CH.get(k0));CH.delete(k0)}_CH_FAST.set(h,{sig,key});return c}
+function _baseView(ch,v){if(!ch)return null;const bv=v==='fr'?'front':v==='br'?'back':(v==='front'||v==='side'||v==='back'?v:'front');if(!ch.v[bv])ch.v[bv]=buildView(ch.sp,bv,ch.pal);return ch.v[bv]}
 // ---------- อาวุธ ----------
 const mirP=(P,w)=>Object.fromEntries(Object.entries(P).map(([k,v])=>[k,[w-v[0],v[1]]]));
 function wCrop(a,r,mir,clip){const I=im(a);const c=mkC(r[2],r[3]),g=c.getContext('2d');if(mir){g.translate(r[2],0);g.scale(-1,1)}g.drawImage(I,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);if(clip){g.setTransform(1,0,0,1,0,0);g.clearRect(0,clip[0],r[2],clip[1]-clip[0])}return{c,x:0,y:0,w:r[2],h:r[3]}}
@@ -1044,7 +1063,7 @@ function drawBow(g,ch,view,O,S){const W=WP[AN.w];if(!W||!W.spT)return;const bw=O
  const P=p3=>{const d=PV(view,V3.sub(p3,bw.grip3));return[h[0]+d[0],h[1]+d[1]]};const top=P(V3.add(V3.add(bw.grip3,V3.mul(dT,24)),V3.mul(F,-1.8))),bot=P(V3.add(V3.sub(bw.grip3,V3.mul(dB,24)),V3.mul(F,-1.8))),nk=P(bw.nock3);
  if(bw.arrow>.5){const tip=P(V3.add(bw.nock3,V3.mul(F,26)));lineP(g,nk,tip,'#d8cfb4',1);pxl(g,tip[0],tip[1],'#dfe6ee')}lineP(g,top,nk,'#efe6cc',1);lineP(g,nk,bot,'#efe6cc',1);fing(g,ch,h)}
 // ตัวละครทั้งตัว (ลำดับความลึกเหมือนหน้าทดสอบ) · cut = ชิ้นที่ขาดออก (ไม่วาดติดตัว)
-function renderFig(g,ch,view,O,an,S,face,vis){g_=g;AN=an;const V=ch.v[view],k=O.k,hide=n=>vis?vis[n]===false:false;
+function renderFig(g,ch,view,O,an,S,face,vis){g_=g;AN=an;const V=ch.v[view]||_baseView(ch,view),k=O.k,hide=n=>vis?vis[n]===false:false;
  const ho=null,fc=face||k.face||'n',mo=fc==='hp'?'mouth_hp':fc==='o'?'mouth_o':'mouth_n',eyes=rear8(view)?[]:(view==='front'||view==='fr')?[mo,'facial','eyes_'+fc]:[mo,'facial',fc==='z'||fc==='hp'?'eyes_z':'eyes_n'];
  const AC=V.sp.acc||[],hb=V.S.bones.head,clipY=AC.reduce((m,a)=>a.clip!=null?Math.max(m,a.clip):m,-1e9),cw=clipY>-1e9?clipY+(hb.wy-hb.ry):null;
  const hclip=f=>{if(cw==null)return f();g.save();g.beginPath();g.rect(-OXs-50,cw,SCW+100,SCH+100);g.clip();f();g.restore()};
@@ -1205,7 +1224,7 @@ if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][(
  if((!atk&&small&&!o.sh)||_canAtk){const Q=atk?20:(mov?(turn8?36:16):an.n?an.n*6:12),uq=Math.floor(u*Q),key=(an.__id||(an.__id=++ANID))+'|'+uq+'|'+view+'|'+(small?1:0)+(atk?'|a':'');const r=RCm.get(h);
   if(r&&r.key===key&&r.ch===ch)return{cv:r.cv,top:H2+4,d:dd};o.__ck=key}}
   if(an.__pk&&!an.k){const kk=lobbyFrame(ch,o.pk,o.pose||'');an.k=[[0,kk,'lin'],[1,kk]]}
-  S=ch.v[view];const O=pose(ch,view,an,u);if(O.k.nod){S.S.bones.head.dy+=O.k.nod;solve(S.S)}
+  S=ch.v[view]||_baseView(ch,view);const O=pose(ch,view,an,u);if(O.k.nod){S.S.bones.head.dy+=O.k.nod;solve(S.S)}
  try{const bh0=S.S.bones.head;HPF.set(h,{A:O.arm.A.hd.slice(),B:O.arm.B.hd.slice(),EA:O.arm.A.el.slice(),EB:O.arm.B.el.slice(),H:[bh0.wx,bh0.wy],view})}catch(e){}
  const stk=(h.id!=null?h.id:'x')+'|'+view;const FM=cvMap(o.__cv,'fx');let SS=FM.get(h);if(!SS){SS={};FM.set(h,SS)}const ST1=SS[view]||(SS[view]={mir:{},whip:null,tip:[],tsp:0,fx:[],segs:null,lu:-1,lt:now,an:null,lastShot:-1,fired:0,shot:0});const st={[view]:ST1};
  if(turn8&&SS.last8!==view){ST1.px=ST1.py=ST1.hx=ST1.hy=null;ST1.vx=ST1.vy=0;SS.last8=view}const dt=cl((now-ST1.lt)/1000,0,.06);ST1.lt=now;ST1.sc=o.__k||1;weaponMap(view,O,ST1,an);
@@ -1253,7 +1272,7 @@ let PRE0=false,PRE_T=0;function preloadBase(){if(PRE0)return;PRE0=true;const L=[
  for(const i of L)im(i)}
 // โหลดภาพตั้งแต่สคริปต์เริ่ม (ไม่รอ) + ภาพของฮีโร่ทุกตัวในเซฟทันทีที่เซฟพร้อม → ไม่เห็นร่างเก่าแวบ
 preloadBase();{let n=0;const w=()=>{try{if(typeof S!=='undefined'&&S&&Array.isArray(S.h)&&S.h.length){PRE_T=0;preload();return}}catch(e){}if(++n<200)setTimeout(w,100)};w()}
-function preload(){const n=performance.now();if(n-PRE_T<8000)return;PRE_T=n;try{if(typeof S!=='undefined'&&S&&Array.isArray(S.h))for(const h of S.h){if(h&&h.look)for(const i of need(specOf(h)))im(i)}}catch(e){}}
+let PRE_N=-1;function preload(){const n=performance.now(),hn=(typeof S!=='undefined'&&S&&Array.isArray(S.h))?S.h.length:0;if(hn===PRE_N&&n-PRE_T<30000)return;PRE_T=n;PRE_N=hn;try{if(hn)for(const h of S.h){if(h&&h.look)for(const i of need(specOf(h))){const a=DATA.atlas&&DATA.atlas[i];if(a)sh(a[0])}}}catch(e){}}
 const _ch=chibi,WAIT=new WeakMap(),BAD=new WeakSet();
 function pfi(pz,now,h){const n=(PS[pz]&&PS[pz].fr.length)||((G.PXF&&G.PXF.POSE&&G.PXF.POSE[pz]&&G.PXF.POSE[pz].n)||4),f=Math.floor(now/1000*((G.PXF.POSE[pz]||{}).fps||2)+(+h.id||0)*.37);return((f%n)+n)%n}
 chibi=function(c,x,y,s,h,o){o=o||{};if(!h&&(o.col||o.hood)&&!G.PX_OFF&&FAIL<=200&&o.gt==null){const M=G.V2H_MERCH!==0&&merchOf(o);if(M){h=M;o=Object.assign({},o,{view:'f'})}else h=npcOf(o)}if(G.PX_OFF||!h||!h.look||o.gt!=null||!c||!c.drawImage||FAIL>200||BAD.has(h))return _ch.apply(this,arguments);
@@ -1277,7 +1296,7 @@ chibi=function(c,x,y,s,h,o){o=o||{};if(!h&&(o.col||o.hood)&&!G.PX_OFF&&FAIL<=200
 let TY=null;
 try{const _dd=drawDeath;drawDeath=function(c,ty,h,t,X,Y,s,col){TY=ty;try{return _dd.apply(this,arguments)}finally{TY=null}}}catch(e){}
 try{const _hd=px_heroDeath;px_heroDeath=function(c,h,X,Y,s,t,variant,flt){if(!h||!h.look||FAIL>200)return _hd.apply(this,arguments);
- try{const ch=charOf(h);if(!ch)return _hd.apply(this,arguments);const seed=(+h.id||0)*7+1,v=DK[variant]?variant:(G.PXF&&G.PXF.pickDeath?G.PXF.pickDeath(seed):'fall'),view=side()?'side':'front';
+ try{const ch=charOf(h);if(!ch)return _hd.apply(this,arguments);const seed=(+h.id||0)*7+1,v=DK[variant]?variant:(G.PXF&&G.PXF.pickDeath?G.PXF.pickDeath(seed):'fall'),view=side()?'side':'front';_baseView(ch,view);
   const cv=deathDraw(ch,view,DK[v]?v:'fall',t,seed,TY,false);blit(c,cv,X,Y,22*s/H2,1)}catch(e){FAIL++;if(FAIL<3)console.warn('v2h death',e);return _hd.apply(this,arguments)}}}catch(e){}
 // รูปอาวุธในรายการไอเท็ม/คลัง/ร้าน/ประมูล: ใช้ลุคใหม่ของชิ้นนั้น (ไม่ซ้ำกันสักชิ้น)
 const WIC2=new Map();
@@ -1399,7 +1418,7 @@ G.V2H.trim=function(keep){try{const lim=keep==null?(_V2H_MOB?10:24):keep;while(C
 try{document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.V2H&&G.V2H.trim)G.V2H.trim(_V2H_MOB?8:20)})}catch(e){}
 G.V2H.regArmor=(k,def,names)=>{DATA.armor[k]=def;if(names)for(const n of names)ANAME[n]=k;CH.clear()};
 G.V2H.regHat=(k,fn,names)=>{ACC[k]=fn;ACK[k]=k;if(names)for(const n of names)HNAME[n]=k;CH.clear()};
-G.V2H.renderView=(h,view,dir)=>{const ch=charOf(h);if(!ch)return null;const V=turn8?buildTurn8(ch,view,false):ch.v[view==='fr'?'front':view==='br'?'back':view];if(!V)return null;const an=step8(ch,{});const O=pose(ch,view,an,0);const S={mir:{}};const c=mkC(SCW,SCH),g=c.getContext('2d');g.imageSmoothingEnabled=false;renderFig(g,ch,view,O,an,S,'n',null);return {cv:c,d:dir||1};};
+G.V2H.renderView=(h,view,dir)=>{const ch=charOf(h);if(!ch)return null;const V=turn8?buildTurn8(ch,view,false):_baseView(ch,view);if(!V)return null;const an=step8(ch,{});const O=pose(ch,view,an,0);const S={mir:{}};const c=mkC(SCW,SCH),g=c.getContext('2d');g.imageSmoothingEnabled=false;renderFig(g,ch,view,O,an,S,'n',null);return {cv:c,d:dir||1};};
 G.V2H.regWeapon=(k,def,names)=>{DATA.wi[k]=def;if(names)for(const n of names)WNAME[n]=k;CH.clear()};
 G.V2H.AP=AP;G.V2H.PXC=PXC;
 function buildAcc(S,V,view,sp){const L=[];if(sp.ac&&ACK[sp.ac]){const fn=ACC[ACK[sp.ac]];const s=accSprite(fn,{sp:S,an:V.an},view,sp.ac==='catears'?sp.hc:sp.acol);if(s)L.push(s)}

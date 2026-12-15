@@ -6981,10 +6981,10 @@ if(D.body)start();else D.addEventListener('DOMContentLoaded',start);
 // ---------- แทนอิโมจิในข้อความที่วาดบนแคนวาส ----------
 const P=CanvasRenderingContext2D.prototype,_f=P.fillText,_s=P.strokeText;
 function layout(ctx,t){const segs=[];let last=0,m;RX.lastIndex=0;while((m=RX.exec(t))){if(m.index>last)segs.push(t.slice(last,m.index).replace(RXANY,''));segs.push({k:m[1]});last=m.index+m[0].length}if(last<t.length)segs.push(t.slice(last).replace(RXANY,''));
- const fs=parseFloat((/(\d+(?:\.\d+)?)px/.exec(ctx.font)||[0,10])[1]),sz=fs*1.05;let w=0;for(const g of segs)w+=typeof g==='string'?ctx.measureText(g).width:sz+1;return{segs,w,sz,fs}}
+ const fs=parseFloat((/(\d+(?:\.\d+)?)px/.exec(ctx.font)||[0,10])[1]),sz=fs*1.05,ws=[];let w=0;for(const g of segs){const gw=typeof g==='string'?(g?ctx.measureText(g).width:0):sz+1;ws.push(gw);w+=gw}return{segs,ws,w,sz,fs}}
 function draw(ctx,fn,t,x,y,stroke){const L=layout(ctx,t),al=ctx.textAlign;let sx=al==='center'?x-L.w/2:(al==='right'||al==='end')?x-L.w:x;const bl=ctx.textBaseline;
  const top=bl==='top'||bl==='hanging'?y:bl==='middle'?y-L.sz/2:bl==='bottom'||bl==='ideographic'?y-L.sz:y-L.sz*.86;ctx.textAlign='left';
- for(const g of L.segs){if(typeof g==='string'){if(g)fn.call(ctx,g,sx,y);sx+=ctx.measureText(g).width}else{if(!stroke){const ic=PXI.canvasOf(g.k);if(ic){const sm=ctx.imageSmoothingEnabled,fl=ctx.filter;ctx.imageSmoothingEnabled=false;ctx.filter='none';ctx.drawImage(ic,sx,top,L.sz,L.sz);ctx.imageSmoothingEnabled=sm;ctx.filter=fl}}sx+=L.sz+1}}ctx.textAlign=al}
+ for(let i=0;i<L.segs.length;i++){const g=L.segs[i];if(typeof g==='string'){if(g)fn.call(ctx,g,sx,y);sx+=L.ws[i]}else{if(!stroke){const ic=PXI.canvasOf(g.k);if(ic){const sm=ctx.imageSmoothingEnabled,fl=ctx.filter;ctx.imageSmoothingEnabled=false;ctx.filter='none';ctx.drawImage(ic,sx,top,L.sz,L.sz);ctx.imageSmoothingEnabled=sm;ctx.filter=fl}}sx+=L.ws[i]}}ctx.textAlign=al}
 P.fillText=function(t,x,y,mw){if(typeof t==='string'&&has(t))return draw(this,_f,t,x,y,0);return mw==null?_f.call(this,t,x,y):_f.call(this,t,x,y,mw)};
 P.strokeText=function(t,x,y,mw){if(typeof t==='string'&&has(t))return draw(this,_s,t,x,y,1);return mw==null?_s.call(this,t,x,y):_s.call(this,t,x,y,mw)};
 G.PXUI={walk};
@@ -26793,7 +26793,7 @@ if(_ah)c.filter='brightness(1.65)';try{heroDraw(c,a,window.V2H?.turn8?a.x+ox:Mat
    c.fillStyle='#000a';c.fillRect(a.x-9,a.y+3,18,2);c.fillStyle=a.poi>0?'#8adf4a':'#e84a4a';c.fillRect(a.x-9,a.y+3,18*a.hp/a.mx,2);c.fillStyle='#e8c84a';c.fillRect(a.x-9,a.y+5,18*a.st/100,1)}}
  // แสงกลางคืน (ความละเอียดเต็มเท่าเดิม · ใช้หน้ากากแสงพรีเรนเดอร์ 128×128 แทนสร้าง gradient ใหม่ทุกดวงทุกเฟรม)
  if(R.night>0.01){if(!_dgGM){_dgGM=document.createElement('canvas');_dgGM.width=_dgGM.height=128;const gx=_dgGM.getContext('2d'),gg=gx.createRadialGradient(64,64,0,64,64,64);gg.addColorStop(0,'rgba(0,0,0,1)');gg.addColorStop(1,'rgba(0,0,0,0)');gx.fillStyle=gg;gx.fillRect(0,0,128,128)}
- const lt=R.lt,LQ=_dgPerf.low?.25:((window.OPT&&OPT.on&&OPT.lq)||.5),LW=Math.max(1,Math.ceil(W0*LQ)),LH=Math.max(1,Math.ceil(H0*LQ));if(lt.width!==LW||lt.height!==LH){lt.width=LW;lt.height=LH}const l=lt.getContext('2d');l.setTransform(LQ,0,0,LQ,0,0);l.globalCompositeOperation='source-over';l.globalAlpha=1;l.fillStyle=`rgba(6,6,26,${R.night})`;l.fillRect(0,0,W0,H0);l.globalCompositeOperation='destination-out';
+ const lt=R.lt,LQ=_dgPerf.low?.25:((window.OPT&&OPT.on&&OPT.lq)||.5),LW=Math.max(1,Math.ceil(W0*LQ)),LH=Math.max(1,Math.ceil(H0*LQ));if(lt.width!==LW||lt.height!==LH){lt.width=LW;lt.height=LH}const l=R._ltCtx||(R._ltCtx=lt.getContext('2d'));l.setTransform(LQ,0,0,LQ,0,0);l.globalCompositeOperation='source-over';l.globalAlpha=1;l.fillStyle=`rgba(6,6,26,${R.night})`;l.fillRect(0,0,W0,H0);l.globalCompositeOperation='destination-out';
  const _ltA=R._lt||(R._lt=[]);_ltA.length=0;
  const glow=(x,y,r,a)=>{_ltA.push([x,y,r,a]);const X=W0/2+(x-R.cam.x)*k,Y=H0/2+(y-R.cam.y)*k,_rk=r*k;if(X+_rk<=0||X-_rk>=W0||Y+_rk<=0||Y-_rk>=H0)return;l.globalAlpha=a;l.drawImage(_dgGM,X-_rk,Y-_rk,_rk*2,_rk*2)};
  for(let i=0;i<TORCH.length;i++)glow(TORCH[i].x,TORCH[i].y-14,80,.85);if(!R.fout&&MD.fires)for(let i=0;i<MD.fires.length;i++)glow(MD.fires[i][0],MD.fires[i][1],110,.9);if(FO()&&FO().glow)FO().glow(glow,now);for(let i=0;i<R.hs.length;i++){const a=R.hs[i];if(!a.dead&&!a.hid)glow(a.x,a.y-8,a.lead?110:80,a.lead?.85:.7)}glow(C0.x,C0.y,170+Math.sin(now/100)*8,1);if(R.cry&&!R.cry.dead)glow(R.cry.x,R.cry.y-20,90,.8);if(R.done)glow(EX().x,EX().y,140,1);for(let i=0;i<R.fx.length;i++){if(R.fx[i].sum)glow(R.fx[i].x,R.fx[i].y,120,1)}l.globalAlpha=1;
@@ -35226,14 +35226,14 @@ function fbLobbyMap(lv,atk){fbPos();const W=800,H=640,{cv,c,B}=fbCapture(lv);
   for(let i=0;i<W*H;i++){const d=Math.abs(A[i*4]-Bd[i*4])+Math.abs(A[i*4+1]-Bd[i*4+1])+Math.abs(A[i*4+2]-Bd[i*4+2]);if(d>48){const x=i%W,y=(i/W)|0;if(((x-FB_CORE.x)/56)**2+((y-FB_CORE.y+6)/44)**2>1)mk[i]=1}}
   const seen=new Uint8Array(W*H),st=[];for(let i0=0;i0<W*H;i0++){if(!mk[i0]||seen[i0])continue;let x0=W,y0=H,x1=0,y1=0;const P=[];st.push(i0);seen[i0]=1;
    while(st.length){const i=st.pop(),x=i%W,y=(i/W)|0;P.push(i);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(const n of[i-1,i+1,i-W,i+W,i-W-1,i-W+1,i+W-1,i+W+1]){if(n<0||n>=W*H||seen[n]||!mk[n])continue;if(Math.abs((n%W)-x)>1)continue;seen[n]=1;st.push(n)}}
-   if(P.length<20||y1-y0<8||x1-x0>140)continue;DYN.push({x0,y0,x1,y1,P})}}catch(e){}
+   if(P.length<20||y1-y0<8||x1-x0>140)continue;DYN.push({x0,y0,x1,y1,P})}bg.width=0;bg.height=0}catch(e){}
  // 2.28.0 ลอบบี้ v3: ตารางเดิน (lbnav) จากตัวสร้างแมพรวมพร็อพทุกชิ้นไว้แล้ว → ไม่ต้องบล็อกฐานวัตถุที่ตรวจจากภาพซ้ำ (เดิมไปบล็อกปลายสะพานทุกแห่ง ฝั่งเราข้ามแม่น้ำไม่ได้)
  if(!window.LB3)for(const o of DYN){for(let x=o.x0;x<=o.x1;x+=4)for(let y=o.y1-4;y<=o.y1;y+=2){const[i,j]=cell(x,y);setN(i,j,'1')}}
  clr(FB_PT.x,FB_PT.y-22,26,16);clr(FB_CORE.x,FB_CORE.y,30,18);
  // ---- ชั้นบัง: พื้นหลัง (คำนวณไว้) + วัตถุบนลาน + อาคาร
  const SO=fbStaticOcc(),OCC=SO.occ.map(o=>o.slice()),atl=document.createElement('canvas');atl.width=1024;atl.height=SO.atl.height+1600;const ac=atl.getContext('2d');ac.drawImage(SO.atl,0,0);let ax=0,ay=SO.atl.height+1,rh=0;const FIRES=[];
  const put=(src,sx,sy,bw,bh,base)=>{if(ax+bw>1024){ax=0;ay+=rh+1;rh=0}if(ay+bh>=atl.height)return;ac.drawImage(src,sx,sy,bw,bh,ax,ay,bw,bh);OCC.push([ax,ay,bw,bh,sx,sy,base]);ax+=bw+1;rh=Math.max(rh,bh)};
- {const mc=document.createElement('canvas');mc.width=W;mc.height=H;const mx=mc.getContext('2d');mx.fillStyle='#fff';for(const o of DYN){for(const i of o.P)mx.fillRect(i%W,(i/W)|0,1,1);put(mc,o.x0,o.y0,o.x1-o.x0+1,o.y1-o.y0+1,o.y1+1)}}
+ {const mc=document.createElement('canvas');mc.width=W;mc.height=H;const mx=mc.getContext('2d');mx.fillStyle='#fff';for(const o of DYN){for(const i of o.P)mx.fillRect(i%W,(i/W)|0,1,1);put(mc,o.x0,o.y0,o.x1-o.x0+1,o.y1-o.y0+1,o.y1+1)}mc.width=0;mc.height=0}
  for(const b of B){const{t,tc,d,x,y}=b;
   let x0=W,y0=H,x1=0,y1=0;try{const sx0=Math.max(0,x-d.hw-80|0),sy0=Math.max(0,y-d.h-d.hh-160|0),im=tc.getImageData(sx0,sy0,Math.min(W-sx0,(d.hw+80)*2|0),Math.min(H-sy0,(d.h+d.hh+190)|0));for(let j=0;j<im.height;j++)for(let i=0;i<im.width;i++)if(im.data[(j*im.width+i)*4+3]>8){if(i+sx0<x0)x0=i+sx0;if(i+sx0>x1)x1=i+sx0;if(j+sy0<y0)y0=j+sy0;if(j+sy0>y1)y1=j+sy0}}catch(e){}
   if(x1<=x0||y1<=y0){x0=x-d.hw-6;x1=x+d.hw+6;y0=y-d.h-d.hh-20;y1=y+d.hh+4}const bw=x1-x0+1,bh=y1-y0+1;
@@ -35245,7 +35245,7 @@ function fbLobbyMap(lv,atk){fbPos();const W=800,H=640,{cv,c,B}=fbCapture(lv);
   for(let n=0;n<14;n++){const px0=x+rnd(-d.hw-8,d.hw+8),py0=y+rnd(-2,d.hh+8);c.fillStyle=pick(['#3a2a20','#4a3626','#2a2420','#5a4a3a','#1a1412']);c.fillRect(px0|0,py0|0,rnd(2,5)|0,rnd(1,3)|0)}
   for(let n=0;n<3;n++)FIRES.push([x0+bw*rnd(.15,.85),y0+bh*rnd(.2,.7)]);
   put(t,x0,y0,bw,bh,Math.round(y+d.hh*.4));
-  for(let j=0;j<nav.length;j++)for(let i=0;i<nav[0].length;i++){const X=i*NCX+4,Y=j*NCX+4;if(Math.abs(X-x)/(d.hw+3)+Math.abs(Y-y)/(d.hh+3)<1)nav[j][i]='1'}}
+  for(let j=0;j<nav.length;j++)for(let i=0;i<nav[0].length;i++){const X=i*NCX+4,Y=j*NCX+4;if(Math.abs(X-x)/(d.hw+3)+Math.abs(Y-y)/(d.hh+3)<1)nav[j][i]='1'}t.width=0;t.height=0}
  // พื้นไหม้ เศษซาก ลูกธนู คราบเลือด กระจายทั่วลาน
  for(let n=0;n<90;n++){const i=(Math.random()*nav[0].length)|0,j=(Math.random()*nav.length)|0;if(nav[j][i]!=='0')continue;const x=i*NCX+4,y=j*NCX+4;
   const r=Math.random();if(r<.35){c.fillStyle='rgba(10,6,6,.32)';c.beginPath();c.ellipse(x,y,rnd(6,16),rnd(3,7),0,0,7);c.fill();c.fillStyle='rgba(10,6,6,.28)';c.beginPath();c.ellipse(x+rnd(-4,4),y,rnd(3,8),rnd(2,4),0,0,7);c.fill()}
@@ -42906,8 +42906,8 @@ chibi=function(c,x,y,s,h,o){o=o||{};if(!X.on||G.PX_OFF||!h||!c||!c.getTransform|
   /* [2] ป้ายชื่อในลอบบี้ (lbl): วาดเส้นขอบ+ข้อความ+ฟิลเตอร์ลงแคชครั้งเดียว แล้วแปะภาพ (เดิมทำ strokeText+จัดวางอีโมจิ+ฟิลเตอร์ใหม่ทุกป้ายทุกเฟรม) */
   const LC=new Map(),LMAX=450;
   G.OPTLBL=function(gx,s,x,y,f,c){try{if(s==null)return true;s=String(s);if(/undefined|NaN/.test(s)){s=s.replace(/\s*(undefined|NaN)\s*/g,' ').trim();if(!s)return true}const t=gx.getTransform();if(Math.abs(t.b)>1e-6||Math.abs(t.c)>1e-6||t.a<=0||t.d<=0)return false;
-    const q=Math.min(2.5,Math.max(.5,Math.round(Math.max(t.a,t.d)*2)/2)),font=`bold ${f}px sans-serif`,fc=c||'#fff',bl=gx.textBaseline,k=f+'|'+fc+'|'+bl+'|'+q+'|'+s;let e=LC.get(k);
-    if(e){LC.delete(k);LC.set(k,e);OPT.stat.hit++}else{OPT.stat.miss++;const cv=document.createElement('canvas'),cc=cv.getContext('2d');cc.font=font;const w=Math.ceil(cc.measureText(s).width+f*4+8),h=Math.ceil(f*4+8);
+    const fq=Math.max(1,Math.round((+f||8)*4)/4),q=Math.min(2.5,Math.max(.5,Math.round(Math.max(t.a,t.d)*2)/2)),font=`bold ${fq}px sans-serif`,fc=c||'#fff',bl=gx.textBaseline,k=fq+'|'+fc+'|'+bl+'|'+q+'|'+s;let e=LC.get(k);
+    if(e){LC.delete(k);LC.set(k,e);OPT.stat.hit++}else{OPT.stat.miss++;const cv=document.createElement('canvas'),cc=cv.getContext('2d');cc.font=font;const w=Math.ceil(cc.measureText(s).width+fq*4+8),h=Math.ceil(fq*4+8);
       cv.width=Math.ceil(w*q);cv.height=Math.ceil(h*q);cc.scale(q,q);cc.font=font;cc.textAlign='center';cc.textBaseline=bl;cc.lineWidth=2;cc.strokeStyle='#000c';cc.strokeText(s,w/2,h/2);cc.fillStyle=fc;FD.set.call(cc,EM);_fill.call(cc,s,w/2,h/2);FD.set.call(cc,'none');
       e={cv,w,h};LC.set(k,e);if(LC.size>LMAX){const k0=LC.keys().next().value,o0=LC.get(k0);if(o0&&o0.cv){o0.cv.width=0;o0.cv.height=0}LC.delete(k0)}}
     gx.font=font;gx.textAlign='center';gx.lineWidth=2;gx.strokeStyle='#000c';gx.fillStyle=fc;const sm=gx.imageSmoothingEnabled;gx.imageSmoothingEnabled=true;gx.drawImage(e.cv,x-e.w/2,y-e.h/2,e.w,e.h);gx.imageSmoothingEnabled=sm;return true}catch(err){return false}};
@@ -55475,7 +55475,7 @@ if(G.DG&&typeof G.DG.open==='function'){
 }
 })();
 </script>
-<script src="v2h.js?v=2871perf2"></script>
+<script src="v2h.js?v=2871perf3"></script>
 <script>
 (function(){const G=window;if(!G.V2H||typeof chibi!=='function')return;
 const mkLook=(h,o)=>{const c=(o&&o.col)||'#5a5068';return{sk:'#e7c09c',hc:(o&&o.hair)||'#3a2a1a',ec:'#ddd',ot:'tunic',cl:[c,c],hs:'short',ac:(o&&o.hood)?'hood':'none'}};
