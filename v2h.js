@@ -579,7 +579,13 @@ let _V2H_PREFIX=_V2H_CANDS[0];
 const _v2hUrl=(p,s)=>p+'s'+String(s).padStart(2,'0')+'.webp?v='+_V2H_VER;
 const SH=[],IM=[];
 function sh(s){if(s==null||s<0||s>=DATA.sheetCount)return null;let o=SH[s];if(!o){o=SH[s]=new Image();o.decoding='async';let ci=Math.max(0,_V2H_CANDS.indexOf(_V2H_PREFIX));o.onerror=function(){ci++;if(ci<_V2H_CANDS.length)o.src=_v2hUrl(_V2H_CANDS[ci],s);else o.onerror=null};o.onload=function(){if(ci>=0&&ci<_V2H_CANDS.length)_V2H_PREFIX=_V2H_CANDS[ci];o.onload=o.onerror=null};o.src=_v2hUrl(_V2H_PREFIX,s)}return o.complete&&o.naturalWidth?o:null}
-function im(i){if(i==null||i<0||i>=DATA.imgCount)return null;let o=IM[i];if(o)return o;const a=DATA.atlas&&DATA.atlas[i];if(!a)return null;const S=sh(a[0]);if(!S)return null;const c=document.createElement('canvas');c.width=a[3];c.height=a[4];c.getContext('2d').drawImage(S,a[1],a[2],a[3],a[4],0,0,a[3],a[4]);IM[i]=c;return c}
+/* V2H_IOS_MEM_FIX */
+const _V2H_MOB=(()=>{try{return /iP(ad|hone|od)|Android|Mobile/i.test(navigator.userAgent||'')||innerWidth<900}catch(e){return false}})();
+const _IM_MAX=_V2H_MOB?72:160,_CH_MAX=_V2H_MOB?18:48,_WIC_MAX=_V2H_MOB?120:300;
+const _IM_LRU=new Map();
+function _freeCv(c){try{if(c&&c.tagName==='CANVAS'&&!c._keep){c.width=0;c.height=0}}catch(e){}}
+function _freeChar(ch){try{if(!ch)return;if(ch.fing)_freeCv(ch.fing.c);if(ch.v)for(const vk in ch.v){const V=ch.v[vk];if(!V||!V.sp)continue;const S=V.sp;for(const k in S){const p=S[k];if(!p)continue;if(p.c)_freeCv(p.c);else if(Array.isArray(p))for(const x of p)if(x&&x.c)_freeCv(x.c);else if(k==='hp'){for(const sd of['B','M','F'])if(p[sd])for(const sg of p[sd]){if(sg.sp)_freeCv(sg.sp.c);if(sg.links)for(const l of sg.links)if(l.sp)_freeCv(l.sp.c)}}else if(k==='skp'&&p.parts){for(const pk in p.parts)if(Array.isArray(p.parts[pk]))for(const r of p.parts[pk])if(r&&r.c)_freeCv(r.c)}else if(k==='cape'&&p.seg){for(const r of p.seg)if(r&&r.c)_freeCv(r.c)}}}}catch(e){}}
+function im(i){if(i==null||i<0||i>=DATA.imgCount)return null;let o=IM[i];if(o){if(!o._keep&&_IM_LRU.has(i)){_IM_LRU.delete(i);_IM_LRU.set(i,o)}return o}const a=DATA.atlas&&DATA.atlas[i];if(!a)return null;const S=sh(a[0]);if(!S)return null;const c=document.createElement('canvas');c.width=a[3];c.height=a[4];c.getContext('2d').drawImage(S,a[1],a[2],a[3],a[4],0,0,a[3],a[4]);IM[i]=c;_IM_LRU.set(i,c);if(_IM_LRU.size>_IM_MAX){const k0=_IM_LRU.keys().next().value;const old=_IM_LRU.get(k0);_IM_LRU.delete(k0);if(old&&!old._keep){_freeCv(old);IM[k0]=null}}return c}
 const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
 const hexRGB=h=>{h=String(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h.slice(0,6),16)||0;return[(n>>16)&255,(n>>8)&255,n&255]};
 const okHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:null;
@@ -627,7 +633,7 @@ const OTM={tunic:'base_tunic',vest:'base_shirt',coat:'drop_leather_02',leather:'
  a_scholar:'drop_robe_05',a_shroud:'gacha_cloak_02',a_wander:'base_cape_s',a_warden:'drop_plate_08',b_hunter:'gacha_leather_01',b_tribal:'rb_goblin',d_infernal:'gacha_plate_05',d_ritual:'rb_succubus',_x:0};
 const OTM0={knight:'drop_plate_02',plate:'drop_plate_01',armor:'drop_plate_01',darkknight:'drop_plate_06',samurai:'drop_plate_03',robe:'drop_robe_01',priest:'drop_robe_02',warlock:'drop_robe_05',battlemage:'drop_robe_04',kimono:'drop_robe_03',monk:'drop_robe_00',dancer:'drop_robe_00',
  leather:'drop_leather_01',assassin:'drop_leather_03',ranger:'drop_leather_02',cloak:'gacha_cloak_00',coat:'drop_leather_02',noble:'drop_leather_04',royal:'drop_leather_05',tunic:'drop_leather_00',vest:'drop_leather_00',rags:'drop_leather_00',berserker:'drop_leather_03',pirate:'drop_leather_02',smith:'drop_leather_01'};
-const ANAME={},WNAME={},WGAME={};for(const k in DATA.armor)if(DATA.armor[k].n)ANAME[DATA.armor[k].n]=k;for(const k in DATA.wi){const w=DATA.wi[k];if(w.name)WNAME[w.name]=k;if(w.game)WGAME[w.game]=k}
+const ANAME={},WNAME={},WGAME={},HNAME={};for(const k in DATA.armor)if(DATA.armor[k].n)ANAME[DATA.armor[k].n]=k;for(const k in DATA.wi){const w=DATA.wi[k];if(w.name)WNAME[w.name]=k;if(w.game)WGAME[w.game]=k}
 const APRE=[['ชุดเกราะ','drop_leather'],['เกราะหนัง','gacha_leather'],['เสื้อคลุมเวท','gacha_robe'],['เสื้อคลุม','drop_robe'],['ผ้าคลุม','gacha_cloak'],['เกราะเหล็ก','gacha_plate'],['เกราะ','drop_plate']];
 const itm=id=>{try{return id!=null&&typeof itemOf==='function'?itemOf(id):null}catch(e){return null}};
 function armorOf(h,L){const it=itm(h.eqp&&h.eqp.a);if(it&&it.n){if(ANAME[it.n])return ANAME[it.n];const g=String(cl(+it.g||0,0,10)).padStart(2,'0');for(const[p,k]of APRE)if(it.n.indexOf(p)===0&&DATA.armor[k+'_'+g])return k+'_'+g}
@@ -653,6 +659,7 @@ function specOf(h){if(h._npc)return npcSpec(h);const L=h.look||{},id=+(L.dgn&&L.
  if(L.ac==='eyepatch')sp.ey=11;else if(L.mk==='scar')sp.ey=10;
  sp.ec2=okHex(L.ec2);sp.equipped=!!itm(h.eqp&&h.eqp.a);
  if(L.kid)sp.fh='none';
+ const _hd=itm(h.eqp&&h.eqp.hd);if(_hd&&_hd.n&&HNAME[_hd.n])sp.ac=HNAME[_hd.n];
  return sp}
 // NPC (พ่อค้า ทหาร ทูต มาสเตอร์ ฯลฯ): ร่าง v2 · สีชุดตามสีเดิมของ NPC (o.col) · ฮู้ด = ผ้าคลุม · ถืออาวุธตามประเภทเดิม
 const NPCS=new Map();
@@ -927,7 +934,7 @@ function charOf(h){const sp=specOf(h),key=JSON.stringify(sp);let c=CH.get(key);i
  if(c===null)return null;const L=need(sp);for(const i of L)im(i);if(!L.every(i=>im(i)))return null;
  const pal=skinPal(sp.sk),rg=DATA.rig[sp.sx+'_'+sp.bd],D3={front:{pivots:rg.front.pv,hand:rg.front.hand},side:{pivots:rg.side.pv,hand:rg.side.hand}};
  c={sp,pal,R3:rig3(D3),v:{},w:sp.w?wReg(sp.w):null,fing:pxSp(4,4,0,0,g=>{const o=`rgb(${pal[0]})`,m=`rgb(${pal[3]})`,s=`rgb(${pal[2]})`;g.fillStyle=o;g.fillRect(0,0,4,4);g.fillStyle=m;g.fillRect(1,1,2,2);g.fillStyle=s;g.fillRect(1,2,2,1);g.clearRect(0,0,1,1);g.clearRect(3,3,1,1)})};
- for(const v of['front','side','back'])c.v[v]=buildView(sp,v,pal);CH.set(key,c);if(CH.size>48)CH.delete(CH.keys().next().value);return c}
+ for(const v of['front','side','back'])c.v[v]=buildView(sp,v,pal);CH.set(key,c);if(CH.size>_CH_MAX){const k0=CH.keys().next().value;_freeChar(CH.get(k0));CH.delete(k0)}return c}
 // ---------- อาวุธ ----------
 const mirP=(P,w)=>Object.fromEntries(Object.entries(P).map(([k,v])=>[k,[w-v[0],v[1]]]));
 function wCrop(a,r,mir,clip){const I=im(a);const c=mkC(r[2],r[3]),g=c.getContext('2d');if(mir){g.translate(r[2],0);g.scale(-1,1)}g.drawImage(I,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);if(clip){g.setTransform(1,0,0,1,0,0);g.clearRect(0,clip[0],r[2],clip[1]-clip[0])}return{c,x:0,y:0,w:r[2],h:r[3]}}
@@ -1272,7 +1279,7 @@ function wKeyOfItem(it){if(!it||!it.wt)return null;return(it.n&&WNAME[it.n])||WG
 function wIconURL(it,bg){const k=wKeyOfItem(it);if(!k)return null;const ck=k+'|'+(bg?1:0);if(WIC2.has(ck))return WIC2.get(ck);const w=DATA.wi[k],I=im(w.a);if(!I)return null;
  const cv=mkC(96,96),c=cv.getContext('2d'),g=it.g|0,SG=typeof SGC!=='undefined'?SGC:['#8a8a8a'];if(bg){const gd=c.createRadialGradient(48,48,4,48,48,52);gd.addColorStop(0,(SG[g]||'#888')+'66');gd.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gd;c.fillRect(0,0,96,96)}
  const r=w.rect,face=w.orient==='face',rot=face?0:w.orient==='right'?-Math.PI/4:Math.PI/4,L=face?Math.max(r[2],r[3]):Math.hypot(r[2],r[3])*.72+Math.min(r[2],r[3])*.5,sc=Math.max(1,Math.floor(84/Math.max(1,L)*2)/2);
- c.imageSmoothingEnabled=false;c.translate(48,48);c.rotate(rot);c.scale(sc,sc);c.drawImage(I,r[0],r[1],r[2],r[3],-r[2]/2,-r[3]/2,r[2],r[3]);const u=cv.toDataURL();WIC2.set(ck,u);return u}
+ c.imageSmoothingEnabled=false;c.translate(48,48);c.rotate(rot);c.scale(sc,sc);c.drawImage(I,r[0],r[1],r[2],r[3],-r[2]/2,-r[3]/2,r[2],r[3]);const u=cv.toDataURL();cv.width=0;cv.height=0;WIC2.set(ck,u);if(WIC2.size>_WIC_MAX)WIC2.delete(WIC2.keys().next().value);return u}
 try{const _wi=wIcon;wIcon=function(it){try{const u=it&&wIconURL(it,true);if(u){const g=it.g|0,SG=typeof SGC!=='undefined'?SGC:['#8a8a8a'],C=SG[g]||'#888';
   return`<img src="${u}" alt="" style="width:40px;height:40px;vertical-align:middle;border-radius:8px;background:#0007;border:1.5px solid ${C};box-shadow:0 0 ${g>=4?6+g:0}px ${C}88;margin-right:4px">`}}catch(e){}return _wi.apply(this,arguments)}}catch(e){}
 G.V2H_wIcon=(c,it,x,y,size)=>{const u=wIconURL(it,false);if(!u)return false;let I=WIC2.get('img|'+u);if(!I){I=new Image();I.src=u;WIC2.set('img|'+u,I)}if(!I.complete)return false;c.save();c.imageSmoothingEnabled=false;c.drawImage(I,x-size/2,y-size/2,size,size);c.restore();return true};
@@ -1380,6 +1387,13 @@ for(const [name,rows] of Object.entries({freckle:['a..a.','..a..'],plaster:['..b
  }
 }
 
+G.V2H.addCanvas=cv=>{if(cv)cv._keep=1;const i=DATA.imgCount!=null?DATA.imgCount++:(DATA.img?DATA.img.length:0);if(DATA.img)DATA.img.push('');IM[i]=cv;return i};
+G.V2H.trim=function(keep){try{const lim=keep==null?(_V2H_MOB?10:24):keep;while(CH.size>lim){const k0=CH.keys().next().value;_freeChar(CH.get(k0));CH.delete(k0)}for(const[k,cv]of _IM_LRU){if(cv&&!cv._keep){_freeCv(cv);IM[k]=null}}_IM_LRU.clear();while(WIC2.size>Math.min(60,_WIC_MAX))WIC2.delete(WIC2.keys().next().value);return{ch:CH.size,im:_IM_LRU.size,wic:WIC2.size}}catch(e){return null}};
+try{document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.V2H&&G.V2H.trim)G.V2H.trim(_V2H_MOB?8:20)})}catch(e){}
+G.V2H.regArmor=(k,def,names)=>{DATA.armor[k]=def;if(names)for(const n of names)ANAME[n]=k;CH.clear()};
+G.V2H.regHat=(k,fn,names)=>{ACC[k]=fn;ACK[k]=k;if(names)for(const n of names)HNAME[n]=k;CH.clear()};
+G.V2H.regWeapon=(k,def,names)=>{DATA.wi[k]=def;if(names)for(const n of names)WNAME[n]=k;CH.clear()};
+G.V2H.AP=AP;G.V2H.PXC=PXC;
 function buildAcc(S,V,view,sp){const L=[];if(sp.ac&&ACK[sp.ac]){const fn=ACC[ACK[sp.ac]];const s=accSprite(fn,{sp:S,an:V.an},view,sp.ac==='catears'?sp.hc:sp.acol);if(s)L.push(s)}
  if(sp.ac2&&ACK[sp.ac2]){const s=accSprite(ACC[ACK[sp.ac2]],{sp:S,an:V.an},view,sp.acol2);if(s)L.push(s)}
  if(sp.mk2&&MKK[sp.mk2]){const s=accSprite(ACC[MKK[sp.mk2]],{sp:S,an:V.an},view);if(s)L.push(s)}return L}
