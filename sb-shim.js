@@ -64,11 +64,11 @@
       else if(BAD[st]){c.ok=false;c.down=true;clearTimeout(c.rt);c.rt=setTimeout(function(){if(c.dead||c.ok||c.ch!==x)return;try{sb.removeChannel(x)}catch(e){}chBuild(col,c)},st==='CLOSED'?2500:12000)}})}
   function chOn(col,f){var c=CH[col];if(!c){c=CH[col]={subs:[],ch:null,gen:0,ok:false,down:false};chBuild(col,c)}
     c.subs.push(f);return function(){var i=c.subs.indexOf(f);if(i>=0)c.subs.splice(i,1);if(!c.subs.length){c.dead=true;clearTimeout(c.rt);try{sb.removeChannel(c.ch)}catch(e){}delete CH[col]}}}
-  /* โหลดใหม่ทุกตัวที่ฟังอยู่: ตอนกลับเข้าแอป ตอนเน็ตกลับมา และทุก 90 วิ (กันพลาดข้อความ) */
-  var RFT=0;function refreshAll(){if(Date.now()-RFT<3000)return;RFT=Date.now();for(var k in CH){var c=CH[k];if(!c.ok&&!c.dead){try{sb.removeChannel(c.ch)}catch(e){}chBuild(k,c)}chKick(c)}for(var r in RM){var R=RM[r];if(R&&!R.joined&&!R.dead)hubRe(R,r,1)}if(ROOMX&&ROOMX.fix)ROOMX.fix()}
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(refreshAll,400)});
-  window.addEventListener('online',function(){setTimeout(refreshAll,800)});
-  setInterval(function(){if(document.visibilityState==='visible'){RFT=0;refreshAll()}},90000);
+  /* 2.88.2: ลดการยิง dget/q ซ้ำซ้อน — ช่อง Realtime ที่ยังเชื่อมปกติ (c.ok) รับข้อมูลสดอยู่แล้ว ไม่ต้องสั่งโหลดใหม่ทุก 90 วิ · โหลดซ้ำเฉพาะตอนช่องหลุด เน็ตกลับมา หรือพับแอปเกิน 60 วิ */
+  var RFT=0,HID=0;function refreshAll(kickLive){if(Date.now()-RFT<15000)return;RFT=Date.now();for(var k in CH){var c=CH[k];if(!c.ok&&!c.dead){try{sb.removeChannel(c.ch)}catch(e){}chBuild(k,c);chKick(c)}else if(kickLive&&!c.dead){chKick(c)}}for(var r in RM){var R=RM[r];if(R&&!R.joined&&!R.dead)hubRe(R,r,1)}if(ROOMX&&ROOMX.fix)ROOMX.fix()}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){HID=Date.now()}else if(document.visibilityState==='visible'){var longAway=HID&&(Date.now()-HID>60000);HID=0;setTimeout(function(){refreshAll(longAway)},500)}});
+  window.addEventListener('online',function(){RFT=0;setTimeout(function(){refreshAll(true)},800)});
+  setInterval(function(){if(document.visibilityState==='visible'){refreshAll(false)}},300000);
   /* โควตาสถานะออนไลน์ของ Supabase: เครื่องละไม่เกิน 5 ครั้งต่อ 30 วิ (เกินแล้วเซิร์ฟปิดช่องทิ้ง) → คุมไว้ 4 ครั้ง รวมทุกช่อง · ส่งค่าล่าสุดเท่านั้น */
   var PQ={h:[],q:[],t:null};
   function presCall(key,fn){var i;for(i=0;i<PQ.q.length;i++)if(PQ.q[i].k===key){PQ.q[i].f=fn;break}if(i===PQ.q.length)PQ.q.push({k:key,f:fn});presPump()}
