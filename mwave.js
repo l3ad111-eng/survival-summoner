@@ -606,7 +606,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })(window);
 
 /* ============================================================================
- * Monster Wave — Step 3 & 4 (v2.90.18):
+ * Monster Wave — Step 3 & 4 (v2.90.20):
  * - 200-Wave Combat Engine (1-to-1 Tower Floors 1-200 + Real Tower mobDraw)
  * - Live Tower heroDraw() Combat Animations (Walk, 6-Frame Swing, Hurt, V2H)
  * - Real Tower Hero Skills (skl(h) + SK170 + SKX colors + DGSFX + Skill Banners)
@@ -1077,6 +1077,13 @@ function mwNtDing(k){
   }catch(e){}
 }
 
+function mwPlayBgm(sceneId, fade){
+  try{
+    if(G.AU&&typeof G.AU.play==='function'){G.AU.play(sceneId,fade||0.7);return}
+    if(G.BGM2&&typeof G.BGM2.play==='function'){G.BGM2.play(sceneId,fade||0.7)}
+  }catch(e){}
+}
+
 const MW_CORNER_SVG=(cls)=>`<svg class="mc ${cls}" viewBox="0 0 34 34" fill="none"><path d="M2 32C2 20 5 14 10 10C14 5 20 2 32 2L28 6C21 6 16 8 12 12C8 16 6 21 6 28Z" fill="#f7f2ff"/><path d="M0 16C4 14 7 11 9 7C11 4 13 1 16 0C13 5 10 9 6 12C4 14 2 15 0 16Z" fill="#ffffff"/><path d="M3 22C7 19 10 16 13 13C16 10 19 7 22 3" stroke="#e9dcff" stroke-width="1.3" stroke-linecap="round"/><circle cx="11.5" cy="11.5" r="2.2" fill="#170e22" stroke="#f7f2ff" stroke-width="1.2"/><path d="M18 8L20 5L22 8L20 10Z" fill="#ffffff"/><path d="M8 18L5 20L8 22L10 20Z" fill="#ffffff"/></svg>`;
 
 function showBanner(title, sub, dur, kind){
@@ -1128,6 +1135,8 @@ function startWave(w){
   if(RUN.elBreak)RUN.elBreak.style.display='none';
   if(RUN.elCd)RUN.elCd.classList.remove('show');
   try{if(window.DGSFX&&DGSFX.wave)DGSFX.wave()}catch(e){}
+  const _z=Math.min(20,Math.max(1,Math.ceil(w/10)));
+  mwPlayBgm('dgz'+_z,0.8);
   const tag=w%10===0?' · บอสใหญ่!':w%5===0?' · มินิบอส!':'';
   const kind=w%10===0?'c':w%5===0?'c':'w';
   showBanner(`เริ่มเวฟ ${w}/${MAX_WAVE} · ${built.roster.title}${tag}`,`มอนหอคอยชั้น ${w} (${built.roster.allKeys.length} ชนิด · ${WAVE_MOBS} ตัว) · ${WX[RUN.wx][1]} ${WX[RUN.wx][2]}`,3.0,kind);
@@ -1142,6 +1151,7 @@ function pickActiveGates(w){
 
 function startBreak(milestone){
   RUN.ph='break';
+  mwPlayBgm('town_day',0.9);
   RUN.breakTimer=BREAK_TIME;
   const nextWx=pickWx(RUN.wx);
   RUN.wx=nextWx;
@@ -1357,6 +1367,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
     }
 
     if(ok){
+      try{if(window.DGSFX&&typeof DGSFX.cast==='function')DGSFX.cast(u,s)}catch(e){}
       s.cl=Math.max(2.6, (s.cd||4.5)*0.85);
       if(u.mag)u.mp=Math.max(0, u.mp-cost);
       else u.st=Math.max(0, u.st-cost);
@@ -1499,6 +1510,8 @@ function stepSim(dt){
         RUN.mobs.push(m);
         triggerGateOpen(gate);
         if(entry.kind==='boss'||entry.kind==='miniboss'){
+          try{if(window.DGSFX&&typeof DGSFX.spawn==='function')DGSFX.spawn(m,m.k,true)}catch(e){}
+          if(entry.kind==='boss')mwPlayBgm('boss',0.6);
           RUN.bossSpawned=true;
           RUN.activeBoss=m;
           const lbl=entry.kind==='boss'?`⚠ บอสใหญ่หอคอยชั้น ${RUN.wave}!`:`⚠ มินิบอสหอคอยชั้น ${RUN.wave}!`;
@@ -1595,6 +1608,7 @@ function stepSim(dt){
         const atkCol=crit?'#ffe066':u.rl==='mage'?'#b894ff':u.rl==='healer'?'#98ffb8':u.wp==='gun'?'#ffdf78':u.wp==='bow'?'#f0e2b6':'#fff0d6';
         try{if(window.DGSFX&&typeof DGSFX.hit==='function')DGSFX.hit(u,target,dmg)}catch(e){}
         if(u.rng>80){
+          try{if(window.DGSFX&&typeof DGSFX.shot==='function')DGSFX.shot(u)}catch(e){}
           RUN.fx.push({ty:'tbolt',x:u.x,y:u.y-16,t2:target,tx:target.x,ty2:target.y-14,col:atkCol,sz:u.rl==='mage'?7:u.wp==='gun'?5.5:4.5,life:0.24,mx:0.24});
         }else if(u.wp==='spear'){
           const an=Math.atan2((target.y-14)-(u.y-14),target.x-u.x);
@@ -1645,16 +1659,19 @@ function stepSim(dt){
       m.dir=Math.cos(ang)>=0?1:-1;
     }else if(m.cd<=0){
       m.cd=m.boss?1.05:1.15;
+      if(m.rng)try{if(window.DGSFX&&typeof DGSFX.mshot==='function')DGSFX.mshot(m)}catch(e){}
       const gdMul=target.gd>0?0.68:1;
       const dmg=Math.max(1, m.atk*target.defMul*gdMul*rnd(0.88,1.12));
       target.hp-=dmg;
       target.hit=0.2;
+      try{if(window.DGSFX&&typeof DGSFX.hurt==='function')DGSFX.hurt(target,dmg,m)}catch(e){}
       if(m.poi&&Math.random()<0.25)target.poi=5;
       addFloat(target.x,target.y-24,`-${fmtK(dmg)}`,'#ff7a84');
       if(target.hp<=0){
         target.hp=0;
         target.down=true;
         target.fell=true;
+        try{if(window.DGSFX&&typeof DGSFX.ko==='function')DGSFX.ko(target)}catch(e){}
         showBanner(`${target.n} หมดสติ (ติดอ่อนล้า)`,'ไม่ตายถาวร — รักษาได้ที่โบสถ์หลังจบรอบ',2.4,'c');
         addLog(`⛪ ${target.n} ล้มลง (ติดอ่อนล้า — ไม่ตายถาวร)`);
       }
@@ -1701,6 +1718,7 @@ function damageMob(m, dmg, crit){
   }
   if(m.hp<=0&&!m.dead){
     m.dead=true;
+    try{if(window.DGSFX&&typeof DGSFX.mdie==='function')DGSFX.mdie(m,!!(m.boss||m.mini))}catch(e){}
     RUN.killed++;
     RUN.totalKills++;
     if(RUN.activeBoss===m)RUN.activeBoss=null;
@@ -2241,6 +2259,8 @@ function syncHud(){
 function finishRun(reason){
   if(!RUN||RUN.ended)return;
   RUN.ended=true;
+  try{if(window.DGSFX&&typeof DGSFX.end==='function')DGSFX.end(reason==='victory')}catch(e){}
+  try{mwPlayBgm((G.AU&&G.AU.sceneOf)?G.AU.sceneOf():'town_day',0.8)}catch(e){}
   if(RUN.raf)cancelAnimationFrame(RUN.raf);
   G.__MW_ACTIVE=0;
 
