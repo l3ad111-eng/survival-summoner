@@ -606,7 +606,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })(window);
 
 /* ============================================================================
- * Monster Wave — Step 3 & 4 (v2.90.15):
+ * Monster Wave — Step 3 & 4 (v2.90.18):
  * - 200-Wave Combat Engine (1-to-1 Tower Floors 1-200 + Real Tower mobDraw)
  * - Live Tower heroDraw() Combat Animations (Walk, 6-Frame Swing, Hurt, V2H)
  * - Real Tower Hero Skills (skl(h) + SK170 + SKX colors + DGSFX + Skill Banners)
@@ -871,30 +871,38 @@ function ensureCombatCss(){
 #mw-cv{flex:1;width:100%;min-height:0;touch-action:none;display:block}
 #mw-zm{position:absolute;right:8px;top:8px;z-index:4;display:flex;gap:4px;touch-action:manipulation}
 #mw-zm .pb{padding:4px 8px;min-width:34px;text-align:center;font-size:11px}
-#mw-cap{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(94vw,410px);z-index:7;pointer-events:none}
-#mw-cap .nt.mh{position:relative;padding:5px;filter:drop-shadow(0 0 7px rgba(235,220,255,.82)) drop-shadow(0 0 18px rgba(150,95,255,.55));animation:mwnin .38s cubic-bezier(.2,.9,.3,1) both}
-#mw-cap .nt.mh.o{animation:mwnout .42s ease-in both}
-#mw-cap .nt.mh .mhin{position:relative;padding:12px 26px;text-align:center;background:linear-gradient(125deg,rgba(46,32,62,.96) 0%,rgba(22,14,31,.97) 36%,rgba(34,23,48,.96) 58%,rgba(16,10,24,.98) 100%);border:1.5px solid rgba(242,234,255,.88);box-shadow:inset 0 0 0 2px #140c1e,inset 0 0 0 3px rgba(220,205,245,.38),inset 0 0 24px rgba(120,65,200,.22);border-radius:3px;overflow:hidden}
-#mw-cap .nt.mh .mhin::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,.045) 26%,transparent 28%,transparent 62%,rgba(255,255,255,.04) 76%,transparent 78%);pointer-events:none}
-#mw-cap .nt.mh .mc{position:absolute;width:28px;height:28px;z-index:2;pointer-events:none;filter:drop-shadow(0 0 4px rgba(255,255,255,.95))}
+#mw-cap{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(90vw,390px);z-index:9;pointer-events:none}
+#mw-cap .nt.mh{position:relative;padding:6px;filter:drop-shadow(0 0 10px rgba(235,220,255,.88)) drop-shadow(0 0 26px rgba(150,95,255,.68));animation:mwnin .35s cubic-bezier(.2,.9,.3,1) both}
+#mw-cap .nt.mh.o{animation:mwnout .4s ease-in both}
+#mw-cap .nt.mh .mhin{position:relative;padding:16px 26px;text-align:center;background:linear-gradient(125deg,rgba(44,28,64,.96) 0%,rgba(18,11,28,.98) 40%,rgba(32,20,48,.96) 65%,rgba(14,8,22,.98) 100%);border:1.5px solid rgba(242,234,255,.92);box-shadow:inset 0 0 0 2px #140c1e,inset 0 0 0 3px rgba(220,205,245,.42),inset 0 0 28px rgba(120,65,200,.28),0 10px 34px rgba(0,0,0,.72);border-radius:4px;overflow:hidden}
+#mw-cap .nt.mh .mhin::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,.06) 26%,transparent 28%,transparent 62%,rgba(255,255,255,.05) 76%,transparent 78%);pointer-events:none}
+#mw-cap .nt.mh .mc{position:absolute;width:30px;height:30px;z-index:2;pointer-events:none;filter:drop-shadow(0 0 5px rgba(255,255,255,.95))}
 #mw-cap .nt.mh .mc.tl{top:0;left:0}#mw-cap .nt.mh .mc.tr{top:0;right:0;transform:scaleX(-1)}#mw-cap .nt.mh .mc.bl{bottom:0;left:0;transform:scaleY(-1)}#mw-cap .nt.mh .mc.br{bottom:0;right:0;transform:scale(-1,-1)}
-#mw-cap .nt.mh .l1,#mw-cap .nt.mh .l2{position:relative;z-index:1;color:#ffffff;font-family:var(--fb,Kanit,Sarabun),sans-serif;font-weight:700;letter-spacing:.25px;text-shadow:0 0 6px rgba(185,105,255,.98),0 0 14px rgba(150,60,255,.82),0 1px 2px #000}
-#mw-cap .nt.mh .l1{font-size:14.5px;line-height:1.38}
-#mw-cap .nt.mh .l2{font-size:13px;line-height:1.38;margin-top:2px;color:#f6eeff}
-#mw-cap .nt.mh.c{filter:drop-shadow(0 0 7px rgba(255,195,210,.88)) drop-shadow(0 0 18px rgba(220,45,85,.65))}
-#mw-cap .nt.mh.c .l1,#mw-cap .nt.mh.c .l2{text-shadow:0 0 6px rgba(255,80,115,.98),0 0 14px rgba(210,30,65,.85),0 1px 2px #000}
-#mw-cap .nt.mh.a{filter:drop-shadow(0 0 8px rgba(255,240,185,.92)) drop-shadow(0 0 20px rgba(245,180,55,.68))}
-#mw-cap .nt.mh.a .l1,#mw-cap .nt.mh.a .l2{text-shadow:0 0 6px rgba(255,215,90,.98),0 0 15px rgba(235,155,35,.85),0 1px 2px #000}
-#mw-cap .nt.mh.d{filter:drop-shadow(0 0 8px rgba(248,236,210,.9)) drop-shadow(0 0 18px rgba(205,165,95,.62))}
-#mw-cap .nt.mh.d .l1,#mw-cap .nt.mh.d .l2{text-shadow:0 0 6px rgba(240,205,130,.95),0 0 14px rgba(185,135,65,.78),0 1px 2px #000}
-#mw-cap .nt.mh.w{filter:drop-shadow(0 0 7px rgba(210,235,255,.85)) drop-shadow(0 0 16px rgba(95,165,255,.55))}
-#mw-cap .nt.mh.w .l1,#mw-cap .nt.mh.w .l2{text-shadow:0 0 6px rgba(120,195,255,.95),0 0 14px rgba(70,135,235,.78),0 1px 2px #000}
-@keyframes mwnin{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
-@keyframes mwnout{to{opacity:0;transform:scale(.97) translateY(-6px)}}
-#mw-cd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;pointer-events:none;text-align:center;display:none}
+#mw-cap .nt.mh .l1,#mw-cap .nt.mh .l2{position:relative;z-index:1;color:#ffffff;font-family:var(--fb,Kanit,Sarabun),sans-serif;font-weight:800;letter-spacing:.3px;text-shadow:0 0 8px rgba(185,105,255,.98),0 0 18px rgba(150,60,255,.85),0 2px 3px #000}
+#mw-cap .nt.mh .l1{font-size:18px;line-height:1.35}
+#mw-cap .nt.mh .l2{font-size:13px;font-weight:600;line-height:1.4;margin-top:4px;color:#f6eeff}
+#mw-cap .nt.mh.c{filter:drop-shadow(0 0 10px rgba(255,195,210,.92)) drop-shadow(0 0 24px rgba(220,45,85,.72))}
+#mw-cap .nt.mh.c .l1,#mw-cap .nt.mh.c .l2{text-shadow:0 0 8px rgba(255,80,115,.98),0 0 16px rgba(210,30,65,.88),0 2px 3px #000}
+#mw-cap .nt.mh.a{filter:drop-shadow(0 0 10px rgba(255,240,185,.95)) drop-shadow(0 0 26px rgba(245,180,55,.78))}
+#mw-cap .nt.mh.a .mhin{border-color:rgba(255,226,138,.95)}
+#mw-cap .nt.mh.a .l1,#mw-cap .nt.mh.a .l2{text-shadow:0 0 8px rgba(255,215,90,.98),0 0 18px rgba(235,155,35,.88),0 2px 3px #000}
+#mw-cap .nt.mh.d{filter:drop-shadow(0 0 9px rgba(248,236,210,.9)) drop-shadow(0 0 20px rgba(205,165,95,.68))}
+#mw-cap .nt.mh.d .l1,#mw-cap .nt.mh.d .l2{text-shadow:0 0 7px rgba(240,205,130,.95),0 0 15px rgba(185,135,65,.82),0 2px 3px #000}
+#mw-cap .nt.mh.w{filter:drop-shadow(0 0 9px rgba(210,235,255,.9)) drop-shadow(0 0 22px rgba(95,165,255,.65))}
+#mw-cap .nt.mh.w .l1,#mw-cap .nt.mh.w .l2{text-shadow:0 0 8px rgba(120,195,255,.95),0 0 16px rgba(70,135,235,.82),0 2px 3px #000}
+@keyframes mwnin{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mwnout{to{opacity:0;transform:scale(.95) translateY(-8px)}}
+#mw-cd{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(86vw,340px);z-index:10;pointer-events:none;display:none}
 #mw-cd.show{display:block}
-#mw-cd .cd-num{font-size:66px;font-weight:900;line-height:1;color:#fff;text-shadow:0 0 14px rgba(185,105,255,.98),0 0 32px rgba(140,65,255,.85),0 3px 6px #000;animation:mwcdpop .45s cubic-bezier(.2,.9,.3,1)}
-#mw-cd .cd-sub{margin-top:6px;padding:4px 14px;border-radius:4px;background:rgba(20,12,30,.86);border:1px solid rgba(235,220,255,.55);color:#f3eaff;font-size:13px;font-weight:700;text-shadow:0 1px 2px #000}
+#mw-cd .nt.mh{position:relative;padding:6px;filter:drop-shadow(0 0 10px rgba(210,235,255,.88)) drop-shadow(0 0 24px rgba(110,140,255,.65))}
+#mw-cd .nt.mh .mhin{position:relative;padding:16px 22px 14px;text-align:center;background:linear-gradient(135deg,rgba(32,20,52,.96) 0%,rgba(14,9,24,.98) 50%,rgba(24,15,40,.96) 100%);border:1.5px solid rgba(226,238,255,.92);box-shadow:inset 0 0 0 2px #120a1c,inset 0 0 0 3px rgba(180,210,255,.35),0 12px 36px rgba(0,0,0,.78);border-radius:4px}
+#mw-cd .nt.mh .mc{position:absolute;width:28px;height:28px;z-index:2;pointer-events:none;filter:drop-shadow(0 0 4px rgba(255,255,255,.95))}
+#mw-cd .nt.mh .mc.tl{top:0;left:0}#mw-cd .nt.mh .mc.tr{top:0;right:0;transform:scaleX(-1)}#mw-cd .nt.mh .mc.bl{bottom:0;left:0;transform:scaleY(-1)}#mw-cd .nt.mh .mc.br{bottom:0;right:0;transform:scale(-1,-1)}
+#mw-cd .cd-top{font-size:13px;font-weight:700;color:#cfe4ff;letter-spacing:.3px;text-shadow:0 1px 2px #000}
+#mw-cd .cd-num{font-size:64px;font-weight:900;line-height:1.05;margin:4px 0;color:#fff;text-shadow:0 0 14px rgba(155,195,255,.98),0 0 32px rgba(120,90,255,.88),0 3px 6px #000;animation:mwcdpop .42s cubic-bezier(.2,.9,.3,1)}
+#mw-cd .cd-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px auto 8px;width:82%}
+#mw-cd .cd-bar i{display:block;height:100%;background:linear-gradient(90deg,#70b8ff,#d8a8ff);transition:width .12s linear}
+#mw-cd .cd-sub{font-size:12px;color:#e6dcff;font-weight:600;text-shadow:0 1px 2px #000}
 @keyframes mwcdpop{from{opacity:0;transform:scale(1.45)}to{opacity:1;transform:scale(1)}}
 #mw-bar{display:flex;gap:7px;overflow-x:auto;padding:8px 8px 7px;transform:translateZ(0);contain:layout style;background:linear-gradient(180deg,#150d22 0%,#0a0612 100%);border-top:1.5px solid rgba(235,222,255,.7);box-shadow:0 -2px 16px rgba(145,85,255,.3),inset 0 2px 0 #120a1c,inset 0 3px 0 rgba(210,190,245,.22);scrollbar-width:none;z-index:4}
 #mw-bar::-webkit-scrollbar{display:none}
@@ -1080,21 +1088,26 @@ function showBanner(title, sub, dur, kind){
   mwNtDing(k);
 }
 
+function renderCdCard(sec){
+  if(!RUN||!RUN.elCd)return;
+  const pct=cl((RUN.cdTimer/Math.max(1,RUN.cdMax||5))*100,0,100);
+  const title=RUN.roster?RUN.roster.title:`ชั้น ${RUN.wave}`;
+  RUN.elCd.classList.add('show');
+  RUN.elCd.innerHTML=`<div class="nt mh w">${MW_CORNER_SVG('tl')}${MW_CORNER_SVG('tr')}${MW_CORNER_SVG('bl')}${MW_CORNER_SVG('br')}<div class="mhin"><div class="cd-top">⏳ เตรียมรับมือ · เวฟ ${RUN.wave}/${MAX_WAVE}</div><div class="cd-num">${sec}</div><div class="cd-bar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="cd-sub">${esc(title)} · ${WX[RUN.wx][1]} ${WX[RUN.wx][2]}</div></div></div>`;
+}
+
 function startCountdown(nextWave, secs, afterClear){
   RUN.wave=nextWave;
   RUN.ph='countdown';
-  RUN.cdTimer=secs||5;
-  RUN.cdLastSec=Math.ceil(RUN.cdTimer)+1;
+  RUN.cdMax=secs||5;
+  RUN.cdTimer=RUN.cdMax;
+  RUN.cdLastSec=Math.ceil(RUN.cdTimer);
   RUN.roster=buildWaveSpawnPlan(nextWave).roster;
   if(RUN.elBreak)RUN.elBreak.style.display='none';
-  if(RUN.elCd){
-    RUN.elCd.classList.add('show');
-    RUN.elCd.innerHTML=`<div class="cd-num">${Math.ceil(RUN.cdTimer)}</div><div class="cd-sub">เตรียมรับมือ เวฟ ${nextWave}/${MAX_WAVE} · ${esc(RUN.roster.title)}</div>`;
-  }
-  if(!afterClear){
-    showBanner(`เตรียมรับมือ เวฟ ${nextWave}/${MAX_WAVE}`,`เริ่มใน ${Math.ceil(RUN.cdTimer)} วินาที · ${RUN.roster.title} (${WX[RUN.wx][1]} ${WX[RUN.wx][2]})`,2.4,'w');
-  }
-  addLog(`⏳ เตรียมรับมือ เวฟ ${nextWave}/${MAX_WAVE} (${RUN.roster.title}) — เริ่มใน ${Math.ceil(RUN.cdTimer)} วิ`);
+  if(RUN.elCap){RUN.elCap.innerHTML='';RUN.capT=0}
+  renderCdCard(RUN.cdLastSec);
+  mwNtDing('w');
+  addLog(`⏳ เตรียมรับมือ เวฟ ${nextWave}/${MAX_WAVE} (${RUN.roster.title}) — เริ่มใน ${RUN.cdLastSec} วิ`);
   syncHud();
 }
 
@@ -1347,7 +1360,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
       s.cl=Math.max(2.6, (s.cd||4.5)*0.85);
       if(u.mag)u.mp=Math.max(0, u.mp-cost);
       else u.st=Math.max(0, u.st-cost);
-      u.at=0.45;
+      u.at=u.ad=0.55;
       u.cd=Math.max(0.55, u.cd);
       RUN.skillsCast=(RUN.skillsCast|0)+1;
       addFloat(u.x, u.y-34, `✦ ${s.n}`, col, true);
@@ -1390,16 +1403,31 @@ function stepSim(dt){
     RUN.cam.y+=(fu.y-RUN.cam.y)*Math.min(1,dt*6);
   }
 
+  if(RUN.ph==='clear'){
+    RUN.clearTimer-=dt;
+    for(const u of RUN.heroes){
+      u.mv=false;
+      if(u.at>0)u.at=Math.max(0,u.at-dt);
+    }
+    if(RUN.clearTimer<=0){
+      const nextW=RUN.wave+1;
+      if(RUN.wave % 5 === 0)startBreak(RUN.pendingMilestone);
+      else startCountdown(nextW, 3, true);
+    }
+    stepFx(dt);
+    return;
+  }
+
   if(RUN.ph==='countdown'){
     RUN.cdTimer-=dt;
     const sec=Math.max(1, Math.ceil(RUN.cdTimer));
     if(sec!==RUN.cdLastSec && RUN.cdTimer>0){
       RUN.cdLastSec=sec;
-      if(RUN.elCd){
-        RUN.elCd.classList.add('show');
-        RUN.elCd.innerHTML=`<div class="cd-num">${sec}</div><div class="cd-sub">เตรียมรับมือ เวฟ ${RUN.wave}/${MAX_WAVE} · ${esc(RUN.roster?RUN.roster.title:'')}</div>`;
-      }
+      renderCdCard(sec);
       mwNtDing('w');
+    }else if(RUN.elCd){
+      const bar=RUN.elCd.querySelector('.cd-bar i');
+      if(bar)bar.style.width=`${cl((RUN.cdTimer/Math.max(1,RUN.cdMax||5))*100,0,100).toFixed(1)}%`;
     }
     for(const u of RUN.heroes){
       u.mv=false;
@@ -1564,14 +1592,23 @@ function stepSim(dt){
         if(u.st<=5)dmg*=0.65;
         const crit=Math.random()<0.15;
         if(crit)dmg*=1.6;
+        const atkCol=crit?'#ffe066':u.rl==='mage'?'#b894ff':u.rl==='healer'?'#98ffb8':u.wp==='gun'?'#ffdf78':u.wp==='bow'?'#f0e2b6':'#fff0d6';
+        try{if(window.DGSFX&&typeof DGSFX.hit==='function')DGSFX.hit(u,target,dmg)}catch(e){}
         if(u.rng>80){
-          RUN.fx.push({
-            ty:'proj', x:u.x, y:u.y-16, tx:target.x, ty2:target.y-10,
-            col:u.rl==='mage'?'#b894ff':u.rl==='healer'?'#98ffb8':u.wp==='gun'?'#ffdf78':'#e8d8a8',
-            arrow:u.wp==='bow', life:0.2, mx:0.2
-          });
+          RUN.fx.push({ty:'tbolt',x:u.x,y:u.y-16,t2:target,tx:target.x,ty2:target.y-14,col:atkCol,sz:u.rl==='mage'?7:u.wp==='gun'?5.5:4.5,life:0.24,mx:0.24});
+        }else if(u.wp==='spear'){
+          const an=Math.atan2((target.y-14)-(u.y-14),target.x-u.x);
+          const L=Math.min(100,Math.hypot(target.x-u.x,target.y-u.y)+16);
+          RUN.fx.push({ty:'tthrust',x:u.x,y:u.y-14,an,L,col:atkCol,sz:16,life:0.28,mx:0.28});
         }else{
-          RUN.fx.push({ty:'slash',x:target.x,y:target.y-10,dir:u.dir,r:24,col:crit?'#ffd866':'#fff0d0',life:0.18,mx:0.18});
+          const sp=[];for(let k=0;k<6;k++)sp.push({a:rnd(-1.2,0.6),v:rnd(28,72)});
+          RUN.fx.push({ty:'tslash',x:target.x,y:target.y-14,dir:u.dir,col:atkCol,sz:crit?26:21,X:crit,sp,life:0.30,mx:0.30});
+        }
+        RUN.fx.push({ty:'timpact',x:target.x,y:target.y-14,col:atkCol,sz:crit?20:14,rot:rnd(0,6.28),life:0.32,mx:0.32});
+        const isBone=target.k==='skel'||target.k==='treant'||target.k==='wraith'||target.k==='gargo'||target.k==='garm';
+        for(let k=0;k<(crit?5:3);k++){
+          const an=Math.random()*6.28, spv=24+Math.random()*42;
+          RUN.fx.push({ty:'spark',x:target.x,y:target.y-12,vx:Math.cos(an)*spv,vy:Math.sin(an)*spv-22,col:isBone?(target.k==='wraith'?'#bfe0ff':'#e8e0cc'):'#d93848',sz:crit?3.2:2.4,life:0.34,mx:0.34});
         }
         damageMob(target, dmg, crit);
       }
@@ -1643,12 +1680,14 @@ function stepSim(dt){
       finishRun('victory');
       return;
     }
-    if(clearedW % 5 === 0){
-      startBreak(milestone);
-    }else{
-      showBanner(`✨ ผ่านเวฟ ${clearedW}/${MAX_WAVE} แล้ว!`,`เตรียมรับมือเวฟ ${clearedW+1} ใน 3 วินาที`,2.6,'a');
-      startCountdown(clearedW+1, 3, true);
-    }
+    RUN.ph='clear';
+    RUN.clearTimer=2.2;
+    RUN.pendingMilestone=milestone;
+    if(RUN.elCd)RUN.elCd.classList.remove('show');
+    const subTxt=clearedW%5===0
+      ?(milestone?`🎁 รับรางวัล 🪙+${milestone.gold.toLocaleString('en-US')} 💎+${milestone.gems} · พักฟื้น 2 นาที`:'เข้าสู่ช่วงพักฟื้น 2 นาที')
+      :`เตรียมนับถอยหลังเข้าสู่เวฟ ${clearedW+1}/${MAX_WAVE}`;
+    showBanner(`✨ ผ่านเวฟ ${clearedW}/${MAX_WAVE} แล้ว!`,subTxt,2.2,'a');
   }
 
   stepFx(dt);
@@ -2003,6 +2042,68 @@ function render(now){
         try{G.SKX.drawZ(c,f.Z,0.95)}catch(e){}
         c.restore();
       }
+    }else if(f.ty==='tslash'){
+      const q=1-p, r=f.sz||22, a0=-2.3, sw=2.6*(1-Math.pow(1-Math.min(1,q*1.6),3)), fade=1-cl((q-0.45)/0.55,0,1);
+      c.save();
+      c.globalCompositeOperation='lighter';
+      c.translate(f.x,f.y);c.scale(f.dir||1,1);
+      for(let pass=0;pass<(f.X?2:1);pass++){
+        c.save();if(pass)c.scale(-1,1);if(f.X)c.rotate(0.25);
+        for(let i=0;i<5;i++){
+          c.globalAlpha=fade*(0.18+i*0.16);
+          c.strokeStyle=i>3?'#ffffff':f.col;
+          c.lineWidth=(5-i)*r*0.07+0.6;
+          c.beginPath();c.ellipse(0,0,r,r*0.55,0,a0+sw*(i*0.12),a0+sw);c.stroke();
+        }
+        const ta=a0+sw, tx=Math.cos(ta)*r, ty=Math.sin(ta)*r*0.55;
+        c.globalAlpha=fade*0.75;c.fillStyle=f.col;c.beginPath();c.arc(tx,ty,r*0.24,0,Math.PI*2);c.fill();
+        c.globalAlpha=fade*0.9;c.fillStyle='#fff';c.beginPath();c.arc(tx,ty,r*0.11,0,Math.PI*2);c.fill();
+        c.restore();
+      }
+      if(q>0.25&&f.sp){
+        c.globalAlpha=fade;c.fillStyle=f.col;
+        for(const s of f.sp){const t=(q-0.25)*0.6,L=s.v*t;c.fillRect(Math.cos(s.a)*(r*0.7+L)-1,Math.sin(s.a)*(r*0.4+L*0.6)-1,2,2)}
+      }
+      c.restore();
+    }else if(f.ty==='tthrust'){
+      const q=1-p, fa=1-q, e=1-Math.pow(1-Math.min(1,q*2.2),3);
+      c.save();
+      c.globalCompositeOperation='lighter';
+      c.translate(f.x,f.y);c.rotate(f.an||0);
+      for(let i=0;i<3;i++){
+        c.globalAlpha=fa*(0.3+i*0.3);
+        c.strokeStyle=i>1?'#ffffff':f.col;
+        c.lineWidth=(3-i)*(f.sz||16)*0.07+0.8;
+        c.beginPath();c.moveTo(f.L*e*0.25,0);c.lineTo(f.L*e,0);c.stroke();
+      }
+      c.globalAlpha=fa*0.85;c.fillStyle=f.col;c.beginPath();c.arc(f.L*e,0,5,0,Math.PI*2);c.fill();
+      c.restore();
+    }else if(f.ty==='tbolt'){
+      const q=1-p, tx=(f.t2&&!f.t2.dead)?f.t2.x:f.tx, ty=(f.t2&&!f.t2.dead)?f.t2.y-14:f.ty2;
+      c.save();
+      c.globalCompositeOperation='lighter';
+      for(let i=6;i>=0;i--){
+        const pp=Math.max(0,q-i*0.04);
+        const xx=f.x+(tx-f.x)*pp, yy=f.y+(ty-f.y)*pp-Math.sin(pp*Math.PI)*9;
+        const rad=(f.sz||5)*(1-i*0.12);
+        c.globalAlpha=(1-i*0.14)*0.85;
+        c.fillStyle=i===0?'#ffffff':f.col;
+        c.beginPath();c.arc(xx,yy,Math.max(1.2,rad),0,Math.PI*2);c.fill();
+      }
+      c.restore();
+    }else if(f.ty==='timpact'){
+      const q=1-p, fa=1-q, r=(f.sz||14)*(0.5+(1-Math.pow(1-q,3))*0.85);
+      c.save();
+      c.globalCompositeOperation='lighter';
+      c.globalAlpha=fa*0.45;c.fillStyle=f.col;c.beginPath();c.arc(f.x,f.y,r*0.75,0,Math.PI*2);c.fill();
+      c.globalAlpha=fa*0.8;c.fillStyle='#fff';c.beginPath();c.arc(f.x,f.y,r*0.3,0,Math.PI*2);c.fill();
+      c.strokeStyle=f.col;c.globalAlpha=fa;
+      for(let i=0;i<8;i++){
+        const a=(f.rot||0)+i*0.785, L0=r*0.35, L1=r*(i%2?0.8:1.15);
+        c.lineWidth=i%2?1:1.8;
+        c.beginPath();c.moveTo(f.x+Math.cos(a)*L0,f.y+Math.sin(a)*L0*0.7);c.lineTo(f.x+Math.cos(a)*L1,f.y+Math.sin(a)*L1*0.7);c.stroke();
+      }
+      c.restore();
     }else if(f.ty==='spark'){
       c.fillStyle=f.col;c.globalAlpha=p;
       c.fillRect(f.x-f.sz/2,f.y-f.sz/2,f.sz,f.sz);c.globalAlpha=1;
@@ -2081,7 +2182,10 @@ function syncHud(){
   const title=RUN.roster?RUN.roster.title:`ชั้น ${RUN.wave}`;
   if(ttB)ttB.textContent=`เวฟ ${RUN.wave}/${MAX_WAVE} · ${title}`;
   if(ttS){
-    if(RUN.ph==='countdown'){
+    if(RUN.ph==='clear'){
+      ttS.textContent=`✨ ผ่านเวฟ ${RUN.wave}/${MAX_WAVE} แล้ว! · เตรียมเวฟถัดไป`;
+      ttS.className='';
+    }else if(RUN.ph==='countdown'){
       ttS.textContent=`⏳ เริ่มเวฟ ${RUN.wave} ใน ${Math.max(1,Math.ceil(RUN.cdTimer))} วิ · ${WX[RUN.wx][1]} ${WX[RUN.wx][2]}`;
       ttS.className='warn';
     }else{
