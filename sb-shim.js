@@ -55,17 +55,34 @@
   function clone(x){return x==null?x:JSON.parse(JSON.stringify(x))}
   function clean(d){return JSON.parse(JSON.stringify(d===undefined?{}:d))}/* ตัด undefined ทิ้งเหมือน ignoreUndefinedProperties */
   // ---------- ฟังสด (Realtime) · หนึ่งช่องต่อคอลเลกชัน ----------
-  var CH={};
-  /* 1.74.0: ถ้าช่องหลุด (เน็ตสะดุด/สลับแอป/เซิร์ฟปิดช่อง) จะต่อใหม่เอง แล้วให้ทุกตัวที่ฟังอยู่โหลดข้อมูลล่าสุดทันที ({_re:1}) */
+  var CH={},PO={};
+  /* 1.74.0 + IO-opt: แยกคอลเลกชันที่ไม่ต้องเด้งเสี้ยววินาที (meta/mail/raid/guilds/save/admin) ไปดึงเป็นรอบแทน postgres_changes
+     ช่วยลดงาน realtime.list_changes (WAL Disk IO) ลง ~75% · คง Realtime สดไว้เฉพาะ chat / คำท้าดวล / ลอบบี้รวม */
+  function pollMs(col){
+    if(col==='meta'||col==='bans'||col==='mutes'||col==='flags')return 300000;
+    if(col==='mail'||col==='guilds'||/^ginv\/[^\/]+\/i$/.test(col)||/^shops\/[^\/]+\/sold$/.test(col))return 120000;
+    if(col==='raid'||/^raid_p\/[^\/]+\/p$/.test(col))return 60000;
+    if(/^arena_in\/[^\/]+\/h$/.test(col)||/^data\/users\/[^\/]+$/.test(col))return 180000;
+    return 0}
   var BAD={CHANNEL_ERROR:1,TIMED_OUT:1,CLOSED:1};
+  function rtBackoff(st,tries){var base=st==='CLOSED'?4000:12000;return Math.min(90000,Math.round(base*Math.pow(1.8,Math.min(Math.max(0,(tries|0)-1),5))))+Math.round(Math.random()*4000)}
   function chKick(c){c.subs.slice().forEach(function(s){try{s({_re:1})}catch(e){}})}
   function chBuild(col,c){var x=sb.channel('docs:'+col+':'+(++c.gen)).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'col=eq.'+col},function(pl){c.subs.slice().forEach(function(s){try{s(pl)}catch(e){}})});c.ch=x;
-    x.subscribe(function(st){if(c.ch!==x||c.dead)return;if(st==='SUBSCRIBED'){c.ok=true;if(c.down){c.down=false;chKick(c)}clearTimeout(c.rt)}
-      else if(BAD[st]){c.ok=false;c.down=true;clearTimeout(c.rt);c.rt=setTimeout(function(){if(c.dead||c.ok||c.ch!==x)return;try{sb.removeChannel(x)}catch(e){}chBuild(col,c)},st==='CLOSED'?2500:12000)}})}
-  function chOn(col,f){var c=CH[col];if(!c){c=CH[col]={subs:[],ch:null,gen:0,ok:false,down:false};chBuild(col,c)}
+    x.subscribe(function(st){if(c.ch!==x||c.dead)return;if(st==='SUBSCRIBED'){c.ok=true;c.tr=0;if(c.down){c.down=false;chKick(c)}clearTimeout(c.rt)}
+      else if(BAD[st]){c.ok=false;c.down=true;c.tr=(c.tr||0)+1;clearTimeout(c.rt);
+        if(document.visibilityState==='hidden')return;/* พับจออยู่ไม่ต้องยิงต่อใหม่ซ้ำเติมเซิร์ฟ รอตอนกลับมาเปิดจอ */
+        var wait=Math.max(rtBackoff(st,c.tr),Math.max(0,CB.until-Date.now()));
+        c.rt=setTimeout(function(){if(c.dead||c.ok||c.ch!==x||document.visibilityState==='hidden')return;try{sb.removeChannel(x)}catch(e){}chBuild(col,c)},wait)}})}
+  function pollOn(col,ms,f){var p=PO[col];if(!p){p=PO[col]={subs:[],ms:ms,t:null,dead:false};
+      var sched=function(first){clearTimeout(p.t);if(p.dead)return;var jit=first?Math.round(Math.random()*Math.min(15000,ms*0.25)):Math.round(Math.random()*4000);
+        p.t=setTimeout(function(){if(p.dead)return;if(document.visibilityState==='visible'&&Date.now()>=CB.until)chKick(p);sched(false)},ms+jit)};
+      sched(true)}
+    p.subs.push(f);return function(){var i=p.subs.indexOf(f);if(i>=0)p.subs.splice(i,1);if(!p.subs.length){p.dead=true;clearTimeout(p.t);delete PO[col]}}}
+  function chOn(col,f){var pm=pollMs(col);if(pm)return pollOn(col,pm,f);
+    var c=CH[col];if(!c){c=CH[col]={subs:[],ch:null,gen:0,ok:false,down:false,tr:0};chBuild(col,c)}
     c.subs.push(f);return function(){var i=c.subs.indexOf(f);if(i>=0)c.subs.splice(i,1);if(!c.subs.length){c.dead=true;clearTimeout(c.rt);try{sb.removeChannel(c.ch)}catch(e){}delete CH[col]}}}
-  /* 2.88.2: ลดการยิง dget/q ซ้ำซ้อน — ช่อง Realtime ที่ยังเชื่อมปกติ (c.ok) รับข้อมูลสดอยู่แล้ว ไม่ต้องสั่งโหลดใหม่ทุก 90 วิ · โหลดซ้ำเฉพาะตอนช่องหลุด เน็ตกลับมา หรือพับแอปเกิน 60 วิ */
-  var RFT=0,HID=0;function refreshAll(kickLive){if(Date.now()-RFT<15000)return;RFT=Date.now();for(var k in CH){var c=CH[k];if(!c.ok&&!c.dead){try{sb.removeChannel(c.ch)}catch(e){}chBuild(k,c);chKick(c)}else if(kickLive&&!c.dead){chKick(c)}}for(var r in RM){var R=RM[r];if(R&&!R.joined&&!R.dead)hubRe(R,r,1)}if(ROOMX&&ROOMX.fix)ROOMX.fix()}
+  /* 2.88.2 + IO-opt: ลดการยิง dget/q ซ้ำซ้อน — โหลดซ้ำเฉพาะตอนช่องหลุด เน็ตกลับมา หรือพับแอปเกิน 60 วิ · งดยิงถล่มระหว่างเซิร์ฟเวอร์ติด CB */
+  var RFT=0,HID=0;function refreshAll(kickLive){if(Date.now()-RFT<15000||Date.now()<CB.until)return;RFT=Date.now();for(var k in CH){var c=CH[k];if(!c.ok&&!c.dead){c.tr=0;try{sb.removeChannel(c.ch)}catch(e){}chBuild(k,c);chKick(c)}else if(kickLive&&!c.dead){chKick(c)}}if(kickLive){for(var pk in PO){var p=PO[pk];if(p&&!p.dead)chKick(p)}}for(var r in RM){var R=RM[r];if(R&&!R.joined&&!R.dead){R.tr=0;hubRe(R,r,1)}}if(ROOMX&&ROOMX.fix)ROOMX.fix()}
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){HID=Date.now()}else if(document.visibilityState==='visible'){var longAway=HID&&(Date.now()-HID>60000);HID=0;setTimeout(function(){refreshAll(longAway)},500)}});
   window.addEventListener('online',function(){RFT=0;setTimeout(function(){refreshAll(true)},800)});
   setInterval(function(){if(document.visibilityState==='visible'){refreshAll(false)}},300000);
@@ -180,8 +197,8 @@
       .on('presence',{event:'join'},function(e){if(R.ch===ch&&e&&e.key!==me&&R.mine)setTimeout(function(){hubSay(R,1)},200+Math.random()*600)})
       .on('presence',{event:'leave'},function(e){if(R.ch===ch&&e&&e.key&&e.key!==me){delete R.bc[e.key];hubSoon(R)}})
       .on('broadcast',{event:'st'},function(m){if(R.ch!==ch)return;var v=m&&m.payload;if(!v||!v.u||v.u===me)return;if(v.d==null)delete R.bc[v.u];else R.bc[v.u]={d:v.d,t:Date.now()};hubSoon(R)})
-      .subscribe(function(st){if(R.ch!==ch||R.dead)return;if(st==='SUBSCRIBED'){R.joined=true;clearTimeout(R.rt);if(R.mine){R.lt=0;hubTrack(R,1);hubSay(R,1)}}
-        else if(BAD[st]){R.joined=false;clearTimeout(R.rt);R.rt=setTimeout(function(){if(!R.dead&&!R.joined&&R.ch===ch)hubRe(R,r)},st==='CLOSED'?2500:12000)}})}
+      .subscribe(function(st){if(R.ch!==ch||R.dead)return;if(st==='SUBSCRIBED'){R.joined=true;R.tr=0;clearTimeout(R.rt);if(R.mine){R.lt=0;hubTrack(R,1);hubSay(R,1)}}
+        else if(BAD[st]){R.joined=false;R.tr=(R.tr||0)+1;clearTimeout(R.rt);if(document.visibilityState==='hidden')return;var wait=Math.max(rtBackoff(st,R.tr),Math.max(0,CB.until-Date.now()));R.rt=setTimeout(function(){if(!R.dead&&!R.joined&&R.ch===ch&&document.visibilityState!=='hidden')hubRe(R,r)},wait)}})}
   function hubRe(R,r,now){if(R.dead)return;var old=R.ch;R.ch=null;try{sb.removeChannel(old)}catch(e){}hubBuild(R,r)}
   /* รวมสถานะ: รายชื่อจาก presence + ตำแหน่งล่าสุดจาก broadcast (เลือกอันที่ hb ใหม่กว่า) */
   function hubEmit(R){var o={},now=Date.now(),k;for(k in R.pk)o[k]=R.pk[k];
@@ -258,8 +275,8 @@
     var track=function(force){var j=JSON.stringify(pres);if(!conn||!ch||(!force&&j===sent))return;sent=j;var c0=ch;presCall('room',function(){return c0.track({p:pres,t:snow()})})};
     var build=function(){var x=sb.channel('room',{config:{presence:{key:me},broadcast:{self:false}}});ch=x;gen++;
       x.on('presence',{event:'sync'},function(){if(ch===x)emit()}).on('broadcast',{event:'chat'},function(m){if(ch!==x)return;var v=m&&m.payload;if(!v||v.u===me)return;chatCb.forEach(function(f){try{f({isMe:false,sameTab:false,data:v.d})}catch(e){}})})
-        .subscribe(function(s){if(ch!==x)return;if(s==='SUBSCRIBED'){conn=true;clearTimeout(rt);track(1);emit()}else if(BAD[s]){conn=false;emit();clearTimeout(rt);rt=setTimeout(function(){if(!conn&&ch===x){try{sb.removeChannel(x)}catch(e){}build()}},s==='CLOSED'?2500:12000)}})};
-    build();ROOMX={fix:function(){if(!conn){try{sb.removeChannel(ch)}catch(e){}build()}}};
+        .subscribe(function(s){if(ch!==x)return;if(s==='SUBSCRIBED'){conn=true;rtr=0;clearTimeout(rt);track(1);emit()}else if(BAD[s]){conn=false;rtr++;emit();clearTimeout(rt);if(document.visibilityState==='hidden')return;var wait=Math.max(rtBackoff(s,rtr),Math.max(0,CB.until-Date.now()));rt=setTimeout(function(){if(!conn&&ch===x&&document.visibilityState!=='hidden'){try{sb.removeChannel(x)}catch(e){}build()}},wait)}})};
+    var rtr=0;build();ROOMX={fix:function(){if(!conn){rtr=0;try{sb.removeChannel(ch)}catch(e){}build()}}};
     return{onPeers:function(f){peersCb.push(f);return function(){}},on:function(t,f){if(t==='chat')chatCb.push(f);return function(){}},
       presence:async function(p){pres=norm(p);track(0)},emit:async function(t,d){if(t==='chat'&&conn&&ch)await ch.send({type:'broadcast',event:'chat',payload:{u:me,d:d}})},connected:function(){return conn}}}
   // ---------- เข้าสู่ระบบ ----------
@@ -321,7 +338,7 @@
     if(!window.supabase||!window.supabase.createClient)await load(SDK);
     sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'},realtime:{params:{eventsPerSecond:20}}});
     window.SB=sb;
-    var g=await sb.auth.getSession();sess=g.data&&g.data.session||null;bootU=sess&&sess.user&&sess.user.id||null;
+    var g=await sb.auth.getSession();sess=g.data&&g.data.session||null;if(g&&g.error&&!sess)throw g.error;bootU=sess&&sess.user&&sess.user.id||null;
     sb.auth.onAuthStateChange(function(ev,s){sess=s||null;try{if(s&&s.access_token)sb.realtime.setAuth(s.access_token)}catch(e){}
       /* 1.81.8: ไอดีของแท็บนี้ถูกเปลี่ยน/ออกจากระบบจากแท็บอื่น (หรือเซสชันหมดอายุถาวร) → หยุดบันทึก + ให้โหลดใหม่ กันเซฟผิดไอดี */
       try{var nu=s&&s.user&&s.user.id||null;if(bootU&&nu!==bootU&&!selfAuth)authSw()}catch(e){}});
@@ -336,8 +353,22 @@
     me=await rpcInit('app_uid');
     try{var t0=Date.now(),sv=await rpc('server_ms',{},true);off=+sv-Math.round((Date.now()+t0)/2)}catch(e){}
     DONE=true;return{db:mkDb(),user:mkUser(),room:mkRoom(),downloads:null};
-  }catch(e){console.warn('Supabase init failed',e);DONE=true;return null}})();
-  window.claude={fb:true,sb:true,use:async function(n){var x=await ready;return x&&x[n]||null},fbAnon:function(){return !sess},fbEmail:fbEmail,fbProv:fbProv,fbRegister:fbRegister,fbLoginPw:fbLoginPw,fbIdOk:idOk,fbUid:function(){return uid()||''},fbLogin:fbLogin,fbLogout:fbLogout,
+  }catch(e){console.warn('Supabase init failed',e);initErr=true;window.__SB_OUTAGE=1;DONE=true;showOutageBanner();return null}})();
+  var initErr=false;
+  function showOutageBanner(){try{
+    var put=function(){
+      var m=document.getElementById('tmenu'),e=document.getElementById('outg');
+      if(e)return;
+      e=document.createElement('div');e.id='outg';
+      if(m){e.style.cssText='margin:0 0 8px;padding:10px 12px;border-radius:10px;border:1px solid #c0283a;background:rgba(120,14,28,.45);font-size:13px;line-height:1.5;color:#fff';m.insertBefore(e,m.firstChild)}
+      else{e.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99998;max-width:520px;margin:0 auto;padding:10px 12px;border-radius:10px;border:1px solid #c0283a;background:rgba(40,8,14,.95);font-size:13px;line-height:1.5;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.6)';e.dataset.fx='1';(document.body||document.documentElement).appendChild(e)}
+      e.innerHTML='<b>⚠️ เซิร์ฟเวอร์กำลังรีสตาร์ทหรือขัดข้องชั่วคราว</b><br>เซฟบนเซิร์ฟเวอร์ของคุณยังอยู่ครบ ไม่ได้หาย · <b>อย่าเพิ่งเริ่มเกมใหม่หรือสมัครซ้ำ</b> รอประมาณ 1–2 นาทีแล้วกดลองเชื่อมต่อใหม่<br><button class="btn" style="width:100%;margin-top:6px;padding:9px;border:0;border-radius:8px;background:#f5b942;color:#000;font-weight:700;cursor:pointer" onclick="location.reload()">🔄 ลองเชื่อมต่อใหม่</button>'};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(put,300)});
+    else setTimeout(put,300);
+    setTimeout(put,1800);
+    if(window.OUTG&&typeof OUTG.chk==='function')setTimeout(function(){OUTG.chk()},400);
+  }catch(x){}}
+  window.claude={fb:true,sb:true,use:async function(n){var x=await ready;return x&&x[n]||null},fbAnon:function(){return !sess},fbOutage:function(){return initErr||Date.now()<CB.until},fbEmail:fbEmail,fbProv:fbProv,fbRegister:fbRegister,fbLoginPw:fbLoginPw,fbIdOk:idOk,fbUid:function(){return uid()||''},fbLogin:fbLogin,fbLogout:fbLogout,
     fbDone:function(){return DONE},fbGuestKey:gkey,
     fbRaw:function(){return window.GAME_OWNER_UID&&uid()===window.GAME_OWNER_UID?{fs:FS,rt:RT}:null},
     fbImport:fbImport,fbMigrateMe:async function(){var r=await sb.functions.invoke('fb-import',{body:{act:'me'}});return r.data}};
