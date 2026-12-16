@@ -1,0 +1,63 @@
+{
+  "id": "mwave_apoc_01",
+  "name": "สมรภูมิล่มสลาย (Monster Wave)",
+  "imgW": 1400,
+  "imgH": 1400,
+  "worldW": 2800,
+  "worldH": 2800,
+  "restZone": {
+    "x": 1400,
+    "y": 1400,
+    "r": 290
+  },
+  "spawnPoints": [
+    {
+      "x": 2644,
+      "y": 1400,
+      "main": true,
+      "deg": 0
+    },
+    {
+      "x": 2278,
+      "y": 2278,
+      "main": false,
+      "deg": 45
+    },
+    {
+      "x": 1400,
+      "y": 2644,
+      "main": true,
+      "deg": 90
+    },
+    {
+      "x": 520,
+      "y": 2278,
+      "main": false,
+      "deg": 135
+    },
+    {
+      "x": 156,
+      "y": 1400,
+      "main": true,
+      "deg": 180
+    },
+    {
+      "x": 520,
+      "y": 520,
+      "main": false,
+      "deg": 225
+    },
+    {
+      "x": 1398,
+      "y": 156,
+      "main": true,
+      "deg": 270
+    },
+    {
+      "x": 2278,
+      "y": 520,
+      "main": false,
+      "deg": 315
+    }
+  ]
+}
