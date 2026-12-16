@@ -17012,8 +17012,8 @@ const _pd=h=>{const p=petOf(h);if(p){p.o=0;p.lost=h.n}};
 // =====================================================================
 //  4) การ์ดช่วงเวลาสำคัญ
 // =====================================================================
-const snap=h=>h?{id:h.id,n:h.n,r:h.r,look:h.look,lv:h.lv,tr:h.tr,wp:h.wp}:null;
-function hl(k,title,x,h,extra){ST();const o={id:Date.now()+''+((R0()*1e4)|0),t:S.time,k,ti:clean(title),x:clean(x),h:snap(h),f:TWM.on?(S.dgf|0):S['tower'],e:extra||null};S.hl.unshift(o);S.hl.length=Math.min(S.hl.length,30);banner(o)}
+const snap=h=>{if(!h)return null;let lk=h.look?Object.assign({},h.look):null;try{if(lk&&G.LOOK8A&&typeof gear==='function'){const a=gear(h,'a');const A=a?G.LOOK8A(a):null;if(A){lk=Object.assign({},lk,A);if(!A.rot)delete lk.rot;delete lk.rcs}}}catch(e){}return{id:h.id,n:h.n,r:h.r,look:lk,lv:h.lv,tr:h.tr,wp:h.wp}};
+function hl(k,title,x,h,extra){ST();const o={id:Date.now()+''+((R0()*1e4)|0),t:S.time,k,ti:clean(title),x:clean(x),h:snap(h),f:(extra&&extra.df!=null)?(extra.df|0):(TWM.on?(S.dgf|0):S['tower']),e:extra||null};S.hl.unshift(o);S.hl.length=Math.min(S.hl.length,30);banner(o)}
 G.HLCARD=hl;
 G.PETRALL=()=>{const L=(S.pets||[]).filter(p=>!p.o&&(p.g|0)<=1);if(!L.length)return;if(!G.PETRALL.ok){G.PETRALL.ok=1;toast(`แตะอีกครั้งเพื่อยืนยันปล่อย ${L.length} ตัว`);setTimeout(()=>{G.PETRALL.ok=0},3000);return}G.PETRALL.ok=0;S.pets=S.pets.filter(p=>!L.includes(p));toast(`ปล่อยสัตว์เลี้ยง ${L.length} ตัวกลับสู่ป่าแล้ว`);try{save()}catch(e){}try{PETRE()}catch(e){}};
 function banner(o){let b=$('hlb');if(!b){b=document.createElement('div');b.id='hlb';document.body.append(b)}b.innerHTML=`<span class="hlbi">${ic(o.k==='death'?'grave':o.k==='ur'?'crown':'star',18)}</span><span class="hlbt"><small>ช่วงเวลาสำคัญ</small><b>${esc2(o.ti)}</b></span><button class="btn s" onclick="HLV('${o.id}')">ดูการ์ด</button><button class="hlbx" aria-label="ปิด" onclick="this.parentNode.classList.remove('on')">${ic('x',14)}</button>`;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),8000)}
@@ -17031,7 +17031,7 @@ function cardCanvas(o){const W=600,H=340,cv=document.createElement('canvas');cv.
  c.fillStyle='#fff3e0';c.font='800 26px Kanit,sans-serif';wrap(c,o.ti,320,96,250,30,2);
  if(o.h){c.fillStyle=RCOL(o.h.r);c.font='700 16px Kanit,sans-serif';c.fillText(o.e&&o.e.pet?`${o.e.pet.n} · ${RNAME(o.e.pet.g)}`:`${o.h.n} · ${RNAME(o.h.r)}`,320,162)}
  c.fillStyle='#d8c8b0';c.font='500 14px Kanit,sans-serif';wrap(c,o.x,320,190,250,20,5);
- c.fillStyle='#8a7a66';c.font='600 12px Kanit,sans-serif';c.fillText(`วันที่ ${day(o.t)} · หอคอยชั้น ${o.f||0}`,320,H-44);
+ c.fillStyle='#8a7a66';c.font='600 12px Kanit,sans-serif';c.fillText(`วันที่ ${day(o.t)}${o.k==='death'?(o.f>0?` · หอคอยชั้น ${o.f}`:''):` · หอคอยชั้น ${o.f||0}`}`,320,H-44);
  c.fillStyle='#6a5a48';c.font='700 11px Kanit,sans-serif';c.fillText('SURVIVAL SUMMONER · PICK UP!',320,H-28);return cv}
 function wrap(c,s,x,y,w,lh,max){const ws=String(s||'').split(/(?<=[\s·])|(?=[\s·])/);let line='',n=0;const chars=[...String(s||'')];line='';for(const ch of chars){const t=line+ch;if(c.measureText(t).width>w&&line){c.fillText(line,x,y+n*lh);n++;line=ch;if(n>=max){return}}else line=t}if(n<max&&line)c.fillText(line,x,y+n*lh)}
 G.HLV=function(id){ST();const o=S.hl.find(x=>x.id===id)||S.hl[0];if(!o)return;const b=$('hlb');if(b)b.classList.remove('on');const cv=cardCanvas(o),url=cv.toDataURL('image/png');
@@ -17051,7 +17051,7 @@ G.HSTORY={onDeath(h,cause){try{ST();try{_pd(h)}catch(e){}if(cause==='fled'){for(
  for(const[x,t]of rel){if(!x||x===h)continue;if(t==='friend'||t==='lover'){mem(x,`สูญเสีย ${h.n} ${t==='lover'?'คนรัก':'เพื่อนสนิท'}`,'fr');try{addSts(x,'depressed',t==='lover'?1.5:.8)}catch(e){}
    if(typeof B!=='undefined'&&B&&B.mode==='tower'&&!S.fu.some(q=>q.k==='avenge'&&q.a===x.id))S.fu.push({k:'avenge',due:S.time+90+R0()*240,a:x.id,d:h.n,f:B.f,lv:t})}
   else if(t==='rival')mem(x,`คู่อริ ${h.n} จากไปแล้ว รู้สึกว่างเปล่าแปลกๆ`,'fr')}
- const notable=(h.lv||1)>=10||h.r>=3||(h.mem||[]).length>=6;if(notable)hl('death',`${h.n} จากไปแล้ว`,`${where}${(h.mem||[]).length>2?' · '+h.mem.filter(m=>m.k!=='dt').slice(-1).map(m=>m.x)[0]:''}`,h)}catch(e){console.warn('HSTORY',e)}}};
+ const fm=typeof KCTX!=='undefined'&&KCTX?String(KCTX).match(/หอคอยชั้น\s*(\d+)/):null;const df=typeof B!=='undefined'&&B&&B.mode==='tower'?(B.f|0):(fm?(+fm[1])|0:0);const notable=(h.lv||1)>=10||h.r>=3||(h.mem||[]).length>=6;if(notable)hl('death',`${h.n} จากไปแล้ว`,where,h,{df})}catch(e){console.warn('HSTORY',e)}}};
 // =====================================================================
 //  6) เหตุการณ์ต่อเนื่อง (ผลของตัวเลือกย้อนกลับมา)
 // =====================================================================
@@ -19733,7 +19733,7 @@ const _diaryLines=e=>{
     if(pName)L.push(`“หากวันหนึ่งข้าไม่ได้กลับมา ฝากบอก ${pName} (${rn}) ด้วยว่าข้าดีใจที่ได้รู้จัก”`);
   }
   if(Array.isArray(e.mem)&&e.mem.length){
-    e.mem.slice(-3).forEach(m=>{const tx=typeof m==='string'?m:(m&&(m.t||m.tx||m.d));if(tx)L.push(`บันทึกความทรงจำ: ${tx}`)});
+    e.mem.slice(-3).forEach(m=>{const tx=typeof m==='string'?(/^\d+$/.test(m.trim())?'':m):(m&&(m.x||m.tx||m.d));if(tx)L.push(`บันทึกความทรงจำ: ${tx}`)});
   }
   const flTxt=(e.dfl|0)>0?` (หอคอยชั้น ${e.dfl})`:'';
   L.push(`หน้าสุดท้าย (ใช้ชีวิตในล็อบบี้ ${dLived} วัน): ${CAUSE[e.c]||'สิ้นชีพ'}${flTxt} — “${e.ep||'ขอให้หลับให้สบาย'}”`);
@@ -19741,12 +19741,12 @@ const _diaryLines=e=>{
 };
 const T=G.TOMB={node:'r54',pos:()=>GP,
  add(h,cause){try{if(!h||cause==='fled'||!S)return;S.tomb=S.tomb||[];
-  const flNow=(()=>{try{return(S.dgf|0)}catch(e){return 0}})();
+  const flNow=(()=>{try{if(typeof B!=='undefined'&&B&&B.mode==='tower')return B.f|0;const fm=typeof KCTX!=='undefined'&&KCTX?String(KCTX).match(/หอคอยชั้น\s*(\d+)/):null;if(fm)return(+fm[1])|0;return cause==='tower'?(S.dgf|0):0}catch(e){return 0}})();
   const wp=_gSnap(h,'w'),ar=_gSnap(h,'a'),acc=_accSnap(h);
   const ti=h.ti||((h.tt&&h.tt.length)?h.tt[h.tt.length-1]:null);
   const kl=(h.st&&((h.st.kl|0)+(h.st.mon|0)))||0,tw=(h.st&&(h.st.tw|0))||0;
   const days=Math.max(1,Math.floor(((S.time||0)-(h.bt||0))/1440));
-  const mem=Array.isArray(h.mem)?h.mem.slice(-4).map(x=>typeof x==='string'?x:(x&&(x.t||x.tx||x.d)||'')).filter(Boolean):[];
+  const mem=Array.isArray(h.mem)?h.mem.slice(-4).map(x=>typeof x==='string'?x:(x&&(x.x||x.tx||x.d)||'')).filter(Boolean):[];
   {const o=S.tomb.find(e=>e.id===h.id);if(o){o.dt=S.time;o.c=cause||o.c;if(wp)o.wp=wp;if(ar)o.ar=ar;if(acc)o.acc=acc;if(ti)o.ti=ti;o.kl=kl;o.tw=tw;o.dfl=flNow;o.days=days;if(mem.length)o.mem=mem;T.spr=null;return}}
   let rel=[];try{rel=(relStash[h.id]||relOf(h).map(([x,t])=>[x.id,t]))}catch(e){}delete relStash[h.id];
   const k=LK[hs(h.id*7+(h.r|0))%LK.length],v=2+Math.max(0,Math.min(7,h.r|0));
@@ -47347,7 +47347,7 @@ TWM.kill=(m,boss,F,R)=>{if(!TWM.on||G.DG_TEST)return;tr(()=>dc('kill'));if(!R||!
 TWM.end=(win,R,F,lg)=>{if(!TWM.on||G.DG_TEST||!R)return;const hs=R.hs||[];
  if(R.timeout)for(const a of hs)if(a.h&&!a.dead&&a.mx&&a.hp/a.mx<.3&&Math.random()<.5){a.dead=1;tr(()=>lg(`${a.h.n} เลือดเหลือน้อยเกินไป ตายเพราะหอคอยลงโทษ`))}
  const D=hs.filter(a=>a.h&&a.dead===1&&S.h.includes(a.h));
- if(D.length){tr(()=>{KCTX=`ล้มในหอคอยชั้น ${F}`});for(const a of D)tr(()=>kill(a.h));tr(()=>{KCTX=''});tr(()=>{clearTimeout(dqT)});TWM.qa(()=>showDeaths());tr(()=>log(`💀 หอคอยชั้น ${F}: เสียชีวิต ${D.map(a=>a.h.n).join(', ')}`))}
+ if(D.length){tr(()=>{KCTX=`ล้มในหอคอยชั้น ${F}`});for(const a of D)tr(()=>kill(a.h,'tower'));tr(()=>{KCTX=''});tr(()=>{clearTimeout(dqT)});TWM.qa(()=>showDeaths());tr(()=>log(`💀 หอคอยชั้น ${F}: เสียชีวิต ${D.map(a=>a.h.n).join(', ')}`))}
  if(R._twxp)tr(()=>log(`✨ หอคอยชั้น ${F}: ทีมได้ EXP คนละ ${fmtN(R._twxp)}`));tr(()=>save())};
 TWM.win=function(F,d0,R){if(!TWM.on||!S||G.DG_TEST)return;const first=F>d0,hs=(R&&R.hs)||[],tm=hs.filter(a=>a.h&&a.dead!==1&&S.h.includes(a.h)).map(a=>a.h);
  tr(()=>dc('floor'));
