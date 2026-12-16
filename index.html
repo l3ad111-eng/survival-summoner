@@ -35876,66 +35876,33 @@ function fbUnits(c){for(const T of[MRS,MWK,PX_DEFK])for(const q in T)if(/^fb\d/.
  return{W,Pe,pvp}}
 // ฮีโร่ฝ่ายศัตรู: วาดด้วยตัวละครชิบิของเกม (ไม่ใช่มอนสเตอร์) · ตายแล้วล้มลงแล้วจางหาย
 OD.gbAstrov8=function(c,m,now){
- const lerp=(a,b,u)=>a+(b-a)*u,t=now/1000,hov=Math.sin(t*2.4)*3;
+ const P=window.PXBOSS;
  let tx=m.x+(m.dir||1)*40,ty=m.y;
  if(m.ag&&!m.ag.dead){tx=m.ag.x;ty=m.ag.y}
  else if(R&&R.hs){let bd=1e9;for(const a of R.hs){if(a.dead)continue;const d=Math.hypot(a.x-m.x,a.y-m.y);if(d<bd){bd=d;tx=a.x;ty=a.y}}}
- const ang=Math.atan2(ty-m.y,tx-m.x),d8=((Math.round(ang/(Math.PI/4))%8)+8)%8;
- // d8: 0=E, 1=SE, 2=S(front), 3=SW, 4=W, 5=NW, 6=N(back), 7=NE
- const isBack=(d8===5||d8===6||d8===7),isFront=(d8===1||d8===2||d8===3);
- const fx=(d8===0||d8===1||d8===7)?1:(d8===3||d8===4||d8===5)?-1:0;
- const fy=(d8===1||d8===2||d8===3)?1:(d8===5||d8===6||d8===7)?-1:0;
- const sc=(typeof MSC==='function'?MSC(m):1)*1.65,sw=m.sw>0?Math.sin(m.sw*Math.PI):0;
- c.save();c.translate(Math.round(m.x),Math.round(m.y));
- // Shadow
- c.fillStyle='rgba(8,2,18,.52)';c.beginPath();c.ellipse(0,2,22*sc,7*sc,0,0,7);c.fill();
- // Supernova / Eyes aura
- if(R&&R.gbT>=150){c.strokeStyle='rgba(255,110,70,.55)';c.lineWidth=2;c.beginPath();c.ellipse(0,0,26*sc,9*sc,0,0,7);c.stroke()}
- if(R&&R.gbEyes){c.strokeStyle='rgba(255,210,110,.65)';c.lineWidth=2;c.beginPath();c.arc(0,-20*sc,24*sc,0,7);c.stroke()}
- c.translate(0,hov);c.scale(sc,sc);
- if(m.hit>0&&!_dgPerf.low)c.filter='brightness(1.85)';
- // Trailing nebula tail (points opposite to facing direction)
- const tx0=-fx*7,ty0=-fy*3+4;
- for(let i=5;i>=0;i--){const u=i/5,rx=tx0*u+Math.sin(t*3+i)*2,ry=-14+u*16+ty0*u,rr=lerp(11,3,u);
-  c.fillStyle=i%2?'rgba(98,52,168,'+(0.75-u*0.45)+')':'rgba(42,122,176,'+(0.7-u*0.45)+')';
-  c.beginPath();c.ellipse(rx,ry,rr,rr*0.78,0,0,7);c.fill()}
- // Tentacle arms oriented by 8-way direction
- const arm=(side)=>{const ba=ang+(side*1.15),reach=1+sw*0.45,ax0=Math.cos(ba+side*0.4)*8,ay0=-20+Math.sin(ba+side*0.4)*4;
-  c.strokeStyle=isBack?'#2d1a4a':'#4a2a72';c.lineWidth=4.2;c.lineCap='round';
-  c.beginPath();c.moveTo(ax0,ay0);
-  const mx=ax0+Math.cos(ba)*10*reach+Math.sin(t*4+side)*2,my=ay0+Math.sin(ba)*6*reach;
-  const ex=mx+Math.cos(ba-side*0.3)*9*reach,ey=my+Math.sin(ba-side*0.3)*6*reach;
-  c.quadraticCurveTo(mx,my,ex,ey);c.stroke();
-  c.fillStyle='#ffe8a8';c.beginPath();c.arc(ex,ey,2.2,0,7);c.fill()};
- arm(-1);arm(1);
- // Main body
- const bx=fx*2,by=-22+fy*1.5;
- const bg=c.createRadialGradient(bx-3,by-4,2,bx,by,15);
- bg.addColorStop(0,'#6e42a8');bg.addColorStop(.65,'#3a205e');bg.addColorStop(1,'#180a2a');
- c.fillStyle=bg;c.beginPath();c.ellipse(bx,by,13.5,14.5,0,0,7);c.fill();
- c.strokeStyle='#8e64cc';c.lineWidth=1;c.stroke();
- // Star crown (5 spikes)
- c.fillStyle='#f5d46e';
- for(let i=-2;i<=2;i++){const sx=bx+i*4.2,sy=by-12+Math.abs(i)*1.2;
-  c.beginPath();c.moveTo(sx-2,sy);c.lineTo(sx,sy-6+(Math.abs(i)*1));c.lineTo(sx+2,sy);c.closePath();c.fill()}
- // Face details depend on 8-way direction
- if(!isBack){
-  const fdx=fx*4.5,fdy=fy*2.2;
-  // Twin-ring void mouth
-  if(isFront||Math.abs(fx)<=1){
-   c.fillStyle='#0e0318';c.beginPath();c.ellipse(bx+fdx,by+fdy+1,5.2,5.6,0,0,7);c.fill();
-   c.strokeStyle='#e8e0f0';c.lineWidth=1.1;c.setLineDash([1.5,1.5]);c.stroke();c.setLineDash([]);
-  }
-  // 6 glowing eyes around mouth
-  c.fillStyle='#ff5a3a';
-  const ePts=[[-5,-4],[5,-4],[-6,1],[6,1],[-3,5],[3,5]];
-  for(const[ex,ey]of ePts){c.fillRect(bx+fdx+ex*0.85-1,by+fdy+ey*0.85-1,2,2)}
- }else{
-  // Back view: glowing astral spine stars
-  c.fillStyle='#ffe8a8';
-  for(let i=0;i<4;i++)c.fillRect(bx-1,by-6+i*4,2,2);
+ const dir=Math.atan2(ty-m.y,tx-m.x);
+ if(P&&P.on&&P.RB&&P.RB.astrov){
+  P.warm('astrov',false);
+  let st='idle',ph=((now+(m.ox||0)*37)%1900)/1900;
+  if(m.lunge>0){st='atk';ph=Math.min(1,Math.max(0,1-m.lunge/.3))}
+  else if(m.hit>0){st='hit';ph=Math.min(1,Math.max(0,1-m.hit/.25))}
+  else if(R&&R.gbEyes){st='cast';ph=((now%1100)/1100)}
+  const X=Math.round(m.x+(m.lunge>0?Math.cos(dir)*Math.sin(m.lunge/.3*Math.PI)*5:0));
+  const Y=Math.round(m.y+(m.lunge>0?Math.sin(dir)*Math.sin(m.lunge/.3*Math.PI)*3:0));
+  const H=92;
+  c.save();
+  c.fillStyle='rgba(8,2,18,.52)';c.beginPath();c.ellipse(X,Y+2,24,7.5,0,0,7);c.fill();
+  if(R&&R.gbT>=150){c.strokeStyle='rgba(255,105,65,.65)';c.lineWidth=2;c.beginPath();c.ellipse(X,Y+1,30,10,0,0,7);c.stroke()}
+  if(R&&R.gbEyes){c.strokeStyle='rgba(255,215,110,.75)';c.lineWidth=2;c.beginPath();c.arc(X,Y-32,28,0,7);c.stroke()}
+  const glow=R&&R.gbT>=150?'#ff4a2a':R&&R.gbEyes?'#ffd26a':'#9a55ff';
+  const ok=P.draw(c,{key:'astrov',x:X,y:Y,H,st,ph,dir,a:1,glow,ga:.45,flash:m.hit>0?.5:0,now});
+  c.restore();
+  if(ok)return;
  }
- if(m.hit>0&&!_dgPerf.low)c.filter='none';
+ // Fallback to SPEC.astrov if PXBOSS is disabled
+ const Sc=(typeof MSC==='function'?MSC(m):.75)*2.0;
+ c.save();c.translate(Math.round(m.x),Math.round(m.y));if(Math.cos(dir)>0)c.scale(-1,1);
+ try{monBody(c,{sh:'astrov',col:m.col||'#3a2a5a',kind:'boss',x:m.x,y:m.y,hit:m.hit,_m:m},now,Sc,{glow:'#a04cff'})}catch(e){}
  c.restore();
 };
 OD.fbH=function(c,m,now){const X=SPX[m.k]||{},h=X.hh;if(!h){return}const ag=m._ag||(m._ag={h,at:0,ad:0,hit:0});ag.hit=m.hit||0;ag.at=m.sw>0?m.sw*.3:0;ag.ad=.3;
@@ -35979,9 +35946,9 @@ function fbStart(cfg){if(!FBS.on||fbBusy())return false;const team=(cfg.team||[]
   R={avg,t:0,log:[],fx:[],bub:[],drops:[],mobs:[],tm:[],q:[],wave:0,ph:'break',bt:10,pan:0,cam:ar?{x:ar.cx,y:ar.cy}:wp?{x:wp.cx,y:wp.cy}:atk?{x:K.x,y:K.y+40}:{x:FB_PT.x,y:(FB_PT.y+FB_CORE.y)/2},zw:300,night:.18,stat:{kill:0,used:0,gave:0,snub:0,loot:0,lostN:0},fb:cfg,fbU:U,
    hs:team.map((h,i)=>{const p=cpw(h),mag=RL(h)==='mage'||RL(h)==='healer',wt=wpo(h),ak0=AK(wt),ak=mag&&ak0!=='bow'&&ak0!=='gun'?'cast':ak0,rng=mag||ak==='bow'||ak==='gun';
     return{h,i,lead:i===0,hp:p*4,mx:p*4,st:100,mp:mag?100:0,atk:p*.16,rng:rng?80:18,wt,ak,heal:RL(h)==='healer',mag,scout:RL(h)==='scout',aspd:aspdOf(h),gf:gfOf(h),elm:RL(h)==='mage'?elmOf(h):null,guard:RL(h)==='guard',x:ar?ar.bg.x-40+(i%10)*9:wp?(wp.hp[i]?wp.hp[i].x:wp.cx+(i-1)*12):atk?P.x-36+(i%10)*8:FB_CORE.x-45+(i%10)*10,y:ar?ar.bg.y-26-Math.floor(i/10)*8:wp?(wp.hp[i]?wp.hp[i].y:wp.cy+4):atk?P.y-22-Math.floor(i/10)*7:FB_CORE.y+30+Math.floor(i/10)*8,cd:0,bag:Object.assign(Object.fromEntries(IK.map(k=>[k,0])),(cfg.bag&&cfg.bag[h.id])||{}),poi:0,dead:0,dir:1,mv:0,sw:0,snub:{},kill:0,used:0,gave:0,loot:0,hid:0,gd:0,bf:0,sk:skl(h),g:grp(h),spf:(isT(h,['aggr','berserk','bloodthirst','trickster','thief','scavenger','dil','brave','cheerful'])?rnd(1.04,1.18):isT(h,['coward','paranoid'])?rnd(1.02,1.14):isT(h,['lazy','glutton','drunkard','gloomy','nihilist','stoic','calm','proud','vain'])?rnd(.84,.96):rnd(.94,1.06)),jx:rnd(-16,16),jy:rnd(-12,12)}})};
-  R.fi=0;R.cm='f';R.hs.forEach(a=>{if(a.guard){a.hp*=1.6;a.mx*=1.6;a.atk*=.55}else if(RL(a.h)==='warrior')a.stm=1.2;const f=freeAt(a.x,a.y);a.x=f.x;a.y=f.y;a.pt=por(a)});
+  R.fi=0;R.cm=cfg.mode==='gboss'?'all':'f';R.hs.forEach(a=>{if(a.guard){a.hp*=1.6;a.mx*=1.6;a.atk*=.55}else if(RL(a.h)==='warrior')a.stm=1.2;const f=freeAt(a.x,a.y);a.x=f.x;a.y=f.y;a.pt=por(a)});
   R.pin={};R.sp0=ar?{x:ar.bg.x,y:ar.bg.y-26}:wp?{x:wp.cx,y:wp.cy}:atk?{x:P.x,y:P.y-20}:{x:FB_CORE.x,y:FB_CORE.y+30};const _fbWxPick=()=>{if(G.DG_WX&&WX[G.DG_WX])return G.DG_WX;const P=[['clear',25],['rain',18],['fog',15],['storm',15],['snow',14],['blood',13]];let r=Math.random()*100;for(const[k,w]of P){r-=w;if(r<=0)return k}return'clear'};
-   const _fbWxOn=!wp&&(ar||cfg.mode==='arena'||cfg.mode==='pvp'||cfg.mode==='raid');
+   const _fbWxOn=!wp&&cfg.mode!=='gboss'&&(ar||cfg.mode==='arena'||cfg.mode==='pvp'||cfg.mode==='raid');
    const _fbWx=_fbWxOn?_fbWxPick():'clear';
    let _fbNt=0;try{if(_fbWxOn){const _na=typeof nightA==='function'?nightA():0;_fbNt=(ar||cfg.mode==='arena')?(Math.random()<.5?(.38+Math.random()*.18):0):(_na>.25?Math.min(.56,_na):(Math.random()<.45?(.38+Math.random()*.18):0))}}catch(e){_fbNt=0}
    R.tl=cfg.tl||480;R.wx=_fbWx;R.rd={};R.rl=[];R.evs=[];R.used={};R.fst=0;R.qw=0;R.npc=[];R.night=_fbNt;R.fbNt=_fbNt;
@@ -35992,7 +35959,7 @@ function fbStart(cfg){if(!FBS.on||fbBusy())return false;const team=(cfg.team||[]
   // คลื่นแรก: ออกจากประตูวาร์ปมายืนประจำตำแหน่ง แล้วรอสัญญาณ (ขยับไม่ได้จนนับถอยหลังจบ)
   // โหมดบุก: ฝ่ายตั้งรับยืนเป็นแถวรอบหน้าผลึกของล็อบบี้นั้น (ตื่นเมื่อทีมเราเข้าใกล้/ถูกตี แล้วปลุกพวกที่ยืนใกล้กัน) · ทีมเราออกมาจากประตูวาร์ป
   const L0=wp?[]:U.W[0],tot=L0.reduce((t,e)=>t+e[1],0),pr=atk?10:12;let n=0;for(const[k,c]of L0)for(let i=0;i<c;i++){const m=mob(k,ar?0:n%3),row=Math.floor(n/pr),col=n%pr,a=(col-(Math.min(pr,tot-row*pr)-1)/2)*18;
-   const f=ar?freeAt(ar.cx+a+rnd(-2,2),ar.ty+row*15+rnd(-2,2)):atk?freeAt(K.x+a+rnd(-2,2),K.y+36+row*14+rnd(-2,2)):freeAt(FB_PT.x+a+rnd(-2,2),FB_PT.y-78-row*15+rnd(-2,2));m.x=f.x;m.y=f.y;m.gd=1;m.ch=0;m.para=10.2;m.fbP=1;m.dir=1;if(atk)m.fbG=1;R.mobs.push(m);if(ar)R.fx.push({x:m.x,y:m.y-4,t:1.2,ring:1,c:'#ff4a6a',r:12});else if(!atk)R.fx.push({x:FB_PT.x,y:FB_PT.y-6,t:1.2,ring:1,c:'#ff4a6a',r:26});n++}
+   const f=ar?(cfg.mode==='gboss'?freeAt(ar.cx,ar.cy-18):freeAt(ar.cx+a+rnd(-2,2),ar.ty+row*15+rnd(-2,2))):atk?freeAt(K.x+a+rnd(-2,2),K.y+36+row*14+rnd(-2,2)):freeAt(FB_PT.x+a+rnd(-2,2),FB_PT.y-78-row*15+rnd(-2,2));m.x=f.x;m.y=f.y;m.gd=1;m.ch=0;m.para=10.2;m.fbP=1;m.dir=1;if(atk)m.fbG=1;R.mobs.push(m);if(ar)R.fx.push({x:m.x,y:m.y-4,t:1.2,ring:1,c:'#ff4a6a',r:12});else if(!atk)R.fx.push({x:FB_PT.x,y:FB_PT.y-6,t:1.2,ring:1,c:'#ff4a6a',r:26});n++}
   if(atk||ar)for(const a of R.hs)R.fx.push({x:a.x,y:a.y-4,t:1.2,ring:1,c:'#7ac8ff',r:14});
   if(typeof pxSetup==='function'&&PREP.on)try{pxSetup()}catch(e){}R.px0=1;
   if(window.TLIGHT&&!window.TLIGHT._fb){const _t=window.TLIGHT;window.TLIGHT=function(){if(R&&R.fb&&!(R.night>.08))return;return _t.apply(this,arguments)};window.TLIGHT._fb=1}
@@ -36032,13 +35999,14 @@ function fbCount(){const cfg=R.fb,atk=!!cfg.atk;R.bt=cfg.mode==='gboss'?3:10;con
 function fbHud(){const e=document.getElementById('dgqs');if(!e||!R||!R.fb)return;const W=(R.fbU&&R.fbU.W)||[],n=R.mobs.filter(m=>!m.dead).length,q=W.slice(Math.max(1,R.wave)).reduce((t,L)=>t+L.reduce((u,x)=>u+x[1],0),0),a=R.hs.filter(o=>!o.dead).length,atk=R.fb.atk,
  tl=Math.max(0,R.tl||0),mm=Math.floor(tl/60),ss=String(Math.floor(tl%60)).padStart(2,'0');
  if(R.fb.mode==='gboss'){
-  const dmg=Math.round(R.gbDmg||0),dps=Math.round(dmg/Math.max(1,R.gbT||1)),phTxt=R.ph==='wave'?(R.gbT>=150?'☄️ ซูเปอร์โนวา!':'⚔️ กำลังวัดดาเมจ'):'⏳ เตรียมพร้อม';
-  const k=['gb',dmg,dps,mm,ss,a,R.hs.length,phTxt,R.gbEyes?1:0].join('|');
+  const dmg=Math.round(R.gbDmg||0),dps=Math.round(dmg/Math.max(1,R.gbT||1)),phTxt=R.ph==='wave'?(R.gbT>=150?'☄️ ซูเปอร์โนวา':'⚔️ วัดดาเมจ'):'⏳ เตรียมพร้อม';
+  const showList=!!R.gbOpen;
+  const k=['gb',dmg,dps,mm,ss,a,R.hs.length,phTxt,showList?1:0].join('|');
   if(e._fb===k&&e.querySelector('.fbh'))return;e._fb=k;
   e.classList.remove('min');
   const _hr=[...R.hs].map((x,i)=>({n:(x.h&&x.h.n)||('H'+(i+1)),d:Math.round(x.gbDmg||0)})).sort((u,v)=>v.d-u.d),_top=Math.max(1,_hr[0]?_hr[0].d:1);
-  const _bars=_hr.map((x,i)=>`<div style="display:grid;grid-template-columns:1fr auto;gap:2px 6px;font-size:10px;margin-top:3px"><span style="color:${i===0?'#ffe28a':'#e8ddf5'}">${i===0?'👑 ':''}${x.n}</span><b style="color:#ffd27a">${fmtN(x.d)}</b><div style="grid-column:1/-1;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(x.d/_top*100)}%;background:${i===0?'#ffd27a':'#7ad4ff'}"></i></div></div>`).join('');
-  e.innerHTML=`<div class="qsin" style="border-color:rgba(255,95,120,.78);background:linear-gradient(135deg,rgba(48,14,28,.94),rgba(18,10,28,.96))"><div class="h fbh" style="border-bottom:1px solid rgba(255,120,140,.25);padding-bottom:4px;margin-bottom:5px"><span>🌌 ${R.fb.title||'อัสโตรวอร์'}</span><span style="color:#ffd27a">HP ∞ · ⏳ ${mm}:${ss}</span></div><div class="qsbody" style="display:block"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div><div style="font-size:10px;color:#ffb4c0">ดาเมจรวม</div><div style="font-size:16px;font-weight:800;color:#ffe28a;text-shadow:0 0 8px rgba(255,180,70,.55)">💥 ${fmtN(dmg)}</div></div><div style="text-align:right"><div style="font-size:10px;color:#b8d8ff">DPS เฉลี่ย</div><div style="font-size:13px;font-weight:700;color:#8ee8ff">⚡ ${fmtN(dps)}/วิ</div></div></div><div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12)">${_bars}</div><div class="cr" style="margin-top:5px;padding-top:4px"><span>${phTxt}</span><span>ฮีโร่รบ <b style="color:#9fe8ff">${a}/${R.hs.length}</b></span></div></div></div>`;
+  const _bars=showList?`<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.14)">`+_hr.map((x,i)=>`<div style="display:grid;grid-template-columns:1fr auto;gap:2px 6px;font-size:10px;margin-top:2px"><span style="color:${i===0?'#ffe28a':'#e8ddf5'}">${i===0?'👑 ':''}${x.n}</span><b style="color:#ffd27a">${fmtN(x.d)}</b><div style="grid-column:1/-1;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(x.d/_top*100)}%;background:${i===0?'#ffd27a':'#7ad4ff'}"></i></div></div>`).join('')+`</div>`:'';
+  e.innerHTML=`<div class="qsin" style="padding:5px 8px;pointer-events:auto;border-color:rgba(255,95,120,.78);background:linear-gradient(135deg,rgba(48,14,28,.90),rgba(18,10,28,.92))"><div class="h fbh" onclick="if(DG._R()){DG._R().gbOpen=!DG._R().gbOpen;const q=document.getElementById('dgqs');if(q)q._fb='';}" style="margin-bottom:2px;padding-bottom:2px;border-bottom:1px solid rgba(255,120,140,.22);font-size:10.5px"><span>🌌 ${R.fb.title||'อัสโตรวอร์'}</span><span style="color:#ffd27a">HP ∞ · ⏳ ${mm}:${ss} <i class="qstog">${showList?'▲':'▼'}</i></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px"><b style="color:#ffe28a">💥 ${fmtN(dmg)}</b><span style="color:#8ee8ff">⚡ ${fmtN(dps)}/วิ</span><span style="color:#9fe8ff;font-size:10px">${phTxt} (${a}/${R.hs.length})</span></div>${_bars}</div>`;
   return;
  }
  const wv=R.fb.ar&&R.ph==='wave'?'กำลังประลอง':R.fb.watch?'รอผล':R.ph==='wave'?`ระลอก ${R.wave}/${W.length}`:R.wave?'พักระหว่างระลอก':'นับถอยหลัง',cr=!atk&&!R.fb.wp&&!R.fb.ar&&R.cry?Math.max(0,Math.round(100*R.cry.hp/R.cry.mx)):-1,w=R.wx&&WX[R.wx]?WX[R.wx]:null,nt=R.fbNt>.25?1:0,k=[n,q,a,Math.floor(tl),wv,cr,R.wx||'',nt,R.qmin?1:0].join('|');if(e._fb===k&&e.querySelector('.fbh'))return;e._fb=k;
@@ -42543,6 +42511,47 @@ SPEC.astrov={blood:'ec',cyc:1400,pal:pal({tex:'skin',g:'#ffe07a',more:c=>({sk:{c
   // แขนหนวดฝั่งใกล้ (ฟาด)
   const e=arm(0,1.2);if(p.imp)smear(K,e[0],e[1],0,7,-1.4,1.2,'fx',.55);
   if(p.cast){K.g(5,'g',{emi:1,k:.1,noIn:1,a:.85});for(let i=0;i<5;i++){const t=(p.ph*2+i/5)%1,a=-PI/2+(i-2)*.5;K.e(...pol(cx,cy-12,a,2+t*10),.9*(1-t)+.3,.9*(1-t)+.3)}}}};
+
+SPEC.astrov_f={blood:'ec',cyc:1400,pal:SPEC.astrov.pal,
+ build(K,st,ph,G){const p=P(st,ph),cy=-24+S(p.cyc)*1.6-p.ant*1.4,cx=0,op=.35+p.ant*.5+p.cast*.4-p.stk*.2+S(p.cyc*2)*.05;
+  // ผ้าคลุมเนบิวลาด้านหลัง (หางเกลียวอวกาศ)
+  for(let i=7;i>=0;i--){const t=i/7,x=cx+S(p.cyc+t*3)*t*2.4,y=cy+7+t*16,r=lerp(9.2,1.8,t);K.g(-1.4-t*.1,i%2?'nb':'nb2',{tex:'ghost',k:.6,a:.88-t*.35,noIn:1}).e(x,y,r*1.15,r*.88)}
+  K.g(-1.3,'st',{emi:1,k:.1,noOut:1});for(let i=0;i<12;i++){const t=(i*.37+p.ph*.2)%1,x=cx+S(i*2.1)*7*(1-t*.45),y=cy+8+t*14+C(i*1.7)*2;K.e(x,y,.32,.32)}
+  // แขนหนวดคู่ซ้าย-ขวา (โอบมาด้านหน้าเวลาฟาด)
+  const arm=(s)=>{const sw=S(p.cyc+s*2)*.3,base=[cx+s*7.5,cy+4],reach=p.a>=0?seg(p.a,1,.65,1.55):1,pts=[base[0],base[1],2];let q=base,a=(s>0?0.35:PI-0.35);
+   for(let i=1;i<=5;i++){a+=(s>0?.22:-.22)+sw*.35+(p.a>=0?seg(p.a,0,-.15,.22)*s:0);q=pol(q[0],q[1],a,3.0*reach);pts.push(q[0],q[1],2-i*.3)}
+   K.g(.85,'sk',{tex:'skin',k:.5}).chain(pts);const e=[pts[pts.length-3],pts[pts.length-2]];K.g(.87,'th',{tex:'bone',k:.1});for(let j=-1;j<=1;j++){const t=pol(e[0],e[1],a+j*.45,2.4);K.c(e[0],e[1],t[0],t[1],.5,.1)}return e};
+  const eL=arm(-1),eR=arm(1);if(p.imp){smear(K,eL[0],eL[1],0,7,-1.2,1.2,'fx',.5);smear(K,eR[0],eR[1],0,7,1.2,1.2,'fx',.5)}
+  // ลำตัวหัวทรงกลมใหญ่ลายจุดอวกาศ
+  K.g(0,'sk',{tex:'skin',k:2.2,pat:{t:'spot',f:3,th:.78,m:'s2'}}).e(cx,cy,10.2,9.6).e(cx,cy+6.2,7.4,5.2);
+  K.g(.05,'st',{emi:1,k:.1,noOut:1});for(let i=0;i<9;i++){const a=i*.9+.4,r=7+((i*37)%3);K.e(cx+C(a)*r*.9,cy+S(a)*r*.8-1,.32,.32)}
+  // มงกุฎดาว 7 แฉก
+  K.g(.1,'cr',{tex:'metal',k:.3,flat:.8});for(let i=0;i<7;i++){const a=-PI/2+(i-3)*.32,b=pol(cx,cy-1,a,8.8),t=pol(cx,cy-1,a,13+(i%2?-1.6:1)+S(p.cyc*2+i)*.3),l=pol(b[0],b[1],a-PI/2,1),r2=pol(b[0],b[1],a+PI/2,1);K.p([l[0],l[1],t[0],t[1],r2[0],r2[1]],'cr',.3);K.g(.12,'st',{emi:1,k:.1,noOut:1}).e(t[0],t[1],.45,.45);K.g(.1,'cr',{tex:'metal',k:.3,flat:.8})}
+  // ปากหลุมดำกลางหน้า ฟันสองชั้น
+  const mx=cx,my=cy+1.2,R=3.5+op*2.6;K.g(.3,'s2',{tex:'skin',k:.6}).e(mx,my,R+1.4,R+1.6);K.g(.35,'mo',{k:.1,noOut:1}).e(mx,my,R,R*1.05);
+  K.g(.38,'g',{emi:1,k:.1,noOut:1,a:.6}).e(mx,my+.2,R*.35,R*.38);
+  K.g(.4,'th',{tex:'bone',k:.05,noIn:1});for(let i=0;i<14;i++){const a=i/14*PI*2,o=[mx+C(a)*R,my+S(a)*R*1.05],q=[mx+C(a)*R*.55,my+S(a)*R*.6];K.p([o[0]-.4,o[1],q[0],q[1],o[0]+.4,o[1]],'th',.15)}
+  K.g(.41,'th',{tex:'bone',k:.05,noIn:1});for(let i=0;i<10;i++){const a=i/10*PI*2+.3,o=[mx+C(a)*R*.62,my+S(a)*R*.66],q=[mx+C(a)*R*.25,my+S(a)*R*.28];K.p([o[0]-.3,o[1],q[0],q[1],o[0]+.3,o[1]],'th',.12)}
+  // ดวงตา 6 ดวงสมมาตรรอบปาก
+  const E=[[-4.4,-4.6],[4.4,-4.6],[-6.2,0.2],[6.2,0.2],[-3.8,5.4],[3.8,5.4]];
+  E.forEach(([ex,ey],i)=>{const bl=(p.cyc*1.3+i*.9)%(PI*2)<.25;K.g(.5,'s2',{k:.2}).e(cx+ex,cy+ey,1.3,1.1);if(!bl)K.eye(cx+ex,cy+ey,'#ff5a3a',.78,{any:1,emi:1,sock:1});else K.g(.52,'s2',{k:.1}).c(cx+ex-1,cy+ey,cx+ex+1,cy+ey,.2,.2)});
+  if(p.cast){K.g(5,'g',{emi:1,k:.1,noIn:1,a:.85});for(let i=0;i<5;i++){const t=(p.ph*2+i/5)%1,a=-PI/2+(i-2)*.5;K.e(...pol(cx,cy-12,a,2+t*10),.9*(1-t)+.3,.9*(1-t)+.3)}}}};
+SPEC.astrov_b={blood:'ec',cyc:1400,pal:SPEC.astrov.pal,
+ build(K,st,ph,G){const p=P(st,ph),cy=-24+S(p.cyc)*1.6-p.ant*1.4,cx=0;
+  // แขนหนวดคู่ยื่นไปด้านบน/ข้าง
+  const arm=(s)=>{const sw=S(p.cyc+s*2)*.3,base=[cx+s*7,cy+2],reach=p.a>=0?seg(p.a,1,.7,1.45):1,pts=[base[0],base[1],2];let q=base,a=(s>0?-0.45:PI+0.45);
+   for(let i=1;i<=5;i++){a+=(s>0?-.18:.18)+sw*.35;q=pol(q[0],q[1],a,2.9*reach);pts.push(q[0],q[1],2-i*.3)}
+   K.g(-.6,'s2',{far:1,tex:'skin',k:.5}).chain(pts);const e=[pts[pts.length-3],pts[pts.length-2]];K.g(-.58,'th',{far:1,tex:'bone',k:.1});for(let j=-1;j<=1;j++){const t=pol(e[0],e[1],a+j*.45,2.2);K.c(e[0],e[1],t[0],t[1],.5,.1)}};
+  arm(-1);arm(1);
+  // ด้านหลังลำตัว + เกลียวเนบิวลาใหญ่
+  K.g(0,'sk',{tex:'skin',k:2.2,pat:{t:'spot',f:3,th:.76,m:'s2'}}).e(cx,cy,10.2,9.6).e(cx,cy+6,7.6,5.2);
+  for(let i=7;i>=0;i--){const t=i/7,x=cx+S(p.cyc+t*3)*t*2.4,y=cy+6+t*16.5,r=lerp(9.4,1.8,t);K.g(.25+t*.04,i%2?'nb':'nb2',{tex:'ghost',k:.65,a:.92-t*.3,noIn:1}).e(x,y,r*1.15,r*.9)}
+  K.g(.45,'st',{emi:1,k:.1,noOut:1});for(let i=0;i<14;i++){const t=(i*.31+p.ph*.2)%1,x=cx+S(i*2.3)*6.5*(1-t*.4),y=cy-2+t*20;K.e(x,y,.35,.35)}
+  // แนวสันหลังดาราจักรเรืองแสง
+  for(let i=0;i<4;i++)K.g(.5,'g',{emi:1,k:.1,noOut:1}).e(cx,cy-4+i*3.2,.8,.8);
+  // มงกุฎดาว 7 แฉกด้านหลัง
+  K.g(.15,'cr',{tex:'metal',k:.3,flat:.8});for(let i=0;i<7;i++){const a=-PI/2+(i-3)*.32,b=pol(cx,cy-1,a,8.8),t=pol(cx,cy-1,a,13+(i%2?-1.6:1)+S(p.cyc*2+i)*.3),l=pol(b[0],b[1],a-PI/2,1),r2=pol(b[0],b[1],a+PI/2,1);K.p([l[0],l[1],t[0],t[1],r2[0],r2[1]],'cr',.3);K.g(.17,'st',{emi:1,k:.1,noOut:1}).e(t[0],t[1],.45,.45);K.g(.15,'cr',{tex:'metal',k:.3,flat:.8})}
+ }};
 if(typeof MD==='object'&&!MD.astrov)MD.astrov=function(c,col){c.fillStyle=col||'#4a2a6a';c.beginPath();c.ellipse(0,-24,10,10,0,0,7);c.fill();c.fillStyle='#ff5a3a';c.fillRect(-4,-26,2,2)};
 })();
 
@@ -44108,11 +44117,59 @@ def('abyss',{H:50,pal:col=>Object.assign(pal({tex:'skin',g:'#ffd23a'})(col),{b:{
   // ตาเล็กนับพัน
   const EL=[[-.75,.75],[.75,.75],[-1,.15],[1,.15],[-.35,1.05],[.35,1.05],[-1.4,.55],[1.4,.55],[-1.75,-.05],[1.75,-.05],[-2.3,.5],[2.3,.5]];
   for(const[a,el]of EL){const b=onH(BD,a,el,.99),s2=.8+((a*7+el*3)%1+1)%1*.5;K.G('sc',{k:.2}).E(b[0],b[1],b[2],.9*s2,1*s2,.9*s2,0);K.eye(b[0]-.5,b[1],'#ffd23a',.9*s2,{l:b[2],any:0})}}});
+// ---------------------------------------------------------------- 8) อัสโตรวอร์ ผู้กลืนดวงดาว (3D 8 ทิศ)
+def('astrov',{H:54,pal:col=>Object.assign(pal({tex:'skin',g:'#ffe07a'})(col),{b:{c:col,tex:'skin'},d:{c:SH(col,.52),tex:'skin'},nb:{c:MX(col,'#6e3ac0',.55),tex:'ghost'},nb2:{c:MX(col,'#2684c4',.55),tex:'ghost'},cr:{c:'#f2d468',tex:'metal'},st:'#fff6cc',mo:'#10031a',te:{c:'#eee6f6',tex:'bone'},ey:'#ff5a2a',gl:'#b266ff',sl:{c:'#180c2c',tex:'ghost'}}),
+ build(K,st,ph,Gn){const p=BP(st,ph),sig=p.sig,cast=p.cast&&!sig,fl=-3.2-S(p.cyc*(p.walk?1.8:1))*1.5,sq=p.ant*.1-p.stk*.07+p.hit*.05;
+  const cx=-p.stk*2.5+p.ant*1.4+p.hit*1.4,cy=-27+fl,bw=11.5*(1+sq*.5),bh=11.8*(1-sq),BD={x:cx,y:cy,z:0,rx:bw,ry:bh,rz:bw*.98};
+  if(window.SSE62)K.r62=[cx,cy,cx,cy];
+  // เงาอวกาศบนพื้น
+  K.G('sl',{k:1,noIn:1,gnd:1,flat:.3,noOut:1,a:.65}).E(0,-.1,0,12,1,10,0);
+  // 1. หางเกลียวเนบิวลา 3D (ซ้อน 8 ชั้น สลับม่วง-ฟ้าอวกาศ)
+  for(let i=0;i<8;i++){const t=i/7,ang=p.cyc*1.4+t*3.2,rx=lerp(9.6,2.0,t),ry=lerp(4.4,1.6,t),ox=cx+2.2+t*4.5+S(ang)*t*2.4,oz=C(ang)*t*2.2,oy=cy+8+t*17.5;
+    K.G(i%2?'nb':'nb2',{tex:'ghost',k:.65,a:.9-t*.28,noIn:1}).E(ox,oy,oz,rx,ry,rx*.95,0)}
+  // ละอองดาวรอบหาง
+  K.G('st',{emi:1,k:.1,noOut:1});for(let i=0;i<12;i++){const a=i*1.7+p.cyc,t=(i/12+p.ph*.25)%1,r=lerp(10.5,3,t);K.E(cx+2+C(a)*r*.7,cy+8+t*16,S(a)*r*.7,.42,.42,.42,0)}
+  // 2. ลำตัวหัวทรงกลม 3D ลายจุดดาราจักร
+  K.G('b',{tex:'skin',k:2.2,pat:{t:'spot',f:3.2,th:.68,m:'d'}}).E(cx,cy,0,bw,bh,bw*.98,0).E(cx+1.6,cy+6.5,0,bw*.76,5.8,bw*.76,0);
+  K.G('st',{emi:1,k:.1,noOut:1});for(let i=0;i<10;i++){const a=i*.95+.3,el=.2+((i*37)%7)*.14,q=onH(BD,a,el,1.01);K.E(q[0],q[1],q[2],.4,.4,.4,0)}
+  // 3. มงกุฎดาว 3D 7 แฉกสีทองเมทัลลิก
+  K.G('cr',{tex:'metal',k:.35,flat:.6});
+  for(let i=0;i<7;i++){const az=(i/7)*TAU+.15,el=1.02+(i%2?-.08:.08),b=onH(BD,az,el,.94),nx=b[0]-cx,ny=b[1]-cy,nz=b[2],nl=Math.hypot(nx,ny,nz)||1,L=5.2+(i%2?-1.1:1.4)+S(p.cyc*2+i)*.35;
+    const tip=[b[0]+nx/nl*L,b[1]+ny/nl*L-1.2,b[2]+nz/nl*L];
+    K.Cz(...b,...tip,1.35,.22);
+    K.G('st',{emi:1,k:.1,noOut:1}).E(tip[0],tip[1],tip[2],.65,.65,.65,0);
+    K.G('cr',{tex:'metal',k:.35,flat:.6})}
+  // 4. แขนหนวดคู่ใหญ่ 3D ซ้าย-ขวา + กรงเล็บกระดูก 3 แฉก
+  for(const sd of[-1,1]){const atkA=p.a>=0&&!cast&&!sig,raise=cast||sig?p.ant*1.1+(p.a>.42?-.35:0):0,P2=[];
+    const b0=onH(BD,sd*1.25,-.22,.92);
+    for(let i=0;i<=7;i++){const t=i/7,sw=S(p.cyc+sd*1.8+i*.55)*(.7+t*1.4),reach=atkA?1+p.stk*.45-p.ant*.22:1;
+      const x=b0[0]-t*12*reach+(atkA?(-p.stk*6+p.ant*3)*t:0)+sw*.6,y=b0[1]+t*4.5-raise*t*11+(atkA?(p.stk*4-p.ant*8)*t:0)+S(t*PI)*2.5,z=b0[2]+sd*(t*12.5+sw);
+      P2.push(x,y,z,lerp(2.4,.55,t))}
+    K.G('b',{tex:'skin',k:.7}).chainZ(P2);
+    const ex=P2[P2.length-4],ey=P2[P2.length-3],ez=P2[P2.length-2];
+    K.G('te',{tex:'bone',k:.15,noIn:1});
+    for(let j=-1;j<=1;j++)K.Cz(ex,ey,ez,ex-2.4,ey+j*1.6,ez+sd*2.2+j*1.2,.65,.14)}
+  // 5. ปากหลุมดำ 3D ฟันสองชั้น (อยู่ด้านหน้า az=0)
+  const op=.35+p.ant*.5+p.cast*.4-p.stk*.15+S(p.cyc*2)*.05,mR=3.6+op*2.4,M0=onH(BD,0,-.06,.95);
+  K.G('d',{tex:'skin',k:.5}).E(M0[0]+.4,M0[1],0,1.8,mR+1.6,mR+1.6,0);
+  K.G('mo',{k:.15,noOut:1}).E(M0[0]-.2,M0[1],0,1.4,mR,mR,0);
+  K.G('g',{emi:1,k:.1,noOut:1,a:.65}).E(M0[0]-.5,M0[1],0,.7,mR*.36,mR*.36,0);
+  K.G('te',{tex:'bone',k:.1,noIn:1});
+  for(let i=0;i<14;i++){const a=i/14*TAU,oy=M0[1]+S(a)*mR,oz=C(a)*mR,iy=M0[1]+S(a)*mR*.52,iz=C(a)*mR*.52;K.Cz(M0[0]-.6,oy,oz,M0[0]-1.0,iy,iz,.48,.12)}
+  for(let i=0;i<10;i++){const a=i/10*TAU+.3,oy=M0[1]+S(a)*mR*.64,oz=C(a)*mR*.64,iy=M0[1]+S(a)*mR*.24,iz=C(a)*mR*.24;K.Cz(M0[0]-.8,oy,oz,M0[0]-1.1,iy,iz,.36,.1)}
+  // 6. ดวงตา 6 ดวง 3D รอบปาก
+  const EL=[[-.55,.52],[.55,.52],[-.78,.04],[.78,.04],[-.52,-.48],[.52,-.48]];
+  EL.forEach(([az,el],i)=>{const b=onH(BD,az,el,1.0),bl=(p.cyc*1.3+i*.9)%TAU<.22;
+    K.G('d',{k:.25}).E(b[0],b[1],b[2],1.1,1.3,1.2,0);
+    if(!bl)K.eye(b[0]-.55,b[1],'#ff5a2a',1.05,{l:b[2],any:0})});
+  // เอฟเฟกต์ร่ายสกิล
+  if(cast||sig){K.G('gl',{emi:1,k:.1,noIn:1,a:.85});for(let i=0;i<6;i++){const a=i/6*TAU+p.ph*TAU,r=6+p.ant*6;K.E(cx+C(a)*r,cy-12+S(a)*2,S(a)*r,1.1,1.1,1.1,0)}}
+ }});
 const BP=(st,ph)=>{const q=st==='sig'?'cast':st==='die'?'idle':st;const p=P(q,st==='die'?0:ph);p.sig=st==='sig'?1:0;p.st=st;return p};
 // =====================================================================
 //  สร้างเฟรม + วาด
 // =====================================================================
-const COL={goblin:'#467a2a',cyclops:'#58546a',deathlord:'#3e414e',dracolich:'#d8d0c0',abyss:'#6a2a5a',lucifer:'#3a1a4a',succubus:'#b8243a'};
+const COL={goblin:'#467a2a',cyclops:'#58546a',deathlord:'#3e414e',dracolich:'#d8d0c0',abyss:'#6a2a5a',lucifer:'#3a1a4a',succubus:'#b8243a',astrov:'#4a2678'};
 const DIE={goblin:{hr:5,len:20,pw:16},cyclops:{hr:5.4,len:24,pw:18},deathlord:{hr:4.6,len:26,pw:16},lucifer:{hr:4,len:24,pw:14},succubus:{hr:3.8,len:22,pw:13}};
 const PITCH=.34,R0=3,CACHE=new Map(),PALC=new Map(),GN={a:0,b:0,c:0,d:0,e:0,f:0};
 const pack=(c)=>(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;
