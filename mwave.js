@@ -573,7 +573,7 @@ function registerMenu(){
 // ---------- Public API ----------
 G.MWAVE={
   on:1,
-  ver:'2.90.13',
+  ver:'2.90.14',
   WEEK_MAX,
   MAP_IMG,
   MAP_META,
@@ -606,23 +606,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })(window);
 
 /* ============================================================================
- * Monster Wave — Step 3 & 4: 200-Wave Combat Engine (Tower Floors 1-200 1-to-1),
- * Single Animated Pixel-Art Rift Portals, 116 Y-Depth Sorted Props (หน้าบังหลัง),
- * 100% Native Tower Combat UI (#mw-ov / .tb / .pb / #mw-zm / #mw-bar / #mw-log),
- * & Modest 5-Wave Milestone Rewards (Gold, Gems, Support Items)
+ * Monster Wave — Step 3 & 4 (v2.90.14):
+ * - 200-Wave Combat Engine (1-to-1 Tower Floors 1-200 + Real Tower mobDraw)
+ * - Live Tower heroDraw() Combat Animations (Walk, 6-Frame Swing, Hurt, V2H)
+ * - Real Tower Hero Skills (skl(h) + SK170 + SKX colors + DGSFX + Skill Banners)
+ * - 100% Native Tower UI (#mw-stage / .tb / .pb / #mw-zm Zoom 1x/2x/4x / #mw-bar / #mw-log)
+ * - Single Animated Pixel-Art Rift Portals + 116 Y-Depth Sorted Props (หน้าบังหลัง)
+ * - Modest 5-Wave Milestone Rewards (Gold, Gems, Support Items)
  * ============================================================================ */
 (function(G){
 'use strict';
 if(!G.MWAVE||!G.MWAVE.on)return;
 const MW=G.MWAVE;
-MW.ver='2.90.13';
+MW.ver='2.90.14';
 
 const WORLD_W=2800, WORLD_H=2800;
 const REST_ZONE={x:1400,y:1400,r:290};
 const MAX_WAVE=200, WAVE_MOBS=200, WAVE_TIME=300, BREAK_TIME=120;
 const MAX_LIVE_MOBS=38;
 
-// 8 Perimeter Spawn Gates (mirrors assets/mwave/mwave_map_meta.json)
 const DEFAULT_GATES=[
   {x:2644,y:1400,main:true,deg:0,inwardAngle:3.1416,gateWidth:92},
   {x:2278,y:2278,main:false,deg:45,inwardAngle:-2.3562,gateWidth:92},
@@ -634,7 +636,6 @@ const DEFAULT_GATES=[
   {x:2278,y:520,main:false,deg:315,inwardAngle:2.3551,gateWidth:92}
 ];
 
-// Exact Tower Weather Pool & Effects
 const WX={
   clear:[40,'☀️','แจ่มใส','ท้องฟ้าโปร่ง · ไม่มีผลกระทบจากสภาพอากาศ'],
   rain:[20,'🌧','ฝนตกหนัก','อาวุธระยะไกล/เวท มีโอกาสพลาด 18%'],
@@ -649,31 +650,31 @@ function pickWx(exclude){
   return 'clear';
 }
 
-// ---------- Step 4: Modest 5-Wave Milestone Rewards (Non-Inflationary) ----------
+// ---------- Modest 5-Wave Milestone Rewards ----------
 function calcMilestone(w){
   if(w<5||w%5!==0||w>MAX_WAVE)return null;
   let gold=0, gems=0, items=[];
   if(w<=50){
-    const idx=(w/5)-1; // 0..9
-    gold=400 + idx*120; // 400..1,480
-    gems=8 + Math.round(idx*1.3); // 8..20
+    const idx=(w/5)-1;
+    gold=400 + idx*120;
+    gems=8 + Math.round(idx*1.3);
     if(w%10===0)items.push({k:w<=20?'hp3':'hp4', n:1});
   }else if(w<=100){
-    const idx=((w-55)/5); // 0..9
-    gold=1800 + idx*190; // 1,800..3,510
-    gems=22 + Math.round(idx*1.4); // 22..35
+    const idx=((w-55)/5);
+    gold=1800 + idx*190;
+    gems=22 + Math.round(idx*1.4);
     if(w%10===0)items.push(w===60||w===80?{k:'food',n:2}:{k:'hp5',n:1});
   }else if(w<=150){
-    const idx=((w-105)/5); // 0..9
-    gold=4000 + idx*280; // 4,000..6,520
-    gems=38 + Math.round(idx*1.9); // 38..55
+    const idx=((w-105)/5);
+    gold=4000 + idx*280;
+    gems=38 + Math.round(idx*1.9);
     if(w%10===0)items.push({k:w<=120?'hp5':'hp6', n:1});
   }else{
-    const idx=((w-155)/5); // 0..9
-    gold=7000 + idx*550; // 7,000..11,950
-    gems=60 + Math.round(idx*3.3); // 60..90
+    const idx=((w-155)/5);
+    gold=7000 + idx*550;
+    gems=60 + Math.round(idx*3.3);
     if(w%10===0)items.push({k:w<=180?'hp6':'hp7', n:1});
-    if(w===200)gems+=150; // Wave 200 Grand Clear Bonus
+    if(w===200)gems+=150;
   }
   return {wave:w, gold, gems, items};
 }
@@ -686,23 +687,19 @@ function grantMilestone(w){
     st.gold=(st.gold|0)+r.gold;
     st.gems=(st.gems|0)+r.gems;
     st.pot=st.pot||{};
-    for(const it of r.items){
-      st.pot[it.k]=(st.pot[it.k]|0)+it.n;
-    }
+    for(const it of r.items)st.pot[it.k]=(st.pot[it.k]|0)+it.n;
     try{if(typeof save==='function')save()}catch(e){}
   }
   RUN.rw.gold+=r.gold;
   RUN.rw.gems+=r.gems;
-  for(const it of r.items){
-    RUN.rw.pot[it.k]=(RUN.rw.pot[it.k]|0)+it.n;
-  }
+  for(const it of r.items)RUN.rw.pot[it.k]=(RUN.rw.pot[it.k]|0)+it.n;
   RUN.rw.list.push(r);
   const itTxt=r.items.map(it=>`${(MW._ITEMS&&MW._ITEMS[it.k]?MW._ITEMS[it.k][0]:it.k)} ×${it.n}`).join(', ');
   addLog(`🎁 รางวัลผ่านเวฟ ${w}: 🪙 +${r.gold.toLocaleString('en-US')} · 💎 +${r.gems}${itTxt?' · '+itTxt:''}`);
   return r;
 }
 
-// ---------- Real Tower Floors 1-200 Monster Roster Bridge (DG._mw) ----------
+// ---------- Real Tower Bridge (DG._mw) ----------
 function getDG(){
   try{return (G.DG&&typeof G.DG._mw==='function')?G.DG._mw():null}catch(e){return null}
 }
@@ -728,9 +725,7 @@ function getFloorRoster(w){
   if(Array.isArray(wvList)){
     for(const wv of wvList){
       if(!wv||!Array.isArray(wv.list))continue;
-      for(const e of wv.list){
-        if(Array.isArray(e))addK(e[0],e[2]||1);
-      }
+      for(const e of wv.list){if(Array.isArray(e))addK(e[0],e[2]||1)}
     }
   }
   if(!Object.keys(counts).length){
@@ -767,10 +762,7 @@ function buildWaveSpawnPlan(w){
     for(let i=0;i<cnt&&plan.length<regTotal;i++)plan.push({k:r.k,kind:'mob'});
   }
   let idx=0;
-  while(plan.length<regTotal){
-    plan.push({k:roster.regular[idx%roster.regular.length].k,kind:'mob'});
-    idx++;
-  }
+  while(plan.length<regTotal){plan.push({k:roster.regular[idx%roster.regular.length].k,kind:'mob'});idx++}
   for(let i=plan.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
     const tmp=plan[i];plan[i]=plan[j];plan[j]=tmp;
@@ -802,25 +794,6 @@ const fmtTime=s=>{
 const fmtK=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(1)+'K':Math.round(v);
 const hsh=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 
-// Cached chibi hero sprites
-const HCACHE={};
-function getHeroSprite(h){
-  if(!h)return null;
-  const key=h.id+':'+(h.lv||1)+':'+JSON.stringify(h.look||{});
-  if(HCACHE[key])return HCACHE[key];
-  try{
-    if(typeof chibi==='function'){
-      const cv=document.createElement('canvas');
-      cv.width=64;cv.height=72;
-      const c=cv.getContext('2d');
-      chibi(c,32,68,2.5,h,{wp:h.wp||null,view:'f'});
-      HCACHE[key]=cv;
-      return cv;
-    }
-  }catch(e){}
-  return null;
-}
-
 // Map image loader
 let MAP_IMG_EL=null, MAP_IMG_OK=false;
 function loadMapImg(){
@@ -842,7 +815,7 @@ function loadPropAtlas(){
   return PROP_ATLAS_EL;
 }
 
-// ---------- Single Crisp Pixel-Art Animated Rift Sprite (Zero Duplicate Portals) ----------
+// ---------- Single Crisp Pixel-Art Animated Rift Sprite ----------
 let RIFT_SPR=null;
 function getRiftSprite(){
   if(RIFT_SPR)return RIFT_SPR;
@@ -897,7 +870,7 @@ function ensureCombatCss(){
 #mw-wrap{position:relative;flex:1;min-height:0;overflow:hidden;display:flex}
 #mw-cv{flex:1;width:100%;min-height:0;touch-action:none;display:block}
 #mw-zm{position:absolute;right:8px;top:8px;z-index:4;display:flex;gap:4px;touch-action:manipulation}
-#mw-zm .pb{padding:4px 8px;min-width:32px;text-align:center;font-size:11px}
+#mw-zm .pb{padding:4px 8px;min-width:34px;text-align:center;font-size:11px}
 #mw-cap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(94vw,400px);z-index:5;pointer-events:none;opacity:0;transition:opacity .25s}
 #mw-cap.show{opacity:1}
 #mw-cap .mhin{position:relative;padding:9px 18px;text-align:center;background:linear-gradient(125deg,rgba(46,32,62,.96) 0%,rgba(22,14,31,.97) 40%,rgba(34,23,48,.96) 70%,rgba(16,10,24,.98) 100%);border:1.5px solid rgba(242,234,255,.88);box-shadow:inset 0 0 0 2px #140c1e,inset 0 0 0 3px rgba(220,205,245,.34),inset 0 0 20px rgba(120,65,200,.22);border-radius:3px}
@@ -939,11 +912,40 @@ function addLog(msg){
   if(el)el.innerHTML=RUN.logs.map(t=>`<div>${esc(t)}</div>`).join('');
 }
 
+function getHeroSkills(h){
+  const dg=getDG();
+  if(dg&&typeof dg.skl==='function'){
+    try{
+      const L=dg.skl(h);
+      if(Array.isArray(L)&&L.length)return L.map(s=>Object.assign({},s,{cl:rnd(0.6,2.2)}));
+    }catch(e){}
+  }
+  const rl=RL(h);
+  const t=rl==='healer'?'heal':rl==='mage'?'aoe':rl==='scout'?'multi':'single';
+  return [{n:{heal:'แสงฟื้นฟู',aoe:'ลูกไฟระเบิด',multi:'ยิงรัว',single:'ฟันหนัก'}[t],t,d:150,h:3,g:0,cd:6,cl:rnd(0.6,2.2)}];
+}
+
+function skillCol(s, u){
+  try{
+    if(G.SKX&&typeof G.SKX.colOf==='function'&&s&&s.o){
+      const col=G.SKX.colOf(s.o);
+      if(col)return col;
+    }
+  }catch(e){}
+  if(s.t==='heal')return '#7dff9a';
+  if(s.t==='buff'||s.t==='sbuff')return '#ffd34a';
+  if(s.t==='guard')return '#8ac8ff';
+  if(s.t==='dot')return '#8adf4a';
+  if(s.t==='exec')return '#ff4a68';
+  return u.mag?'#c49cff':'#ffb060';
+}
+
 function buildHeroUnit(h, idx, isLead, bagObj){
+  const dg=getDG();
   const p=getCpw(h), rl=RL(h);
   const hpMx=Math.max(120, Math.round(p*4*(rl==='guard'?1.6:rl==='warrior'?1.2:1)));
   const atk=Math.max(14, p*0.16*(rl==='guard'?0.55:rl==='healer'?0.75:1));
-  const rng=rl==='scout'?220:rl==='mage'?195:rl==='healer'?180:46;
+  const rng=rl==='scout'?220:rl==='mage'?195:rl==='healer'?180:52;
   const spd=rl==='scout'?118:rl==='guard'?84:rl==='melee'?112:96;
   const ang=(idx/5)*Math.PI*2 - Math.PI/2;
   const bag=JSON.parse(JSON.stringify(bagObj||{}));
@@ -953,16 +955,20 @@ function buildHeroUnit(h, idx, isLead, bagObj){
   const pt=typeof MW._hFace==='function'?MW._hFace(h):'';
   const jb=typeof MW._jobN==='function'?MW._jobN(h):rl;
   const tr=typeof MW._trN==='function'?MW._trN(h):'';
+  let wp=h.wp||'sword', ar=null;
+  try{if(dg&&typeof dg.wpo==='function')wp=dg.wpo(h)}catch(e){}
+  try{if(dg&&typeof dg.arOf==='function')ar=dg.arOf(h);else if(typeof arOf==='function')ar=arOf(h)}catch(e){}
   return {
     id:h.id, h, n:h.n, rl, mag:(rl==='mage'||rl==='healer'), lead:!!isLead,
-    pt, sub:tr?`${jb} · ${tr}`:jb,
+    pt, sub:tr?`${jb} · ${tr}`:jb, wp, ar,
     race:h.race||(h.look&&h.look.race)||'human',
     x:REST_ZONE.x+Math.cos(ang)*95, y:REST_ZONE.y+Math.sin(ang)*95,
     hx:REST_ZONE.x+Math.cos(ang)*115, hy:REST_ZONE.y+Math.sin(ang)*115,
     hp:hpMx, mx:hpMx, mp:100, mpMx:100, st:100, stMx:100,
     atk, rng, spd, cd:rnd(0.1,0.4), atkMul, defMul, wineBuff:0,
-    bag, down:false, fell:false, resting:false, dir:1, hit:0, sw:0, poi:0,
-    spr:getHeroSprite(h)
+    bag, sk:getHeroSkills(h), skc:0,
+    bf:0, gd:0, at:0, ad:0, mv:false,
+    down:false, fell:false, resting:false, dir:1, hit:0, sw:0, poi:0
   };
 }
 
@@ -985,7 +991,7 @@ function makeMob(wave, gate, mobKey, kind){
     x:spX, y:spY, hp:hpBase, mx:hpBase, atk:atkBase,
     sp:Math.max(52, s[5]*2.2)*(isBoss?0.78:isMini?0.9:rnd(0.9,1.12)),
     r:big?24:16, big, rng:X.rng||0,
-    cd:rnd(0.2,0.8), hit:0, lunge:0, dead:false, f:0,
+    cd:rnd(0.2,0.8), hit:0, lunge:0, dead:false, f:0, dot:0, dps:0,
     poi:!!(X.poi||mobKey==='spider'), burn:!!X.burn,
     boss:isBoss, mini:isMini, dir:spX>REST_ZONE.x?-1:1,
     ox:rnd(-18,18), oy:rnd(-12,12), bob:rnd(0,6.28),
@@ -1074,9 +1080,9 @@ function skipBreak(){
   startWave(RUN.wave+1);
 }
 
-function addFloat(x,y,txt,col){
-  if(!RUN||RUN.fx.length>140)return;
-  RUN.fx.push({ty:'txt',x,y,vy:-28,txt,col:col||'#fff',life:0.85,mx:0.85});
+function addFloat(x,y,txt,col,sk){
+  if(!RUN||RUN.fx.length>160)return;
+  RUN.fx.push({ty:'txt',x,y,vy:sk?-22:-28,txt,col:col||'#fff',sk:!!sk,life:sk?1.15:0.85,mx:sk?1.15:0.85});
 }
 
 // ---------- Hero Support Bag Auto-Use ----------
@@ -1132,6 +1138,116 @@ function useBagIfNeeded(u){
   }
 }
 
+// ---------- Real Tower Hero Skill Caster (skl + SK170 + SKX VFX + DGSFX) ----------
+function castHeroSkill(u, target, bestD, stormAtk){
+  if(!u.sk||!u.sk.length)return false;
+  const aliveAllies=RUN.heroes.filter(a=>!a.down);
+  const liveMobs=RUN.mobs.filter(m=>!m.dead);
+  const mor=(u.bf>0?1.2:1)*(u.wineBuff>0?1.1:1)*stormAtk;
+
+  for(const s of u.sk){
+    if(s.cl>0)continue;
+    const cost=u.mag?12:6;
+    if(u.mag?u.mp<cost:u.st<cost)continue;
+
+    const col=skillCol(s, u);
+    const P=u.atk * u.atkMul * mor * Math.max(1.15, (s.d||130)/100) * 0.9;
+    let ok=false;
+
+    if(s.t==='heal'){
+      const hurt=aliveAllies.filter(o=>o.hp<o.mx*0.78 && dist(u,o)<260);
+      if(hurt.length){
+        for(const o of hurt){
+          const v=u.atk*(1.8+(s.g||0)*0.22);
+          o.hp=Math.min(o.mx, o.hp+v);
+          addFloat(o.x,o.y-30,`+${fmtK(v)}`,'#7dff9a');
+          RUN.fx.push({ty:'ring',x:o.x,y:o.y-6,r:34,col:'#7dff9a',life:0.55,mx:0.55});
+        }
+        RUN.fx.push({ty:'ring',x:u.x,y:u.y-6,r:75,col:'#7dff9a',life:0.65,mx:0.65});
+        ok=true;
+      }
+    }else if(s.t==='buff'||s.t==='sbuff'){
+      if(liveMobs.length>=2){
+        for(const o of aliveAllies){
+          o.bf=Math.max(o.bf, 6);
+          RUN.fx.push({ty:'ring',x:o.x,y:o.y-8,r:28,col:'#ffd34a',life:0.5,mx:0.5});
+        }
+        RUN.fx.push({ty:'ring',x:u.x,y:u.y-6,r:82,col:'#ffd34a',life:0.65,mx:0.65});
+        ok=true;
+      }
+    }else if(s.t==='guard'){
+      if(u.hp<u.mx*0.75 || aliveAllies.some(o=>o.hp<o.mx*0.65)){
+        for(const o of aliveAllies){
+          o.gd=Math.max(o.gd, 5);
+          RUN.fx.push({ty:'ring',x:o.x,y:o.y-10,r:30,col:'#8ac8ff',life:0.55,mx:0.55});
+        }
+        ok=true;
+      }
+    }else if(target && bestD <= u.rng + target.r + 36){
+      ok=true;
+      u.dir=target.x>=u.x?1:-1;
+      if(s.t==='aoe'){
+        const rad=u.mag?95:76;
+        for(const m of liveMobs){if(dist(m,target)<rad)damageMob(m, P*0.75, false)}
+        RUN.fx.push({ty:'burst',x:target.x,y:target.y-8,r:rad,col,life:0.5,mx:0.5});
+        for(let k=0;k<8;k++){
+          const a=(k/8)*Math.PI*2;
+          RUN.fx.push({ty:'spark',x:target.x,y:target.y-8,vx:Math.cos(a)*120,vy:Math.sin(a)*120,col,sz:3.5,life:0.35,mx:0.35});
+        }
+      }else if(s.t==='multi'||s.t==='burst'){
+        const hits=Math.max(2, Math.min(5, (s.h|0)||3));
+        for(let k=0;k<hits;k++){
+          const m=target.dead?(liveMobs.find(x=>!x.dead&&dist(x,u)<u.rng+60)||target):target;
+          if(m&&!m.dead)damageMob(m, P*(0.52), k===hits-1);
+          if(u.rng>80){
+            RUN.fx.push({ty:'proj',x:u.x+rnd(-6,6),y:u.y-18+rnd(-4,4),tx:target.x+rnd(-10,10),ty2:target.y-10+rnd(-8,8),col,arrow:u.wp==='bow',life:0.2+k*0.05,mx:0.2+k*0.05});
+          }else{
+            RUN.fx.push({ty:'slash',x:target.x+rnd(-10,10),y:target.y-10+rnd(-8,8),dir:k%2?u.dir:-u.dir,r:26+k*4,col,life:0.22,mx:0.22});
+          }
+        }
+      }else if(s.t==='dot'){
+        for(const m of liveMobs){
+          if(dist(m,target)<72){m.dot=4;m.dps=P*0.28}
+        }
+        RUN.fx.push({ty:'burst',x:target.x,y:target.y-6,r:70,col:'#8adf4a',life:0.55,mx:0.55});
+      }else if(s.t==='exec'){
+        const low=liveMobs.filter(m=>dist(m,u)<u.rng+70).sort((a,b)=>a.hp/a.mx-b.hp/b.mx)[0]||target;
+        damageMob(low, P*(low.hp<low.mx*0.35?2.0:1.2), true);
+        RUN.fx.push({ty:'slash',x:low.x,y:low.y-10,dir:u.dir,r:34,col:'#ff4a68',life:0.28,mx:0.28});
+      }else if(s.t==='line'||s.t==='pierce'){
+        damageMob(target, P*0.85, false);
+        const o=liveMobs.find(x=>x!==target&&!x.dead&&dist(x,target)<85);
+        if(o)damageMob(o, P*0.65, false);
+        RUN.fx.push({ty:'beam',x:u.x,y:u.y-16,tx:target.x,ty2:target.y-10,col,life:0.26,mx:0.26});
+      }else{
+        // single / class skill (s.ct) -> high-impact strike + shockwave ring
+        damageMob(target, P*1.15, true);
+        if(u.rng>80){
+          RUN.fx.push({ty:'beam',x:u.x,y:u.y-16,tx:target.x,ty2:target.y-10,col,life:0.26,mx:0.26});
+        }else{
+          RUN.fx.push({ty:'slash',x:target.x,y:target.y-10,dir:u.dir,r:32,col,life:0.26,mx:0.26});
+        }
+        RUN.fx.push({ty:'ring',x:target.x,y:target.y-6,r:46,col,life:0.38,mx:0.38});
+      }
+    }
+
+    if(ok){
+      try{if(G.DGSFX&&typeof G.DGSFX.cast==='function')G.DGSFX.cast(u,s)}catch(e){}
+      u.at=u.ad=0.55; // Exact Tower skill-cast animation duration!
+      u.sw=1;
+      u.cd=0.6;
+      s.cl=Math.max(2.6, s.cd||5);
+      u.skc=(u.skc||0)+1;
+      RUN.totalSkills=(RUN.totalSkills||0)+1;
+      if(u.mag)u.mp=Math.max(0, u.mp-cost);
+      else u.st=Math.max(0, u.st-cost);
+      addFloat(u.x, u.y-46, `⚡ ${s.n}`, '#ffd34a', true);
+      return true;
+    }
+  }
+  return false;
+}
+
 // ---------- Simulation Step ----------
 function stepSim(dt){
   if(!RUN||RUN.ended)return;
@@ -1153,7 +1269,6 @@ function stepSim(dt){
     if(g.pulse>0)g.pulse=Math.max(0, g.pulse - dt*1.8);
   }
 
-  // Follow selected hero camera if enabled
   if(RUN.cm==='f'&&RUN.heroes[RUN.fi]&&!RUN.heroes[RUN.fi].down){
     const fu=RUN.heroes[RUN.fi];
     RUN.cam.x+=(fu.x-RUN.cam.x)*Math.min(1,dt*6);
@@ -1163,13 +1278,16 @@ function stepSim(dt){
   if(RUN.ph==='break'){
     RUN.breakTimer-=dt;
     for(const u of RUN.heroes){
+      u.mv=false;
       if(u.down)continue;
+      if(u.at>0)u.at=Math.max(0,u.at-dt);
       const d=dist(u,REST_ZONE);
       if(d>140){
         const ang=Math.atan2(u.hy-u.y, u.hx-u.x);
         u.x+=Math.cos(ang)*u.spd*1.2*dt;
         u.y+=Math.sin(ang)*u.spd*1.2*dt;
         u.dir=Math.cos(ang)>=0?1:-1;
+        u.mv=true;
       }
       if(d<=REST_ZONE.r){
         u.resting=true;
@@ -1184,10 +1302,7 @@ function stepSim(dt){
   }
 
   RUN.waveTimer-=dt;
-  if(RUN.waveTimer<=0){
-    finishRun('timeout');
-    return;
-  }
+  if(RUN.waveTimer<=0){finishRun('timeout');return}
 
   RUN.gateWaveT+=dt;
   if(RUN.gateWaveT>=16){
@@ -1226,11 +1341,16 @@ function stepSim(dt){
   let aliveHeroes=0;
 
   for(const u of RUN.heroes){
+    u.mv=false;
     if(u.down)continue;
     aliveHeroes++;
-    if(u.hit>0)u.hit=Math.max(0,u.hit-dt*4);
+    if(u.hit>0)u.hit=Math.max(0,u.hit-dt);
+    if(u.at>0)u.at=Math.max(0,u.at-dt);
     if(u.sw>0)u.sw=Math.max(0,u.sw-dt*5);
     if(u.cd>0)u.cd-=dt;
+    if(u.bf>0)u.bf=Math.max(0,u.bf-dt);
+    if(u.gd>0)u.gd=Math.max(0,u.gd-dt);
+    if(u.sk)for(const s of u.sk)if(s.cl>0)s.cl=Math.max(0,s.cl-dt);
     if(u.poi>0){u.poi-=dt;u.hp-=u.mx*0.012*dt}
     useBagIfNeeded(u);
 
@@ -1239,7 +1359,9 @@ function stepSim(dt){
     if(inRest){
       u.st=Math.min(u.stMx, u.st + 18*dt);
       if(u.resting)u.hp=Math.min(u.mx, u.hp + u.mx*0.015*dt);
-      u.mp=Math.min(u.mpMx, u.mp + 4*dt);
+      u.mp=Math.min(u.mpMx, u.mp + 5*dt);
+    }else if(u.mag){
+      u.mp=Math.min(u.mpMx, u.mp + 3.2*dt);
     }
 
     if(RUN.rally || u.st < 18 || (u.hp/u.mx < 0.25 && !inRest)){
@@ -1248,25 +1370,12 @@ function stepSim(dt){
       u.resting=false;
     }
 
-    if(u.rl==='healer' && u.cd<=0 && u.mp>=12){
-      let hurt=null, minR=0.82;
-      for(const a of RUN.heroes){if(!a.down && a.hp/a.mx < minR){minR=a.hp/a.mx;hurt=a}}
-      if(hurt && dist(u,hurt)<=260){
-        const heal=u.atk*2.6;
-        hurt.hp=Math.min(hurt.mx, hurt.hp+heal);
-        u.mp=Math.max(0,u.mp-12);
-        u.cd=1.35;u.sw=1;
-        addFloat(hurt.x,hurt.y-24,`+${fmtK(heal)}`,'#68ff9a');
-        RUN.fx.push({ty:'ring',x:hurt.x,y:hurt.y,r:26,col:'#68ff9a',life:0.35,mx:0.35});
-        continue;
-      }
-    }
-
     if(u.resting && dCenter > 130){
       const ang=Math.atan2(u.hy-u.y, u.hx-u.x);
       u.x+=Math.cos(ang)*u.spd*stormSpd*dt;
       u.y+=Math.sin(ang)*u.spd*stormSpd*dt;
       u.dir=Math.cos(ang)>=0?1:-1;
+      u.mv=true;
       continue;
     }
 
@@ -1275,6 +1384,11 @@ function stepSim(dt){
       if(m.dead)continue;
       const dm=dist(u,m);
       if(dm<bestD){bestD=dm;target=m}
+    }
+
+    // Try casting equipped Tower skill first (heal/buff/guard can fire even before target closes in!)
+    if(u.cd<=0 && castHeroSkill(u, target, bestD, stormAtk)){
+      continue;
     }
     if(!target)continue;
 
@@ -1285,35 +1399,34 @@ function stepSim(dt){
         u.x=cl(u.x+Math.cos(ang)*u.spd*stormSpd*dt, 180, WORLD_W-180);
         u.y=cl(u.y+Math.sin(ang)*u.spd*stormSpd*dt, 180, WORLD_H-180);
         u.dir=Math.cos(ang)>=0?1:-1;
+        u.mv=true;
         if(!inRest)u.st=Math.max(0, u.st - 3.2*stDrainMul*dt);
       }
     }else if(u.cd<=0){
       u.dir=target.x>=u.x?1:-1;
+      u.at=u.ad=0.36; // Exact Tower 6-frame weapon swing!
       u.sw=1;
-      u.cd=u.rl==='scout'?0.62:u.rl==='melee'?0.68:u.rl==='mage'?0.92:0.8;
-      if(!inRest)u.st=Math.max(0, u.st - 4.5*stDrainMul);
+      u.cd=u.rl==='scout'?0.62:u.rl==='melee'?0.68:u.rl==='mage'?0.9:0.78;
+      if(!inRest)u.st=Math.max(0, u.st - 3.8*stDrainMul);
 
       if((u.rl==='scout'||u.rl==='mage') && RUN.wx==='rain' && Math.random()<0.18){
         addFloat(target.x,target.y-18,'พลาด!','#a8c4e8');
       }else{
-        let dmg=u.atk*u.atkMul*stormAtk*(u.wineBuff>0?1.1:1)*rnd(0.9,1.12);
+        let dmg=u.atk*u.atkMul*stormAtk*(u.bf>0?1.2:1)*(u.wineBuff>0?1.1:1)*rnd(0.9,1.12);
         if(RUN.wx==='fog'&&u.race==='beast')dmg*=1.12;
         if(u.st<=5)dmg*=0.65;
-        const crit=Math.random()<0.14;
+        const crit=Math.random()<0.15;
         if(crit)dmg*=1.6;
         if(u.rng>80){
-          RUN.fx.push({ty:'proj',x:u.x,y:u.y-14,tx:target.x,ty2:target.y-10,col:u.rl==='mage'?'#88c4ff':'#ffe088',life:0.18,mx:0.18});
+          RUN.fx.push({
+            ty:'proj', x:u.x, y:u.y-16, tx:target.x, ty2:target.y-10,
+            col:u.rl==='mage'?'#b894ff':u.rl==='healer'?'#98ffb8':u.wp==='gun'?'#ffdf78':'#e8d8a8',
+            arrow:u.wp==='bow', life:0.2, mx:0.2
+          });
         }else{
-          RUN.fx.push({ty:'slash',x:target.x,y:target.y-8,dir:u.dir,col:crit?'#ffd866':'#fff0d0',life:0.16,mx:0.16});
+          RUN.fx.push({ty:'slash',x:target.x,y:target.y-10,dir:u.dir,r:24,col:crit?'#ffd866':'#fff0d0',life:0.18,mx:0.18});
         }
         damageMob(target, dmg, crit);
-        if(u.rl==='mage'&&u.mp>=10){
-          u.mp-=10;
-          for(const m2 of RUN.mobs){
-            if(m2!==target&&!m2.dead&&dist(m2,target)<85)damageMob(m2,dmg*0.55,false);
-          }
-          RUN.fx.push({ty:'ring',x:target.x,y:target.y,r:62,col:'#7ab8ff',life:0.25,mx:0.25});
-        }
       }
     }
   }
@@ -1325,6 +1438,11 @@ function stepSim(dt){
     if(m.dead){RUN.mobs.splice(i,1);continue}
     if(m.hit>0)m.hit=Math.max(0,m.hit-dt*5);
     if(m.cd>0)m.cd-=dt;
+    if(m.dot>0){
+      m.dot=Math.max(0,m.dot-dt);
+      damageMob(m, (m.dps||5)*dt, false);
+      if(m.dead){RUN.mobs.splice(i,1);continue}
+    }
     m.bob+=dt*7;
 
     let target=null, bestScore=1e9;
@@ -1343,11 +1461,12 @@ function stepSim(dt){
       m.dir=Math.cos(ang)>=0?1:-1;
     }else if(m.cd<=0){
       m.cd=m.boss?1.05:1.15;
-      const dmg=Math.max(1, m.atk*target.defMul*rnd(0.88,1.12));
+      const gdMul=target.gd>0?0.68:1;
+      const dmg=Math.max(1, m.atk*target.defMul*gdMul*rnd(0.88,1.12));
       target.hp-=dmg;
-      target.hit=1;
+      target.hit=0.2;
       if(m.poi&&Math.random()<0.25)target.poi=5;
-      addFloat(target.x,target.y-22,`-${fmtK(dmg)}`,'#ff7a84');
+      addFloat(target.x,target.y-24,`-${fmtK(dmg)}`,'#ff7a84');
       if(target.hp<=0){
         target.hp=0;
         target.down=true;
@@ -1358,7 +1477,6 @@ function stepSim(dt){
     }
   }
 
-  // Wave Clear Check (all 200 monsters defeated!)
   if(RUN.killed >= WAVE_MOBS && RUN.mobs.length===0){
     const st=MW.ensureState();
     if(RUN.wave > (st.best|0)){
@@ -1368,21 +1486,12 @@ function stepSim(dt){
     RUN.wavesCleared=RUN.wave;
     for(const u of RUN.heroes){if(u.wineBuff>0)u.wineBuff--}
 
-    // Step 4: Grant modest Milestone Reward every 5 waves!
     let milestone=null;
-    if(RUN.wave % 5 === 0){
-      milestone=grantMilestone(RUN.wave);
-    }
+    if(RUN.wave % 5 === 0)milestone=grantMilestone(RUN.wave);
 
-    if(RUN.wave >= MAX_WAVE){
-      finishRun('victory');
-      return;
-    }
-    if(RUN.wave % 5 === 0){
-      startBreak(milestone);
-    }else{
-      startWave(RUN.wave+1);
-    }
+    if(RUN.wave >= MAX_WAVE){finishRun('victory');return}
+    if(RUN.wave % 5 === 0)startBreak(milestone);
+    else startWave(RUN.wave+1);
   }
 
   stepFx(dt);
@@ -1413,7 +1522,7 @@ function stepFx(dt){
   }
 }
 
-// ---------- Canvas Renderer (Zero ctx.filter / shadowBlur) ----------
+// ---------- Canvas Renderer (Exact Tower heroDraw + mobDraw, Zero ctx.filter / shadowBlur) ----------
 function drawGate(c, g, now){
   const open=g.open;
   const rad=g.main?72:56;
@@ -1506,64 +1615,85 @@ function drawMob(c, m, now){
   c.restore();
 }
 
-function drawHero(c, u){
+// Live Tower heroDraw() — exact walk cycle, 6-frame weapon swing, hurt recoil, equipped wp/ar, V2H 8-dir!
+function drawHero(c, u, now){
+  const dg=getDG();
+  const hd=dg&&typeof dg.heroDraw==='function'?dg.heroDraw:null;
+  let ox=0;
+  if(u.hit>0&&!u.down)ox-=u.dir*Math.sin(Math.min(1,u.hit/0.2)*Math.PI)*3.2;
+
   c.save();
-  c.translate(u.x, u.y);
-  c.fillStyle='rgba(0,0,0,0.45)';
+  // Ground shadow
+  c.fillStyle='rgba(0,0,0,0.42)';
   c.beginPath();
-  c.ellipse(0, 4, 15, 7, 0, 0, Math.PI*2);
+  c.ellipse(Math.round(u.x), Math.round(u.y+3), 15, 7, 0, 0, Math.PI*2);
   c.fill();
 
-  if(u.down){
-    c.globalAlpha=0.55;
-    c.fillStyle='#4a365a';
-    c.beginPath();
-    c.ellipse(0, -2, 16, 8, 0, 0, Math.PI*2);
-    c.fill();
-    c.fillStyle='#ffb0b8';
-    c.font='bold 10px sans-serif';
-    c.textAlign='center';
-    c.fillText('อ่อนล้า', 0, -14);
-    c.restore();
-    return;
-  }
-
-  if(u.resting){
+  if(u.resting&&!u.down){
     c.strokeStyle='rgba(245,200,90,0.65)';
     c.lineWidth=2;
     c.beginPath();
-    c.ellipse(0, 3, 18, 8, 0, 0, Math.PI*2);
+    c.ellipse(Math.round(u.x), Math.round(u.y+3), 19, 8.5, 0, 0, Math.PI*2);
+    c.stroke();
+  }
+  if(u.gd>0&&!u.down){
+    c.strokeStyle='rgba(138,200,255,0.75)';
+    c.lineWidth=2;
+    c.beginPath();
+    c.arc(Math.round(u.x), Math.round(u.y-18), 22, 0, Math.PI*2);
     c.stroke();
   }
 
-  if(u.spr){
+  if(hd){
+    const step=(u.mv&&!u.down)?(now/90 + (u.id||0)):null;
+    const opts={
+      kneel:false,
+      pose:u.down?'sleep':undefined,
+      name:u.n,
+      fs:5,
+      ar:u.ar,
+      glow:u.bf>0,
+      step,
+      dir:u.dir,
+      sh:false
+    };
     c.save();
-    if(u.dir<0)c.scale(-1,1);
-    const ox=u.sw>0?u.sw*4:0;
-    c.drawImage(u.spr, -28+ox, -58, 56, 64);
+    if(u.down)c.globalAlpha=0.6;
+    c.translate(Math.round(u.x+ox), Math.round(u.y));
+    c.scale(1.65, 1.65);
+    const proxy=Object.assign({}, u, {x:0, y:0});
+    try{hd(c, proxy, 0, 0, 1, opts, u.wp, u.down, u.hit>0.06&&!u.down, now)}catch(e){}
     c.restore();
-  }else{
-    c.fillStyle=u.hit>0?'#fff':'#70b8ff';
-    c.beginPath();
-    c.arc(0,-16,13,0,Math.PI*2);
-    c.fill();
+  }else if(typeof chibi==='function'){
+    c.save();
+    c.translate(Math.round(u.x+ox), Math.round(u.y));
+    try{chibi(c, 0, 0, 1.65, u.h, {wp:u.wp, ar:u.ar, dir:u.dir, step:u.mv?now/90:null})}catch(e){}
+    c.restore();
   }
 
-  if(u.lead){
-    c.fillStyle='#ffe48a';
-    c.font='bold 12px sans-serif';
+  // Leader star & compact HP/ST bars above hero
+  if(u.down){
+    c.fillStyle='#ffb0b8';
+    c.font='bold 10px sans-serif';
     c.textAlign='center';
-    c.fillText('★', 0, -56);
+    c.fillText('อ่อนล้า', u.x, u.y-26);
+  }else{
+    if(u.lead){
+      c.fillStyle='#ffe48a';
+      c.font='bold 12px sans-serif';
+      c.textAlign='center';
+      c.fillText('★', u.x, u.y-58);
+    }
+    const bw=34;
+    c.fillStyle='#140e1c';
+    c.fillRect(u.x-bw/2, u.y-54, bw, 4);
+    c.fillStyle='#42d86a';
+    c.fillRect(u.x-bw/2, u.y-54, bw*cl(u.hp/u.mx,0,1), 4);
+    c.fillStyle='#140e1c';
+    c.fillRect(u.x-bw/2, u.y-49, bw, 2.5);
+    c.fillStyle='#e8c84a';
+    c.fillRect(u.x-bw/2, u.y-49, bw*cl(u.st/u.stMx,0,1), 2.5);
   }
-  const bw=34;
-  c.fillStyle='#140e1c';
-  c.fillRect(-bw/2, -52, bw, 4);
-  c.fillStyle='#42d86a';
-  c.fillRect(-bw/2, -52, bw*cl(u.hp/u.mx,0,1), 4);
-  c.fillStyle='#140e1c';
-  c.fillRect(-bw/2, -47, bw, 2.5);
-  c.fillStyle='#e8c84a';
-  c.fillRect(-bw/2, -47, bw*cl(u.st/u.stMx,0,1), 2.5);
   c.restore();
 }
 
@@ -1700,9 +1830,10 @@ function render(now){
   for(const e of ents){
     if(e.ty==='p')drawProp(c,e.o);
     else if(e.ty==='m')drawMob(c,e.o,now);
-    else drawHero(c,e.o);
+    else drawHero(c,e.o,now);
   }
 
+  // Combat & Skill VFX
   for(const f of RUN.fx){
     const p=cl(f.life/f.mx,0,1);
     if(f.ty==='spark'){
@@ -1711,22 +1842,45 @@ function render(now){
     }else if(f.ty==='proj'){
       const t=1-p;
       const px=f.x+(f.tx-f.x)*t, py=f.y+(f.ty2-f.y)*t;
-      c.strokeStyle=f.col;c.lineWidth=3;
-      c.beginPath();c.moveTo(px-(f.tx-f.x)*0.18,py-(f.ty2-f.y)*0.18);c.lineTo(px,py);c.stroke();
+      const dx=f.tx-f.x, dy=f.ty2-f.y;
+      c.strokeStyle=f.col;c.lineWidth=f.arrow?2.5:3.5;
+      c.beginPath();c.moveTo(px-dx*0.18,py-dy*0.18);c.lineTo(px,py);c.stroke();
+      if(!f.arrow){
+        c.fillStyle='#fff';c.beginPath();c.arc(px,py,3,0,Math.PI*2);c.fill();
+      }
+    }else if(f.ty==='beam'){
+      c.strokeStyle=f.col;c.lineWidth=6*p;c.globalAlpha=p*0.85;
+      c.beginPath();c.moveTo(f.x,f.y);c.lineTo(f.tx,f.ty2);c.stroke();
+      c.strokeStyle='#fff';c.lineWidth=2*p;
+      c.beginPath();c.moveTo(f.x,f.y);c.lineTo(f.tx,f.ty2);c.stroke();
+      c.globalAlpha=1;
     }else if(f.ty==='slash'){
-      c.strokeStyle=f.col;c.lineWidth=3;c.globalAlpha=p;
-      c.beginPath();c.arc(f.x,f.y,18,f.dir>0?-0.8:2.3,f.dir>0?0.8:3.9);c.stroke();c.globalAlpha=1;
+      const rad=f.r||22;
+      c.strokeStyle=f.col;c.lineWidth=4*p;c.globalAlpha=p;
+      c.beginPath();c.arc(f.x,f.y,rad,f.dir>0?-0.95:2.2,f.dir>0?0.95:4.1);c.stroke();
+      c.globalAlpha=1;
+    }else if(f.ty==='burst'){
+      const rad=f.r*(1.15-p*0.45);
+      c.fillStyle=f.col;c.globalAlpha=p*0.26;
+      c.beginPath();c.arc(f.x,f.y,rad,0,Math.PI*2);c.fill();
+      c.strokeStyle=f.col;c.lineWidth=3.5;c.globalAlpha=p*0.9;
+      c.beginPath();c.arc(f.x,f.y,rad,0,Math.PI*2);c.stroke();
+      c.globalAlpha=1;
     }else if(f.ty==='ring'){
-      c.strokeStyle=f.col;c.lineWidth=2.5;c.globalAlpha=p;
-      c.beginPath();c.arc(f.x,f.y,f.r*(1.2-p*0.4),0,Math.PI*2);c.stroke();c.globalAlpha=1;
+      c.strokeStyle=f.col;c.lineWidth=2.8;c.globalAlpha=p;
+      c.beginPath();c.arc(f.x,f.y,f.r*(1.2-p*0.4),0,Math.PI*2);c.stroke();
+      c.globalAlpha=1;
     }else if(f.ty==='puff'){
       c.fillStyle=f.col;c.globalAlpha=p*0.5;
-      c.beginPath();c.arc(f.x,f.y,f.r*(1.3-p*0.5),0,Math.PI*2);c.fill();c.globalAlpha=1;
+      c.beginPath();c.arc(f.x,f.y,f.r*(1.3-p*0.5),0,Math.PI*2);c.fill();
+      c.globalAlpha=1;
     }else if(f.ty==='txt'){
       c.globalAlpha=Math.min(1,p*1.5);
-      c.font='bold 13px sans-serif';c.textAlign='center';
-      c.fillStyle='#000';c.fillText(f.txt,f.x+1,f.y+1);
-      c.fillStyle=f.col;c.fillText(f.txt,f.x,f.y);c.globalAlpha=1;
+      c.font=f.sk?'bold 14px sans-serif':'bold 13px sans-serif';
+      c.textAlign='center';
+      c.fillStyle='#000';c.fillText(f.txt,f.x+1.5,f.y+1.5);
+      c.fillStyle=f.col;c.fillText(f.txt,f.x,f.y);
+      c.globalAlpha=1;
     }
   }
 
@@ -1766,7 +1920,6 @@ function syncHud(){
   }
   if(btmEl&&RUN.ph==='break')btmEl.textContent=fmtTime(RUN.breakTimer);
 
-  // Boss HP Bar
   if(RUN.elBoss){
     const b=RUN.activeBoss;
     if(b&&!b.dead){
@@ -1778,7 +1931,6 @@ function syncHud(){
     }
   }
 
-  // Native #dgbar-style Bottom Hero Cards (minimal DOM diffing just like Tower!)
   const IK=MW._IK||[];
   const IMG=MW._IMG||(()=>'');
   if(RUN._hc){
@@ -1795,7 +1947,7 @@ function syncHud(){
         if(hc.wm!==mp){hc.m.style.width=mp+'%';hc.wm=mp}
       }
       if(hc.t){
-        const st=u.down?'ล้ม (อ่อนล้า)':u.poi>0?'ติดพิษ':u.hp<u.mx*0.3?'บาดเจ็บหนัก':u.resting?'พักฟื้น':'';
+        const st=u.down?'ล้ม (อ่อนล้า)':u.poi>0?'ติดพิษ':u.hp<u.mx*0.3?'บาดเจ็บหนัก':u.gd>0?'ตั้งการ์ด':u.bf>0?'ได้รับพลังเสริม':u.resting?'พักฟื้น':'';
         const tc='tg'+(st?' w':'');
         const tx=st||u.sub;
         if(hc.t.className!==tc)hc.t.className=tc;
@@ -1914,8 +2066,8 @@ function startCombat(cfg){
   RUN={
     ended:false, t:0, wave:1, wavesCleared:0, ph:'wave',
     waveTimer:WAVE_TIME, breakTimer:0,
-    spawned:0, killed:0, totalKills:0, spawnCd:0.3,
-    wx:pickWx(null), avgP, speed:1, rally:false, cm:'all', fi:0,
+    spawned:0, killed:0, totalKills:0, totalSkills:0, spawnCd:0.3,
+    wx:pickWx(null), avgP, rally:false, cm:'all', fi:0, zm:1,
     gates, activeGates:[0,2,4], gateWaveT:0,
     heroes:[], mobs:[], fx:[], mid:0, logs:[],
     rw:{gold:0,gems:0,pot:{},list:[]},
@@ -1925,7 +2077,7 @@ function startCombat(cfg){
   };
   RUN.heroes=chosen.map((h,i)=>buildHeroUnit(h,i,h.id===cfg.lead,cfg.bag[h.id]));
 
-  // Build 100% Native Tower Combat Stage DOM (#mw-stage mirrors #dgov)
+  // Exact Tower Combat Stage DOM (Zoom-Only 1x/2x/4x — NO speed system!)
   const old=document.getElementById('mw-stage');if(old)old.remove();
   const el=document.createElement('div');
   el.id='mw-stage';
@@ -1947,11 +2099,9 @@ function startCombat(cfg){
     <div id="mw-wrap">
       <canvas id="mw-cv"></canvas>
       <div id="mw-zm">
-        <button type="button" class="pb on" id="mw-z-1" onclick="MWAVE._spd(1)">1×</button>
-        <button type="button" class="pb" id="mw-z-2" onclick="MWAVE._spd(2)">2×</button>
-        <button type="button" class="pb" id="mw-z-4" onclick="MWAVE._spd(4)">4×</button>
-        <button type="button" class="pb" onclick="MWAVE._zoom(-0.15)">−</button>
-        <button type="button" class="pb" onclick="MWAVE._zoom(0.15)">+</button>
+        <button type="button" class="pb on" id="mw-z-1" onclick="MWAVE._zm(1)">1×</button>
+        <button type="button" class="pb" id="mw-z-2" onclick="MWAVE._zm(2)">2×</button>
+        <button type="button" class="pb" id="mw-z-4" onclick="MWAVE._zm(4)">4×</button>
       </div>
       <div id="mw-cap"></div>
     </div>
@@ -1987,37 +2137,37 @@ function startCombat(cfg){
   let last=performance.now(), hudAcc=0;
   function loop(now){
     if(!RUN||RUN.ended)return;
-    const rawDt=Math.min(0.05, Math.max(0.001, (now-last)/1000));
+    const dt=Math.min(0.05, Math.max(0.001, (now-last)/1000));
     last=now;
-    stepSim(rawDt * RUN.speed);
+    stepSim(dt);
     if(!RUN||RUN.ended)return;
     render(now);
-    hudAcc+=rawDt;
+    hudAcc+=dt;
     if(hudAcc>=0.2){hudAcc=0;syncHud()}
     RUN.raf=requestAnimationFrame(loop);
   }
   RUN.raf=requestAnimationFrame(loop);
 }
 
-// ---------- Combat Controls & Wiring ----------
+// ---------- Combat Controls & Wiring (Exact Tower Zoom 1x/2x/4x) ----------
+const ZOOM_MAP={1:0.55, 2:0.95, 4:1.45};
 MW._startCombat=startCombat;
 MW.calcMilestone=calcMilestone;
-MW._spd=v=>{
+MW._zm=lvl=>{
   if(!RUN)return;
-  RUN.speed=v||(RUN.speed===1?2:RUN.speed===2?4:1);
+  const k=ZOOM_MAP[lvl]?lvl:1;
+  RUN.zm=k;
+  RUN.cam.z=ZOOM_MAP[k];
   [1,2,4].forEach(n=>{
     const b=document.getElementById('mw-z-'+n);
-    if(b)b.classList.toggle('on',RUN.speed===n);
+    if(b)b.classList.toggle('on',k===n);
   });
-};
-MW._zoom=d=>{
-  if(!RUN)return;
-  RUN.cam.z=cl(RUN.cam.z+d, 0.32, 1.35);
 };
 MW._camAll=()=>{
   if(!RUN)return;
   RUN.cm='all';
-  RUN.cam.x=REST_ZONE.x;RUN.cam.y=REST_ZONE.y;RUN.cam.z=0.55;
+  RUN.cam.x=REST_ZONE.x;RUN.cam.y=REST_ZONE.y;
+  MW._zm(1);
   const ba=document.getElementById('mw-b-all');if(ba)ba.classList.add('on');
   syncHud();
 };
@@ -2034,6 +2184,7 @@ MW._focusCam=idx=>{
   const ba=document.getElementById('mw-b-all');if(ba)ba.classList.remove('on');
   RUN.cam.x=RUN.heroes[idx].x;
   RUN.cam.y=RUN.heroes[idx].y;
+  if(RUN.zm===1)MW._zm(2);
   syncHud();
 };
 MW._wxInfo=()=>{
