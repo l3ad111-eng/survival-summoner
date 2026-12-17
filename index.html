@@ -75,6 +75,31 @@ const JUNKN={boot:'รองเท้าบูทเปื่อย',can:'กร
 .gxu-pbar-fill::after{content:'';position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(110deg,transparent 0%,rgba(255,255,255,.42) 50%,transparent 100%);animation:gxuSweep 3s ease-in-out infinite;pointer-events:none}
 .gxu-pbar-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 10.5px/1.3 var(--fb,sans-serif);color:#b9aed0}
 .gxu-pbar-ft .hot-tx{color:#ffd86b;font-weight:700}
+.lg30-wrap{display:flex;flex-direction:column;gap:9px}
+.lg30-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 11px;border-radius:10px;background:linear-gradient(135deg,rgba(44,26,74,.92),rgba(20,13,34,.96));border:1px solid rgba(255,205,96,.38);box-shadow:inset 0 1px 0 rgba(255,244,200,.14)}
+.lg30-ttl{font:800 15px/1.2 var(--fh,sans-serif);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.lg30-sub{font:500 11px/1.3 var(--fb,sans-serif);color:#c7bcdb;margin-top:2px}
+.lg30-pill{padding:3px 9px;border-radius:999px;font:700 11.5px/1.25 var(--fh,sans-serif);color:#ffe49c;background:rgba(48,30,8,.85);border:1px solid rgba(255,205,96,.55);white-space:nowrap}
+.lg30-bar{position:relative;height:8px;border-radius:999px;background:rgba(6,4,14,.92);border:1px solid rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 1px 4px rgba(0,0,0,.8)}
+.lg30-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#8b5cf6 0%,#d99a2e 68%,#ffe58f 100%);box-shadow:0 0 10px rgba(255,200,80,.5);transition:width .35s ease}
+.lg30-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.lg30-c{position:relative;border-radius:8px;padding:5px 3px 6px;text-align:center;background:linear-gradient(180deg,rgba(30,22,48,.88),rgba(15,11,26,.94));border:1px solid rgba(255,255,255,.11);display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:66px;gap:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.lg30-c .d{font:700 10px/1.15 var(--fh,sans-serif);color:#b9aed0;letter-spacing:.2px}
+.lg30-c .ic{display:flex;align-items:center;justify-content:center;gap:2px;height:24px;margin:1px 0}.lg30-c .ic img{image-rendering:pixelated;object-fit:contain;display:block}
+.lg30-c .tx{font:600 9.5px/1.15 var(--fb,sans-serif);color:#ebe4f8;word-break:break-word}
+.lg30-c.mil{border-color:rgba(183,124,255,.48);background:linear-gradient(180deg,rgba(46,26,76,.92),rgba(19,12,34,.96))}
+.lg30-c.mil .d{color:#dcb8ff}
+.lg30-c.grand{border-color:rgba(255,196,72,.75);background:linear-gradient(180deg,rgba(78,42,14,.92),rgba(28,14,34,.96));box-shadow:inset 0 1px 0 rgba(255,235,160,.28),0 0 10px rgba(255,180,50,.22)}
+.lg30-c.grand .d{color:#ffe08a}
+.lg30-c.grand .tx{color:#fff3c4;font-weight:700}
+.lg30-c.now{border:1.5px solid #ffd86b!important;background:linear-gradient(180deg,rgba(90,56,16,.95),rgba(34,20,46,.98))!important;box-shadow:0 0 14px rgba(255,205,78,.48),inset 0 1px 0 rgba(255,248,210,.35)!important}
+.lg30-c.now .d{color:#ffe8a3}
+.lg30-c.done{opacity:.46;filter:saturate(.6)}
+.lg30-c .ck{position:absolute;top:2px;right:3px;font:800 9.5px/1 sans-serif;color:#7dff9a;text-shadow:0 1px 2px #000}
+.lg30-prev{padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,205,96,.24);font:500 11.5px/1.35 var(--fb,sans-serif);color:#e4daf5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lg30-prev b{color:#ffe08a}
+.lg30-cta{width:100%;min-height:42px;border-radius:10px;font:700 13.5px/1.2 var(--fh,sans-serif);background:linear-gradient(135deg,#8a5318 0%,#d99a2e 48%,#a5641b 100%)!important;border:1.5px solid #ffe08a!important;color:#fffdf5!important;text-shadow:0 1px 3px rgba(0,0,0,.75);box-shadow:0 4px 16px rgba(217,154,46,.35)}
+.lg30-cta:disabled{background:linear-gradient(180deg,#251d33,#181224)!important;border-color:rgba(255,255,255,.14)!important;color:#8e84a3!important;box-shadow:none!important;text-shadow:none!important}
 </style>
 <script>
 /* 2.62.0 • Night bestiary. Pure render state, no combat RNG. */
@@ -3122,16 +3147,69 @@ return{k:'bond',ti:'🤝 มิตรภาพใหม่',tx:`${nm(a)} กั�
 // ================= ภารกิจประจำวัน & ล็อกอิน =================
 const DQP=[['floor','ผ่านหอคอย (ชั้นใหม่/ทบทวน/กวาด)',3],['kill','กำจัดมอนสเตอร์',40],['warp','ทำกิจกรรมในประตูวาร์ป',4],['arena','ประลองในอารีน่า',2],['pull','อัญเชิญฮีโร่',1],['wch','ท้าทายมิติวาร์ป',2],['craft','หลอมอุปกรณ์',1],['event','ตัดสินใจเหตุการณ์',4],['enh','ตีบวกอุปกรณ์',1]],LGR=[{gems:50},{gold:300,food:80},{gems:80},{pot:'ticket'},{gems:120,mcrys:2},{gold:800,food:150,water:150},{gems:250,pot:'ticket'}];
 const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-function dailyChk(){if(!S||scr!=='game')return;const k=dkey();S.dly=S.dly||{};if(S.dly.d!==k){const P=[...DQP].filter(p=>(p[0]!=='warp'&&p[0]!=='fish')||warpOpen()).sort(()=>Math.random()-.5).slice(0,6);S.dly={d:k,m:P.map(p=>({k:p[0],g:p[2],n:0,c:0})),all:0};const L2=S.lg||{};const y=new Date(Date.now()-864e5),yk=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.lg={last:k,st:L2.last===yk?(L2.st||0)+1:1,pend:1};log(`📅 วันใหม่! ภารกิจประจำวันรีเซ็ตแล้ว · ล็อกอินต่อเนื่อง ${S.lg.st} วัน`);setTimeout(()=>{if(S.lg&&S.lg.pend&&$('sheet').hidden&&!OFFSUM&&(!window.SSE62||(!RD.open&&!$('dgov'))))openDaily()},2500)}}
+function lgNorm(){if(!S)return null;const L=S.lg||(S.lg={last:'',st:0,pend:0,done:0});if(L.done||(L.st|0)>7||((L.st|0)>=7&&!L.pend)){L.st=7;L.pend=0;L.done=1}return L}
+function dailyChk(){if(!S||scr!=='game')return;const k=dkey();S.dly=S.dly||{};const L2=lgNorm();lg30Norm();if(S.dly.d!==k){const P=[...DQP].filter(p=>(p[0]!=='warp'&&p[0]!=='fish')||warpOpen()).sort(()=>Math.random()-.5).slice(0,6);S.dly={d:k,m:P.map(p=>({k:p[0],g:p[2],n:0,c:0})),all:0};if(L2.done){L2.last=k;L2.st=7;L2.pend=0;log('📅 วันใหม่! ภารกิจประจำวันรีเซ็ตแล้ว')}else if(L2.last!==k){const st=L2.pend?Math.max(1,Math.min(7,L2.st|0)):Math.min(7,(L2.st|0)+1);S.lg={last:k,st,pend:1,done:0};log(`📅 วันใหม่! ภารกิจประจำวันรีเซ็ตแล้ว · ล็อกอิน 7 วัน (วันที่ ${st}/7)`);setTimeout(()=>{if(S.lg&&S.lg.pend&&!S.lg.done&&$('sheet').hidden&&!OFFSUM&&(!window.SSE62||(!RD.open&&!$('dgov'))))openDaily()},2500)}}}
 function dqFix(){try{const M=(S&&S.dly&&S.dly.m)||[];for(const m of M){if(DQP.find(x=>x[0]===m.k))continue;const used=new Set(M.map(x=>x.k)),nk=!used.has('wch')?DQP.find(x=>x[0]==='wch'):DQP.find(x=>!used.has(x[0]));if(!nk)continue;const done=m.c||m.n>=m.g;m.k=nk[0];m.g=nk[2];m.n=done?m.g:0}}catch(e){}}
 function dc(k,n=1){if(!S||!S.dly||!S.dly.m)return;dqFix();for(const m of S.dly.m)if(m.k===k&&m.n<m.g){m.n=Math.min(m.g,m.n+n);if(m.n>=m.g)toast(`📅 ภารกิจสำเร็จ: ${(DQP.find(p=>p[0]===k)||[k,k])[1]} — รับรางวัลได้`)}}
 const dqRw=m=>({gems:120,gold:300+Math.max(1,TWQ())*20});
 function dqClaim(i){const m=S.dly.m[i];if(!m||m.c||m.n<m.g)return;m.c=1;const g=gain(dqRw(m));sfx('coin');toast(`รับรางวัล ${g}`);if(S.dly.m.every(x=>x.c)&&!S.dly.all){S.dly.all=1;addPot('ticket',3);addPot('wticket',3);gain({gems:300});log('📅 ทำภารกิจประจำวันครบทั้งหมด! ได้รับ 🎟️×3 🎫×3 💎300')}save();openDaily();hdr()}
-function lgClaim(){if(!S.lg||!S.lg.pend)return;S.lg.pend=0;const r=LGR[((S.lg.st||1)-1)%7],o={...r};delete o.pot;delete o.pq;delete o.wt;delete o.rune;delete o.pet;delete o.hero;delete o.w;delete o.ps;let g=Object.keys(o).length?gain(o):'';if(r.pot){addPot(r.pot,r.pq||1);g+=` ${POT[r.pot][0]}${POT[r.pot][1]}${(r.pq||1)>1?' ×'+r.pq:''}`}if(r.wt){addPot('wticket',r.wt);g+=` ${POT.wticket[0]}${POT.wticket[1]} ×${r.wt}`}if(r.rune!=null){if(!S.runes||S.runes.length!==9)S.runes=[0,0,0,0,0,0,0,0,0].map((v,i)=>(S.runes&&+S.runes[i])||0);S.runes[r.rune]++;g+=' 🔮 หินรูน '+['F','E','D','C','B','A','S','SS','SSS'][r.rune]}if(window.P2)g+=P2.lgExtra(r);sfx('coin');log(`🎁 รางวัลล็อกอินวันที่ ${S.lg.st}: ${g}`);toast(`🎁 ${g}`);save();openDaily();hdr()}
-function openDaily(){if(!S.dly||!S.dly.m)dailyChk();dqFix();const D=S.dly,lg=S.lg||{st:1},di=((lg.st||1)-1)%7;
-openSheet(shead('📅 ภารกิจประจำวัน')+`<div class="card"><b>🎁 รางวัลล็อกอินต่อเนื่อง · วันที่ ${lg.st||1}</b><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0">${LGR.map((r,i)=>`<div style="text-align:center;padding:6px 2px;border-radius:6px;border:1px solid ${i===di?'var(--ac2)':'var(--line)'};${i<di||(i===di&&!lg.pend)?'opacity:.45':''}"><small>วัน ${i+1}</small><br><small>${Object.keys(r).filter(k=>k!=='pq').map(k=>k==='pot'?POT[r[k]][0]+((r.pq||1)>1?'×'+r.pq:''):k==='wt'?POT.wticket[0]+'×'+r[k]:k==='ps'?Object.keys(r.ps).map(x=>POT[x]?POT[x][0]+'×'+r.ps[x]:'').join('<br>'):k==='pet'?'🐾'+R[r[k]]:k==='hero'?'🦸'+R[r[k]]:k==='w'?'⚔️'+SG[r[k]]:k==='rune'?'🔮'+['F','E','D','C','B','A','S','SS','SSS'][r[k]]:`${r[k]}${window.rI?rI(k):RI[k]}`).join('<br>')}</small></div>`).join('')}</div><button class="btn" style="width:100%" ${lg.pend?'':'disabled'} onclick="lgClaim()">${lg.pend?'รับรางวัลวันนี้':'รับแล้ว · กลับมาใหม่พรุ่งนี้'}</button></div>
+function lgClaim(){const L=lgNorm();if(!L||L.done||!L.pend)return;const st=Math.max(1,Math.min(7,L.st|0));L.st=st;L.pend=0;if(st>=7)L.done=1;const r=LGR[st-1],o={...r};delete o.pot;delete o.pq;delete o.wt;delete o.rune;delete o.pet;delete o.hero;delete o.w;delete o.ps;let g=Object.keys(o).length?gain(o):'';if(r.pot){addPot(r.pot,r.pq||1);g+=` ${POT[r.pot][0]}${POT[r.pot][1]}${(r.pq||1)>1?' ×'+r.pq:''}`}if(r.wt){addPot('wticket',r.wt);g+=` ${POT.wticket[0]}${POT.wticket[1]} ×${r.wt}`}if(r.rune!=null){if(!S.runes||S.runes.length!==9)S.runes=[0,0,0,0,0,0,0,0,0].map((v,i)=>(S.runes&&+S.runes[i])||0);S.runes[r.rune]++;g+=' 🔮 หินรูน '+['F','E','D','C','B','A','S','SS','SSS'][r.rune]}if(window.P2)g+=P2.lgExtra(r);sfx('coin');log(`🎁 รางวัลล็อกอิน 7 วัน (วันที่ ${st}/7): ${g}`);toast(`🎁 ${g}`);save();openDaily();hdr()}
+const LGR30=[
+ {ic:'💎',lb:'เพชร 300',nm:'เพชร ×300',gems:300},
+ {ic:'🪙',lb:'ทอง 1,000',nm:'ทอง ×1,000',gold:1000},
+ {ic:'🔷',lb:'ผลึกต่ำสุด×5',nm:'ผลึกเวทระดับต่ำสุด ×5',mat:{mcrys1:5}},
+ {ic:'🧪',lb:'ยา HP/MP×5',nm:'ยาฟื้นเลือด F ×5 + ยามานา F ×5',ps:{hp1:5,mp1:5}},
+ {ic:'🍞',lb:'อาหาร/น้ำ 50',nm:'ขนมปัง ×50 + น้ำต้มสุก ×50',fs:{bread:50,boil:50}},
+ {ic:'🎟️',lb:'ตั๋วฮีโร่/อาวุธ×2',nm:'ตั๋วฮีโร่ ×2 + ตั๋วอาวุธ ×2',ps:{ticket:2,wticket:2}},
+ {ic:'🍽️',lb:'อาหารบัฟ×3',nm:'อาหารบัฟแบบสุ่ม ×3 ชิ้น',bfood:3,mil:1},
+ {ic:'💎',lb:'เพชร 400',nm:'เพชร ×400',gems:400},
+ {ic:'🪙',lb:'ทอง 1,500',nm:'ทอง ×1,500',gold:1500},
+ {ic:'💠',lb:'ผลึกต่ำ×5',nm:'ผลึกเวทระดับต่ำ ×5',mat:{mcrys2:5}},
+ {ic:'🧪',lb:'ยา HP/MP×5',nm:'ยาฟื้นเลือด E ×5 + ยามานา E ×5',ps:{hp2:5,mp2:5}},
+ {ic:'🍞',lb:'อาหาร/น้ำ 70',nm:'ขนมปัง ×70 + น้ำต้มสุก ×70',fs:{bread:70,boil:70}},
+ {ic:'🎟️',lb:'ตั๋วฮีโร่/อาวุธ×3',nm:'ตั๋วฮีโร่ ×3 + ตั๋วอาวุธ ×3',ps:{ticket:3,wticket:3}},
+ {ic:'🍽️',lb:'อาหารบัฟ×5',nm:'อาหารบัฟแบบสุ่ม ×5 ชิ้น',bfood:5,mil:1},
+ {ic:'💎',lb:'เพชร 600',nm:'เพชร ×600',gems:600},
+ {ic:'🪙',lb:'ทอง 3,000',nm:'ทอง ×3,000',gold:3000},
+ {ic:'🟣',lb:'ผลึกกลาง×5',nm:'ผลึกเวทระดับกลาง ×5',mat:{mcrys:5}},
+ {ic:'🧪',lb:'ยา HP/MP×5',nm:'ยาฟื้นเลือด C ×5 + ยามานา C ×5',ps:{hp4:5,mp4:5}},
+ {ic:'🍞',lb:'อาหาร/น้ำ 100',nm:'ขนมปัง ×100 + น้ำต้มสุก ×100',fs:{bread:100,boil:100}},
+ {ic:'🎟️',lb:'ตั๋วฮีโร่/อาวุธ×5',nm:'ตั๋วฮีโร่ ×5 + ตั๋วอาวุธ ×5',ps:{ticket:5,wticket:5}},
+ {ic:'🍽️',lb:'อาหารบัฟ×8',nm:'อาหารบัฟแบบสุ่ม ×8 ชิ้น',bfood:8,mil:1},
+ {ic:'💎',lb:'เพชร 1,000',nm:'เพชร ×1,000',gems:1000},
+ {ic:'🪙',lb:'ทอง 5,000',nm:'ทอง ×5,000',gold:5000},
+ {ic:'🔮',lb:'ผลึกสูง×5',nm:'ผลึกเวทระดับสูง ×5',mat:{mcrys4:5}},
+ {ic:'🧪',lb:'ยา HP/MP×5',nm:'ยาฟื้นเลือด A ×5 + ยามานา A ×5',ps:{hp6:5,mp6:5}},
+ {ic:'🛡️',lb:'ตั๋วเกราะ/ประดับ×5',nm:'ตั๋วเกราะ ×5 + ตั๋วเครื่องประดับ ×5',ps:{aticket:5,cticket:5}},
+ {ic:'🎟️',lb:'ตั๋วฮีโร่ ×10',nm:'ตั๋วอัญเชิญฮีโร่ ×10',ps:{ticket:10}},
+ {ic:'🍽️',lb:'อาหารบัฟ×10',nm:'อาหารบัฟแบบสุ่ม ×10 ชิ้น',bfood:10,mil:1},
+ {ic:'🔮',lb:'รูน A สุ่ม×1',nm:'รูนค่าสถานะระดับ A แบบสุ่ม ×1',r22:5,grand:1},
+ {ic:'🦸',lb:'ฮีโร่ UR+ ×1',nm:'ฮีโร่ระดับ UR+ ×1 ตัว',hero:7,grand:1}
+];
+const mkey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const mLabel=()=>{const d=new Date(),M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];return `${M[d.getMonth()]} ${d.getFullYear()+543}`};
+function lg30Norm(){if(!S)return null;const mk=mkey(),dk=dkey();let L=S.lg30;if(!L||L.m!==mk){L=S.lg30={m:mk,d:dk,c:0,pend:1}}else{L.c=Math.max(0,Math.min(30,L.c|0));if(L.c>=30){L.pend=0}else if(L.d!==dk){L.d=dk;L.pend=1}}return L}
+function lg30Claim(){const L=lg30Norm();if(!L||!L.pend||L.c>=30)return;const day=L.c+1,r=LGR30[day-1];L.c=day;L.pend=0;L.d=dkey();const pts=[];
+ if(r.gems)pts.push(gain({gems:r.gems}));
+ if(r.gold)pts.push(gain({gold:r.gold}));
+ if(r.mat)for(const k in r.mat){add(k,r.mat[k]);const mn=(window.PXMAT&&PXMAT.MATS&&PXMAT.MATS[k]?PXMAT.MATS[k].n:k);pts.push(`${mn} ×${r.mat[k]}`)}
+ if(r.ps)for(const k in r.ps){addPot(k,r.ps[k]);pts.push(POT[k]?`${POT[k][0]}${POT[k][1]} ×${r.ps[k]}`:`${k} ×${r.ps[k]}`)}
+ if(r.fs){S.fs=S.fs||{};for(const k in r.fs){S.fs[k]=(S.fs[k]|0)+r.fs[k]}pts.push(`🍞ขนมปัง ×${r.fs.bread||0} 💧น้ำต้มสุก ×${r.fs.boil||0}`)}
+ if(r.bfood){S.foods=S.foods||{};const DK=window.PXMAT&&PXMAT.DISH?Object.keys(PXMAT.DISH):['stew','bread','fishg','htea','curry'];const got=[];for(let i=0;i<r.bfood;i++){const dk=DK[(Math.random()*DK.length)|0],q=2+((Math.random()*3)|0),fk=dk+'|'+q;S.foods[fk]=(S.foods[fk]|0)+1;got.push(window.PXMAT&&PXMAT.DISH&&PXMAT.DISH[dk]?PXMAT.DISH[dk].n:dk)}pts.push(`🍽️อาหารบัฟสุ่ม ×${r.bfood}`)}
+ if(r.r22!=null){if(window.R22F&&R22F.mk&&R22F.FAM){const fams=Object.keys(R22F.FAM).filter(t=>!(R22F.isRS&&R22F.isRS(t)));const ft=fams[(Math.random()*fams.length)|0]||'patk';const rn=R22F.mk(ft,r.r22);S.r22=Array.isArray(S.r22)?S.r22:[];S.r22.push(rn);pts.push(`🔮${R22F.FAM[ft].n} [${SG[r.r22]}]`)}}
+ let newH=null;
+ if(r.hero!=null){const h=mk(r.hero);h.bx=true;S.h.push(h);S.gs.pulls=(S.gs.pulls|0)+1;try{PMFIX()}catch(e){}newH=h;pts.push(`🦸${h.n} [${R[h.r]}]`)}
+ const g=pts.filter(Boolean).join(' · ')||r.nm;sfx('coin');log(`🗓️ ล็อกอินรายเดือน (วันที่ ${day}/30): ${g}`);toast(`🗓️ รับรางวัลวันที่ ${day}: ${g}`);save();openDaily();hdr();
+ if(newH&&typeof playSummon==='function')setTimeout(()=>{try{playSummon([newH])}catch(e){}},350)}
+function lg30Ico(r){const mk=(u,s=22)=>u?`<img src="${u}" alt="" style="width:${s}px;height:${s}px">`:'';const pu=ch=>{if(!ch)return'';if(window.PX24&&PX24[ch])return PX24[ch];if(window.PXI&&PXI.url)return PXI.url(ch)||PXI.url(String(ch).replace(/\uFE0F/g,''))||'';return''};const potU=k=>{const ch=typeof POT!=='undefined'&&POT[k]?POT[k][0]:'';return pu(ch)||(window.PXMAT&&PXMAT.iconURL?PXMAT.iconURL(k):'')};try{if(r.gems)return mk((window.SS59&&SS59.art&&SS59.art.gem)||pu('💎'),22)||r.ic;if(r.gold)return mk((window.SS59&&SS59.art&&SS59.art.money)||pu('🪙'),22)||r.ic;if(r.mat){const k=Object.keys(r.mat)[0];const u=window.PXMAT&&PXMAT.iconURL?PXMAT.iconURL(k):'';return mk(u,22)||r.ic}if(r.ps){const ks=Object.keys(r.ps),sz=ks.length>1?18:22,hs=ks.map(k=>mk(potU(k),sz)).filter(Boolean);if(hs.length)return hs.join('')}if(r.fs){const ks=Object.keys(r.fs),sz=ks.length>1?18:22,hs=ks.map(k=>{const ch=window.FOOD11&&FOOD11.ICN?FOOD11.ICN[k]:'';return mk(pu(ch)||(window.PXMAT&&PXMAT.iconURL?PXMAT.iconURL(k):''),sz)}).filter(Boolean);if(hs.length)return hs.join('')}if(r.bfood){const u=window.PXMAT&&PXMAT.iconURL?PXMAT.iconURL('stew'):'';return mk(u,22)||r.ic}if(r.r22!=null){const u=window.R22F&&R22F.sIcon?R22F.sIcon('patk',r.r22):'';return mk(u,22)||r.ic}if(r.hero!=null)return mk((window.SS59&&SS59.art&&SS59.art.hero)||pu('🦸'),22)||r.ic;}catch(e){}return r.ic}
+function lg30Card(){const L=lg30Norm()||{c:0,pend:0},c=L.c|0,pend=!!L.pend,next=Math.min(30,c+1),pct=Math.round(c*100/30),cur=LGR30[next-1];
+ const cells=LGR30.map((r,i)=>{const d=i+1,isDone=d<=c,isNow=pend&&d===next;const cls=['lg30-c',r.grand?'grand':r.mil?'mil':'',isNow?'now':'',isDone?'done':''].filter(Boolean).join(' ');
+  return`<div class="${cls}"><span class="d">วัน ${d}</span>${isDone?'<span class="ck">✓</span>':''}<div class="ic">${lg30Ico(r)}</div><div class="tx">${r.lb}</div></div>`}).join('');
+ return`<div class="card"><div class="lg30-wrap"><div class="lg30-hd"><div><div class="lg30-ttl">🗓️ ล็อกอินรายเดือน 30 วัน</div><div class="lg30-sub">${mLabel()} · ขาดวันไม่รีเซ็ต · วนรับใหม่ทุกวันที่ 1</div></div><span class="lg30-pill">${c} / 30 วัน</span></div><div class="lg30-bar"><i style="width:${pct}%"></i></div><div class="lg30-grid">${cells}</div><div class="lg30-prev"><span>${c>=30?'🎉 รับครบทุกวันของเดือนนี้แล้ว':pend?`วันนี้ (วันที่ ${next}): <b>${cur.nm}</b>`:`วันถัดไป (วันที่ ${next}): <b>${cur.nm}</b>`}</span><span>${pct}%</span></div><button class="btn lg30-cta" ${pend?'':'disabled'} onclick="lg30Claim()">${c>=30?'🎉 รับครบ 30 วันของเดือนนี้แล้ว':pend?`🎁 รับรางวัลวันที่ ${next}`:'✓ รับของวันนี้แล้ว · กลับมาใหม่พรุ่งนี้'}</button></div></div>`}
+function openDaily(){if(!S.dly||!S.dly.m)dailyChk();dqFix();const D=S.dly,lg=lgNorm()||{st:1,pend:0,done:0},done=!!lg.done,st=Math.max(1,Math.min(7,lg.st||1)),di=st-1;
+openSheet(shead('📅 ภารกิจประจำวัน')+`<div class="card"><b>🎁 รางวัลล็อกอิน 7 วัน · ${done?'รับครบแล้ว (7/7)':`วันที่ ${st}/7`}</b><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0">${LGR.map((r,i)=>{const cl=done||i<di||(i===di&&!lg.pend);return`<div style="text-align:center;padding:6px 2px;border-radius:6px;border:1px solid ${!done&&i===di?'var(--ac2)':'var(--line)'};${cl?'opacity:.45':''}"><small>วัน ${i+1}${cl?' ✓':''}</small><br><small>${Object.keys(r).filter(k=>k!=='pq').map(k=>k==='pot'?POT[r[k]][0]+((r.pq||1)>1?'×'+r.pq:''):k==='wt'?POT.wticket[0]+'×'+r[k]:k==='ps'?Object.keys(r.ps).map(x=>POT[x]?POT[x][0]+'×'+r.ps[x]:'').join('<br>'):k==='pet'?'🐾'+R[r[k]]:k==='hero'?'🦸'+R[r[k]]:k==='w'?'⚔️'+SG[r[k]]:k==='rune'?'🔮'+['F','E','D','C','B','A','S','SS','SSS'][r[k]]:`${r[k]}${window.rI?rI(k):RI[k]}`).join('<br>')}</small></div>`}).join('')}</div><button class="btn" style="width:100%" ${!done&&lg.pend?'':'disabled'} onclick="lgClaim()">${done?'รับครบทั้ง 7 วันแล้ว (รับได้ครั้งเดียว)':lg.pend?`รับรางวัลวันที่ ${st}`:'รับแล้ว · กลับมาใหม่พรุ่งนี้'}</button></div>`+lg30Card()+`
 <div class="card"><b>ภารกิจวันนี้ (${D.m.filter(m=>m.c).length}/${D.m.length})</b><p class="lg">รีเซ็ตเที่ยงคืนตามเวลาเครื่อง · ทำครบทุกข้อรับโบนัส 🎟️×3 🎫×3 💎300</p>${D.m.map((m,i)=>{const p=DQP.find(x=>x[0]===m.k)||[m.k,m.k],r=dqRw(m);return`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div class="row"><span>${p[1]} <b>${m.n}/${m.g}</b></span><button class="btn s ${m.c?'g':''}" ${m.n>=m.g&&!m.c?'':'disabled'} onclick="dqClaim(${i})">${m.c?'รับแล้ว':`${r.gems}💎 ${r.gold}🪙`}</button></div><div class="bar" style="height:5px;margin-top:4px"><i style="width:${m.n/m.g*100}%;background:var(--ac2)"></i></div></div>`}).join('')}</div>`)}
-const dailyCard=()=>{if(!S.dly||!S.dly.m)return'';const n=S.dly.m.filter(m=>m.n>=m.g&&!m.c).length+(S.lg&&S.lg.pend?1:0);return`<div class="card row" ${n?'style="border-color:var(--ac2)"':''}><span>📅 <b>ภารกิจประจำวัน</b> ${S.dly.m.filter(m=>m.c).length}/${S.dly.m.length}${n?` · <b style="color:var(--ac2)">มีรางวัลรอรับ ${n}</b>`:''}</span><button class="btn s" onclick="openDaily()">เปิด</button></div>`};
+const dailyCard=()=>{if(!S.dly||!S.dly.m)return'';const n=S.dly.m.filter(m=>m.n>=m.g&&!m.c).length+(S.lg&&S.lg.pend?1:0)+(S.lg30&&S.lg30.pend?1:0);return`<div class="card row" ${n?'style="border-color:var(--ac2)"':''}><span>📅 <b>ภารกิจประจำวัน</b> ${S.dly.m.filter(m=>m.c).length}/${S.dly.m.length}${n?` · <b style="color:var(--ac2)">มีรางวัลรอรับ ${n}</b>`:''}</span><button class="btn s" onclick="openDaily()">เปิด</button></div>`};
 // ================= กวาดชั้น & ทบทวนชั้นเก่า =================
 const SWQ=5,swLeft=()=>S.swp&&S.swp.d===wday()?SWQ-S.swp.n:SWQ;let rpF=0,rpArm=0,rpT=0;function rpGo(){if(B)return;if(!rpArm){rpArm=1;clearTimeout(rpT);rpT=setTimeout(()=>{rpArm=0;try{refresh()}catch(e){}},4000);toast('🔁 ทบทวนชั้นคือการสู้จริง แพ้แล้วฮีโร่มีโอกาสตาย — แตะอีกครั้งเพื่อยืนยัน');refresh();return}rpArm=0;clearTimeout(rpT);startFloor(rpF||TWQ());refresh()}
 function sweep(fl){const maxF=TWM.on?(S.dgf|0):TWQ();if(maxF<1)return toast('ยังไม่มีชั้นที่ผ่าน');const selF=Math.max(1,Math.min(maxF,(fl|0)||(window._swF|0)||maxF));window._swF=selF;const f=TWM.on?(selF===maxF?Math.max(selF*10,TWQ()):selF*10):selF,f0=selF;window._swLastF=f;if(B)return toast('กำลังต่อสู้อยู่');if(swLeft()<=0)return toast('กวาดครบโควตาวันนี้แล้ว');const tm=team(),need=en(f)*(1+.25*twTier(f))*1.2;if(tPow(tm)<need)return toast(`ทีมต้องแกร่งกว่าชั้น ${f0} อย่างน้อย 20% (ต้องการ ⚔️${fmtN(need)})`);
@@ -10833,10 +10911,10 @@ const MED=['#e8c46a','#c9d2e0','#c98a5a'];
 const chip=r=>`<span class="twk" style="${r<=3?`background:${MED[r-1]};color:#1a1208`:''}">${r>0?r:'–'}</span>`;
 const FS=()=>{try{return NET.uid&&window.firebase&&firebase.firestore?firebase.firestore():null}catch(e){return null}};
 const left=()=>{const t=Math.max(0,seasonLeft()),d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5),m=Math.floor(t%36e5/6e4);return d?`${d} วัน ${h} ชม.`:h?`${h} ชม. ${m} นาที`:`${m} นาที`};
-const san=(id,d)=>{if(!d||typeof d!=='object'||!/^[\w-]{1,64}$/.test(id))return null;const f=Math.floor(+d.f||0);if(!(f>=1&&f<=(window.PROG?PROG.TMAX:1000)))return null;return{u:id,n:String(d.name||'มาสเตอร์ไร้นาม').slice(0,40),f,t:+d.t||0,wk:+d.wk||0,pf:Math.floor(+d.pf||0),pt:+d.pt||0,pk:+d.pk||0,v:String(d.ver||'')}};
+const san=(id,d)=>{if(!d||typeof d!=='object'||!/^[\w-]{1,64}$/.test(id))return null;const f=Math.floor(+d.f||0);if(!(f>=1&&f<=(window.PROG?PROG.TMAX:2000)))return null;return{u:id,n:String(d.name||'มาสเตอร์ไร้นาม').slice(0,40),f,t:+d.t||0,wk:+d.wk||0,pf:Math.floor(+d.pf||0),pt:+d.pt||0,pk:+d.pk||0,v:String(d.ver||'')}};
 const TWLB=window.TWLB={W0:47,on:()=>!!(window.TWM&&TWM.on)&&aSeason()>=47,vge:v=>{const a=String(v||'').split('.').map(n=>+n||0),b=[2,10,0];for(let i=0;i<3;i++){if((a[i]||0)!==b[i])return (a[i]||0)>b[i]}return true},
  f:()=>{try{return TWLB.on()?(S.dgf|0):(S['tower']||0)}catch(e){return 0}},ok:x=>!TWLB.on()||(x&&x.wk>=TWLB.W0&&TWLB.vge(x.v)),
- q:(col,lim)=>TWLB.on()?col.where('wk','>=',Math.max(TWLB.W0,aSeason()-1)).limit(140):col.orderBy('f','desc').limit(lim)};
+ q:(col,lim)=>TWLB.on()?col.where('wk','>=',TWLB.W0).orderBy('f','desc').limit(Math.max(lim||100,150)):col.orderBy('f','desc').limit(lim)};
 const sortB=(a,b)=>b.f-a.f||(a.t||9e15)-(b.t||9e15);
 async function bans(){if(TW.ban&&Date.now()-TW.banAt<1800000)return TW.ban;try{const q=await NET.db.collection('bans').get();TW.ban=new Set(q.docs.map(d=>d.id))}catch(e){TW.ban=TW.ban||new Set()}TW.banAt=Date.now();return TW.ban}
 const LSG=(k,ttl)=>{try{const o=JSON.parse(localStorage.getItem(k)||'null');if(!o||o.u!==(NET.uid||'')||!(Date.now()-o.at<ttl))return null;return o}catch(e){return null}},LSS=(k,o)=>{try{o.u=NET.uid||'';o.at=o.at||Date.now();localStorage.setItem(k,JSON.stringify(o))}catch(e){}};const board=()=>{const B=TW.ban||new Set(),o=OWNU();return TW.list.filter(x=>!B.has(x.u)&&x.u!==o&&TWLB.ok(x)).sort(sortB)};
@@ -10846,7 +10924,7 @@ function twLite(){if(TWLB.on()){if(Date.now()-(TW.qAt||0)<900000)return;return t
  (async()=>{try{const B=await bans(),o=OWNU(),col=NET.db.collection('tower');const qs=await col.orderBy('f','desc').limit(6).get();const top=qs.docs.map(d=>san(d.id,d.data())).filter(x=>x&&!B.has(x.u)&&x.u!==o).sort(sortB).slice(0,3);
   let r=0;const f=Math.floor(S&&TWQ()||0);if(f>=1&&NET.uid!==o){const ti=top.findIndex(x=>x.u===NET.uid);if(ti>=0)r=ti+1;else{try{const c=await col.where('f','>',f).count().get();r=(+c.data().count||0)+1}catch(e){r=0}}}
   TW.lite={top,r};TW.ready=1;LSS('ss_twl',{v:TW.lite,at:TW.lAt});if(scr==='game'&&tab==='tower'&&!B)twCardUI()}catch(e){}TW.lq=0})()}
-function twSub(force){if(!NET.db)return;if(!force&&!$('twrl'))return twLite();if(!TW.qAt){const c=LSG('ss_twb',900000);if(c&&Array.isArray(c.D)){TW.list=c.D.map(x=>san(x[0],x[1])).filter(Boolean);TW.qAt=c.at;TW.ready=1}}if(TW.qing||(Date.now()-(TW.qAt||0)<(force?60000:900000)))return;TW.qAt=Date.now();TW.qing=1;TW.sub=1;bans();try{TWLB.q(NET.db.collection('tower'),100).get().then(qs=>{TW.qing=0;TW.list=qs.docs.map(d=>san(d.id,d.data())).filter(Boolean);TW.ready=1;LSS('ss_twb',{D:qs.docs.map(d=>[d.id,d.data()]),at:TW.qAt});if(scr==='game'&&tab==='tower'&&!B)twCardUI();if($('twrl'))twListUI()}).catch(()=>{TW.qing=0})}catch(e){TW.sub=0}}
+function twSub(force){if(!NET.db)return;if(!force&&!$('twrl'))return twLite();if(!TW.qAt){const c=LSG('ss_twb2',900000);if(c&&Array.isArray(c.D)){TW.list=c.D.map(x=>san(x[0],x[1])).filter(Boolean);TW.qAt=c.at;TW.ready=1}}if(TW.qing||(Date.now()-(TW.qAt||0)<(force?60000:900000)))return;TW.qAt=Date.now();TW.qing=1;TW.sub=1;bans();try{TWLB.q(NET.db.collection('tower'),100).get().then(qs=>{TW.qing=0;TW.list=qs.docs.map(d=>san(d.id,d.data())).filter(Boolean);TW.ready=1;LSS('ss_twb2',{D:qs.docs.map(d=>[d.id,d.data()]),at:TW.qAt});if(scr==='game'&&tab==='tower'&&!B)twCardUI();if($('twrl'))twListUI()}).catch(()=>{TW.qing=0})}catch(e){TW.sub=0}}
 // ---- จดเวลาที่ไปถึงชั้นสูงสุด (ใช้ตัดสินเมื่อชั้นเท่ากัน: ใครถึงก่อนอยู่สูงกว่า)
 function twTrack(){if(!S||scr!=='game')return;if(TWLB.on()){const f=S.dgf|0;if(S.twF2==null){S.twF2=f;S.twT2=Date.now();return}if(f>S.twF2){S.twF2=f;S.twT2=Date.now()}return}const f=TWQ()||0;if(S.twF==null){S.twF=f;S.twT=S.twT||Date.now();return}if(f>S.twF){S.twF=f;S.twT=Date.now()}}
 // ---- ส่งชั้นสูงสุดขึ้นบอร์ด (เก็บค่าตอนจบสัปดาห์ก่อนไว้ใน pf/pt เพื่อสรุปอันดับย้อนหลังได้ตรง)
@@ -10859,7 +10937,7 @@ async function twPub(force){if(!NET.db||!NET.uid||!S||scr!=='game'||!(TWLB.f()>=
   await ref.set(d);TW.mine=d;TW.mineAt=TW.mineAt||Date.now();TW.pubKey=key}catch(e){}TW.pubing=0}
 // ---- สรุปอันดับสัปดาห์ W (ผู้เล่นคนแรกที่ออนไลน์หลังตัดรอบเป็นคนบันทึก · บันทึกได้ครั้งเดียว แก้ไม่ได้)
 async function twSnap(W){const ref=NET.db.doc('tower_s/'+W);try{const s0=await ref.get();if(s0.exists)return s0.data()}catch(e){return null}
- let qs;const nwS=TWLB.on()&&W>=TWLB.W0;try{qs=await (nwS?NET.db.collection('tower').where('wk','>=',W).limit(SNAPN+40):NET.db.collection('tower').orderBy('f','desc').limit(SNAPN+40)).get()}catch(e){return null}const B=await bans(),OW=OWNU();
+ let qs;const nwS=TWLB.on()&&W>=TWLB.W0;try{qs=await (nwS?NET.db.collection('tower').where('wk','>=',TWLB.W0).orderBy('f','desc').limit(SNAPN+50):NET.db.collection('tower').orderBy('f','desc').limit(SNAPN+40)).get()}catch(e){return null}const B=await bans(),OW=OWNU();
  const L=qs.docs.map(x=>{const d=x.data()||{},old=(+d.wk||0)>W;if(nwS&&(!TWLB.vge(d.ver)||(old?(+d.pk||0)<TWLB.W0:(+d.wk||0)<TWLB.W0)))return null;const s=san(x.id,{...d,f:old?d.pf:d.f,t:old?d.pt:d.t});return s}).filter(x=>x&&!B.has(x.u)&&x.u!==OW).sort(sortB).slice(0,SNAPN).map(x=>({u:x.u,n:x.n,f:x.f}));
  const snap={w:W,at:Date.now(),by:NET.uid,full:L.length>=SNAPN?1:0,L};let out=snap;
  try{const fs=FS();if(fs&&fs.runTransaction)await fs.runTransaction(async tx=>{const s2=await tx.get(ref);if(s2.exists){out=s2.data();return}tx.set(ref,snap)});else await ref.set(snap)}catch(e){try{const s3=await ref.get();out=s3.exists?s3.data():null}catch(e2){out=null}}
@@ -25359,7 +25437,7 @@ const nAct=()=>tr(()=>act().length,0),nBox=()=>tr(()=>S.h.filter(h=>h.bx).length
 const ST={
  nextstep:()=>({t:'แนะนำสิ่งที่ควรทำตอนนี้',c:'mu'}),
  cityup:()=>tr(()=>{const n=[...document.querySelectorAll('#pn button.btn[onclick^="up("]')].filter(b=>!b.disabled).length;return n?{t:`อัปเกรดได้ ${n} หลัง`,c:'ok'}:{t:'ดูอาคารทั้งหมด',c:'mu'}},null),
- daily:()=>tr(()=>{const M=(S.dly&&S.dly.m)||[];if(!M.length)return null;const r=M.filter(m=>m.n>=m.g&&!m.c).length+(S.lg&&S.lg.pend?1:0),d=M.filter(m=>m.c).length;return r?{t:`มีรางวัลรอรับ ${r}!`,c:'hot'}:{t:`ทำแล้ว ${d}/${M.length}`,c:d>=M.length&&M.length?'ok':'mu'}},null),
+ daily:()=>tr(()=>{const M=(S.dly&&S.dly.m)||[];if(!M.length)return null;const r=M.filter(m=>m.n>=m.g&&!m.c).length+(S.lg&&S.lg.pend?1:0)+(S.lg30&&S.lg30.pend?1:0),d=M.filter(m=>m.c).length;return r?{t:`มีรางวัลรอรับ ${r}!`,c:'hot'}:{t:`ทำแล้ว ${d}/${M.length}`,c:d>=M.length&&M.length?'ok':'mu'}},null),
  col:()=>tr(()=>{const x=G.COLsum();return{t:`บันทึกแล้ว ${x.n}/${x.t}`,c:'mu'}},null),
  heroes_act:()=>({t:`${nAct()} คน`,c:'mu'}),
  heroes_box:()=>({t:`${nBox()} คน`,c:'mu'}),
@@ -48619,8 +48697,8 @@ openDaily=function(){
  const r=dailyBase.apply(this,arguments),root=$('sheet').firstElementChild;
  const cards=[...root.querySelectorAll(':scope>.card')];if(cards.length<2||!cards[0].querySelector('div[style*="repeat(7"]'))return r;
  root.classList.add('daily59');
- if(!same)dailyPage=S.lg?.pend?0:1;
- const names=['เช็กอิน','วันนี้','ภารกิจซ้ำ'];
+ if(!same)dailyPage=S.lg?.pend?0:(S.lg30?.pend?1:2);
+ const names=['เช็กอิน 7 วัน','รายเดือน 30 วัน','วันนี้','ภารกิจซ้ำ'];
  sections59(cards[0],cards.map((c,i)=>[names[i]||'เพิ่มเติม',[c]]),(i,save)=>{
  if(save)dailyPage=i;return Math.min(dailyPage,cards.length-1)
  });
