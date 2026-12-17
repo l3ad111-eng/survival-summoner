@@ -295,7 +295,7 @@ function cast(a,tg,live,al,d){const mor=(a.morale||1)*(a.bf>0&&!(window.SKST&&SK
    else if(s.t==='burst'&&(window.SKST&&SKST.on)){const n=Math.max(1,s.h|0);for(let i=0;i<n;i++)after(i*.12,()=>{if(!tg.dead)hitM(a,tg,P/n)})}else if(s.t==='line'&&(window.SKST&&SKST.on)){hitM(a,tg,P*.55);const o=live.find(x=>x!==tg&&!x.dead&&dist(x,tg)<60);if(o)hitM(a,o,P*.42)}else hitM(a,tg,P*(s.t==='pierce'&&!(window.SKST&&SKST.on)?1.15:1))}
   if(ok){try{window.DGSFX&&DGSFX.cast(a,s)}catch(e){}if(s.o&&G.SLV)SLV.use(a.h,s.o,3);a.at=a.ad=.55;a.big=1;s.cl=s.cd;a.skc=(a.skc||0)+1;if(a.mag)a.mp-=cost;else a.st=Math.max(0,a.st-cost);a.cd=.6;R.fx.push({x:a.x,y:a.y-40,t:1.1,tx:s.n,c:'#ffd34a',sk:1});R.stat.sk=(R.stat.sk||0)+1;return 1}}return 0}
 // ---------------- นิสัยและพฤติกรรม ----------------
-const GRP={lazy:['lazy','glutton','drunkard'],loot:['greed','thief','cunning','scavenger','gambler','trickster'],care:['kind','hero','noble','cheerful','pacifist','protective','pious','romantic'],wild:['aggr','berserk','brave','amb','vengeful','bloodthirst'],creep:['psycho','sadist','cold','traitor','manipulator'],fear:['coward','paranoid'],lead:['loyal','fanatic'],proud:['proud','jealous','liar','vain']};
+const GRP={lazy:['lazy','glutton','drunkard'],loot:['greed','thief','cunning','scavenger','gambler','trickster'],care:['kind','hero','noble','cheerful','pacifist','protective','pious','romantic','packbond','playful','diplomat','repent'],wild:['aggr','berserk','brave','amb','vengeful','bloodthirst','feral','chaotic'],creep:['psycho','sadist','cold','traitor','manipulator'],fear:['coward','paranoid'],lead:['loyal','fanatic','contract'],proud:['proud','jealous','liar','vain','tempter']};
 const grp=h=>{for(const k in GRP)if(GRP[k].includes(h.tr))return k;return'solo'};
 const TALK={lazy:{idle:['ง่วงจัง...','ขอหลับแป๊บนึงนะ','ไฟอุ่นดีแฮะ'],kill:['จบซะทีสิ','เหนื่อยชะมัด'],wave:['พักได้ยัง?'],hurt:['โอ๊ย ไม่ไหวแล้ว']},
  loot:{idle:['ไม่มีใครเห็นหรอก...','ของดีแบบนี้ทิ้งไว้ทำไม','ขอยืมหน่อยละกัน'],kill:['มีอะไรตกมาบ้างนะ','ของข้า!'],wave:['ไปเก็บของกันเถอะ'],hurt:['ยังไม่ได้ของเลย!']},
@@ -337,7 +337,15 @@ const TR_TALK={
  traitor:{idle:['หึ... ไว้จังหวะเหมาะๆ ค่อยว่ากัน','สู้กันไปให้หมดแรงก่อนเถอะ'],kill:['เก็บกวาดไปก่อนละกัน','เกะกะจริง'],wave:['ยังรอดกันอยู่เหรอ... น่าเบื่อ'],hurt:['ชิ! พวกไร้ประโยชน์ ไม่ช่วยกันเลย']},
  cunning:{idle:['รอจังหวะมันเผลอแล้วค่อยเสียบ','สู้ตรงๆ มันโง่ ต้องใช้หัว'],kill:['โดนหลอกเต็มๆ','ง่ายจังเลยน้า'],wave:['คุ้มค่าเหนื่อยอยู่แฮะ'],hurt:['หนอย... โดนตลบหลังจนได้']},
  liar:{idle:['ข้าฆ่ามังกรมาแล้วนะ แค่นี้จิ๊บๆ','เชื่อข้าสิ ข้ารู้จุดอ่อนมันหมด'],kill:['เห็นไหม ข้าบอกแล้วว่าทีเดียวจอด!','ฝีมือระดับตำนานก็แบบนี้แหละ'],wave:['ที่รอดมาได้นี่เพราะแผนข้าล้วนๆ'],hurt:['อ๊ะ... ข้าแค่แกล้งพลาดให้มันตายใจ!']},
- jealous:{idle:['ทำไมทุกคนมองแต่เจ้านั่น... ข้าก็เก่งเหมือนกัน','คลื่นนี้ข้าต้องเด่นกว่าให้ได้'],kill:['เห็นรึยัง! ข้าเก่งกว่าเจ้านั่นตั้งเยอะ!','ข้าทำได้ดีกว่าเห็นๆ'],wave:['อย่าคิดนะว่าเจ้าทำอยู่คนเดียว'],hurt:['ชิ! อย่ามามองข้าด้วยสายตาสมเพชนะ']}
+ jealous:{idle:['ทำไมทุกคนมองแต่เจ้านั่น... ข้าก็เก่งเหมือนกัน','คลื่นนี้ข้าต้องเด่นกว่าให้ได้'],kill:['เห็นรึยัง! ข้าเก่งกว่าเจ้านั่นตั้งเยอะ!','ข้าทำได้ดีกว่าเห็นๆ'],wave:['อย่าคิดนะว่าเจ้าทำอยู่คนเดียว'],hurt:['ชิ! อย่ามามองข้าด้วยสายตาสมเพชนะ']},
+ feral:{idle:['กรรร... กลิ่นเหยื่ออยู่ใกล้ๆ นี่เอง','อย่าเข้าใกล้ข้าตอนกำลังหงุดหงิด'],kill:['ขย้ำให้แหลก!','อ่อนแอเกินไป!'],wave:['หมดแล้วเหรอ ยังไม่ทันหายคลั่งเลย'],hurt:['กรรร!! แกกล้ากัดข้าเหรอ!']},
+ packbond:{idle:['ทุกคนอยู่รวมกลุ่มกันไว้นะ อย่าแตกแถว','ตราบใดที่ฝูงเรายังอยู่ด้วยกัน ไม่มีอะไรทำร้ายเราได้'],kill:['อย่าแตะต้องพวกพ้องของข้า!','เพื่อฝูงของเรา!'],wave:['ทุกคนยังอยู่ครบใช่ไหม ดีมาก!'],hurt:['ข้าไม่เป็นไร... รีบช่วยคนอื่นก่อน!']},
+ playful:{idle:['ฮิๆ เบื่อจัง มาเล่นอะไรกันหน่อยไหม','คลื่นหน้าใครฆ่าได้น้อยสุดต้องเลี้ยงข้าวนะ!'],kill:['ปิ๊ง! เก็บไปอีกหนึ่ง!','ฮ่าๆ โดนหลอกเต็มๆ เลย'],wave:['สนุกจังเลย! รอบหน้าเอาอีกนะ'],hurt:['โอ๊ย! เล่นแรงเกินไปแล้วนะเจ้าพวกนี้!']},
+ contract:{idle:['สัญญาคือสัญญา ข้าจะทำหน้าที่ให้ครบถ้วน','เงื่อนไขภารกิจชัดเจน ปฏิบัติตามข้อตกลง'],kill:['หักล้างเป้าหมายตามสัญญา','เสร็จสิ้นไปอีกหนึ่งรายการ'],wave:['ผ่านเงื่อนไขคลื่นนี้เรียบร้อย เตรียมรับรอบถัดไป'],hurt:['บาดแผลแค่นี้ไม่ทำให้สัญญาเป็นโมฆะ']},
+ tempter:{idle:['จ้องข้าขนาดนั้น เดี๋ยวก็หลงทางหรอกนะ','เสน่ห์ของข้าใช้ได้ผลแม้แต่ในหอคอยมืดๆ แบบนี้'],kill:['น่าเสียดายจัง... ดันตกหลุมพรางข้าซะได้','ยอมจำนนง่ายจังเลยนะ'],wave:['จบแล้วเหรอ นึกว่าจะได้สนุกกว่านี้ซะอีก'],hurt:['อุ๊ย... มือหนักชะมัด ไม่สุภาพเลยนะ']},
+ chaotic:{idle:['ฮ่าๆ ยิ่งวุ่นวายยิ่งสนุก! ระเบิดมันให้หมดเลยไหม','ความสงบมันน่าเบื่อจะตาย เมื่อไหร่จะลุยต่อ'],kill:['เละเทะได้ใจจริงๆ!','ฮ่าๆๆ พังให้หมด!'],wave:['ยังไม่สะใจเลย เอาฝูงใหญ่กว่านี้มาสิ!'],hurt:['โอ้โห เจ็บดีนี่! แบบนี้สิถึงจะเร้าใจ!']},
+ repent:{idle:['ข้าจะใช้พลังนี้ไถ่บาป... เพื่อปกป้องทุกคน','อดีตของข้าไม่อาจลบได้ แต่คืนนี้ข้าจะไม่ให้ใครต้องตาย'],kill:['ขอให้เจ้าพ้นทุกข์เถอะ','ความมืดต้องหยุดลงตรงนี้'],wave:['ขอบคุณที่ยังเชื่อใจปีศาจอย่างข้า'],hurt:['ความเจ็บปวดนี้สมควรแล้ว... ข้ายังยืนไหว']},
+ diplomat:{idle:['ถ้าคุยกันดีๆ ได้ก็คงดี... แต่ดูท่าพวกมันจะไม่ฟัง','ร่วมมือกันให้ดีนะครับทุกคน เราจะผ่านไปได้'],kill:['การเจรจาล้มเหลว... จำเป็นต้องใช้กำลัง','ขออภัย แต่คุณไม่เหลือทางเลือกให้เรา'],wave:['ความร่วมมือของทุกคนยอดเยี่ยมมากครับ'],hurt:['อึก... ดูเหมือนอีกฝ่ายจะไม่รับข้อเสนอนะครับ']}
 };
 const line=(a,k)=>{const tr=a.h&&TR_TALK[a.h.tr];if(tr&&tr[k]&&Math.random()<.72)return pick(tr[k]);return pick(TALK[a.g][k])},busy=o=>R.bub.some(b=>b.o===o);
 function idle(a,dt,al,L){const ai=a.ai||(a.ai={t:0});ai.t-=dt;a.mv=0;a.zz=Math.max(0,(a.zz||0)-dt);a.hop=Math.max(0,(a.hop||0)-dt);
@@ -353,11 +361,11 @@ function idle(a,dt,al,L){const ai=a.ai||(a.ai={t:0});ai.t-=dt;a.mv=0;a.zz=Math.m
   else if(a.g==='lazy')k=r<.7?'sleep':'fire';else if(a.g==='fear')k=r<.6?'fire':'startle';else if(rest&&r<.5)k='fire';
   else if(a.g==='loot')k=r<.6?'loot':'wander';else if(a.g==='care')k=r<.65&&civ.length?'comfort':'fire';else if(a.g==='wild')k='pace';
   else if(a.g==='creep')k=r<.55&&civ.length?'stare':'wander';else if(a.g==='lead')k=a===L?'watch':'leader';else if(a.g==='proud')k=r<.5&&en.length?'snub':'apart';
-  else k=r<.5&&fr.length?'chat':'sharpen';
+  else k=r<.5&&(fr.length||al.some(o=>o!==a&&afv(a.h,o.h)>=0))?'chat':'sharpen';
   ai.k=k;ai.o=null;ai.p=null;ai.said=0;const an=a.i*1.2566+.8;
   if(k==='fire'||k==='sleep'||k==='startle'||k==='pray'||k==='drink')ai.p=freeAt(C0.x+Math.cos(an)*30,C0.y+12+Math.sin(an)*14);
   else if(k==='loot'||k==='scav'){const t=pick(TENTS);ai.p={x:t[0]+rnd(-14,14),y:t[1]+26}}
-  else if(k==='comfort'||k==='stare')ai.o=pick(civ);else if(k==='leader')ai.o=L;else if(k==='chat')ai.o=pick(fr);else if(k==='snub')ai.o=pick(en);
+  else if(k==='comfort'||k==='stare')ai.o=pick(civ);else if(k==='leader')ai.o=L;else if(k==='chat')ai.o=pick(fr.length?fr:al.filter(o=>o!==a&&afv(a.h,o.h)>=0));else if(k==='snub')ai.o=pick(en);
   else if(k==='pace')ai.p={x:C0.x+rnd(-200,200),y:C0.y-140+rnd(16,26)};else if(k==='watch')ai.p={x:C0.x+rnd(-80,80),y:C0.y-rnd(70,120)};
   else if(k==='apart')ai.p={x:C0.x+rnd(-230,230),y:C0.y+rnd(-40,90)};else if(k==='sharpen')ai.p={x:a.x+rnd(-30,30),y:a.y+rnd(-20,20)};
   else ai.p={x:C0.x+rnd(-180,180),y:C0.y+rnd(-60,80)}}
@@ -373,12 +381,12 @@ function idle(a,dt,al,L){const ai=a.ai||(a.ai={t:0});ai.t-=dt;a.mv=0;a.zz=Math.m
   case'comfort':if(o){bub(a.h,line(a,'idle'),2.2);after(1.6,()=>bub(o,o.kid?'ขอบคุณค่ะพี่':'ขอบคุณมาก...',2));after(3.8,()=>bub(a.h,'💗',1.4,'e'));if(a.bag.food>0&&Math.random()<.4){a.bag.food--;lg(`${a.h.n} แบ่งเสบียงให้${o.n}`)}}break;
   case'stare':if(o){bub(a.h,line(a,'idle'),2.2);after(1.4,()=>{bub(o,'อ...อย่ามองข้าแบบนั้น',2);o.scare=4;o.sx=a})}break;
   case'chat':if(o){bub(a.h,pick(['เมื่อกี้เห็นเจ้าสู้ เก่งนี่','ยังไหวอยู่ไหม?','ถ้ารอดไปได้ ไปดื่มกันนะ','ระวังตัวด้วยล่ะ']),2.2);after(2.4,()=>{if(!o.dead)bub(o.h,pick(['เจ้าก็เหมือนกัน','ฮ่าๆ ตกลง','อืม ไม่ต้องห่วง']),2)})}break;
-  case'snub':if(o){bub(a.h,pick(['อย่ามายืนใกล้ข้า','ฝีมือแค่นั้นยังกล้ามาหอคอย?','หลบไป']),2.2);after(2.3,()=>{if(!o.dead)bub(o.h,pick(['...','ว่าใครนะ!?','เดี๋ยวก็รู้']),1.8)});R.stat.snub++}break;
+  case'snub':if(o){bub(a.h,pick(['อย่ามายืนใกล้ข้า','ฝีมือแค่นั้นยังกล้ามาหอคอย?','หลบไป']),2.2);after(2.3,()=>{if(!o.dead)bub(o.h,pick(['...','ว่าใครนะ!?','เดี๋ยวก็รู้']),1.8)});R.stat.snub++}else bub(a.h,line(a,'idle'),2);break;
   case'pray':bub(a.h,pick(['ขอแสงคุ้มครองพวกเราทุกคน','...ขอให้คืนนี้ไม่มีใครต้องล้มลง']),2.2,'g');break;
   case'drink':bub(a.h,isT(a.h,['gambler'])?pick(['ทายหัวหรือก้อยดีนะ','คืนนี้ดวงข้ากำลังมา']):pick(['ขอจิบแก้หนาวสักอึก','อึก... อุ่นขึ้นเยอะ']),2);break;
   case'scav':if(Math.random()<.45){const k=pick(['bandage','food','hp']);a.bag[k]=(a.bag[k]||0)+1;bub(a.h,pick(['เจอของตกหล่นพอใช้ได้แฮะ','เก็บไว้เผื่อทีมต้องใช้']),2,'g');lg(`${a.h.n} (${trN(a.h)}) ค้นเจอ${ITEMS[k][0]}ตกหล่นรอบค่าย`)}else bub(a.h,'ลองค้นดูรอบๆ หน่อย...',1.6);break;
   case'leader':if(Math.random()<.5)bub(a.h,line(a,'idle'),2);break;
-  default:if(Math.random()<.5){const tx=isT(a.h,['tactician','genius'])?pick(['ทางเหนือโล่ง เดี๋ยวคลื่นหน้าต้องดักตรงนี้','คำนวณแนวรบไว้ก่อน']):isT(a.h,['nihilist','gloomy'])?pick(['...ยังไงคืนนี้ก็ต้องผ่านไป','เหนื่อยไปก็เท่านั้น...']):isT(a.h,['vain'])?'ฝุ่นเกาะชุดหมดแล้ว...':line(a,'idle');bub(a.h,tx,2)}}}
+  default:if(Math.random()<.78){const tx=isT(a.h,['tactician','genius'])?pick(['ทางเหนือโล่ง เดี๋ยวคลื่นหน้าต้องดักตรงนี้','คำนวณแนวรบไว้ก่อน']):isT(a.h,['nihilist','gloomy'])?pick(['...ยังไงคืนนี้ก็ต้องผ่านไป','เหนื่อยไปก็เท่านั้น...']):isT(a.h,['vain'])?'ฝุ่นเกาะชุดหมดแล้ว...':line(a,'idle');bub(a.h,tx,2)}}}
 function wrap(c,t,mw){let segs;try{segs=[...new Intl.Segmenter('th',{granularity:'word'}).segment(t)].map(s=>s.segment)}catch(e){segs=[...t]}
  const L=[];let cur='';for(const s of segs){if(cur&&c.measureText(cur+s).width>mw){L.push(cur);cur=s.trimStart()}else cur+=s}if(cur)L.push(cur);return L}
 // ---------------- บทสนทนาระหว่างฮีโร่ (มีผลลัพธ์) ----------------
@@ -10911,8 +10919,8 @@ const LVA={
  // กิจกรรมคู่: ชวนเพื่อนเล่นด้วยกัน
  armw:{pair:'armw',em:'💪',w:{wild:1.5,proud:1,lead:.5,loot:.5},L:{wild:S_('ใครกล้างัดข้อกับข้าบ้าง! {X} เจ้านั่นแหละ!|{X}! มางัดข้อกันหน่อย!'),proud:S_('{X} มาพิสูจน์ว่าใครแข็งแรงกว่า|{X} งัดข้อกับข้าไหม? เจ้าไม่มีทางชนะหรอก'),lead:S_('{X} ฝึกแรงแขนกันหน่อย งัดข้อไหม'),loot:S_('{X} งัดข้อกัน แพ้จ่ายสิบเหรียญ!')}},
  dice:{pair:'dice',em:'🎲',w:{loot:1.5,lazy:.8,creep:.6,wild:.6},L:{loot:S_('{X} ทอยเต๋ากันไหม ตาละเหรียญ|{X} เดิมพันกันหน่อย ฆ่าเวลา'),lazy:S_('{X} ทอยเต๋าเล่นไหม ไม่ต้องลุกจากที่ด้วย'),creep:S_('{X}... ทอยเต๋ากันไหม แพ้ต้องให้ข้าดูแผลนะ ฮิๆ'),wild:S_('{X}! ทอยเต๋า! แต้มน้อยเลี้ยงเหล้า!')}},
- cards:{pair:'cards',em:'🃏',w:{care:.8,lazy:.9,lead:.5,loot:.6},L:{care:S_('{X} เล่นไพ่กันไหม คลายเครียดหน่อย'),lazy:S_('{X} เล่นไพ่กัน นั่งเล่นได้ไม่ต้องเดิน'),lead:S_('{X} ไพ่สักตาไหม ฝึกวางแผน'),loot:S_('{X} ไพ่ตาละเหรียญ เล่นไหม')}},
- story:{pair:'story',em:'💬',w:{care:.9,lead:.8,creep:.9,proud:.8,lazy:.3,wild:.6},L:{care:S_('เคยเล่าให้ฟังรึยัง เรื่องหมู่บ้านของข้า...|สมัยข้าเด็กๆ มีนิทานเรื่องหนึ่ง...'),lead:S_('ข้าจะเล่าเรื่องการรบครั้งแรกของข้าให้ฟัง|มาสเตอร์เคยบอกข้าว่า...'),creep:S_('อยากฟังเรื่องผีไหม... เรื่องจริงนะ ฮิๆ|รู้ไหมว่าชั้นนี้เคยมีคนตายกี่คน...'),proud:S_('ฟังให้ดี นี่คือตำนานของข้า|ครั้งหนึ่งข้าล้มมังกรด้วยมือเปล่า...'),lazy:S_('ข้าเคยฝันว่ากินไก่ย่างทั้งตัว... อยากฟังไหม'),wild:S_('ครั้งหนึ่งข้าสู้กับหมีสามตัวพร้อมกัน!')}}};
+ cards:{pair:'cards',em:'🃏',w:{care:.8,lazy:.9,lead:.5,loot:.6,solo:.45},L:{care:S_('{X} เล่นไพ่กันไหม คลายเครียดหน่อย'),lazy:S_('{X} เล่นไพ่กัน นั่งเล่นได้ไม่ต้องเดิน'),lead:S_('{X} ไพ่สักตาไหม ฝึกวางแผน'),loot:S_('{X} ไพ่ตาละเหรียญ เล่นไหม'),solo:S_('{X} เล่นไพ่ฆ่าเวลาสักตาไหม|{X} ไพ่สักเกม เงียบๆ ดี')}},
+ story:{pair:'story',em:'💬',w:{care:.9,lead:.8,creep:.9,proud:.8,lazy:.3,wild:.6,solo:.45,fear:.35},L:{care:S_('เคยเล่าให้ฟังรึยัง เรื่องหมู่บ้านของข้า...|สมัยข้าเด็กๆ มีนิทานเรื่องหนึ่ง...'),lead:S_('ข้าจะเล่าเรื่องการรบครั้งแรกของข้าให้ฟัง|มาสเตอร์เคยบอกข้าว่า...'),creep:S_('อยากฟังเรื่องผีไหม... เรื่องจริงนะ ฮิๆ|รู้ไหมว่าชั้นนี้เคยมีคนตายกี่คน...'),proud:S_('ฟังให้ดี นี่คือตำนานของข้า|ครั้งหนึ่งข้าล้มมังกรด้วยมือเปล่า...'),lazy:S_('ข้าเคยฝันว่ากินไก่ย่างทั้งตัว... อยากฟังไหม'),wild:S_('ครั้งหนึ่งข้าสู้กับหมีสามตัวพร้อมกัน!'),solo:S_('เคยเจอเรื่องแปลกๆ ที่ชั้นก่อนหน้านี้ไหม...|ข้ามีเรื่องอยากเล่าให้ฟังนิดหน่อย'),fear:S_('ค...คุยกันหน่อยได้ไหม ข้าไม่อยากอยู่เงียบๆ|เล่าเรื่องอะไรก็ได้ให้ฟังหน่อยสิ...')}}};
 // ข้อความลอยของคุณสมบัติมอน → ชนิด · ประโยคฝั่งมอน (m) · ประโยคฝั่งฮีโร่ที่โดน (h)
 const LVF={'ล่องหน!':['inv','มันหายตัวไปแล้ว'],'ล่องหน':['inv','มันหายตัวไปแล้ว'],'ดูดซับธาตุ!':['abs','มันดูดซับธาตุของเรา'],'หนังหนา':['thk','หนังมันหนาชะมัด'],'ต้านกายภาพ':['rph','อาวุธแทบไม่เข้า'],'ต้านเวท':['rmg','เวทแทบไม่ระคายมัน'],
  'ดูดเลือด':['lst','มันดูดเลือดฟื้นตัว'],'ระเบิด!':['exp','ศพมันระเบิด'],'แยกร่าง!':['spl','มันแยกร่าง'],'ไม่ยอมตาย!':['und','มันไม่ยอมตาย'],'ฟื้นฟู':['reg','แผลมันสมานเอง'],'เร็วขึ้น!':['spd','มันเร็วขึ้น'],'ผู้นำฝูง!':['ldr','ตัวนั้นคุมฝูงอยู่'],
@@ -10931,7 +10939,7 @@ const live=()=>R.hs.filter(a=>!a.dead&&!a.hide&&!a.hid&&a.h);
 const later=(t,fn)=>{const RR=R;after(t,()=>{if(R===RR&&ON())try{fn()}catch(e){console.warn('live',e)}})};
 // พูด: ไม่ทับคำพูดที่ยังแสดงอยู่ · ไม่แทรกฉากคุยของทีม (ยกเว้นเรื่องด่วน) · เว้นจังหวะต่อคน/ทั้งทีม
 function say(a,cat,tx,pri,tone){pri=pri||0;if(!a||!a.h||a.dead||a.hide||a.hid||!tx)return 0;if(a.scn>R.t||busy(a.h))return 0;
- if(pri<2&&R.scene>R.t)return 0;if(pri<2&&(a._lvS||0)>R.t)return 0;if(pri<1&&(R._lvG||0)>R.t)return 0;
+ if(pri<2&&R.scene>R.t&&a.ai&&a.ai.k==='scene')return 0;if(pri<2&&(a._lvS||0)>R.t)return 0;if(pri<1&&(R._lvG||0)>R.t)return 0;
  const d=Math.min(3.4,Math.max(1.8,tx.length*.065+1.1));bub(a.h,tx,d,tone);a._lvS=R.t+d+2.5;R._lvG=R.t+1.1;
  if(window.DG_TEST)(R._lvLog||(R._lvLog=[])).push([cat,a.g,tx]);return 1}
 const em=(a,e,d)=>{if(a&&a.h&&e&&!a.dead&&!busy(a.h))bub(a.h,e,d||1.3,'e')};
