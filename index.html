@@ -17223,32 +17223,39 @@ function thru(e,M,H){const s0=UIT.c&&UIT.c.S[UIT.i];if(!UIT.on||UIT.paused||!s0|
  M.style.pointerEvents='none';let t=null;try{t=document.elementFromPoint(x,y)}catch(_){}M.style.pointerEvents='';if(!t||t===M||t===H)return;
  const b=t.closest('button,a,input,select,textarea,label,[onclick]')||t;if(/^(INPUT|SELECT|TEXTAREA)$/.test(b.tagName))try{b.focus()}catch(_){}try{b.click()}catch(_){}setTimeout(rel,60);setTimeout(rel,220)}
 function rel(){if(!UIT.on||UIT.paused||!UIT.c)return;const s=UIT.c.S[UIT.i];if(!s)return;if(!UIT.el||!UIT.el.isConnected){try{UIT.el=s.el?s.el():null}catch(e){UIT.el=null}}place()}
-function place(){if(!UIT.on)return;const{M,H,C}=els(),s=UIT.c.S[UIT.i],el=UIT.el;const vw=innerWidth,vh=innerHeight,pad=6;
- if(el&&vis(el)){const r=el.getBoundingClientRect(),x=Math.max(4,r.left-pad),y=Math.max(4,r.top-pad),w=Math.min(vw-8,r.width+pad*2),h=Math.min(vh-8,r.height+pad*2);Object.assign(H.style,{display:'block',left:x+'px',top:y+'px',width:w+'px',height:h+'px'});M.classList.add('hole');
+function place(force){if(!UIT.on)return;const{M,H,C}=els(),s=UIT.c.S[UIT.i],el=UIT.el;const vw=innerWidth,vh=innerHeight,pad=6;
+ const nv=$('nv'),navH=(nv&&vis(nv)&&nv.getBoundingClientRect().top>vh*.5)?(vh-nv.getBoundingClientRect().top):0;
+ const botLim=vh-Math.max(14,navH+10);
+ if(el&&vis(el)){const r=el.getBoundingClientRect(),x=Math.round(Math.max(4,r.left-pad)),y=Math.round(Math.max(4,r.top-pad)),w=Math.round(Math.min(vw-8,r.width+pad*2)),h=Math.round(Math.min(vh-8,r.height+pad*2));
+  const key=`${x},${y},${w},${h},${vw},${vh},${botLim},${UIT.i}`;if(!force&&UIT._pk===key)return;UIT._pk=key;
+  Object.assign(H.style,{display:'block',left:x+'px',top:y+'px',width:w+'px',height:h+'px'});M.classList.add('hole');
   const cw=Math.min(420,vw-24);C.style.width=cw+'px';const ch=C.offsetHeight||150;
-  let cx=Math.min(vw-cw-12,Math.max(12,r.left+r.width/2-cw/2));
+  let cx=Math.round(Math.min(vw-cw-12,Math.max(12,r.left+r.width/2-cw/2)));
   const gap=12,ov=(ty)=>!(ty+ch<=r.top-4||ty>=r.bottom+4);
   let cy=r.bottom+gap;
-  if(cy+ch>vh-12||ov(cy)){const up=r.top-ch-gap;if(up>=12&&!ov(up))cy=up;else{const topY=12,botY=Math.max(12,vh-ch-12);cy=(r.top+r.height/2>vh/2)?topY:botY}}
-  C.style.left=cx+'px';C.style.top=Math.max(10,Math.min(vh-ch-10,cy))+'px';C.classList.remove('mid')}
- else{H.style.display='none';M.classList.remove('hole');const cw=Math.min(440,vw-24);C.style.width=cw+'px';C.style.left=(vw-cw)/2+'px';C.style.top=Math.max(12,(vh-(C.offsetHeight||180))/2)+'px';C.classList.add('mid')}}
+  if(cy+ch>botLim||ov(cy)){const up=r.top-ch-gap;if(up>=12&&!ov(up))cy=up;else{const topY=12,botY=Math.max(12,botLim-ch);cy=(r.top+r.height/2>vh/2)?topY:botY}}
+  C.style.left=cx+'px';C.style.top=Math.round(Math.max(10,Math.min(botLim-ch,cy)))+'px';C.classList.remove('mid')}
+ else{const key=`none,${vw},${vh},${UIT.i}`;if(!force&&UIT._pk===key)return;UIT._pk=key;
+  H.style.display='none';M.classList.remove('hole');const cw=Math.min(440,vw-24);C.style.width=cw+'px';C.style.left=Math.round((vw-cw)/2)+'px';C.style.top=Math.round(Math.max(12,(botLim-(C.offsetHeight||180))/2))+'px';C.classList.add('mid')}}
 function show(){const{M,H,C}=els(),c=UIT.c,s=c.S[UIT.i];if(!s)return UIT.stop(1);clearInterval(UIT.pt);UIT._scEl=null;try{if(s.pre)s.pre()}catch(e){}if(s.ok)return setTimeout(()=>prShow(s),s.pre?90:16);H.classList.remove('pr');
  setTimeout(()=>{if(!UIT.on)return;let el=null;try{el=s.el?s.el():null}catch(e){}UIT.el=el;UIT._inSh=!!($('sheet')&&!$('sheet').hidden);if(el)try{el.scrollIntoView({block:'center',behavior:'instant'})}catch(e){}
   const n=c.S.length,last=UIT.i===n-1,dots=c.S.map((_,k)=>`<i class="${k===UIT.i?'on':k<UIT.i?'ok':''}"></i>`).join('');
   C.innerHTML=`<div class="uh">${ic(c.i,18)}<span>${c.n}</span><button class="ux" onclick="UIT.stop()" aria-label="ปิดการสอน">${ic('x',16)}</button></div><b class="ut">${s.t}</b><ul>${s.d.map(x=>`<li>${x}</li>`).join('')}</ul>
   <div class="uf"><div class="ud">${dots}</div>${UIT.i?`<button class="btn g s" onclick="UIT.mv(-1)">${ic('arrowL',14)}</button>`:''}${last&&s.end?`<button class="btn g s" onclick="UIT.stop(1)">เสร็จสิ้น</button><button class="btn s" onclick="UIT.stop(1);(${s.end[1].toString()})()">${s.end[0]}</button>`:`<button class="btn s" onclick="UIT.mv(1)">${last?'เข้าใจแล้ว':'ถัดไป'} ${last?ic('check',14):ic('arrowR',14)}</button>`}</div>`;
-  UIT._sh=Date.now();M.style.display=C.style.display='';M.hidden=H.hidden=C.hidden=false;document.body.classList.add('uiton');place();setTimeout(place,60);try{AU.e('tut')}catch(e){}},s.pre?90:16)}
+  UIT._sh=Date.now();UIT._pk='';M.style.display=C.style.display='';M.hidden=H.hidden=C.hidden=false;document.body.classList.add('uiton');place(1);setTimeout(()=>place(1),80);try{AU.e('tut')}catch(e){}},s.pre?80:16)}
 // ---------- ขั้น "ลองทำเอง" (ฝึกสอนขั้นสูง): ไม่มีม่านบัง แตะได้ทุกที่ ทำสำเร็จแล้วไปต่อเอง ----------
 function prShow(s){if(!UIT.on||UIT.c.S[UIT.i]!==s)return;const{M,H,C}=els(),c=UIT.c;UIT.t0=Date.now();UIT.okd=0;let el=null;try{el=s.el?s.el():null}catch(e){}UIT.el=el;UIT._inSh=!!($('sheet')&&!$('sheet').hidden);if(el){UIT._scEl=el;try{el.scrollIntoView({block:'center',behavior:'instant'})}catch(e){}}
  const dots=c.S.map((_,k)=>`<i class="${k===UIT.i?'on':k<UIT.i?'ok':''}"></i>`).join('');
- C.innerHTML=`<div class="uh">${ic(c.i,18)}<span>${c.n}</span><button class="ux" onclick="UIT.stop()" aria-label="ปิดการสอน">${ic('x',16)}</button></div><span class="upr">ลงมือทำ</span><b class="ut">${s.t}</b><ul>${s.d.map(x=>`<li>${x}</li>`).join('')}</ul>
- <div class="uf"><div class="ud">${dots}</div>${UIT.i?`<button class="btn g s" onclick="UIT.mv(-1)">${ic('arrowL',14)}</button>`:''}<button class="btn g s" onclick="UIT.mv(1)">ข้ามขั้นนี้</button><button class="btn s" id="uitN" disabled onclick="UIT.mv(1)">รอท่านทำ…</button></div>`;
- UIT._sh=Date.now();M.hidden=true;C.style.display='';H.hidden=C.hidden=false;H.classList.add('pr');document.body.classList.add('uiton');place();try{AU.e('tut')}catch(e){}
- UIT.pt=setInterval(()=>{if(!UIT.on||!UIT.c||UIT.c.S[UIT.i]!==s)return clearInterval(UIT.pt);if(UIT.paused)return;
+ const skipCh=c._t3?`<button class="btn g s" onclick="UIT.stop(1)" title="ข้ามบทนี้ไปบทถัดไป">ข้ามบท</button>`:'';
+ C.innerHTML=`<div class="uh">${ic(c.i,18)}<span>${c.n} <small style="opacity:.7">(${UIT.i+1}/${c.S.length})</small></span>${skipCh}<button class="ux" onclick="UIT.stop()" aria-label="ปิดการสอน">${ic('x',16)}</button></div><span class="upr">ลงมือทำ</span><b class="ut">${s.t}</b><ul>${s.d.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <div class="uf"><div class="ud">${dots}</div>${UIT.i?`<button class="btn g s" onclick="UIT.mv(-1)">${ic('arrowL',14)}</button>`:''}<button class="btn g s" onclick="UIT.mv(1)">ข้ามขั้น</button><button class="btn s" id="uitN" disabled onclick="UIT.mv(1)">รอท่านทำ…</button></div>`;
+ UIT._sh=Date.now();UIT._pk='';M.hidden=true;C.style.display='';H.hidden=C.hidden=false;H.classList.add('pr');document.body.classList.add('uiton');place(1);try{AU.e('tut')}catch(e){}
+ const chk=()=>{if(!UIT.on||!UIT.c||UIT.c.S[UIT.i]!==s)return clearInterval(UIT.pt);if(UIT.paused)return;
   try{const e2=s.el?s.el():null;if(e2||!UIT.el||!UIT.el.isConnected||!vis(UIT.el))UIT.el=e2;
    if(e2&&e2!==UIT._scEl&&vis(e2)){UIT._scEl=e2;const rr=e2.getBoundingClientRect();if(rr.top<24||rr.bottom>innerHeight-24)try{e2.scrollIntoView({block:'center',behavior:'instant'})}catch(_){}}}catch(e){UIT.el=null}place();
   let ok=false;try{ok=!!s.ok(UIT.t0)}catch(e){}if(ok&&!UIT.okd){UIT.okd=1;clearInterval(UIT.pt);const b=$('uitN');if(b){b.disabled=false;b.innerHTML=`ถัดไป ${ic('arrowR',14)}`}const t=C.querySelector('.upr');if(t){t.textContent='สำเร็จ';t.classList.add('ok')}try{AU.sfx&&AU.sfx('lv')}catch(e){}
-   setTimeout(()=>{if(UIT.on&&UIT.c&&UIT.c.S[UIT.i]===s)UIT.mv(1)},220)}},70)}
+   setTimeout(()=>{if(UIT.on&&UIT.c&&UIT.c.S[UIT.i]===s)UIT.mv(1)},200)}};
+ UIT._chk=chk;UIT.pt=setInterval(chk,140)}
 UIT.cur=()=>UIT.on&&UIT.c?UIT.c.S[UIT.i]:null;
 UIT.play=function(id){const c=typeof id==='object'?id:CH.find(x=>x.id===id);if(!c||typeof scr==='undefined'||scr!=='game')return;UIT.paused=0;try{closeSheet()}catch(e){}if(c.unlock&&(TWQ()|0)<c.unlock)return toast(`บทนี้ปลดล็อกเมื่อผ่านหอคอยชั้น ${c.unlock}`);UIT.c=c;UIT.i=0;UIT.on=1;show()};
 UIT.mv=function(d){UIT.i+=d;if(UIT.i<0)UIT.i=0;if(UIT.i>=UIT.c.S.length)return UIT.stop(1);show()};
@@ -17284,7 +17291,7 @@ const css=document.createElement('style');css.textContent=`
 #uitC .ut{display:block;font:700 18px/1.3 var(--fh);margin:6px 0 4px;color:#fff2ea}
 #uitC ul{margin:0 0 10px;padding-left:18px;font-size:14.5px;line-height:1.5}#uitC li{margin:2px 0}#uitC li::marker{color:var(--ac)}
 #uitC .uf{display:flex;align-items:center;gap:6px}#uitC .ud{flex:1;display:flex;gap:4px}#uitC .ud i{width:7px;height:7px;background:#3a2e34;transform:rotate(45deg)}#uitC .ud i.ok{background:#8a6a3a}#uitC .ud i.on{background:var(--ac2);box-shadow:0 0 6px var(--ac2)}
-#uitC .btn{display:inline-flex;align-items:center;gap:4px}
+#uitC .btn{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:6px 11px;touch-action:manipulation}
 #uitip{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;background:linear-gradient(90deg,rgba(138,106,58,.22),rgba(20,14,18,.9));border:1px solid #6a5030;font-size:13.5px;clip-path:polygon(0 5px,5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%)}
 #uitip span{flex:1}#uitip>.uic{color:var(--ac2)}#uitip small{color:var(--mu)}
 body.uiton #tut,body.uiton #tutc{display:none!important}
@@ -38870,14 +38877,11 @@ try{const _dm=dmUI;dmUI=function(){const r=_dm.apply(this,arguments);try{const d
 
 </script>
 <script>
-/* 2.14.2 แก้บัคบทสอน: ไฮไลต์แถบบน · ค่าสถานะ · สวมอาวุธ/เรียนคัมภีร์ค้าง · ฉากอัญเชิญบัง · การ์ดถูกหน้าต่างบัง · หน้าต่างอาคารค้าง · อาคารผลิตต้องมีคนงาน · ตั๋วบทสอน = SSR ผู้พิทักษ์ สกิล B×2 (?tgp=0)
-   2.11.0 (claude-c) บทสอนแบบจับมือทำ (เจ้าของสั่ง 30 พ.ย. 2569) · ปิด ?tut3=0 (กลับเป็นบทสอนแบบหน้าอ่าน TUT2)
-   ใช้เครื่องมือไฮไลต์เดิม UIT (ม่าน + ช่องไฮไลต์ + ขั้น "ลงมือทำ" ที่รอผู้เล่นทำจริงแล้วไปต่อเอง)
-   • ข้อความสั้น 1 บรรทัดต่อขั้น · ผู้เล่นกดของจริงบนจอเอง
-   • ของสำหรับบทสอน (อาวุธฝึกหัด คัมภีร์ฝึกหัด ตั๋วอัญเชิญ วัตถุดิบ) ให้ครั้งเดียวต่อบัญชี (S.t3.g) · ไม่ใช้ของของผู้เล่น
-     ดูซ้ำภายหลังถ้าของสอนหมดแล้ว ขั้นที่ต้องใช้ของจะกลายเป็นขั้นดูอย่างเดียว
-   • ลำดับผู้เล่นใหม่: เริ่มต้น → ฮีโร่ → งาน → อุปกรณ์ → สกิล → อัญเชิญ → หอคอย
-   • ปลดอาคารได้ → บทสอนสร้างอาคาร → บทสอนใช้อาคาร · ปลดระบบ (มิติวาร์ป ตกปลา กิลด์ ลอบบี้รวม) → บทสอนระบบนั้น */
+/* 2.90.35 อัปเกรดระบบสอนเล่นครั้งใหญ่:
+   • แก้คำอธิบาย/ปุ่มที่ล้าสมัยให้ตรงเมนูจริง 100% (ล็อบบี้ · ฮีโร่ · ผจญภัย · คลัง · ระบบ / ปุ่ม "รายละเอียด")
+   • ลดหน่วง & กดง่ายขึ้น: แคชตำแหน่งไฮไลต์ไม่รีโฟลว์ซ้ำ · ตอบสนองทันทีตอนคลิก/เลือก · รวมตัวตรวจพื้นหลังเหลือตัวเดียว · เพิ่มปุ่ม "ข้ามบท" และช่องค้นหาในศูนย์รวมบทสอน
+   • เพิ่มบทสอนระบบใหม่ครบ: พรสวรรค์ซ่อนเร้น, วิธีปั้นพลังผู้เล่นใหม่, Monster Wave, ฟื้นฟูจิตใจ & บาดแผล, ล่าค่าหัว & ของต้องสาป, ล็อกอิน 7/30 วัน, การันตี 250 ครั้งทุกตู้, ผสานดาว & สังเวย, สงครามกิลด์ & ท้าดวลสดลอบบี้รวม
+   • 2.14.2 ตั๋วบทสอนการันตี SSR ผู้พิทักษ์ (สายโล่) สกิล B ×2 (?tgp=0) · ปิด ?tut3=0 */
 (function(){const G=window;
 const on=(()=>{try{const q=new URLSearchParams(location.search).get('tut3');if(q==='0')localStorage.setItem('tut3_off','1');if(q==='1')localStorage.removeItem('tut3_off');return localStorage.getItem('tut3_off')!=='1'}catch(e){return true}})();
 const U=G.UIT,T2=G.TUT2;if(!on||!U||!U.U||!T2||!T2.on){G.TUT3=null;return}
@@ -38892,21 +38896,17 @@ const actH=()=>tr(()=>act(),[]).filter(h=>h&&!h.dead);
 const H0=()=>actH()[0]||tr(()=>S.h.find(h=>!h.dead),null);
 const dmOpen=()=>tr(()=>!$('dm').hidden&&dId>0,false);
 const gift=(id,fn,msg)=>{const s=st();if(s.g[id])return false;s.g[id]=1;tr(fn);sv();tr(()=>toast('🎁 '+msg));return true};
-// ขั้น: A = ลงมือทำ (รอเงื่อนไข) · I = ดูอย่างเดียว
 const A=(t,d,el,ok,o)=>Object.assign({t,d:[].concat(d).filter(Boolean),el,ok},o||{});
 const I=(t,d,el,o)=>Object.assign({t,d:[].concat(d).filter(Boolean),el},o||{});
-// ไฮไลต์กลุ่มที่กล่องแม่สูง 0 (แถบทรัพยากรด้านบน ลูกเป็น absolute) → กล่องใสครอบลูกทุกตัว
 const GH=(sel,skip)=>{const r=document.querySelector(sel);if(!vis(r))return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of r.children){if(skip&&c.matches(skip))continue;const b=c.getBoundingClientRect();if(!b.width||!b.height)continue;x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom)}if(x1<x0)return r;
  let g=document.getElementById('t3gh');if(!g){g=document.createElement('div');g.id='t3gh';g.style.cssText='position:fixed;pointer-events:none;visibility:visible;z-index:-1';document.body.append(g)}Object.assign(g.style,{left:x0+'px',top:y0+'px',width:(x1-x0)+'px',height:(y1-y0)+'px'});return g};
 const goT=(t,a,b)=>()=>tr(()=>{if(tab!==t||a)UI2.go(t,a,b)});
 const close=()=>tr(()=>{closeSheet()});
-// ---------------- ของสำหรับบทสอน ----------------
-const TI={w:0,b1:0,b2:0};
+
+// ---------------- ของสำหรับบทสอน (ให้ครั้งเดียวต่อบัญชี) ----------------
 function giveWeapon(h){gift('w',()=>{let it=null;for(let i=0;i<40;i++){const x=genItem('w',0,h&&h.wp,0);if(!h||!h.wp||x.wt===h.wp){it=x;break}it=x}it.n='🎓 อาวุธบทสอน';addItem(it);st().w=it.id},'ได้ 🎓 อาวุธบทสอน')}
-function giveBooks(h){gift('b',()=>{const wt=h&&h.wp,mk=()=>{const o=rollG9;rollG9=()=>0;let sk;try{sk=genSkill(0,wt||rnd(WTK))}finally{rollG9=o}sk.eq=false;return{id:S.iid++,k:'b',sk}};const own=new Set((h&&h.sks||[]).map(s=>s.n)),okL=sk=>canL(h,sk),pk=()=>{let x=null;for(let i=0;i<80;i++){x=mk();if(!own.has(x.sk.n)&&(!x.sk.wt||x.sk.wt===wt||!wt||x.sk.wt==='any')&&okL(x.sk))break}own.add(x.sk.n);return x};/* 2.14.2 สายปืน: คัมภีร์ต้องตรงชนิดปืนที่ถือ (SKLRN) ไม่งั้นช่องเรียนไม่ขึ้น บทสอนค้าง */const a=pk(),b=pk();a.sk.n='🎓'+a.sk.n;b.sk.n='🎓'+b.sk.n;addItem(a);addItem(b);st().b1=a.id;st().b2=b.id},'ได้ 🎓 คัมภีร์บทสอน ×2')}
+function giveBooks(h){gift('b',()=>{const wt=h&&h.wp,mk=()=>{const o=rollG9;rollG9=()=>0;let sk;try{sk=genSkill(0,wt||rnd(WTK))}finally{rollG9=o}sk.eq=false;return{id:S.iid++,k:'b',sk}};const own=new Set((h&&h.sks||[]).map(s=>s.n)),okL=sk=>canL(h,sk),pk=()=>{let x=null;for(let i=0;i<80;i++){x=mk();if(!own.has(x.sk.n)&&(!x.sk.wt||x.sk.wt===wt||!wt||x.sk.wt==='any')&&okL(x.sk))break}own.add(x.sk.n);return x};const a=pk(),b=pk();a.sk.n='🎓'+a.sk.n;b.sk.n='🎓'+b.sk.n;addItem(a);addItem(b);st().b1=a.id;st().b2=b.id},'ได้ 🎓 คัมภีร์บทสอน ×2')}
 function giveTicket(){gift('tk',()=>{S.pot.ticket=(S.pot.ticket|0)+1;if(GP.on)st().gp=1},'ได้ ตั๋วอัญเชิญ ×1 สำหรับบทสอน')}
-// 2.14.2 ตั๋วบทสอน (ให้ครั้งเดียวต่อบัญชี) การันตีฮีโร่ SSR ผู้พิทักษ์ (สายโล่) สกิลเกรด B 2 สกิล (เจ้าของสั่ง 1 ธ.ค. 2569)
-//  ใช้กับการอัญเชิญ ×1 ด้วยตั๋ว ครั้งแรกหลังได้ตั๋วบทสอนเท่านั้น (S.t3.gp) · อัญเชิญปกติไม่เปลี่ยน · ปิด ?tgp=0
 const GP={on:(()=>{try{const q=new URLSearchParams(location.search).get('tgp');if(q==='0')localStorage.setItem('tgp_off','1');if(q==='1')localStorage.removeItem('tgp_off');return localStorage.getItem('tgp_off')!=='1'}catch(e){return true}})()};
 function guardH(h){if(!h)return;h.wp='shield';tr(()=>{const v=WVN.shield;if(v)h.wv=Math.random()*v.length|0});
  const o=rollG9;rollG9=()=>4;const L=[],seen=new Set();try{for(let i=0;i<30&&L.length<2;i++){const s=genSkill(4,'shield',h.cs);const k=s.ck||s.n;if(seen.has(k)||(s.g|0)!==4)continue;seen.add(k);s.eq=true;L.push(s)}}finally{rollG9=o}
@@ -38917,227 +38917,287 @@ function guardH(h){if(!h)return;h.wp='shield';tr(()=>{const v=WVN.shield;if(v)h.
 function giveFood(){gift('fd',()=>{const M=S.mats||(S.mats={});M.grain=(M.grain|0)+2;M.fwater=(M.fwater|0)+1},'ได้ ข้าวสาลี ×2 · น้ำสะอาด ×1 สำหรับบทสอน')}
 const has=id=>!!(id&&tr(()=>itemOf(id),null));
 function canL(h,sk){if(!h||!sk)return true;try{return G.SKLRN?SKLRN(h,sk):G.SKCAN?SKCAN(h,sk):true}catch(e){return true}}
-// ---------------- บทสอน ----------------
-// 2.50.2 จำการแตะล่าสุด (onclick ของปุ่ม) · ขั้นที่ผลลัพธ์อาจไม่เปลี่ยนสถานะ (จัดงานแล้วแต่ช่องงานไม่พอ / ล็อบบี้เต็ม) นับว่าทำแล้วเมื่อกดปุ่มนั้น
-let LCK={t:0,f:''};document.addEventListener('click',e=>{try{const b=e.target&&e.target.closest&&e.target.closest('[onclick]');if(b)LCK={t:Date.now(),f:b.getAttribute('onclick')||''}}catch(x){}},true);
+
+// ---------------- ตอบสนองไว & กันค้าง ----------------
+let LCK={t:0,f:''};
+document.addEventListener('click',e=>{try{const b=e.target&&e.target.closest&&e.target.closest('[onclick]');if(b)LCK={t:Date.now(),f:b.getAttribute('onclick')||''};if(U.on&&!U.paused&&U._chk)setTimeout(()=>tr(U._chk),40)}catch(x){}},true);
+document.addEventListener('change',()=>{try{if(U.on&&!U.paused&&U._chk)setTimeout(()=>tr(U._chk),40)}catch(x){}},true);
 const tapd=(re,t0)=>LCK.t>=(t0||0)&&re.test(LCK.f);
-// 2.50.2 ตัวกันค้าง (ผู้เล่นแจ้ง "บอกให้กดเข้าคลัง กดแล้วไม่ไปขั้นต่อไป"): ขั้นลงมือทำที่ให้ "แตะ/เปิด/กด" ของที่ไฮไลต์อยู่
-//  ถ้าผู้เล่นแตะของนั้นจริงแล้ว 1.2 วิยังตรวจไม่ผ่าน (หน้าจอต่างจากที่บทสอนคาด เช่น เปิดอยู่แล้ว เมนูย้ายที่ ปุ่มทำงานแต่สถานะไม่เปลี่ยน) → ไปขั้นถัดไปเอง
-//  ยกเว้นช่องเลือก (select/input) ที่ต้องเลือกค่าก่อน · ปุ่มที่กดไม่ได้ (disabled) ไม่นับ
+// ตัวกันค้างสำหรับขั้นลงมือทำ (ยกเว้นช่องเลือก select/input และปุ่มที่ disabled)
 document.addEventListener('click',e=>{try{if(!U.on||U.paused||!U.c)return;const s0=U.c.S[U.i];if(!s0||!s0.ok)return;const el=U.el;if(!el||!el.isConnected||/^(SELECT|INPUT|TEXTAREA|OPTION)$/.test(el.tagName))return;
- const r=el.getBoundingClientRect(),x=e.clientX,y=e.clientY,hit=(x>=r.left-6&&x<=r.right+6&&y>=r.top-6&&y<=r.bottom+6)||el.contains(e.target);if(!hit)return;
+ const r=el.getBoundingClientRect(),x=e.clientX,y=e.clientY,hit=(x>=r.left-8&&x<=r.right+8&&y>=r.top-8&&y<=r.bottom+8)||el.contains(e.target);if(!hit)return;
  const b=e.target.closest&&e.target.closest('button');if(b&&b.disabled)return;
  setTimeout(()=>{if(U.on&&!U.paused&&U.c&&U.c.S[U.i]===s0){U.mv(1)}},750)}catch(x){}},true);
-// 2.50.2 ขั้นอธิบาย: แตะตัวการ์ดบทสอน (ที่ไม่ใช่ปุ่ม) ก็ไปต่อ เหมือนแตะม่าน
-document.addEventListener('click',e=>{try{const c=e.target&&e.target.closest&&e.target.closest('#uitC');if(!c||e.target.closest('button,a,select,input'))return;const s0=U.on&&U.c&&U.c.S[U.i];if(!s0||s0.ok||U.paused||Date.now()-(U._sh||0)<160)return;U.mv(1)}catch(x){}});
-const NX={};// บทถัดไปในลำดับผู้เล่นใหม่
+// ขั้นอธิบาย: แตะการ์ดบทสอนตรงไหนก็ได้ (ที่ไม่ใช่ปุ่ม) เพื่อไปขั้นถัดไปทันที
+document.addEventListener('click',e=>{try{const c=e.target&&e.target.closest&&e.target.closest('#uitC');if(!c||e.target.closest('button,a,select,input'))return;const s0=U.on&&U.c&&U.c.S[U.i];if(!s0||s0.ok||U.paused||Date.now()-(U._sh||0)<120)return;U.mv(1)}catch(x){}});
+
+// ---------------- บทสอนหลักตามลำดับผู้เล่นใหม่ ----------------
+const NX={};
 const C={};
-C.start={n:'เริ่มต้น',S:()=>[
- I('ล็อบบี้ของท่าน','ฮีโร่ทำงาน กิน นอน และใช้ชีวิตที่นี่ · <b>ตายได้จริง</b>',()=>Q('#cvw'),{pre:goT('city')}),
- I('แถบด้านบน','ทอง · เพชร · จำนวนฮีโร่ · วันเวลา · กระดิ่งด้านขวาเตือนเมื่อของขาด',()=>GH('#res','.al12,.mood')),
- I('แถบเมนูหลัก','ล็อบบี้ · ฮีโร่ (และผลิต/ฟาร์ม) · ต่อสู้ · คลัง & ร้านค้า · เมนู',()=>Q('#nv .nvb')||Q('#nv')),
- I('ปุ่ม เมือง','อัปเกรดอาคาร · จัดคนงาน · ภารกิจรายวัน · ดูบัฟอาคาร',()=>TOWN()),
- I('ปุ่ม บันทึก','ดูประวัติเหตุการณ์ในล็อบบี้และเรื่องราวของฮีโร่',()=>Q('button.uxg:not([data-g="town"])'))]};
+const TOWN=()=>Q('.quick59 [data-k="town"]')||Q('button.uxg[data-g="town"]');
+const LOGB=()=>Q('.quick59 [data-k="log"]')||Q('button.uxg:not([data-g="town"])');
+
+C.start={n:'เริ่มต้นเอาตัวรอด',S:()=>[
+ I('ล็อบบี้ของท่าน','ฮีโร่ทำงาน กิน นอน และใช้ชีวิตจริงที่นี่ · <b>หิว/เครียด/แพ้ในหอคอย = ตายได้จริง</b> · แตะตัวฮีโร่เพื่อติดตามดูชีวิตประจำวันได้',()=>Q('#cvw'),{pre:goT('city')}),
+ I('แถบทรัพยากรด้านบน','ดู ทอง · เพชร · จำนวนฮีโร่ประจำการ · วันเวลา · <b>ปุ่มกระดิ่งด้านขวา</b>จะเตือนทันทีเมื่ออาหาร น้ำ หรือของจำเป็นขาด',()=>GH('#res','.al12,.mood')),
+ I('แถบเมนูหลัก 5 หมวด','<b>ล็อบบี้</b> (เมือง/ฟาร์ม/ภารกิจ) · <b>ฮีโร่</b> (ทีม/อัญเชิญ/พัฒนา) · <b>ผจญภัย</b> (หอคอย/โหมดสู้) · <b>คลัง</b> (ของ/ผลิต/ตลาด) · <b>ระบบ</b> (ตั้งค่า/คู่มือ)',()=>Q('#nv .nvb')||Q('#nv')),
+ I('ปุ่ม เมือง','ศูนย์รวมอัปเกรดอาคาร · จัดการคนงาน · บัฟอาคาร · ฟาร์ม · โรงเตี๊ยม·บาร์',()=>TOWN()),
+ I('ภารกิจ & บันทึก','อย่าลืมรับ <b>ภารกิจประจำวัน + ล็อกอิน 7 วัน / รายเดือน 30 วัน</b> (วันที่ 30 แจกฮีโร่ UR+!) และดูประวัติเหตุการณ์ได้ที่ปุ่มบันทึก',()=>LOGB()||TOWN())]};
 NX.start='hero';
-C.hero={n:'ฮีโร่',S:()=>{const h=H0();return[
+
+C.hero={n:'รู้จักฮีโร่ & พรสวรรค์',S:()=>{const h=H0();return[
  A('แตะ ฮีโร่','เปิดเมนูฮีโร่ที่แถบล่าง',()=>NAV('hero'),()=>tab==='heroes'||!!SB('h_act')),
- A('เปิด ฮีโร่ประจำการ','ดูรายชื่อฮีโร่ที่ทำงานอยู่ในล็อบบี้',()=>SB('h_act')||BT(/^ประจำการ/,'#pn'),()=>tab==='heroes'&&sub==='act',{pre:close}),
- I('ประจำการ / คลังฮีโร่','ประจำการ = ทำงานและลงหอคอยได้ · คลังฮีโร่ = พักสำรองไว้',()=>BT(/^คลังฮีโร่/,'#pn')),
- A('แตะ ดู','เปิดหน้าข้อมูลของฮีโร่',()=>Q(`#pn [onclick="dId=${h&&h.id};refresh()"]`)||Q('#pn [onclick^="dId="]'),()=>dmOpen()),
- I('หน้าฮีโร่','สลับดู ภาพรวม · อุปกรณ์ · สกิล · ความสัมพันธ์ · ประวัติ ได้ที่นี่',()=>Q('#dm .card')||Q('#dm')),
- I('ค่าสถานะ','HP · โจมตี · ป้องกัน · หลบหลีก · ปัดป้อง ยิ่งสูงยิ่งรอดในหอคอย',()=>tr(()=>{const L=[...document.querySelectorAll('#dm .card')].filter(c=>vis(c)&&/ค่าสถานะ/.test(c.textContent));return L.find(c=>!L.some(d=>d!==c&&c.contains(d)))||null},null))]}};
+ A('เปิด ฮีโร่ประจำการ','ดูรายชื่อฮีโร่ที่ทำงานและลงสู้ได้ในล็อบบี้',()=>SB('h_act')||BT(/^ประจำการ/,'#pn'),()=>tab==='heroes'&&sub==='act',{pre:close}),
+ I('ประจำการ vs คลังฮีโร่','<b>ประจำการ</b> = ทำงาน กิน และลงหอคอยได้ · <b>คลังฮีโร่</b> = พักสำรองไว้ (ไม่กินอาหาร ไม่ทำงาน)',()=>BT(/^คลังฮีโร่/,'#pn')),
+ A('แตะ รายละเอียด','เปิดหน้าข้อมูลของฮีโร่เพื่อดูค่าสถานะ อุปกรณ์ และสกิล',()=>Q(`#pn [onclick="dId=${h&&h.id};refresh()"]`)||Q('#pn [onclick^="dId="]'),()=>dmOpen()),
+ I('แท็บข้อมูล 5 หมวด','สลับดู <b>ภาพรวม · อุปกรณ์ · สกิล · ความสัมพันธ์ · ประวัติ</b> ได้ที่นี่ · ปุ่ม 🔓 ล็อก กันเผลอเอาไปสังเวย',()=>Q('#dm .h8bar')||Q('#dm .card')||Q('#dm')),
+ I('ค่าสถานะ & พรสวรรค์ซ่อนเร้น','HP · โจมตี · ป้องกัน · เจาะเกราะ · หลบหลีก · ปัดป้อง · คริ · หากฮีโร่มีป้าย <b>✦ ฮีโร่พรสวรรค์</b> (โอกาสสุ่มติด 20%) จะมีบัฟติดตัวถาวร แตะชิปดูรายละเอียดได้ทันที',()=>tr(()=>{const L=[...document.querySelectorAll('#dm .card')].filter(c=>vis(c)&&/ค่าสถานะ/.test(c.textContent));return L.find(c=>!L.some(d=>d!==c&&c.contains(d)))||Q('#dm .card')},null))]}};
 NX.hero='job';
-C.job={n:'จัดงาน',S:()=>[
- A('แตะ ฮีโร่','กลับไปเมนูฮีโร่',()=>NAV('hero'),()=>tab==='heroes'||!!SB('h_act'),{pre:()=>tr(()=>{dId=0;refresh()})}),
+
+C.job={n:'จัดงานหาทรัพยากร',S:()=>[
+ A('แตะ ฮีโร่','กลับไปหน้าฮีโร่ประจำการ',()=>NAV('hero'),()=>tab==='heroes'||!!SB('h_act'),{pre:()=>tr(()=>{dId=0;refresh()})}),
  A('เปิด ฮีโร่ประจำการ','',()=>SB('h_act')||BT(/^ประจำการ/,'#pn'),()=>tab==='heroes'&&sub==='act'),
- I('เลือกงานเอง','แตะช่องเลือกอาคาร · <b>★ = งานที่ถนัด</b> จะผลิตได้ไวและดีกว่า',()=>Q('#pn select[onchange^="setJob("]')),
- // 2.50.2 เดิมรอ 'ทุกคนมีงาน' → คนที่อยู่โรงฝึก/ช่องงานไม่พอ ไม่มีวันครบ ค้างถาวร
- A('กด จัดงานอัตโนมัติ','กระจายฮีโร่ทุกคนลงงานที่ถนัดให้ทันที',()=>BT(/จัดงานอัตโนมัติ/,'#pn'),t0=>tapd(/autoJob\(/,t0)||(actH().length&&actH().every(h=>h.job)))]};
+ I('เลือกงานให้ตรงสาย','แตะช่องเลือกอาคารบนการ์ดฮีโร่ · <b>★ = งานที่ถนัด</b> จะผลิตไวและได้ของเยอะกว่ามาก',()=>Q('#pn select[onchange^="setJob("]')),
+ A('กด จัดงานอัตโนมัติ','กระจายฮีโร่ลงงานที่ถนัดให้ทันที · ช่วยให้ล็อบบี้มีทองและเสบียงต่อเนื่อง',()=>BT(/จัดงานอัตโนมัติ/,'#pn'),t0=>tapd(/autoJob\(/,t0)||(actH().length&&actH().every(h=>h.job)))]};
 NX.job='equip';
+
 C.equip={n:'สวมอุปกรณ์',S:()=>{const h=H0();giveWeapon(h);const curH=()=>tr(()=>S.h.find(x=>x.id===dId),null)||h;const w=st().w,ok=has(w)||tr(()=>h.eqp.w===w,false),w0=tr(()=>h.eqp.w,null);return[
  A('แตะ ฮีโร่','',()=>NAV('hero'),()=>tab==='heroes'||!!SB('h_act'),{pre:()=>tr(()=>{dId=0;refresh()})}),
  A('เปิด ฮีโร่ประจำการ','',()=>SB('h_act')||BT(/^ประจำการ/,'#pn'),()=>tab==='heroes'&&sub==='act'),
- A(`แตะ ดู ที่ ${h?h.n:'ฮีโร่'}`,'เปิดหน้าฮีโร่เพื่อสวมอาวุธ',()=>Q(`#pn [onclick="dId=${h&&h.id};refresh()"]`)||Q('#pn [onclick^="dId="]'),()=>dmOpen()),
- A('แตะ อุปกรณ์','เปิดแท็บสวมอุปกรณ์',()=>BT(/^อุปกรณ์$/,'#dm'),()=>!!Q('#dm select[onchange*="equip("]')),
- ok?A('สวมอาวุธ','แตะช่องอาวุธ (ช่องแรก) แล้วเลือก 🎓 อาวุธบทสอน',()=>Q(`#dm select[onchange^="equip(${curH()&&curH().id},'w'"]`)||Q('#dm select[onchange*="equip("]'),()=>tr(()=>{const x=curH();return x&&x.eqp.w!=null&&(x!==h||x.eqp.w!==w0)},false))
-   :I('ช่องอุปกรณ์','อาวุธ · ชุดเกราะ · เครื่องประดับ · รูน แตะแต่ละช่องเพื่อเลือกสวม',()=>Q('#dm select[onchange*="equip("]')),
- I('สวมอัตโนมัติ','กดปุ่มนี้ให้เกมเลือกอุปกรณ์ที่ดีที่สุดสวมให้ทันที',()=>BT(/สวมอัตโนมัติ/,'#dm'))]}};
+ A(`แตะ รายละเอียด ที่ ${h?h.n:'ฮีโร่'}`,'เปิดหน้าฮีโร่เพื่อสวมอาวุธ',()=>Q(`#pn [onclick="dId=${h&&h.id};refresh()"]`)||Q('#pn [onclick^="dId="]'),()=>dmOpen()),
+ A('แตะ อุปกรณ์','เปิดแท็บสวมอุปกรณ์',()=>BT(/อุปกรณ์/,'#dm .h8bar')||BT(/^อุปกรณ์$/,'#dm'),()=>!!Q('#dm select[onchange*="equip("]')),
+ ok?A('สวมอาวุธ','แตะช่องอาวุธแล้วเลือก <b>🎓 อาวุธบทสอน</b> · อาวุธที่มีเครื่องหมาย <b>★ = ตรงสายที่ฮีโร่ถนัด</b> (ตีแรงขึ้นและใช้สกิลได้)',()=>Q(`#dm select[onchange^="equip(${curH()&&curH().id},'w'"]`)||Q('#dm select[onchange*="equip("]'),()=>tr(()=>{const x=curH();return x&&x.eqp.w!=null&&(x!==h||x.eqp.w!==w0)},false))
+   :I('ช่องอุปกรณ์','สวม อาวุธ · ชุดเกราะ · เครื่องประดับ · รูน · เลือกอาวุธที่มี <b>★ ตรงสายที่ถนัด</b> เพื่อให้ได้โบนัสเต็มและใช้สกิลได้',()=>Q('#dm select[onchange*="equip("]')),
+ I('สวมอัตโนมัติ','กดปุ่มนี้ให้เกมเลือกอุปกรณ์ที่ดีที่สุดสวมให้ทันที ไม่ต้องไล่เลือกทีละช่อง',()=>BT(/สวมอัตโนมัติ/,'#dm'))]}};
 NX.equip='skill';
-C.skill={n:'สกิล',S:()=>{const h=H0();giveBooks(h);const curH=()=>tr(()=>S.h.find(x=>x.id===dId),null)||h;
- // คัมภีร์สอนมี 2 เล่ม: เล่มไหนก็ได้ใช้เรียน อีกเล่มใช้ย่อย (เดิมบังคับเล่มแรก ถ้าเลือกเล่มสองจะค้าง แล้วไม่เหลือเล่มให้ย่อย)
+
+C.skill={n:'สกิล & ย่อยคัมภีร์',S:()=>{const h=H0();giveBooks(h);const curH=()=>tr(()=>S.h.find(x=>x.id===dId),null)||h;
  const tb=()=>[st().b1,st().b2].filter(has),n0=tb().length,sk0=new Set(tr(()=>h.sks.map(x=>x.id),[]));let sid=null;
  const lrn=()=>{const x=curH(),s=tr(()=>x.sks.find(k=>x!==h||!sk0.has(k.id)),null);if(s&&x===h)sid=s.id;return !!(x===h?s:(x&&tb().length<n0))};
  const bk=()=>tb()[0];return[
  A('แตะ ฮีโร่','',()=>NAV('hero'),()=>tab==='heroes'||!!SB('h_act'),{pre:()=>tr(()=>{dId=0;refresh()})}),
  A('เปิด ฮีโร่ประจำการ','',()=>SB('h_act')||BT(/^ประจำการ/,'#pn'),()=>tab==='heroes'&&sub==='act'),
- A(`แตะ ดู ที่ ${h?h.n:'ฮีโร่'}`,'เปิดหน้าฮีโร่เพื่อเรียนสกิล',()=>Q(`#pn [onclick="dId=${h&&h.id};refresh()"]`)||Q('#pn [onclick^="dId="]'),()=>dmOpen()),
- A('แตะ สกิล','เปิดแท็บสกิลของฮีโร่',()=>BT(/^สกิล$/,'#dm'),()=>!!Q('#dm [onclick^="togSk("]')||!!Q('#dm select[onchange*="learn("]')),
+ A(`แตะ รายละเอียด ที่ ${h?h.n:'ฮีโร่'}`,'เปิดหน้าฮีโร่เพื่อเรียนสกิล',()=>Q(`#pn [onclick="dId=${h&&h.id};refresh()"]`)||Q('#pn [onclick^="dId="]'),()=>dmOpen()),
+ A('แตะ สกิล','เปิดแท็บสกิลของฮีโร่',()=>BT(/สกิล/,'#dm .h8bar')||BT(/^สกิล$/,'#dm'),()=>!!Q('#dm [onclick^="togSk("]')||!!Q('#dm select[onchange*="learn("]')),
  ...(n0&&tr(()=>h.sks.length<6&&tb().some(id=>canL(h,itemOf(id).sk)),false)?[A('เรียนสกิลใหม่','แตะช่อง "เรียนรู้จากคัมภีร์" แล้วเลือกคัมภีร์บทสอนเล่มไหนก็ได้',()=>Q('#dm select[onchange*="learn("]'),lrn)]:[]),
- I('ใส่ / ถอดสกิล','ติดตั้งได้สูงสุด 5 สกิล · ต้องถืออาวุธตรงสายสกิลถึงจะออกท่าได้',()=>Q(`#dm [onclick^="togSk(${h&&h.id},${sid||''}"]`)||Q('#dm [onclick^="togSk("]')),
- A('แตะ คลัง','ไปเปิดคลังไอเท็มเพื่อลองย่อยคัมภีร์',()=>NAV('bag'),()=>tab==='inv'||!!SB('inv'),{pre:()=>tr(()=>{dId=0;refresh()})}),
+ I('ใส่ / ถอดสกิล','ติดตั้งได้สูงสุด <b>5 สกิล</b> · ต้องถืออาวุธตรงสายสกิลถึงจะออกท่าตอนสู้ได้',()=>Q(`#dm [onclick^="togSk(${h&&h.id},${sid||''}"]`)||Q('#dm [onclick^="togSk("]')),
+ A('แตะ คลัง','ไปที่คลังไอเท็มเพื่อลองย่อยคัมภีร์ที่ไม่ได้ใช้',()=>NAV('bag'),()=>tab==='inv'||!!SB('inv'),{pre:()=>tr(()=>{dId=0;refresh()})}),
  A('เปิด คลังไอเท็ม','',()=>SB('inv'),()=>tab==='inv'),
- A('แตะ คัมภีร์','ดูคัมภีร์สกิลทั้งหมดในคลัง',()=>BT(/^คัมภีร์$/,'#pn'),()=>tab==='inv'&&isub==='book'),
+ A('แตะ คัมภีร์','ดูคัมภีร์สกิลทั้งหมดในคลัง',()=>BT(/^คัมภีร์/,'#pn'),()=>tab==='inv'&&isub==='book'),
  ...(n0>=2?[A('แตะ 🎓 คัมภีร์บทสอน','เปิดรายละเอียดคัมภีร์เพื่อย่อย',()=>Q(`#pn [onclick="inv10Open('book',${bk()})"]`),()=>!!Q('#sheet [onclick^="bkDis("]')||!bk()),
-  // 2.50.2 เดิมรอ "ไม่เหลือคัมภีร์สอน" → ถ้ายังไม่ได้เรียนเล่มแรก (ข้ามขั้นเรียน) ย่อยแล้วยังเหลืออีกเล่ม ค้างถาวร → นับว่าเล่มลดลง
   (()=>{let nb=0;return A('กด ย่อย','ได้ชิ้นส่วน 🧩 · ครบ 100 ชิ้นหลอมเป็นกล่องสุ่มสกิลได้',()=>Q('#sheet [onclick^="bkDis("]'),()=>!bk()||tb().length<nb,{pre:()=>{nb=tb().length}})})()]
-  :[I('ย่อยคัมภีร์','แตะคัมภีร์ → กด ย่อย ได้ชิ้นส่วน 🧩 · ครบ 100 หลอมเป็นกล่องสุ่มสกิล',()=>Q('#pn .card'))])]}};
+  :[I('ย่อยคัมภีร์','แตะคัมภีร์ที่ไม่ใช้ → กด ย่อย ได้ชิ้นส่วน 🧩 · ครบ 100 ชิ้นหลอมเป็นกล่องสุ่มสกิล',()=>Q('#pn .card'))])]}};
 NX.skill='gacha';
-C.gacha={n:'อัญเชิญ',S:()=>{giveTicket();const n0=tr(()=>S.h.length,0),tk=tr(()=>(S.pot.ticket|0)>0,false),gp=GP.on&&!!st().gp;return[
+
+C.gacha={n:'อัญเชิญฮีโร่ & การันตี',S:()=>{giveTicket();const n0=tr(()=>S.h.length,0),tk=tr(()=>(S.pot.ticket|0)>0,false),gp=GP.on&&!!st().gp;return[
  A(window.SS59?.ui?'แตะ ฮีโร่':'แตะ คลัง','',()=>NAV(window.SS59?.ui?'hero':'bag'),()=>tab==='gacha'||!!SB('g_hero'),{pre:close}),
  A('เปิด อัญเชิญฮีโร่','',()=>SB('g_hero'),()=>tab==='gacha'),
- tk?A('กด ใช้ตั๋ว ×1',gp?'ตั๋วบทสอน: ได้ฮีโร่ <b>SSR ผู้พิทักษ์ (สายโล่)</b> สกิล B ×2':'อัญเชิญฮีโร่ 1 คน',()=>Q('#pn [onclick="pull(1,1)"]'),()=>tr(()=>S.h.length>n0,false))
-   :I('อัญเชิญ','ใช้เพชรหรือตั๋วอัญเชิญ · เพชรผลิตเองไม่ได้',()=>Q('#pn [onclick^="pull("]')),
- // ฉากอัญเชิญ (#gxaO) บังทุกอย่าง: รอผู้เล่นกด ตกลง ก่อนสอนต่อ (เดิมบทถัดไปเริ่มทั้งที่ฉากยังเปิด → กดเมนูไม่ได้ ค้าง)
- ...(tk?[A('กด ตกลง','ดูฮีโร่ใหม่ แล้วกด ตกลง',()=>Q('#gxaO.on [data-a="ok"]'),t0=>Date.now()-t0>700&&!document.querySelector('#gxaO.on'))]:[]),
- I('ฮีโร่ใหม่','เข้า <b>คลังฮีโร่</b> ก่อน · กด <b>ส่งเข้าล็อบบี้</b> ให้มาทำงาน',null)]}};
+ tk?A('กด ใช้ตั๋ว ×1',gp?'ตั๋วบทสอนการันตี: <b>SSR ผู้พิทักษ์ (สายโล่)</b> สกิล B ×2 ช่วยแทงก์ให้ทีมรอดในหอคอย!':'อัญเชิญฮีโร่ 1 คน',()=>Q('#pn [onclick="pull(1,1)"]'),()=>tr(()=>S.h.length>n0,false))
+   :I('อัญเชิญ & การันตี 250 ครั้ง','ทุกตู้สุ่มมี<b>การันตีครบ 250 ครั้ง</b> (ตู้ฮีโร่การันตี SSR+ ขึ้นไป) · ฮีโร่ทุกตัวมีโอกาส 20% ติด <b>✦ พรสวรรค์ซ่อนเร้น</b>',()=>Q('#pn [onclick^="pull("]')),
+ ...(tk?[A('กด ตกลง','ดูฮีโร่ใหม่ (ถ้าติด ✦ ฮีโร่พรสวรรค์ จะมีป้ายสีทองบนการ์ด) แล้วกด ตกลง',()=>Q('#gxaO.on [data-a="ok"]'),t0=>Date.now()-t0>700&&!document.querySelector('#gxaO.on'))]:[]),
+ I('ฮีโร่ใหม่เข้าคลังก่อน','ฮีโร่ที่อัญเชิญได้จะเข้าไปอยู่ใน <b>คลังฮีโร่</b> ก่อน · กดส่งเข้าล็อบบี้เพื่อให้มาทำงานและลงหอคอยได้',null)]}};
 NX.gacha='box';
+
 C.box={n:'ส่งฮีโร่เข้าล็อบบี้',S:()=>[
  A('แตะ ฮีโร่','',()=>NAV('hero'),()=>tab==='heroes'||!!SB('h_box'),{pre:()=>tr(()=>{dId=0;closeSheet();refresh()})}),
  A('เปิด คลังฮีโร่','',()=>SB('h_box')||BT(/^คลังฮีโร่/,'#pn'),()=>tab==='heroes'&&sub==='box'),
- // 2.50.2 ล็อบบี้เต็ม → ส่งไม่ได้ (เดิมค้างรอถาวร) → เป็นขั้นอธิบายแทน
- ...(tr(()=>S.h.some(h=>h.bx&&!h.dead)&&act().length<cap(),false)?[A('กด ส่งเข้าล็อบบี้','ฮีโร่จะมาประจำการและทำงานได้',()=>Q('#pn [onclick^="mvAct("]'),(()=>{const n=tr(()=>S.h.filter(h=>h.bx).length,0);return t0=>tr(()=>S.h.filter(h=>h.bx).length<n,false)||tapd(/mvAct\(/,t0)})())]:[]),
- I('ที่ว่างประจำการ','จำกัดตามระดับล็อบบี้หลัก · ฮีโร่ว่างงานกด 📦 เก็บเข้าคลังได้',()=>BT(/^ประจำการ/,'#pn'))]};
+ ...(tr(()=>S.h.some(h=>h.bx&&!h.dead)&&act().length<cap(),false)?[A('กด ส่งเข้าล็อบบี้','ย้ายฮีโร่จากคลังมาประจำการ · ตัวที่มี ✦ ฮีโร่พรสวรรค์ สามารถแตะดูพรสวรรค์จากหน้าคลังได้เลย',()=>Q('#pn [onclick^="mvAct("]'),(()=>{const n=tr(()=>S.h.filter(h=>h.bx).length,0);return t0=>tr(()=>S.h.filter(h=>h.bx).length<n,false)||tapd(/mvAct\(/,t0)})())]:[]),
+ I('ที่ว่างประจำการ','จำกัดตามระดับ<b>ล็อบบี้หลัก</b> · ฮีโร่ว่างงานกด 📦 เก็บเข้าคลังได้เพื่อประหยัดอาหาร',()=>BT(/^ประจำการ/,'#pn'))]};
 NX.box='tower';
-C.tower={n:'หอคอย',S:()=>[
+
+C.tower={n:'หอคอย (เนื้อเรื่องหลัก)',S:()=>[
  A(window.SS59?.ui?'แตะ ผจญภัย':'แตะ ต่อสู้','',()=>NAV('war'),()=>!!SB('dgt'),{pre:close}),
- A('เปิด หอคอย เนื้อเรื่องหลัก','',()=>SB('dgt'),()=>!!Q('#sheet [onclick^="DG._go"]')),
- A('เลือกฮีโร่','แตะฮีโร่ที่จะพาไป (1–5 คน)',()=>Q('#sheet [onclick^="DG._t("]'),()=>tr(()=>DG._sel().ids.length>0,false)),
- A('กด ตั้งลีดเดอร์','ต้องมีลีดเดอร์ 1 คน',()=>Q('#sheet [onclick^="DG._l("]'),()=>tr(()=>DG._sel().lead!=null,false)),
- I('ดูก่อนเข้า','โอกาสผ่าน · ของที่พกไป (ยา เสบียง)',()=>Q('#sheet>.card')),
- // ฉากหอคอย (#dgov z 9000) บังการ์ดบทสอน → ขั้นอธิบายต้องมาก่อนกดเริ่ม (เดิมอยู่หลัง ผู้เล่นมองไม่เห็น บทสอนค้างอยู่เบื้องหลัง)
- I('ในหอคอย ฮีโร่สู้เอง','ยันมอนจนรุ่งเช้า · ทำเควสชาวค่าย · <b>ล้ม = ตาย</b> · ผ่านชั้นแล้วปลดอาคารใหม่ เช่น ร้านอาหาร (ชั้น 1)',()=>Q('#sheet [onclick^="DG._go"]')),
- A('กด เริ่ม','',()=>Q('#sheet [onclick^="DG._go"]'),()=>tr(()=>DG.busy(),false))]};
-// ---- สร้างอาคาร (ปลดได้แล้วยังไม่สร้าง)
+ A('เปิด หอคอย','',()=>SB('dgt'),()=>!!Q('#sheet [onclick^="DG._go"]')),
+ A('เลือกฮีโร่เข้าทีม','แตะฮีโร่ที่จะพาลงหอคอย (จัดได้ 1–5 คน · ควรมีสายโล่ยืนหน้า)',()=>Q('#sheet [onclick^="DG._t("]'),()=>tr(()=>DG._sel().ids.length>0,false)),
+ A('กด ตั้งลีดเดอร์','ต้องตั้งลีดเดอร์ 1 คน (ลีดเดอร์จะได้บัฟนำทีม)',()=>Q('#sheet [onclick^="DG._l("]'),()=>tr(()=>DG._sel().lead!=null,false)),
+ I('เช็กก่อนเข้า (สำคัญ!)','ดู <b>โอกาสผ่าน · พลังแนะนำ · พกยา/เสบียง</b> ให้พร้อมก่อนกดเริ่มทุกครั้ง',()=>Q('#sheet>.card')),
+ I('กฎเอาตัวรอดในหอคอย','ฮีโร่จะสู้เองจนรุ่งเช้า · <b>ล้มในหอคอย = ตายถาวร</b> (ไปอยู่สุสาน ต้องชุบชีวิต) · ผ่านชั้น 1 จะปลดล็อก<b>ร้านอาหาร</b> · ชั้นที่ผ่านแล้วใช้ <b>กวาดชั้น</b> ฟาร์มของได้ปลอดภัย 100% ไม่มีใครตาย',()=>Q('#sheet [onclick^="DG._go"]')),
+ A('กด เริ่ม','ลุยหอคอยชั้นแรกได้เลย!',()=>Q('#sheet [onclick^="DG._go"]'),()=>tr(()=>DG.busy(),false))]};
+
+// ---- บทสอนสำคัญสำหรับผู้เล่นใหม่ (เปิดดูได้ทุกเมื่อในศูนย์รวมบทสอน) ----
+C.power={n:'วิธีปั้นพลังให้ผ่านหอคอย',S:()=>[
+ I('1) อาวุธตรงสาย & สกิลตรงอาวุธ','พื้นฐานที่สำคัญที่สุด: ถืออาวุธที่มี <b>★ ตรงสายที่ฮีโร่ถนัด</b> และใส่สกิลที่ตรงกับอาวุธนั้น ไม่อย่างนั้นฮีโร่จะออกสกิลไม่ได้',null),
+ I('2) อัปเกรดอุปกรณ์ & รูน & ออร่า','ตี/สุ่มอุปกรณ์เกรดสูงแล้ว<b>ตีบวกที่โรงตีเหล็ก</b> · ใส่ <b>รูนค่าสถานะ/รูนสกิล</b> และ <b>ออร่ากดใช้</b> ในแท็บอุปกรณ์/สกิล จะดันพลังพุ่งหลายเท่า',null),
+ I('3) ปั้นทีมให้สมดุล & ธาตุชนะทาง','จัดทีม 5 คนให้มีทั้ง <b>แทงก์ (โล่) + ดาเมจ + ฮีล (คัมภีร์/คทา)</b> · ดูธาตุชนะทางและพกยา/เสบียงทุกครั้งที่ไต่ชั้นสูง',null),
+ I('4) ความสัมพันธ์ · ผสานดาว · พรสวรรค์','ฮีโร่ที่อยู่ด้วยกันจะเกิด<b>ความสัมพันธ์/บัฟทีม</b> · ผสานฮีโร่ขึ้น <b>5★</b> แล้วทำพิธีสังเวยเลื่อนเกรด · และอย่าลืมเช็ก <b>✦ พรสวรรค์ซ่อนเร้น</b> ติดตัว',null)]};
+
+C.htalent={n:'✦ พรสวรรค์ซ่อนเร้น',S:()=>[
+ I('พรสวรรค์ซ่อนเร้นคืออะไร?','ความสามารถพิเศษติดตัวฮีโร่<b>ถาวร</b> ถอดเป็นคัมภีร์ไม่ได้ มีทั้งหมด <b>1,100 อย่าง (เกรด F–EX)</b> ทั้งสายต่อสู้และสายค่าย/ผลิต/สำรวจ',null),
+ I('โอกาสสุ่มติด','ฮีโร่ใหม่ทุกตัวมีโอกาส <b>20%</b> ที่จะเกิดมาพร้อมพรสวรรค์ซ่อนเร้น (อีก 80% จะไม่มี ซึ่งเป็นเรื่องปกติ) · ตัวที่ติดสามารถมีได้ <b>1–5 อย่าง</b>',null),
+ I('ดูตรงไหนได้บ้าง?','ฮีโร่ที่มีพรสวรรค์จะขึ้นป้ายสีทอง <b>✦ ฮีโร่พรสวรรค์</b> และชิปพรสวรรค์ทั้งตอน <b>เปิดตู้อัญเชิญ · ในคลังฮีโร่ · การ์ดล็อบบี้ · หน้ารายละเอียด (แท็บภาพรวม)</b> · แตะชิปเพื่อดูรายละเอียดและอัตราออกได้ทันที',null)]};
+
+// ---- สร้างอาคาร (ปลดได้แล้วยังไม่สร้าง) ----
 const BN=k=>tr(()=>BL[k][0],k);
-const TOWN=()=>Q('.quick59 [data-k="town"]')||Q('button.uxg[data-g="town"]');
 const town=()=>[A('แตะ ล็อบบี้','',()=>NAV('home'),()=>tab==='city'&&(!!TOWN()||!!SB('cityup')),{pre:close}),A('แตะ เมือง','',()=>TOWN(),()=>!!SB('cityup'))];
 const giveCost=k=>{const q=tr(()=>m52_bq(k),null);if(!q||!Object.keys(q).length)return;gift('bc_'+k,()=>{for(const x in q)add(x,q[x])},`ได้วัสดุสร้าง ${BN(k)} สำหรับบทสอน`)};
 const build=k=>({n:'สร้าง'+BN(k),S:()=>{giveCost(k);return[
  ...town(),
  A('เปิด อัปเกรดเมือง','',()=>SB('cityup'),()=>!!Q(`[onclick="up('${k}')"]`)),
  A(`กด สร้าง ${BN(k)}`,'',()=>Q(`[onclick="up('${k}')"]`),()=>tr(()=>S.b[k]>0,false),{pre:()=>{st().d[k==='restaurant'?'food':'u_'+k]=1;sv()}})]},after:()=>k==='restaurant'?'food':'u_'+k});
-// ---- ใช้อาคาร (สร้างครั้งแรก)
-const OPEN={restaurant:'kitchen',inn:'innbar',smith:'forge',infirmary:'brew',store:'ration',train:'train2',altar:'sac'};
+
+// ---- ใช้อาคาร (สร้างครั้งแรก) ----
 const OV={restaurant:'#kitchen',inn:'#innbar',smith:'#forge',infirmary:'#brew'};
-const TX={lobby:'ฮีโร่ที่ทำงานที่นี่ได้ทอง · อัปเกรดแล้วประจำการได้มากขึ้น',inn:'บาร์เทนเดอร์ทำเหล้า · ฮีโร่ที่ไม่มีความสุขมานั่งดื่มเอง',store:'ทำเสบียงพกเข้าหอคอย · คนงานช่วยเร่งงานอาคารอื่น',
- smith:'ตีอาวุธ เกราะ เครื่องประดับ · ตีบวก · แยกชิ้นส่วน',infirmary:'ปรุงยารักษา · นักบวชช่วยฟื้นความภักดี',train:'ส่งฮีโร่ฝึก ได้สกิลและความถนัดอาวุธ',
- mine:'ปลูกพืช เลี้ยงสัตว์ ได้วัตถุดิบอาหาร',deco:'ฮีโร่ภักดีขึ้น มีที่พักเพิ่ม',altar:'เพิ่มโอกาสสำเร็จพิธีสังเวย'};
-// ของสอนสำหรับงานคราฟต์: อ่านวัตถุดิบที่ต้องใช้จากหน้าจอจริง (ช่อง "มี/ต้องใช้") แล้วให้เท่าที่ต้องใช้ ครั้งเดียวต่อบัญชี
-const needs=root=>{const o={};tr(()=>{for(const e of document.querySelectorAll(root+' [onclick^="m51_mInfo("]')){if(!vis(e))continue;const k=(e.getAttribute('onclick').match(/m51_mInfo\('([^']+)'/)||[])[1],m=(e.textContent||'').match(/\/\s*([\d,]+)\s*$/);if(k&&m)o[k]=Math.max(o[k]|0,+m[1].replace(/,/g,''))}});return o};
+const TX={lobby:'ฮีโร่ที่ทำงานที่นี่ได้ทอง · อัปเกรดเพื่อเพิ่มจำนวนฮีโร่ประจำการสูงสุด',
+ inn:'บาร์เทนเดอร์ชงเหล้า · ฮีโร่ที่เครียดหรือความภักดีต่ำจะมานั่งดื่มฟื้นกำลังใจเอง',
+ store:'ทำเสบียงพกเข้าหอคอย · คนงานช่วยเร่งความเร็วงานอาคารอื่นและเพิ่มความจุคลัง',
+ smith:'ตีอาวุธ/เกราะ/เครื่องประดับ · ตีบวก +1 ถึง +20 · แยกชิ้นส่วนของไม่ใช้เป็นวัสดุ',
+ infirmary:'ปรุงยา HP/MP และยารักษาสถานะ · นักบวชช่วยฟื้นความภักดีให้ฮีโร่ในค่าย',
+ train:'ส่งฮีโร่เข้าฝึกเพื่อรับสกิลใหม่และเพิ่มระดับความถนัดอาวุธ',
+ mine:'ปลูกพืชและเลี้ยงสัตว์เพื่อผลิตวัตถุดิบทำอาหารและเสบียงต่อเนื่อง',
+ deco:'เพิ่มความสุข/ความภักดีให้ฮีโร่ และช่วยเพิ่มความจุที่พัก',
+ altar:'เพิ่มโอกาสสำเร็จในพิธีสังเวยเลื่อนเกรดและเกิดใหม่'};
 const MS0={};const snapM=ks=>{for(const k of ks)MS0[k]=tr(()=>S.mats[k]|0,0)};const used=()=>Object.keys(MS0).some(k=>tr(()=>(S.mats[k]|0)<MS0[k],false));
-const giftNeeds=(id,root,extra)=>()=>{const o=needs(root);Object.assign(o,extra||{});const ks=Object.keys(o).filter(k=>k!=='gold');if(!ks.length)return;gift(id,()=>{for(const k in o)add(k,o[k])},'ได้วัตถุดิบสำหรับบทสอน');for(const k in MS0)delete MS0[k];snapM(ks)};
-// 2.50.2 การผลิต + ฟาร์ม ย้ายไปเมนู ฮีโร่ (menu30.js) → ชี้ปุ่มแถบล่างตามหมวดจริงของปุ่ม
-const MG=o=>window.SS59?.groupOf?.(o)||( ['train2','sac'].includes(o)||(G.MENU30_G&&MENU30_G(o)==='hero')?'hero':'bag'),MGN=o=>MG(o)==='home'?'ล็อบบี้':MG(o)==='hero'?'ฮีโร่':'คลัง';
-const opn=(k,o)=>[A(`แตะ ${MGN(o)}`,'',()=>NAV(MG(o)),()=>!!SB(o),{pre:close}),
+const MG=o=>window.SS59?.groupOf?.(o)||(['train2','sac'].includes(o)||(G.MENU30_G&&MENU30_G(o)==='hero')?'hero':'bag');
+const MGN=o=>{const g=MG(o);return g==='home'?'ล็อบบี้':g==='hero'?'ฮีโร่':g==='war'?'ผจญภัย':'คลัง'};
+const opn=(k,o)=>[...(MG(o)==='home'?town():[A(`แตะ ${MGN(o)}`,'',()=>NAV(MG(o)),()=>!!SB(o),{pre:close})]),
  A(`เปิด ${BN(k)}`,'',()=>SB(o),()=>OV[k]?!!Q(OV[k]):k==='train'||k==='altar'?true:tr(()=>!$('sheet').hidden,false))];
-// 2.13.0 อาคารผลิตต้องมีฮีโร่ทำงานอยู่ถึงจะกดทำได้ (ปุ่มเป็นสีเทา) → บทสอนค้างที่ "กด ตี/ปรุง/ทำ" · ให้จัดคนลงงานก่อนถ้ายังไม่มี
 const wk=k=>tr(()=>actH().some(h=>h.job===k),false)?[]:[A('แตะ ฮีโร่','',()=>NAV('hero'),()=>tab==='heroes'||!!SB('h_act'),{pre:close}),
  A('เปิด ฮีโร่ประจำการ','',()=>SB('h_act')||BT(/^ประจำการ/,'#pn'),()=>tab==='heroes'&&sub==='act'),
  A(`ให้ฮีโร่ทำ ${BN(k)}`,`เลือก <b>${BN(k)}</b> ในช่องงาน · ต้องมีคนทำงาน อาคารถึงจะผลิตได้`,()=>{const L=[...document.querySelectorAll('#pn select[onchange^="setJob("]')].filter(vis);return L.find(e=>{const id=+((e.getAttribute('onchange')||'').match(/setJob\((\d+)/)||[])[1];const h=tr(()=>S.h.find(x=>x.id===id),null);return h&&h.job!=='restaurant'})||L[0]||null},()=>actH().some(h=>h.job===k))];
+
 const UX={
  smith:()=>{const rec=()=>tr(()=>{const[k,wt]=String(fk||'w:sword').split(':');return m51_recipe(k,wt,0)},{gold:50});const c0=rec();if(!st().g.fg)gift('fg',()=>{for(const k in c0)add(k,c0[k])},'ได้วัตถุดิบและทองสำหรับบทสอนตีเหล็ก');const canF=tr(()=>m51_has(rec()),false);return[...wk('smith'),...opn('smith','forge'),
   I('ตีอุปกรณ์','เลือกชนิดและเกรดอุปกรณ์ แล้วกดตีที่นี่',()=>Q(`#forge [onclick="en2Tab('forge')"]`)),
   canF?A('กด ตี 1 ชิ้น','ใช้วัตถุดิบที่ได้จากบทสอนตีอุปกรณ์ชิ้นแรก',()=>Q('#forge [onclick="fForgeGo()"]'),t0=>used()||tapd(/fForgeGo\(/,t0),{pre:()=>{tr(()=>m51_setF(null,0));const r=rec();for(const k in MS0)delete MS0[k];snapM(Object.keys(r).filter(k=>k!=='gold'))}})
       :I('ตีอุปกรณ์','เมื่อมีวัตถุดิบและทองครบ กดปุ่มนี้เพื่อตีอุปกรณ์',()=>Q('#forge [onclick="fForgeGo()"]'),{pre:()=>tr(()=>m51_setF(null,0))}),
-  I('ตีบวก','เพิ่มพลังอุปกรณ์ +1 ถึง +20 · ขั้นสูงตีพลาดอาจแตกได้',()=>Q(`#forge [onclick="en2Tab('enh')"]`)),
-  I('แยกชิ้นส่วน','ของไม่ใช้ → คลัง → แตะของ → แยกชิ้นส่วน เพื่อรับวัสดุคืน',null)]},
+  I('ตีบวก','เพิ่มพลังอุปกรณ์ +1 ถึง +20 · ขั้นสูงตีพลาดอาจแตกได้ (ใช้หินกันแตกช่วยได้)',()=>Q(`#forge [onclick="en2Tab('enh')"]`)),
+  I('แยกชิ้นส่วน','ของไม่ใช้ → คลัง → แยกชิ้นส่วน เพื่อรับวัสดุคืนมาตีของใหม่',null)]},
  infirmary:()=>{const c0=tr(()=>bwCost('bandage',1),{})||{};if(!st().g.bw)gift('bw',()=>{for(const k in c0)add(k,c0[k])},'ได้วัตถุดิบสำหรับบทสอนปรุงยา');const canB=tr(()=>m51_has(c0),false);return[...wk('infirmary'),...opn('infirmary','brew'),
   A('เลือก ยารักษาบาดแผล','แตะเลือกสูตร ยารักษาบาดแผล',()=>Q(`#brew [onclick="bwSel('bandage')"]`),()=>tr(()=>G.BQ_&&BQ_.k==='bandage',false)),
   canB?A('กด ปรุง','ใช้วัตถุดิบที่ได้จากบทสอนปรุงยารักษาบาดแผล',()=>Q('#brew [onclick="bwGo()"]'),t0=>used()||tapd(/bwGo\(/,t0),{pre:()=>{tr(()=>bwSel('bandage'));for(const k in MS0)delete MS0[k];snapM(Object.keys(c0).filter(k=>k!=='gold'))}})
       :I('ปรุงยา','เมื่อมีวัตถุดิบครบ กดปุ่มนี้เพื่อปรุงยา',()=>Q('#brew [onclick="bwGo()"]'),{pre:()=>tr(()=>bwSel('bandage'))}),
-  I('ยาพกเข้าหอคอย','แจกให้ฮีโร่พกตอนเลือกทีม · ยารักษาสถานะกดใช้จากหน้าฮีโร่ได้',null)]},
+  I('ยาพกเข้าหอคอย','แจกให้ฮีโร่พกตอนเลือกทีมหอคอย · ยารักษาสถานะกดใช้จากหน้ารายละเอียดฮีโร่ได้',null)]},
  inn:()=>{const r=tr(()=>FOOD11.AL.a_ale[2],{})||{};if(!st().g.br)gift('br',()=>{for(const k in r)add(k,r[k])},'ได้วัตถุดิบสำหรับบทสอนบาร์');const canI=tr(()=>Object.keys(r).every(k=>(S.mats[k]|0)>=(r[k]|0)),false);return[...wk('inn'),...opn('inn','innbar'),
-  canI?A('กด ทำ ×1','บาร์เทนเดอร์ทำเหล้า (ใช้วัตถุดิบที่ได้จากบทสอน)',()=>Q(`#innbar [onclick="BR11make('a_ale',1)"]`),t0=>used()||tapd(/BR11make\(/,t0),{pre:()=>{for(const k in MS0)delete MS0[k];snapM(Object.keys(r));tr(()=>BR11tab('a'))}})
+  canI?A('กด ทำ ×1','บาร์เทนเดอร์ชงเหล้า (ใช้วัตถุดิบที่ได้จากบทสอน)',()=>Q(`#innbar [onclick="BR11make('a_ale',1)"]`),t0=>used()||tapd(/BR11make\(/,t0),{pre:()=>{for(const k in MS0)delete MS0[k];snapM(Object.keys(r));tr(()=>BR11tab('a'))}})
       :I('ทำเครื่องดื่ม','เมื่อมีวัตถุดิบครบ กด ทำ ×1 ให้บาร์เทนเดอร์ชงเหล้า',()=>Q(`#innbar [onclick="BR11make('a_ale',1)"]`),{pre:()=>tr(()=>BR11tab('a'))}),
-  I('ทำเองทุกชั่วโมง','กด 🤖 ให้บาร์เทนเดอร์ทำอัตโนมัติ · ฮีโร่ที่เครียดจะมานั่งดื่มเอง',()=>Q('#innbar [onclick^="AU12t("]'))]},
+  I('ทำเองทุกชั่วโมง','กด 🤖 ให้บาร์เทนเดอร์ชงอัตโนมัติ · ฮีโร่ที่เครียดจะมานั่งดื่มฟื้นกำลังใจเอง',()=>Q('#innbar [onclick^="AU12t("]'))]},
  store:()=>{if(!st().g.rt)gift('rt',()=>{add('grain',2);add('meat',1)},'ได้วัตถุดิบสำหรับบทสอนเสบียง');const canS=tr(()=>(S.mats.grain|0)>=2&&(S.mats.meat|0)>=1,false);return[...wk('store'),...opn('store','ration'),
   canS?A('กด ทำ ×1','ทำเสบียงพกเข้าหอคอย (ใช้วัตถุดิบที่ได้จากบทสอน)',()=>Q('#sheet [onclick="TWM.rMake(1)"]'),t0=>used()||tapd(/TWM\.rMake\(/,t0),{pre:()=>{for(const k in MS0)delete MS0[k];snapM(['grain','meat']);tr(()=>TWM.ration())}})
       :I('ทำเสบียง','เมื่อมีข้าวสาลีและเนื้อครบ กด ทำ ×1 เพื่อทำเสบียงพกเข้าหอคอย',()=>Q('#sheet [onclick="TWM.rMake(1)"]'),{pre:()=>tr(()=>TWM.ration())}),
-  I('คนงานคลังเสบียง','ช่วยเร่งงานอาคารอื่น และเพิ่มความจุคลังอาหาร',null)]},
+  I('คนงานคลังเสบียง','ช่วยเร่งความเร็วงานอาคารอื่น และเพิ่มความจุคลังอาหาร',null)]},
  train:()=>[...opn('train','train2'),
-  I('เลือกฮีโร่','เลือกคนที่จะส่งฝึก',()=>Q('#sheet select')),
-  I('ส่งไปฝึก','ฝึกเสร็จได้สกิลหรือความถนัดอาวุธ · กดรับที่หน้านี้',()=>Q('#sheet [onclick="TRgo()"]'))],
- mine:()=>[...(MG('farm')==='hero'?[A('แตะ ฮีโร่','',()=>NAV('hero'),()=>!!SB('farm'),{pre:close})]:town()),A('เปิด ฟาร์ม','หมวด ฟาร์ม',()=>SB('farm'),()=>!!Q('#fmx')),I('ฟาร์ม','ปลูกพืช เลี้ยงสัตว์ ได้วัตถุดิบอาหาร · ซื้อเมล็ด/สัตว์ที่ร้านในฟาร์ม',()=>Q('#fmx'))],
- altar:()=>[...opn('altar','sac'),I('สังเวย & เกิดใหม่','แท่นบูชาเพิ่มโอกาสสำเร็จพิธี',null)]};
+  I('เลือกฮีโร่','เลือกฮีโร่ที่จะส่งเข้าฝึก (ระหว่างฝึกจะไม่ทำงานอื่น)',()=>Q('#sheet select')),
+  I('ส่งไปฝึก','ฝึกเสร็จได้สกิลใหม่หรือเพิ่มความถนัดอาวุธ · กดรับผลที่หน้านี้',()=>Q('#sheet [onclick="TRgo()"]'))],
+ mine:()=>[...(MG('farm')==='hero'?[A('แตะ ฮีโร่','',()=>NAV('hero'),()=>!!SB('farm'),{pre:close})]:town()),A('เปิด ฟาร์ม','หมวดบริหารเมือง → ฟาร์ม',()=>SB('farm'),()=>!!Q('#fmx')),I('ฟาร์ม','ปลูกพืช เลี้ยงสัตว์ ได้วัตถุดิบอาหารและเสบียง · ซื้อเมล็ด/สัตว์เพิ่มได้ที่ร้านในฟาร์ม',()=>Q('#fmx'))],
+ altar:()=>[...opn('altar','sac'),I('ผสานดาว & สังเวย','ผสานฮีโร่ขึ้น <b>5★</b> (3★→4★ โอกาส 65% · 4★→5★ 45% · พลาดบวกโบนัส +5%) · เมื่อถึง <b>Lv.MAX + 5★</b> จึงประกอบพิธีสังเวยเลื่อนเกรดได้ (เตือน: ล้มเหลวตายถาวร)',null)]};
 function use(k){if(k==='restaurant')return C.food;return{n:BN(k),S:()=>UX[k]?UX[k]():[I(BN(k),TX[k]||'',null)]}}
-C.food={n:'ร้านอาหาร',S:()=>{giveFood();const f0=k=>tr(()=>(S.fs||{})[k]|0,0),b0=f0('bread'),d0=f0('boil'),g=tr(()=>(S.mats.grain|0)>=2,false),w=tr(()=>(S.mats.fwater|0)>=1,false);return[
+
+C.food={n:'ร้านอาหาร · ทำอาหาร',S:()=>{giveFood();const f0=k=>tr(()=>(S.fs||{})[k]|0,0),b0=f0('bread'),d0=f0('boil'),g=tr(()=>(S.mats.grain|0)>=2,false),w=tr(()=>(S.mats.fwater|0)>=1,false);return[
  A('แตะ ฮีโร่','',()=>NAV('hero'),()=>tab==='heroes'||!!SB('h_act'),{pre:close}),
  A('เปิด ฮีโร่ประจำการ','',()=>SB('h_act')||BT(/^ประจำการ/,'#pn'),()=>tab==='heroes'&&sub==='act'),
- A('ให้ฮีโร่ทำ ร้านอาหาร','เลือก <b>ร้านอาหาร</b> ในช่องงาน · คนนี้จะเป็นพ่อครัว',()=>Q('#pn select[onchange^="setJob("]'),()=>actH().some(h=>h.job==='restaurant')),
+ A('ให้ฮีโร่ทำ ร้านอาหาร','เลือก <b>ร้านอาหาร</b> ในช่องงาน · คนนี้จะเป็นพ่อครัวประจำล็อบบี้',()=>Q('#pn select[onchange^="setJob("]'),()=>actH().some(h=>h.job==='restaurant')),
  A(`แตะ ${MGN('kitchen')}`,'',()=>NAV(MG('kitchen')),()=>!!SB('kitchen')),
  A('เปิด ห้องครัว','',()=>SB('kitchen'),()=>!!Q('#kitchen')),
  A('แตะ อาหารประจำวัน','',()=>BT(/^อาหารประจำวัน$/,'#kitchen'),()=>!!Q(`#kitchen [onclick="FD11cook('bread',1)"]`)),
  g?A('ทำ ขนมปัง ×1','ใช้วัตถุดิบที่ได้จากบทสอน',()=>Q(`#kitchen [onclick="FD11cook('bread',1)"]`),()=>f0('bread')>b0):I('ทำอาหาร','กด ทำ ×1 · ใช้วัตถุดิบจากคลัง',()=>Q('#kitchen [onclick^="FD11cook("]')),
  A('แตะ เครื่องดื่ม','',()=>BT(/^เครื่องดื่ม$/,'#kitchen'),()=>!!Q(`#kitchen [onclick="FD11cook('boil',1)"]`)),
  w?A('ทำ น้ำต้มสุก ×1','',()=>Q(`#kitchen [onclick="FD11cook('boil',1)"]`),()=>f0('boil')>d0):I('ทำเครื่องดื่ม','กด ทำ ×1',()=>Q('#kitchen [onclick^="FD11cook("]')),
- I('ทำเองทุกชั่วโมง','กด 🤖 ให้พ่อครัวทำเก็บไว้ · ฮีโร่เดินมากินเอง',()=>Q('#kitchen [onclick^="AU12t("]')),
- I('อย่าให้ขาด','ไม่มีของกิน = หิว → อดอยาก → <b>ตาย</b>',null)]}};
-// ---- ระบบที่ปลดตามหอคอย
-const FT={warp:{n:'มิติวาร์ป',k:'warp',d:'ส่งทีมหาวัสดุ ล่าสัตว์ ขุดแร่ ล่าบอส · ไปบ่อยเกิน = อ่อนล้า'},fish:{n:'ตกปลา',k:'fish',d:'ได้ปลาเป็นวัตถุดิบ · ผ่าท้องปลาอาจได้หินรูน'},
- guild:{n:'กิลด์',k:'guild',d:'บริจาค ทำเควส ตีบอสกิลด์ร่วมกัน · ต้องเข้าสู่ระบบ'},hub:{n:'ลอบบี้รวม',k:'hub',d:'เมืองของผู้เล่นทุกคน · ตั้งแผงขายของ ท้าดวล · ต้องออนไลน์'}};
-const feat=k=>{const f=FT[k];return f&&{n:f.n,S:()=>[A(window.SS59?.ui?'แตะ ผจญภัย':'แตะ ต่อสู้','',()=>NAV('war'),()=>!!SB(f.k),{pre:close}),I(f.n,f.d,()=>SB(f.k))]}};
-// ---- หน้าที่เปิดครั้งแรก (แตะการ์ดเมนูครั้งแรก) → บทสั้นบนหน้านั้น
+ I('ทำเองทุกชั่วโมง','กด 🤖 ให้พ่อครัวทำเก็บไว้อัตโนมัติ · ฮีโร่จะเดินมากินเองเมื่อหิว',()=>Q('#kitchen [onclick^="AU12t("]')),
+ I('อย่าให้ของกินขาด','ไม่มีอาหาร/น้ำ = หิว → อดอยาก → <b>ตาย</b> · คอยดูกระดิ่งเตือนด้านบนเสมอ',null)]}};
+
+// ---- ระบบผจญภัย & ออนไลน์ (รวมโหมดใหม่ครบ) ----
+const FT={
+ warp:{n:'มิติวาร์ป',k:'warp',g:'war',d:'ส่งทีมออกไปล่าสัตว์ ขุดแร่ หาสมบัติ และล่าบอส · ไปถี่เกินไปฮีโร่จะอ่อนล้า'},
+ fish:{n:'ตกปลา',k:'fish',g:'war',d:'ตกปลาเป็นวัตถุดิบทำอาหาร · ผ่าท้องปลาหายากมีโอกาสได้หินรูน'},
+ mwave:{n:'🌊 Monster Wave',k:'mwave',g:'war',d:'โหมดป้องกันคลื่นมอนสเตอร์ (เข้าได้ 2 ครั้ง/สัปดาห์) จัดทีม 5 คน + กระเป๋าสนับสนุน ×2 · มีปุ่มเร่งความเร็ว <b>1× / 2×</b> และซูมกล้อง <b>1× / 2× / 4×</b> ด้านบน'},
+ bounty63:{n:'🎯 ล่าค่าหัว & ของต้องสาป',k:'bounty63',g:'war',d:'รับใบประกาศล่าค่าหัวเพื่อเก็บเศษคำสาปและรางวัลพิเศษ · หลอมอาวุธต้องสาปสุดโหดได้ที่กระดานนี้'},
+ guild:{n:'กิลด์ & สงครามกิลด์',k:'guild',g:'war',d:'บริจาค อัปสกิลกิลด์ ซื้อของร้านกิลด์ ตีบอสกิลด์ และลง<b>สงครามกิลด์</b>ร่วมกับเพื่อนร่วมกิลด์ (ต้องเข้าสู่ระบบ)'},
+ hub:{n:'ลอบบี้รวม & ท้าดวลสด',k:'hub',g:'war',d:'เมืองรวมผู้เล่นทุกคน · ตั้งแผงขายของครบทุกหมวด และ<b>ท้าดวลสด 1v1</b> โชว์สกิลกันกลางลานได้ทันที (ต้องออนไลน์)'}};
+const feat=k=>{const f=FT[k];return f&&{n:f.n,S:()=>[A(f.g==='war'?(window.SS59?.ui?'แตะ ผจญภัย':'แตะ ต่อสู้'):'แตะ เมนู','',()=>NAV(f.g||'war'),()=>!!SB(f.k),{pre:close}),I(f.n,f.d,()=>SB(f.k))]}};
+
+// ---- หน้าที่เปิดครั้งแรก (แตะการ์ดเมนูครั้งแรก) → บทสั้นบนหน้านั้น ----
 const PG=()=>Q('#sheet>.card')||Q('#pn');
-const XP={daily:['ภารกิจประจำวัน',[['ภารกิจประจำวัน','ทำครบรับรางวัล · รีเซ็ตทุกวัน'],['ล็อกอินต่อเนื่อง','เข้าเกมทุกวัน รางวัลเพิ่มขึ้น']]],
- workers:['จัดการคนงาน',[['จัดการคนงาน','ย้ายงานหลายคนพร้อมกัน · ★ = ถนัด']]],
- bbuff:['บัฟอาคาร',[['บัฟอาคาร','โบนัสที่ได้จากระดับอาคาร']]],
- tower:['ทีม · กวาดชั้น',[['ทีมบุก','ใช้กวาดชั้น · ได้ EXP ตอนออฟไลน์'],['ทีมป้องกัน','ออกสู้เมื่อล็อบบี้ถูกบุก'],['กวาดชั้น','ชั้นที่ผ่านแล้ว รับของทันที ไม่มีใครตาย']]],
- arena:['อารีน่า',[['อารีน่า','ประลองทีมกับผู้เล่นอื่น · แพ้แค่สลบ ไม่ตาย']]],
- invp:['บุกล็อบบี้ผู้เล่น',[['บุกล็อบบี้','ปล้นทรัพยากร · อีกฝ่ายตั้งทีมป้องกันไว้']]],
- ibot:['บุกล็อบบี้ NPC',[['บุกล็อบบี้ NPC','ฝึกบุกกับล็อบบี้ของ NPC']]],
- raid:['Raid Boss',[['Raid Boss','ตีบอสร่วมกันทั้งเซิร์ฟ · รางวัลตามดาเมจ']]],
- pets:['สัตว์เลี้ยง',[['สัตว์เลี้ยง','ให้ฮีโร่พาไป เพิ่มค่าสถานะ']]],
- sac:['สังเวย & เกิดใหม่',[['สังเวย','แลกฮีโร่เพื่อเพิ่มพลังคนอื่น'],['เกิดใหม่','รีเซ็ตเลเวล รับโบนัสถาวร']]],
- elem:['ตารางธาตุ',[['ตารางธาตุ','ธาตุที่ชนะทางตีแรงขึ้น โดนเบาลง']]],
- market:['ตลาดกลาง',[['ตลาดกลาง','ซื้อขายของกับผู้เล่นอื่น']]],auction:['ประมูล',[['ประมูล','ประมูลของหายากตามเวลา']]],bm:['ตลาดมืด',[['ตลาดมืด','พ่อค้าขายของสุ่ม เปลี่ยนตามเวลา']]],
- asalv:['แยกชิ้นส่วน',[['แยกชิ้นส่วนหลายชิ้น','เลือกเกรด แล้วแยกของที่ไม่ใช้เป็นวัสดุ']]],
- g_wpn:['สุ่มอาวุธ',[['ตู้สุ่มอาวุธ','อาวุธพิเศษมีสกิลติดอาวุธ']]],g_arm:['สุ่มเกราะ',[['ตู้สุ่มเกราะ','เกราะมีโอกาสได้หลบหลีก']]],g_acc:['สุ่มเครื่องประดับ',[['ตู้สุ่มเครื่องประดับ','มีโอกาสได้คุณสมบัติพิเศษ']]],g_pet:['สุ่มสัตว์เลี้ยง',[['ตู้สุ่มสัตว์เลี้ยง','สัตว์เลี้ยงช่วยเพิ่มค่าสถานะ']]],g_rune:['สุ่มรูน',[['ตู้สุ่มรูน','สุ่มรูนค่าสถานะและรูนสกิลไว้สวมให้ฮีโร่']]],g_aura:['สุ่มออร่า',[['ตู้สุ่มออร่า','สกิลออร่ากดใช้ บัฟพลังให้ฮีโร่ที่สวมใส่']]],inv_rune:['คลังรูน',[['คลังรูน','ดู หลอม และสลักรูนทั้งหมดได้ที่นี่']]],inv_aura:['ออร่า',[['คลังออร่า','ดูและติดตั้งออร่าให้ฮีโร่ได้ที่นี่']]],
- col:['สมุดสะสม',[['สมุดสะสม','สะสมครบได้โบนัส']]],lore:['บันทึกตำนาน',[['บันทึกตำนาน','เรื่องราวหอคอยและช่วงเวลาสำคัญของฮีโร่']]],log:['บันทึกเหตุการณ์',[['บันทึกเหตุการณ์','ย้อนดูทุกอย่างที่เกิดขึ้น']]],tomb:['สุสาน',[['สุสาน','ฮีโร่ที่ตาย · ชุบชีวิตได้']]]};
+const XP={
+ daily:['ภารกิจ & ล็อกอิน 7/30 วัน',[['ภารกิจประจำวัน','ทำภารกิจครบรับรางวัลและเพชรฟรีทุกวัน · รีเซ็ตทุกเที่ยงคืน'],['ล็อกอิน 7 วัน & รายเดือน 30 วัน','ล็อกอิน 7 วันรับครั้งเดียวไม่รีเซ็ต · สลับแท็บ <b>รายเดือน 30 วัน</b> (วนใหม่ทุกวันที่ 1 ขาดวันไม่รีเซ็ต · วันที่ 29 ได้รูน A · วันที่ 30 ได้ฮีโร่ <b>UR+</b>!)']]],
+ workers:['จัดการคนงาน',[['จัดการคนงาน','ย้ายงานฮีโร่หลายคนพร้อมกันได้ในหน้าเดียว · <b>★ = งานที่ถนัด</b>']]],
+ bbuff:['บัฟอาคาร',[['บัฟอาคาร','ดูโบนัสทั้งหมดที่ล็อบบี้ได้รับจากระดับอาคารแต่ละหลัง']]],
+ tower:['ทีม · กวาดชั้น',[['ทีมบุก','ใช้กวาดชั้นหอคอย และช่วยฟาร์ม EXP อัตโนมัติตอนออฟไลน์'],['ทีมป้องกัน','ออกสู้ปกป้องล็อบบี้เมื่อถูกผู้เล่นอื่นบุก'],['กวาดชั้น (ปลอดภัย 100%)','ชั้นที่ผ่านแล้วกดกวาดชั้นรับของได้ทันที ไม่มีใครตาย']]],
+ arena:['อารีน่า',[['อารีน่า','ประลองทีมกับผู้เล่นอื่นเพื่อไต่อันดับ · แพ้แค่สลบ ไม่ตายถาวร']]],
+ invp:['บุกล็อบบี้ผู้เล่น',[['บุกล็อบบี้ผู้เล่น','ส่งทีมบุกปล้นทรัพยากรผู้เล่นอื่น · อย่าลืมจัดทีมป้องกันล็อบบี้ตัวเองไว้ด้วย']]],
+ ibot:['บุกล็อบบี้ NPC',[['บุกล็อบบี้ NPC','ฝึกบุกและฟาร์มทรัพยากรกับล็อบบี้ของ NPC']]],
+ raid:['Raid Boss',[['Raid Boss','ช่วยกันตีบอสยักษ์ทั้งเซิร์ฟเวอร์ · ยิ่งทำดาเมจสูง ยิ่งได้รางวัลใหญ่']]],
+ pets:['สัตว์เลี้ยง',[['สัตว์เลี้ยง','ผูกสัตว์เลี้ยงให้ฮีโร่พาไปรบ ช่วยเพิ่มค่าสถานะและสกิลเสริมให้ทั้งตัวฮีโร่']]],
+ sac:['ผสานดาว · สังเวย · เกิดใหม่',[['ผสานดาวฮีโร่ (1★→5★)','ใช้ฮีโร่ซ้ำช่วยผสานดาวเพิ่มพลัง · 3★→4★ โอกาส 65%, 4★→5★ 45% (พลาดได้โบนัส +5% สะสม)'],['สังเวยเลื่อนเกรด & เกิดใหม่','ต้องถึง <b>Lv.MAX + 5★</b> ก่อนจึงทำพิธีสังเวยเลื่อนเกรดได้ · <b style="color:var(--bad)">เตือน: หากพิธีล้มเหลว ฮีโร่จะตายถาวร</b>']]],
+ trauma63:['ฟื้นฟูจิตใจ & บาดแผล',[['ฟื้นฟูจิตใจ & บาดแผล','ฮีโร่ที่ผ่านศึกหนักหรือสูญเสียเพื่อนอาจเกิดบาดแผลทางใจ/ความเครียด · ส่งมารักษาและล้างคำสาปอุปกรณ์ได้ที่คลินิกนี้']]],
+ elem:['ตารางธาตุ',[['ตารางธาตุ','ธาตุที่ชนะทางจะโจมตีแรงขึ้นและรับดาเมจเบาลง · ดูธาตุศัตรูก่อนจัดทีมหอคอยเสมอ']]],
+ market:['ตลาดกลาง',[['ตลาดกลาง','ตั้งขายและซื้อของจากผู้เล่นคนอื่นในเซิร์ฟเวอร์']]],
+ auction:['ประมูล',[['ประมูล','ประมูลไอเท็มหายากแข่งกับผู้เล่นอื่นตามเวลาที่กำหนด']]],
+ bm:['ตลาดมืด',[['ตลาดมืด','พ่อค้าลึกลับขายของหายากแบบสุ่ม เปลี่ยนรายการทุก 10 วันในเกม']]],
+ asalv:['แยกชิ้นส่วน',[['แยกชิ้นส่วนหลายชิ้น','เลือกเกรดอุปกรณ์ที่ไม่ใช้ แล้วแยกเป็นวัสดุพร้อมกันทีเดียวได้']]],
+ g_wpn:['สุ่มอาวุธ (การันตี 250)',[['ตู้สุ่มอาวุธ','อาวุธระดับสูงมีสกิลติดอาวุธและค่าคริพิเศษ · สุ่มครบ 250 ครั้งการันตีเกรด A ขึ้นไป']]],
+ g_arm:['สุ่มเกราะ (การันตี 250)',[['ตู้สุ่มเกราะ','ชุดเกราะมีโอกาสติดค่าหลบหลีกพิเศษ · สุ่มครบ 250 ครั้งการันตีเกรด A ขึ้นไป']]],
+ g_acc:['สุ่มเครื่องประดับ (การันตี 250)',[['ตู้สุ่มเครื่องประดับ','มีโอกาสติดคุณสมบัติพิเศษหายาก · สุ่มครบ 250 ครั้งการันตีเกรด A ขึ้นไป']]],
+ g_pet:['สุ่มสัตว์เลี้ยง (การันตี 250)',[['ตู้สุ่มสัตว์เลี้ยง','สุ่มสัตว์เลี้ยงคู่ใจช่วยเพิ่มพลังฮีโร่ · ครบ 250 ครั้งการันตี SSR ขึ้นไป']]],
+ g_rune:['สุ่มรูน (การันตี 250)',[['ตู้สุ่มรูน','สุ่มรูนค่าสถานะ กันสถานะ และรูนสกิลไว้สวมให้ฮีโร่ · ครบ 250 ครั้งการันตีเกรด A ขึ้นไป']]],
+ g_aura:['สุ่มออร่า (การันตี 250)',[['ตู้สุ่มออร่า','สกิลออร่ากดใช้เพื่อบัฟพลังให้ฮีโร่ที่สวมใส่ · ครบ 250 ครั้งการันตีเกรด A ขึ้นไป']]],
+ inv_rune:['คลังรูน',[['คลังรูน','ดู หลอมอัปเกรด และสลักรูนทั้งหมดได้ที่นี่']]],
+ inv_aura:['ออร่า',[['คลังออร่า','ดูและติดตั้งออร่าให้ฮีโร่แต่ละคนได้ที่นี่']]],
+ col:['สมุดสะสม',[['สมุดสะสม','สะสมฮีโร่และไอเท็มครบเซ็ตเพื่อรับโบนัสค่าสถานะถาวรทั้งบัญชี']]],
+ lore:['บันทึกตำนาน',[['บันทึกตำนาน','อ่านเรื่องราวหอคอยและช่วงเวลาสำคัญของฮีโร่ในล็อบบี้']]],
+ log:['บันทึกเหตุการณ์',[['บันทึกเหตุการณ์','ย้อนดูประวัติเหตุการณ์ การต่อสู้ และการอัญเชิญทั้งหมด']]],
+ tomb:['สุสาน',[['สุสาน','รวมรายชื่อฮีโร่ที่เสียชีวิต · สามารถทำพิธีชุบชีวิตกลับมาได้จากที่นี่']]]};
 const xpage=k=>{const x=XP[k];return x&&{n:x[0],S:()=>x[1].map(([a,b],i)=>I(a,b,i?null:PG))}};
 document.addEventListener('click',e=>{tr(()=>{const c=e.target.closest&&e.target.closest('#sbn .hbc,#sbn .sbc,.menu59 .link59,.quick59 .link59');const k=c&&c.dataset.k;if(!k||!XP[k]||U.on||st().d['x_'+k]||!st().d.start)return;st().d['x_'+k]=1;sv();setTimeout(()=>{if(!U.on)T3.play('x_'+k)},350)})},true);
-// 2.14.2 หน้าต่างแถบล่างถูกยกให้อยู่เหนือทุกอย่างที่เปิดอยู่ (1.33.1) รวมการ์ดบทสอน (z 82) → การ์ดถูกบัง มองไม่เห็นว่าต้องกดอะไร (หน้าเลือกทีมหอคอย ฯลฯ)
-// คิดลำดับใหม่โดยไม่นับชิ้นของบทสอน
+
+// 2.14.2 คิด z-index ของ #sheet โดยไม่ให้ทับการ์ดบทสอน
 {const UI_ID={uitM:1,uitH:1,uitC:1,t3gh:1,uitip:1,sheet:1,toast:1};const top=()=>{let z=60;for(const el of document.body.children){if(UI_ID[el.id]||el.hidden||el.tagName==='SCRIPT')continue;const cs=getComputedStyle(el);if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden')continue;const zi=parseInt(cs.zIndex)||0;if(zi>=z&&zi<9000)z=zi+1}return z};
  const _o=G.openSheet;if(typeof _o==='function')G.openSheet=function(){const r=_o.apply(this,arguments);tr(()=>{const sh=$('sheet'),z=parseInt(sh.style.zIndex)||0;if(z>=80){const z2=top();if(z2<z){sh.style.zIndex=z2;const t=$('toast');if(t)t.style.zIndex=Math.max(80,z2+1)}}});return r}}
-// ---------------- เล่น / คิว ----------------
+
+// ---------------- เล่น / คิว (รวมลูปพื้นหลังเหลือ 1 ตัว ไม่หน่วง) ----------------
 const T3=G.TUT3={on:1,C,NX,dbg:()=>({MS0,mats:tr(()=>S.mats,{}),gold:tr(()=>S.gold,0)})};
 const getC=id=>id.startsWith('b_')?build(id.slice(2)):id.startsWith('u_')?use(id.slice(2)):id.startsWith('f_')?feat(id.slice(2)):id.startsWith('x_')?xpage(id.slice(2)):C[id];
 let chain=false;
-// 2.14.2 ปิดหน้าต่างอาคารเต็มจอที่ค้างจากบทก่อน (ห้องครัว โรงตีเหล็ก ห้องปรุงยา บาร์ ฟาร์ม) ไม่งั้นบังเมนูล่าง กดตามบทใหม่ไม่ได้
 const OVX={kitchen:'closeKitchen',forge:'closeForge',brew:'closeBrew',innbar:'closeInnBar'};
 const closeAll=()=>{tr(()=>{closeSheet()});for(const k in OVX)tr(()=>{const e=$(k);if(vis(e)&&typeof G[OVX[k]]==='function')G[OVX[k]]()});tr(()=>{const f=$('fmx');if(vis(f)){const b=f.querySelector('.fxb');if(b)b.click()}})};
 T3.play=function(id,ch){const c=getC(id);if(!c)return;closeAll();const S2=tr(()=>c.S(),[]);if(!S2.length)return;chain=!!ch;if(typeof scr==='undefined'||scr!=='game')return;if(U.on)tr(()=>U.stop());U.paused=0;U.c={id:'t3_'+id,n:c.n,i:'help',S:S2,_t3:id,_after:c.after};U.i=-1;U.on=1;U.mv(1)};
 U.onStop=(done,c)=>{if(!c||!c._t3)return;const id=c._t3;if(done){st().d[id]=1;sv()}
- const nx=done&&c._after?c._after():null;if(nx){setTimeout(()=>T3.play(nx),220);return}
- if(done&&chain&&NX[id])setTimeout(()=>T3.play(NX[id],1),200);else if(chain&&!done){chain=false;tr(()=>toast('ดูบทสอนซ้ำได้ที่ เมนู → บทสอน'))}};
-// คิวบทสอน: รอจนไม่มีบทสอนอื่นทำงาน ไม่มีหน้าต่างเปิด และไม่ได้อยู่ในหอคอย/การต่อสู้ (ไม่แทรกบทที่กำลังสอน)
+ const nx=done&&c._after?c._after():null;if(nx){setTimeout(()=>T3.play(nx),200);return}
+ if(done&&chain&&NX[id])setTimeout(()=>T3.play(NX[id],1),180);else if(chain&&!done){chain=false;tr(()=>toast('ดูบทสอนซ้ำได้ที่ ระบบ → บทสอน'))}};
+
 const QQ=[];const q=fn=>{QQ.push(fn)};
-setInterval(()=>{if(!QQ.length||U.on)return;if(!tr(()=>scr==='game'&&$('sheet').hidden&&!(G.DG&&DG.busy&&DG.busy())&&!(typeof B!=='undefined'&&B),false))return;if(G.TWM&&TWM._ql&&TWM._ql())return;tr(QQ.shift())},1200);
-// ผู้เล่นใหม่ (หลังแต่งภูต) → ลำดับบทสอนเริ่มต้น
+const BK=['restaurant','altar','infirmary','smith','train','mine','deco'];
+let bgTick=0;
+setInterval(()=>{
+ if(typeof scr==='undefined'||scr!=='game'||!S||U.on)return;
+ if(tr(()=>(G.DG&&DG.busy&&DG.busy())||(typeof B!=='undefined'&&B)||(G.TWM&&TWM._ql&&TWM._ql()),false))return;
+ // 1) รันคิวบทสอนเมื่อหน้าจอว่าง
+ if(QQ.length&&tr(()=>$('sheet').hidden,false)){tr(QQ.shift());return}
+ // 2) ตรวจอาคารปลดล็อกทุก ~5 วิ (เบามาก ไม่รันซ้ำเมื่อสร้างครบแล้ว)
+ if((++bgTick)%2!==0)return;
+ tr(()=>{
+  const s=st();
+  if(!s.d.start){
+   for(const k of BK){if(S.b[k]>0||s.g['bc_'+k])continue;if(!tr(()=>UNLOK(k),false))continue;const c=tr(()=>m52_bq(k),null);if(!c||!Object.keys(c).length)continue;gift('bc_'+k,()=>{for(const x in c)add(x,c[x])},`ได้วัสดุและทองสำหรับสร้าง ${BN(k)} ครั้งแรก`);break}
+  }else{
+   for(const k of BK){if(S.b[k]>0||s.d['b_'+k]||s.q==='b_'+k)continue;if(!tr(()=>UNLOK(k),false))continue;s.q='b_'+k;q(()=>{s.q=0;if(S.b[k]>0||s.d['b_'+k])return;s.d['b_'+k]=1;sv();T3.play('b_'+k)});break}
+  }
+ });
+},2500);
+
 T2.start=()=>T3.play('start',1);
-// สร้างอาคารครั้งแรก → บทใช้อาคาร (ถ้าไม่ได้มาจากบทสร้างอาคาร)
 T2.bld=k=>{const id=k==='restaurant'?'food':'u_'+k;if(st().d[id])return;st().d[id]=1;sv();q(()=>T3.play(id))};
 T2.feat=k=>{if(st().d['f_'+k])return;q(()=>T3.play('f_'+k))};
-// ปลดอาคารแล้วยังไม่สร้าง → บทสร้างอาคาร (ครั้งเดียวต่ออาคาร)
-const BK=['restaurant','altar','infirmary','smith','train','mine','deco'];// 2.50.9 แท่นบูชาปลดชั้น 2 → เรียงตามชั้นปลด
-// 2.50.5 ผู้เล่นที่ปิดบทสอนแรก (st().d.start ไม่ถูกตั้ง) ไม่เคยได้บทสร้างอาคาร → ไม่ได้วัสดุ/ทองสำหรับสร้างครั้งแรก (ทองเริ่มต้น 0) → สร้างอะไรไม่ได้เลยแม้ปลดแล้ว (ผู้เล่นแจ้ง)
-//   ตอนนี้: ยังเคารพการปิดบทสอน (ไม่เด้งบทสอน) แต่ให้ของสำหรับสร้างครั้งแรกของอาคารที่ปลดแล้ว เท่ากับที่บทสอนให้ (gift 'bc_'+k ครั้งเดียวต่อบัญชี)
-setInterval(()=>{tr(()=>{if(typeof scr==='undefined'||scr!=='game'||!S||U.on||st().d.start)return;for(const k of BK){if(S.b[k]>0||st().g['bc_'+k])continue;if(!tr(()=>UNLOK(k),false))continue;const q=tr(()=>m52_bq(k),null);if(!q||!Object.keys(q).length)continue;gift('bc_'+k,()=>{for(const x in q)add(x,q[x])},`ได้วัสดุและทองสำหรับสร้าง ${BN(k)} ครั้งแรก`);break}})},5000);
-setInterval(()=>{tr(()=>{if(typeof scr==='undefined'||scr!=='game'||!S||U.on||!st().d.start)return;if(G.DG&&DG.busy&&DG.busy())return;
- for(const k of BK){if(S.b[k]>0||st().d['b_'+k]||st().q==='b_'+k)continue;if(!tr(()=>UNLOK(k),false))continue;st().q='b_'+k;q(()=>{st().q=0;if(S.b[k]>0||st().d['b_'+k])return;st().d['b_'+k]=1;sv();T3.play('b_'+k)});break}})},4000);
-// ---------------- หน้ารวมบทสอน ----------------
-const ROWS=[['start','เริ่มต้น'],['hero','ฮีโร่'],['job','จัดงาน'],['equip','สวมอุปกรณ์'],['skill','สกิล · ย่อยคัมภีร์'],['gacha','อัญเชิญ'],['box','ส่งฮีโร่เข้าล็อบบี้'],['tower','หอคอย'],['food','ร้านอาหาร · ทำอาหาร']];
-T3.center=function(){const D=st().d,row=(id,n,lk)=>`<button class="sr${lk?' lk':''}" ${lk?'disabled':''} onclick="TUT3.play('${id}')"><span><b>${n}</b>${lk?`<small>${lk}</small>`:''}</span>${D[id]?'✓':'›'}</button>`;
+
+// ---------------- ศูนย์รวมบทสอน (มีช่องค้นหา + จัดหมวดชัดเจน) ----------------
+const ROWS=[['start','เริ่มต้นเอาตัวรอด'],['hero','รู้จักฮีโร่ & พรสวรรค์'],['job','จัดงานหาทรัพยากร'],['equip','สวมอุปกรณ์'],['skill','สกิล & ย่อยคัมภีร์'],['gacha','อัญเชิญฮีโร่ & การันตี'],['box','ส่งฮีโร่เข้าล็อบบี้'],['tower','หอคอย (เนื้อเรื่องหลัก)'],['food','ร้านอาหาร · ทำอาหาร'],['power','วิธีปั้นพลังให้ผ่านหอคอย'],['htalent','✦ พรสวรรค์ซ่อนเร้น']];
+T3.filter=q=>{const v=String(q||'').trim().toLowerCase();document.querySelectorAll('#t3list .sr').forEach(b=>{b.style.display=!v||(b.dataset.q||'').includes(v)?'':'none'})};
+T3.center=function(){const D=st().d,row=(id,n,lk)=>`<button class="sr${lk?' lk':''}" data-q="${(n+' '+id).toLowerCase()}" ${lk?'disabled':''} onclick="TUT3.play('${id}')"><span><b>${n}</b>${lk?`<small>${lk}</small>`:''}</span>${D[id]?'✓':'›'}</button>`;
  const bl=Object.keys(TX).map(k=>row('u_'+k,BN(k),tr(()=>S.b[k]>0,false)?'':'ยังไม่ได้สร้าง')).join('');
- const fl=Object.keys(FT).map(k=>row('f_'+k,FT[k].n,'')).join('')+Object.keys(XP).map(k=>row('x_'+k,XP[k][0],'')).join('');
- openSheet(`<div class="row"><b style="font:700 18px var(--fh)">บทสอน</b><button class="btn g s" onclick="closeSheet()">✕</button></div>
- <p class="lg" style="margin:2px 0 8px">กดทำตามบนจอจริง · ✓ = ทำแล้ว</p><button class="btn" style="width:100%;margin-bottom:8px" onclick="TUT3.play('start',1)">▶ เริ่มใหม่ตั้งแต่ต้น</button>
- <div class="sec">พื้นฐาน</div><div style="display:grid;gap:6px">${ROWS.map(r=>row(r[0],r[1],r[0]==='food'&&!tr(()=>S.b.restaurant>0,false)?'สร้างร้านอาหารก่อน':'')).join('')}</div>
- <div class="sec">อาคาร</div><div style="display:grid;gap:6px">${bl}</div><div class="sec">ระบบอื่น</div><div style="display:grid;gap:6px">${fl}</div>`)};
+ const fl=Object.keys(FT).map(k=>row('f_'+k,FT[k].n,'')).join('');
+ const xl=Object.keys(XP).map(k=>row('x_'+k,XP[k][0],'')).join('');
+ openSheet(`<div class="row"><b style="font:700 18px var(--fh)">📖 ศูนย์รวมบทสอน</b><button class="btn g s" onclick="closeSheet()">✕</button></div>
+ <p class="lg" style="margin:2px 0 8px">กดทำตามบนจอจริง · ✓ = ทำแล้ว · กด "ข้ามบท" ได้ตลอดเวลา</p>
+ <button class="btn" style="width:100%;margin-bottom:8px" onclick="TUT3.play('start',1)">▶ เริ่มสอนผู้เล่นใหม่ตั้งแต่ต้น</button>
+ <input type="search" placeholder="🔍 ค้นหาบทสอน เช่น พรสวรรค์, หอคอย, ตีบวก, ผสานดาว..." oninput="TUT3.filter(this.value)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px 10px;border-radius:8px;border:1px solid #6a5038;background:#120d14;color:#fff;font-size:13px">
+ <div id="t3list">
+  <div class="sec">พื้นฐานผู้เล่นใหม่</div><div style="display:grid;gap:6px">${ROWS.map(r=>row(r[0],r[1],r[0]==='food'&&!tr(()=>S.b.restaurant>0,false)?'สร้างร้านอาหารก่อน':'')).join('')}</div>
+  <div class="sec">อาคารในล็อบบี้</div><div style="display:grid;gap:6px">${bl}</div>
+  <div class="sec">โหมดผจญภัย & ออนไลน์</div><div style="display:grid;gap:6px">${fl}</div>
+  <div class="sec">ระบบเสริม & ตู้สุ่ม</div><div style="display:grid;gap:6px">${xl}</div>
+ </div>`)};
 T2.center=T3.center;
 setTimeout(()=>{tr(()=>{U.center=T3.center;U.play=id=>typeof id==='string'&&getC(id)?T3.play(id):T3.center();U.pick=T3.center;U.course=T3.center;G.startTut=()=>T3.center()})},30);
 })();
-
 </script>
 <script>
 /* 2.13.0 (claude-c) งานอาคารแบบรอบเวลา (เจ้าของสั่ง 30 พ.ย. 2569)
