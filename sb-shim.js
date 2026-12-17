@@ -268,15 +268,17 @@
   function mkDb(){return{doc:function(p){return wrapDoc(p)},collection:function(p){if(p==='accounts')return accountsColl();if(p==='arena')return arenaColl();if(p==='arena_hits')return hitsColl();return colRef(p)}}}
   function mkUser(){return{id:async function(){return uid()},isOwner:async function(){return !!window.GAME_OWNER_UID&&uid()===window.GAME_OWNER_UID},canEdit:async function(){return !!window.GAME_OWNER_UID&&uid()===window.GAME_OWNER_UID},can:async function(){return true}}}
   // ---------- ผู้เล่นออนไลน์ & แชทสด (Realtime presence/broadcast) ----------
-  function mkRoom(){var pres={},sent='',peersCb=[],chatCb=[],ch=null,gen=0,rt=null;
+  function mkRoom(){var pres={},sent='',peersCb=[],chatCb=[],ch=null,gen=0,rt=null,et=null,ht=null,untr=false;
     var norm=function(p){var o=Object.assign({},p||{});delete o.g;return o};
-    var emit=function(){var st=ch?ch.presenceState():{},peers=Object.keys(st).map(function(k){var x=(st[k]&&st[k][0])||{};return{peer:k,isMe:k===me,kind:'viewer',presence:x.p||{}}});
+    var emitNow=function(){var st=ch?ch.presenceState():{},peers=Object.keys(st).map(function(k){var x=(st[k]&&st[k][0])||{};return{peer:k,isMe:k===me,kind:'viewer',presence:x.p||{}}});
       if(!peers.some(function(x){return x.isMe}))peers.push({peer:me,isMe:true,kind:'viewer',presence:pres});peersCb.forEach(function(f){try{f({peers:peers})}catch(e){}})};
-    var track=function(force){var j=JSON.stringify(pres);if(!conn||!ch||(!force&&j===sent))return;sent=j;var c0=ch;presCall('room',function(){return c0.track({p:pres,t:snow()})})};
+    var emit=function(now){if(now){clearTimeout(et);et=null;emitNow();return}if(et)return;et=setTimeout(function(){et=null;emitNow()},350)};
+    var track=function(force){if(document.visibilityState==='hidden'&&!force)return;var j=JSON.stringify(pres);if(!conn||!ch||(!force&&!untr&&j===sent))return;sent=j;untr=false;var c0=ch;presCall('room',function(){return c0.track({p:pres,t:snow()})})};
+    document.addEventListener('visibilitychange',function(){clearTimeout(ht);if(document.visibilityState==='hidden'){ht=setTimeout(function(){if(document.visibilityState==='hidden'&&conn&&ch&&!untr){untr=true;var c0=ch;presCall('room',function(){return c0.untrack()})}},60000)}else if(untr&&conn&&ch){track(1)}});
     var build=function(){var x=sb.channel('room',{config:{presence:{key:me},broadcast:{self:false}}});ch=x;gen++;
-      x.on('presence',{event:'sync'},function(){if(ch===x)emit()}).on('broadcast',{event:'chat'},function(m){if(ch!==x)return;var v=m&&m.payload;if(!v||v.u===me)return;chatCb.forEach(function(f){try{f({isMe:false,sameTab:false,data:v.d})}catch(e){}})})
-        .subscribe(function(s){if(ch!==x)return;if(s==='SUBSCRIBED'){conn=true;rtr=0;clearTimeout(rt);track(1);emit()}else if(BAD[s]){conn=false;rtr++;emit();clearTimeout(rt);if(document.visibilityState==='hidden')return;var wait=Math.max(rtBackoff(s,rtr),Math.max(0,CB.until-Date.now()));rt=setTimeout(function(){if(!conn&&ch===x&&document.visibilityState!=='hidden'){try{sb.removeChannel(x)}catch(e){}build()}},wait)}})};
-    var rtr=0;build();ROOMX={fix:function(){if(!conn){rtr=0;try{sb.removeChannel(ch)}catch(e){}build()}}};
+      x.on('presence',{event:'sync'},function(){if(ch===x)emit(false)}).on('broadcast',{event:'chat'},function(m){if(ch!==x)return;var v=m&&m.payload;if(!v||v.u===me)return;chatCb.forEach(function(f){try{f({isMe:false,sameTab:false,data:v.d})}catch(e){}})})
+        .subscribe(function(s){if(ch!==x)return;if(s==='SUBSCRIBED'){conn=true;rtr=0;clearTimeout(rt);if(document.visibilityState!=='hidden')track(1);emit(true)}else if(BAD[s]){conn=false;rtr++;emit(true);clearTimeout(rt);if(document.visibilityState==='hidden')return;var wait=Math.max(rtBackoff(s,rtr),Math.max(0,CB.until-Date.now()));rt=setTimeout(function(){if(!conn&&ch===x&&document.visibilityState!=='hidden'){try{sb.removeChannel(x)}catch(e){}build()}},wait)}})};
+    var rtr=0;build();ROOMX={fix:function(){if(!conn){rtr=0;try{sb.removeChannel(ch)}catch(e){}build()}else if(untr){track(1)}}};
     return{onPeers:function(f){peersCb.push(f);return function(){}},on:function(t,f){if(t==='chat')chatCb.push(f);return function(){}},
       presence:async function(p){pres=norm(p);track(0)},emit:async function(t,d){if(t==='chat'&&conn&&ch)await ch.send({type:'broadcast',event:'chat',payload:{u:me,d:d}})},connected:function(){return conn}}}
   // ---------- เข้าสู่ระบบ ----------
