@@ -1,28 +1,31 @@
-Cloudflare Pages _headers — Survival Summoner: Pick Up!
-อัปโหลดไฟล์นี้ไว้ที่โฟลเดอร์หลัก (ระดับเดียวกับ index.html)
-หน้าหลัก: ตรวจ ETag กับเซิร์ฟเวอร์ทุกครั้ง (อัปเดตแล้วได้ไฟล์ใหม่ทันที · ถ้าไม่เปลี่ยนได้ 304 ไม่ต้องโหลดซ้ำ 9 MB)
 /
-Cache-Control: no-cache, must-revalidate
+  Cache-Control: no-cache, must-revalidate
+
 /index.html
-Cache-Control: no-cache, must-revalidate
-โมดูล JS ภายนอกที่โหลดด้วย ?v=... (แคชไว้ 7 วัน เปลี่ยน ?v= เมื่ออัปเดต)
+  Cache-Control: no-cache, must-revalidate
+
 /*.js
-Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
-ยกเว้น version.js และ config.js ให้ตรวจ ETag ทุกครั้ง (ล้างค่าจาก /*.js ด้านบนก่อน)
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
 /version.js
-! Cache-Control
-Cache-Control: no-cache, must-revalidate
+  ! Cache-Control
+  Cache-Control: no-cache, must-revalidate
+
 /config.js
-! Cache-Control
-Cache-Control: no-cache, must-revalidate
-ไฟล์ภาพและเสียง (ขนาดใหญ่และไม่ค่อยเปลี่ยน — แคชระยะยาว 30 วัน)
+  ! Cache-Control
+  Cache-Control: no-cache, must-revalidate
+
 /assets/*
-Cache-Control: public, max-age=2592000, immutable
+  Cache-Control: public, max-age=2592000, immutable
+
 /bgm/*
-Cache-Control: public, max-age=2592000, immutable
+  Cache-Control: public, max-age=2592000, immutable
+
 /*.png
-Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=604800
+
 /*.webp
-Cache-Control: public, max-age=2592000
+  Cache-Control: public, max-age=2592000
+
 /*.mp3
-Cache-Control: public, max-age=2592000
+  Cache-Control: public, max-age=2592000
