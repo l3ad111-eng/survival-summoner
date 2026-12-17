@@ -249,6 +249,29 @@
     return `<div class="ht-wrap">${multi}${html}</div>`;
   }
 
+  function badge(h) {
+    const ls = listOf(h);
+    if (!ls.length) return '';
+    ensureCss();
+    const hid = h && h.id != null ? h.id : 0;
+    const cnt = ls.length > 1 ? ` ×${ls.length}` : '';
+    return `<span class="ht-pill" onclick="event.stopPropagation();HTAL.openHero(${hid})" title="ฮีโร่พรสวรรค์ · แตะเพื่อดูรายละเอียด">✦ ฮีโร่พรสวรรค์${cnt}</span>`;
+  }
+
+  function dmBox(h) {
+    const ls = listOf(h);
+    if (!ls.length) return '';
+    ensureCss();
+    const hid = h && h.id != null ? h.id : 0;
+    return `<div class="ht-dmbox" onclick="HTAL.openHero(${hid})"><div class="ht-dmhd"><span>✦ พรสวรรค์ซ่อนเร้น (${ls.length})</span><span class="ht-dmhint">แตะเพื่อดูรายละเอียด ▸</span></div>${chips(h)}</div>`;
+  }
+
+  function summaryText(h) {
+    const ls = listOf(h);
+    if (!ls.length) return '';
+    return ls.map(t => `[${GRADES[t[1]]}] ${t[3]}`).join(', ');
+  }
+
   function fmtPct(v) {
     return Number(v).toFixed(8).replace(/\.?0+$/, '') + '%';
   }
@@ -549,7 +572,7 @@
     rollTalents, rollCount, rollGrade,
     listOf, sumFx, teamFx, smithFx, fishFx, exploreFx,
     foodSaveChance, buffDurMul, carryMul, mwaveFx,
-    chips, openHero, showRates, installHooks
+    chips, badge, dmBox, summaryText, openHero, showRates, installHooks
   };
 
   installHooks();
