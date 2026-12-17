@@ -430,7 +430,7 @@ function open(){
         ${SEL.ids.length?`<button type="button" class="btn g" style="padding:3px 8px;font-size:11px" onclick="MWAVE._clr()">ล้างทีม</button>`:''}
       </div>
     </div>
-    <div class="lg2">ของซัพพอร์ตใช้จากคลังจริง (ของที่เหลือคืนคลังเมื่อจบรอบ) · มอนไม่ดรอปของ รับรางวัลทุกๆ 5 เวฟ</div>
+    <div class="lg2">ของซัพพอร์ตใช้จากคลังจริง (ของที่เหลือคืนคลังเมื่อจบรอบ) · รับรางวัลทุกๆ 5 เวฟ (ทอง · เพชร · ผลึกเวทตีบวกไล่ระดับ 5 ขั้นตามเวฟ)</div>
 
     <div class="slots">${[0,1,2,3,4].map(slot).join('')}</div>
     ${foc||(SEL.ids.length?'':'<div class="lg2" style="margin:2px 0 8px">แตะการ์ดฮีโร่ด้านล่างเพื่อจัดเข้าทีม (สูงสุด 5 ตัว) แล้วแตะช่องทีมเพื่อจัดกระเป๋า ×2</div>')}
@@ -618,7 +618,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 'use strict';
 if(!G.MWAVE||!G.MWAVE.on)return;
 const MW=G.MWAVE;
-MW.ver='2.90.14';
+MW.ver='2.90.37';
 
 const WORLD_W=2800, WORLD_H=2800;
 const REST_ZONE={x:1400,y:1400,r:290};
@@ -650,10 +650,30 @@ function pickWx(exclude){
   return 'clear';
 }
 
-// ---------- Modest 5-Wave Milestone Rewards ----------
+// ---------- Modest 5-Wave Milestone Rewards (Gold, Gems, Support Items & Enhancement Crystals mcrys1..mcrys5) ----------
+const MW_CRYS_FALLBACK={
+  mcrys1:'ผลึกเวทระดับต่ำสุด',
+  mcrys2:'ผลึกเวทระดับต่ำ',
+  mcrys:'ผลึกเวทระดับกลาง',
+  mcrys4:'ผลึกเวทระดับสูง',
+  mcrys5:'ผลึกเวทระดับพิเศษ'
+};
+function crysName(k){
+  try{if(G.MATS&&G.MATS[k]&&G.MATS[k].n)return G.MATS[k].n}catch(e){}
+  try{if(G.PXMAT&&G.PXMAT.MATS&&G.PXMAT.MATS[k]&&G.PXMAT.MATS[k].n)return G.PXMAT.MATS[k].n}catch(e){}
+  return MW_CRYS_FALLBACK[k]||k;
+}
+function calcCrystalDrop(w){
+  // ไล่ระดับผลึกเวทตีบวกที่มีอยู่จริงในเกมครบ 5 ระดับตลอด 200 เวฟ (ดรอปน้อยๆ พอดีไม่เฟ้อ)
+  if(w<=40) return {k:'mcrys1', n:w<=20?1:2};      // เวฟ 5–40: รวม 12 ชิ้น (+1..+4)
+  if(w<=80) return {k:'mcrys2', n:w<=60?1:2};      // เวฟ 45–80: รวม 12 ชิ้น (+5..+8)
+  if(w<=125) return {k:'mcrys', n:w<=105?1:2};     // เวฟ 85–125: รวม 13 ชิ้น (+9..+12)
+  if(w<=165) return {k:'mcrys4', n:w<=150?1:2};    // เวฟ 130–165: รวม 11 ชิ้น (+13..+16)
+  return {k:'mcrys5', n:w===200?2:1};              // เวฟ 170–200: รวม 8 ชิ้น (+17..+20)
+}
 function calcMilestone(w){
   if(w<5||w%5!==0||w>MAX_WAVE)return null;
-  let gold=0, gems=0, items=[];
+  let gold=0, gems=0, items=[], mats=[];
   if(w<=50){
     const idx=(w/5)-1;
     gold=400 + idx*120;
@@ -676,7 +696,9 @@ function calcMilestone(w){
     if(w%10===0)items.push({k:w<=180?'hp6':'hp7', n:1});
     if(w===200)gems+=150;
   }
-  return {wave:w, gold, gems, items};
+  const cd=calcCrystalDrop(w);
+  if(cd&&cd.n>0)mats.push(cd);
+  return {wave:w, gold, gems, items, mats};
 }
 
 function grantMilestone(w){
@@ -688,14 +710,19 @@ function grantMilestone(w){
     st.gems=(st.gems|0)+r.gems;
     st.pot=st.pot||{};
     for(const it of r.items)st.pot[it.k]=(st.pot[it.k]|0)+it.n;
+    st.mats=st.mats||{};
+    for(const m of (r.mats||[]))st.mats[m.k]=(st.mats[m.k]|0)+m.n;
     try{if(typeof save==='function')save()}catch(e){}
   }
   RUN.rw.gold+=r.gold;
   RUN.rw.gems+=r.gems;
   for(const it of r.items)RUN.rw.pot[it.k]=(RUN.rw.pot[it.k]|0)+it.n;
+  RUN.rw.mats=RUN.rw.mats||{};
+  for(const m of (r.mats||[]))RUN.rw.mats[m.k]=(RUN.rw.mats[m.k]|0)+m.n;
   RUN.rw.list.push(r);
   const itTxt=r.items.map(it=>`${(MW._ITEMS&&MW._ITEMS[it.k]?MW._ITEMS[it.k][0]:it.k)} ×${it.n}`).join(', ');
-  addLog(`🎁 รางวัลผ่านเวฟ ${w}: 🪙 +${r.gold.toLocaleString('en-US')} · 💎 +${r.gems}${itTxt?' · '+itTxt:''}`);
+  const mtTxt=(r.mats||[]).map(m=>`🔷 ${crysName(m.k)} ×${m.n}`).join(', ');
+  addLog(`🎁 รางวัลผ่านเวฟ ${w}: 🪙 +${r.gold.toLocaleString('en-US')} · 💎 +${r.gems}${mtTxt?' · '+mtTxt:''}${itTxt?' · '+itTxt:''}`);
   return r;
 }
 
@@ -1709,8 +1736,9 @@ function stepSim(dt){
     RUN.clearTimer=2.2;
     RUN.pendingMilestone=milestone;
     if(RUN.elCd)RUN.elCd.classList.remove('show');
+    const mtBan=(milestone&&milestone.mats&&milestone.mats.length)?' 🔷'+milestone.mats.map(m=>`${crysName(m.k)}×${m.n}`).join(','):'';
     const subTxt=clearedW%5===0
-      ?(milestone?`🎁 รับรางวัล 🪙+${milestone.gold.toLocaleString('en-US')} 💎+${milestone.gems} · พักฟื้น 2 นาที`:'เข้าสู่ช่วงพักฟื้น 2 นาที')
+      ?(milestone?`🎁 รับรางวัล 🪙+${milestone.gold.toLocaleString('en-US')} 💎+${milestone.gems}${mtBan} · พักฟื้น 2 นาที`:'เข้าสู่ช่วงพักฟื้น 2 นาที')
       :`เตรียมนับถอยหลังเข้าสู่เวฟ ${clearedW+1}/${MAX_WAVE}`;
     showBanner(`✨ ผ่านเวฟ ${clearedW}/${MAX_WAVE} แล้ว!`,subTxt,2.2,'a');
   }
@@ -2304,8 +2332,9 @@ function finishRun(reason){
   const stage=document.getElementById('mw-stage');
   if(stage)stage.remove();
 
-  const rw=RUN.rw||{gold:0,gems:0,pot:{},list:[]};
-  const rwItems=Object.entries(rw.pot).filter(([,v])=>v>0).map(([k,v])=>`${(MW._IMG?MW._IMG(k,13):'')} ${esc(MW._ITEMS&&MW._ITEMS[k]?MW._ITEMS[k][0]:k)} ×${v}`);
+  const rw=RUN.rw||{gold:0,gems:0,pot:{},mats:{},list:[]};
+  const rwMats=Object.entries(rw.mats||{}).filter(([,v])=>v>0).map(([k,v])=>`🔷 ${esc(crysName(k))} ×${v}`);
+  const rwItems=rwMats.concat(Object.entries(rw.pot||{}).filter(([,v])=>v>0).map(([k,v])=>`${(MW._IMG?MW._IMG(k,13):'')} ${esc(MW._ITEMS&&MW._ITEMS[k]?MW._ITEMS[k][0]:k)} ×${v}`));
   const titles={
     victory:'🏆 พิชิตครบ 200 เวฟ!',
     timeout:`⏱ หมดเวลาที่เวฟ ${RUN.wave}`,
@@ -2374,7 +2403,7 @@ function startCombat(cfg){
     wx:pickWx(null), avgP, rally:false, cm:'all', fi:0, zm:1, spd:1,
     gates, activeGates:[0,2,4], gateWaveT:0,
     heroes:[], mobs:[], fx:[], mid:0, logs:[],
-    rw:{gold:0,gems:0,pot:{},list:[]},
+    rw:{gold:0,gems:0,pot:{},mats:{},list:[]},
     bossSpawned:false, activeBoss:null, capT:0,
     cam:{x:REST_ZONE.x, y:REST_ZONE.y, z:0.55},
     cv:null, ctx:null, elCap:null, elBoss:null, elBreak:null, raf:0, _hc:null
