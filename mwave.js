@@ -201,7 +201,7 @@ function icon(k){
 const IMG=(k,s)=>`<img src="${icon(k)}" alt="" style="width:${s}px;height:${s}px;image-rendering:pixelated;vertical-align:middle">`;
 
 // 2x Tower Carry Capacity: normal {n:6, w:12}, scout {n:10, w:20}
-const capOf=h=>RL(h)==='scout'?{n:10,w:20}:{n:6,w:12};
+const capOf=h=>{const b=RL(h)==='scout'?{n:10,w:20}:{n:6,w:12},m=(window.HTAL&&h)?HTAL.carryMul(h):1;return{n:Math.round(b.n*m),w:Math.round(b.w*m)}};
 const wOf=b=>Object.keys(b||{}).reduce((t,k)=>t+iw(k)*(b[k]||0),0);
 const have=k=>{const st=getS();return Math.max(0,(st&&st.pot&&st.pot[k])|0)};
 
@@ -980,6 +980,10 @@ function buildHeroUnit(h, idx, isLead, bagObj){
   let atkMul=1, defMul=1;
   if(bag.might>0){bag.might--;if(!bag.might)delete bag.might;atkMul=1.15}
   if(bag.ironp>0){bag.ironp--;if(!bag.ironp)delete bag.ironp;defMul=0.85}
+  const htFx=(window.HTAL&&typeof HTAL.mwaveFx==='function')?HTAL.mwaveFx(h):null;
+  const hpMx2=htFx&&htFx.shield>0?Math.round(hpMx*(1+htFx.shield*0.5)):hpMx;
+  const spd2=htFx?Math.round(spd*htFx.spdMul):spd;
+  if(htFx)atkMul*=htFx.atkMul;
   const pt=typeof MW._hFace==='function'?MW._hFace(h):'';
   const jb=typeof MW._jobN==='function'?MW._jobN(h):rl;
   const tr=typeof MW._trN==='function'?MW._trN(h):'';
@@ -992,8 +996,8 @@ function buildHeroUnit(h, idx, isLead, bagObj){
     race:h.race||(h.look&&h.look.race)||'human',
     x:REST_ZONE.x+Math.cos(ang)*95, y:REST_ZONE.y+Math.sin(ang)*95,
     hx:REST_ZONE.x+Math.cos(ang)*115, hy:REST_ZONE.y+Math.sin(ang)*115,
-    hp:hpMx, mx:hpMx, mp:100, mpMx:100, st:100, stMx:100,
-    atk, rng, spd, cd:rnd(0.1,0.4), atkMul, defMul, wineBuff:0,
+    hp:hpMx2, mx:hpMx2, mp:100, mpMx:100, st:100, stMx:100,
+    atk, rng, spd:spd2, cd:rnd(0.1,0.4), atkMul, defMul, wineBuff:0, htFx, htRevived:false,
     bag, sk:getHeroSkills(h), skc:0,
     bf:0, gd:0, at:0, ad:0, mv:false,
     down:false, fell:false, resting:false, dir:1, hit:0, sw:0, poi:0
@@ -1667,7 +1671,11 @@ function stepSim(dt){
       try{if(window.DGSFX&&typeof DGSFX.hurt==='function')DGSFX.hurt(target,dmg,m)}catch(e){}
       if(m.poi&&Math.random()<0.25)target.poi=5;
       addFloat(target.x,target.y-24,`-${fmtK(dmg)}`,'#ff7a84');
-      if(target.hp<=0){
+      if(target.hp<=0&&target.htFx&&target.htFx.revive>0&&!target.htRevived){
+        target.htRevived=true;
+        target.hp=Math.max(1,Math.round(target.mx*Math.min(0.6,Math.max(0.25,target.htFx.revive))));
+        addFloat(target.x,target.y-30,'✨ ฟื้นคืนชีพ!','#ffe066');
+      }else if(target.hp<=0){
         target.hp=0;
         target.down=true;
         target.fell=true;
@@ -1685,7 +1693,7 @@ function stepSim(dt){
       try{if(typeof save==='function')save()}catch(e){}
     }
     RUN.wavesCleared=RUN.wave;
-    for(const u of RUN.heroes){if(u.wineBuff>0)u.wineBuff--}
+    for(const u of RUN.heroes){if(u.wineBuff>0)u.wineBuff--;if(!u.down&&u.htFx&&u.htFx.waveHeal>0&&u.hp<u.mx){const hl=Math.round(u.mx*u.htFx.waveHeal);u.hp=Math.min(u.mx,u.hp+hl);addFloat(u.x,u.y-26,'💚 +'+fmtK(hl),'#8fe0a8');}}
 
     let milestone=null;
     if(RUN.wave % 5 === 0)milestone=grantMilestone(RUN.wave);
@@ -2363,7 +2371,7 @@ function startCombat(cfg){
     ended:false, t:0, wave:1, wavesCleared:0, ph:'wave',
     waveTimer:WAVE_TIME, breakTimer:0,
     spawned:0, killed:0, totalKills:0, totalSkills:0, spawnCd:0.3,
-    wx:pickWx(null), avgP, rally:false, cm:'all', fi:0, zm:1,
+    wx:pickWx(null), avgP, rally:false, cm:'all', fi:0, zm:1, spd:1,
     gates, activeGates:[0,2,4], gateWaveT:0,
     heroes:[], mobs:[], fx:[], mid:0, logs:[],
     rw:{gold:0,gems:0,pot:{},list:[]},
@@ -2383,6 +2391,7 @@ function startCombat(cfg){
         <b id="mw-tt-b">เวฟ 1/200 · Monster Wave</b>
         <small id="mw-tt-s" onclick="MWAVE._wxInfo()">⏱ 05:00 · 👾 0/200 · ☀️ แจ่มใส</small>
       </div>
+      <button type="button" class="pb" id="mw-b-spd" onclick="MWAVE._spd()" title="สลับความเร็ว 1× / 2×">⏩ 1×</button>
       <button type="button" class="pb" id="mw-b-ral" onclick="MWAVE._rally()">รวมพล</button>
       <button type="button" class="pb on" id="mw-b-all" onclick="MWAVE._camAll()">ภาพรวม</button>
       <button type="button" class="pb r" onclick="MWAVE._retreat()">ถอยทัพ</button>
@@ -2437,10 +2446,13 @@ function startCombat(cfg){
     if(!RUN||RUN.ended)return;
     const dt=Math.min(0.05, Math.max(0.001, (now-last)/1000));
     last=now;
-    stepSim(dt);
-    if(!RUN||RUN.ended)return;
+    const steps=RUN.spd===2?2:1;
+    for(let s=0;s<steps;s++){
+      stepSim(dt);
+      if(!RUN||RUN.ended)return;
+    }
     render(now);
-    hudAcc+=dt;
+    hudAcc+=dt*steps;
     if(hudAcc>=0.2){hudAcc=0;syncHud()}
     RUN.raf=requestAnimationFrame(loop);
   }
@@ -2468,6 +2480,15 @@ MW._camAll=()=>{
   MW._zm(1);
   const ba=document.getElementById('mw-b-all');if(ba)ba.classList.add('on');
   syncHud();
+};
+MW._spd=()=>{
+  if(!RUN||RUN.ended)return;
+  RUN.spd=RUN.spd===2?1:2;
+  const b=document.getElementById('mw-b-spd');
+  if(b){
+    b.classList.toggle('on',RUN.spd===2);
+    b.textContent=RUN.spd===2?'⏩ 2×':'⏩ 1×';
+  }
 };
 MW._rally=()=>{
   if(!RUN)return;
