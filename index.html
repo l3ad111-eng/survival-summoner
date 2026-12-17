@@ -2192,7 +2192,7 @@ let fst={ph:'ready',t0:0,h:null,ok:0};
 function startNew(){if(!NET.slot){slotPick();return}if(!NET.pendSave){nameForm();return}closeSheet();fst={ph:'ready',t0:performance.now(),h:null,ok:1};S=newState();S.name=NET.pendSave;S.acct=acctName();S.slot=NET.slot||1;NET.pendSave=null;NET.slot=0;scr='first';$('title').hidden=true;$('first').hidden=false;fUI()}
 const FIRST_RATE=[20,20,20,20,20];
 function rollFirst(){let x=Math.random()*100,i=0;for(;i<FIRST_RATE.length-1;i++){x-=FIRST_RATE[i];if(x<0)break}return i}
-const FIRST_NOTE='<p class="lg" style="text-align:center;margin:4px 0 0;color:#ffd88a">🎁 อัญเชิญครั้งแรกสุ่มได้สูงสุด <b>SSR</b> (Common / Uncommon / R / SR / SSR เกรดละ 20%)</p>';
+const FIRST_NOTE='<div style="margin:6px 0 2px;padding:6px 10px;text-align:center;font:600 12.5px/1.45 var(--fb,Sarabun),sans-serif;color:var(--gold2,#f0d090);background:linear-gradient(90deg,rgba(138,106,58,.18),rgba(20,14,18,.92),rgba(138,106,58,.18));border:1px solid #6a5038;clip-path:polygon(0 5px,5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%)">🎁 อัญเชิญครั้งแรกสุ่มได้สูงสุด <b style="color:#fff3d6">SSR</b> · Common / Uncommon / R / SR / SSR เกรดละ 20%</div>';
 function fUI(){const b=$('fbtn'),r=$('fres');if(fst.ph==='ready'){$('fsub').textContent='วงเวทพร้อมแล้ว มาสเตอร์ จงเรียกผู้รับใช้คนแรกของท่าน (สูงสุด SSR)';r.innerHTML=FIRST_NOTE;b.innerHTML=`<button class="tbtn p" onclick="fSummon()"><span>🔮</span><span>อัญเชิญฮีโร่คนแรก</span><span class="ch">›</span></button><button class="btn g" onclick="showTitle()">กลับหน้าแรก</button>`}
 else if(fst.ph==='summon'){$('fsub').textContent='วงเวทกำลังเปิด…';r.innerHTML='';b.innerHTML=''}
 else{const h=fst.h;$('fsub').textContent='ผู้รับใช้คนแรกตอบรับการอัญเชิญแล้ว (สูงสุด SSR)';r.innerHTML=`<div class="card" style="text-align:left;border-color:${RC[h.r]}"><div class="row"><span style="font:700 20px var(--fh)">${h.n}</span><span>${tagH(h)}${window.HTAL?HTAL.badge(h):''}</span></div><div class="lg">${KT[h.tr]?'😈 ':''}<b>${TN[h.tr]}</b> — ${T(h)[1]}</div><div class="lg">งาน: ${skTx(h)}</div><div class="lg">${wpTx(h)}</div><div class="lg">การแต่งกาย: ${lookTx(h)}</div><div>${skChips(h)}</div>${window.HTAL?HTAL.chips(h):''}</div>${FIRST_NOTE}`;b.innerHTML=`<button class="tbtn p" onclick="enterFirst()"><span>🏰</span><span>เข้าสู่ล็อบบี้</span><span class="ch">›</span></button>${(fst.rr||0)<5?`<button class="btn g" style="width:100%;margin-top:8px" onclick="fReroll()">🔄 อัญเชิญใหม่ (เหลือ ${5-(fst.rr||0)} ครั้ง)</button><p class="lg" style="text-align:center;margin:4px 0 0">ถ้าอัญเชิญใหม่ ${h.n} จะกลับไปยังโลกเดิม</p>`:'<p class="lg" style="text-align:center">ใช้สิทธิ์อัญเชิญใหม่ครบ 5 ครั้งแล้ว</p>'}`}}
@@ -17246,7 +17246,7 @@ function show(){const{M,H,C}=els(),c=UIT.c,s=c.S[UIT.i];if(!s)return UIT.stop(1)
 // ---------- ขั้น "ลองทำเอง" (ฝึกสอนขั้นสูง): ไม่มีม่านบัง แตะได้ทุกที่ ทำสำเร็จแล้วไปต่อเอง ----------
 function prShow(s){if(!UIT.on||UIT.c.S[UIT.i]!==s)return;const{M,H,C}=els(),c=UIT.c;UIT.t0=Date.now();UIT.okd=0;let el=null;try{el=s.el?s.el():null}catch(e){}UIT.el=el;UIT._inSh=!!($('sheet')&&!$('sheet').hidden);if(el){UIT._scEl=el;try{el.scrollIntoView({block:'center',behavior:'instant'})}catch(e){}}
  const dots=c.S.map((_,k)=>`<i class="${k===UIT.i?'on':k<UIT.i?'ok':''}"></i>`).join('');
- const skipCh=c._t3?`<button class="btn g s" onclick="UIT.stop(1)" title="ข้ามบทนี้ไปบทถัดไป">ข้ามบท</button>`:'';
+ const skipCh=c._t3?`<button class="btn g s" style="min-height:26px;padding:2px 8px;font-size:11.5px" onclick="UIT.stop(1)" title="ข้ามบทนี้ไปบทถัดไป">ข้ามบท</button>`:'';
  C.innerHTML=`<div class="uh">${ic(c.i,18)}<span>${c.n} <small style="opacity:.7">(${UIT.i+1}/${c.S.length})</small></span>${skipCh}<button class="ux" onclick="UIT.stop()" aria-label="ปิดการสอน">${ic('x',16)}</button></div><span class="upr">ลงมือทำ</span><b class="ut">${s.t}</b><ul>${s.d.map(x=>`<li>${x}</li>`).join('')}</ul>
  <div class="uf"><div class="ud">${dots}</div>${UIT.i?`<button class="btn g s" onclick="UIT.mv(-1)">${ic('arrowL',14)}</button>`:''}<button class="btn g s" onclick="UIT.mv(1)">ข้ามขั้น</button><button class="btn s" id="uitN" disabled onclick="UIT.mv(1)">รอท่านทำ…</button></div>`;
  UIT._sh=Date.now();UIT._pk='';M.hidden=true;C.style.display='';H.hidden=C.hidden=false;H.classList.add('pr');document.body.classList.add('uiton');place(1);try{AU.e('tut')}catch(e){}
@@ -36966,7 +36966,7 @@ function css(){if(document.getElementById('gxaCss'))return;const st=document.cre
 #gxaO.done .gxa-skip{visibility:hidden}
 #gxaO .gxa-cap{position:absolute;left:0;right:0;top:calc(44px + env(safe-area-inset-top,0px));text-align:center;font:800 19px var(--fh,Kanit),sans-serif;color:#fff3e0;letter-spacing:1px;z-index:5;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s;pointer-events:none;padding:0 12px;text-shadow:0 2px 10px #000}
 #gxaO.done .gxa-cap{opacity:1;transform:none}
-#gxaO .gxa-ht{display:inline-block;margin-top:2px;padding:1px 6px;border-radius:999px;font:800 9px/1.3 var(--fh,Kanit),sans-serif;background:linear-gradient(135deg,rgba(255,210,74,.32),rgba(255,140,66,.28));border:1px solid rgba(255,218,92,.88);color:#ffe88f;box-shadow:0 0 8px rgba(255,210,74,.45);white-space:nowrap}
+#gxaO .gxa-ht{display:inline-block;margin-top:2px;padding:1px 7px;font:700 9px/1.35 var(--fh,Kanit),sans-serif;background:linear-gradient(180deg,rgba(122,22,34,.92),rgba(54,8,16,.96));border:1px solid #f0d090;color:#fbefd8;box-shadow:0 0 8px rgba(200,165,90,.45);clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%);white-space:nowrap}
 #gxaO .gxa-hint{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom,0px));text-align:center;color:#d8c8ff;font:500 13px var(--fh,Kanit),sans-serif;letter-spacing:.5px;opacity:0;pointer-events:none;z-index:5;transition:opacity .3s}
 #gxaO.charge .gxa-hint{opacity:.75;animation:gxaBl 1.3s ease-in-out infinite}@keyframes gxaBl{50%{opacity:.22}}
 #gxaO .gxa-grid{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px;width:min(560px,calc(100% - 18px));z-index:3;transition:opacity .3s;max-height:calc(100% - 190px);overflow:visible}
@@ -39188,7 +39188,7 @@ T3.center=function(){const D=st().d,row=(id,n,lk)=>`<button class="sr${lk?' lk':
  openSheet(`<div class="row"><b style="font:700 18px var(--fh)">📖 ศูนย์รวมบทสอน</b><button class="btn g s" onclick="closeSheet()">✕</button></div>
  <p class="lg" style="margin:2px 0 8px">กดทำตามบนจอจริง · ✓ = ทำแล้ว · กด "ข้ามบท" ได้ตลอดเวลา</p>
  <button class="btn" style="width:100%;margin-bottom:8px" onclick="TUT3.play('start',1)">▶ เริ่มสอนผู้เล่นใหม่ตั้งแต่ต้น</button>
- <input type="search" placeholder="🔍 ค้นหาบทสอน เช่น พรสวรรค์, หอคอย, ตีบวก, ผสานดาว..." oninput="TUT3.filter(this.value)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px 10px;border-radius:8px;border:1px solid #6a5038;background:#120d14;color:#fff;font-size:13px">
+ <input type="search" class="t3srch" placeholder="ค้นหาบทสอน เช่น พรสวรรค์, หอคอย, ตีบวก, ผสานดาว..." oninput="TUT3.filter(this.value)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px 12px;border:1px solid #6a5038;background:linear-gradient(180deg,#1d151a,#0f0b0e);color:#fbefd8;font:500 13px var(--fb,Sarabun),sans-serif;box-shadow:inset 0 1px 0 rgba(240,208,144,.1),inset 0 0 10px rgba(0,0,0,.6);clip-path:polygon(0 5px,5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%);outline:none">
  <div id="t3list">
   <div class="sec">พื้นฐานผู้เล่นใหม่</div><div style="display:grid;gap:6px">${ROWS.map(r=>row(r[0],r[1],r[0]==='food'&&!tr(()=>S.b.restaurant>0,false)?'สร้างร้านอาหารก่อน':'')).join('')}</div>
   <div class="sec">อาคารในล็อบบี้</div><div style="display:grid;gap:6px">${bl}</div>
@@ -52821,6 +52821,6 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,trim:()=>{
   setInterval(syncHW, 8000);
 })();
 </script>
-<script src="htalent.js?v=29033"></script>
+<script src="htalent.js?v=29036"></script>
 <script src="mwave.js?v=29032"></script>
 </body></html>

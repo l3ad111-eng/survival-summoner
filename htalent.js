@@ -231,6 +231,11 @@
 .ht-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
 .ht-tbl th,.ht-tbl td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
 .ht-tbl td:last-child,.ht-tbl th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ht-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;margin-left:4px;font:700 10.5px/1.25 var(--fh,Kanit),sans-serif;letter-spacing:.2px;background:linear-gradient(180deg,rgba(122,22,34,.92),rgba(54,8,16,.96));border:1px solid var(--gold,#c8a55a);color:var(--gold2,#f0d090);cursor:pointer;vertical-align:middle;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(240,208,144,.28),0 1px 5px rgba(0,0,0,.55);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);text-shadow:0 1px 0 #1a0408}
+.ht-pill:active{transform:scale(.96)}
+.ht-dmbox{margin:8px 0 6px;padding:9px 11px;background:linear-gradient(180deg,rgba(36,24,28,.96),rgba(17,12,16,.97));border:1px solid #7a5a32;box-shadow:inset 0 1px 0 rgba(240,208,144,.16),inset 0 0 18px rgba(138,26,38,.18),0 4px 12px rgba(0,0,0,.45);clip-path:polygon(0 6px,6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%);cursor:pointer}
+.ht-dmhd{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 12.5px var(--fh,Kanit),sans-serif;color:var(--gold2,#f0d090);text-shadow:0 1px 0 #000;margin-bottom:3px}
+.ht-dmhint{font:600 10.5px var(--fb,Sarabun),sans-serif;color:#cbb89d;opacity:.9}
 `;
     document.head.appendChild(st);
   }
@@ -278,7 +283,7 @@
 
   function openHero(hid) {
     ensureCss();
-    const h = (typeof S !== 'undefined' && S && Array.isArray(S.h)) ? S.h.find(x => String(x.id) === String(hid)) : null;
+    let h = (typeof S !== 'undefined' && S && Array.isArray(S.h)) ? S.h.find(x => String(x.id) === String(hid)) : null; if (!h && typeof fst !== 'undefined' && fst && fst.h && String(fst.h.id) === String(hid)) h = fst.h;
     if (!h) return;
     const ls = listOf(h);
     const body = ls.length ? ls.map(t => {
