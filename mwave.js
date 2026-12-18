@@ -1060,7 +1060,7 @@ function makeMob(wave, gate, mobKey, kind){
     poi:!!(X.poi||mobKey==='spider'),
     burn:!!X.burn,
     asn:!!X.asn,
-    cd:rnd(0.35,1.1), hit:0, dead:0, f:0, dir:spX<REST_ZONE.x?1:-1,
+    cd:rnd(0.35,1.1), hit:0, dead:0, f:0, bob:0, dir:spX<REST_ZONE.x?1:-1,
     ox:rnd(-18,18), oy:rnd(-14,14)
   };
 }
@@ -1374,6 +1374,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
         }
       }else if(s.t==='dot'){
         damageMob(target, P*0.95, false);
+        if(!target.dead){target.dot=Math.max(target.dot||0,4);target.dps=Math.max(target.dps||0,P*0.22);}
         if(!pushTowerZfx(s,u,'poison',{x:target.x,y:target.y-14},0)){
           RUN.fx.push({ty:'ring',x:target.x,y:target.y-10,r:28,col:'#88ff66',life:0.45,mx:0.45});
         }
@@ -1405,6 +1406,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
       u.at=u.ad=0.55;
       u.cd=Math.max(0.55, u.cd);
       RUN.skillsCast=(RUN.skillsCast|0)+1;
+      RUN.totalSkills=(RUN.totalSkills|0)+1;
       addFloat(u.x, u.y-34, `✦ ${s.n}`, col, true);
       return true;
     }
