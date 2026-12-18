@@ -3192,8 +3192,8 @@ const LGR30=[
 const mkey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const mLabel=()=>{const d=new Date(),M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];return `${M[d.getMonth()]} ${d.getFullYear()+543}`};
 function lg30Norm(){if(!S)return null;const mk=mkey(),dk=dkey();let L=S.lg30;if(!L||L.m!==mk){L=S.lg30={m:mk,d:dk,c:0,pend:1}}else{L.c=Math.max(0,Math.min(30,L.c|0));if(L.c>=30){L.pend=0}else if(L.d!==dk){L.d=dk;L.pend=1}}return L}
-function lg30Claim(){const L=lg30Norm();if(!L||!L.pend||L.c>=30)return;const day=L.c+1,r=LGR30[day-1];L.c=day;L.pend=0;L.d=dkey();const pts=[];
- if(r.gems)pts.push(gain({gems:r.gems}));
+function lg30Claim(){const L=lg30Norm();if(!L||!L.pend||L.c>=30)return;const day=L.c+1,r=LGR30[day-1];L.c=day;L.pend=0;L.d=dkey();L.ok=Array.isArray(L.ok)?L.ok:[];if(!L.ok.includes(day))L.ok.push(day);const pts=[];
+ if(r.gems)pts.push((window.gainOK||gain)({gems:r.gems}));
  if(r.gold)pts.push(gain({gold:r.gold}));
  if(r.mat)for(const k in r.mat){add(k,r.mat[k]);const mn=(window.PXMAT&&PXMAT.MATS&&PXMAT.MATS[k]?PXMAT.MATS[k].n:k);pts.push(`${mn} ×${r.mat[k]}`)}
  if(r.ps)for(const k in r.ps){addPot(k,r.ps[k]);pts.push(POT[k]?`${POT[k][0]}${POT[k][1]} ×${r.ps[k]}`:`${k} ×${r.ps[k]}`)}
@@ -3386,7 +3386,8 @@ function mailAtt(a){const o={};if(!a||typeof a!=='object')return o;for(const k o
 function mailSan(id,d){if(!/^[\w-]{1,64}$/.test(id)||!d||typeof d!=='object')return null;const to=d.to==='all'?'all':Array.isArray(d.to)?d.to.filter(x=>typeof x==='string'&&/^[\w-]{1,64}$/.test(x)).slice(0,200):null;if(!to)return null;
 return{id,ti:String(d.ti||'จดหมาย').slice(0,60),body:String(d.body||'').slice(0,1200),att:(o=>{try{const hf=d.att&&d.att.hf;if(Array.isArray(hf)&&hf.length)o.hf=hf.slice(0,5)}catch(e){}return o})(mailAtt(d.att)),from:String(d.from||'ผู้พัฒนา').slice(0,24),at:+d.at||0,until:+d.until||0,to}}
 const mailMine=m=>(m.to==='all'||(Array.isArray(m.to)&&m.to.includes(NET.uid)))&&(!m.until||m.until>Date.now())&&!((window.RSAT||0)>(+m.at||0));
-const mailAll=()=>[WELCOME,...MAIL.list.filter(mailMine)];
+function lg30FixMail(){try{if(typeof S==='undefined'||!S||!S.lg30)return null;const L=S.lg30,mk=mkey();if(L.m!==mk)return null;const c=L.c|0,ok=Array.isArray(L.ok)?L.ok:[];let miss=0;const days=[];for(let i=0;i<c&&i<LGR30.length;i++){const g=LGR30[i]&&LGR30[i].gems|0;if(g>30&&!ok.includes(i+1)){miss+=(g-30);days.push(i+1)}}if(miss<=0)return null;return{id:'fix_lg30_29043_'+mk,ti:'💎 ชดเชยเพชรล็อกอินรายเดือน',body:'ขออภัยในความไม่สะดวก! ก่อนหน้านี้ระบบล็อกอินรายเดือน 30 วันมีบั๊กจำกัดเพชรสูงสุดไว้ที่ 30 เพชร\nทีมงานได้แก้ไขเรียบร้อยแล้ว และส่งเพชรส่วนที่ขาดหายของวันที่ '+days.join(', ')+' คืนให้ครบเต็มจำนวนในจดหมายนี้ครับ',att:{gems:miss},from:'ผู้พัฒนา',at:0,until:0,sys:1}}catch(e){return null}}
+const mailAll=()=>{const f=lg30FixMail();return[WELCOME,...(f?[f]:[]),...MAIL.list.filter(mailMine)]};
 const mailUn=()=>(netFull()&&MAIL.loaded?mailAll().filter(m=>!MAIL.got.has(m.id)).length:0)+(window.FAIRY&&FAIRY.pending()?1:0);
 const attTx=a=>{const p=Object.keys(a).filter(k=>k!=='pot'&&k!=='hero'&&k!=='hf'&&k!=='x').map(k=>`${fmtN(a[k])}${window.rI?rI(k):RI[k]}`);if(a.pot)for(const k in a.pot)p.push(`${POT[k][0]}${POT[k][1]}×${a.pot[k]}`);if(a.hero)for(const k in a.hero)p.push(`🦸ฮีโร่ ${R[k]}×${a.hero[k]}`);if(a.x&&window.ADMX)p.push(ADMX.tx(a.x));if(a.hf&&window.HFX)p.push(HFX.tx(a.hf));return p.join(' ')||'—'};
 async function mailLoadGot(){if(!netFull())return;try{const sn=await NET.db.doc('data/users/'+NET.uid+'/mail').get(),d=sn.exists?sn.data():null;MAIL.got=new Set(d&&Array.isArray(d.c)?d.c.filter(x=>typeof x==='string').slice(-500):[]);MAIL.loaded=true;mailBadge()}catch(e){}}
@@ -3401,7 +3402,7 @@ function mailSub(db,full){MCH.db=db;const c=full?null:MCH.load();MCH.old=c?c.D:{
 {const _as=arenaSub;arenaSub=function(db){_as(db);mailSub(db)}}
 function mailBadge(){const b=$('mlbb');if(!b)return;const n=mailUn();b.hidden=!n;b.textContent=n>9?'9+':n}
 let mailBusy=0;
-async function mailClaim(id){if(mailBusy)return;if(!netFull())return toast('เข้าสู่ระบบด้วย Google เพื่อรับของในจดหมาย');if(scr!=='game'||!S)return toast('เข้าเกมก่อนจึงรับของได้');const m=mailAll().find(x=>x.id===id);if(!m||MAIL.got.has(id))return;if(m.id!==WELCOME.id&&((window.RSAT||0)>(+m.at||0)))return toast('จดหมายจากซีซั่นก่อนหมดอายุแล้ว');mailBusy=1;
+async function mailClaim(id){if(mailBusy)return;if(!netFull())return toast('เข้าสู่ระบบด้วย Google เพื่อรับของในจดหมาย');if(scr!=='game'||!S)return toast('เข้าเกมก่อนจึงรับของได้');const m=mailAll().find(x=>x.id===id);if(!m||MAIL.got.has(id))return;if(!m.sys&&m.id!==WELCOME.id&&((window.RSAT||0)>(+m.at||0)))return toast('จดหมายจากซีซั่นก่อนหมดอายุแล้ว');mailBusy=1;
 try{const ref=NET.db.doc('data/users/'+NET.uid+'/mail'),sn=await ref.get(),d=sn.exists?sn.data():null,c=d&&Array.isArray(d.c)?d.c.filter(x=>typeof x==='string'):[];if(c.includes(id)){MAIL.got=new Set(c);toast('ไอดีนี้รับของในจดหมายนี้ไปแล้ว');mailBusy=0;openMail();return}
 await ref.set({c:[...c,id].slice(-500),t:Date.now()});MAIL.got=new Set([...c,id]);const o={...m.att};delete o.pot;delete o.hero;delete o.x;delete o.hf;let g=(window.ADMGF||gain)(o);if(m.att.pot)for(const k in m.att.pot){addPot(k,m.att.pot[k]);g+=` ${POT[k][0]}×${m.att.pot[k]}`}const hs=[];if(m.att.hero)for(const k in m.att.hero){for(let i=0;i<m.att.hero[k];i++){const h=mk(+k);h.bx=true;S.h.push(h);hs.push(h);S.gs.pulls++;log(`✨ ได้ ${h.n} [${R[h.r]}] จากจดหมาย`)}g+=` 🦸${R[k]}×${m.att.hero[k]}`}if(m.att.hf&&window.HFX)g+=HFX.grant(m.att.hf,hs);if(m.att.x&&window.ADMX)g+=ADMX.grant(m.att.x,'จดหมาย',hs);if(hs.length)setTimeout(()=>{closeSheet();refresh();playSummon(hs)},700);sfx('coin');log(`📬 รับของจาก “${esc(m.ti)}”: ${g}`);toast(`📬 ได้รับ ${g}`);save(true);try{if(window.ACC&&ACC.soon)ACC.soon()}catch(e){}hdr()}catch(e){toast('รับของไม่สำเร็จ ลองใหม่อีกครั้ง')}mailBusy=0;mailBadge();openMail()}
 async function mailClaimAll(){for(const m of mailAll())if(!MAIL.got.has(m.id))await mailClaim(m.id)}
@@ -23643,7 +23644,7 @@ const _dm=dmUI;dmUI=function(){_dm.apply(this,arguments);try{const d=$('dm'),h=S
 let GOK=0;G.gainOK=function(o){GOK++;try{return gain(o)}finally{GOK--}};
 {const _g=gain;gain=function(o){try{if(o&&o.gems>0&&!GOK){o=Object.assign({},o);o.gems=Math.max(5,Math.min(30,Math.round(o.gems)))}if(o&&o.gold>0&&G.GOLDX){o=Object.assign({},o);o.gold=Math.round(o.gold*G.GOLDX)}}catch(e){}return _g.call(this,o)}}
 const okW=n=>{const f=G[n];if(typeof f!=='function')return;G[n]=function(){GOK++;try{return f.apply(this,arguments)}finally{GOK--}};try{eval(n+'=G[n]')}catch(e){}};
-okW('lgClaim');okW('dqClaim');
+okW('lgClaim');okW('dqClaim');okW('lg30Claim');
 // ---------- 1.86.5 ทองจากชนะผู้บุกรุก/ฝูงมอนสเตอร์: หลักพัน–หมื่นตามความเก่งของศัตรู (เดิม พลังศัตรู×1.5 จนได้เป็นหลักร้อยล้าน) ----------
 // พลัง 1,000 → ~1,000 ทอง · ทุก ×10 ของพลัง → ×1.47 · สูงสุด 10,000 (×ตัวคูณ) · สุ่ม ±15%
 G.EVG=(P,m)=>{const l=Math.log10(Math.max(1000,+P||0));const g=Math.min(10000,1000*Math.pow(1.47,l-3))*(m||1)*(.85+Math.random()*.3);return Math.round(g/10)*10};
