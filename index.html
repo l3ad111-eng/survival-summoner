@@ -12470,9 +12470,10 @@ window.GLDRES=k=>gSkRes(k);
 window.GLDPEN=()=>gSkPen();
 window.GLDR22MAP=()=>gSkR22();
 // ---- ธุรกรรมบนเอกสารกิลด์ (อ่าน → แก้ → เขียน แบบปลอดภัยเมื่อหลายคนแก้พร้อมกัน)
-async function gtx(gid,fn){const fs=fsx(),ref=(fs||NET.db).doc('guilds/'+gid);let out;
- if(fs&&fs.runTransaction){await fs.runTransaction(async tx=>{const sn=await tx.get(ref);if(!sn.exists)throw new Error('gone');const d=sn.data();const r=fn(d);if(r===false)throw new Error('cancel');if(r==='delete'){tx.delete(ref);out=d;return}tx.set(ref,d);out=d})}
- else{const sn=await ref.get();if(!sn.exists)throw new Error('gone');const d=sn.data();const r=fn(d);if(r===false)throw new Error('cancel');if(r==='delete')await ref.delete();else await ref.set(d);out=d}return out}
+async function gtx(gid,fn){const fs=fsx(),ref=(fs||NET.db).doc('guilds/'+gid);let out,del=0;
+ if(fs&&fs.runTransaction){await fs.runTransaction(async tx=>{const sn=await tx.get(ref);if(!sn.exists)throw new Error('gone');const d=sn.data();const r=fn(d);if(r===false)throw new Error('cancel');if(r==='delete'){del=1;tx.delete(ref);out=d;return}tx.set(ref,d);out=d})}
+ else{const sn=await ref.get();if(!sn.exists)throw new Error('gone');const d=sn.data();const r=fn(d);if(r===false)throw new Error('cancel');if(r==='delete'){del=1;await ref.delete()}else await ref.set(d);out=d}
+ if(!del&&gid===G.gid&&out&&out.members&&out.members[NET.uid])G.d=out;return out}
 function fixWeek(m){const w=wk();if(m.wk!==w){m.wk=w;m.cw=0;m.bw=0}}
 const GUP_COST={1:[10000,800],2:[25000,2200],3:[50000,4300],4:[100000,8600],5:[250000,23500],6:[500000,46700],7:[1000000,92000],8:[2500000,212000],9:[5000000,512000]};
 function lvUp(d){d.lv=Math.max(1,Math.min(GMAX,d.lv|0||1));const cap=need(d.lv);if(d.lv>=GMAX){d.exp=Math.min(d.exp||0,cap)}else if((d.exp||0)>cap){d.exp=cap}}
@@ -12776,7 +12777,7 @@ window.gVaultDonate=async function(kind){if(!meM()||G.busy)return;
  if((S[kind]||0)<amt)return toast(`${lbl}ของท่านไม่พอ`);
  G.busy=1;
  try{await gtx(G.gid,d=>{const me=d.members&&d.members[NET.uid];if(!me)return false;Object.assign(me,memSnap());d.vault=d.vault||{g:0,m:0};if(kind==='gold')d.vault.g=(d.vault.g||0)+amt;else d.vault.m=(d.vault.m||0)+amt;d.vlog=Array.isArray(d.vlog)?d.vlog:[];d.vlog.unshift({t:Date.now(),by:(acctName()||'').slice(0,16),a:'don',n:`บริจาคเข้าคลัง ${fmtN(amt)} ${lbl}`,g:kind==='gold'?amt:0,m:kind==='gems'?amt:0});if(d.vlog.length>15)d.vlog.length=15});
-  add(kind,-amt);save();hdr();sfx('coin');toast(`💝 บริจาค ${fmtN(amt)} ${lbl} เข้าคลังกิลด์แล้ว`);if(gOpenNow())gUI()}catch(e){toast('บริจาคเข้าคลังไม่สำเร็จ')}G.busy=0};
+  add(kind,-amt);save();if(window.ACC&&ACC.soon)ACC.soon();hdr();sfx('coin');toast(`💝 บริจาค ${fmtN(amt)} ${lbl} เข้าคลังกิลด์แล้ว`);if(gOpenNow())gUI()}catch(e){toast('บริจาคเข้าคลังไม่สำเร็จ')}G.busy=0};
 window.gVaultWithdraw=async function(kind){if(!canVault()||G.busy)return;
  const inp=$(kind==='gold'?'gv-wg':'gv-wm'),amt=Math.floor(Number((inp||{}).value)||0);
  const note=san(($('gv-wn')||{}).value||'').slice(0,40);
