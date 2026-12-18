@@ -2977,7 +2977,7 @@ c.shadowColor='#b07aff';c.shadowBlur=12;c.strokeStyle='#c49aff';c.lineWidth=1.1;
 for(let i=0;i<6;i++){const p=(t/1500+i/6)%1;c.fillStyle=`rgba(220,190,255,${1-p})`;c.fillRect(x-8+((i*37)%16),y-4-p*32,1,1)}lbl('ประตูวาร์ป',x,y-45,6,'#e6d4ff')}
 function openWarp(){if(scr!=='game')return;if(window.W3open)return W3open();WP.on=1;WP.ph='enter';WP.t0=performance.now();$('warp').hidden=false;warpUI();window.scrollTo(0,0)}
 function closeWarp(){if(WP.ph==='act'||(B&&B.mode==='warp'))return toast('รอให้กิจกรรมจบก่อน');WP.on=0;$('warp').hidden=true;refresh()}
-function warpAct(k){if(WP.ph!=='idle')return;const tm=wteam();if(!tm.length)return toast('ไม่มีฮีโร่ประจำการ');if(B)return toast('กำลังต่อสู้อยู่');{const rk=warpRisk(tm);if(rk.ex.length&&wArm!==k){wArm=k;warpUI();return toast('⚠️ มีฮีโร่อ่อนล้าในทีม ถ้าฝืนส่งไปอาจเสียชีวิต — แตะอีกครั้งเพื่อยืนยัน')}}wArm='';const f=window.WEN?WEN.fold():Math.max(1,TWQ());
+function warpAct(k){if(WP.ph!=='idle')return;const tm=wteam();if(!tm.length)return toast('ไม่มีฮีโร่ประจำการ');if(B)return toast('กำลังต่อสู้อยู่');{const rk=warpRisk(tm);if(rk.ex.length&&wArm!==k){wArm=k;warpUI();return toast(`⚠️ ${rk.ex.map(h=>h.n).join(', ')} อ่อนล้า (เสี่ยงตาย 12%–60%) แนะนำสลับฮีโร่หรือพักให้หายก่อน — แตะอีกครั้งเพื่อยืนยัน`)}}wArm='';const f=window.WEN?WEN.fold():Math.max(1,TWQ());
 if(k==='farm'){WP.ph='battle';const th=thFor(f),e=window.WEN?WEN.e(f)*.55:en(f)*(1+.25*twTier(f))*.55*monB(f),W2=[];for(let i=0;i<3;i++){const n=2+(Math.random()*2|0),U=[];for(let j=0;j<n;j++)U.push(mkUnit(rnd(th[4]),'n',e*HPK/3/n,e/ATKK/n));if(i===2&&Math.random()<.35)U.push(mkUnit(th[5],'mini',e*HPK/3*.7,e/ATKK*.5));W2.push(U)}
 newBattle({mode:'warp',th,waves:W2,title:`ฟาร์มมอนสเตอร์ · ${th[0]}`,team:tm,f,onEnd:win=>{WP.ph='idle';const g=win?gain({gold:20+f*6}):'',ft=warpFatigue(tm,'farm');WP.res=(win?`ชนะ! ${g}`:'ทีมถอยกลับมาอย่างบอบช้ำ')+(ft?' · '+ft:'');WP.hist.unshift(`⚔️ ฟาร์มมอนสเตอร์: ${WP.res}`);WP.hist.length=Math.min(6,WP.hist.length);log(`🌀 ฟาร์มมอนสเตอร์: ${WP.res}`);warpUI()}});btLine(`🌀 มอนสเตอร์ในมิติวาร์ประดับหอคอยชั้น ${f} ปรากฏตัว!`);warpUI();return}
 WP.ph='act';WP.act=k;WP.t0=performance.now();warpUI();setTimeout(()=>warpDone(k,tm),4800)}
@@ -3058,7 +3058,7 @@ let wArm='';
 function warpFatigue(tm,k){const out=[];for(const h of tm){if(!S.h.includes(h))continue;const n=wTrips(h)+1;h.wd={d:wdR(),n};
 if(hasSts(h,'exhausted')&&Math.random()<Math.min(.6,.12+.06*Math.max(0,n-WQ-1))){KCTX=k==='hunt'?'อุบัติเหตุระหว่างล่าสัตว์ในมิติวาร์ปขณะอ่อนล้า':k==='mine'?'เหมืองในมิติวาร์ปถล่มทับขณะอ่อนล้า':'ถูกมอนสเตอร์ในมิติวาร์ปรุมขย้ำขณะอ่อนล้า';kill(h);KCTX='';out.push(`💀 ${h.n} เสียชีวิต (${k==='hunt'?'อุบัติเหตุ':k==='mine'?'เหมืองถล่ม':'มอนสเตอร์'})`);continue}
 if(n>WQ&&Math.random()<Math.min(.9,.3+.15*(n-WQ-1))){addSts(h,'exhausted',.5);out.push(`😮‍💨 ${h.n} อ่อนล้า`)}}return out.join(' · ')}
-function warpTeamInfo(tm){return`<div class="card"><b>📅 โควตาวาร์ปวันนี้</b><p class="lg" style="margin:4px 0">แต่ละคนออกวาร์ปได้ ${WQ} ครั้งต่อวันอย่างปลอดภัย (นับตามวันจริง รีเซ็ตเที่ยงคืนเวลาไทย · อีก ${(()=>{const m=Math.ceil((864e5-((Date.now()+252e5)%864e5))/6e4);return m>=60?Math.floor(m/60)+' ชม. '+(m%60)+' นาที':m+' นาที'})()}) เกินจากนี้มีโอกาสอ่อนล้า ถ้ายังฝืนส่งฮีโร่ที่อ่อนล้าไปอีก อาจเสียชีวิตจากอุบัติเหตุหรือมอนสเตอร์</p>${tm.map(h=>{const n=wTrips(h),ex=hasSts(h,'exhausted');return`<div class="row" style="padding:3px 0"><span>${h.n}</span><span style="color:${ex?'var(--bad)':n>=WQ?'#e8b04a':'var(--mu)'}">${ex?'😮‍💨 อ่อนล้า — เสี่ยงตาย':n>=WQ?`ครบโควตา (${n}/${WQ}) — เสี่ยงอ่อนล้า`:`${n}/${WQ} ครั้ง`}</span></div>`}).join('')}</div>`}
+function warpTeamInfo(tm){const rk=warpRisk(tm);const exWarn=rk.ex.length?`<div style="margin:6px 0;padding:7px 9px;border-radius:6px;background:rgba(196,40,58,.14);border:1px solid rgba(255,100,110,.55);color:#ffd0d6;font-size:12.5px;line-height:1.45">⚠️ <b>${rk.ex.map(h=>h.n).join(', ')} กำลังอ่อนล้า!</b> หากฝืนส่งเข้ามิติวาร์ปมีโอกาสเสียชีวิต <b>12%–60%</b> (เพิ่มตามจำนวนรอบของวันนั้น)<br>💡 <b>คำแนะนำ:</b> สลับเอาฮีโร่ตัวอื่นที่ยังไม่ครบ ${WQ} รอบ/วันลงแทน หรือพักรอให้หายอ่อนล้าก่อนส่งซ้ำ</div>`:rk.over.length?`<div style="margin:6px 0;padding:6px 9px;border-radius:6px;background:rgba(232,176,74,.12);border:1px solid rgba(232,176,74,.45);color:#ffe4a8;font-size:12px;line-height:1.4">💡 <b>${rk.over.map(h=>h.n).join(', ')}</b> ครบโควตาปลอดภัย ${WQ}/${WQ} รอบแล้ว แนะนำสลับฮีโร่ตัวอื่นเพื่อเลี่ยงสถานะอ่อนล้า</div>`:'';return`<div class="card"><b>📅 โควตาวาร์ปวันนี้</b><p class="lg" style="margin:4px 0">แต่ละคนออกวาร์ปได้ ${WQ} ครั้งต่อวันอย่างปลอดภัย (นับตามวันจริง รีเซ็ตเที่ยงคืนเวลาไทย · อีก ${(()=>{const m=Math.ceil((864e5-((Date.now()+252e5)%864e5))/6e4);return m>=60?Math.floor(m/60)+' ชม. '+(m%60)+' นาที':m+' นาที'})()}) เกินจากนี้มีโอกาสอ่อนล้า ถ้ายังฝืนส่งฮีโร่ที่อ่อนล้าไปอีก อาจเสียชีวิตจากอุบัติเหตุหรือมอนสเตอร์ (12%–60%)</p>${exWarn}${tm.map(h=>{const n=wTrips(h),ex=hasSts(h,'exhausted');return`<div class="row" style="padding:3px 0"><span>${h.n}</span><span style="color:${ex?'var(--bad)':n>=WQ?'#e8b04a':'var(--mu)'}">${ex?'😮‍💨 อ่อนล้า — เสี่ยงตาย (12%–60%)':n>=WQ?`ครบโควตา (${n}/${WQ}) — เสี่ยงอ่อนล้า`:`${n}/${WQ} ครั้ง`}</span></div>`}).join('')}</div>`}
 
 // ================= ภัยคุกคามที่แกร่งขึ้นเรื่อย ๆ (v1.7) =================
 function thrNext(k){S.thr=S.thr||{inv:0,raid:0};const n=++S.thr[k];return{n,m:Math.min(4,1+.06*(n-1)),huge:n>=4&&Math.random()<Math.min(.15,.05+.01*Math.floor(n/5))}}
@@ -6893,7 +6893,8 @@ fx.push(['crates',b.a.L[0]+4,b.a.L[1]-2])}
 const cache={};
 function sprite(k,hw,h,tr,night,cols){hw=Math.round(hw);h=Math.round(h);const key=[k,Math.round(hw),Math.round(h),tr,night?1:0,cols.join()].join('|');if(cache[key])return cache[key];
  const o=make(k,hw,h,tr,night,cols),cv=o.S.render();cv.ax=o.cx;cv.ay=o.by;cv.top=o.top;cv.fx=o.fx;return cache[key]=cv}
-G.PXBLD={sprite};
+function reset(){for(const k in cache){const c=cache[k];if(c&&c.width)try{c.width=0;c.height=0}catch(e){}delete cache[k]}}
+G.PXBLD={sprite,reset};
 })(typeof window!=='undefined'?window:globalThis);
 
 // =====================================================================
@@ -7500,7 +7501,8 @@ function stallSprite(){return once('stl',()=>{const S=scene(34,30);const wd=S.ma
  S.r(gl,18,12,3,4,(a,b)=>a===18?5:3);return S.render()})}
 function stall(gx,mx,my,t){const sm=gx.imageSmoothingEnabled;gx.imageSmoothingEnabled=false;gx.fillStyle='#0008';gx.fillRect(mx+2,my-1,30,3);gx.drawImage(stallSprite(),mx,my-28);
  const p=Math.sin(t/260)>0;gx.fillStyle=p?'#ffd0ff':'#c48bff';gx.fillRect(mx+19,my-19,1,1);gx.fillStyle='#c48bff';if(p){gx.fillRect(mx+18,my-19,1,1);gx.fillRect(mx+20,my-19,1,1)}gx.imageSmoothingEnabled=sm}
-G.PXSH={abg,merchant,bmScene,mountBM,stall,last:()=>LAST,outBg,inBg,darkBg,bmBg,wagon};
+function resetStall(){const c=C.stl;if(c&&c.width)try{c.width=0;c.height=0}catch(e){}delete C.stl}
+G.PXSH={abg,merchant,bmScene,mountBM,stall,resetStall,last:()=>LAST,outBg,inBg,darkBg,bmBg,wagon};
 })(typeof window!=='undefined'?window:globalThis);
 
 // =====================================================================
@@ -9466,7 +9468,7 @@ function m51_lootRoll(l,mul){const o={};for(const[k,a,b,ch]of l.dr)if(Math.rando
 window.m51_wSel=id=>{wSel=id;wArm2='';warpUI()};
 window.m51_wDbg={locF,locNeed,LOCI,dropCh,roll:(l,m)=>m51_lootRoll(l,m)};window.m51_wPgGet=()=>wPg;window.m51_wPg=n=>{wPg=n;if(window.FISHST)FISHST.sel=0;const L=PGL();if(!L.some(l=>l.id===wSel))wSel=L[0].id;wArm2='';warpUI()};
 window.m51_wGo=function(id){const l=LOCI[id];if(!l||WP.ph!=='idle')return;const tm=wteam();if(!tm.length)return toast('ไม่มีฮีโร่ประจำการ');if(B)return toast('กำลังต่อสู้อยู่');
- const rk=warpRisk(tm),need=locNeed(l),pw=(window.WEN&&WEN.rd)?WEN.spw(tm,need):tPow(tm),weak=pw<need*.8;if((rk.ex.length||weak||l.rk>=4)&&wArm2!==id){wArm2=id;warpUI();return toast(weak?'⚠️ ทีมอ่อนกว่าระดับที่แนะนำ อาจมีคนบาดเจ็บหรือตาย — แตะอีกครั้งเพื่อยืนยัน':'⚠️ พื้นที่อันตราย — แตะอีกครั้งเพื่อยืนยัน')}wArm2='';
+ const rk=warpRisk(tm),need=locNeed(l),pw=(window.WEN&&WEN.rd)?WEN.spw(tm,need):tPow(tm),weak=pw<need*.8;if((rk.ex.length||weak||l.rk>=4)&&wArm2!==id){wArm2=id;warpUI();return toast(rk.ex.length?`⚠️ ${rk.ex.map(h=>h.n).join(', ')} อ่อนล้า (เสี่ยงตาย 12%–60%) แนะนำสลับฮีโร่หรือพักให้หายก่อน — แตะอีกครั้งเพื่อยืนยัน`:weak?'⚠️ ทีมอ่อนกว่าระดับที่แนะนำ อาจมีคนบาดเจ็บหรือตาย — แตะอีกครั้งเพื่อยืนยัน':'⚠️ พื้นที่อันตราย — แตะอีกครั้งเพื่อยืนยัน')}wArm2='';
  const f=locF(l);if(l.ty==='b'){WP.ph='battle';const th=[l.n,l.env,['#120c22','#3a2a58'],'#2a2433',l.mon,[`หัวหน้า${l.mon[0][0]}`,l.mon[0][1],l.mon[0][2]],[`เจ้าแห่ง${l.n}`,l.mon[1][1],l.mon[1][2]],[['','',''],['','',''],['','','']]],e=(window.WEN?WEN.e(f):en(f)*(1+.25*twTier(f))*monB(f))*.6*(.85+l.rk*.08),W2=[];
   for(let i=0;i<3;i++){const n=2+(Math.random()*2|0),U=[];for(let j=0;j<n;j++)U.push(mkUnit(rnd(l.mon),'n',e*HPK/3/n,e/ATKK/n));if(i===2)U.push(mkUnit(th[5],'mini',e*HPK/3*.8,e/ATKK*.55));W2.push(U)}
   newBattle({mode:'warp',th,f,waves:W2,title:`${l.n}`,team:tm,onEnd:win=>{WP.ph='idle';const ft=warpFatigue(tm,'farm');let g='';if(win){g=m51_gainM(m51_lootRoll(l,1.25));const gg=gain({gold:20+f*5});g=[gg,g].filter(Boolean).join(' · ')}
@@ -15549,7 +15551,7 @@ function setSt(s){WS.st=s;WS.t0=performance.now()}
 function stat(){const L=Object.entries(WS.got||{}).map(([k,v])=>`${(PXMAT.MATS[k]||{}).n||k}×${v}`).join(' ');$('wscs').textContent=`รอบที่ ${WS.n||0}${L?' · '+L.slice(0,60):''}`}
 let arm='';
 G.wscOpen=function(id){const l=(D().LOCI||{})[id],cf=CFG[id];if(!l||!cf)return;if(B)return toast('กำลังต่อสู้อยู่');if(WP.ph!=='idle')return toast('ทีมกำลังทำกิจกรรมอื่นในมิติวาร์ปอยู่');const tm=wteam();if(!tm.length)return toast('ไม่มีฮีโร่ในทีมฟาร์มวาร์ป');
- const rk=warpRisk(tm),need=D().locNeed(l),pw=(window.WEN&&WEN.rd)?WEN.spw(tm,need):tPow(tm),weak=pw<need*.8;if((rk.ex.length||weak||l.rk>=4)&&arm!==id){arm=id;try{warpUI()}catch(e){}return toast(weak?'⚠️ ทีมอ่อนกว่าระดับที่แนะนำ อาจมีคนบาดเจ็บหรือตาย — แตะอีกครั้งเพื่อยืนยัน':rk.ex.length?'⚠️ มีฮีโร่อ่อนล้าในทีม — แตะอีกครั้งเพื่อยืนยัน':'⚠️ พื้นที่อันตราย — แตะอีกครั้งเพื่อยืนยัน')}arm='';
+ const rk=warpRisk(tm),need=D().locNeed(l),pw=(window.WEN&&WEN.rd)?WEN.spw(tm,need):tPow(tm),weak=pw<need*.8;if((rk.ex.length||weak||l.rk>=4)&&arm!==id){arm=id;try{warpUI()}catch(e){}return toast(rk.ex.length?`⚠️ ${rk.ex.map(h=>h.n).join(', ')} อ่อนล้า (เสี่ยงตาย 12%–60%) แนะนำสลับฮีโร่หรือพักให้หายก่อน — แตะอีกครั้งเพื่อยืนยัน`:weak?'⚠️ ทีมอ่อนกว่าระดับที่แนะนำ อาจมีคนบาดเจ็บหรือตาย — แตะอีกครั้งเพื่อยืนยัน':'⚠️ พื้นที่อันตราย — แตะอีกครั้งเพื่อยืนยัน')}arm='';
  el().hidden=false;if(cv&&(cv.width!==W||cv.height!==H)){cv.width=W;cv.height=H;if(cx)cx.imageSmoothingEnabled=false}Object.assign(WS,{on:1,id,cf,l,tm:tm.slice(),n:0,got:{},fx:[],shake:0,flash:0,M:null,down:0});WP.ph='scene';$('wscn').textContent=`${cf.ic} ${l.n}`;$('wscr').hidden=true;$('wsct').hidden=true;stat();toReady();
  S.wscTut=S.wscTut||{};if(!S.wscTut[cf.mg])setTimeout(()=>{if(WS.on)wscHelp(1)},350);if(!raf){lt=performance.now();raf=requestAnimationFrame(loop)}};
 G.wscArm=()=>arm;WS._tap=(x,y)=>tap(x,y);
@@ -25267,7 +25269,7 @@ try{CHANGES['1.72.0']=['🧬 เผ่ามีนิสัยต่อกัน
  '📷 เอากล้องวงจรปิดออกจากหน้าล็อบบี้']}catch(e){}
 })();
 </script><script>try{CHANGES['1.72.1']=['🗺️ แมพลอบบี้โฉมใหม่ "ค่ายผู้รอดชีวิต" แบบพิกเซลอาร์ต: รั้วไม้แหลม หลักกะโหลก กองไฟ เต็นท์ สุสาน ตะแลงแกง','⛰️ เทือกเขาหิมะด้านบนและภูเขาหินกลางป่า มีน้ำตกไหลลงจากหน้าผา แม่น้ำ ทะเลสาบ และสะพานไม้','ถนน แปลงอาคาร และทางเดินของฮีโร่อยู่ตำแหน่งเดิมทั้งหมด']}catch(e){}</script>
-<script src="warp.js?v=29023"></script><script>try{CHANGES['1.73.0']=['🌀 มิติพิเศษโฉมใหม่: แมพใหญ่มุมมองเดียวกับลอบบี้ ลากและซูมได้ แบ่ง 3 เขต — มิติชั้นใน · มิติชั้นนอก · ✨ แดนปฐมกาล (ใหม่ แหล่งแร่อมตะ ผลึกปฐมกาล ผ้าไหมนิรันดร์ หัวใจอเวจี)','🚶 แตะจุดแล้วกด "เข้าเขต" ทีม 3 คนจะเดินตามถนนไปทำงานจริงบนแมพ: ขุดแร่ ตัดไม้ เก็บของ ล่าสัตว์ แทงปลา ขุดค้นซาก · ใช้เวลาหลายนาทีตามความหายาก · ระหว่างทำงานฮีโร่คุยกันตามเผ่าและนิสัย','📋 ทุกจุดบอกชื่อ ATK/DEF ขั้นต่ำ และธาตุแนะนำ · ทีมต่ำกว่าเกณฑ์เข้าได้แต่มอนสเตอร์บุกบ่อยและแรงขึ้น อาจมีคนตาย · ทีมธาตุตรงได้ของเพิ่ม','⚔️ ระหว่างทำงานมีโอกาสมอนสเตอร์บุกแล้วเข้าฉากต่อสู้ ชนะได้ของจากซากแล้วทำงานต่อ แพ้ถอยกลับพร้อมของที่เก็บได้','👑 เขตบอส: เดินย่องเข้ารังไม่ถึง 1 นาทีแล้วสู้บอส เข้าได้เขตละ 2 ครั้งต่อวัน · เขตเก็บของไม่จำกัดครั้ง แต่ของระดับสูงออกยากมาก','👾 มอนสเตอร์เดินเพ่นพ่านทั่วแมพตามเขตของมัน · 🎣 บึงตกปลามิติยังอยู่ (ตกปลาแบบเดิม)','🗑️ เอามินิเกมเก็บของแบบแตะและหน้าเลือกจุดแบบเดิมออก · ⚠️ ต้องเปิดหน้ามิติพิเศษค้างไว้ ถ้าออกหรือสลับแอป งานจะหยุดแต่ของที่ได้แล้วไม่หาย']}catch(e){}</script>
+<script src="warp.js?v=29054"></script><script>try{CHANGES['1.73.0']=['🌀 มิติพิเศษโฉมใหม่: แมพใหญ่มุมมองเดียวกับลอบบี้ ลากและซูมได้ แบ่ง 3 เขต — มิติชั้นใน · มิติชั้นนอก · ✨ แดนปฐมกาล (ใหม่ แหล่งแร่อมตะ ผลึกปฐมกาล ผ้าไหมนิรันดร์ หัวใจอเวจี)','🚶 แตะจุดแล้วกด "เข้าเขต" ทีม 3 คนจะเดินตามถนนไปทำงานจริงบนแมพ: ขุดแร่ ตัดไม้ เก็บของ ล่าสัตว์ แทงปลา ขุดค้นซาก · ใช้เวลาหลายนาทีตามความหายาก · ระหว่างทำงานฮีโร่คุยกันตามเผ่าและนิสัย','📋 ทุกจุดบอกชื่อ ATK/DEF ขั้นต่ำ และธาตุแนะนำ · ทีมต่ำกว่าเกณฑ์เข้าได้แต่มอนสเตอร์บุกบ่อยและแรงขึ้น อาจมีคนตาย · ทีมธาตุตรงได้ของเพิ่ม','⚔️ ระหว่างทำงานมีโอกาสมอนสเตอร์บุกแล้วเข้าฉากต่อสู้ ชนะได้ของจากซากแล้วทำงานต่อ แพ้ถอยกลับพร้อมของที่เก็บได้','👑 เขตบอส: เดินย่องเข้ารังไม่ถึง 1 นาทีแล้วสู้บอส เข้าได้เขตละ 2 ครั้งต่อวัน · เขตเก็บของไม่จำกัดครั้ง แต่ของระดับสูงออกยากมาก','👾 มอนสเตอร์เดินเพ่นพ่านทั่วแมพตามเขตของมัน · 🎣 บึงตกปลามิติยังอยู่ (ตกปลาแบบเดิม)','🗑️ เอามินิเกมเก็บของแบบแตะและหน้าเลือกจุดแบบเดิมออก · ⚠️ ต้องเปิดหน้ามิติพิเศษค้างไว้ ถ้าออกหรือสลับแอป งานจะหยุดแต่ของที่ได้แล้วไม่หาย']}catch(e){}</script>
 <script>// =====================================================================
 //  1.74.0 · โรงฝึกค้นพบสกิล (กดรับฮีโร่ → จอแอนิเมชันเมื่อได้สกิล) · ห้ามสกิลซ้ำ · ลดผลผลิตโรงเตี๊ยม/คลัง · หน้าแอดมินอัปเดตสด
 // =====================================================================
@@ -39726,7 +39728,7 @@ function drawLobby(t,noCry){const lv=(S.b&&S.b.lobby)||1,z=tierOf(lv);if(!LS[z])
  // ป้ายชื่อ
  try{if(window.PETS!==null){lbl((z===2?'✦ ':z?'★ ':'')+'Lv'+lv,x,Y+12,6.5,z===2?'#ffd86a':z?'#cfe6ff':'#f0e6ff');lbl('ล็อบบี้หลัก',x,y+29,6,'#e6dcff')}}catch(er){}
  return true}
-G.LBY13={on:true,_lq:()=>LQ,_sp:{ft:()=>buildFountain().c,lb:z=>buildLobby(z)},draw:t=>{LQ=[];LQon=true;try{return drawLobby(t)}catch(e){return false}},base:t=>{try{drawLobby(t,1)}catch(e){}},
+G.LBY13={on:true,_lq:()=>LQ,_sp:{ft:()=>buildFountain().c,lb:z=>buildLobby(z)},reset:()=>{for(const k in LS){const c=LS[k];if(c&&c.width)try{c.width=0;c.height=0}catch(e){}delete LS[k]}if(FT&&FT.c&&FT.c.width)try{FT.c.width=0;FT.c.height=0}catch(e){}FT=null},draw:t=>{LQ=[];LQon=true;try{return drawLobby(t)}catch(e){return false}},base:t=>{try{drawLobby(t,1)}catch(e){}},
  items:(it,t)=>{try{keepOut()}catch(e){}try{it.push([LC[1]+10,()=>{try{drawFountain(t)}catch(e){}}])}catch(e){}}};
 // ฮีโร่ไม่เดินลุยอ่างน้ำพุ: ดันตำแหน่ง/เป้าหมายที่อยู่ในอ่างออกไปที่ขอบอ่าง (เดินอ้อมรอบแทน)
 function keepOut(){if(typeof Wk==='undefined'||!Wk)return;const cx0=LC[0],cy0=LC[1]+1,RX=31,RY=14;
@@ -49739,8 +49741,11 @@ T.fountain=guarded('fountain',function(c){
  }
  g.end()
 });
+const _lobbyResets=[];
+T.resetLobbySprites=function(){for(const fn of _lobbyResets)try{fn()}catch(e){}};
 if(typeof braz==='function'){
  const baseTorch=braz,flames=[];
+ _lobbyResets.push(()=>{for(const c of flames)if(c&&c.width)try{c.width=0;c.height=0}catch(e){}flames.length=0});
  braz=function(x,y,t,i){
   const ans=baseTorch.apply(this,arguments),z=depth('deco');
   if(!flames[z]){
@@ -49755,6 +49760,7 @@ if(typeof braz==='function'){
 // The auctioneer and the black market share the original stall renderer.
 if(G.PXSH&&PXSH.stall){
  const stall=PXSH.stall,tents=[];
+ _lobbyResets.push(()=>{for(const c of tents)if(c&&c.width)try{c.width=0;c.height=0}catch(e){}tents.length=0});
  PXSH.stall=function(c,x,y,t){
   const ans=stall.apply(this,arguments);
   let dark=false;try{dark=A(x+2-MPOS()[0])<1}catch{}
@@ -49778,12 +49784,13 @@ if(G.PXSH&&PXSH.stall){
  }
 }
 if(G.drawGuildFlag){
- const flag=G.drawGuildFlag,cv=canvas(11,32),g=ink(cv),{p,r,gem}=g;
- r(2,29,7,2,steel[1]);r(3,28,5,1,L);r(5,7,1,20,B);
- for(let y of [10,21,26])r(4,y,3,1,C);gem(5,5,3,Y,C);gem(5,5,1,W);g.end();
+ const flag=G.drawGuildFlag;
+ let cv=null;
+ function mkPole(){const c=canvas(11,32),g=ink(c),{p,r,gem}=g;r(2,29,7,2,steel[1]);r(3,28,5,1,L);r(5,7,1,20,B);for(let y of [10,21,26])r(4,y,3,1,C);gem(5,5,3,Y,C);gem(5,5,1,W);g.end();return c}
+ _lobbyResets.push(()=>{if(cv&&cv.width)try{cv.width=0;cv.height=0}catch(e){}cv=null});
  G.drawGuildFlag=function(t){
   const ans=flag.apply(this,arguments);
-  if(G.GFLAG_POS&&typeof S!=='undefined'&&S?.b?.inn>0)gx.drawImage(cv,R(GFLAG_POS[0])-5,R(GFLAG_POS[1])-30);
+  if(G.GFLAG_POS&&typeof S!=='undefined'&&S?.b?.inn>0){if(!cv)cv=mkPole();gx.drawImage(cv,R(GFLAG_POS[0])-5,R(GFLAG_POS[1])-30)}
   return ans
  }
 }
@@ -52856,6 +52863,17 @@ try{
   document.head.appendChild(st);
 }catch(e){}
 
+let _lastLobbyReset=0;
+function resetLobbySprites(){
+  const now=performance.now();
+  if(now-_lastLobbyReset<1500)return;
+  _lastLobbyReset=now;
+  try{if(G.PXBLD&&G.PXBLD.reset)G.PXBLD.reset()}catch(e){}
+  try{if(G.LBY13&&G.LBY13.reset)G.LBY13.reset()}catch(e){}
+  try{if(G.PXSH&&G.PXSH.resetStall)G.PXSH.resetStall()}catch(e){}
+  try{if(G.SSTOWN60&&G.SSTOWN60.resetLobbySprites)G.SSTOWN60.resetLobbySprites()}catch(e){}
+}
+
 let dgOpen=false;
 function syncDgState(){
   const hasDg=!!document.getElementById('dgov');
@@ -52865,6 +52883,8 @@ function syncDgState(){
   // คืนแคช GPU ส่วนเกินทันทีตอนเข้าและออกจากหอคอย
   try{if(G.V2H&&G.V2H.trim)G.V2H.trim(dgOpen?(isIOS?8:14):(isIOS?12:20))}catch(e){}
   try{if(G.SS65OPT&&G.SS65OPT.trim)G.SS65OPT.trim(dgOpen?20:36)}catch(e){}
+  // บน iOS/iPadOS เมื่อออกจากหอคอย รีสร้างสไปรต์อาคาร/แท่นล็อบบี้/ประตูวาร์ป/แผงร้านกัน WebKit ล้าง pixel buffer จนภาพหาย
+  if(isIOS&&!dgOpen)resetLobbySprites();
 }
 
 // เฝ้าดูเฉพาะ direct children ของ document.body (ไม่สแกน subtree → เบาเครื่อง 0%)
@@ -52905,13 +52925,16 @@ setTimeout(guardDgGo,1500);
 
 // 3) คืนแคชเมื่อสลับออก/เข้าโหมดใหญ่ (วาร์ป / เรด / ตกปลา / สนามรบ)
 function guardScenes(){
-  for(const fn of['W3open','W3close','fishStart','fishExit','rdClose']){
+  for(const fn of['W3open','W3close','fishStart','fishExit','rdClose','hubExit','closeWarp']){
     try{
       if(typeof G[fn]==='function'&&!G[fn]._iosTrim){
         const o=G[fn];
+        const isExit=fn==='W3close'||fn==='fishExit'||fn==='rdClose'||fn==='hubExit'||fn==='closeWarp';
         const w=function(){
           try{if(G.V2H&&G.V2H.trim)G.V2H.trim(isIOS?8:16)}catch(e){}
-          return o.apply(this,arguments);
+          const r=o.apply(this,arguments);
+          if(isIOS&&isExit)resetLobbySprites();
+          return r;
         };
         w._iosTrim=1;G[fn]=w;
       }
@@ -52921,7 +52944,18 @@ function guardScenes(){
 guardScenes();
 setTimeout(guardScenes,500);
 
-G.IOS_MEM_GUARD={isIOS,syncDgState,trim:()=>{
+// บน iOS/iPadOS เมื่อสลับแท็บหรือพับแอปกลับมา ให้รีสร้างสไปรต์ล็อบบี้กันอาคาร/แท่นล็อบบี้/แผงร้านหาย
+if(isIOS){
+  let _hidAt=0;
+  try{
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden)_hidAt=Date.now();
+      else if(_hidAt&&Date.now()-_hidAt>1500){_hidAt=0;resetLobbySprites()}
+    });
+  }catch(e){}
+}
+
+G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
   const r={};
   try{if(G.V2H&&G.V2H.trim)r.v2h=G.V2H.trim(isIOS?8:16)}catch(e){}
   try{if(G.SS65OPT&&G.SS65OPT.trim)r.opt65=G.SS65OPT.trim(24)}catch(e){}
