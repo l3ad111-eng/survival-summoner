@@ -2577,7 +2577,7 @@ function bmReroll(){
  S.bm.reroll--;
  S.bm.stock=bmStock();
  S.bm.sel=S.bm.stock[0]?S.bm.stock[0].id:0;
- save();try{sfx('coin')}catch(e){}
+ save();if(window.ACC&&ACC.soon)ACC.soon();try{sfx('coin')}catch(e){}
  toast(`🔄 รีเฟรชสินค้าตลาดมืดแล้ว (เหลือ ${S.bm.reroll}/2 ครั้ง)`);
  openBM();
 }
@@ -2632,7 +2632,7 @@ function bmBuy(id){
  else if(s.k==='mat'){add(s.mk,s.q);m=`ได้ ${s.n}`}
  else if(s.k==='ec'){if(window.PXEC&&PXEC.add)PXEC.add(s.ek,s.q);m=`ได้ ${s.n}`}
  else{addPot(s.pk,s.q);m=`ได้ ${s.n}`}
- log(`🕯️ ซื้อจากตลาดมืด: ${m}`);toast(m);save();openBM();hdr();
+ log(`🕯️ ซื้อจากตลาดมืด: ${m}`);toast(m);save();if(window.ACC&&ACC.soon)ACC.soon();openBM();hdr();
 }
 // ================= ไกด์สอนเล่น =================
 const TUT=[['city','#cvw','ยินดีต้อนรับ มาสเตอร์','นี่คือล็อบบี้ของท่าน ฮีโร่ทำงาน ใช้ชีวิต และต่อสู้เพื่อเอาชีวิตรอดที่นี่ การ์ด 📅 ภารกิจประจำวันด้านล่างมีรางวัลทุกวัน อาคารแต่ละหลังมีรูปทรงตามหน้าที่และใหญ่ขึ้นเมื่ออัปเกรด แตะตัวละครเพื่อติดตามดู หรือสลับเป็นมุมมอง 2D ทุก 10 วันจะมีพ่อค้าตลาดมืดมายืนข้างลาน แตะที่เขาเพื่อซื้อของ'],
@@ -12679,7 +12679,7 @@ function gHome(){const d=G.d,m=meM()||{},day=today(),done=m.d===day,top=Object.e
  }).join('')}</div>`}
 window.gDonate=async function(i){const x=DON[i],m=meM();if(!m||G.busy)return;if(m.d===today())return toast('วันนี้บริจาคแล้ว');if((S[x.k]||0)<x.c)return toast(`${x.n}ไม่พอ`);G.busy=1;
  try{await gtx(G.gid,d=>{const me=d.members[NET.uid];if(!me)return false;if(me.d===today())throw new Error('done');fixWeek(me);me.d=today();me.c=(me.c||0)+x.pt;me.cw=(me.cw||0)+x.pt;Object.assign(me,memSnap());d.exp=(d.exp||0)+x.pt;d.vault=d.vault||{g:0,m:0};if(x.k==='gold')d.vault.g=(d.vault.g||0)+x.c;else if(x.k==='gems')d.vault.m=(d.vault.m||0)+x.c;d.vlog=Array.isArray(d.vlog)?d.vlog:[];d.vlog.unshift({t:Date.now(),by:(acctName()||'').slice(0,16),a:'don',n:`บริจาค ${fmtN(x.c)} ${x.n}`,g:x.k==='gold'?x.c:0,m:x.k==='gems'?x.c:0});if(d.vlog.length>15)d.vlog.length=15;lvUp(d)});
-  add(x.k,-x.c);save();hdr();sfx('coin');toast(`💝 บริจาค ${fmtN(x.c)} ${x.n} · +${x.pt} คะแนนผู้มีส่วนร่วม`);GQADD('donate',1);qFlush()}catch(e){toast(e.message==='done'?'วันนี้บริจาคแล้ว':'บริจาคไม่สำเร็จ')}G.busy=0};
+  add(x.k,-x.c);save();if(window.ACC&&ACC.soon)ACC.soon();hdr();sfx('coin');toast(`💝 บริจาค ${fmtN(x.c)} ${x.n} · +${x.pt} คะแนนผู้มีส่วนร่วม`);if(gOpenNow())gUI();GQADD('donate',1);qFlush()}catch(e){toast(e.message==='done'?'วันนี้บริจาคแล้ว':'บริจาคไม่สำเร็จ')}G.busy=0};
 // ---- 2.90.4: คลังกิลด์ (Guild Vault) · บริจาคแยกไม่จำกัด · อัพเลเวลกิลด์ด้วยทองและเพชร
 function gVault(){const d=G.d,lv=d.lv||1,v=gVaultOf(d),mgr=canVault(),isL=role()==='l';
  const stage=window.GBAN?GBAN.stageHTML('vault',{badge:`✦ GUILD TREASURY · Lv.${lv}`,title:'คลังสมบัติกิลด์',sub:'เก็บรวบรวมทองและเพชร ใช้บริหารและอัพเลเวลกิลด์',stat:`🪙 ${fmtN(v.g)} · 💎 ${fmtN(v.m)}`,compact:1}):'';
@@ -12785,7 +12785,7 @@ window.gVaultWithdraw=async function(kind){if(!canVault()||G.busy)return;
  const lbl=kind==='gold'?'ทอง':'เพชร';
  G.busy=1;
  try{await gtx(G.gid,d=>{if(!(d.lead===NET.uid||(d.vice||[]).includes(NET.uid)||(d.vaultAuth||[]).includes(NET.uid)))throw new Error('perm');d.vault=d.vault||{g:0,m:0};const cur=kind==='gold'?(d.vault.g||0):(d.vault.m||0);if(cur<amt)throw new Error('short');if(kind==='gold')d.vault.g=cur-amt;else d.vault.m=cur-amt;d.vlog=Array.isArray(d.vlog)?d.vlog:[];d.vlog.unshift({t:Date.now(),by:(acctName()||'').slice(0,16),a:'wdr',n:`ถอน ${fmtN(amt)} ${lbl}${note?' ('+note+')':''}`,g:kind==='gold'?-amt:0,m:kind==='gems'?-amt:0});if(d.vlog.length>15)d.vlog.length=15});
-  add(kind,amt);save();hdr();sfx('coin');toast(`📤 ถอน ${fmtN(amt)} ${lbl} จากคลังกิลด์แล้ว`);if(gOpenNow())gUI()}catch(e){toast(e.message==='perm'?'ไม่มีสิทธิ์ถอนคลัง':e.message==='short'?`${lbl}ในคลังไม่พอ`:'ถอนไม่สำเร็จ')}G.busy=0};
+  add(kind,amt);save();if(window.ACC&&ACC.soon)ACC.soon();hdr();sfx('coin');toast(`📤 ถอน ${fmtN(amt)} ${lbl} จากคลังกิลด์แล้ว`);if(gOpenNow())gUI()}catch(e){toast(e.message==='perm'?'ไม่มีสิทธิ์ถอนคลัง':e.message==='short'?`${lbl}ในคลังไม่พอ`:'ถอนไม่สำเร็จ')}G.busy=0};
 window.gGuildLvUp=async function(){if(!canVault()||G.busy)return;
  G.busy=1;let newLv=0;
  try{await gtx(G.gid,d=>{if(!(d.lead===NET.uid||(d.vice||[]).includes(NET.uid)||(d.vaultAuth||[]).includes(NET.uid)))throw new Error('perm');const lv=d.lv||1;if(lv>=GMAX)throw new Error('max');const req=need(lv),cost=GUP_COST[lv];if((d.exp||0)<req)throw new Error('exp');d.vault=d.vault||{g:0,m:0};if((d.vault.g||0)<cost[0]||(d.vault.m||0)<cost[1])throw new Error('short');d.vault.g-=cost[0];d.vault.m-=cost[1];d.exp=Math.max(0,(d.exp||0)-req);d.lv=lv+1;newLv=d.lv;d.vlog=Array.isArray(d.vlog)?d.vlog:[];d.vlog.unshift({t:Date.now(),by:(acctName()||'').slice(0,16),a:'lvup',n:`อัพเลเวลกิลด์ Lv.${lv} → Lv.${newLv}`,g:-cost[0],m:-cost[1]});if(d.vlog.length>15)d.vlog.length=15});
