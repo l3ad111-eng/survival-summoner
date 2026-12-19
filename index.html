@@ -1479,7 +1479,7 @@ const ge=[.6,.7,.8,.9,1,1.1,1.2,1.35,1.5,1.7][Math.max(0,Math.min(9,h.r|0))];if(
 for(const s of h.sks)if(s.eq&&(s.t==='guard'||s.t==='sbuff')&&(!window.SKOK||SKOK(h,s)))m*=(window.SKP&&SKP.on)?1:1+.02*(s.g+1);return Math.round(m*((window.SKP&&SKP.on)?SKP.pas(h):1+skPow(h)*.06*ge)*CS[h.cs][2](h)*(1+bon(h,'atk')/100)*(window.RUNE_M?RUNE_M(h):1))}
 const tpw=cpw,slots=k=>S.b[k]>0&&!['deco','altar'].includes(k)?Math.min(20,S.b[k])+1:0;const BMAX=40;
 const cost=k=>{const lv=S.b[k],e=Math.min(lv,10),x=Math.max(0,Math.min(lv,20)-10),y=Math.max(0,lv-20),f=k==='lobby'?1.6:['mine','infirmary','altar'].includes(k)?1.4:1;return{g:Math.round(70*1.75**e*1.45**x*1.17**y*f),o:Math.round(12*1.55**e*1.4**x*1.15**y),m:ST.includes(k)&&lv<2?0:Math.round(4*1.5**e*1.4**x*1.15**y),c:lv>=10?1+Math.floor((lv-10)/2):0}};
-const freeGear=h=>S.inv.forEach(i=>{if(i.by===h.id)i.by=null});
+const freeGear=h=>S.inv.forEach(i=>{if(i.by===h.id){i.by=null;if(i.c63&&i.c63.locked)i.c63.locked=0}});
 const kill=(h,cause)=>{try{window.HSTORY&&HSTORY.onDeath(h,cause)}catch(e){}try{window.TOMB&&TOMB.add(h,cause)}catch(e){}deathNote(h,cause);if(cause==='fled')fledAdd(h);freeGear(h);S.h=S.h.filter(x=>x!==h);S.dead++;S.gs.ld=S.time;delete Wk[h.id];if(cause!=='fled'){const g=JSON.parse(JSON.stringify(h));g.job=null;g.bx=true;g.pc=0;g.eqp={w:null,a:null,c:null};g.dt=S.time;S.grave.unshift(g);S.grave.length=Math.min(S.grave.length,60)}};
 const L=(h,d)=>{h.loy=Math.max(0,Math.min(100,h.loy+d))},spread=(d,ex)=>act().forEach(h=>{if(h!==ex)L(h,d)});
 const toBox=h=>{h.bx=true;h.job=null;h.pc=0},sacG=h=>Math.round(3*2**h.r),sacL=d=>Math.round(d*(1-Math.min(.75,.03*(S.b.altar||0)))*10)/10,sacBk=h=>{try{const lv=S.b.altar||0,c=Math.min(.6,.02*lv),K=(h.sks||[]).filter(s=>s&&s.n);if(!lv||!K.length||Math.random()>=c)return'';const sk=JSON.parse(JSON.stringify(K[Math.random()*K.length|0]));sk.eq=false;addItem({id:S.iid++,k:'b',sk});return ` · 📕 แท่นบูชาคืนคัมภีร์ “${sk.n}” ของ ${h.n}`}catch(e){return''}},nm=h=>`${h.n} (${R[h.r]} · ${TN[h.tr]})`;
@@ -19155,8 +19155,9 @@ const SL=['w','a','n','r','e','b'];
 const pre=(it,h)=>{const m=1+BAL2.ek*(it.up||0);if(it.k==='w')return it.v*m*(it.wt===h.wp?2:1)+it.g;
  try{window.GEAR2&&GEAR2.norm(it)}catch(e){}let s=0;for(const k in it.st||{})s+=it.st[k];return s*m+it.g+(it.k==='a'?it.v*.05:0)};
 const score=h=>{try{return window.STX?STX.stats(h).tp:tpw(h)}catch(e){return 0}};
+const isC63Lk=it=>!!(it&&it.c63&&it.c63.locked);
 function pickBest(h,k){
- const free=S.inv.filter(i=>(window.ISK?ISK(i):i.k)===k&&i.by==null);if(!free.length)return null;
+ const free=S.inv.filter(i=>(window.ISK?ISK(i):i.k)===k&&i.by==null&&!i.c63);if(!free.length)return null;
  let C;if(k==='w'){const m=free.filter(i=>i.wt===h.wp).sort((a,b)=>pre(b,h)-pre(a,h)).slice(0,8),o=free.sort((a,b)=>pre(b,h)-pre(a,h)).slice(0,8);C=[...new Set([...m,...o])]}
  else C=free.sort((a,b)=>pre(b,h)-pre(a,h)).slice(0,10);
  let best=null,bs=-1;
@@ -19166,16 +19167,16 @@ function run(list,quiet){
  const H=list.filter(h=>h&&!h.dead);if(!H.length){if(!quiet)toast('ไม่มีฮีโร่ให้สวมอุปกรณ์');return 0}
  const before=new Map(H.map(h=>[h.id,Object.assign({},h.eqp||{})]));
  const order=[...H].sort((a,b)=>score(b)-score(a)||b.r-a.r);
- // ถอดของของกลุ่มนี้ออกก่อน แล้วแจกใหม่ให้คนเก่งก่อน
- for(const h of H){h.eqp=h.eqp||{};for(const k of SL){const it=itemOf(h.eqp[k]);if(it)it.by=null;h.eqp[k]=null}}
- for(const h of order)for(const k of SL){const it=pickBest(h,k);if(it){it.by=h.id;h.eqp[k]=it.id}}
+ // ถอดของของกลุ่มนี้ออกก่อน แล้วแจกใหม่ให้คนเก่งก่อน (ข้ามอุปกรณ์ต้องสาปที่ยึดติดร่าง)
+ for(const h of H){h.eqp=h.eqp||{};for(const k of SL){const it=itemOf(h.eqp[k]);if(isC63Lk(it)){it.by=h.id;continue}if(it&&it.by===h.id)it.by=null;h.eqp[k]=null}}
+ for(const h of order)for(const k of SL){if(isC63Lk(itemOf(h.eqp[k])))continue;const it=pickBest(h,k);if(it){it.by=h.id;h.eqp[k]=it.id}}
  let ch=0,hn=0;for(const h of H){const b=before.get(h.id);let d=0;for(const k of SL)if((b[k]??null)!==(h.eqp[k]??null))d++;if(d){ch+=d;hn++}}
  try{AU&&AU.sfx&&AU.sfx('equip')}catch(e){}
  save();refresh();
  if(!quiet)toast(ch?`สวมอุปกรณ์ใหม่ให้ ${hn} คน · เปลี่ยน ${ch} ชิ้น`:'ทุกคนใส่ชิ้นที่ดีที่สุดอยู่แล้ว');
  return ch}
 window.autoEq=function(hid){const h=S.h.find(x=>x.id===hid);if(!h)return;run([h])};
-window.autoEqAll=function(){run(S.h.filter(h=>!h.bx&&!h.dead))};window.unEqAll=function(){const H=S.h.filter(h=>!h.bx&&!h.dead);if(!H.length)return toast('ไม่มีฮีโร่ประจำการ');const ids=new Set(H.map(h=>h.id));let ch=0,hn=0;for(const h of H){h.eqp=h.eqp||{};let d=0;for(const k of SL){if(h.eqp[k]!=null){const it=itemOf(h.eqp[k]);if(it)it.by=null;h.eqp[k]=null;d++}}if(d){ch+=d;hn++}}for(const it of S.inv||[]){if(it&&it.by!=null&&ids.has(it.by)){it.by=null;if(!ch)ch++}}if(!ch)return toast('ไม่มีฮีโร่ประจำการที่ใส่อุปกรณ์อยู่');try{AU&&AU.sfx&&AU.sfx('equip')}catch(e){}save();refresh();toast(`ถอดอุปกรณ์ฮีโร่ประจำการ ${hn} คน · รวม ${ch} ชิ้น`)};
+window.autoEqAll=function(){run(S.h.filter(h=>!h.bx&&!h.dead))};window.unEqAll=function(){const H=S.h.filter(h=>!h.bx&&!h.dead);if(!H.length)return toast('ไม่มีฮีโร่ประจำการ');const hMap=new Map(H.map(h=>[h.id,h]));const ALLSL=['w','a','hd','pt','bt','n','r','e','b','bl','c'];let ch=0,hn=0,sk=0;for(const h of H){h.eqp=h.eqp||{};const keys=new Set([...ALLSL,...Object.keys(h.eqp)]);let d=0;for(const k of keys){if(h.eqp[k]!=null){const it=itemOf(h.eqp[k]);if(isC63Lk(it)){it.by=h.id;sk++;continue}if(it&&(it.by===h.id||it.by==null))it.by=null;h.eqp[k]=null;d++}}if(d){ch+=d;hn++}}for(const it of S.inv||[]){if(it&&it.by!=null&&hMap.has(it.by)){const ow=hMap.get(it.by);if(isC63Lk(it)&&ow&&ow.eqp&&Object.values(ow.eqp).includes(it.id))continue;it.by=null;if(!ch)ch++}}if(!ch)return toast(sk?`🔒 อุปกรณ์ที่สวมอยู่ทั้งหมดเป็นของต้องสาปยึดติดร่าง (${sk} ชิ้น) ต้องล้างที่โบสถ์ก่อน`:'ไม่มีฮีโร่ประจำการที่ใส่อุปกรณ์อยู่');try{AU&&AU.sfx&&AU.sfx('equip')}catch(e){}save();refresh();toast(`ถอดอุปกรณ์ฮีโร่ประจำการ ${hn} คน · รวม ${ch} ชิ้น`+(sk?` (ข้ามของต้องสาปยึดติดร่าง ${sk} ชิ้น)`:''))};
 window.AUTOEQ={run,pickBest,score};
 // ปุ่มในหน้าฮีโร่รายคน
 {const _d=dmUI;dmUI=function(){const r=_d.apply(this,arguments);try{const d=$('dm'),h=S.h.find(x=>x.id===dId);if(d&&h&&!d.querySelector('.aeqb')){const sec=[...d.querySelectorAll('.sec')].find(e=>e.textContent.trim()==='อุปกรณ์');if(sec){sec.style.display='flex';sec.style.alignItems='center';sec.style.justifyContent='space-between';sec.insertAdjacentHTML('beforeend',`<button class="btn s aeqb" style="font-size:12px;padding:4px 10px" onclick="event.stopPropagation();autoEq(${h.id})">สวมอัตโนมัติ</button>`)}}}catch(e){}return r}}
@@ -20333,7 +20334,7 @@ G.openWorkers=function(){if(typeof scr!=='undefined'&&scr!=='game')return;openSh
 // =====================================================================
 const AS=()=>{S.asv=S.asv||{on:0,mx:3,k:{w:1,a:1,c:1},from:0,n:0};const a=S.asv;a.k=a.k||{w:1,a:1,c:1};return a};
 const KN={w:'อาวุธ',a:'เกราะ',c:'เครื่องประดับ'};
-const ok=(it,a)=>it&&KN[it.k]&&a.k[it.k]&&!eqd(it)&&(it.g|0)<=a.mx&&!it.lk&&(a.sp||(!it.gw&&!it.sp&&!it.ws&&!(it.sr&&it.sr.length)&&!(it.rn&&it.rn.length)&&!(it.r2&&it.r2.length)&&!((it.up|0)>0)&&!it.bs&&!it.lr&&!it.rc&&!it.rid));
+const ok=(it,a)=>it&&KN[it.k]&&a.k[it.k]&&!eqd(it)&&(it.g|0)<=a.mx&&!it.lk&&!it.c63&&(a.sp||(!it.gw&&!it.sp&&!it.ws&&!(it.sr&&it.sr.length)&&!(it.rn&&it.rn.length)&&!(it.r2&&it.r2.length)&&!((it.up|0)>0)&&!it.bs&&!it.lr&&!it.rc&&!it.rid));
 const rew=it=>({ore:5*((it.g|0)+1)+5*(it.up|0),mat:(it.g|0)+(it.up|0)});
 function salv(list){if(!list.length)return'';const sum={};for(const it of list){const r=rew(it);for(const k in r)sum[k]=(sum[k]||0)+r[k]}for(const it of list)salvRef(it);const ids=new Set(list.map(i=>i.id));S.inv=S.inv.filter(i=>!ids.has(i.id));const mm={};for(const it of list){const r=SALVR(it);for(const m in r)mm[m]=(mm[m]||0)+r[m]}const g=gain(mm);AS().n=(AS().n||0)+list.length;try{save()}catch(e){}return g}
 const seen=new Map();
@@ -41699,9 +41700,10 @@ if(on)G.UMB=function(g,x,y,h,wx,t){
  // ---------- สวมอัตโนมัติ: ช่องใหม่ด้วย ----------
  const score=h=>{try{return G.AUTOEQ&&AUTOEQ.score?AUTOEQ.score(h):0}catch(e){return 0}};
  function autoNew(list){const H=list.filter(h=>h&&!h.dead);let ch=0;
-  for(const h of H){h.eqp=h.eqp||{};for(const s of SL){const it=itemOf(h.eqp[s]);if(it)it.by=null;h.eqp[s]=null}}
+  const isLk=it=>!!(it&&it.c63&&it.c63.locked);
+  for(const h of H){h.eqp=h.eqp||{};for(const s of SL){const it=itemOf(h.eqp[s]);if(isLk(it)){it.by=h.id;continue}if(it&&it.by===h.id)it.by=null;h.eqp[s]=null}}
   const order=[...H].sort((a,b)=>score(b)-score(a));
-  for(const h of order)for(const s of SL){const free=S.inv.filter(i=>isNew(i)&&slotOf(i)===s&&i.by==null);if(!free.length)continue;
+  for(const h of order)for(const s of SL){if(isLk(itemOf(h.eqp[s])))continue;const free=S.inv.filter(i=>isNew(i)&&slotOf(i)===s&&i.by==null&&!i.c63);if(!free.length)continue;
    let best=null,bs=-1;for(const c of free.sort((a,b)=>(b.g-a.g)).slice(0,8)){prep(c);h.eqp[s]=c.id;c.by=h.id;const v=score(h)+c.g*.01+(c.up||0)*.001;c.by=null;h.eqp[s]=null;if(v>bs){bs=v;best=c}}
    if(best){best.by=h.id;h.eqp[s]=best.id;ch++}}
   try{save();refresh()}catch(e){}return ch}
@@ -49976,7 +49978,7 @@ function lockedItemsOf(h){
   const sv=getS();
   if(!h||!h.eqp||!sv||!Array.isArray(sv.inv))return[];
   const out=[],seen=new Set();
-  for(const slot of ['w','a','c','n','r','e','b']){
+  for(const slot of ['w','a','hd','pt','bt','c','n','r','e','b','bl']){
     const iid=h.eqp[slot];
     if(iid==null||seen.has(iid))continue;
     seen.add(iid);
@@ -50273,7 +50275,7 @@ const doSave=()=>{try{const f=fn(typeof save!=='undefined'?save:null,'save');if(
 const doRefresh=()=>{try{const f=fn(typeof refresh!=='undefined'?refresh:null,'refresh');if(f)f()}catch(e){}};
 
 const STN={patk:'P.Atk',matk:'M.Atk',pdef:'P.Def',mdef:'M.Def',hp:'HP'};
-const SLOTS=['w','a','c','n','r','e','b'];
+const SLOTS=['w','a','hd','pt','bt','c','n','r','e','b','bl'];
 
 const CATALOG=[
   {
@@ -50289,25 +50291,25 @@ const CATALOG=[
     upside:'M.Atk +45%',downside:'HP -20% · M.Def -15% · ยึดติดร่างเมื่อสวมใส่'
   },
   {
-    id:'stone_plate',k:'a',g:5,n:'🪨 เกราะศิลาต้องสาป',
+    id:'stone_plate',k:'a',sub:'a.plate',g:5,n:'🪨 เกราะศิลาต้องสาป',
     shards:10,gold:520,
     mod:{pdef:52,mdef:42,hp:18,patk:-22,matk:-22},
     upside:'P.Def +52% · M.Def +42% · HP +18%',downside:'P.Atk -22% · M.Atk -22% · ยึดติดร่างเมื่อสวมใส่'
   },
   {
-    id:'blood_cloak',k:'a',g:5,n:'🧥 ผ้าคลุมเงาโลหิต',
+    id:'blood_cloak',k:'a',sub:'a.cloak',g:5,n:'🧥 ผ้าคลุมเงาโลหิต',
     shards:10,gold:520,
     mod:{patk:26,matk:26,pdef:-28,mdef:-28},
     upside:'P.Atk +26% · M.Atk +26%',downside:'P.Def -28% · M.Def -28% · ยึดติดร่างเมื่อสวมใส่'
   },
   {
-    id:'blood_ring',k:'c',g:5,n:'💍 แหวนสัญญาโลหิต',
+    id:'blood_ring',k:'c',sub:'c.ring',g:5,n:'💍 แหวนสัญญาโลหิต',
     shards:12,gold:600,
     mod:{patk:30,matk:30,hp:-25},
     upside:'P.Atk +30% · M.Atk +30%',downside:'HP -25% · ยึดติดร่างเมื่อสวมใส่'
   },
   {
-    id:'demon_eye',k:'c',g:5,n:'🧿 เครื่องรางเนตรอสูร',
+    id:'demon_eye',k:'c',sub:'c.neck',g:5,n:'🧿 เครื่องรางเนตรอสูร',
     shards:12,gold:600,
     mod:{hp:35,pdef:25,mdef:-30},
     upside:'HP +35% · P.Def +25%',downside:'M.Def -30% · ยึดติดร่างเมื่อสวมใส่'
@@ -50457,6 +50459,7 @@ function wrapEquip(){
             const old=sv.inv.find(x=>x&&x.id===oldId);
             if(old&&old.c63&&old.c63.locked){
               sayToast('🔒 อุปกรณ์ต้องสาปยึดติดร่าง! ต้องไปล้างพันธนาการที่โบสถ์ก่อน');
+              doRefresh();
               return;
             }
           }
@@ -50464,6 +50467,7 @@ function wrapEquip(){
             const it=sv.inv.find(x=>x&&x.id===iid);
             if(it&&it.c63&&it.c63.locked&&it.by!=null&&it.by!==hid){
               sayToast('🔒 อุปกรณ์ต้องสาปชิ้นนี้ยึดติดกับฮีโร่คนอื่นอยู่ ต้องล้างที่โบสถ์ก่อน');
+              doRefresh();
               return;
             }
           }
@@ -50479,6 +50483,7 @@ function wrapEquip(){
         if(it&&it.c63&&it.c63.lockOnEquip&&!it.c63.locked&&it.by===hid){
           it.c63.locked=1;
           doSave();
+          doRefresh();
           sayToast(`🩸 ${it.n} ยึดติดกับร่างของ ${h?h.n:'ฮีโร่'} แล้ว (ล้างได้ที่โบสถ์)`);
         }
       }
@@ -50560,7 +50565,7 @@ function forgeCursed(cid){
   let it=null;
   try{
     const gi=fn(typeof genItem!=='undefined'?genItem:null,'genItem');
-    if(gi)it=gi(def.k,0,def.wt||undefined,def.g);
+    if(gi)it=gi(def.sub||def.k,0,def.wt||undefined,def.g);
   }catch(e){}
   if(!it){
     sv.iid=(sv.iid||1)+1;
@@ -50672,12 +50677,49 @@ G.SS63C={
   ensure:ensureState
 };
 
+// 5) ซ่อมสถานะอุปกรณ์ค้างในเซฟเดิม (แก้ช่องอุปกรณ์ที่ชี้ค้างหลังถอดทั้งหมด + ปลดล็อกของต้องสาปที่ไม่ได้สวมอยู่จริง)
+function repairEqpSync(){
+  try{
+    const sv=getS();
+    if(!sv||!Array.isArray(sv.h)||!Array.isArray(sv.inv))return;
+    const invMap=new Map(sv.inv.filter(Boolean).map(x=>[x.id,x]));
+    const wornBy=new Map();
+    let dirty=0;
+    for(const h of sv.h){
+      if(!h||h.dead||!h.eqp)continue;
+      const keys=new Set([...SLOTS,...Object.keys(h.eqp)]);
+      for(const sl of keys){
+        const iid=h.eqp[sl];
+        if(iid==null)continue;
+        const it=invMap.get(iid);
+        if(!it){h.eqp[sl]=null;dirty=1;continue}
+        if(it.by!=null&&it.by!==h.id){h.eqp[sl]=null;dirty=1;continue}
+        if(it.by==null){
+          if(it.c63&&it.c63.locked&&!wornBy.has(iid)){it.by=h.id;wornBy.set(iid,h.id);dirty=1}
+          else{h.eqp[sl]=null;dirty=1}
+          continue;
+        }
+        if(wornBy.has(iid)&&wornBy.get(iid)!==h.id){h.eqp[sl]=null;dirty=1;continue}
+        wornBy.set(iid,h.id);
+      }
+    }
+    for(const it of sv.inv){
+      if(!it)continue;
+      if(it.by!=null&&wornBy.get(it.id)!==it.by){it.by=null;dirty=1}
+      if(it.c63&&it.c63.locked&&!wornBy.has(it.id)){it.c63.locked=0;dirty=1}
+    }
+    if(dirty){doSave();doRefresh()}
+  }catch(e){}
+}
+
 wrapTowerWin();
 wrapGearStat();
 wrapEquip();
 wrapD21();
 registerMenu();
-setTimeout(()=>{wrapTowerWin();wrapGearStat();wrapEquip();wrapD21();registerMenu()},0);
+setTimeout(()=>{wrapTowerWin();wrapGearStat();wrapEquip();wrapD21();registerMenu();repairEqpSync()},0);
+setTimeout(repairEqpSync,2500);
+setInterval(repairEqpSync,15000);
 })(window);
 </script>
 
