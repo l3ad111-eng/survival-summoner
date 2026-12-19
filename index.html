@@ -54366,7 +54366,7 @@ html body #dm .hv-dmact{
 html body.ui2 #dm .h8bar,
 html body #dm .h8bar{
   position:sticky;
-  top:-1px;
+  top:env(safe-area-inset-top,0px);
   z-index:8;
   display:grid!important;
   grid-template-columns:repeat(5,minmax(0,1fr));
@@ -54820,6 +54820,671 @@ html body #sheet .ht-row{
   G.dmUI=wrapped;
   try{dmUI=wrapped}catch(e){}
   G.DM67={polish:polishDM};
+})();
+</script>
+<!-- ===== IC68: การ์ดรายละเอียดครบ 5 หมวด (สัตว์เลี้ยง · อุปกรณ์ · คัมภีร์ · รูน · ออร่า) + พรีวิวย่อยหลายชิ้น/หลายเล่ม + ธีม Grimoire ===== -->
+<style id="ic68-css">
+/* 0) บังคับเต็มความกว้างบนจอคอม (>=1100px ที่ #pn เป็น grid 2-3 คอลัมน์) */
+html body #pn>.ic-sec,
+html body #pn>.ic-grid,
+html body #pn>.ic-wide,
+html body #pn>.petl{
+  grid-column:1 / -1!important;
+}
+
+/* ล้างหัวหน้าต่างย่อย (#sheet) จากธีมมังฮวานีออนขาว-ม่วง + เส้นเพชรลอย ให้เข้าธีม Grimoire */
+html body.ui2 #sheet>.card>.row:first-child,
+html body #sheet>.card>.row:first-child{
+  background:none!important;
+  background-image:none!important;
+  padding:2px 0 8px!important;
+  margin-bottom:8px!important;
+  border-bottom:1px solid rgba(196,145,82,.32)!important;
+}
+html body.ui2 #sheet>.card>.row:first-child>b,
+html body #sheet>.card>.row:first-child>b{
+  color:#f7db9e!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.85)!important;
+}
+
+/* 1) หัวหมวดแบบใหม่ (.ic-sec): ไม่มีเส้นแนวตั้งซ้ายนีออนและไม่มีเพชรขาวลอย */
+html body.ui2 #pn .ic-sec,
+html body #pn .ic-sec,
+html body #sheet .ic-sec{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+  margin:12px 0 7px!important;padding:5px 10px!important;
+  border-radius:6px!important;
+  background:linear-gradient(90deg,rgba(44,30,48,.92),rgba(18,13,26,.84))!important;
+  border:1px solid #59454c!important;border-left:3.5px solid var(--ic-col,#c9944c)!important;
+  color:#f8e6c6!important;text-align:left!important;text-shadow:0 1px 2px #000!important;
+  background-image:none!important;font:700 13.5px/1.3 var(--fh,Sarabun),sans-serif!important;
+}
+.ic-sec-l{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.ic-sec-pill{padding:1px 7px;border-radius:4px;font:800 10.5px/1.3 var(--fd,Cinzel),sans-serif;color:#120b16;background:var(--ic-col,#c9944c);flex:none}
+.ic-sec-cnt{font:600 11.5px/1.2 var(--fb,Sarabun),sans-serif;color:#cbbcd8;background:rgba(12,9,18,.78);border:1px solid #4d3d52;border-radius:99px;padding:1px 8px;flex:none}
+
+/* 2) แถบกรองย่อย */
+.ic-fbar{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 2px}
+.ic-fbtn{padding:5px 9px;border-radius:5px;border:1px solid #524056;background:#1a1424;color:#cbbdd8;font:600 11.5px/1.2 var(--fh,Sarabun),sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.ic-fbtn.on{background:linear-gradient(180deg,#743649,#431e2f);border-color:#ffc778;color:#ffedc0;box-shadow:inset 0 1px 0 rgba(255,226,165,.24)}
+.ic-fbtn .pxi,.ic-fbtn .px24{width:13px!important;height:13px!important;vertical-align:-2px!important}
+
+/* 3) กริดการ์ด 2 คอลัมน์มือถือ · 3 แท็บเล็ต · 4 คอม */
+.ic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+@media(min-width:540px){.ic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:860px){.ic-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ic-grid.ic-lockgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media(min-width:540px){.ic-grid.ic-lockgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:860px){.ic-grid.ic-lockgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* 4) ตัวการ์ดมาตรฐาน Grimoire */
+.ic-card{
+  position:relative;display:flex;flex-direction:column;gap:5px;min-width:0;
+  padding:8px;border-radius:8px;cursor:pointer;overflow:hidden;
+  background:linear-gradient(160deg,#231b2e 0%,#120e1a 78%);
+  border:1.5px solid var(--ic-bd,#5c495a);
+  box-shadow:inset 0 1px 0 rgba(255,232,185,.09),0 4px 12px rgba(0,0,0,.48);
+  transition:transform .12s,border-color .15s,box-shadow .15s;
+}
+.ic-card:active{transform:scale(.98)}
+.ic-card.ic-hi{box-shadow:inset 0 1px 0 rgba(255,236,190,.22),0 0 12px var(--ic-glow,rgba(255,190,80,.28)),0 4px 12px rgba(0,0,0,.55)}
+.ic-card.ic-eq{box-shadow:inset 0 0 0 1px rgba(125,255,154,.34),0 4px 12px rgba(0,0,0,.48)}
+.ic-card.ic-cursed{border-color:#d84862!important;background:linear-gradient(160deg,#331420 0%,#130b14 78%)!important}
+.ic-card .ic-cr{position:absolute;width:8px;height:8px;border:1.5px solid var(--ic-bd,#c9944c);pointer-events:none;opacity:.78;z-index:2}
+.ic-card .ic-cr.tl{top:2px;left:2px;border-right:0;border-bottom:0}
+.ic-card .ic-cr.tr{top:2px;right:2px;border-left:0;border-bottom:0}
+.ic-card .ic-cr.bl{bottom:2px;left:2px;border-right:0;border-top:0}
+.ic-card .ic-cr.br{bottom:2px;right:2px;border-left:0;border-top:0}
+
+/* กันบัค PXI ขยายอิโมจิในชื่อ/คำอธิบายทับการ์ด */
+.ic-card .pxi,.ic-card .px24{width:12px!important;height:12px!important;vertical-align:-1.5px!important;display:inline-block!important;margin:0 2px 0 0!important}
+
+/* แถวบนสุดของการ์ด */
+.ic-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+.ic-top-l,.ic-top-r{display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:65%}
+.ic-top-l{flex:none;max-width:none}
+.ic-gr{flex:none;padding:1px 5px;border-radius:4px;font:800 9.5px/1.25 var(--fd,Cinzel),sans-serif;color:#120b16;background:var(--ic-col,#8a8a8a);box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.ic-up{flex:none;padding:1px 5px;border-radius:4px;font:800 9.5px/1.25 var(--fb,Sarabun),sans-serif;color:#fff3c4;background:linear-gradient(180deg,#a66418,#5e3408);border:1px solid #ffd26a}
+.ic-pill{padding:1px 5px;border-radius:4px;font:700 9.5px/1.25 var(--fb,Sarabun),sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid transparent}
+.ic-pill.eq{background:rgba(46,120,76,.34);border-color:rgba(125,255,154,.48);color:#98f7b2}
+.ic-pill.pet{background:rgba(148,54,96,.36);border-color:rgba(255,156,198,.5);color:#ffc2dc}
+.ic-pill.idle{background:rgba(255,255,255,.05);border-color:#44384e;color:#9c90ab}
+.ic-pill.dust{background:rgba(92,58,136,.3);border-color:rgba(190,150,255,.38);color:#e2ccff}
+.ic-pill.frag{background:rgba(142,92,32,.32);border-color:rgba(240,188,96,.44);color:#ffe09c}
+.ic-pill.q{background:rgba(34,92,102,.34);border-color:rgba(122,232,216,.4);color:#9ef2e6}
+.ic-pill.lv{background:rgba(116,54,73,.44);border-color:#e2a85c;color:#ffedc2}
+.ic-pill.bad{background:rgba(166,34,54,.38);border-color:rgba(255,120,142,.52);color:#ffb0be}
+.ic-pill.gold{background:rgba(138,94,24,.36);border-color:rgba(255,212,104,.5);color:#ffe49c}
+
+/* ไอคอน + ชื่อ */
+.ic-head{display:flex;align-items:center;gap:7px;min-width:0}
+.ic-stage{
+  position:relative;flex:none;width:44px;height:44px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 48%,var(--ic-glow,rgba(140,110,180,.22)),rgba(11,8,18,.95) 78%);
+  border:1px solid var(--ic-bd,#564458);
+}
+.ic-stage.pet{width:54px;height:44px}
+.ic-stage img{width:38px!important;height:38px!important;object-fit:contain!important;image-rendering:pixelated!important;border:0!important;background:none!important;box-shadow:none!important;margin:0!important;border-radius:0!important}
+.ic-stage.pet img{width:52px!important;height:42px!important}
+.ic-ttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ic-nm{font:700 12px/1.25 var(--fh,Sarabun),sans-serif;color:#f7ecd8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.ic-sub{font:600 10px/1.25 var(--fb,Sarabun),sans-serif;color:#b8acc9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ชิปค่าสถานะ + กล่องคำอธิบายบนการ์ด */
+.ic-stats{display:flex;flex-wrap:wrap;gap:3px}
+.ic-st{padding:1px 5px;border-radius:4px;font:600 10px/1.3 var(--fb,Sarabun),sans-serif;background:rgba(12,9,19,.86);border:1px solid #41354a;color:#e8def2;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ic-st.atk{color:#ffb090;border-color:rgba(255,154,122,.34)}
+.ic-st.mag{color:#d3b2ff;border-color:rgba(196,154,255,.34)}
+.ic-st.def{color:#a8d6ff;border-color:rgba(154,208,255,.34)}
+.ic-st.hp{color:#98f2b8;border-color:rgba(130,235,168,.34)}
+.ic-st.sp{color:#9af0a8;border-color:rgba(138,232,164,.42);background:rgba(22,52,34,.48)}
+.ic-st.gold{color:#ffe08a;border-color:rgba(255,210,110,.4);background:rgba(62,42,14,.46)}
+.ic-st.curse{color:#ff94a6;border-color:rgba(255,112,138,.48);background:rgba(76,18,30,.52)}
+
+.ic-desc{
+  padding:5px 6px;border-radius:5px;
+  background:rgba(11,8,18,.8);border:1px solid #3c3045;
+  font:500 10.5px/1.35 var(--fb,Sarabun),sans-serif;color:#dcd1e8;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.ic-desc b{color:#ffe09c}
+.ic-qbar{height:4px;border-radius:99px;background:#120d1a;border:1px solid #3d3147;overflow:hidden}
+.ic-qbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c98642,#ffe08a)}
+
+.ic-foot{
+  margin-top:auto;padding-top:4px;border-top:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;
+  font:600 10px/1.2 var(--fb,Sarabun),sans-serif;color:#b2a4c2;
+}
+.ic-foot .ok{color:#8ef2a8}
+.ic-foot .warn{color:#ffb47a}
+
+/* การ์ดออร่าที่ยังไม่ครอบครอง */
+.ic-lock{
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 5px;border-radius:7px;
+  background:linear-gradient(180deg,#181322,#100c17);border:1px solid #362b40;text-align:center;opacity:.68;
+}
+.ic-lock img{width:34px;height:34px;image-rendering:pixelated;filter:grayscale(1) brightness(.48)}
+.ic-lock small{font:600 10px/1.2 var(--fb,Sarabun),sans-serif;color:#8e829e}
+
+/* หน้าต่างย่อยสัตว์เลี้ยง (#petd) และรายการพรีวิวหน้าแยกชิ้นส่วน/ย่อยคัมภีร์ */
+html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-gradient(circle,#261c30,#110c17)!important}
+.ic-asrow{
+  display:flex;align-items:center;gap:7px;padding:5px 7px;margin:4px 0;
+  border-radius:6px;background:rgba(16,12,24,.84);border:1px solid #48394e;font-size:11.5px;
+}
+.ic-asrow .ic-asmeta{flex:1;min-width:0;line-height:1.35}
+.ic-asrow .ic-asst{font-size:10.5px;color:#bfb2d0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic-bkm-prev{margin-top:8px;padding:7px 8px;border-radius:6px;background:rgba(12,9,20,.82);border:1px solid #4a3b50;max-height:170px;overflow:auto}
+</style>
+<script id="ic68-js">
+(function(){
+  const G=window;
+  const tr=(f,d)=>{try{return f()}catch(e){return d}};
+  const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ST={petF:'all',eqF:'all',bkF:'all',rf:''};
+  const PET_URL_CACHE=new Map();
+
+  const STN_MAP={patk:'P.Atk',matk:'M.Atk',pdef:'P.Def',mdef:'M.Def',hp:'HP',prod:'ผลผลิต',spd:'เร็วงาน',loy:'ภักดี',surv:'รอดหอคอย',sac:'สังเวย'};
+  const DUST_TBL=[1,2,4,8,16,32,64,128,256,512,1024];
+  const GN11=['F','E','D','C','B','A','S','SS','SSS','SSS+','EX'];
+  const GC11=['#8a8a8a','#b58352','#4caf6a','#3d8bff','#a45cff','#ff9f1c','#ff3b3b','#e0218a','#00b8aa','#ffc93a','#ff4fd8'];
+
+  const corners=hi=>hi?'<i class="ic-cr tl"></i><i class="ic-cr tr"></i><i class="ic-cr bl"></i><i class="ic-cr br"></i>':'';
+  const statCls=k=>/patk|atk|crit|cdmg|bdmg|aspd/.test(k)?'atk':/matk|cdr/.test(k)?'mag':/pdef|mdef|def|dodge|parry/.test(k)?'def':/hp|regen|hrec/.test(k)?'hp':'sp';
+  const secHdr=(col,badge,title,cnt)=>`<div class="ic-sec wide" style="--ic-col:${col}"><span class="ic-sec-l"><span class="ic-sec-pill">${escH(badge)}</span><span>${escH(title)}</span></span><span class="ic-sec-cnt">${escH(cnt)}</span></div>`;
+
+  // ตรวจเจ้าของอุปกรณ์จริงผ่าน eqd() (กันเคส it.by ค้างจากฮีโร่ที่ตาย/ถอด)
+  function wornOwner(it){
+    if(!it)return null;
+    if(typeof G.eqd==='function'&&!G.eqd(it))return null;
+    return it.by!=null?S.h.find(h=>h&&h.id===it.by):null;
+  }
+
+  // ---------- 1) การ์ดสัตว์เลี้ยง ----------
+  function petThumb(p){
+    const key=`${p.k}|${(p.g|0)>=8?p.g|0:0}|${p.baby?1:0}`;
+    if(PET_URL_CACHE.has(key))return PET_URL_CACHE.get(key);
+    const u=tr(()=>G.PETTHUMB_URL(p.k,p.g|0,!!p.baby),'');
+    if(u){if(PET_URL_CACHE.size>240)PET_URL_CACHE.clear();PET_URL_CACHE.set(key,u)}
+    return u;
+  }
+  function petStatLabel(k){return STN_MAP[k]||tr(()=>G.RP12K[k][0].replace(/ \(.*\)$/,''),k)}
+  function petUnit(k){return k==='loy'?'/รอบ':k==='regen'?'%/10วิ':'%'}
+
+  function petCardHTML(p){
+    const g=Math.max(0,Math.min(9,p.g|0));
+    const col=tr(()=>G.PETG.RCOL(g),'#9aa0a6');
+    const gnm=tr(()=>G.PETG.RNAME(g),'Common');
+    const D=tr(()=>G.PETG.PETDB[p.k],{})||{};
+    const owner=p.o&&S.h.find(h=>h&&h.id===p.o);
+    const stObj=tr(()=>G.P27ST(p),null)||tr(()=>G.PETG.petSt(p),{})||{};
+    const chips=Object.entries(stObj).map(([k,v])=>`<span class="ic-st ${statCls(k)}">${escH(petStatLabel(k))} +${v}${petUnit(k)}</span>`).join('');
+    const skDef=tr(()=>G.P27SK&&G.P27SK.SK&&G.P27SK.SK[p.sk],null);
+    const skHtml=skDef?`<div class="ic-desc"><b>🐾 ${escH(skDef.n)}</b> <span style="color:#b8acc9">(${skDef.t==='a'?'รอบ':'พาสซีฟ'})</span><br>${escH(skDef.d(g))}</div>`:'';
+    const url=petThumb(p);
+    const imgHtml=url?`<img src="${url}" alt="">`:`<canvas class="pcv" data-k="${escH(p.k)}" data-g="${g}" data-b="${p.baby?1:0}" width="72" height="56" style="width:52px;height:42px;image-rendering:pixelated"></canvas>`;
+    return `<div class="ic-card${g>=4?' ic-hi':''}${owner?' ic-eq':''}" style="--ic-col:${col};--ic-bd:${col}99;--ic-glow:${col}38" onclick="PETI(${p.id})">${corners(g>=4)}
+      <div class="ic-top">
+        <span class="ic-top-l"><span class="ic-gr">${escH(gnm)}</span>${p.baby?'<span class="ic-pill gold">ตัวน้อย</span>':''}</span>
+        <span class="ic-top-r">${owner?`<span class="ic-pill pet">💞 ${escH(owner.n)}</span>`:'<span class="ic-pill idle">ไม่มีคู่หู</span>'}</span>
+      </div>
+      <div class="ic-head">
+        <div class="ic-stage pet">${imgHtml}</div>
+        <div class="ic-ttl">
+          <div class="ic-nm">${escH(p.n)}</div>
+          <div class="ic-sub">${p.n!==D.n&&D.n?escH(D.n):`วันที่ ${tr(()=>day(p.b),1)}`}</div>
+        </div>
+      </div>
+      ${chips?`<div class="ic-stats">${chips}</div>`:''}
+      ${skHtml}
+    </div>`;
+  }
+
+  function petBodyHTML(){
+    const all=(S.pets||[]).slice();
+    const pairedN=all.filter(p=>p.o&&S.h.some(h=>h&&h.id===p.o)).length;
+    const freeN=all.length-pairedN;
+    const list=all.filter(p=>{
+      const has=!!(p.o&&S.h.some(h=>h&&h.id===p.o));
+      if(ST.petF==='pair')return has;
+      if(ST.petF==='free')return !has;
+      return true;
+    }).sort((a,b)=>(b.g|0)-(a.g|0)||(+!!b.o)-(+!!a.o));
+    const capN=tr(()=>G.PETG.PCAP,60);
+    let o=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="lg" style="flex:1;min-width:150px">สัตว์เลี้ยง <b>${all.length}/${capN}</b> · แตะการ์ดเพื่อจับคู่ ตั้งชื่อ หรือปล่อย</span><button class="btn s" onclick="PETX5()">ขยายคลัง +5 (1,000💎)</button></div>`;
+    if(all.length){
+      o+=`<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-start;margin-bottom:4px"><button class="btn s" onclick="PETAUTO()">🤝 จับคู่อัตโนมัติ</button>${all.some(p=>!p.o&&(p.g|0)<=1)?`<button class="btn g s" onclick="PETRALL()">ปล่อยทั้งหมดที่ไม่มีคู่หู (Common–Uncommon)</button>`:''}</div>`;
+      o+=`<div class="ic-fbar">${[['all',`ทั้งหมด (${all.length})`],['pair',`มีคู่หู (${pairedN})`],['free',`ไม่มีคู่หู (${freeN})`]].map(([k,lb])=>`<button class="ic-fbtn${ST.petF===k?' on':''}" onclick="IC68.setPetF('${k}')">${lb}</button>`).join('')}</div>`;
+      if(!list.length)return o+'<p class="lg">ไม่พบสัตว์เลี้ยงตามตัวกรอง</p>';
+      const gs=[...new Set(list.map(p=>p.g|0))];
+      o+=gs.map(g=>{
+        const P=list.filter(p=>(p.g|0)===g);
+        const col=tr(()=>G.PETG.RCOL(g),'#9aa0a6'),nm=tr(()=>G.PETG.RNAME(g),'');
+        return secHdr(col,nm,`ระดับ ${nm}`,`${P.length} ตัว`)+`<div class="ic-grid wide">${P.map(petCardHTML).join('')}</div>`;
+      }).join('');
+    }else{
+      o+='<p class="lg">ยังไม่มีสัตว์เลี้ยง ได้จากตู้สุ่มสัตว์เลี้ยง หรือเหตุการณ์ไข่ประหลาด/แมวจร/สัตว์หลงทาง</p>';
+    }
+    return o;
+  }
+
+  // ---------- 2) การ์ดอุปกรณ์ ----------
+  function eqSlotLabel(it){
+    if(it.k==='w'){
+      const w=tr(()=>WT[it.wt],null);
+      const sub=tr(()=>G.WPN2&&G.WPN2.NT[it.wt]&&it.wt==='gun'?G.WPN2.GUN[G.WPN2.fOf(it)].n:'','');
+      return (w?w[0]:'อาวุธ')+(sub?' · '+sub:'');
+    }
+    const sk=tr(()=>G.ISK?G.ISK(it):it.k,it.k);
+    const mp={a:'เกราะ',c:'ประดับ',hd:'หมวก',pt:'กางเกง',bt:'รองเท้า',bl:'เข็มขัด',n:'สร้อยคอ',r:'แหวน',e:'ต่างหู',b:'กำไล'};
+    return mp[sk]||'อุปกรณ์';
+  }
+  function eqPenChip(it){
+    const ptx=tr(()=>G.PEN&&G.PEN.on&&G.PEN.tx?G.PEN.tx(it):'','');
+    if(!ptx)return '';
+    const clean=ptx.replace(/<[^>]+>/g,'').replace(/^\s*·\s*/,'').trim();
+    return clean?`<span class="ic-st mag">${escH(clean)}</span>`:'';
+  }
+  function eqEffStats(it){
+    const chips=[];
+    const ek=tr(()=>G.BAL2&&G.BAL2.ek!=null?G.BAL2.ek:.1,.1);
+    const rnB=tr(()=>{const B=G.RUNE&&G.RUNE.RBON;return B&&Array.isArray(it.rn)?it.rn.reduce((t,g)=>t+(B[g]||0),0):0},0);
+    if(it.k==='w'){
+      chips.push(`<span class="ic-st atk">ATK +${it.v}%</span>`);
+      const pen=eqPenChip(it);if(pen)chips.push(pen);
+      if(it.cr){
+        const clab=tr(()=>G.DGCRIT&&G.DGCRIT.lab?G.DGCRIT.lab(it.cr):`${it.cr.k} +${it.cr.v}%`,'');
+        if(clab)chips.push(`<span class="ic-st gold">${escH(clab)}</span>`);
+      }
+      if(it.ws&&G.SRK&&G.SRK[it.ws.k]){
+        const sk=G.SRK[it.ws.k];
+        chips.push(`<span class="ic-st gold">${sk.ic} ${escH(sk.n)} [${GN11[it.ws.g]||''}]</span>`);
+      }
+    }else{
+      const isNew4=tr(()=>!!(G.G21NEW&&G.G21NEW(it)),false);
+      if(isNew4)tr(()=>G.G21PREP&&G.G21PREP(it));
+      else tr(()=>G.GEAR2&&G.GEAR2.norm(it));
+      const m=(1+ek*(it.up||0))*(1+rnB/100);
+      if(it.st&&typeof it.st==='object'){
+        for(const [k,v] of Object.entries(it.st)){
+          const val=Math.round(v*m*10)/10;
+          chips.push(`<span class="ic-st ${statCls(k)}">${STN_MAP[k]||k} +${val}%</span>`);
+        }
+      }else if(it.k==='a'&&it.v){
+        chips.push(`<span class="ic-st def">DEF +${it.v}</span>`);
+      }
+      if(it.k==='a'&&!isNew4&&it.v>0){
+        const surv=Math.round(it.v/6);
+        if(surv>0)chips.push(`<span class="ic-st hp">ลดโอกาสตาย ${surv}%</span>`);
+      }
+      if(it.k==='c'){const pen=eqPenChip(it);if(pen)chips.push(pen)}
+      if(it.ad&&it.ad.v){
+        chips.push(`<span class="ic-st def">💨 หลบหลีก +${it.ad.v}%</span>`);
+      }
+      if(it.rp&&G.RP12K&&G.RP12K[it.rp.k]){
+        const d=G.RP12K[it.rp.k];
+        chips.push(`<span class="ic-st sp">${d[1]||''} ${escH(d[0].replace(/ \(.*\)$/,''))} ${it.rp.v}${d[3]||'%'}</span>`);
+      }
+    }
+    if(it.c63&&it.c63.mod){
+      const tx=Object.entries(it.c63.mod).map(([k,v])=>`${STN_MAP[k]||k} ${v>0?'+':''}${v}%`).join(' · ');
+      chips.push(`<span class="ic-st curse">🩸 ${escH(tx)}</span>`);
+    }
+    return chips;
+  }
+  function eqSummaryLine(it){
+    const ek=tr(()=>G.BAL2&&G.BAL2.ek!=null?G.BAL2.ek:.1,.1);
+    const parts=[eqSlotLabel(it)];
+    if(it.k==='w'){
+      parts.push(`ATK +${it.v}%`);
+      if(it.cr){const cl=tr(()=>G.DGCRIT&&G.DGCRIT.lab?G.DGCRIT.lab(it.cr):'','');if(cl)parts.push(cl)}
+      if(it.ws&&G.SRK&&G.SRK[it.ws.k])parts.push(`${G.SRK[it.ws.k].n}[${GN11[it.ws.g]||''}]`);
+    }else{
+      if(it.st){
+        const m=1+ek*(it.up||0);
+        parts.push(Object.entries(it.st).map(([k,v])=>`${STN_MAP[k]||k}+${Math.round(v*m*10)/10}%`).join(' '));
+      }
+      if(it.ad&&it.ad.v)parts.push(`หลบ+${it.ad.v}%`);
+      if(it.rp&&G.RP12K&&G.RP12K[it.rp.k])parts.push(`${G.RP12K[it.rp.k][0].replace(/ \(.*\)$/,'')} ${it.rp.v}%`);
+    }
+    const rn=(it.r2?it.r2.length:0)+(it.rn?it.rn.length:0)+(it.sr?it.sr.length:0);
+    if(rn)parts.push(`รูน×${rn}`);
+    return parts.filter(Boolean).join(' · ');
+  }
+  function eqCardHTML(it){
+    const g=Math.max(0,Math.min(10,it.g|0));
+    const col=SGC[g]||GC11[g]||'#8a8a8a';
+    const owner=wornOwner(it);
+    const ic=tr(()=>(it.k==='w'||it.k==='a'||it.k==='c')?wIcon(it):iIcon(it),tr(()=>iIcon(it),''));
+    const chips=eqEffStats(it);
+    const maxSlots=g<=3?1:g<=6?2:3;
+    const usedR=(Array.isArray(it.r2)?it.r2.length:0)+(Array.isArray(it.rn)?it.rn.length:0);
+    const usedSr=Array.isArray(it.sr)?it.sr.length:0;
+    const setDef=it.tw&&G.TWEQ&&G.TWEQ.getSetDef?tr(()=>G.TWEQ.getSetDef(it.tw),null):null;
+    const price=tr(()=>fmtN(G.eqSellP(it)),'');
+    const tags=[];
+    if(it.lk)tags.push('🔒ล็อก');
+    if(it.c63)tags.push(it.c63.locked?'🩸ยึดติด':'🩸ต้องสาป');
+    if(it.gw||it.gg)tags.push('✨กาชา');
+    return `<div class="ic-card${g>=5?' ic-hi':''}${owner?' ic-eq':''}${it.c63?' ic-cursed':''}" style="--ic-col:${col};--ic-bd:${col}99;--ic-glow:${col}36" onclick="inv10Open('eq',${it.id})">${corners(g>=5)}
+      <div class="ic-top">
+        <span class="ic-top-l"><span class="ic-gr">${SG[g]}</span>${it.up?`<span class="ic-up">+${it.up}</span>`:''}</span>
+        <span class="ic-top-r">${owner?`<span class="ic-pill eq">✓ ${escH(owner.n)}</span>`:'<span class="ic-pill idle">ว่าง</span>'}</span>
+      </div>
+      <div class="ic-head">
+        <div class="ic-stage">${ic}</div>
+        <div class="ic-ttl">
+          <div class="ic-nm">${escH(it.n)}</div>
+          <div class="ic-sub">${escH(eqSlotLabel(it))}${tags.length?' · '+tags.join(' '):''}</div>
+        </div>
+      </div>
+      ${chips.length?`<div class="ic-stats">${chips.join('')}</div>`:''}
+      ${setDef?`<div class="ic-sub" style="color:#ffd875">🏅 ${escH(setDef.name||'เซ็ตหอคอย')}</div>`:''}
+      <div class="ic-foot">
+        <span>🔮 รูน ${usedR}/${maxSlots}${it.k==='w'&&usedSr?` · ✴️${usedSr}`:''}</span>
+        <span>${price?`🪙 ${price}`:''}</span>
+      </div>
+    </div>`;
+  }
+  function eqViewHTML(){
+    const all=(S.inv||[]).filter(i=>i&&i.k!=='b');
+    const eqCnt=all.filter(it=>!!wornOwner(it)).length;
+    const freeCnt=all.length-eqCnt;
+    const list=all.filter(it=>{
+      const has=!!wornOwner(it);
+      if(ST.eqF==='free')return !has;
+      if(ST.eqF==='worn')return has;
+      if(ST.eqF==='w'||ST.eqF==='a'||ST.eqF==='c')return it.k===ST.eqF;
+      return true;
+    });
+    let o=`<div class="card ic-wide wide"><div class="row" style="gap:6px"><span class="lg">อุปกรณ์ทั้งหมด <b>${all.length}</b> ชิ้น (สวมอยู่ ${eqCnt} · ว่าง ${freeCnt})</span><span style="display:inline-flex;gap:6px;flex-wrap:wrap"><button class="btn s" onclick="autoEqAll()">สวมอัตโนมัติทั้งทีม</button><button class="btn g s" onclick="openAutoSalv()">♻️ แยกชิ้นส่วนหลายชิ้น</button></span></div>`;
+    o+=`<div class="ic-fbar" style="margin-bottom:0">${[
+      ['all',`ทั้งหมด (${all.length})`],
+      ['free',`ว่าง/ย่อยได้ (${freeCnt})`],
+      ['worn',`สวมอยู่ (${eqCnt})`],
+      ['w','🗡️ อาวุธ'],
+      ['a','🛡️ เกราะ/ชุด'],
+      ['c','💍 ประดับ']
+    ].map(([k,lb])=>`<button class="ic-fbtn${ST.eqF===k?' on':''}" onclick="IC68.setEqF('${k}')">${lb}</button>`).join('')}</div></div>`;
+    if(!list.length)return o+'<div class="card lg ic-wide wide">ไม่มีอุปกรณ์ที่ตรงตัวกรอง</div>';
+    for(let g=SG.length-1;g>=0;g--){
+      const L=list.filter(i=>(i.g|0)===g).sort((a,b)=>(b.up|0)-(a.up|0)||(+!!wornOwner(b))-(+!!wornOwner(a)));
+      if(!L.length)continue;
+      o+=secHdr(SGC[g],SG[g],`อุปกรณ์เกรด ${SG[g]}`,`${L.length} ชิ้น`)+`<div class="ic-grid wide">${L.map(eqCardHTML).join('')}</div>`;
+    }
+    return o;
+  }
+
+  // ---------- 3) การ์ดคัมภีร์สกิล ----------
+  function bookLearners(s){
+    return tr(()=>S.h.filter(h=>h&&!h.dead&&(h.sks||[]).length<6&&(!G.SKLRN||G.SKLRN(h,s))&&(!G.SKCAN||G.SKCAN(h,s))).length,0);
+  }
+  function bkCardHTML(b,icBook){
+    const s=b.sk,g=Math.max(0,Math.min(10,s.g|0));
+    const col=SGC[g]||GC11[g]||'#8a8a8a';
+    const C=tr(()=>s.ck&&G.SK170&&G.SK170.SKC[s.ck],null);
+    const role=C?(C.role==='cls'?'สกิลอาชีพ':C.role==='atk'?'โจมตี':C.role==='self'?'บัฟตัวเอง':'บัฟหมู่'):(s.t==='heal'?'ฟื้นฟู':s.t==='buff'?'บัฟหมู่':s.t==='guard'?'ป้องกัน':'โจมตี');
+    const lbl=tr(()=>G.SKLBL?G.SKLBL(null,s):(s.wt==='any'?'ทุกอาวุธ':WT[s.wt][0]),'').replace(/<[^>]+>/g,'');
+    const desc=tr(()=>sDesc(s),'');
+    const frag=tr(()=>G.bkFragN(b),0);
+    const learnN=bookLearners(s);
+    return `<div class="ic-card${g>=5?' ic-hi':''}" style="--ic-col:${col};--ic-bd:${col}99;--ic-glow:${col}34" onclick="inv10Open('book',${b.id})">${corners(g>=5)}
+      <div class="ic-top">
+        <span class="ic-top-l"><span class="ic-gr">${SG[g]}</span><span class="ic-pill idle">${escH(role)}</span></span>
+        <span class="ic-top-r"><span class="ic-pill frag">+${frag}🧩</span></span>
+      </div>
+      <div class="ic-head">
+        <div class="ic-stage">${icBook}</div>
+        <div class="ic-ttl">
+          <div class="ic-nm">${escH(s.n)}</div>
+          <div class="ic-sub">${escH(lbl)}</div>
+        </div>
+      </div>
+      <div class="ic-desc">${escH(desc)}</div>
+      <div class="ic-foot">
+        <span class="${learnN?'ok':'warn'}">${learnN?`✓ เรียนได้ ${learnN} คน`:'✗ ไม่มีคนตรงสาย'}</span>
+        <span>🪙 ${tr(()=>fmtN(G.bkSellP(b)),'')}</span>
+      </div>
+    </div>`;
+  }
+  function bkViewHTML(){
+    const all=(S.inv||[]).filter(i=>i&&i.k==='b'&&i.sk);
+    const canCnt=all.filter(b=>bookLearners(b.sk)>0).length;
+    const noCnt=all.length-canCnt;
+    const list=all.filter(b=>{
+      const ok=bookLearners(b.sk)>0;
+      if(ST.bkF==='can')return ok;
+      if(ST.bkF==='no')return !ok;
+      return true;
+    });
+    const bookUrl=tr(()=>G.PXI.url('📕'),'');
+    const icBook=bookUrl?`<img src="${bookUrl}" alt="">`:'<span>📕</span>';
+    const boxHtml=G.bkBoxHTML?G.bkBoxHTML().replace('<div class="card">','<div class="card ic-wide wide">'):'';
+    let o=boxHtml
+      +`<div class="card ic-wide wide"><div class="lg">คัมภีร์ให้ฮีโร่เรียนรู้สกิลทันที (สูงสุด 6 สกิล · ใส่ได้ 5) · เรียนได้เฉพาะสายตรงความถนัดอาวุธ</div><div class="row" style="margin-top:6px;gap:6px"><button class="btn g s" onclick="SKDEX()">📖 สารานุกรมสกิลทุกสาย (${tr(()=>Object.values(SK170.BYP).reduce((a,L)=>a+L.length,0),'990')} สกิล)</button></div>`
+      +`<div class="ic-fbar" style="margin-bottom:0">${[['all',`ทั้งหมด (${all.length})`],['can',`มีคนเรียนได้ (${canCnt})`],['no',`ไม่มีคนตรงสาย (${noCnt})`]].map(([k,lb])=>`<button class="ic-fbtn${ST.bkF===k?' on':''}" onclick="IC68.setBkF('${k}')">${lb}</button>`).join('')}</div></div>`;
+    if(!list.length)return o+'<div class="card lg ic-wide wide">ไม่มีคัมภีร์สกิลที่ตรงตัวกรอง</div>';
+    for(let g=SG.length-1;g>=0;g--){
+      const L=list.filter(b=>(b.sk.g|0)===g);
+      if(!L.length)continue;
+      o+=secHdr(SGC[g],SG[g],`คัมภีร์เกรด ${SG[g]}`,`${L.length} เล่ม`)+`<div class="ic-grid wide">${L.map(b=>bkCardHTML(b,icBook)).join('')}</div>`;
+    }
+    return o;
+  }
+
+  // ---------- 4) การ์ดรูน ----------
+  function runeViewHTML(){
+    const RF=G.R22F;if(!RF)return '';
+    const L0=(S.r22||[]).filter(RF.okR).sort((a,b)=>b.g-a.g||b.v-a.v);
+    const LS=L0.filter(r=>!RF.isRS(r.t));
+    const LX=L0.filter(r=>RF.isRS(r.t));
+    const K=S.sr||{};
+    const KL=Object.keys(K).filter(k=>K[k]>0&&tr(()=>G.SRK[k.split('|')[0]],0)).sort((a,b)=>+b.split('|')[1]-+a.split('|')[1]);
+    const O=tr(()=>G.RUNE.runes(),[]);
+    const ks=KL.reduce((a,k)=>a+(K[k]|0),0),os=O.reduce((a,b)=>a+(b|0),0);
+    let o=`<div class="card ic-wide wide"><div class="row"><b>🔮 คลังรูน</b><span class="lg">ค่าสถานะ ${LS.length} · กันสถานะ ${LX.length} · สกิล ${ks} · หินเดิม ${os} · ✨ ฝุ่นรูน ${fmtN(S.r22d|0)}</span></div>
+      <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap;justify-content:flex-start"><button class="btn s" onclick="R22fuse()">🔨 หลอมรวม 3→1</button><button class="btn s" onclick="R22craft()">⚒️ สลักรูน</button><button class="btn g s" onclick="R22melt()">🧹 สลายรูน</button><button class="btn g s" onclick="R22tab();try{UI2.go('gacha')}catch(e){tab='gacha';refresh()}">🎰 ตู้สุ่มรูน</button></div>
+      <div class="ic-fbar" style="margin-bottom:0">${[['',`ทั้งหมด`],['s',`ค่าสถานะ (${LS.length})`],['x',`กันสถานะ (${LX.length})`],['k',`รูนสกิล (${ks})`],['o',`หินรูนเดิม (${os})`]].map(([k,n])=>`<button class="ic-fbtn${ST.rf===k?' on':''}" onclick="R22f('${k}')">${n}</button>`).join('')}</div></div>`;
+
+    if((!ST.rf||ST.rf==='s')&&LS.length){
+      o+=secHdr('#ffd27a','STAT','รูนค่าสถานะ',`${LS.length} ก้อน`)+`<div class="ic-grid wide">${LS.slice(0,240).map(r=>{
+        const col=GC11[r.g]||'#8a8a8a',f=RF.FAM[r.t],kind=f.s.length===1?'ค่าเดี่ยว':f.s.length===2?'ค่าคู่':'ทุกค่า';
+        const [lo,hi]=RF.rng(r.t,r.g);
+        return `<div class="ic-card${r.g>=5?' ic-hi':''}" style="--ic-col:${col};--ic-bd:${col}99;--ic-glow:${col}36" onclick="R22info('s',${r.i})">${corners(r.g>=5)}
+          <div class="ic-top"><span class="ic-top-l"><span class="ic-gr">${GN11[r.g]}</span><span class="ic-pill idle">${kind}</span></span><span class="ic-top-r"><span class="ic-pill q">Q ${r.q}%</span></span></div>
+          <div class="ic-head"><div class="ic-stage"><img src="${RF.sIcon(r.t,r.g)}" alt=""></div><div class="ic-ttl"><div class="ic-nm">${escH(f.n)}</div><div class="ic-sub">ช่วง ${lo}–${hi}%</div></div></div>
+          <div class="ic-desc"><b>${escH(RF.valTx(r))}</b></div>
+          <div class="ic-qbar"><i style="width:${Math.max(4,Math.min(100,r.q|0))}%"></i></div>
+          <div class="ic-foot"><span>ช่องรูนอุปกรณ์</span><span style="color:#d8b8ff">✨ สลาย +${DUST_TBL[r.g]||1}</span></div>
+        </div>`;
+      }).join('')}</div>${LS.length>240?`<p class="lg ic-wide wide">แสดง 240 จาก ${LS.length} ก้อน (หลอมรวมหรือสลายเกรดต่ำเพื่อลดรายการ)</p>`:''}`;
+    }
+    if((!ST.rf||ST.rf==='x')&&LX.length){
+      o+=secHdr('#7ae8d8','RES','รูนกันสถานะ',`${LX.length} ก้อน`)+`<div class="ic-grid wide">${LX.slice(0,240).map(r=>{
+        const col=GC11[r.g]||'#8a8a8a',f=RF.FAM[r.t],af=tr(()=>G.AFF25.BY[f.rs],null);
+        return `<div class="ic-card${r.g>=5?' ic-hi':''}" style="--ic-col:${col};--ic-bd:${col}99;--ic-glow:${col}36" onclick="R22info('s',${r.i})">${corners(r.g>=5)}
+          <div class="ic-top"><span class="ic-top-l"><span class="ic-gr">${GN11[r.g]}</span>${f.hz?'<span class="ic-pill bad">อีลิท</span>':''}</span><span class="ic-top-r"><span class="ic-pill dust">✨+${DUST_TBL[r.g]||1}</span></span></div>
+          <div class="ic-head"><div class="ic-stage"><img src="${RF.sIcon(r.t,r.g)}" alt=""></div><div class="ic-ttl"><div class="ic-nm">${escH(f.n)}</div><div class="ic-sub">${af&&af.ic?af.ic+' ':''}กัน ${escH(af?af.n:'สถานะ')}</div></div></div>
+          <div class="ic-desc"><b>${escH(RF.valTx(r))}</b><br>ลดโอกาสติดคุณสมบัติมอนในหอคอย (ไม่มีเพดาน)</div>
+        </div>`;
+      }).join('')}</div>${LX.length>240?`<p class="lg ic-wide wide">แสดง 240 จาก ${LX.length} ก้อน</p>`:''}`;
+    }
+    if((!ST.rf||ST.rf==='k')&&KL.length){
+      o+=secHdr('#c8a0ff','SKILL','รูนสกิล',`${ks} ก้อน`)+`<div class="ic-grid wide">${KL.map(key=>{
+        const [k,gs]=key.split('|'),g=+gs,col=GC11[g]||'#8a8a8a',sk=G.SRK[k];
+        return `<div class="ic-card${g>=5?' ic-hi':''}" style="--ic-col:${col};--ic-bd:${col}99;--ic-glow:${col}36" onclick="R22info('k','${key}')">${corners(g>=5)}
+          <div class="ic-top"><span class="ic-top-l"><span class="ic-gr">${GN11[g]}</span><span class="ic-pill lv">×${K[key]}</span></span><span class="ic-top-r"><span class="ic-pill dust">✨+${DUST_TBL[g]||1}</span></span></div>
+          <div class="ic-head"><div class="ic-stage"><img src="${RF.kIcon(k,g)}" alt=""></div><div class="ic-ttl"><div class="ic-nm">${escH(sk.n)}</div><div class="ic-sub">✴️ สกิลติดตัวอาวุธ</div></div></div>
+          <div class="ic-desc">${escH(tr(()=>G.SR_DESC(k,g),''))}</div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+    if((!ST.rf||ST.rf==='o')&&os){
+      o+=secHdr('#9ad0ff','OLD','หินรูนเดิม',`${os} ก้อน`)+`<div class="ic-grid wide">${O.map((n,g)=>{
+        if(!(n>0))return '';
+        const col=GC11[g]||'#8a8a8a',b=tr(()=>G.RUNE.RBON[g],0),u=tr(()=>G.PXFISH.runeURL(g),'');
+        return `<div class="ic-card${g>=5?' ic-hi':''}" style="--ic-col:${col};--ic-bd:${col}99;--ic-glow:${col}36" onclick="R22info('o',${g})">${corners(g>=5)}
+          <div class="ic-top"><span class="ic-top-l"><span class="ic-gr">${GN11[g]}</span></span><span class="ic-top-r"><span class="ic-pill lv">×${n}</span></span></div>
+          <div class="ic-head"><div class="ic-stage">${u?`<img src="${u}" alt="">`:''}</div><div class="ic-ttl"><div class="ic-nm">หินรูน [${GN11[g]}]</div><div class="ic-sub">ใช้ช่องรูนอุปกรณ์</div></div></div>
+          <div class="ic-desc"><b>อาวุธ:</b> ทุกค่าฮีโร่ +${b}%<br><b>ชิ้นอื่น:</b> ทุกค่าของชิ้นนั้น +${b}%</div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+    if(!L0.length&&!ks&&!os)o+='<div class="card lg ic-wide wide">ยังไม่มีรูน · สุ่มได้ที่ตู้สุ่มรูน หรือสลักเองด้วยวัสดุ</div>';
+    return o;
+  }
+
+  // ---------- 5) การ์ดออร่า ----------
+  function fmtCd68(s){
+    const m=Math.round(s/60);
+    if(m>=60){const h=Math.floor(m/60),rm=m%60;return rm?`${h} ชม. ${rm} น.`:`${h} ชม.`}
+    return `${m} นาที`;
+  }
+  function auraViewHTML(){
+    const A=G.AU22;if(!A)return '';
+    const O=A.D().own||{},KEYS=Object.keys(A.AU);
+    const owned=KEYS.filter(t=>O[t]).sort((a,b)=>(O[b].g-O[a].g)||(O[b].lv-O[a].lv));
+    const locked=KEYS.filter(t=>!O[t]).sort((a,b)=>(A.AU[a].minG||0)-(A.AU[b].minG||0));
+    let o=`<div class="card ic-wide wide"><div class="row"><b>🪬 คลังออร่า</b><span class="lg">ครอบครอง <b>${owned.length}/${KEYS.length}</b> ชนิด</span></div>
+      <div class="row" style="gap:6px;margin-top:6px"><button class="btn s" onclick="AU22tab();try{UI2.go('gacha')}catch(e){}">🎰 ตู้สุ่มออร่า</button><span class="lg">แตะการ์ดเพื่อสวมให้ฮีโร่ · กดใช้ได้ทุกโหมดต่อสู้</span></div></div>`;
+    if(owned.length){
+      o+=secHdr('#ffd27a','OWNED','ออร่าที่ครอบครอง',`${owned.length} ชนิด`)+`<div class="ic-grid wide">${owned.map(t=>{
+        const x=O[t],g=x.g|0,col=GC11[g]||'#ffd27a',def=A.AU[t];
+        const by=S.h.find(h=>h&&h.au===t);
+        const eff=def.d(A.val(t,g,x.lv));
+        return `<div class="ic-card${g>=5?' ic-hi':''}${by?' ic-eq':''}" style="--ic-col:${col};--ic-bd:${col}99;--ic-glow:${col}3a" onclick="AU22info('${t}')">${corners(g>=5)}
+          <div class="ic-top"><span class="ic-top-l"><span class="ic-gr">${GN11[g]}</span><span class="ic-pill lv">Lv.${x.lv}/10</span></span><span class="ic-top-r">${by?`<span class="ic-pill eq">✓ ${escH(by.n)}</span>`:'<span class="ic-pill idle">ว่าง</span>'}</span></div>
+          <div class="ic-head"><div class="ic-stage"><img src="${A.icon(t,g)}" alt=""></div><div class="ic-ttl"><div class="ic-nm">${escH(def.n)}</div><div class="ic-sub">เกรดขั้นต่ำ ${def.minG?'≥'+GN11[def.minG]:'F–EX'}</div></div></div>
+          <div class="ic-desc">${escH(eff)}</div>
+          <div class="ic-foot"><span>⏱ นาน ${A.durOf(t,g)} วิ</span><span>⏳ CD ${fmtCd68(A.cdOf(t,g,x.lv))}</span></div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+    if(locked.length){
+      o+=secHdr('#7f7591','LOCKED','ยังไม่ครอบครอง',`${locked.length} ชนิด`)+`<div class="ic-grid ic-lockgrid wide">${locked.map(t=>{
+        const mg=A.AU[t].minG||0,col=GC11[mg]||'#8a8a8a';
+        return `<div class="ic-lock"><span class="ic-gr" style="background:${col};opacity:.85">${mg?'≥'+GN11[mg]:'F–EX'}</span><img src="${A.icon(t,mg)}" alt=""><small>???</small></div>`;
+      }).join('')}</div>`;
+    }
+    return o;
+  }
+
+  // ---------- เชื่อมเข้า V.heroes (สัตว์เลี้ยง), LOREO, V.inv (อุปกรณ์/คัมภีร์/รูน/ออร่า), ASdraw และ BKM ----------
+  function takeSeg(html){
+    const i=html.indexOf('<div class="seg">');
+    if(i<0)return '';
+    const j=html.indexOf('</div>',i);
+    return j>0?html.slice(i,j+6):'';
+  }
+  if(typeof G.R22f==='function'){
+    const _f=G.R22f;
+    G.R22f=function(k){ST.rf=k||'';return _f.apply(this,arguments)};
+  }
+  if(typeof V!=='undefined'&&typeof V.heroes==='function'){
+    const _vh=V.heroes;
+    V.heroes=function(){
+      const h=_vh.apply(this,arguments);
+      try{
+        if(typeof sub!=='undefined'&&sub==='pet'){
+          const seg=takeSeg(h);
+          const np=(S.pets||[]).filter(p=>!p.o).length;
+          return seg+`<div class="card row ic-wide wide" style="gap:6px;flex-wrap:wrap"><span class="lg" style="flex:1;min-width:160px">จับคู่สัตว์กับฮีโร่ 1 ต่อ 1 เพื่อบวกค่าสถานะและสกิลคู่หู${np?` · ยังไม่มีคู่หู ${np} ตัว`:''}</span><button class="btn s" onclick="UI2.go('gacha');try{PGtab()}catch(e){}">🎰 สุ่มสัตว์เลี้ยง</button></div><div class="card petl ic-wide wide">${petBodyHTML()}</div>`;
+        }
+      }catch(e){console.warn('ic68 pet',e)}
+      return h;
+    };
+  }
+  if(typeof G.LOREO==='function'){
+    const _lo=G.LOREO;
+    G.LOREO=function(t){
+      const r=_lo.apply(this,arguments);
+      try{
+        const lob=document.querySelector('#sheet .lob');
+        const on=document.querySelector('#sheet .lotab button.on');
+        if(lob&&on&&/สัตว์เลี้ยง/.test(on.textContent||''))lob.innerHTML=petBodyHTML();
+      }catch(e){}
+      return r;
+    };
+  }
+  if(typeof V!=='undefined'&&typeof V.inv==='function'){
+    const _vi=V.inv;
+    V.inv=function(){
+      const h=_vi.apply(this,arguments);
+      try{
+        const seg=takeSeg(h);
+        if(isub==='eq')return seg+eqViewHTML();
+        if(isub==='book')return seg+bkViewHTML();
+        if(isub==='rune'){
+          const junkIdx=h.indexOf('ขยะจากท้องปลา');
+          let junkHtml='';
+          if(junkIdx>0){
+            const st=h.lastIndexOf('<div class="card">',junkIdx);
+            if(st>=0)junkHtml=h.slice(st).replace('<div class="card">','<div class="card ic-wide wide">');
+          }
+          return seg+runeViewHTML()+junkHtml;
+        }
+        if(isub==='aura')return seg+auraViewHTML();
+      }catch(e){console.warn('ic68 inv',e)}
+      return h;
+    };
+  }
+
+  // พรีวิวรายละเอียดสเตตัสในหน้า "แยกชิ้นส่วนหลายชิ้น" (#asv)
+  function polishAutoSalv(){
+    try{
+      const el=document.getElementById('asv');if(!el||!S||!S.asv)return;
+      const a=S.asv,KN={w:1,a:1,c:1};
+      const ok=it=>it&&KN[it.k]&&a.k&&a.k[it.k]&&!eqd(it)&&(it.g|0)<=a.mx&&!it.lk&&!it.c63&&(a.sp||(!it.gw&&!it.sp&&!it.ws&&!(it.sr&&it.sr.length)&&!(it.rn&&it.rn.length)&&!(it.r2&&it.r2.length)&&!((it.up|0)>0)&&!it.bs&&!it.lr&&!it.rc&&!it.rid));
+      const L=S.inv.filter(ok);
+      const box=el.querySelector('div[style*="max-height:180px"]');
+      if(!box||!L.length)return;
+      box.style.maxHeight='240px';
+      box.innerHTML=L.slice(0,60).map(it=>{
+        const g=Math.max(0,Math.min(10,it.g|0)),col=SGC[g]||'#8a8a8a';
+        return `<div class="ic-asrow"><span class="ic-gr" style="background:${col}">${SG[g]}</span><div class="ic-asmeta"><div><b>${escH(it.n)}</b>${it.up?` <span style="color:#ffd26a">+${it.up}</span>`:''}</div><div class="ic-asst">${escH(eqSummaryLine(it))}</div></div></div>`;
+      }).join('')+(L.length>60?`<p class="lg">…และอีก ${L.length-60} ชิ้น</p>`:'');
+    }catch(e){}
+  }
+  if(typeof G.ASdraw==='function'){const _d=G.ASdraw;G.ASdraw=function(){const r=_d.apply(this,arguments);polishAutoSalv();return r}}
+  if(typeof G.openAutoSalv==='function'){const _o=G.openAutoSalv;G.openAutoSalv=function(){const r=_o.apply(this,arguments);polishAutoSalv();return r}}
+
+  // พรีวิวรายชื่อคัมภีร์ที่จะถูกย่อยในหน้า "ย่อยคัมภีร์หลายเล่ม" (#bkmw)
+  function polishBKM(){
+    try{
+      const w=document.getElementById('bkmw');if(!w||!S||!S.inv)return;
+      const old=w.querySelector('.ic-bkm-prev');if(old)old.remove();
+      const checked=new Set();
+      w.querySelectorAll('input[type="checkbox"]:checked').forEach(cb=>{
+        const m=/BKM\.t\((\d+)/.exec(cb.getAttribute('onchange')||'');
+        if(m)checked.add(+m[1]);
+      });
+      if(!checked.size)return;
+      const list=S.inv.filter(i=>i&&i.k==='b'&&i.sk&&checked.has(Math.max(0,Math.min(10,i.sk.g|0))));
+      if(!list.length)return;
+      const btn=w.querySelector('button[onclick="BKM.go()"]');
+      const div=document.createElement('div');
+      div.className='ic-bkm-prev';
+      div.innerHTML=`<div class="lg" style="margin:0 0 4px;font-size:11.5px"><b>รายชื่อคัมภีร์ที่จะย่อย (${list.length} เล่ม):</b></div>`+list.slice(0,40).map(b=>{
+        const s=b.sk,g=Math.max(0,Math.min(10,s.g|0)),col=SGC[g]||'#8a8a8a';
+        const lbl=tr(()=>G.SKLBL?G.SKLBL(null,s):(s.wt==='any'?'ทุกอาวุธ':WT[s.wt][0]),'').replace(/<[^>]+>/g,'');
+        const ln=bookLearners(s);
+        return `<div class="ic-asrow"><span class="ic-gr" style="background:${col}">${SG[g]}</span><div class="ic-asmeta"><div><b>${escH(s.n)}</b> <small style="color:${ln?'#8ef2a8':'#ffb47a'}">(${ln?`เรียนได้ ${ln} คน`:'ไม่มีคนตรงสาย'})</small></div><div class="ic-asst">${escH(lbl)}</div></div></div>`;
+      }).join('')+(list.length>40?`<p class="lg">…และอีก ${list.length-40} เล่ม</p>`:'');
+      if(btn)btn.before(div);else w.appendChild(div);
+    }catch(e){}
+  }
+  if(G.BKM){
+    if(typeof G.BKM.open==='function'){const _o=G.BKM.open;G.BKM.open=function(){const r=_o.apply(this,arguments);polishBKM();return r}}
+    if(typeof G.BKM.t==='function'){const _t=G.BKM.t;G.BKM.t=function(){const r=_t.apply(this,arguments);polishBKM();return r}}
+  }
+
+  G.IC68={
+    setPetF(k){ST.petF=k;refresh()},
+    setEqF(k){ST.eqF=k;ifl=(k==='w'||k==='a'||k==='c')?k:'';refresh()},
+    setBkF(k){ST.bkF=k;refresh()}
+  };
 })();
 </script>
 <script src="htalent.js?v=29063"></script>
