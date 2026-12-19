@@ -43728,7 +43728,7 @@ G.AU26WX=function(k){try{if(!AU.ac||!AU.ambB){return}if(WXN&&WXN.k===k)return;wx
  else if(k==='fog'){windB(.5,380);iv=setInterval(()=>{if(!AU.ac||rnd()>.4)return;I.drip(AU.now()+.05,R(76,86)|0,0,.12,o)},900)}
  else if(k==='blood'){const a=ac.createGain();a.gain.value=.03;a.connect(o);AU.nz(t,3600,AU.flt('bandpass',180,2,a),1);iv=setInterval(()=>{if(!AU.ac)return;const tt=AU.now()+.05;thud(tt,62,40,.16,.16,o);thud(tt+.28,58,38,.14,.11,o)},1150)}
  const src=AU._col;AU._col=null;WXN={k,g,src,iv}}catch(e){AU._col=null}};
-setInterval(()=>{try{if(WXN&&(!vis('dgov')||!G.DGAU_ST||!G.DGAU_ST.on||performance.now()-G.DGAU_ST.t>3000))wxStop()}catch(e){}},500);
+setInterval(()=>{try{const _mwOn=!!(G.__MW_ACTIVE&&document.getElementById('mw-stage'));if(WXN&&!_mwOn&&(!vis('dgov')||!G.DGAU_ST||!G.DGAU_ST.on||performance.now()-G.DGAU_ST.t>3000))wxStop()}catch(e){}},500);
 // =====================================================================
 //  8) หอคอยเนื้อเรื่อง: ต่อเสียงเข้ากับจุดเรียก DGSFX เดิม + ฝีเท้า/สภาพอากาศ (G.AU26STEP เรียกจาก dgaud.js ใน step ของหอคอย)
 // =====================================================================
@@ -48609,6 +48609,10 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
   const _origDgMus = G.DGMUS;
   G.DGMUS = function(){
     try{
+      if(G.__MW_ACTIVE && document.getElementById('mw-stage') && G.MWAVE && typeof G.MWAVE._bgmScene === 'function'){
+        const mws = G.MWAVE._bgmScene();
+        if(mws) return mws;
+      }
       if(document.getElementById('dgov') && G.DG){
         const dbg = G.DG._dbg ? G.DG._dbg() : null;
         const R = dbg && dbg.R;
@@ -53074,5 +53078,5 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
 })();
 </script>
 <script src="htalent.js?v=29047"></script>
-<script src="mwave.js?v=29059"></script>
+<script src="mwave.js?v=29060"></script>
 </body></html>
