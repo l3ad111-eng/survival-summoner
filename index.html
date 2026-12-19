@@ -54162,6 +54162,666 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
   G.ST66={view, cardHTML, setCat, toggle};
 })();
 </script>
+<!-- ===== DM67: ปรับ UI หน้าข้อมูลฮีโร่ (#dm) ครบทั้ง 5 แท็บ + หน้าต่างย่อย + แก้บัคแท็บ/ตัวแปร CSS ===== -->
+<style id="dm67-css">
+/* 0) นิยามตัวแปร CSS ที่เคยขาดหายใน #dm และ #sheet */
+html body #dm,
+html body #sheet{
+  --gd:#ffd27a;
+  --bd:#55434f;
+  --mut:#b8acc6;
+  --acc:#743649;
+}
+
+/* 1) โครงหลักหน้าข้อมูลฮีโร่ (#dm): ธีม Grimoire / ss59 ไม่มีกรอบมังฮวาขาวและลายมุมขาว */
+html body.ui2 #dm,
+html body #dm{
+  background:rgba(7,5,11,.86)!important;
+  justify-content:center!important;
+}
+html body.ui2 #dm>.card,
+html body #dm>.card{
+  background:radial-gradient(ellipse 100% 34% at 50% 0%,rgba(104,44,68,.24),transparent 56%),linear-gradient(180deg,#1a1423 0%,#100c17 100%)!important;
+  border:0!important;
+  border-top:2px solid #c49152!important;
+  box-shadow:inset 0 1px 0 rgba(255,228,175,.16)!important;
+  clip-path:none!important;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(26px + env(safe-area-inset-bottom,0px))!important;
+  color:#f0e7f6!important;
+}
+@media(min-width:740px){
+  html body.ui2 #dm>.card,
+  html body #dm>.card{
+    max-width:780px!important;
+    margin:0 auto!important;
+    border-left:1px solid #634d48!important;
+    border-right:1px solid #634d48!important;
+    box-shadow:inset 0 1px 0 rgba(255,228,175,.16),0 0 36px rgba(0,0,0,.78)!important;
+  }
+}
+html body.ui2 #dm>.card::before,
+html body.ui2 #dm .card::before,
+html body #dm>.card::before,
+html body #dm .card::before{
+  display:none!important;
+  content:none!important;
+  background:none!important;
+}
+
+/* 2) การ์ดย่อย ปุ่ม แท็ก ชิป ช่องเลือก และ details ใน #dm */
+html body.ui2 #dm .card,
+html body #dm .card{
+  background:linear-gradient(145deg,#231c2b,#14101d 68%)!important;
+  border:1px solid #634d48!important;
+  border-radius:7px!important;
+  box-shadow:inset 0 1px 0 rgba(255,232,185,.08),0 3px 10px rgba(0,0,0,.45)!important;
+  clip-path:none!important;
+  padding:10px 11px!important;
+}
+html body.ui2 #dm .btn:not(.r,.red,.danger,.g,[disabled]),
+html body #dm .btn:not(.r,.red,.danger,.g,[disabled]){
+  background:linear-gradient(180deg,#6e3348,#3e1d30)!important;
+  border:1px solid #c28e54!important;
+  border-radius:5px!important;
+  clip-path:none!important;
+  color:#ffedc7!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.65)!important;
+  box-shadow:inset 0 1px 0 rgba(255,214,160,.24),0 2px 5px rgba(0,0,0,.45)!important;
+}
+html body.ui2 #dm .btn.g,
+html body #dm .btn.g{
+  background:linear-gradient(180deg,#282034,#191423)!important;
+  border:1px solid #5f4d66!important;
+  border-radius:5px!important;
+  clip-path:none!important;
+  color:#ece2f5!important;
+  text-shadow:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 3px rgba(0,0,0,.35)!important;
+}
+html body.ui2 #dm .btn.r,
+html body #dm .btn.r{
+  background:linear-gradient(180deg,#8f2537,#52131f)!important;
+  border:1px solid #d96474!important;
+  border-radius:5px!important;
+  clip-path:none!important;
+  color:#ffe6ea!important;
+  text-shadow:0 1px 1px #000!important;
+  box-shadow:inset 0 1px 0 rgba(255,190,198,.24),0 2px 5px rgba(0,0,0,.45)!important;
+}
+html body.ui2 #dm .btn:disabled,
+html body #dm .btn:disabled{
+  background:#1c1724!important;
+  border-color:#413649!important;
+  color:#8f859d!important;
+  box-shadow:none!important;
+  clip-path:none!important;
+  border-radius:5px!important;
+  opacity:.52!important;
+}
+html body.ui2 #dm .btn:not(:disabled):active,
+html body #dm .btn:not(:disabled):active{
+  box-shadow:inset 0 0 0 1.5px #ffe3a3!important;
+}
+html body.ui2 #dm .tag,
+html body #dm .tag{
+  border-radius:4px!important;
+  clip-path:none!important;
+  padding:1px 6px!important;
+  font-weight:700!important;
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+html body.ui2 #dm .chip,
+html body #dm .chip{
+  border-radius:4px!important;
+  clip-path:none!important;
+  background:#1c1527!important;
+  border:1px solid #57465f!important;
+  color:#ecdef6!important;
+}
+html body.ui2 #dm select,
+html body.ui2 #dm input,
+html body #dm select,
+html body #dm input{
+  background:#15101e!important;
+  border:1px solid #675049!important;
+  border-radius:5px!important;
+  color:#f5ebd9!important;
+  padding:7px 9px!important;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.45)!important;
+}
+html body.ui2 #dm select:focus,
+html body #dm select:focus{
+  border-color:#dfa85b!important;
+  outline:none!important;
+}
+html body.ui2 #dm details,
+html body #dm details{
+  margin-top:7px;
+  padding:7px 10px;
+  border-radius:6px;
+  background:rgba(15,11,22,.78);
+  border:1px solid #4d3d54;
+}
+html body.ui2 #dm details>summary,
+html body #dm details>summary{
+  color:#eccfa2!important;
+  font-weight:600;
+  cursor:pointer;
+}
+
+/* 3) หัวข้อหมวด (.sec) ใน #dm: กะทัดรัด สีทองโบราณ ขอบซ้ายทอง + เส้นคั่นบาง */
+html body.ui2 #dm .sec,
+html body #dm .sec{
+  text-align:left!important;
+  color:#f7db9e!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.85)!important;
+  background:none!important;
+  background-image:none!important;
+  border-left:3px solid #cc964e!important;
+  border-bottom:1px solid rgba(196,145,82,.26)!important;
+  padding:3px 0 5px 9px!important;
+  margin:12px 0 7px!important;
+  font-size:14.5px!important;
+  letter-spacing:.2px!important;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+/* 4) ส่วนหัวประจำตัวฮีโร่ (.racerow + .hv-dmhead) */
+html body.ui2 #dm .racerow,
+html body #dm .racerow{
+  margin:0 0 8px!important;
+  padding:6px 10px!important;
+  border-radius:6px!important;
+  background:linear-gradient(90deg,rgba(48,33,50,.9),rgba(20,15,28,.9))!important;
+  border:1px solid #5a454f!important;
+  border-left-width:3px!important;
+  color:#eadff4!important;
+  font-size:12px!important;
+}
+html body.ui2 #dm .hv-dmhead,
+html body #dm .hv-dmhead{
+  padding:9px 10px;
+  border-radius:8px;
+  background:linear-gradient(145deg,#261d31,#15101e 72%);
+  border:1px solid #6e5448;
+  box-shadow:inset 0 1px 0 rgba(255,230,180,.1),0 3px 10px rgba(0,0,0,.44);
+  margin-bottom:8px!important;
+}
+html body.ui2 #dm .hv-dmnm,
+html body #dm .hv-dmnm{
+  color:#fff2d6!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.85)!important;
+}
+html body #dm .hv-dmact{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+}
+
+/* 5) แถบแท็บ 5 หมวด (.h8bar): ทรงเดียวกับ .seg / .tabs59 ของเกม + ติดขอบบนเวลาเลื่อน */
+html body.ui2 #dm .h8bar,
+html body #dm .h8bar{
+  position:sticky;
+  top:-1px;
+  z-index:8;
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:4px!important;
+  padding:4px!important;
+  margin:6px 0 10px!important;
+  border-radius:7px!important;
+  background:#120d1a!important;
+  border:1px solid #614944!important;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.55)!important;
+}
+@media(max-width:440px){
+  html body.ui2 #dm .h8bar,
+  html body #dm .h8bar{
+    display:flex!important;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+}
+html body.ui2 #dm .h8bar button,
+html body #dm .h8bar button{
+  padding:7px 6px!important;
+  border-radius:5px!important;
+  border:1px solid #4a3a50!important;
+  background:linear-gradient(180deg,#231b2e,#161120)!important;
+  color:#cbbdd6!important;
+  font:600 12px/1.25 var(--fh,Sarabun),sans-serif!important;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:border-color .15s,background .15s,color .15s;
+}
+html body.ui2 #dm .h8bar button.on,
+html body #dm .h8bar button.on{
+  background:linear-gradient(180deg,#76374b,#441e30)!important;
+  border-color:#ffc778!important;
+  color:#ffedc0!important;
+  box-shadow:inset 0 1px 0 rgba(255,226,165,.28),0 2px 6px rgba(0,0,0,.45)!important;
+}
+
+/* 6) แท็บ 📋 ภาพรวม: แถบประวัติย่อ, พลังต่อสู้, กล่องเกรด, ตารางค่าสถานะ, พรสวรรค์, ความเป็นอยู่, ธาตุ, มรดก */
+html body #dm .dm67-bio{
+  padding:6px 9px;
+  border-radius:6px;
+  background:rgba(18,13,26,.78);
+  border:1px solid #46384d;
+  color:#d2c5de!important;
+  font-size:12px!important;
+  line-height:1.45;
+  margin-bottom:6px;
+}
+html body #dm .dm67-bio b{color:#fae8c8}
+html body #dm .dm67-pwbar{
+  margin:6px 0!important;
+  padding:8px 10px!important;
+  border-radius:7px;
+  background:linear-gradient(145deg,#251d2f,#15101d 70%);
+  border:1px solid #6b5246;
+  box-shadow:inset 0 1px 0 rgba(255,228,175,.09);
+}
+html body #dm .dm67-pwbar>span:first-child b{
+  color:#ffd478;
+  font-size:15.5px;
+}
+html body.ui2 #dm .grdl,
+html body #dm .grdl{
+  margin:7px 0!important;
+  padding:7px 10px!important;
+  border-radius:6px!important;
+  background:linear-gradient(145deg,#241c2e,#15111e)!important;
+  border:1px solid #6c5347!important;
+  color:#eee2f4!important;
+  box-shadow:inset 0 1px 0 rgba(255,228,175,.08)!important;
+}
+html body.ui2 #dm .stxp,
+html body #dm .stxp{
+  margin:7px 0!important;
+  padding:9px 10px!important;
+  border-radius:7px!important;
+  background:linear-gradient(155deg,#21192b,#130f1c 74%)!important;
+  border:1px solid #634d48!important;
+  box-shadow:inset 0 1px 0 rgba(255,228,175,.08),0 3px 10px rgba(0,0,0,.4)!important;
+}
+html body.ui2 #dm .stxp [style*="border-radius:6px"],
+html body #dm .stxp [style*="border-radius:6px"]{
+  background:linear-gradient(180deg,#1a1424,#110d18)!important;
+  border:1px solid #493a50!important;
+  border-radius:5px!important;
+  padding:5px 7px!important;
+}
+html body.ui2 #dm .bar,
+html body #dm .bar{
+  border-radius:99px!important;
+  background:#110c18!important;
+  border:1px solid #493950!important;
+}
+html body.ui2 #dm .bar i,
+html body #dm .bar i{
+  border-radius:99px!important;
+}
+html body.ui2 #dm .elrow,
+html body.ui2 #dm .legrow,
+html body #dm .elrow,
+html body #dm .legrow{
+  margin:8px 0 0!important;
+  padding:8px 10px!important;
+  border-radius:7px!important;
+  background:linear-gradient(145deg,#221a2c,#14101d)!important;
+  border:1px solid #5c484c!important;
+}
+html body.ui2 #dm .ht-dmbox,
+html body #dm .ht-dmbox{
+  border-radius:7px!important;
+  clip-path:none!important;
+  background:linear-gradient(150deg,#251a2a,#140f1b)!important;
+  box-shadow:inset 0 1px 0 rgba(255,225,165,.14),0 3px 10px rgba(0,0,0,.45)!important;
+}
+html body #dm .dm67-trauma{
+  padding:7px 9px;
+  border-radius:6px;
+  background:linear-gradient(145deg,rgba(78,24,38,.45),rgba(20,12,24,.88));
+  border:1px solid #8a3d4e;
+  margin-bottom:6px;
+}
+
+/* 7) แท็บ 🛡️ อุปกรณ์ & แท็บ ✨ สกิล: แถวอุปกรณ์+คำอธิบาย, สรุปคุณสมบัติ, โบนัสเซ็ตหอคอย, ช่องรูน, สกิล, รูนสกิล, ออร่า */
+html body #dm .dm67-eqrow{
+  padding:6px 8px;
+  border-radius:6px;
+  background:linear-gradient(145deg,#21192b,#15101e);
+  border:1px solid #514054;
+  margin:6px 0 2px!important;
+  align-items:center;
+  flex-wrap:nowrap!important;
+}
+html body #dm .dm67-eqrow.has-desc{
+  border-radius:6px 6px 0 0;
+  margin-bottom:0!important;
+}
+html body #dm .dm67-eqrow>span:first-child{
+  width:88px!important;
+  flex:none;
+  font-weight:600;
+  font-size:12.5px;
+  color:#f0dfbf;
+}
+html body #dm .dm67-eqdesc{
+  margin:0 0 6px 0!important;
+  padding:5px 9px!important;
+  border-radius:0 0 6px 6px;
+  background:rgba(13,9,20,.86);
+  border:1px solid #43354a;
+  border-top:0;
+  font-size:11.5px!important;
+  line-height:1.45;
+  color:#cdc2da!important;
+}
+html body.ui2 #dm .rp12,
+html body.ui2 #dm .pry12,
+html body.ui2 #dm .cr17,
+html body #dm .rp12,
+html body #dm .pry12,
+html body #dm .cr17{
+  margin:5px 0!important;
+  padding:6px 9px!important;
+  border-radius:6px!important;
+  background:rgba(20,15,28,.86)!important;
+  border:1px solid #4f3f53!important;
+  border-left:3px solid #bd8a50!important;
+  line-height:1.45!important;
+}
+html body.ui2 #dm .tweq-set-box,
+html body #dm .tweq-set-box{
+  margin:8px 0!important;
+  padding:9px 10px!important;
+  border-radius:7px!important;
+  background:linear-gradient(145deg,rgba(56,38,24,.88),rgba(20,14,24,.94))!important;
+  border:1px solid #b58446!important;
+  box-shadow:inset 0 1px 0 rgba(255,224,148,.16),0 3px 10px rgba(0,0,0,.42)!important;
+  color:#f2e7d2!important;
+}
+html body.ui2 #dm .r22card,
+html body.ui2 #dm .srcard,
+html body.ui2 #dm .a22card,
+html body #dm .r22card,
+html body #dm .srcard,
+html body #dm .a22card{
+  margin-top:10px!important;
+  padding:9px 10px!important;
+  border-radius:7px!important;
+  background:linear-gradient(150deg,#221a2c,#14101d 72%)!important;
+  border:1px solid #634d48!important;
+  box-shadow:inset 0 1px 0 rgba(255,228,175,.07),0 3px 10px rgba(0,0,0,.4)!important;
+}
+html body #dm .r22card>.sec,
+html body #dm .srcard>.sec,
+html body #dm .a22card>.sec,
+html body #dm .nd7card>.sec,
+html body #dm .hpetw>.sec,
+html body #dm .hmemw>.sec{
+  margin-top:0!important;
+}
+html body #dm .dm67-potgrid{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  padding:8px 9px;
+  border-radius:7px;
+  background:linear-gradient(145deg,#201829,#130f1b);
+  border:1px solid #53414e;
+}
+html body #dm .dm67-potgrid .btn{
+  margin:0!important;
+}
+html body #dm .dm67-sk{
+  margin:6px 0!important;
+  padding:8px 10px!important;
+  border-radius:7px!important;
+  background:linear-gradient(145deg,#221a2c,#14101d)!important;
+  border:1px solid #5b4751!important;
+  box-shadow:inset 0 1px 0 rgba(255,228,175,.06);
+}
+html body #dm .dm67-sk>div:last-child{
+  margin-top:6px;
+  display:flex;
+  justify-content:flex-end;
+  gap:5px;
+  flex-wrap:wrap;
+}
+
+/* ล้าง .tbtn ตัดมุมเก่าทั้งใน #dm (สกิลติดตัว/ออร่า) และ #sheet (หน้าเลือกรูน/รูนสกิล/ออร่า) */
+html body.ui2 #dm .tbtn,
+html body.ui2 #sheet .tbtn,
+html body #dm .tbtn,
+html body #sheet .tbtn{
+  border-radius:6px!important;
+  clip-path:none!important;
+  background:linear-gradient(145deg,#241c2e,#15111e)!important;
+  border:1px solid #6b5246!important;
+  color:#f5ebd9!important;
+  font:600 13.5px/1.35 var(--fh,Sarabun),sans-serif!important;
+  letter-spacing:0!important;
+  padding:8px 10px!important;
+  box-shadow:inset 0 1px 0 rgba(255,230,180,.08),0 2px 6px rgba(0,0,0,.4)!important;
+}
+html body.ui2 #dm .tbtn:hover,
+html body.ui2 #sheet .tbtn:hover,
+html body #dm .tbtn:hover,
+html body #sheet .tbtn:hover{
+  border-color:#dca65c!important;
+}
+html body #dm .tbtn .ch,
+html body #sheet .tbtn .ch{
+  color:#dca85e!important;
+}
+
+/* 8) แท็บ 💞 ความสัมพันธ์ & 📜 ประวัติ: กล่องครอบครัว, สายสัมพันธ์, คู่หูสัตว์เลี้ยง, ความทรงจำ */
+html body.ui2 #dm .fam-card,
+html body.ui2 #dm .hpetw,
+html body.ui2 #dm .hmemw,
+html body #dm .fam-card,
+html body #dm .hpetw,
+html body #dm .hmemw{
+  margin:7px 0!important;
+  padding:9px 10px!important;
+  border-radius:7px!important;
+  background:linear-gradient(150deg,#231b2c,#14101d 72%)!important;
+  border:1px solid #634d48!important;
+  box-shadow:inset 0 1px 0 rgba(255,228,175,.07),0 3px 10px rgba(0,0,0,.4)!important;
+}
+html body.ui2 #dm .fam-preg,
+html body #dm .fam-preg{
+  border-radius:7px!important;
+  background:linear-gradient(135deg,rgba(116,42,74,.52),rgba(28,17,34,.92))!important;
+  border:1px solid #c97a98!important;
+}
+html body #dm .fam-steps span{
+  background:#1a1424!important;
+  border-color:#4d3c52!important;
+  color:#a89bb8!important;
+}
+html body #dm .fam-steps span.done{
+  background:rgba(116,54,73,.42)!important;
+  border-color:#bc8952!important;
+  color:#ffe9c2!important;
+}
+html body #dm .fam-steps span.cur{
+  background:linear-gradient(180deg,#743649,#431e2f)!important;
+  border-color:#ffc778!important;
+  color:#fff2d0!important;
+}
+html body #dm .hml{
+  gap:5px!important;
+}
+html body #dm .hm{
+  padding:6px 8px;
+  border-radius:5px;
+  background:rgba(14,10,20,.78);
+  border:1px solid #413448;
+  border-left:2px solid #a87b4a;
+  color:#e8dcc8!important;
+}
+html body #dm .hm small{
+  color:#bba180!important;
+}
+
+/* 9) หน้าต่างย่อยที่เปิดจากหน้าข้อมูลฮีโร่ (#sheet): ตารางเกรด & กล่องพรสวรรค์ */
+html body #sheet table{
+  background:rgba(14,10,20,.65);
+  border:1px solid #594649;
+  border-radius:6px;
+  overflow:hidden;
+}
+html body #sheet table th{
+  background:rgba(62,32,48,.55);
+  color:#f5d79b!important;
+  font-weight:700;
+  padding:6px 5px!important;
+}
+html body #sheet table tr:nth-child(even) td{
+  background:rgba(255,255,255,.025);
+}
+html body #sheet .ht-box{
+  background:linear-gradient(150deg,#20182a,#120e1a)!important;
+  border:1px solid #6a5146!important;
+  border-radius:7px!important;
+}
+html body #sheet .ht-row{
+  background:rgba(16,12,24,.82)!important;
+  border:1px solid #4a3b50!important;
+}
+</style>
+<script id="dm67-js">
+(function(){
+  const G=window;
+  const _dm=(typeof dmUI==='function'?dmUI:G.dmUI);
+  if(typeof _dm!=='function')return;
+
+  function polishDM(d){
+    const card=d.querySelector(':scope>.card');
+    if(!card)return;
+    const bar=card.querySelector('.h8bar');
+
+    // 1) ติดคลาสตกแต่งให้แถวประวัติย่อ & แถวพลังต่อสู้ในแท็บภาพรวม
+    const kids=[...card.children];
+    const barIdx=bar?kids.indexOf(bar):-1;
+    if(barIdx>=0){
+      const afterBar=kids.slice(barIdx+1);
+      const bio=afterBar.find(el=>el.classList&&el.classList.contains('lg')&&/กำเนิด/.test(el.textContent||''));
+      if(bio)bio.classList.add('dm67-bio');
+      const pwRow=afterBar.find(el=>el.classList&&el.classList.contains('row')&&/พลังต่อสู้/.test(el.textContent||''));
+      if(pwRow)pwRow.classList.add('dm67-pwbar');
+    }
+
+    // 2) ติดคลาสให้แถวสกิล แถวสวมอุปกรณ์+คำอธิบาย และแผงใช้ของ (ไม่กระทบ DOM/ตัวเลือกของ TUT3)
+    d.querySelectorAll('[onclick^="togSk("]').forEach(btn=>{
+      const wrap=btn.closest('div[style*="border-bottom"]');
+      if(wrap)wrap.classList.add('dm67-sk');
+    });
+    d.querySelectorAll('select[onchange^="equip("]').forEach(sel=>{
+      const row=sel.closest('.row');
+      if(!row)return;
+      row.classList.add('dm67-eqrow');
+      const nx=row.nextElementSibling;
+      if(nx&&nx.classList&&nx.classList.contains('lg')&&/margin-left\s*:\s*96px/i.test(nx.getAttribute('style')||'')){
+        row.classList.add('has-desc');
+        nx.classList.add('dm67-eqdesc');
+      }
+    });
+    const useSec=[...card.children].find(el=>el.classList&&el.classList.contains('sec')&&/ใช้ของ/.test(el.textContent||''));
+    if(useSec&&useSec.nextElementSibling&&useSec.nextElementSibling.querySelector('button[onclick^="usePot("]')){
+      useSec.nextElementSibling.classList.add('dm67-potgrid');
+    }
+
+    // 3) แก้บัคจัดแท็บ (HTAB8) ของส่วนที่ตกหล่น:
+    //    - 🤝 สายสัมพันธ์ในทีม (BONDTX) → ต้องอยู่แท็บ 3 (ความสัมพันธ์) เสมอ
+    //    - 🌑 สภาพจิตใจ & คำสาป (SS63T) → ต้องอยู่แท็บ 0 (ภาพรวม) เสมอ
+    //    - 🏅 โบนัสเซ็ตอุปกรณ์หอคอย (.tweq-set-box) → ต้องอยู่แท็บ 1 (อุปกรณ์) เสมอ ไม่ล้นทุกแท็บ
+    const secs=[...card.children].filter(el=>el.classList&&el.classList.contains('sec'));
+    for(const sc of secs){
+      const tx=sc.textContent||'';
+      if(/สายสัมพันธ์/.test(tx)){
+        sc.dataset.h8='3';
+        let n=sc.nextElementSibling;
+        while(n&&!n.classList.contains('sec')&&!n.classList.contains('hpetw')&&!n.classList.contains('hmemw')&&!n.classList.contains('r22card')){
+          n.dataset.h8='3';
+          n=n.nextElementSibling;
+        }
+      }else if(/สภาพจิตใจ|คำสาป/.test(tx)){
+        sc.dataset.h8='0';
+        const nx=sc.nextElementSibling;
+        if(nx&&!nx.classList.contains('sec')){
+          nx.dataset.h8='0';
+          nx.classList.add('dm67-trauma');
+        }
+      }
+    }
+
+    // บังคับคลาสแท็บให้แน่นอนสำหรับบล็อกพิเศษทั้งหมด
+    for(const [sel,t] of [
+      ['.stxp','0'],['.grdl','0'],['.ht-dmbox','0'],['.fam-preg','0'],['.nd7card','0'],['.elrow','0'],['.legrow','0'],
+      ['.tweq-set-box','1'],['.rp12','1'],['.pry12','1'],['.cr17','1'],['.r22card','1'],
+      ['.srcard','2'],['.a22card','2'],
+      ['.hpetw','3'],
+      ['.hmemw','4']
+    ]){
+      card.querySelectorAll(':scope>'+sel).forEach(el=>{el.dataset.h8=t});
+    }
+
+    // 4) แก้บัคตำแหน่ง .rp12 / .pry12 / .cr17 และ .tweq-set-box ในแท็บ 1 (อุปกรณ์)
+    //    เดิม rp12 ยัดหลัง <select> ตัวสุดท้าย (ซึ่งอาจเป็นช่องเรียนคัมภีร์ในแท็บ 2 หรือไปคั่นระหว่างช่องอุปกรณ์กับคำอธิบาย)
+    const eqRows=[...card.querySelectorAll(':scope>.dm67-eqrow')];
+    const lastEq=eqRows.length?eqRows[eqRows.length-1]:null;
+    let anchorEq=lastEq;
+    if(anchorEq&&anchorEq.nextElementSibling&&anchorEq.nextElementSibling.classList.contains('dm67-eqdesc')){
+      anchorEq=anchorEq.nextElementSibling;
+    }
+    const orderedEqExtras=['.rp12','.pry12','.cr17','.tweq-set-box']
+      .map(s=>card.querySelector(':scope>'+s))
+      .filter(Boolean);
+    if(anchorEq&&orderedEqExtras.length){
+      let cur=anchorEq;
+      for(const el of orderedEqExtras){
+        cur.after(el);
+        cur=el;
+      }
+    }else if(orderedEqExtras.length){
+      const ru=card.querySelector(':scope>.r22card')||useSec;
+      if(ru){
+        for(const el of orderedEqExtras)ru.before(el);
+      }
+    }
+
+    // 5) ซิงก์การแสดงผลตามแท็บที่เลือกอยู่ใน .h8bar ให้ครบทุกตัว (รวม .tweq-set-box ที่เพิ่งติด data-h8)
+    if(bar){
+      const idx=[...bar.children].findIndex(b=>b.classList.contains('on'));
+      const activeTab=idx<0?0:idx;
+      d.querySelectorAll('[data-h8]').forEach(el=>{
+        el.classList.toggle('h8x',+el.dataset.h8!==activeTab);
+      });
+    }
+  }
+
+  const wrapped=function(){
+    const r=_dm.apply(this,arguments);
+    try{
+      const d=document.getElementById('dm');
+      if(d&&!d.hidden)polishDM(d);
+    }catch(e){console.warn('dm67',e)}
+    return r;
+  };
+  G.dmUI=wrapped;
+  try{dmUI=wrapped}catch(e){}
+  G.DM67={polish:polishDM};
+})();
+</script>
 <script src="htalent.js?v=29063"></script>
 <script src="mwave.js?v=29062"></script>
 </body></html>
