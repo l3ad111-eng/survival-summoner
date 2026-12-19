@@ -32653,7 +32653,7 @@ setInterval(()=>{const n=performance.now();for(const[k,L]of TR){for(let i=L.leng
 const OFF=k=>(X.fnv(k)%997)*7;
 /* หอคอยตัวทดลอง: จับคู่ตัวมอนสเตอร์จริงจากพิกัด (ตำแหน่งเดิม) → ท่าตีตอนพุ่ง + ทิศจากความเร็วจริง */
 const TM={t:-1,n:-1,m:null};
-function towerMob(u){try{if(!window.DG||!DG._R)return null;const R=DG._R();if(!R||R.over||!R.mobs||!R.mobs.length)return null;TM.R=R;if(u&&u._m)return u._m;
+function towerMob(u){try{if(u&&u._m&&u._m._mw){TM.R={t:u._m._rt||0};return u._m}if(!window.DG||!DG._R)return null;const R=DG._R();if(!R||R.over||!R.mobs||!R.mobs.length)return null;TM.R=R;if(u&&u._m)return u._m;
   if(TM.t!==R.t||TM.n!==R.mobs.length){TM.t=R.t;TM.n=R.mobs.length;TM.m=TM.m||new Map();TM.m.clear();for(const m of R.mobs)TM.m.set(m.x+'|'+m.y,m)}return TM.m.get(u.x+'|'+u.y)||null}catch(e){return null}}
 function mobView(m,now){const R=TM.R;if(m._vt!==R.t){const dx=m.x-(m._lx==null?m.x:m._lx),dy=m.y-(m._ly==null?m.y:m._ly),d=Math.hypot(dx,dy);m._lx=m.x;m._ly=m.y;m._vt=R.t;
     if(d>.15){m._mv=now;const r=dy/d,v=r>.92?2:r>.38?1:r<-.92?4:r<-.38?3:0;if(v!==m._v){m._vc=(m._vc||0)+1;if(m._vc>2){m._v=v;m._vc=0}}else m._vc=0}}return m._v||0}
@@ -34003,7 +34003,7 @@ const PI=Math.PI,TAU=PI*2;
 const MAP={gobk:['goblin',38]};
 function hpBar(c,m){if(m.hp<m.mx){c.fillStyle='#000';c.fillRect(m.x-10,m.y-46,20,2.4);c.fillStyle='#e84a4a';c.fillRect(m.x-10,m.y-46,20*Math.max(0,m.hp/m.mx),2.4)}}
 G.TBX=function(c,m,now,dead){if(!on||!m||!MAP[m.k])return false;const P=G.PXBOSS;if(!P||!P.on||!P.RB[MAP[m.k][0]])return false;const[key,H]=MAP[m.k];P.warm(key,false);
-  try{const R=G.DG&&DG._R?DG._R():null;
+  try{const R=(m&&m._mw&&G.MWAVE&&MWAVE._R)?MWAVE._R():(G.DG&&DG._R?DG._R():null);
     // ทิศ: ตามการเคลื่อนที่จริง · ตอนตีหันเข้าหาฮีโร่ที่ใกล้สุด
     if(m._bt!==(R&&R.t)){const dx=m.x-(m._bx==null?m.x:m._bx),dy=m.y-(m._by==null?m.y:m._by);m._bx=m.x;m._by=m.y;m._bt=R&&R.t;if(Math.hypot(dx,dy)>.15){m._bmv=now;m._bdir=Math.atan2(dy,dx)}}
     let st='idle',ph=((now+(m.ox||0)*37)%1900)/1900,dir=m._bdir==null?(m.dir>0?0:PI):m._bdir;
@@ -53074,5 +53074,5 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
 })();
 </script>
 <script src="htalent.js?v=29047"></script>
-<script src="mwave.js?v=29038"></script>
+<script src="mwave.js?v=29058"></script>
 </body></html>
