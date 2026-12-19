@@ -15684,16 +15684,20 @@ const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null
 G.guestName=()=>'Guest'+(hs(NET.uid||ACC.dev)%9000+1000);
 // ---------- เซฟขึ้นฐานข้อมูล ----------
 const pack=o=>{let d=JSON.stringify(o);if(d.length>900000){const x=JSON.parse(d);x.log=(x.log||[]).slice(0,20);x.grave=(x.grave||[]).slice(0,20);d=JSON.stringify(x)}return d.length>900000?null:d};
-function keepOld(fresh){ACC.blocked=1;ACC.keep=fresh?2:1;try{openSheet(`<div class="row keepold"><b style="font:700 18px var(--fh)">☁️ ไอดีนี้มีเซฟอยู่บนเซิร์ฟเวอร์แล้ว</b></div><p>${fresh?'1 ไอดีมีได้ 1 เซฟ และเริ่มเกมใหม่ทับเซฟเดิมไม่ได้ เกมที่เพิ่งเริ่มนี้จะไม่ถูกบันทึกทับเซฟเดิม':'เซฟบนเซิร์ฟเวอร์ใหม่กว่าเซฟในเครื่องนี้ เพื่อไม่ให้ทับกัน เครื่องนี้หยุดบันทึกแล้ว'}</p><button class="btn" style="width:100%" onclick="${fresh?"try{localStorage.removeItem('pmu_s_'+ACC.uid)}catch(e){};":''}location.reload()">โหลดเซฟเดิมของไอดีนี้</button>`)}catch(e){}}
+function markStaleLocal(){ACC.dirty=0;ACC.urg=0;try{if(G.SS64OPT){if(G.SS64OPT.saveTimer){clearTimeout(G.SS64OPT.saveTimer);G.SS64OPT.saveTimer=0}G.SS64OPT.pendingSave=null}}catch(e){}try{const cur=rd(KEY);if(cur){cur.t=0;cur.ct=1;wr(KEY,cur)}}catch(e){}}
+function keepOld(fresh){ACC.blocked=1;ACC.keep=fresh?2:1;try{if(G.SS64OPT){if(G.SS64OPT.saveTimer){clearTimeout(G.SS64OPT.saveTimer);G.SS64OPT.saveTimer=0}G.SS64OPT.pendingSave=null}}catch(e){}try{openSheet(`<div class="row keepold"><b style="font:700 18px var(--fh)">☁️ ไอดีนี้มีเซฟอยู่บนเซิร์ฟเวอร์แล้ว</b></div><p>${fresh?'1 ไอดีมีได้ 1 เซฟ และเริ่มเกมใหม่ทับเซฟเดิมไม่ได้ เกมที่เพิ่งเริ่มนี้จะไม่ถูกบันทึกทับเซฟเดิม':'เซฟบนเซิร์ฟเวอร์ใหม่กว่าเซฟในเครื่องนี้ เพื่อไม่ให้ทับกัน เครื่องนี้หยุดบันทึกแล้ว'}</p><button class="btn" style="width:100%" onclick="${fresh?"try{localStorage.removeItem('pmu_s_'+ACC.uid)}catch(e){};":''}location.reload()">โหลดเซฟเดิมของไอดีนี้</button>`)}catch(e){}}
 setInterval(()=>{try{if(ACC.keep&&ACC.blocked){const s=$('sheet');if(!s||s.hidden||!s.querySelector('.keepold'))keepOld(ACC.keep===2)}}catch(e){}},2500);
-async function up(force){if(!ACC.full||!S||ACC.blocked||ACC.busy)return;if(!force&&!ACC.dirty)return;ACC.busy=1;try{
+async function up(force){if(!ACC.full||!S||ACC.blocked||ACC.busy)return;if(!force&&!ACC.dirty)return;ACC.busy=1;const prevW=ACC.lastW;let t=0;try{
  if(S.fresh||ACC.cloudFail){const sn=await NET.db.doc('data/users/'+ACC.uid+'/save').get(),x=sn.exists?sn.data():null;let C=null;if(x&&typeof x.d==='string')try{C=JSON.parse(x.d)}catch(e){}
   if(C&&C.h&&!C.over&&(S.fresh||(S.sid&&C.sid&&S.sid!==C.sid))){ACC.busy=0;keepOld(true);return}
+  if(C&&C.h&&!C.over&&ACC.cloudFail&&(accStale(S,C,x)||(x.dev&&x.dev!==ACC.dev&&(+x.t||0)!==(+S.ct||0)))){ACC.busy=0;markStaleLocal();keepOld(false);return}
   delete S.fresh;ACC.cloudFail=0;ACC._bt=x?(+x.t||0):0}
- S.uid=ACC.uid;const t=Date.now(),c0=S.ct;S.ct=t;const d=pack(S);S.ct=c0;if(!d)throw 0;ACC.lastW=t;const bt=ACC._bt!=null?ACC._bt:(+c0||0);ACC._bt=null;
- await NET.db.doc('data/users/'+ACC.uid+'/save').set({d,t,bt,dev:ACC.dev,ses:ACC.ses,name:String(S.name||'').slice(0,24),tower:TWM.on?(S.dgf|0):S['tower']|0,heroes:(S.h||[]).length,ver:GAME_VER});if(S&&S.ct===c0)S.ct=t;ACC.dirty=0;CLD.t=t}catch(e){if(/stale-save/.test(String(e&&(e.message||e.code)||e)))setTimeout(accStaleFix,0)}ACC.busy=0;if(ACC._qf&&ACC.dirty&&!ACC.blocked){ACC._qf=0;setTimeout(()=>{if(!ACC.busy&&ACC.dirty&&!ACC.blocked)up(true)},150)}}
+ S.uid=ACC.uid;const c0=S.ct;t=Math.max(Date.now(),(ACC.lastW||0)+1,(+c0||0)+1);S.ct=t;const d=pack(S);S.ct=c0;if(!d)throw 0;ACC.lastW=t;const bt=ACC._bt!=null?ACC._bt:(+c0||0);ACC._bt=null;
+ await NET.db.doc('data/users/'+ACC.uid+'/save').set({d,t,bt,dev:ACC.dev,ses:ACC.ses,name:String(S.name||'').slice(0,24),tower:TWM.on?(S.dgf|0):S['tower']|0,heroes:(S.h||[]).length,ver:GAME_VER});if(S&&S.ct===c0)S.ct=t;ACC.dirty=0;CLD.t=t}catch(e){if(t&&ACC.lastW===t)ACC.lastW=prevW;if(/stale-save/.test(String(e&&(e.message||e.code)||e))){ACC._qf=0;setTimeout(accStaleFix,0)}}ACC.busy=0;if(ACC._qf&&ACC.dirty&&!ACC.blocked){ACC._qf=0;setTimeout(()=>{if(!ACC.busy&&ACC.dirty&&!ACC.blocked)up(true)},150)}}
 async function accStaleFix(){if(ACC.blocked||ACC._sf||!S)return;ACC._sf=1;try{const sn=await NET.db.doc('data/users/'+ACC.uid+'/save').get(),x=sn.exists?sn.data():null;
- if(!x){S.ct=0;ACC._bt=0;ACC.urg=1}else{const xt=+x.t||0;S.ct=xt;ACC._bt=xt;ACC.lastW=Math.max(ACC.lastW||0,xt);ACC.dirty=1;ACC.urg=1}}catch(e){}ACC._sf=0}
+ if(!x){S.ct=0;ACC._bt=0;ACC.urg=1}
+ else if(x.ses&&x.ses===ACC.ses){const xt=+x.t||0;S.ct=xt;ACC._bt=xt;ACC.lastW=Math.max(ACC.lastW||0,xt);ACC.dirty=1;ACC.urg=1}
+ else{markStaleLocal();keepOld(false)}}catch(e){}ACC._sf=0}
 ACC.flush=()=>up(true);
 G.ACC_onSave=function(){if(!S)return;S.uid=ACC.uid||S.uid;ACC.dirty=1};
 // 1.70.1: ลดการเขียนเซฟคลาวด์ (เดิมทุก 20 วิ ≈180 ครั้ง/ชม. ทำโควตา Firebase เต็ม) → ทุก 3 นาที + ทันทีเมื่อมีเหตุการณ์สำคัญ (ใช้เพชร · ฮีโร่/สัตว์เลี้ยงเปลี่ยน · ตลาด · ปิด/สลับแอป)
@@ -15704,7 +15708,10 @@ setInterval(()=>{if(scr!=='game'||!S)return;const f=accFp(),o=ACC.fp;ACC.fp=f;
  if(!ACC.dirty)return;if(ACC.urg||Date.now()-(ACC.lastW||0)>=180000){ACC.urg=0;up()}},5000);
 addEventListener('pagehide',()=>{if(scr==='game')up(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&scr==='game')up(true)});
 // เปิดเล่นไอดีเดียวกันพร้อมกันสองเครื่อง: เครื่องเก่าหยุดบันทึก ให้โหลดใหม่ (กันเซฟทับกัน/ปั๊มของ)
-function watch(){try{NET.db.doc('data/users/'+ACC.uid+'/save').onSnapshot(sn=>{const x=sn.exists?sn.data():null;if(!x||ACC.blocked)return;const xt=+x.t||0;if(scr!=='game'&&xt>ACC.lastW+1000)ACC.cloud=x;if(xt>(ACC.lastW||0)){ACC.lastW=xt;ACC._bt=xt;if(typeof S!=='undefined'&&S)S.ct=Math.max(+S.ct||0,xt)}},()=>{})}catch(e){}}
+function watch(){try{NET.db.doc('data/users/'+ACC.uid+'/save').onSnapshot(sn=>{const x=sn.exists?sn.data():null;if(!x||ACC.blocked)return;const xt=+x.t||0;
+ if(x.ses&&x.ses===ACC.ses){if(xt>(ACC.lastW||0))ACC.lastW=xt;return}
+ const curCt=(typeof S!=='undefined'&&S&&+S.ct)||(+(rd(KEY)||{}).ct||0);
+ if(xt>Math.max(ACC.lastW||0,curCt)){markStaleLocal();keepOld(false)}},()=>{})}catch(e){}}
 // ---------- เริ่มต้นเมื่อรู้ตัวตนผู้เล่น ----------
 async function init(){if(!NETFB()){ACC.ready=true;return}
  // รอจนรู้ตัวตน: มีไอดี หรือยืนยันแล้วว่าเป็น Guest (1.66.0: Guest ไม่มีไอดีบนระบบ เซฟอยู่ในเครื่องอย่างเดียว)
@@ -15770,7 +15777,7 @@ G.devReset=async function(step){if(!NET.owner||!NET.db)return;
  catch(e){M('รีเซ็ตไม่สำเร็จ: '+((e&&e.code)||e))}};
 {const _od=openDev;openDev=function(){const r=_od.apply(this,arguments);try{const s=$('sheet');const c=s&&s.querySelector('.card');if(c&&!c.querySelector('.devrs'))c.insertAdjacentHTML('beforeend','<button class="btn r devrs" style="width:100%;margin-top:10px" onclick="devReset()">🔄 รีเซ็ตเซิร์ฟเวอร์ (เริ่มฤดูกาลใหม่)</button>')}catch(e){}return r}}
 function accStale(L,C,x){const b=+L.ct||0,xt=+x.t||0;if(b)return xt>b+2000;return(C.tower|0)>(L.tower|0)}
-async function S0up(L,bt){try{L.uid=ACC.uid;const t=Date.now(),c0=L.ct;L.ct=t;const d=pack(L);L.ct=c0;wr(KEY,L);if(!d)return;ACC.lastW=t;ACC._s0=+bt||0;await NET.db.doc('data/users/'+ACC.uid+'/save').set({d,t,bt:+bt||0,dev:ACC.dev,ses:ACC.ses,name:String(L.name||'').slice(0,24),tower:TWM.on?(L.dgf|0):(L.tower|0),heroes:(L.h||[]).length,ver:GAME_VER});L.ct=t;try{const cur=rd(KEY);if(cur&&cur.ct===c0){cur.ct=t;wr(KEY,cur)}}catch(e){}try{if(S&&S.ct===c0)S.ct=t}catch(e){}}catch(e){}}
+async function S0up(L,bt){const prevW=ACC.lastW;let t=0;try{L.uid=ACC.uid;const c0=L.ct;t=Math.max(Date.now(),(+bt||0)+1,(ACC.lastW||0)+1);L.ct=t;const d=pack(L);L.ct=c0;wr(KEY,L);if(!d)return;ACC.lastW=t;ACC._s0=+bt||0;await NET.db.doc('data/users/'+ACC.uid+'/save').set({d,t,bt:+bt||0,dev:ACC.dev,ses:ACC.ses,name:String(L.name||'').slice(0,24),tower:TWM.on?(L.dgf|0):(L.tower|0),heroes:(L.h||[]).length,ver:GAME_VER});L.ct=t;try{const cur=rd(KEY);if(cur&&cur.ct===c0){cur.ct=t;wr(KEY,cur)}}catch(e){}try{if(S&&S.ct===c0)S.ct=t}catch(e){}}catch(e){if(t&&ACC.lastW===t)ACC.lastW=prevW;if(/stale-save/.test(String(e&&(e.message||e.code)||e))){markStaleLocal();keepOld(false)}}}
 setTimeout(init,50);
 // ---------- ปิดระบบเก่า: ส่งออก/นำเข้า/ช่องบันทึก/เซฟคลาวด์ด้วยมือ ----------
 G.exportSave=()=>toast('ระบบส่งออกเซฟถูกปิดแล้ว · เซฟผูกกับไอดีและบันทึกขึ้นฐานข้อมูลอัตโนมัติ');
