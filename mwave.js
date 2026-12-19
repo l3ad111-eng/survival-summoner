@@ -247,6 +247,176 @@ function fitBag(){
   }
 }
 
+// ---------- v2.90.59 ระบบ Loadouts จัดของพกพาฮีโร่ (Monster Wave ×2) ----------
+const reopen=()=>G.MWAVE&&typeof G.MWAVE.open==='function'?G.MWAVE.open():open();
+function loRoot(){
+  const st=getS();
+  if(!st)return{mw:[null,null,null],mwh:{}};
+  if(!st.lo||typeof st.lo!=='object')st.lo={};
+  if(!Array.isArray(st.lo.mw))st.lo.mw=[null,null,null];
+  while(st.lo.mw.length<3)st.lo.mw.push(null);
+  if(!st.lo.mwh||typeof st.lo.mwh!=='object')st.lo.mwh={};
+  return st.lo;
+}
+function loCleanBag(b){
+  const o={};if(!b||typeof b!=='object')return o;
+  for(const k of IK){const v=Math.max(0,(b[k]|0));if(v>0)o[k]=v}
+  return o;
+}
+const loBagCnt=b=>Object.values(b||{}).reduce((t,v)=>t+Math.max(0,v|0),0);
+function loTryAdd(id,k,maxN){
+  const h=getAct().find(x=>x.id===id);if(!h||!IK.includes(k)||maxN<=0)return 0;
+  const b=SEL.bag[id]=SEL.bag[id]||{},cp=capOf(h);
+  const ks=Object.keys(b).filter(x=>b[x]>0);
+  if(!b[k]&&ks.length>=cp.n)return 0;
+  const rw=Math.floor((cp.w-wOf(b))/iw(k)),av=Math.max(0,left(k)),add=Math.min(maxN,rw,av);
+  if(add>0)b[k]=(b[k]||0)+add;
+  return add;
+}
+function loBestPot(arr){
+  for(let i=arr.length-1;i>=0;i--)if(IK.includes(arr[i])&&left(arr[i])>0)return arr[i];
+  return null;
+}
+function loApplyBag(id,src,miss){
+  const h=getAct().find(x=>x.id===id);if(!h||!src||typeof src!=='object')return 0;
+  let added=0;
+  for(const [k,raw] of Object.entries(src)){
+    const want=Math.max(0,raw|0);if(!want||!IK.includes(k))continue;
+    const b=SEL.bag[id]=SEL.bag[id]||{},cp=capOf(h);
+    const ks=Object.keys(b).filter(x=>b[x]>0);
+    if(!b[k]&&ks.length>=cp.n)continue;
+    const rw=Math.floor((cp.w-wOf(b))/iw(k)),cw=Math.min(want,rw);if(cw<=0)continue;
+    const av=Math.max(0,left(k)),tk=Math.min(cw,av);
+    if(tk>0){b[k]=(b[k]||0)+tk;added+=tk}
+    if(av<cw&&miss)miss[k]=(miss[k]||0)+(cw-av);
+  }
+  return added;
+}
+function loMissTxt(miss){
+  const es=Object.entries(miss).filter(([,v])=>v>0);if(!es.length)return '';
+  const top=es.slice(0,3).map(([k,v])=>`${ITEMS[k]?ITEMS[k][0]:k}×${v}`).join(', ');
+  return top+(es.length>3?` (+${es.length-3} ชนิด)`:'');
+}
+function loAutoPass(id,pass){
+  const h=getAct().find(x=>x.id===id);if(!h)return 0;
+  const rl=RL(h),mag=rl==='mage'||rl==='healer',sc=rl==='scout',gd=rl==='guard';
+  let added=0;
+  if(pass===1){
+    const hk=loBestPot(PKH);if(hk)added+=loTryAdd(id,hk,sc?3:2);
+    if(mag){const mk=loBestPot(PKM);if(mk)added+=loTryAdd(id,mk,2);else added+=loTryAdd(id,'focus',2)}
+    else if(gd)added+=loTryAdd(id,'ironp',1);
+    else added+=loTryAdd(id,'might',1);
+    return added;
+  }
+  const seq=gd?['ironp','food','cure','bandage','might','holy','wine']
+    :mag?['focus','food','cure','ironp','holy','bandage','wine']
+    :sc?['might','food','cure','holy','bandage','ironp','wine']
+    :['might','food','cure','ironp','bandage','holy','wine'];
+  for(const k of seq)added+=loTryAdd(id,k,k==='food'||k==='wine'?1:2);
+  for(let guardLoop=0;guardLoop<14;guardLoop++){
+    let step=0;
+    const hk=loBestPot(PKH);if(hk)step+=loTryAdd(id,hk,1);
+    if(mag){const mk=loBestPot(PKM);if(mk)step+=loTryAdd(id,mk,1)}
+    step+=loTryAdd(id,'bandage',1);
+    if(!step)step+=loTryAdd(id,'cure',1)+loTryAdd(id,'holy',1)+loTryAdd(id,'food',1)+loTryAdd(id,'might',1)+loTryAdd(id,'ironp',1);
+    added+=step;if(!step)break;
+  }
+  return added;
+}
+function loAutoTeam(){
+  if(!SEL||!SEL.ids.length)return say('กรุณาเลือกฮีโร่เข้าทีมก่อนจัดของ');
+  SEL.bag={};SEL._loSv=0;
+  let tot=0;
+  for(const id of SEL.ids)tot+=loAutoPass(id,1);
+  for(const id of SEL.ids)tot+=loAutoPass(id,2);
+  fitBag();reopen();
+  if(!tot)return say('ไม่มีไอเทมซัพพอร์ตในคลัง · ปรุงยาที่โบสถ์หรือทำเสบียงที่คลังเสบียงก่อน');
+  say(`⚡ จัดของอัตโนมัติ (×2) ให้ทีมแล้ว ${tot} ชิ้น`);
+}
+function loAutoHero(id){
+  const h=getAct().find(x=>x.id===id);if(!h)return;
+  delete SEL.bag[id];SEL._loSv=0;
+  const tot=loAutoPass(id,1)+loAutoPass(id,2);
+  fitBag();reopen();
+  if(!tot)return say(`ไม่มีไอเทมเหลือในคลังสำหรับ ${h.n}`);
+  say(`⚡ จัดของให้ ${h.n} แล้ว ${tot} ชิ้น`);
+}
+function loClrTeam(){
+  if(!SEL)return;
+  SEL.bag={};SEL._loSv=0;reopen();
+  say('🧹 ล้างของพกพาทั้งทีมแล้ว');
+}
+function loClrHero(id){
+  const h=getAct().find(x=>x.id===id);if(!SEL)return;
+  delete SEL.bag[id];SEL._loSv=0;reopen();
+  say(`🧹 ล้างกระเป๋าของ ${h?h.n:'ฮีโร่'} แล้ว`);
+}
+function loSvTog(){
+  if(!SEL)return;
+  if(!SEL.ids.length)return say('เลือกฮีโร่และจัดของก่อนบันทึกชุด');
+  const hasAny=SEL.ids.some(id=>loBagCnt(SEL.bag[id])>0);
+  if(!SEL._loSv&&!hasAny)return say('ยังไม่มีไอเทมในกระเป๋าทีมที่จะบันทึก');
+  SEL._loSv=SEL._loSv?0:1;reopen();
+}
+function loSlot(idx){
+  if(!SEL||idx<0||idx>2)return;
+  const R0=loRoot();
+  if(SEL._loSv){
+    if(!SEL.ids.length){SEL._loSv=0;reopen();return say('ยังไม่มีฮีโร่ในทีม')}
+    const rec={h:{},s:[]};let tot=0;
+    SEL.ids.forEach((id,i)=>{
+      const cb=loCleanBag(SEL.bag[id]),c=loBagCnt(cb);
+      rec.s[i]=cb;if(id>=0&&c>0)rec.h[id]=cb;tot+=c;
+    });
+    if(!tot){SEL._loSv=0;reopen();return say('ยังไม่มีไอเทมในกระเป๋าทีมที่จะบันทึก')}
+    R0.mw[idx]=rec;SEL._loSv=0;
+    try{if(typeof save==='function')save()}catch(e){}
+    reopen();
+    return say(`💾 บันทึกชุดพกพา Monster Wave "ชุด ${idx+1}" แล้ว (${tot} ชิ้น)`);
+  }
+  const rec=R0.mw[idx];
+  if(!rec)return say(`ชุด ${idx+1} ยังว่างอยู่ · กด "💾 บันทึกชุดทีม" แล้วเลือกช่องนี้เพื่อบันทึก`);
+  if(!SEL.ids.length)return say('กรุณาเลือกฮีโร่เข้าทีมก่อนโหลดชุด');
+  SEL.bag={};
+  let added=0;const miss={};
+  SEL.ids.forEach((id,i)=>{
+    const src=(rec.h&&rec.h[id])||(rec.s&&rec.s[i])||null;
+    if(src)added+=loApplyBag(id,src,miss);
+  });
+  fitBag();reopen();
+  const mt=loMissTxt(miss);
+  if(!added&&mt)return say(`⚠️ โหลดชุด ${idx+1} ไม่ได้ · คลังไม่พอ: ${mt}`);
+  if(!added)return say(`ชุด ${idx+1} ไม่มีไอเทมที่ใส่ได้กับทีมนี้`);
+  say(mt?`🎒 โหลดชุด ${idx+1} แล้ว (${added} ชิ้น) · ขาด: ${mt}`:`🎒 โหลดชุด ${idx+1} ครบแล้ว (${added} ชิ้น)`);
+}
+function loSaveHero(id){
+  const h=getAct().find(x=>x.id===id);if(!h)return;
+  const R0=loRoot(),cb=loCleanBag(SEL.bag[id]),c=loBagCnt(cb);
+  if(!c){delete R0.mwh[id];try{if(typeof save==='function')save()}catch(e){}reopen();return say(`ลบสูตรพกพาที่จำไว้ของ ${h.n} แล้ว`)}
+  R0.mwh[id]=cb;try{if(typeof save==='function')save()}catch(e){}reopen();
+  say(`💾 จำสูตรพกพา (×2) ของ ${h.n} แล้ว (${c} ชิ้น)`);
+}
+function loLoadHero(id){
+  const h=getAct().find(x=>x.id===id);if(!h)return;
+  const src=loRoot().mwh[id];
+  if(!src)return say(`ยังไม่มีสูตรที่จำไว้สำหรับ ${h.n}`);
+  delete SEL.bag[id];
+  const miss={},added=loApplyBag(id,src,miss);
+  fitBag();reopen();
+  const mt=loMissTxt(miss);
+  if(!added&&mt)return say(`⚠️ ดึงสูตรของ ${h.n} ไม่ได้ · คลังไม่พอ: ${mt}`);
+  say(mt?`🧠 ดึงสูตรของ ${h.n} แล้ว (${added} ชิ้น) · ขาด: ${mt}`:`🧠 ดึงสูตรของ ${h.n} ครบแล้ว (${added} ชิ้น)`);
+}
+function giveMax(id,k){
+  if(!SEL||!IK.includes(k))return;
+  const h=getAct().find(x=>x.id===id);if(!h)return;
+  const b=SEL.bag[id]=SEL.bag[id]||{},cp=capOf(h);
+  if(!b[k]&&Object.keys(b).filter(x=>b[x]).length>=cp.n)return say(`พกได้สูงสุด ${cp.n} ชนิด`);
+  const rw=Math.floor((cp.w-wOf(b))/iw(k)),av=Math.max(0,left(k)),add=Math.min(rw,av);
+  if(add<=0)return say(av<=0?'ในคลังไม่มีแล้ว':`น้ำหนักเต็มแล้ว (${cp.w})`);
+  b[k]=(b[k]||0)+add;SEL.pk=0;reopen();
+}
+
 // ---------- Scoped CSS ----------
 const MCSS=`<style>
 .mws .lg2{font-size:11px;color:#c8b6dc}
@@ -309,6 +479,17 @@ const MCSS=`<style>
 .mws .hc .nm{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mws .hc .s{font-size:9px;color:#b9a6d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mws .hc .ck{position:absolute;top:3px;right:4px;width:16px;height:16px;border-radius:50%;background:#2a8a50;color:#fff;font-size:10px;line-height:16px}
+.mws .lo{border:1px solid #4a3868;border-radius:10px;background:linear-gradient(180deg,#1d152b,#130e1d);padding:7px 8px;margin:4px 0 8px}
+.mws .lo.sv{border-color:#f5b942;box-shadow:0 0 0 1px #f5b94255}
+.mws .lo-h{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;font-size:11px;color:#d6c6ee}
+.mws .lo-r{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.mws .lo-r .btn{padding:4px 7px;font-size:11px;min-height:28px}
+.mws .lo-slot{flex:1;min-width:60px}
+.mws .lo-slot.has{border-color:#7c5eb5;background:linear-gradient(180deg,#2c1f45,#1c142e);color:#f3e6c8}
+.mws .lo-slot.sva{border-color:#f5b942;background:linear-gradient(180deg,#4a3314,#291b0a);color:#ffe4a0}
+.mws .fc-lo{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 4px}
+.mws .fc-lo .btn{padding:3px 7px;font-size:10.5px;min-height:26px}
+.mws .ir .st .mx{padding:2px 6px;font-size:10px;min-width:34px;color:#f5d48a;border-color:#6a5228}
 </style>`;
 
 // ---------- Prep Screen UI ----------
@@ -366,7 +547,13 @@ function open(){
       <div class="lg2" style="margin-top:8px">ช่องพกของ <b>${ks.length}/${cp.n}</b> ชนิด <span class="x2tag">×2 จากหอคอย</span>${RL(f)==='scout'?' (สายธนู/ปืน พกได้ 10 ชนิด)':''}</div>
       <div class="bs">${Array.from({length:cp.n},(_,i)=>box(i)).join('')}</div>
       <div class="wb">น้ำหนัก <div class="t"><i class="${w>cp.w?'x':''}" style="width:${Math.min(100,w/cp.w*100)}%"></i></div><b style="color:#f3e6c8">${w}/${cp.w}</b></div>
-      ${ks.map(k=>`<div class="ir">${IMG(k,24)}<div class="n">${esc(ITEMS[k][0])}<small>${esc(IDESC[k])} · หนัก ${iw(k)}/ชิ้น</small></div><div class="st"><button type="button" class="btn g" onclick="MWAVE._r(${f.id},'${k}')">−</button><b>${fb[k]}</b><button type="button" class="btn g" ${left(k)>0&&w+iw(k)<=cp.w?'':'disabled'} onclick="MWAVE._i(${f.id},'${k}')">+</button></div></div>`).join('')}
+      <div class="fc-lo">
+        <button type="button" class="btn g" onclick="MWAVE._loAutoH(${f.id})">⚡ จัดให้ตัวนี้</button>
+        <button type="button" class="btn g" onclick="MWAVE._loSvH(${f.id})">💾 จำของตัวนี้</button>
+        <button type="button" class="btn ${loRoot().mwh[f.id]?'':'g'}" ${loRoot().mwh[f.id]?'':'disabled'} onclick="MWAVE._loLdH(${f.id})">🧠 ดึงที่จำไว้</button>
+        <button type="button" class="btn g" ${ks.length?'':'disabled'} onclick="MWAVE._loClrH(${f.id})">🧹 ล้างตัวนี้</button>
+      </div>
+      ${ks.map(k=>`<div class="ir">${IMG(k,24)}<div class="n">${esc(ITEMS[k][0])}<small>${esc(IDESC[k])} · หนัก ${iw(k)}/ชิ้น</small></div><div class="st"><button type="button" class="btn g" onclick="MWAVE._r(${f.id},'${k}')">−</button><b>${fb[k]}</b><button type="button" class="btn g" ${left(k)>0&&w+iw(k)<=cp.w?'':'disabled'} onclick="MWAVE._i(${f.id},'${k}')">+</button><button type="button" class="btn g mx" ${left(k)>0&&w+iw(k)<=cp.w?'':'disabled'} onclick="MWAVE._imax(${f.id},'${k}')">MAX</button></div></div>`).join('')}
       ${pick}
     </div>`;
   }
@@ -433,6 +620,7 @@ function open(){
     <div class="lg2">ของซัพพอร์ตใช้จากคลังจริง (ของที่เหลือคืนคลังเมื่อจบรอบ) · รับรางวัลทุกๆ 5 เวฟ (ทอง · เพชร · ผลึกเวทตีบวกไล่ระดับ 5 ขั้นตามเวฟ)</div>
 
     <div class="slots">${[0,1,2,3,4].map(slot).join('')}</div>
+    ${(()=>{const R0=loRoot(),sv=!!SEL._loSv,totBag=SEL.ids.reduce((t,id)=>t+loBagCnt(SEL.bag[id]),0);return`<div class="lo${sv?' sv':''}"><div class="lo-h"><span>🎒 <b>ชุดพกพาไอเทม (Loadouts ×2)</b></span><span>${sv?'<b style="color:#ffd87a">แตะชุด 1–3 เพื่อบันทึกทับ</b>':totBag?`พกแล้ว <b style="color:#f5d48a">${totBag}</b> ชิ้น`:'จัดของทั้งทีมใน 1 แตะ'}</span></div><div class="lo-r"><button type="button" class="btn" onclick="MWAVE._loAuto()">⚡ จัดอัตโนมัติ</button>${[0,1,2].map(i=>{const has=!!R0.mw[i];return`<button type="button" class="btn g lo-slot${sv?' sva':has?' has':''}" onclick="MWAVE._loSlot(${i})">${sv?`💾 ทับชุด ${i+1}`:`ชุด ${i+1}${has?' ✓':''}`}</button>`}).join('')}</div><div class="lo-r" style="margin-top:4px"><button type="button" class="btn ${sv?'':'g'}" style="flex:1" onclick="MWAVE._loSv()">${sv?'✕ ยกเลิกบันทึก':'💾 บันทึกชุดทีม'}</button><button type="button" class="btn g" style="flex:1" ${totBag?'':'disabled'} onclick="MWAVE._loClr()">🧹 ล้างของทั้งทีม</button></div></div>`})()}
     ${foc||(SEL.ids.length?'':'<div class="lg2" style="margin:2px 0 8px">แตะการ์ดฮีโร่ด้านล่างเพื่อจัดเข้าทีม (สูงสุด 5 ตัว) แล้วแตะช่องทีมเพื่อจัดกระเป๋า ×2</div>')}
 
     ${hs.length?`<div class="grid">${hs.map(card).join('')}</div>`:`<div class="lg2" style="padding:14px;text-align:center;border:1px dashed #3a2c50;border-radius:10px">ยังไม่มีฮีโร่ที่พร้อมลงสนาม</div>`}
@@ -505,9 +693,15 @@ function startRun(){
   if(q.left<=0)return say('ครบโควต้า 2 ครั้ง/สัปดาห์แล้ว รีเซ็ตวันจันทร์');
   if(!SEL||!SEL.ids.length)return say('กรุณาเลือกฮีโร่อย่างน้อย 1 ตัว');
   if(SEL.lead==null)return say('กรุณาตั้งลีดเดอร์ก่อนเริ่ม');
+  fitBag();
+  for(const k of IK){
+    const n=used(k);
+    if(n>0&&have(k)<n){reopen();return say('ของในคลังไม่พอ · ปรับกระเป๋าใหม่แล้ว กรุณากดเริ่มอีกครั้ง')}
+  }
   // Step 2 placeholder: combat loop connects here in Step 3 without consuming quota/items yet
   if(typeof G.MWAVE._startCombat==='function'){
-    return G.MWAVE._startCombat({ids:[...SEL.ids],lead:SEL.lead,bag:JSON.parse(JSON.stringify(SEL.bag||{}))});
+    const bagSnap=JSON.parse(JSON.stringify(SEL.bag||{}));
+    return G.MWAVE._startCombat({ids:[...SEL.ids],lead:SEL.lead,bag:bagSnap});
   }
   say(`พร้อมลุย Monster Wave (ทีม ${SEL.ids.length} ตัว) · ระบบต่อสู้ 200 เวฟจะเปิดในขั้นที่ 3`);
 }
@@ -588,8 +782,17 @@ G.MWAVE={
   _f:focus,
   _pk:pickModal,
   _i:give,
+  _imax:giveMax,
   _r:bagSub,
   _auto:autoFill,
+  _loAuto:loAutoTeam,
+  _loAutoH:loAutoHero,
+  _loSlot:loSlot,
+  _loSv:loSvTog,
+  _loClr:loClrTeam,
+  _loClrH:loClrHero,
+  _loSvH:loSaveHero,
+  _loLdH:loLoadHero,
   _clr:clearTeam,
   _go:startRun,
   _hFace:hFace,
@@ -2562,10 +2765,16 @@ function finishRun(reason){
     }
     st.pot=st.pot||{};
     let returnedTotal=0;
+    const pin=RUN.pin||{};
+    const remByK={};
     for(const u of RUN.heroes){
       for(const [k,cnt] of Object.entries(u.bag||{})){
-        if(cnt>0){st.pot[k]=(st.pot[k]|0)+cnt;returnedTotal+=cnt}
+        if(cnt>0)remByK[k]=(remByK[k]||0)+Math.max(0,cnt|0);
       }
+    }
+    for(const [k,rem] of Object.entries(remByK)){
+      const cap=Math.min(rem,Math.max(0,pin[k]|0));
+      if(cap>0){st.pot[k]=(st.pot[k]|0)+cap;returnedTotal+=cap}
     }
     RUN.returnedTotal=returnedTotal;
   }
@@ -2620,13 +2829,19 @@ function startCombat(cfg){
   const mw=MW.ensureState();
   mw.used=(mw.used|0)+1;
   mw.totalRuns=(mw.totalRuns|0)+1;
-  if(st&&st.pot){
+  const pin={};
+  if(st){
+    st.pot=st.pot||{};
+    const pool=Object.assign({},st.pot);
     for(const id of cfg.ids){
-      const b=cfg.bag[id]||{};
-      for(const [k,cnt] of Object.entries(b)){
-        if(cnt>0)st.pot[k]=Math.max(0,(st.pot[k]|0)-cnt);
+      const b=cfg.bag[id];if(!b)continue;
+      for(const k of Object.keys(b)){
+        const want=Math.max(0,b[k]|0),avail=Math.max(0,pool[k]|0),take=Math.min(want,avail);
+        if(take>0){b[k]=take;pool[k]-=take;pin[k]=(pin[k]||0)+take}
+        else delete b[k];
       }
     }
+    for(const k in pin)st.pot[k]=Math.max(0,(st.pot[k]|0)-pin[k]);
   }
   try{if(typeof save==='function')save()}catch(e){}
   try{if(typeof closeSheet==='function')closeSheet()}catch(e){}
@@ -2646,7 +2861,7 @@ function startCombat(cfg){
     wx:pickWx(null), avgP, rally:false, cm:'all', fi:0, zm:1, spd:1,
     gates, activeGates:[0,2,4], gateWaveT:0,
     heroes:[], mobs:[], fx:[], mid:0, logs:[],
-    rw:{gold:0,gems:0,pot:{},mats:{},list:[]},
+    pin, rw:{gold:0,gems:0,pot:{},mats:{},list:[]},
     bossSpawned:false, activeBoss:null, capT:0,
     cam:{x:REST_ZONE.x, y:REST_ZONE.y, z:0.55},
     cv:null, ctx:null, elCap:null, elBoss:null, elBreak:null, raf:0, _hc:null

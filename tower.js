@@ -67,7 +67,7 @@ const SCSS=`<style>.dgs .lg2{font-size:11px;color:#b9a6d8}.dgs .slots{display:gr
 .dgs .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
 .dgs .hc{position:relative;border:1px solid #3a2c50;border-radius:10px;background:#16111f;padding:5px;text-align:center;cursor:pointer;min-width:0}.dgs .hc.on{border-color:#c8a55a;background:linear-gradient(180deg,#2a2036,#16111f)}
 .dgs .hc img.pt{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;display:block;margin:0 auto;border-radius:8px;background:radial-gradient(#2a2040,#0d0a14)}.dgs .hc .nm{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dgs .hc .s{font-size:9px;color:#b9a6d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dgs .hc .ck{position:absolute;top:3px;right:4px;width:16px;height:16px;border-radius:50%;background:#2a8a50;color:#fff;font-size:10px;line-height:16px}</style>`;
+.dgs .hc .s{font-size:9px;color:#b9a6d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dgs .hc .ck{position:absolute;top:3px;right:4px;width:16px;height:16px;border-radius:50%;background:#2a8a50;color:#fff;font-size:10px;line-height:16px}.dgs .lo{border:1px solid #4a3868;border-radius:10px;background:linear-gradient(180deg,#1d152b,#130e1d);padding:7px 8px;margin:4px 0 8px}.dgs .lo.sv{border-color:#f5b942;box-shadow:0 0 0 1px #f5b94255}.dgs .lo-h{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;font-size:11px;color:#d6c6ee}.dgs .lo-r{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.dgs .lo-r .btn{padding:4px 7px;font-size:11px;min-height:28px}.dgs .lo-slot{flex:1;min-width:60px}.dgs .lo-slot.has{border-color:#7c5eb5;background:linear-gradient(180deg,#2c1f45,#1c142e);color:#f3e6c8}.dgs .lo-slot.sva{border-color:#f5b942;background:linear-gradient(180deg,#4a3314,#291b0a);color:#ffe4a0}.dgs .fc-lo{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 4px}.dgs .fc-lo .btn{padding:3px 7px;font-size:10.5px;min-height:26px}.dgs .ir .st .mx{padding:2px 6px;font-size:10px;min-width:34px;color:#f5d48a;border-color:#6a5228}</style>`;
 const used=k=>SEL.ids.reduce((a,i)=>a+((SEL.bag[i]||{})[k]||0),0),left=k=>have(k)-used(k);
 // ---------- เงื่อนไขก่อนเข้า: สถานะไม่ดีต้องพักก่อน · ภักดีต่ำกว่า 20 ปฏิเสธ · 20–39 ปฏิเสธ 50% (สุ่มวันละครั้ง) ----------
 const BAD=['injured','sick','exhausted','cursed','poisoned','fear','depressed'];
@@ -77,6 +77,182 @@ const REFL=['ข้าไม่ไปกับเจ้าหรอก','ไป�
 function refuse(h){const l=h.loy==null?100:+h.loy;if(l<20)return 1;if(l>=40)return 0;SEL.ref=SEL.ref||{};const k=h.id+':'+Math.floor((S.time||0)/1440);if(SEL.ref[k]==null)SEL.ref[k]=Math.random()<.5?1:0;return SEL.ref[k]}
 const refShown=h=>{const l=h.loy==null?100:+h.loy;return l<20||(SEL.ref&&SEL.ref[h.id+':'+Math.floor((S.time||0)/1440)]===1)};
 function fitBag(){for(const k of IK){let over=used(k)-have(k);for(let j=SEL.ids.length-1;j>=0&&over>0;j--){const b=SEL.bag[SEL.ids[j]];if(b&&b[k]){const d=Math.min(b[k],over);b[k]-=d;over-=d;if(!b[k])delete b[k]}}}}
+// ---------- v2.90.59 ระบบ Loadouts จัดของพกพาฮีโร่ (หอคอย เนื้อเรื่องหลัก) ----------
+const reopen=()=>G.DG&&typeof G.DG.open==='function'?G.DG.open():open();
+function loRoot(){
+ if(typeof S==='undefined'||!S)return{tw:[null,null,null],twh:{}};
+ if(!S.lo||typeof S.lo!=='object')S.lo={};
+ if(!Array.isArray(S.lo.tw))S.lo.tw=[null,null,null];
+ while(S.lo.tw.length<3)S.lo.tw.push(null);
+ if(!S.lo.twh||typeof S.lo.twh!=='object')S.lo.twh={};
+ return S.lo;
+}
+function loCleanBag(b){
+ const o={};if(!b||typeof b!=='object')return o;
+ for(const k of IK){const v=Math.max(0,(b[k]|0));if(v>0)o[k]=v}
+ return o;
+}
+const loBagCnt=b=>Object.values(b||{}).reduce((t,v)=>t+Math.max(0,v|0),0);
+function loTryAdd(id,k,maxN){
+ const h=findH(id);if(!h||!IK.includes(k)||maxN<=0)return 0;
+ const b=SEL.bag[id]=SEL.bag[id]||{},cp=capOf(h);
+ const ks=Object.keys(b).filter(x=>b[x]>0);
+ if(!b[k]&&ks.length>=cp.n)return 0;
+ const rw=Math.floor((cp.w-wOf(b))/iw(k)),av=Math.max(0,left(k)),add=Math.min(maxN,rw,av);
+ if(add>0)b[k]=(b[k]||0)+add;
+ return add;
+}
+function loBestPot(arr,fb){
+ for(let i=arr.length-1;i>=0;i--)if(IK.includes(arr[i])&&left(arr[i])>0)return arr[i];
+ if(fb&&IK.includes(fb)&&left(fb)>0)return fb;
+ return null;
+}
+function loApplyBag(id,src,miss){
+ const h=findH(id);if(!h||!src||typeof src!=='object')return 0;
+ let added=0;
+ for(const [k,raw] of Object.entries(src)){
+  const want=Math.max(0,raw|0);if(!want||!IK.includes(k))continue;
+  const b=SEL.bag[id]=SEL.bag[id]||{},cp=capOf(h);
+  const ks=Object.keys(b).filter(x=>b[x]>0);
+  if(!b[k]&&ks.length>=cp.n)continue;
+  const rw=Math.floor((cp.w-wOf(b))/iw(k)),cw=Math.min(want,rw);if(cw<=0)continue;
+  const av=Math.max(0,left(k)),tk=Math.min(cw,av);
+  if(tk>0){b[k]=(b[k]||0)+tk;added+=tk}
+  if(av<cw&&miss)miss[k]=(miss[k]||0)+(cw-av);
+ }
+ return added;
+}
+function loMissTxt(miss){
+ const es=Object.entries(miss).filter(([,v])=>v>0);if(!es.length)return '';
+ const top=es.slice(0,3).map(([k,v])=>`${ITEMS[k]?ITEMS[k][0]:k}×${v}`).join(', ');
+ return top+(es.length>3?` (+${es.length-3} ชนิด)`:'');
+}
+function loAutoPass(id,pass){
+ const h=findH(id);if(!h)return 0;
+ const rl=RL(h),mag=rl==='mage'||rl==='healer',sc=rl==='scout',gd=rl==='guard';
+ const noHeal=!!(G.BPACT&&G.BPACT.sel&&G.BPACT.sel.noheal);
+ let added=0;
+ if(pass===1){
+  if(!noHeal){const hk=loBestPot(PKH,'hp');if(hk)added+=loTryAdd(id,hk,sc?2:1)}
+  if(mag){const mk=loBestPot(PKM,'mp');if(mk)added+=loTryAdd(id,mk,1);else added+=loTryAdd(id,'focus',1)}
+  else if(gd)added+=loTryAdd(id,'ironp',1);
+  else added+=loTryAdd(id,'might',1);
+  return added;
+ }
+ const seq=gd?['ironp','food','cure','bandage','might','holy','wine']
+  :mag?['focus','food','cure','ironp','holy','bandage','wine']
+  :sc?['might','food','cure','holy','bandage','ironp','wine']
+  :['might','food','cure','ironp','bandage','holy','wine'];
+ for(const k of seq){
+  if(noHeal&&k==='bandage')continue;
+  added+=loTryAdd(id,k,1);
+ }
+ // เติมยาให้เต็มน้ำหนักเท่าที่มีในคลัง
+ for(let guardLoop=0;guardLoop<8;guardLoop++){
+  let step=0;
+  if(!noHeal){const hk=loBestPot(PKH,'hp');if(hk)step+=loTryAdd(id,hk,1)}
+  if(mag){const mk=loBestPot(PKM,'mp');if(mk)step+=loTryAdd(id,mk,1)}
+  if(!noHeal)step+=loTryAdd(id,'bandage',1);
+  if(!step)step+=loTryAdd(id,'cure',1)+loTryAdd(id,'holy',1)+loTryAdd(id,'food',1);
+  added+=step;if(!step)break;
+ }
+ return added;
+}
+function loAutoTeam(){
+ if(!SEL||!SEL.ids.length)return toast('กรุณาเลือกฮีโร่เข้าทีมก่อนจัดของ');
+ SEL.bag={};SEL._loSv=0;
+ let tot=0;
+ for(const id of SEL.ids)tot+=loAutoPass(id,1);
+ for(const id of SEL.ids)tot+=loAutoPass(id,2);
+ fitBag();reopen();
+ const noHeal=!!(G.BPACT&&G.BPACT.sel&&G.BPACT.sel.noheal);
+ if(!tot)return toast('ไม่มีไอเทมซัพพอร์ตในคลัง · ปรุงยาที่โบสถ์หรือทำเสบียงที่คลังเสบียงก่อน');
+ toast(`⚡ จัดของอัตโนมัติให้ทีมแล้ว ${tot} ชิ้น${noHeal?' (ข้ามยาฟื้นเลือดตามคำสาปห้ามฟื้นฟู)':''}`);
+}
+function loAutoHero(id){
+ const h=findH(id);if(!h)return;
+ delete SEL.bag[id];SEL._loSv=0;
+ const tot=loAutoPass(id,1)+loAutoPass(id,2);
+ fitBag();reopen();
+ if(!tot)return toast(`ไม่มีไอเทมเหลือในคลังสำหรับ ${h.n}`);
+ toast(`⚡ จัดของให้ ${h.n} แล้ว ${tot} ชิ้น`);
+}
+function loClrTeam(){
+ if(!SEL)return;
+ SEL.bag={};SEL._loSv=0;reopen();
+ toast('🧹 ล้างของพกพาทั้งทีมแล้ว');
+}
+function loClrHero(id){
+ const h=findH(id);if(!SEL)return;
+ delete SEL.bag[id];SEL._loSv=0;reopen();
+ toast(`🧹 ล้างกระเป๋าของ ${h?h.n:'ฮีโร่'} แล้ว`);
+}
+function loSvTog(){
+ if(!SEL)return;
+ if(!SEL.ids.length)return toast('เลือกฮีโร่และจัดของก่อนบันทึกชุด');
+ const hasAny=SEL.ids.some(id=>loBagCnt(SEL.bag[id])>0);
+ if(!SEL._loSv&&!hasAny)return toast('ยังไม่มีไอเทมในกระเป๋าทีมที่จะบันทึก');
+ SEL._loSv=SEL._loSv?0:1;reopen();
+}
+function loSlot(idx){
+ if(!SEL||idx<0||idx>2)return;
+ const R0=loRoot();
+ if(SEL._loSv){
+  if(!SEL.ids.length){SEL._loSv=0;reopen();return toast('ยังไม่มีฮีโร่ในทีม')}
+  const rec={h:{},s:[]};let tot=0;
+  SEL.ids.forEach((id,i)=>{
+   const cb=loCleanBag(SEL.bag[id]),c=loBagCnt(cb);
+   rec.s[i]=cb;if(id>=0&&c>0)rec.h[id]=cb;tot+=c;
+  });
+  if(!tot){SEL._loSv=0;reopen();return toast('ยังไม่มีไอเทมในกระเป๋าทีมที่จะบันทึก')}
+  R0.tw[idx]=rec;SEL._loSv=0;
+  try{save()}catch(e){}
+  reopen();
+  return toast(`💾 บันทึกชุดพกพา "ชุด ${idx+1}" แล้ว (${tot} ชิ้น)`);
+ }
+ const rec=R0.tw[idx];
+ if(!rec)return toast(`ชุด ${idx+1} ยังว่างอยู่ · กด "💾 บันทึกชุด" แล้วเลือกช่องนี้เพื่อบันทึก`);
+ if(!SEL.ids.length)return toast('กรุณาเลือกฮีโร่เข้าทีมก่อนโหลดชุด');
+ SEL.bag={};
+ let added=0;const miss={};
+ SEL.ids.forEach((id,i)=>{
+  const src=(rec.h&&rec.h[id])||(rec.s&&rec.s[i])||null;
+  if(src)added+=loApplyBag(id,src,miss);
+ });
+ fitBag();reopen();
+ const mt=loMissTxt(miss);
+ if(!added&&mt)return toast(`⚠️ โหลดชุด ${idx+1} ไม่ได้ · คลังไม่พอ: ${mt}`);
+ if(!added)return toast(`ชุด ${idx+1} ไม่มีไอเทมที่ใส่ได้กับทีมนี้`);
+ toast(mt?`🎒 โหลดชุด ${idx+1} แล้ว (${added} ชิ้น) · ขาด: ${mt}`:`🎒 โหลดชุด ${idx+1} ครบแล้ว (${added} ชิ้น)`);
+}
+function loSaveHero(id){
+ if(id<0)return toast('ฮีโร่ทดลองชั้น 1 ไม่สามารถบันทึกสูตรถาวรได้');
+ const h=findH(id);if(!h)return;
+ const R0=loRoot(),cb=loCleanBag(SEL.bag[id]),c=loBagCnt(cb);
+ if(!c){delete R0.twh[id];try{save()}catch(e){}reopen();return toast(`ลบสูตรพกพาที่จำไว้ของ ${h.n} แล้ว`)}
+ R0.twh[id]=cb;try{save()}catch(e){}reopen();
+ toast(`💾 จำสูตรพกพาของ ${h.n} แล้ว (${c} ชิ้น)`);
+}
+function loLoadHero(id){
+ const h=findH(id);if(!h)return;
+ const src=loRoot().twh[id];
+ if(!src)return toast(`ยังไม่มีสูตรที่จำไว้สำหรับ ${h.n}`);
+ delete SEL.bag[id];
+ const miss={},added=loApplyBag(id,src,miss);
+ fitBag();reopen();
+ const mt=loMissTxt(miss);
+ if(!added&&mt)return toast(`⚠️ ดึงสูตรของ ${h.n} ไม่ได้ · คลังไม่พอ: ${mt}`);
+ toast(mt?`🧠 ดึงสูตรของ ${h.n} แล้ว (${added} ชิ้น) · ขาด: ${mt}`:`🧠 ดึงสูตรของ ${h.n} ครบแล้ว (${added} ชิ้น)`);
+}
+function giveMax(id,k){
+ const h=findH(id);if(!h||!IK.includes(k))return;
+ const b=SEL.bag[id]=SEL.bag[id]||{},cp=capOf(h);
+ if(!b[k]&&Object.keys(b).filter(x=>b[x]).length>=cp.n)return toast(`พกได้ ${cp.n} ชนิด`);
+ const rw=Math.floor((cp.w-wOf(b))/iw(k)),av=Math.max(0,left(k)),add=Math.min(rw,av);
+ if(add<=0)return toast(av<=0?(REAL.has(k)?'ในคลังไม่มีแล้ว':'ของชนิดนี้หมดแล้ว'):'น้ำหนักเต็มแล้ว');
+ b[k]=(b[k]||0)+add;SEL.pk=0;reopen();
+}
+
 
 // ---------- โหมดฝึกสอนชั้น 1: ฮีโร่ทดลอง 4 สาย (ฮีล · ธนู · ดาบ · มีด) จบชั้น 1 หายอัตโนมัติ ----------
 let _TUT_TRIALS=null;
@@ -145,7 +321,12 @@ function open(){if(typeof B!=='undefined'&&B)return toast('กำลังต่
   <div class="lg2" style="margin-top:8px">ช่องพกของ ${ks.length}/${cp.n} ชนิด${RL(f)==='scout'?' (นักธนู/สายปืนพกได้มากกว่า)':''}</div>
   <div class="bs">${Array.from({length:cp.n},(_,i)=>box(i)).join('')}</div>
   <div class="wb">น้ำหนัก <div class="t"><i class="${w>cp.w?'x':''}" style="width:${Math.min(100,w/cp.w*100)}%"></i></div><b style="color:#f3e6c8">${w}/${cp.w}</b></div>
-  ${ks.map(k=>`<div class="ir">${IMG(k,26)}<div class="n">${ITEMS[k][0]}<small>${IDESC[k]} · หนัก ${iw(k)} ต่อชิ้น</small></div><div class="st"><button class="btn g" onclick="DG._r(${f.id},'${k}')">−</button><b>${fb[k]}</b><button class="btn g" ${left(k)>0&&w+iw(k)<=cp.w?'':'disabled'} onclick="DG._i(${f.id},'${k}')">+</button></div></div>`).join('')}
+  <div class="fc-lo">
+    <button class="btn g" onclick="DG._loAutoH(${f.id})">⚡ จัดให้ตัวนี้</button>
+    ${f._trial?'':`<button class="btn g" onclick="DG._loSvH(${f.id})">💾 จำของตัวนี้</button><button class="btn ${loRoot().twh[f.id]?'':'g'}" ${loRoot().twh[f.id]?'':'disabled'} onclick="DG._loLdH(${f.id})">🧠 ดึงที่จำไว้</button>`}
+    <button class="btn g" ${ks.length?'':'disabled'} onclick="DG._loClrH(${f.id})">🧹 ล้างตัวนี้</button>
+  </div>
+  ${ks.map(k=>`<div class="ir">${IMG(k,26)}<div class="n">${ITEMS[k][0]}<small>${IDESC[k]} · หนัก ${iw(k)} ต่อชิ้น</small></div><div class="st"><button class="btn g" onclick="DG._r(${f.id},'${k}')">−</button><b>${fb[k]}</b><button class="btn g" ${left(k)>0&&w+iw(k)<=cp.w?'':'disabled'} onclick="DG._i(${f.id},'${k}')">+</button><button class="btn g mx" ${left(k)>0&&w+iw(k)<=cp.w?'':'disabled'} onclick="DG._imax(${f.id},'${k}')">MAX</button></div></div>`).join('')}
   ${pick}</div>`}
  const card=h=>{const on=SEL.ids.includes(h.id),bd=h._trial?[]:badOf(h),rf=h._trial?false:(!on&&refShown(h));return`<div class="hc ${on?'on':''}" style="${bd.length||rf?'opacity:.55':''}${h._trial?';border-color:#4fa8d8':''}" onclick="DG._t(${h.id})">${h._trial?`<span style="position:absolute;left:3px;right:3px;top:3px;background:#122b3ae8;border:1px solid #5ac8ff;color:#b8f0ff;font-size:9px;border-radius:4px;padding:1px 3px;font-weight:700">🎓 ทดลอง</span>`:''}${bd.length?`<span style="position:absolute;left:3px;right:3px;top:34px;background:#3a0e14e6;color:#ffb0b0;font-size:9px;border-radius:4px;padding:1px 2px">${bd.map(k=>{try{return STS[k][0]}catch(e){return''}}).join('')} ต้องพักฟื้น</span>`:rf?`<span style="position:absolute;left:3px;right:3px;top:34px;background:#2a1a08e6;color:#ffcf8a;font-size:9px;border-radius:4px;padding:1px 2px">ไม่ยอมไป</span>`:''}${on?'<span class="ck">✓</span>':''}${SEL.lead===h.id?'<span style="position:absolute;top:2px;left:5px;color:#f5b942">♛</span>':''}<img class="pt" src="${hFace(h)}"><div class="nm">${esc(h.n)}</div><div class="s">Lv.${h.lv}</div><div class="s" title="อาวุธ">⚔ ${esc(wpnN(h))}</div><div class="s" title="อาชีพ">อาชีพ: ${esc(jobN(h))}${RLN[RL(h)]&&RLN[RL(h)]!==jobN(h)?' · '+RLN[RL(h)]:''}</div><div class="s" title="นิสัย">นิสัย: ${esc(trN(h))}</div><div class="s" title="เผ่า · ธาตุ">เผ่า: ${esc(raceN(h))}${typeof ELB==="function"?ELB(h):""}</div>${(()=>{const p=cpw(h),g=RL(h)==="guard",m=RL(h)==="mage"||RL(h)==="healer",K=typeof pxK==="function"?pxK:(v=>Math.round(v));return `<div class="s" title="ค่าในหอคอย">หอคอย HP ${K(p*4*(g?1.6:1))}</div><div class="s">ATK ${K(p*.16*(g?.55:1))} · ${m?"เวท":"กายภาพ"}</div>`})()}</div>`};
  const sh=document.getElementById('sheet'),y0=sh?sh.scrollTop:0,cd=sh&&sh.querySelector('.card'),y1=cd?cd.scrollTop:0;
@@ -153,19 +334,20 @@ function open(){if(typeof B!=='undefined'&&B)return toast('กำลังต่
  openSheet(shead((window.TWM&&TWM.on&&!window.DG_TEST?'หอคอย เนื้อเรื่องหลัก · ':'หอคอย เนื้อเรื่องหลัก (ตัวทดลอง) · ')+`ชั้น ${SEL.fl} · ${FN[SEL.fl][0]}`)+SCSS+`<div class="dgs"><div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">${Array.from({length:mf},(_,i)=>i+1).map(f=>`<button class="btn ${f===SEL.fl?'':'g'}" style="padding:4px 10px;font-size:12px" onclick="DG._fl(${f})">ชั้น ${f}${f<=(S.dgf|0)?' ✓':''}</button>`).join('')}${mf<MAXF?'':`${MAXF>=200?((S.dgf|0)>=200&&window.__END20?'<button class="btn g" style="padding:4px 10px;font-size:12px" onclick="__END20()">🎬 ดูฉากจบอีกครั้ง</button>':'<span class="lg2" style="align-self:center">ยอดหอคอย ชั้น 200</span>'):`<span class="lg2" style="align-self:center">ชั้น ${MAXF+1}+ กำลังสร้าง</span>`}`}</div><button class="btn" style="width:100%;margin:0 0 8px" ${SEL.ids.length&&SEL.lead!=null?'':'disabled'} onclick="DG._go()">${!SEL.ids.length?'เลือกฮีโร่ก่อน':SEL.lead==null?'ต้องตั้งลีดเดอร์ก่อน':'เข้าสู่ชั้น '+SEL.fl}</button>${typeof pxInfo==='function'?pxInfo(SEL.fl):''}${_trOn?'<div style="margin:6px 0;padding:7px 10px;border-radius:8px;background:rgba(28,74,104,.35);border:1px solid #5ac8ff;color:#d6f4ff;font-size:12px;line-height:1.45">🎓 <b>โหมดฝึกสอนชั้น 1:</b> มีฮีโร่ทดลอง 4 สาย (<b>ฮีล · ธนู · ดาบ · มีด</b>) ให้ใช้ฟรีเพื่อกันฮีโร่จริงล้มหรือหลงทาง — <b>เมื่อจบชั้น 1 ตัวทดลองจะหายไปอัตโนมัติ</b></div>':''}<p class="lg2" style="margin:0 0 4px">${window.TWM&&TWM.on&&!window.DG_TEST?'<b style="color:#ff8a7a">ฮีโร่ที่ล้มในหอคอยตายจริง</b> ·':'<b style="color:#ffb07a">โหมดทดสอบ</b> ฮีโร่ที่ตายในโหมดนี้ไม่ตายจริง ·'} <b style="color:#ffb07a">ของจากคลังจริงจะถูกหักตอนเข้า</b> ของที่เหลือคืนคลังเมื่อจบชั้น ฮีโร่ที่ตาย ของที่พกจะหายไป${window.TWM&&TWM.on?'':' · ยาที่มีป้าย "ทดลอง" แจกฟรี'}</p>
  <div class="lg2">${(()=>{if(!SEL.ids.length)return '';const tp=SEL.ids.map(i=>findH(i)).filter(Boolean).reduce((t,h)=>t+cpw(h),0),r=window.DGSTR?DGSTR(SEL.ids,SEL.fl||1,tp):tp/TPMIN(SEL.fl||1),L=r<1?['เป็นไปไม่ได้','#ff4a4a']:r<1.1?['ต่ำมาก','#ff7a5a']:r<1.25?['ต่ำ','#ffb03a']:r<1.45?['ปานกลาง','#f3e6c8']:r<1.8?['สูง','#7dd87a']:['สูงมาก','#5ad0ff'];return `โอกาสผ่าน : <b style="color:${L[1]}">${L[0]}</b><br>`})()}เลือกฮีโร่ 1–5 ตัว และ<b>ต้องตั้งลีดเดอร์</b>ก่อนบุก ลีดเดอร์ตัดสินใจเรื่องการพัก ถ้าลีดเดอร์ตาย ทีมจะเสียขวัญ</div>
  <div class="slots">${[0,1,2,3,4].map(slot).join('')}</div>
+ ${(()=>{const R0=loRoot(),sv=!!SEL._loSv,totBag=SEL.ids.reduce((t,id)=>t+loBagCnt(SEL.bag[id]),0);return`<div class="lo${sv?' sv':''}"><div class="lo-h"><span>🎒 <b>ชุดพกพาไอเทม (Loadouts)</b></span><span>${sv?'<b style="color:#ffd87a">แตะชุด 1–3 เพื่อบันทึกทับ</b>':totBag?`พกแล้ว <b style="color:#f5d48a">${totBag}</b> ชิ้น`:'จัดของทั้งทีมใน 1 แตะ'}</span></div><div class="lo-r"><button class="btn" onclick="DG._loAuto()">⚡ จัดอัตโนมัติ</button>${[0,1,2].map(i=>{const has=!!R0.tw[i];return`<button class="btn g lo-slot${sv?' sva':has?' has':''}" onclick="DG._loSlot(${i})">${sv?`💾 ทับชุด ${i+1}`:`ชุด ${i+1}${has?' ✓':''}`}</button>`}).join('')}</div><div class="lo-r" style="margin-top:4px"><button class="btn ${sv?'':'g'}" style="flex:1" onclick="DG._loSv()">${sv?'✕ ยกเลิกบันทึก':'💾 บันทึกชุดทีม'}</button><button class="btn g" style="flex:1" ${totBag?'':'disabled'} onclick="DG._loClr()">🧹 ล้างของทั้งทีม</button></div></div>`})()}
  ${foc||(SEL.ids.length?'':'<div class="lg2" style="margin:2px 0 8px">แตะการ์ดฮีโร่ด้านล่างเพื่อเพิ่มเข้าทีม แล้วแตะช่องในทีมเพื่อจัดของ</div>')}
  ${G.DG_TEST?`<button class="btn g" style="width:100%;margin:2px 0 6px" onclick="DG._add()">(หน้าทดสอบ) เพิ่มฮีโร่ทดสอบ 6 ตัว</button>`:''}
  <div class="grid">${hs.map(card).join('')}</div>
  </div>`);
  if(sh){sh.scrollTop=y0;const c2=sh.querySelector('.card');if(c2)c2.scrollTop=y1}}
-function tog(id){const i=SEL.ids.indexOf(id);const hh=findH(id);if(i<0&&hh&&!hh._trial){const bd=badOf(hh);if(bd.length)return toast(`${hh.n} ต้องรักษาหรือพักฟื้นก่อน: ${bd.map(stI).join(' ')}`);if(refuse(hh)){toast(`${hh.n}: "${pick(REFL)}"`);return open()}}if(i>=0){SEL.ids.splice(i,1);delete SEL.bag[id];if(SEL.lead===id)SEL.lead=null;if(SEL.foc===id){SEL.foc=null;SEL.pk=0}}else{if(SEL.ids.length>=5)return toast('ทีมละไม่เกิน 5 ตัว');SEL.ids.push(id);SEL.foc=id;SEL.pk=0}open()}
-function lead(id){SEL.lead=id;open()}
-function focus(id){if(SEL.foc!==id)SEL.pk=0;SEL.foc=id;open()}
+function tog(id){const i=SEL.ids.indexOf(id);const hh=findH(id);if(i<0&&hh&&!hh._trial){const bd=badOf(hh);if(bd.length)return toast(`${hh.n} ต้องรักษาหรือพักฟื้นก่อน: ${bd.map(stI).join(' ')}`);if(refuse(hh)){toast(`${hh.n}: "${pick(REFL)}"`);return reopen()}}if(i>=0){SEL.ids.splice(i,1);delete SEL.bag[id];if(SEL.lead===id)SEL.lead=null;if(SEL.foc===id){SEL.foc=null;SEL.pk=0}}else{if(SEL.ids.length>=5)return toast('ทีมละไม่เกิน 5 ตัว');SEL.ids.push(id);SEL.foc=id;SEL.pk=0}reopen()}
+function lead(id){SEL.lead=id;reopen()}
+function focus(id){if(SEL.foc!==id)SEL.pk=0;SEL.foc=id;reopen()}
 function give(id,k){const h=findH(id);if(!h||!IK.includes(k))return;const b=SEL.bag[id]=SEL.bag[id]||{},cp=capOf(h);
  if(!b[k]&&Object.keys(b).filter(x=>b[x]).length>=cp.n)return toast(`พกได้ ${cp.n} ชนิด`);if(wOf(b)+iw(k)>cp.w)return toast('น้ำหนักเกิน');if(left(k)<=0)return toast(REAL.has(k)?'ในคลังไม่มีแล้ว':'ของชนิดนี้หมดแล้ว');
- b[k]=(b[k]||0)+1;SEL.pk=0;open()}
-function bagSub(id,k){const b=SEL.bag[id];if(b&&b[k]>0){b[k]--;if(!b[k])delete b[k]}open()}
-function addTest(){const T=[['greed','scout'],['loyal','healer'],['psycho','warrior'],['coward','mage'],['kind','warrior'],['aggr','warrior']];for(const[tr,sk]of T){try{const h=mk(3+Math.floor(Math.random()*3));h.lv=40;h.tr=tr;h.sk=sk;S.h.push(h)}catch(e){}}try{save()}catch(e){}toast('เพิ่มฮีโร่ทดสอบแล้ว');open()}
+ b[k]=(b[k]||0)+1;SEL.pk=0;reopen()}
+function bagSub(id,k){const b=SEL.bag[id];if(b&&b[k]>0){b[k]--;if(!b[k])delete b[k]}reopen()}
+function addTest(){const T=[['greed','scout'],['loyal','healer'],['psycho','warrior'],['coward','mage'],['kind','warrior'],['aggr','warrior']];for(const[tr,sk]of T){try{const h=mk(3+Math.floor(Math.random()*3));h.lv=40;h.tr=tr;h.sk=sk;S.h.push(h)}catch(e){}}try{save()}catch(e){}toast('เพิ่มฮีโร่ทดสอบแล้ว');reopen()}
 // ---------------- เริ่ม ----------------
 // ---------------- ชั้น 1: ชายป่าค่ายผู้รอด ----------------
 const C0={x:MD.camp[0],y:MD.camp[1]},GATE={x:MD.gate[0],y:MD.gate[1]},CAST={x:1400,y:2160};
@@ -11297,6 +11479,6 @@ if(window.NOCTFIELD){for(const [key,registry] of Object.entries({DR,DD,OD}))NOCT
 const oldFire8=fireFx,_fireC={};fireFx=function(c,x,y,s,now,sd,smoke){if(R&&R.fb&&x===C0.x&&Math.abs(y-C0.y)<3)return;const qs=Math.max(.1,Math.min(4,Math.round((+s||.5)*20)/20)),k=qs+'|'+(smoke?1:0);let sp=_fireC[k];if(!sp){const _fmax=_dgPerf.low?16:48,_fk=Object.keys(_fireC);if(_fk.length>=_fmax){const _ov=_fireC[_fk[0]];if(_ov&&_ov.fr)for(let _j=0;_j<_ov.fr.length;_j++){try{_ov.fr[_j].width=0;_ov.fr[_j].height=0}catch(_){}}delete _fireC[_fk[0]]}const w=Math.max(2,Math.ceil(qs*(smoke?52:34))),h=Math.max(2,Math.ceil(qs*(smoke?66:36))),ax=Math.round(w*(smoke?.42:.5)),ay=Math.round(h-qs*6),ss=_dgPerf.low?1:2,nf=_dgPerf.low?6:12,stepMs=_dgPerf.low?166:110,fr=[];for(let i=0;i<nf;i++){const cv=document.createElement('canvas');cv.width=w*ss;cv.height=h*ss;const g=cv.getContext('2d');if(!g){cv.width=0;cv.height=0;return oldFire8(c,x,y,s,now,sd,smoke)}g.scale(ss,ss);const tm=i*stepMs;oldFire8(g,ax,ay,qs,tm,0,smoke);if(qs>.45)NOCTFIELD.flame(g,ax,ay,qs,tm,0);fr.push(cv)}sp=_fireC[k]={fr,w,h,ax,ay,nf,stepMs}}const fi=((Math.floor(now/sp.stepMs)+((sd||0)*3|0))%sp.nf+sp.nf)%sp.nf;c.drawImage(sp.fr[fi],x-sp.ax,y-sp.ay,sp.w,sp.h)}
 }
 if(G.SSE62)SSE62.catalog(SP,SPX);
-G.DG={busy:()=>!!document.getElementById('dgov'),open,tpmin:f=>TPMIN(f),chance:(tp,f)=>{const r=tp/TPMIN(f||1);return r<1?['เป็นไปไม่ได้','#ff4a4a']:r<1.1?['ต่ำมาก','#ff7a5a']:r<1.25?['ต่ำ','#ffb03a']:r<1.45?['ปานกลาง','#f3e6c8']:r<1.8?['สูง','#7dd87a']:['สูงมาก','#5ad0ff']},maxf:()=>MAXF,_add:addTest,_dbg:()=>({R,mob,mobDraw}),_t:tog,_l:lead,_i:give,_f:focus,_r:bagSub,_pk:v=>{SEL.pk=v?1:0;open()},_fl:f=>{SEL.fl=f;open()},_nx:f=>{closeSheet();if(SEL)SEL.fl=f;setTimeout(open,60)},_sel:()=>SEL,_nt:(k,n)=>note(k,n),_go:go,_q:()=>{lg('ถอยทัพ');end(0)},_R:()=>R,_hitM:(a,tg,v)=>{if(R&&!R.over&&tg&&!tg.dead)hitM(a,tg,v)},_s:dt=>{if(R&&!R.over)step(dt)},_cm:m=>{if(R){R.cm=m;R.ui=9}},_zm:z=>{if(!R)return;R.zm=z;try{hud()}catch(e){}},_qmin:()=>{if(!R)return;R.qmin=R.qmin?0:1;try{localStorage.setItem('dgqs_min',R.qmin?'1':'0')}catch(e){}try{const e=document.getElementById('dgqs');if(e){e.classList.toggle('min',!!R.qmin);e._fb=''}if(R._hc)R._hc._qh='';hud()}catch(e){}},_b:blk,_hd:(c,a,X,Y,sc,o,wp,now)=>heroDraw(c,a,X,Y,sc,o,wp,0,0,now),_md:mobDraw,_mob:(k)=>mob(k,0),_mw:()=>({SP,SPX,FLS,WAVES,WAVES2,FN,FP:typeof FP==="function"?FP:null,DFT,heroDraw,wpo,skl,arOf:typeof arOf==="function"?arOf:null})};
+G.DG={busy:()=>!!document.getElementById('dgov'),open,tpmin:f=>TPMIN(f),chance:(tp,f)=>{const r=tp/TPMIN(f||1);return r<1?['เป็นไปไม่ได้','#ff4a4a']:r<1.1?['ต่ำมาก','#ff7a5a']:r<1.25?['ต่ำ','#ffb03a']:r<1.45?['ปานกลาง','#f3e6c8']:r<1.8?['สูง','#7dd87a']:['สูงมาก','#5ad0ff']},maxf:()=>MAXF,_add:addTest,_dbg:()=>({R,mob,mobDraw}),_t:tog,_l:lead,_i:give,_imax:giveMax,_f:focus,_r:bagSub,_pk:v=>{SEL.pk=v?1:0;reopen()},_fl:f=>{SEL.fl=f;reopen()},_nx:f=>{closeSheet();if(SEL)SEL.fl=f;setTimeout(reopen,60)},_loAuto:loAutoTeam,_loAutoH:loAutoHero,_loSlot:loSlot,_loSv:loSvTog,_loClr:loClrTeam,_loClrH:loClrHero,_loSvH:loSaveHero,_loLdH:loLoadHero,_sel:()=>SEL,_nt:(k,n)=>note(k,n),_go:go,_q:()=>{lg('ถอยทัพ');end(0)},_R:()=>R,_hitM:(a,tg,v)=>{if(R&&!R.over&&tg&&!tg.dead)hitM(a,tg,v)},_s:dt=>{if(R&&!R.over)step(dt)},_cm:m=>{if(R){R.cm=m;R.ui=9}},_zm:z=>{if(!R)return;R.zm=z;try{hud()}catch(e){}},_qmin:()=>{if(!R)return;R.qmin=R.qmin?0:1;try{localStorage.setItem('dgqs_min',R.qmin?'1':'0')}catch(e){}try{const e=document.getElementById('dgqs');if(e){e.classList.toggle('min',!!R.qmin);e._fb=''}if(R._hc)R._hc._qh='';hud()}catch(e){}},_b:blk,_hd:(c,a,X,Y,sc,o,wp,now)=>heroDraw(c,a,X,Y,sc,o,wp,0,0,now),_md:mobDraw,_mob:(k)=>mob(k,0),_mw:()=>({SP,SPX,FLS,WAVES,WAVES2,FN,FP:typeof FP==="function"?FP:null,DFT,heroDraw,wpo,skl,arOf:typeof arOf==="function"?arOf:null})};
 try{const _v=vTower;vTower=function(){if(TWM.on)return _v.apply(this,arguments);return`<div class="card" style="border-color:#a83a3a"><b style="color:#ff9a8a">หอคอยเดิม (กำลังจะนำออกจากระบบ)</b><p class="lg" style="margin:4px 0 0">หอคอยหลักย้ายไปที่ ต่อสู้ → หอคอย เนื้อเรื่องหลัก (ตัวทดลอง)</p></div>`+_v.apply(this,arguments)}}catch(e){}
 })();
