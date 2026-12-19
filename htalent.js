@@ -215,6 +215,14 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
+  function topGrade(h) {
+    const ls = listOf(h);
+    if (!ls.length) return -1;
+    let mx = 0;
+    for (let i = 0; i < ls.length; i++) if ((ls[i][1] | 0) > mx) mx = ls[i][1] | 0;
+    return mx;
+  }
+
   function ensureCss() {
     if (document.getElementById('htal-css')) return;
     const st = document.createElement('style');
@@ -231,11 +239,104 @@
 .ht-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
 .ht-tbl th,.ht-tbl td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
 .ht-tbl td:last-child,.ht-tbl th:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.ht-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;margin-left:4px;font:700 10.5px/1.25 var(--fh,Kanit),sans-serif;letter-spacing:.2px;background:linear-gradient(180deg,rgba(122,22,34,.92),rgba(54,8,16,.96));border:1px solid var(--gold,#c8a55a);color:var(--gold2,#f0d090);cursor:pointer;vertical-align:middle;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(240,208,144,.28),0 1px 5px rgba(0,0,0,.55);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);text-shadow:0 1px 0 #1a0408}
+
+/* ---- ป้ายและเอฟเฟคข้อความ "✦ ฮีโร่พรสวรรค์" แยกตามแร้งค์ F–EX (ธีมดาร์กกอธิค Grimoire) ---- */
+@keyframes htFlow{0%{background-position:0% 50%}100%{background-position:240% 50%}}
+@keyframes htSheen{0%,55%{transform:translateX(-140%) skewX(-24deg)}100%{transform:translateX(260%) skewX(-24deg)}}
+@keyframes htStar{0%,100%{transform:scale(1) rotate(0deg);opacity:.9}50%{transform:scale(1.24) rotate(18deg);opacity:1}}
+@keyframes htExRing{0%{border-color:#ff72e4;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 0 9px rgba(255,79,216,.55)}33%{border-color:#72ffe8;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 0 9px rgba(72,240,225,.55)}66%{border-color:#ffd866;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 0 10px rgba(255,205,74,.6)}100%{border-color:#ff72e4;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 0 9px rgba(255,79,216,.55)}}
+
+.ht-pill{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 6px;margin-left:4px;font:700 10.5px/1.25 var(--fh,Sarabun),sans-serif;letter-spacing:.15px;background:linear-gradient(180deg,#251b2a,#120d17);border:1px solid #6b6f7a;border-radius:3px;cursor:pointer;vertical-align:middle;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 5px rgba(0,0,0,.55)}
 .ht-pill:active{transform:scale(.96)}
-.ht-dmbox{margin:8px 0 6px;padding:9px 11px;background:linear-gradient(180deg,rgba(36,24,28,.96),rgba(17,12,16,.97));border:1px solid #7a5a32;box-shadow:inset 0 1px 0 rgba(240,208,144,.16),inset 0 0 18px rgba(138,26,38,.18),0 4px 12px rgba(0,0,0,.45);clip-path:polygon(0 6px,6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%);cursor:pointer}
-.ht-dmhd{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 12.5px var(--fh,Kanit),sans-serif;color:var(--gold2,#f0d090);text-shadow:0 1px 0 #000;margin-bottom:3px}
+.ht-pill .ht-st{font-style:normal;font-size:10px;line-height:1;flex:none}
+.ht-pill .ht-tx{display:inline-block;font-weight:800;line-height:1.25}
+.ht-pill .ht-rk{font:800 8.5px/1.15 var(--fd,Cinzel),sans-serif;font-style:normal;padding:1px 3.5px;border-radius:2px;letter-spacing:.25px;margin-left:1px;flex:none}
+
+/* โหมดการ์ดในคลังฮีโร่ (เต็มความกว้างแถบล่างการ์ด) */
+.ht-pill.ht-card-rib{display:flex;width:100%;margin:0;padding:2.5px 4px;justify-content:center;gap:2.5px;font-size:9px;border-radius:2px;border-left-width:1px;border-right-width:1px;box-sizing:border-box}
+.ht-pill.ht-card-rib .ht-st{font-size:8.5px}
+.ht-pill.ht-card-rib .ht-tx{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ht-pill.ht-card-rib .ht-rk{font-size:7.5px;padding:1px 3px}
+
+/* โหมดการ์ดสุ่มกาชา */
+.ht-pill.ht-gacha{margin:2px auto 0;padding:1.5px 6px;font-size:9px}
+
+/* เงาแสงวิ่งบนป้ายสำหรับแร้งค์ S ขึ้นไป */
+.ht-pill.ht-r6::after,.ht-pill.ht-r7::after,.ht-pill.ht-r8::after,.ht-pill.ht-r9::after,.ht-pill.ht-r10::after{content:"";position:absolute;top:0;bottom:0;left:0;width:44%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.26),transparent);pointer-events:none;animation:htSheen 3.2s ease-in-out infinite}
+.ht-pill.ht-r9::after,.ht-pill.ht-r10::after{width:52%;animation-duration:2.2s;background:linear-gradient(105deg,transparent,rgba(255,255,255,.38),transparent)}
+
+/* F (0) — เหล็กหม่นสลักนูน */
+.ht-r0{background:linear-gradient(180deg,#24232c,#14131a);border-color:#686c78}
+.ht-r0 .ht-st{color:#9ea4b2}
+.ht-r0 .ht-tx{color:#c4c8d4;text-shadow:0 1px 1px #06050a}
+.ht-r0 .ht-rk{background:#3a3d48;color:#d6dae4;border:1px solid #6e7382}
+
+/* E (1) — ทองแดงบรอนซ์ */
+.ht-r1{background:linear-gradient(180deg,#2c1f1a,#16100e);border-color:#9e744c}
+.ht-r1 .ht-st{color:#d4a06c}
+.ht-r1 .ht-tx{background:linear-gradient(180deg,#f3d8b4 10%,#b98452 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.85))}
+.ht-r1 .ht-rk{background:#523722;color:#f4d8b4;border:1px solid #a87b4e}
+
+/* D (2) — มรกตหยก */
+.ht-r2{background:linear-gradient(180deg,#162a20,#0d1712);border-color:#449e62;box-shadow:inset 0 1px 0 rgba(145,255,180,.16),0 1px 6px rgba(32,120,66,.3)}
+.ht-r2 .ht-st{color:#78f0a0}
+.ht-r2 .ht-tx{background:linear-gradient(180deg,#d2ffe0 8%,#4cc978 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 4px rgba(76,175,106,.5))}
+.ht-r2 .ht-rk{background:#1b4d2e;color:#beffd2;border:1px solid #4fc478}
+
+/* C (3) — ไพลินโครเมียม */
+.ht-r3{background:linear-gradient(180deg,#16243d,#0d1322);border-color:#3d8bff;box-shadow:inset 0 1px 0 rgba(160,210,255,.22),0 1px 7px rgba(45,120,245,.36)}
+.ht-r3 .ht-st{color:#7cc0ff}
+.ht-r3 .ht-tx{background:linear-gradient(180deg,#e2f2ff 6%,#5da6ff 55%,#96ceff 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 5px rgba(61,139,255,.65))}
+.ht-r3 .ht-rk{background:#183a70;color:#d8ecff;border:1px solid #5aa4ff}
+
+/* B (4) — อเมทิสต์หลวง */
+.ht-r4{background:linear-gradient(180deg,#2a1842,#140c22);border-color:#a45cff;box-shadow:inset 0 1px 0 rgba(220,185,255,.24),0 1px 8px rgba(154,84,255,.42)}
+.ht-r4 .ht-st{color:#d8a4ff}
+.ht-r4 .ht-tx{background:linear-gradient(180deg,#f5e4ff 5%,#b874ff 52%,#e2a8ff 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 5px rgba(164,92,255,.75))}
+.ht-r4 .ht-rk{background:#431f70;color:#f0dcff;border:1px solid #b87aff}
+
+/* A (5) — ทองคำหลอมไหล */
+.ht-r5{background:linear-gradient(180deg,#3d2410,#1c1008);border-color:#f5a623;box-shadow:inset 0 1px 0 rgba(255,234,170,.28),0 1px 9px rgba(255,159,28,.45)}
+.ht-r5 .ht-st{color:#ffd670;filter:drop-shadow(0 0 3px rgba(255,175,40,.8))}
+.ht-r5 .ht-tx{background:linear-gradient(90deg,#ffe8a8 0%,#ff9f1c 30%,#fff6d1 50%,#ff9f1c 70%,#ffe8a8 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:htFlow 3.4s linear infinite;filter:drop-shadow(0 0 5px rgba(255,159,28,.75))}
+.ht-r5 .ht-rk{background:linear-gradient(180deg,#8c4d0e,#4f2705);color:#fff0be;border:1px solid #ffc04d}
+
+/* S (6) — เพลิงชาดโลหิต */
+.ht-r6{background:linear-gradient(180deg,#4d121c,#22070c);border-color:#ff454f;box-shadow:inset 0 1px 0 rgba(255,180,170,.28),0 0 10px rgba(255,59,59,.48)}
+.ht-r6 .ht-st{color:#ff8a70;animation:htStar 2.2s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(255,60,60,.9))}
+.ht-r6 .ht-tx{background:linear-gradient(90deg,#ffd8c8 0%,#ff3b3b 28%,#ffaa52 50%,#ff3b3b 72%,#ffd8c8 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:htFlow 2.6s linear infinite;filter:drop-shadow(0 0 6px rgba(255,59,59,.85))}
+.ht-r6 .ht-rk{background:linear-gradient(180deg,#9e1724,#520810);color:#ffe4dc;border:1px solid #ff6a6a}
+
+/* SS (7) — กุหลาบจักรพรรดินี */
+.ht-r7{background:linear-gradient(180deg,#4a1236,#210819);border-color:#f038a0;box-shadow:inset 0 1px 0 rgba(255,200,235,.32),0 0 10px rgba(224,33,138,.52)}
+.ht-r7 .ht-st{color:#ff9ad4;animation:htStar 2s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(240,56,160,.95))}
+.ht-r7 .ht-tx{background:linear-gradient(90deg,#ffe0f4 0%,#ff2e9c 28%,#ffc0e8 50%,#e0218a 72%,#ffe0f4 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:htFlow 2.3s linear infinite;filter:drop-shadow(0 0 6px rgba(240,56,160,.88))}
+.ht-r7 .ht-rk{background:linear-gradient(180deg,#8c1258,#4a072e);color:#ffe8f6;border:1px solid #ff7ac6}
+
+/* SSS (8) — แสงเหนือคริสตัล */
+.ht-r8{background:linear-gradient(180deg,#0f353a,#071a1f);border-color:#22d8c8;box-shadow:inset 0 1px 0 rgba(205,255,250,.32),0 0 11px rgba(0,184,170,.55)}
+.ht-r8 .ht-st{color:#88fff4;animation:htStar 1.8s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(34,230,214,.95))}
+.ht-r8 .ht-tx{background:linear-gradient(90deg,#e4ffff 0%,#14e0ce 28%,#b2fff8 50%,#00b8aa 72%,#e4ffff 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:htFlow 2.1s linear infinite;filter:drop-shadow(0 0 6px rgba(0,224,208,.9))}
+.ht-r8 .ht-rk{background:linear-gradient(180deg,#0c6963,#053331);color:#dcfffc;border:1px solid #5ef5e8}
+
+/* SSS+ (9) — สุริยะราชันย์ */
+.ht-r9{background:linear-gradient(180deg,#4a3208,#221404);border-color:#ffd85c;box-shadow:inset 0 1px 0 rgba(255,250,210,.45),0 0 12px rgba(255,201,58,.62)}
+.ht-r9 .ht-st{color:#fff7c4;animation:htStar 1.5s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(255,215,75,1))}
+.ht-r9 .ht-tx{background:linear-gradient(90deg,#fffce6 0%,#ffd24a 24%,#ffffff 48%,#ff9d1c 72%,#fffce6 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:htFlow 1.8s linear infinite;filter:drop-shadow(0 0 5px rgba(255,205,65,.95)) drop-shadow(0 0 10px rgba(255,160,30,.55))}
+.ht-r9 .ht-rk{background:linear-gradient(180deg,#b87d0e,#5e3a04);color:#fffce0;border:1px solid #ffea8a}
+
+/* EX (10) — ปฐมกาลพริซึมดารา */
+.ht-r10{background:linear-gradient(135deg,#351042 0%,#18102e 50%,#361233 100%);border-color:#ff72e4;animation:htExRing 3.4s linear infinite}
+.ht-r10 .ht-st{color:#ffffff;animation:htStar 1.3s ease-in-out infinite;filter:drop-shadow(0 0 4px #ff66e0) drop-shadow(0 0 8px #6ef5ff)}
+.ht-r10 .ht-tx{background:linear-gradient(90deg,#ff80ea 0%,#ffe070 25%,#78fff0 50%,#b294ff 75%,#ff80ea 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:htFlow 1.6s linear infinite;filter:drop-shadow(0 0 4px rgba(255,95,220,.9)) drop-shadow(0 0 9px rgba(100,230,255,.65))}
+.ht-r10 .ht-rk{background:linear-gradient(135deg,#8a1f8c,#2d389c);color:#ffffff;border:1px solid #ffb8f8;text-shadow:0 0 4px rgba(255,255,255,.8)}
+
+/* กล่องพรสวรรค์ในหน้าข้อมูลฮีโร่ (รับสีกรอบ/เอฟเฟคข้อความตามแร้งค์สูงสุด) */
+.ht-dmbox{margin:8px 0 6px;padding:9px 11px;background:linear-gradient(180deg,rgba(32,22,30,.96),rgba(15,11,18,.97));border:1px solid #7a5a32;box-shadow:inset 0 1px 0 rgba(240,208,144,.16),inset 0 0 18px rgba(138,26,38,.14),0 4px 12px rgba(0,0,0,.45);clip-path:polygon(0 6px,6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%);cursor:pointer}
+.ht-dmhd{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 12.5px var(--fh,Sarabun),sans-serif;margin-bottom:4px}
+.ht-dmhd-l{display:inline-flex;align-items:center;gap:4px}
 .ht-dmhint{font:600 10.5px var(--fb,Sarabun),sans-serif;color:#cbb89d;opacity:.9}
+@media (prefers-reduced-motion:reduce){.ht-pill::after,.ht-pill .ht-tx,.ht-pill .ht-st,.ht-r10{animation:none!important}}
 `;
     document.head.appendChild(st);
   }
@@ -254,21 +355,27 @@
     return `<div class="ht-wrap">${multi}${html}</div>`;
   }
 
-  function badge(h) {
+  function badge(h, opts) {
     const ls = listOf(h);
     if (!ls.length) return '';
     ensureCss();
+    const mg = topGrade(h);
     const hid = h && h.id != null ? h.id : 0;
     const cnt = ls.length > 1 ? ` ×${ls.length}` : '';
-    return `<span class="ht-pill" onclick="event.stopPropagation();HTAL.openHero(${hid})" title="ฮีโร่พรสวรรค์ · แตะเพื่อดูรายละเอียด">✦ ฮีโร่พรสวรรค์${cnt}</span>`;
+    const rk = GRADES[mg] || 'F';
+    const cls = 'ht-pill ht-r' + mg + (opts && opts.card ? ' ht-card-rib' : '') + (opts && opts.gacha ? ' ht-gacha' : '');
+    const click = opts && opts.noClick ? '' : ` onclick="event.stopPropagation();HTAL.openHero(${hid})"`;
+    return `<span class="${cls}"${click} title="ฮีโร่พรสวรรค์ [${rk}] · แตะเพื่อดูรายละเอียด"><i class="ht-st">✦</i><span class="ht-tx">ฮีโร่พรสวรรค์${cnt}</span><em class="ht-rk">${rk}</em></span>`;
   }
 
   function dmBox(h) {
     const ls = listOf(h);
     if (!ls.length) return '';
     ensureCss();
+    const mg = topGrade(h);
+    const col = GCOLS[mg] || '#c8a55a';
     const hid = h && h.id != null ? h.id : 0;
-    return `<div class="ht-dmbox" onclick="HTAL.openHero(${hid})"><div class="ht-dmhd"><span>✦ พรสวรรค์ซ่อนเร้น (${ls.length})</span><span class="ht-dmhint">แตะเพื่อดูรายละเอียด ▸</span></div>${chips(h)}</div>`;
+    return `<div class="ht-dmbox" style="border-color:${col}" onclick="HTAL.openHero(${hid})"><div class="ht-dmhd"><span class="ht-dmhd-l ht-r${mg}" style="background:none;border:0;box-shadow:none;padding:0;animation:none"><i class="ht-st">✦</i><span class="ht-tx">พรสวรรค์ซ่อนเร้น (${ls.length})</span><em class="ht-rk">${GRADES[mg] || 'F'}</em></span><span class="ht-dmhint">แตะเพื่อดูรายละเอียด ▸</span></div>${chips(h)}</div>`;
   }
 
   function summaryText(h) {
@@ -548,6 +655,10 @@
       const wrappedHc = function(h, low) {
         let html = _hc.apply(this, arguments);
         if (!h || !Array.isArray(h.ht) || !h.ht.length) return html;
+        const bg = badge(h);
+        if (bg && html.indexOf('ht-pill') === -1) {
+          html = html.replace('</span><span>⚔️', bg + '</span><span>⚔️');
+        }
         const ch = chips(h);
         if (!ch) return html;
         const marker = '<div class="row" style="margin-top:6px">';
@@ -586,7 +697,7 @@
     rollTalents, rollCount, rollGrade,
     listOf, sumFx, teamFx, smithFx, fishFx, exploreFx,
     foodSaveChance, buffDurMul, carryMul, mwaveFx,
-    chips, badge, dmBox, summaryText, openHero, showRates, installHooks
+    topGrade, chips, badge, dmBox, summaryText, openHero, showRates, installHooks
   };
 
   installHooks();

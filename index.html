@@ -1441,7 +1441,7 @@ function mtCard(){return`<div class="sec">👑 ฉายามาสเตอร
 // ================= ตัวช่วย =================
 let KEY='pmu_idle_v2',$=id=>document.getElementById(id),rnd=a=>a[Math.random()*a.length|0],cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const wpick=(A,f)=>{let r=Math.random()*A.reduce((s,x)=>s+f(x),0);for(const x of A){r-=f(x);if(r<=0)return x}return A[A.length-1]},wkey=o=>wpick(Object.keys(o),k=>o[k]);
-let S=null,scr='title',tab='city',sub='act',bf='',bw='',bs='r',bd=1,isub='eq',ifl='',ev=null,evHid=false,evRes=null,evc=0,gres=[],auto=false,sel={t:0,f:[]},ticks=0,evT=25,wpOpen=false,dId=0,view='iso',fid=0,mdKey='',lastCraft=null;const Wk={};
+let S=null,scr='title',tab='city',sub='act',bf='',bw='',bs='r',bd=1,bstat='all',isub='eq',ifl='',ev=null,evHid=false,evRes=null,evc=0,gres=[],auto=false,sel={t:0,f:[]},ticks=0,evT=25,wpOpen=false,dId=0,view='iso',fid=0,mdKey='',lastCraft=null;const Wk={};
 function day(t=S.time){return Math.floor(t/1440)}function hour(t=S.time){return Math.floor(t%1440/60)}function month(t=S.time){return Math.min(11,Math.floor(day(t)%365/30))}function dom(t=S.time){return day(t)%365-month(t)*30+1}function yearN(t=S.time){return Math.floor(day(t)/365)}function season(t=S.time){return[3,3,0,0,0,1,1,1,2,2,2,3][month(t)]}
 function isNight(t=S.time){const h=hour(t);return h<6||h>=19}
 const clk=()=>String(hour()).padStart(2,'0')+':'+String(Math.floor(S.time%60)).padStart(2,'0');
@@ -1788,12 +1788,17 @@ const HSORT_OPTS=[['r','คลาส / ระดับ'],['pw','ความเ�
 (()=>{if(!HSORT_ON)return;try{const c=JSON.parse(localStorage.getItem('hsort_cfg')||'{}');if(c&&HSORT_OPTS.some(x=>x[0]===c.k))bs=c.k;if(c&&(c.d===1||c.d===-1))bd=c.d}catch(e){}})();
 function setBoxSort(k,d){if(HSORT_OPTS.some(x=>x[0]===k))bs=k;bd=d<0?-1:1;try{localStorage.setItem('hsort_cfg',JSON.stringify({k:bs,d:bd}))}catch(e){}refresh()}
 function sortBoxHeroes(list,key,dir){const d=dir<0?-1:1,pm=new Map();for(const h of list)pm.set(h.id,tpw(h)||0);const val=(h,k)=>k==='pw'?(pm.get(h.id)||0):k==='sg'?(h.sg||0):k==='wg'?(h.wg||0):k==='lv'?(h.lv||1):(h.r||0);return list.slice().sort((a,b)=>{const p=(val(b,key)-val(a,key))*d;if(p)return p;return (b.r||0)-(a.r||0)||((pm.get(b.id)||0)-(pm.get(a.id)||0))||(b.sg||0)-(a.sg||0)||(b.wg||0)-(a.wg||0)||(b.lv||1)-(a.lv||1)||(a.id||0)-(b.id||0)})}
-function vHeroes(){const A=act().sort((a,b)=>b.r-a.r||b.sg-a.sg),allB=box(),B=HSORT_ON?sortBoxHeroes(allB.filter(h=>(!bf||h.sk===bf)&&(!bw||h.wp===bw)),bs,bd):allB.filter(h=>!bf||h.sk===bf).sort((a,b)=>b.r-a.r||b.sg-a.sg),low=A.length>3?lowU(A):null;
+function vHeroes(){const A=act().sort((a,b)=>b.r-a.r||b.sg-a.sg),allB=box(),allH=S.h.filter(h=>!h.dead),low=A.length>3?lowU(A):null;
 let o=`<div class="seg"><button class="btn ${sub==='act'?'':'g'}" onclick="sub='act';refresh()">🏰 ประจำการ ${A.length}/${cap()}</button><button class="btn ${sub==='box'?'':'g'}" onclick="sub='box';refresh()">📦 คลังฮีโร่ ${allB.length}/${bcap()}</button></div>`;
 if(sub==='act')return o+`<div class="card row hact"><span class="lg hai">ว่างงาน ${A.filter(h=>!h.job&&!h.trn).length} คน · สูญเสียถาวร ${S.dead} คน</span><button class="btn s" onclick="openWorkers()">จัดการคนงาน</button><button class="btn s" onclick="autoJob()">จัดงานอัตโนมัติ</button><button class="btn s eqb eqb-in" onclick="autoEqAll()" title="สวมอุปกรณ์อัตโนมัติให้ฮีโร่ประจำการทุกคน"><svg class="eqic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 3.2L3.5 5.6v5.2c0 4.3 2.6 7.8 6 9.5 3.4-1.7 6-5.2 6-9.5V5.6l-6-2.4z" fill="rgba(95,78,138,.45)" stroke="#dcd2f5" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 5.4v12.4M5.4 9.5h8.2" stroke="rgba(220,210,245,.45)" stroke-width="1.1"/><path d="M19 16.5V7.5M15.8 10.6L19 7.2l3.2 3.4" stroke="#4ef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>สวมทั้งหมด</span></button><button class="btn g s eqb eqb-out" onclick="unEqAll()" title="ถอดอุปกรณ์ฮีโร่ประจำการทุกคน"><svg class="eqic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 3.2L3.5 5.6v5.2c0 4.3 2.6 7.8 6 9.5 3.4-1.7 6-5.2 6-9.5V5.6l-6-2.4z" fill="rgba(120,62,78,.4)" stroke="#dcd2f5" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 5.4v12.4M5.4 9.5h8.2" stroke="rgba(220,210,245,.45)" stroke-width="1.1"/><path d="M19 7.5v9M15.8 13.4L19 16.8l3.2-3.4" stroke="#ff5a68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ถอดทั้งหมด</span></button><button class="btn g s" onclick="boxIdle()">เก็บคนว่างงาน</button></div>`+A.map(h=>heroCard(h,low)).join('');
-const ctl=HSORT_ON?`<div class="card hbox-ctl"><p class="lg" style="margin:0 0 6px">ฮีโร่ในคลังไม่กิน ไม่ทำงาน · กด <b>ส่งเข้าล็อบบี้</b> ให้มาทำงาน</p><div class="hbox-row"><select class="hbox-sel" onchange="bf=this.value;refresh()"><option value="">ทุกความสามารถ</option>${Object.keys(SN).map(k=>`<option value="${k}" ${bf===k?'selected':''}>${SN[k]}</option>`).join('')}</select><select class="hbox-sel" onchange="bw=this.value;refresh()"><option value="">ทุกอาวุธ</option>${WTK.map(k=>`<option value="${k}" ${bw===k?'selected':''}>${WT[k][1]} ${WT[k][0]}</option>`).join('')}</select></div><div class="hbox-row"><select class="hbox-sel" onchange="setBoxSort(this.value,bd)">${HSORT_OPTS.map(x=>`<option value="${x[0]}" ${bs===x[0]?'selected':''}>เรียง: ${x[1]}</option>`).join('')}</select><button class="btn g s hbox-dir" onclick="setBoxSort(bs,-bd)">${bd>0?'↓ มาก → น้อย':'↑ น้อย → มาก'}</button></div><div class="hbox-meta"><span class="lg">แสดง ${B.length}/${allB.length} ตัว</span>${(bf||bw)?'<button class="btn g s" onclick="bf=bw=String();refresh()">ล้างตัวกรอง</button>':''}</div></div>`:`<div class="card"><p class="lg" style="margin-top:0">ฮีโร่ในคลังไม่กิน ไม่ทำงาน · กด <b>ส่งเข้าล็อบบี้</b> ให้มาทำงาน</p><select onchange="bf=this.value;refresh()"><option value="">ทุกความสามารถ</option>${Object.keys(SN).map(k=>`<option value="${k}" ${bf===k?'selected':''}>${SN[k]}</option>`).join('')}</select></div>`;
-const emptyMsg=allB.length&&HSORT_ON?'<div class="card lg">ไม่พบฮีโร่ที่ตรงกับตัวกรอง</div>':'<div class="card lg">คลังว่างเปล่า</div>';
-return o+ctl+(B.map(h=>`<div class="card" style="border-left:5px solid ${RC[h.r]}"><div class="row"><span><b>${h.n}</b> ${tagH(h)}${window.RACETAG?RACETAG(h,1):''}${window.HTAL?HTAL.badge(h):''}</span><span>⚔️${tpw(h)}</span></div><div class="lg">${skTx(h)}</div><div class="lg">${wpTx(h)} · ${KT[h.tr]?'😈 ':''}${TN[h.tr]}</div><div>${skChips(h)}</div>${window.HTAL?HTAL.chips(h):''}<div class="row" style="margin-top:6px;justify-content:flex-end"><button class="btn g s" onclick="dId=${h.id};refresh()">รายละเอียด</button><button class="btn s" ${act().length<cap()?'':'disabled'} onclick="mvAct(${h.id})">ส่งเข้าล็อบบี้</button></div></div>`).join('')||emptyMsg)}
+const talN=allH.filter(h=>h.ht&&h.ht.length).length;
+const pool=allH.filter(h=>{if(bstat==='act')return !h.bx&&!h.hub;if(bstat==='box')return !!h.bx;if(bstat==='tal')return !!(h.ht&&h.ht.length);return true});
+const B=HSORT_ON?sortBoxHeroes(pool.filter(h=>(!bf||h.sk===bf)&&(!bw||h.wp===bw)),bs,bd):pool.filter(h=>!bf||h.sk===bf).sort((a,b)=>b.r-a.r||b.sg-a.sg);
+const stBar=`<div class="hv-stbar"><button type="button" class="hv-stb${bstat==='all'?' on':''}" onclick="bstat='all';refresh()">ทั้งหมด <b>${allH.length}</b></button><button type="button" class="hv-stb${bstat==='act'?' on':''}" onclick="bstat='act';refresh()">ประจำการ <b>${A.length}</b></button><button type="button" class="hv-stb${bstat==='box'?' on':''}" onclick="bstat='box';refresh()">ในคลัง <b>${allB.length}</b></button><button type="button" class="hv-stb hv-stb-t${bstat==='tal'?' on':''}" onclick="bstat='tal';refresh()">✦ พรสวรรค์ <b>${talN}</b></button></div>`;
+const ctl=`<div class="card hbox-ctl wide"><p class="lg" style="margin:0 0 5px">รวมฮีโร่ทั้งหมด <b>${allH.length}</b> ตน (ประจำการ <b>${A.length}/${cap()}</b> · ในคลัง <b>${allB.length}/${bcap()}</b>) · แตะการ์ดเพื่อดูข้อมูลและส่งเข้า/เก็บคลัง</p>${stBar}<div class="hbox-row"><select class="hbox-sel" onchange="bf=this.value;refresh()"><option value="">ทุกความสามารถ</option>${Object.keys(SN).map(k=>`<option value="${k}" ${bf===k?'selected':''}>${SN[k]}</option>`).join('')}</select><select class="hbox-sel" onchange="bw=this.value;refresh()"><option value="">ทุกอาวุธ</option>${WTK.map(k=>`<option value="${k}" ${bw===k?'selected':''}>${WT[k][1]} ${WT[k][0]}</option>`).join('')}</select></div>${HSORT_ON?`<div class="hbox-row"><select class="hbox-sel" onchange="setBoxSort(this.value,bd)">${HSORT_OPTS.map(x=>`<option value="${x[0]}" ${bs===x[0]?'selected':''}>เรียง: ${x[1]}</option>`).join('')}</select><button class="btn g s hbox-dir" onclick="setBoxSort(bs,-bd)">${bd>0?'↓ มาก → น้อย':'↑ น้อย → มาก'}</button></div>`:''}<div class="hbox-meta"><span class="lg">แสดง ${B.length}/${allH.length} ตน</span>${(bf||bw||bstat!=='all')?`<button class="btn g s" onclick="bf=bw='';bstat='all';refresh()">ล้างตัวกรอง</button>`:''}</div></div>`;
+const emptyMsg=allH.length?'<div class="card lg wide" style="text-align:center">ไม่พบฮีโร่ที่ตรงกับตัวกรอง</div>':'<div class="card lg wide" style="text-align:center">ยังไม่มีฮีโร่</div>';
+if(B.length&&window.HV63)setTimeout(()=>{try{window.HV63.draw($('pn'))}catch(e){}},0);
+return o+ctl+(B.length?(window.HV63?window.HV63.grid(B):''):emptyMsg)}
 function heroOpts(f,mark){return S.h.filter(f).sort((a,b)=>b.r-a.r).map(h=>`<option value="${h.id}">${h.bx?'📦 ':''}${h.n} [${R[h.r]}]${mark?mark(h):''}</option>`).join('')}
 function vInv(){const sg=[['eq','⚔️ อุปกรณ์'],['book','📕 คัมภีร์สกิล'],['pot','🧪 ของใช้'],['forge','⚒️ ตีอาวุธ']];
 let o=`<div class="seg">${sg.map(s=>`<button class="btn ${isub===s[0]?'':'g'}" onclick="isub='${s[0]}';refresh()">${s[1]}</button>`).join('')}</div>`;
@@ -1820,7 +1825,7 @@ function dmUI(){const d=$('dm'),h=S.h.find(x=>x.id===dId);if(!h){d.hidden=true;d
 const slot=(k,lab)=>{const g=gear(h,k),opts=S.inv.filter(i=>(window.ISK?ISK(i):i.k)===k&&(i.by==null||i.by===h.id)).sort((a,b)=>b.g-a.g);return`<div class="row" style="margin:4px 0"><span style="width:92px">${lab}</span><select style="flex:1" onchange="equip(${h.id},'${k}',this.value?+this.value:null)"><option value="">— ว่าง —</option>${opts.map(i=>`<option value="${i.id}" ${g&&g.id===i.id?'selected':''}>${iIcon(i)} ${i.n} [${SG[i.g]}]${k==='w'&&i.wt===h.wp?' ★':''}</option>`).join('')}</select></div>${g?`<div class="lg" style="margin-left:96px">${iDesc(g)}</div>`:''}`};
 d.innerHTML=`<div class="card"><div class="row"><span style="font-size:17px"><b>${h.n}</b> ${tagH(h)}${tiTx(h)}${window.HTAL?HTAL.badge(h):''}</span><span style="white-space:nowrap"><button class="btn ${h.lk?'':'g'} s" onclick="HLOCK(${h.id})">${h.lk?'🔒 ล็อกอยู่':'🔓 ล็อก'}</button> <button class="btn g s" onclick="dId=0;refresh()">✕</button></span></div>
 <div class="lg">${KT[h.tr]?'😈 ':''}<b>${TN[h.tr]}</b> — ${T(h)[1]} · กำเนิด ${R[h.o]} · ${h.bx?'📦 อยู่ในคลัง':'🏰 ประจำการ'} · ภักดี ${h.loy|0}${thW(h)}</div>
-<div class="row" style="margin-top:6px"><span>⚔️ พลังต่อสู้ <b>${tpw(h)}</b> <small class="lg">(พื้นฐาน ${pw(h)})</small></span>${h.bx?'':`<span><button class="btn s" onclick="follow(${h.id},'follow')">🎯 ติดตาม</button> <button class="btn s" onclick="follow(${h.id},'2d')">🎬 มุมมอง 2D</button></span>`}</div>
+<div class="row" style="margin-top:6px"><span>⚔️ พลังต่อสู้ <b>${tpw(h)}</b> <small class="lg">(พื้นฐาน ${pw(h)})</small></span><span style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${h.hub?'<span class="chip">🛸 อยู่ในลอบบี้รวม</span>':h.bx?`<button class="btn s" ${act().length<cap()?'':'disabled'} onclick="mvAct(${h.id})">🏰 ส่งเข้าล็อบบี้</button>`:`<button class="btn s" onclick="follow(${h.id},'follow')">🎯 ติดตาม</button><button class="btn s" onclick="follow(${h.id},'2d')">🎬 2D</button><button class="btn g s" ${canBox()?'':'disabled'} onclick="mvBox(${h.id})">📦 เก็บเข้าคลัง</button>`}</span></div>
 ${window.HTAL?HTAL.dmBox(h):''}${xpBar(h)}${window.FAM&&FAM.pregBanner?FAM.pregBanner(h):''}${relTx(h)}${window.BONDTX?BONDTX(h):''}<div class="sec">ความสามารถ</div><div class="lg">งาน: ${skTx(h)} — ${SD[h.sk]}</div><div class="lg">${WT[h.wp][1]} ถนัด${WT[h.wp][0]} <span class="tag" style="background:${GC[h.wg]}">${GR[h.wg]}</span> — ใช้${WT[h.wp][0]}ได้โบนัส ×${(.6+.15*h.wg).toFixed(2)} <button class="btn g s" onclick="WPCHG(${h.id})">เปลี่ยนสาย</button></div><div class="lg">สไตล์: <b>${CS[h.cs][0]}</b> — ${CS[h.cs][1]}</div><div class="lg">การแต่งกาย: ${lookTx(h)}</div>${(h.fx||[]).length?`<div class="sec">สถานะ</div><div>${stsChips(h)}</div><p class="lg">${h.fx.filter(e=>STS[e.k]).map(e=>STS[e.k][1]+': '+STS[e.k][4]).join(' · ')}</p>`:''}
 ${x?`<div class="lg">${x.train?'🥋 กำลังฝึกที่โรงฝึก':x.heal?'🏥 ดูแลขวัญกำลังใจที่โบสถ์':`${BL[h.job][1]} ทำงานที่${BL[h.job][0]} ${x.fit?'★':'✗'}`}</div>`:''}
 <div class="sec">🏷️ ฉายา (${h.tt.length}/${Object.keys(HT).length})</div><select style="width:100%" onchange="setHT(${h.id},this.value)"><option value="">— ไม่ใช้ฉายา —</option>${h.tt.filter(k=>HT[k]).map(k=>`<option value="${k}" ${h.ti===k?'selected':''} style="color:${window.TTLC?TTLC(HT[k]):''}">${window.TTLC&&HT[k][4]!=null?'['+['F','E','D','C','B','A','S','SS','SSS','SSS+','EX'][HT[k][4]]+']':''}「${HT[k][0]}」 ${btx(HT[k][3])}</option>`).join('')}</select><p class="lg">ฉายาที่ใช้อยู่: ${h.ti&&HT[h.ti]?(window.TTLG?TTLG(HT[h.ti])+TTLN(HT[h.ti])+' ':'')+btx(HT[h.ti][3]):'—'} · ฉายามาสเตอร์: ${btx((MT[S.mt]||MT.novice)[3])}</p><details><summary class="lg">ดูเงื่อนไขฉายาทั้งหมด</summary>${(window.TTLSORT?TTLSORT(HT):Object.keys(HT)).map(k=>`<div class="lg" style="margin:5px 0">${h.tt.includes(k)?'✅':'🔒'} ${window.TTLG?TTLG(HT[k])+TTLN(HT[k]):'<b>「'+HT[k][0]+'」</b>'} — ${HT[k][1]}<br><small>${btx(HT[k][3])}</small></div>`).join('')}</details>
@@ -2657,7 +2662,7 @@ $('tutc').innerHTML=`<div class="row"><span class="eyebrow" style="font:600 11px
 // ================= อนิเมชั่นอัญเชิญ =================
 let smOn=false,sm=null;const RGLOW=['#bfc4cc','#5fd38a','#5aa0ff','#b07aff','#ffb02e','#ff6fa8','#ff3b3b','#ffffff','#ffe9a0','#ffb8ff'];
 function playSummon(list){if(!list.length)return;const best=Math.max(...list.map(h=>h.r));sm={list,best,t0:performance.now(),ph:'charge',fl:0};smOn=true;const o=$('sm');o.hidden=false;const g=$('smcards');g.innerHTML='';g.className=list.length===1?'one':'';$('smbtn').innerHTML=`<button class="btn g" onclick="smSkip()">ข้าม ▸▸</button>`}
-function smCards(){sm.ph='cards';const g=$('smcards');g.innerHTML=sm.list.map((h,i)=>`<div class="sc ${h.r>=4?'hi':''} ${h.r>=6?'ur':''}" id="sc${i}" style="--rc:${RC[h.r]}" onclick="smFlip(${i})"><div class="in"><div class="bk"></div><div class="fr"><canvas width="120" height="140"></canvas><b>${h.n}</b><span class="tag" style="background:${RC[h.r]}">${R[h.r]}</span><small>${SN[h.sk]} ${GR[h.sg]}${h.sks.length?' · สกิล '+SG[Math.max(...h.sks.map(s=>s.g))]:''}</small>${h.ht&&h.ht.length?'<small style="color:#ffd24a;font-weight:800">✦ ฮีโร่พรสวรรค์</small>':''}</div></div></div>`).join('');
+function smCards(){sm.ph='cards';const g=$('smcards');g.innerHTML=sm.list.map((h,i)=>`<div class="sc ${h.r>=4?'hi':''} ${h.r>=6?'ur':''}" id="sc${i}" style="--rc:${RC[h.r]}" onclick="smFlip(${i})"><div class="in"><div class="bk"></div><div class="fr"><canvas width="120" height="140"></canvas><b>${h.n}</b><span class="tag" style="background:${RC[h.r]}">${R[h.r]}</span><small>${SN[h.sk]} ${GR[h.sg]}${h.sks.length?' · สกิล '+SG[Math.max(...h.sks.map(s=>s.g))]:''}</small>${h.ht&&h.ht.length?(window.HTAL&&HTAL.badge?HTAL.badge(h,{gacha:1,noClick:1}):'<small style="color:#ffd24a;font-weight:800">✦ ฮีโร่พรสวรรค์</small>'):''}</div></div></div>`).join('');
 sm.list.forEach((h,i)=>{const cv=g.querySelector(`#sc${i} canvas`),c=cv.getContext('2d'),dr=(n)=>{c.clearRect(0,0,120,140);chibi(c,60,130,4.6,h,{wp:h.wp,glow:h.r>=3});if(window.V2H&&window.V2H_LAST==='wait'&&n<20)setTimeout(()=>dr(n+1),150)};dr(0)});sm.fl=0;smNext()}
 function smNext(){if(!sm||sm.ph!=='cards')return;if(sm.fl>=sm.list.length){smDone();return}const i=sm.fl,h=sm.list[i];setTimeout(()=>{if(!sm)return;smFlip(i);sm.fl++;smNext()},h.r>=4?650:230)}
 function smFlip(i){const e=$('sc'+i);if(e)e.classList.add('f')}
@@ -37226,7 +37231,7 @@ function toBurst(J){J.ph='burst';J.t=0;O.classList.remove('charge');const X=W/2,
   SFX.burst(J)}
 function toDeal(J){J.ph='deal';J.t=0;mkCards(J,true);SFX.deal(J.list.length);J.dealDur=.6+J.list.length*.045}
 function mkCards(J,anim){const n=J.list.length,g=EL.grid;g.style.setProperty('--n',Math.min(5,n));g.classList.toggle('few',n<=5);if(n<=5)g.style.setProperty('--fw',(n*128)+'px');
-  g.innerHTML=J.list.map((e,i)=>`<div class="gxa-cd t${e.lv}" data-i="${i}" style="--c:${e.col}"><div class="gxa-in"><div class="gxa-bk">${EMB}</div><div class="gxa-fc"><span class="gxa-g">${esc(SHORT[e.gn]||e.gn)}</span><div class="gxa-pic"></div><b>${esc(e.nm)}</b>${e.ht?`<span class="gxa-ht">✦ ฮีโร่พรสวรรค์${e.ht>1?' ×'+e.ht:''}</span>`:''}${e.sub[0]?`<small>${esc(e.sub[0])}</small>`:''}${e.kind!=='hero'&&e.sub[1]?`<small style="color:#ffd88a">${esc(e.sub[1])}</small>`:''}</div></div></div>`).join('');
+  g.innerHTML=J.list.map((e,i)=>`<div class="gxa-cd t${e.lv}" data-i="${i}" style="--c:${e.col}"><div class="gxa-in"><div class="gxa-bk">${EMB}</div><div class="gxa-fc"><span class="gxa-g">${esc(SHORT[e.gn]||e.gn)}</span><div class="gxa-pic"></div><b>${esc(e.nm)}</b>${e.ht?(window.HTAL&&HTAL.badge&&e.o?HTAL.badge(e.o,{gacha:1,noClick:1}):`<span class="gxa-ht">✦ ฮีโร่พรสวรรค์${e.ht>1?' ×'+e.ht:''}</span>`):''}${e.sub[0]?`<small>${esc(e.sub[0])}</small>`:''}${e.kind!=='hero'&&e.sub[1]?`<small style="color:#ffd88a">${esc(e.sub[1])}</small>`:''}</div></div></div>`).join('');
   J.cards=[...g.children];J.cards.forEach((el,i)=>{try{el.querySelector('.gxa-pic').appendChild(portrait(J.list[i]))}catch(e){}});
   if(!anim){J.cards.forEach(el=>el.classList.add('in'));return}
   const X=W/2,Y=H*.52;J.cards.forEach(el=>{const r=el.getBoundingClientRect(),dx=X-(r.left+r.width/2),dy=Y-(r.top+r.height/2);el.style.transition='none';el.style.transform=`translate(${dx}px,${dy}px) scale(.12) rotate(${rnd(-50,50)}deg)`});
@@ -39178,7 +39183,7 @@ NX.gacha='box';
 C.box={n:'ส่งฮีโร่เข้าล็อบบี้',S:()=>[
  A('แตะ ฮีโร่','',()=>NAV('hero'),()=>tab==='heroes'||!!SB('h_box'),{pre:()=>tr(()=>{dId=0;closeSheet();refresh()})}),
  A('เปิด คลังฮีโร่','',()=>SB('h_box')||BT(/^คลังฮีโร่/,'#pn'),()=>tab==='heroes'&&sub==='box'),
- ...(tr(()=>S.h.some(h=>h.bx&&!h.dead)&&act().length<cap(),false)?[A('กด ส่งเข้าล็อบบี้','ย้ายฮีโร่จากคลังมาประจำการ · ตัวที่มี ✦ ฮีโร่พรสวรรค์ สามารถแตะดูพรสวรรค์จากหน้าคลังได้เลย',()=>Q('#pn [onclick^="mvAct("]'),(()=>{const n=tr(()=>S.h.filter(h=>h.bx).length,0);return t0=>tr(()=>S.h.filter(h=>h.bx).length<n,false)||tapd(/mvAct\(/,t0)})())]:[]),
+ ...(tr(()=>S.h.some(h=>h.bx&&!h.dead)&&act().length<cap(),false)?[A('แตะการ์ดฮีโร่ในคลัง → ส่งเข้าล็อบบี้','แตะการ์ดฮีโร่ที่อยู่ในคลังเพื่อเปิดหน้าข้อมูล แล้วกด <b>ส่งเข้าล็อบบี้</b> เพื่อให้มาทำงาน',()=>Q('#dm [onclick^="mvAct("]')||Q('#pn .hv-card.hv-stored')||Q('#pn [onclick^="mvAct("]'),(()=>{const n=tr(()=>S.h.filter(h=>h.bx).length,0);return t0=>tr(()=>S.h.filter(h=>h.bx).length<n,false)||tapd(/mvAct\(/,t0)})())]:[]),
  I('ที่ว่างประจำการ','จำกัดตามระดับ<b>ล็อบบี้หลัก</b> · ฮีโร่ว่างงานกด 📦 เก็บเข้าคลังได้เพื่อประหยัดอาหาร',()=>BT(/^ประจำการ/,'#pn'))]};
 NX.box='tower';
 
@@ -53084,6 +53089,241 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
   hwIv=setInterval(syncHW, 8000);
 })();
 </script>
-<script src="htalent.js?v=29047"></script>
+<style id="hv63-css">
+/* =====================================================================
+ *  HV63 · คลังฮีโร่โฉมใหม่ (Dark Gothic Grimoire Collectible Cards · Common–LR+)
+ *  เรียงกริดสะอาดตาแบบคลังไอเทม · 3 คอลัมน์มือถือ / 4–6 คอลัมน์จอใหญ่
+ * ===================================================================== */
+.hv-stbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:2px 0 3px}
+.hv-stb{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:6px 4px;background:linear-gradient(180deg,#1f1829,#14101c);border:1px solid #4d3c57;border-radius:4px;color:#cfc2dc;font:600 11px/1.2 var(--fh,Sarabun),sans-serif;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}
+.hv-stb b{font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.hv-stb.on{background:linear-gradient(180deg,#703044,#3c192a);border-color:#ffc778;color:#ffedc0;box-shadow:inset 0 1px 0 rgba(255,234,175,.28),0 0 8px rgba(186,74,104,.35)}
+.hv-stb.on b{color:#ffe29a}
+.hv-stb-t{border-color:#6e4f34;color:#f0d6a4}
+.hv-stb-t.on{background:linear-gradient(180deg,#7a4518,#3d200a);border-color:#ffd878;color:#fff2c6}
+@media(max-width:360px){.hv-stbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.hv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 12px;align-items:stretch}
+@media(min-width:520px){.hv-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
+@media(min-width:780px){.hv-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}}
+@media(min-width:1100px){.hv-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}}
+
+@keyframes hvSweep{0%,62%{transform:translateX(-145%) skewX(-22deg)}100%{transform:translateX(275%) skewX(-22deg)}}
+@keyframes hvPrism{0%{border-color:#ff78e8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px rgba(255,79,216,.48),0 4px 12px rgba(0,0,0,.6)}33%{border-color:#68fff0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px rgba(64,235,220,.45),0 4px 12px rgba(0,0,0,.6)}66%{border-color:#ffe066;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 15px rgba(255,205,65,.52),0 4px 12px rgba(0,0,0,.6)}100%{border-color:#ff78e8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px rgba(255,79,216,.48),0 4px 12px rgba(0,0,0,.6)}}
+@keyframes hvAura{0%,100%{opacity:.58}50%{opacity:.95}}
+
+.hv-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:4px 4px 5px;border-radius:6px;border:1.5px solid #565b66;background:linear-gradient(180deg,#1d1826 0%,#100d17 100%);cursor:pointer;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.52);transition:transform .12s ease,filter .14s ease;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.hv-card:active{transform:scale(.97);filter:brightness(1.08)}
+.hv-card::before{content:"";position:absolute;inset:2px;border-radius:4px;border:1px solid rgba(255,255,255,.07);pointer-events:none;z-index:3}
+
+/* มุมประดับกอธิคสำหรับการ์ดเกรดสูง */
+.hv-cr{position:absolute;width:8px;height:8px;pointer-events:none;z-index:4;border-style:solid;border-color:transparent}
+.hv-cr.tl{top:2px;left:2px;border-width:2px 0 0 2px;border-top-left-radius:2px}
+.hv-cr.tr{top:2px;right:2px;border-width:2px 2px 0 0;border-top-right-radius:2px}
+.hv-cr.bl{bottom:2px;left:2px;border-width:0 0 2px 2px;border-bottom-left-radius:2px}
+.hv-cr.br{bottom:2px;right:2px;border-width:0 2px 2px 0;border-bottom-right-radius:2px}
+
+/* แถบหัวการ์ด: ตราเกรด + สถานะประจำการ/ในคลัง */
+.hv-top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:2px;margin-bottom:3px;min-height:15px}
+.hv-gr{display:inline-flex;align-items:center;justify-content:center;padding:1px 4.5px;border-radius:2.5px;font:800 9px/1.15 var(--fd,Cinzel),serif;letter-spacing:.3px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+.hv-loc{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border-radius:2.5px;font:700 8.5px/1.15 var(--fh,Sarabun),sans-serif;white-space:nowrap;letter-spacing:.1px}
+.hv-loc.on{background:rgba(16,56,36,.88);border:1px solid rgba(92,224,146,.58);color:#9effc6}
+.hv-loc.on::before{content:"";width:4px;height:4px;border-radius:50%;background:#5ef09a;box-shadow:0 0 4px #5ef09a}
+.hv-loc.in{background:rgba(24,19,34,.86);border:1px solid rgba(154,136,178,.32);color:#aea1c2}
+.hv-loc.hub{background:rgba(16,44,62,.88);border:1px solid rgba(102,216,255,.55);color:#a6ebff}
+.hv-lk{position:absolute;top:2px;left:3px;z-index:6;font-size:9px;line-height:1;filter:drop-shadow(0 1px 2px #000)}
+
+/* เวทีภาพตัวละครพิกเซลอาร์ต */
+.hv-stage{position:relative;width:100%;aspect-ratio:1/1.02;border-radius:4px;overflow:hidden;background:radial-gradient(ellipse 76% 70% at 50% 56%,rgba(86,68,118,.28),rgba(10,7,16,.92) 78%);border:1px solid rgba(255,255,255,.08);display:flex;align-items:flex-end;justify-content:center}
+.hv-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,var(--hvg,transparent) 0%,transparent 68%);opacity:.34;pointer-events:none;z-index:1}
+.hv-stage::after{content:"";position:absolute;inset:auto 0 0 0;height:28%;background:linear-gradient(transparent,rgba(8,5,14,.86));pointer-events:none;z-index:2}
+.hv-cv{position:relative;z-index:2;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block}
+.hv-el{position:absolute;top:2px;right:2px;z-index:5;width:17px;height:17px;border-radius:3px;display:flex;align-items:center;justify-content:center;background:rgba(12,9,20,.82);border:1px solid rgba(255,255,255,.16);font-size:10px;line-height:1}
+.hv-lv{position:absolute;left:3px;bottom:2px;z-index:5;padding:0 3.5px;border-radius:2px;background:rgba(10,7,18,.84);border:1px solid rgba(212,188,136,.3);font:700 8.5px/1.3 var(--fd,Cinzel),sans-serif;color:#f4e6c8;font-variant-numeric:tabular-nums}
+.hv-wp{position:absolute;right:2px;bottom:2px;z-index:5;display:inline-flex;align-items:center;gap:1.5px;padding:0 3px;border-radius:2px;background:rgba(10,7,18,.84);border:1px solid rgba(255,255,255,.14);font:700 8.5px/1.3 var(--fd,Cinzel),sans-serif;color:#e6dcf5}
+
+/* ดาว + ข้อมูลด้านล่างการ์ด */
+.hv-stars{position:relative;z-index:4;text-align:center;font-size:9px;line-height:1.15;letter-spacing:.5px;margin:3px 0 1px;color:#ffd24a;text-shadow:0 1px 2px #000}
+.hv-stars .dim{color:#46392a;text-shadow:none}
+.hv-info{position:relative;z-index:4;display:flex;flex-direction:column;gap:2px;padding:1px 2px 0;flex:1}
+.hv-name{font:700 11.5px/1.22 var(--fh,Sarabun),sans-serif;color:#f6eefc;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.hv-sub{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:9.5px;line-height:1.2;color:#bfb2d0;margin-top:1px}
+.hv-job{display:inline-flex;align-items:center;gap:2px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hv-jg{flex:none;display:inline-block;padding:0 3px;border-radius:2px;font:800 8px/1.25 var(--fd,Cinzel),sans-serif;color:#120b16}
+.hv-pw{flex:none;display:inline-flex;align-items:center;gap:1.5px;font:700 9.5px/1.2 var(--fb,Sarabun),sans-serif;color:#ffd88a;font-variant-numeric:tabular-nums}
+.hv-ht{position:relative;z-index:5;margin-top:4px}
+.hv-card .pxi,.hv-card .ic img{width:11px!important;height:11px!important;vertical-align:-1.5px!important}
+.hv-el .pxi{width:11px!important;height:11px!important;vertical-align:0!important}
+
+/* ========= งานกรอบการ์ด 10 เกรด (Common 0 -> LR+ 9) ========= */
+/* 0: Common — เหล็กหล่อเรียบขรึม */
+.hv-r0{--hvg:#7b8290;border-color:#5b606e;background:linear-gradient(180deg,#1d1c24 0%,#111017 100%)}
+.hv-r0::before{border-color:rgba(165,172,186,.16)}
+.hv-r0 .hv-gr{background:linear-gradient(180deg,#6c727e,#3f434c);border-color:#969ca8}
+
+/* 1: Uncommon — มรกตบรอนซ์ */
+.hv-r1{--hvg:#4caf6a;border-color:#3f8a57;background:linear-gradient(180deg,#16241d 0%,#0e1513 100%);box-shadow:inset 0 0 0 1px rgba(108,214,142,.12),0 3px 10px rgba(0,0,0,.52)}
+.hv-r1::before{border-color:rgba(92,196,125,.24)}
+.hv-r1 .hv-gr{background:linear-gradient(180deg,#3d9458,#1f5732);border-color:#74d694}
+.hv-r1 .hv-cr{border-color:rgba(116,214,148,.55)}
+
+/* 2: R — ไพลินเหล็กกล้า */
+.hv-r2{--hvg:#3d8bff;border-color:#3a7ae0;background:linear-gradient(180deg,#162138 0%,#0d1120 100%);box-shadow:inset 0 0 0 1px rgba(120,185,255,.16),0 3px 12px rgba(24,78,176,.32)}
+.hv-r2::before{border-color:rgba(95,165,255,.32)}
+.hv-r2 .hv-gr{background:linear-gradient(180deg,#387ee8,#1a468f);border-color:#84bcff}
+.hv-r2 .hv-cr{border-color:#68acff}
+
+/* 3: SR — อเมทิสต์เงิน */
+.hv-r3{--hvg:#a45cff;border-color:#9452e8;background:linear-gradient(180deg,#251738 0%,#120b1e 100%);box-shadow:inset 0 0 0 1px rgba(208,166,255,.22),0 3px 13px rgba(128,58,220,.38)}
+.hv-r3::before{border-color:rgba(190,136,255,.38)}
+.hv-r3 .hv-gr{background:linear-gradient(180deg,#8d48e6,#4c1f8a);border-color:#cfa2ff}
+.hv-r3 .hv-cr{border-color:#c894ff;width:9px;height:9px}
+.hv-r3 .hv-stage{border-color:rgba(180,120,255,.28)}
+
+/* 4: SSR — ทองคำโบราณขัดเงา */
+.hv-r4{--hvg:#ff9f1c;border-color:#e59d30;background:linear-gradient(180deg,#322011 0%,#170f0a 100%);box-shadow:inset 0 0 0 1px rgba(255,224,145,.32),0 0 12px rgba(235,148,28,.34),0 4px 12px rgba(0,0,0,.58)}
+.hv-r4::before{border-color:rgba(255,212,118,.48)}
+.hv-r4::after{content:"";position:absolute;top:0;bottom:0;left:0;width:42%;background:linear-gradient(108deg,transparent,rgba(255,232,162,.16),transparent);pointer-events:none;z-index:3;animation:hvSweep 4.8s ease-in-out infinite}
+.hv-r4 .hv-gr{background:linear-gradient(180deg,#d98216,#7a4107);border-color:#ffd878;color:#fff8dc}
+.hv-r4 .hv-cr{border-color:#ffd470;width:10px;height:10px}
+.hv-r4 .hv-stage{border-color:rgba(255,196,88,.38);background:radial-gradient(ellipse 80% 72% at 50% 54%,rgba(220,132,32,.26),rgba(14,8,6,.94) 78%)}
+.hv-r4 .hv-name{color:#fff2d0}
+
+/* 5: SSR+ — โรสโกลด์ชาดหลวง */
+.hv-r5{--hvg:#ff5d8f;border-color:#e85584;background:linear-gradient(180deg,#3a1527 0%,#170912 100%);box-shadow:inset 0 0 0 1px rgba(255,194,214,.32),0 0 13px rgba(235,68,125,.4),0 4px 12px rgba(0,0,0,.58)}
+.hv-r5::before{border-color:rgba(255,168,198,.5)}
+.hv-r5::after{content:"";position:absolute;top:0;bottom:0;left:0;width:44%;background:linear-gradient(108deg,transparent,rgba(255,196,218,.2),transparent);pointer-events:none;z-index:3;animation:hvSweep 4.2s ease-in-out infinite}
+.hv-r5 .hv-gr{background:linear-gradient(180deg,#cc2d64,#6e1134);border-color:#ff9ec0;color:#fff0f6}
+.hv-r5 .hv-cr{border-color:#ff94ba;width:10px;height:10px}
+.hv-r5 .hv-stage{border-color:rgba(255,120,165,.42);background:radial-gradient(ellipse 80% 72% at 50% 54%,rgba(235,70,130,.28),rgba(16,7,14,.94) 78%)}
+.hv-r5 .hv-name{color:#ffe6f0}
+
+/* 6: UR — อเวจีทับทิมทอง */
+.hv-r6{--hvg:#ff3b3b;border-color:#f03e44;background:linear-gradient(180deg,#3d1016 0%,#16070a 100%);box-shadow:inset 0 0 0 1px rgba(255,196,130,.36),0 0 15px rgba(240,46,54,.48),0 4px 14px rgba(0,0,0,.62)}
+.hv-r6::before{border-color:rgba(255,186,102,.55)}
+.hv-r6::after{content:"";position:absolute;top:0;bottom:0;left:0;width:46%;background:linear-gradient(108deg,transparent,rgba(255,190,120,.24),transparent);pointer-events:none;z-index:3;animation:hvSweep 3.6s ease-in-out infinite}
+.hv-r6 .hv-gr{background:linear-gradient(180deg,#cf1f2a,#6b0a12);border-color:#ffc478;color:#fff4dc}
+.hv-r6 .hv-cr{border-color:#ffbc68;width:11px;height:11px;filter:drop-shadow(0 0 3px rgba(255,90,60,.8))}
+.hv-r6 .hv-stage{border-color:rgba(255,98,84,.48);background:radial-gradient(ellipse 82% 74% at 50% 52%,rgba(230,45,45,.34),rgba(16,5,9,.95) 78%)}
+.hv-r6 .hv-stage::before{opacity:.48;animation:hvAura 2.8s ease-in-out infinite}
+.hv-r6 .hv-name{color:#ffe6d6}
+
+/* 7: UR+ — คริสตัลทวิภพแพลตินัม */
+.hv-r7{--hvg:#00d8c8;border-color:#1ed6c5;background:linear-gradient(180deg,#0f2f35 0%,#08141a 100%);box-shadow:inset 0 0 0 1px rgba(205,255,252,.36),0 0 15px rgba(0,206,192,.48),0 4px 14px rgba(0,0,0,.62)}
+.hv-r7::before{border-color:rgba(155,255,246,.55)}
+.hv-r7::after{content:"";position:absolute;top:0;bottom:0;left:0;width:48%;background:linear-gradient(108deg,transparent,rgba(195,255,250,.26),transparent);pointer-events:none;z-index:3;animation:hvSweep 3.3s ease-in-out infinite}
+.hv-r7 .hv-gr{background:linear-gradient(180deg,#0c8f86,#064542);border-color:#a8fff8;color:#ebfffe}
+.hv-r7 .hv-cr{border-color:#96fff6;width:11px;height:11px;filter:drop-shadow(0 0 3px rgba(30,235,218,.85))}
+.hv-r7 .hv-stage{border-color:rgba(70,235,222,.5);background:radial-gradient(ellipse 82% 74% at 50% 52%,rgba(0,210,196,.32),rgba(6,14,19,.95) 78%)}
+.hv-r7 .hv-stage::before{opacity:.5;animation:hvAura 2.6s ease-in-out infinite}
+.hv-r7 .hv-name{color:#e2fffc}
+
+/* 8: LR — สุริยะจักรพรรดิทองคำขาว */
+.hv-r8{--hvg:#ffd24a;border-color:#ffd04c;background:linear-gradient(180deg,#3f2c0b 0%,#191005 100%);box-shadow:inset 0 0 0 1px rgba(255,250,214,.5),0 0 16px rgba(255,201,58,.55),0 4px 14px rgba(0,0,0,.64)}
+.hv-r8::before{border-color:rgba(255,240,168,.65)}
+.hv-r8::after{content:"";position:absolute;top:0;bottom:0;left:0;width:52%;background:linear-gradient(108deg,transparent,rgba(255,248,200,.34),transparent);pointer-events:none;z-index:3;animation:hvSweep 2.8s ease-in-out infinite}
+.hv-r8 .hv-gr{background:linear-gradient(180deg,#d99a18,#734804);border-color:#fff3b0;color:#fffce6;text-shadow:0 0 6px rgba(255,224,110,.9)}
+.hv-r8 .hv-cr{border-color:#ffef9c;width:12px;height:12px;filter:drop-shadow(0 0 4px rgba(255,210,70,.95))}
+.hv-r8 .hv-stage{border-color:rgba(255,222,115,.58);background:radial-gradient(ellipse 84% 76% at 50% 50%,rgba(255,198,58,.36),rgba(18,11,4,.95) 78%)}
+.hv-r8 .hv-stage::before{opacity:.55;animation:hvAura 2.3s ease-in-out infinite}
+.hv-r8 .hv-name{color:#fff7d6}
+
+/* 9: LR+ — ปฐมกาลพริซึมดารา */
+.hv-r9{--hvg:#ff58de;border-color:#ff72e4;background:linear-gradient(160deg,#331144 0%,#130c24 52%,#2e1036 100%);animation:hvPrism 4s linear infinite}
+.hv-r9::before{border-color:rgba(255,214,252,.65)}
+.hv-r9::after{content:"";position:absolute;top:0;bottom:0;left:0;width:56%;background:linear-gradient(108deg,transparent,rgba(255,205,250,.32),rgba(165,250,255,.28),transparent);pointer-events:none;z-index:3;animation:hvSweep 2.4s ease-in-out infinite}
+.hv-r9 .hv-gr{background:linear-gradient(135deg,#9b1ea3,#3635a8);border-color:#ffd0fa;color:#ffffff;text-shadow:0 0 6px rgba(255,140,245,1)}
+.hv-r9 .hv-cr{border-color:#ffd6fa;width:12px;height:12px;filter:drop-shadow(0 0 4px #ff66e0) drop-shadow(0 0 7px #74f4ff)}
+.hv-r9 .hv-stage{border-color:rgba(255,148,238,.58);background:radial-gradient(ellipse 86% 78% at 50% 50%,rgba(225,80,220,.34),rgba(70,150,240,.16) 46%,rgba(14,8,24,.96) 80%)}
+.hv-r9 .hv-stage::before{opacity:.6;animation:hvAura 2s ease-in-out infinite}
+.hv-r9 .hv-name{color:#fff4ff;text-shadow:0 0 6px rgba(255,130,240,.65),0 1px 2px #000}
+
+@media (prefers-reduced-motion:reduce){.hv-card::after,.hv-r9,.hv-stage::before{animation:none!important}}
+</style>
+<script>
+(function(){
+  const G=window;
+  const RSHORT=['C','UC','R','SR','SSR','SSR+','UR','UR+','LR','LR+'];
+  const CACHE=new Map();
+
+  function cacheKey(h){
+    const w=h.eqp&&h.eqp.w!=null?h.eqp.w:'';
+    const a=h.eqp&&h.eqp.a!=null?h.eqp.a:'';
+    const hd=h.eqp&&h.eqp.hd!=null?h.eqp.hd:'';
+    return `${h.id}|${h.r|0}|${h.wp||''}|${w}|${a}|${hd}|${JSON.stringify(h.look||{})}`;
+  }
+
+  function renderPortrait(cv, h, retry){
+    if(!cv||!h||!cv.isConnected)return;
+    const key=cacheKey(h), hit=CACHE.get(key);
+    const ctx=cv.getContext('2d');
+    if(!ctx)return;
+    ctx.imageSmoothingEnabled=false;
+    if(hit){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      ctx.drawImage(hit,0,0);
+      return;
+    }
+    const off=document.createElement('canvas');
+    off.width=cv.width; off.height=cv.height;
+    const oc=off.getContext('2d');
+    if(!oc)return;
+    oc.imageSmoothingEnabled=false;
+    try{
+      const wp=(typeof wpOf==='function'&&wpOf(h))||h.wp;
+      const ar=typeof arOf==='function'?arOf(h):null;
+      if(typeof chibi==='function')chibi(oc, Math.round(off.width/2), Math.round(off.height-7), 3.6, h, {wp, ar, glow:(h.r|0)>=4, view:'f'});
+    }catch(e){}
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.drawImage(off,0,0);
+    if(G.V2H&&G.V2H_LAST==='wait'){
+      if((retry|0)<16)setTimeout(()=>renderPortrait(cv, h, (retry|0)+1), 160);
+      return;
+    }
+    if(CACHE.size>180)CACHE.clear();
+    CACHE.set(key, off);
+  }
+
+  function cardHTML(h){
+    const r=Math.max(0,Math.min(9,h.r|0));
+    const gr=RSHORT[r]||(G.R&&G.R[r])||'C';
+    const locCls=h.hub?'hub':h.bx?'in':'on';
+    const locTxt=h.hub?'ลอบบี้รวม':h.bx?'ในคลัง':'ประจำการ';
+    const stCls=h.bx?' hv-stored':(h.hub?' hv-hub':' hv-active');
+    const starN=Math.max(1,Math.min(5,(h.star|0)||1));
+    const stars='★'.repeat(starN)+(starN<5?`<span class="dim">${'★'.repeat(5-starN)}</span>`:'');
+    const el=(typeof heroEl==='function'&&typeof EL3!=='undefined')?EL3[heroEl(h)]:null;
+    const elHtml=el?`<span class="hv-el" style="border-color:${el[2]}66;color:${el[2]}" title="ธาตุ${el[0]}">${el[1]}</span>`:'';
+    const wt=G.WT&&G.WT[h.wp]?G.WT[h.wp]:['','⚔️'];
+    const wg=Math.max(0,Math.min(6,h.wg|0));
+    const sg=Math.max(0,Math.min(6,h.sg|0));
+    const jobNm=(G.SN&&G.SN[h.sk])||'';
+    const pwStr=typeof fmtN==='function'?fmtN(Math.round(tpw(h))):Math.round(tpw(h));
+    const htHtml=(G.HTAL&&typeof G.HTAL.badge==='function')?G.HTAL.badge(h,{card:1}):'';
+    const crHtml=r>=1?'<i class="hv-cr tl"></i><i class="hv-cr tr"></i><i class="hv-cr bl"></i><i class="hv-cr br"></i>':'';
+    const nm=typeof esc==='function'?esc(h.n):String(h.n||'');
+    return `<div class="hv-card hv-r${r}${stCls}" onclick="dId=${h.id};refresh()" role="button" tabindex="0">${crHtml}<div class="hv-top"><span class="hv-gr">${gr}</span><span class="hv-loc ${locCls}">${locTxt}</span></div><div class="hv-stage">${h.lk?'<span class="hv-lk" title="ล็อกอยู่">🔒</span>':''}${elHtml}<canvas class="hv-cv" data-hid="${h.id}" width="96" height="106"></canvas><span class="hv-lv">Lv.${h.lv||1}</span><span class="hv-wp" title="${wt[0]} เกรด ${GR[wg]}">${wt[1]}<b style="color:${GC[wg]}">${GR[wg]}</b></span></div><div class="hv-stars">${stars}</div><div class="hv-info"><div class="hv-name">${nm}</div><div class="hv-sub"><span class="hv-job"><i class="hv-jg" style="background:${GC[sg]}">${GR[sg]}</i>${jobNm}</span><span class="hv-pw">⚔️${pwStr}</span></div></div>${htHtml?`<div class="hv-ht">${htHtml}</div>`:''}</div>`;
+  }
+
+  function grid(list){
+    return `<div class="hv-grid wide">${list.map(cardHTML).join('')}</div>`;
+  }
+
+  function draw(root){
+    if(!root||!G.S||!Array.isArray(G.S.h))return;
+    const cvs=root.querySelectorAll('canvas.hv-cv[data-hid]');
+    if(!cvs.length)return;
+    const byId=new Map();
+    for(const h of G.S.h)byId.set(h.id, h);
+    cvs.forEach(cv=>{
+      const h=byId.get(+cv.dataset.hid);
+      if(h)renderPortrait(cv, h, 0);
+    });
+  }
+
+  G.HV63={grid, draw, clearCache:()=>CACHE.clear()};
+})();
+</script>
+<script src="htalent.js?v=29063"></script>
 <script src="mwave.js?v=29062"></script>
 </body></html>
