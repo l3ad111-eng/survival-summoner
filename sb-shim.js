@@ -273,7 +273,7 @@
   function mkDb(){return{doc:function(p){return wrapDoc(p)},collection:function(p){if(p==='accounts')return accountsColl();if(p==='arena')return arenaColl();if(p==='arena_hits')return hitsColl();return colRef(p)}}}
   function mkUser(){return{id:async function(){return uid()},isOwner:async function(){return !!window.GAME_OWNER_UID&&uid()===window.GAME_OWNER_UID},canEdit:async function(){return !!window.GAME_OWNER_UID&&uid()===window.GAME_OWNER_UID},can:async function(){return true}}}
   // ---------- ผู้เล่นออนไลน์ & แชทสด (Realtime presence/broadcast) ----------
-  function mkRoom(){var pres={},sent='',peersCb=[],chatCb=[],rxCb=[],sesCb=[],sesInfo=null,pendClaim=0,pendAsk=0,killed=false,ch=null,gen=0,rt=null,et=null,ht=null,untr=false,sesCh=null,sesConn=false,sesEver=false,sesRt=null,sesTr=0;
+  function mkRoom(){var pres={},sent='',peersCb=[],chatCb=[],rxCb=[],gchatCb=[],sesCb=[],sesInfo=null,pendClaim=0,pendAsk=0,killed=false,ch=null,gen=0,rt=null,et=null,ht=null,untr=false,sesCh=null,sesConn=false,sesEver=false,sesRt=null,sesTr=0,gCh=null,gGid=null,gConn=false,gRt=null,gTr=0;
     var norm=function(p){var o=Object.assign({},p||{});delete o.g;return o};
     var emitSes=function(msg){if(killed)return;sesCb.slice().forEach(function(f){try{f(msg)}catch(e){}})};
     var emitNow=function(){var st=ch?ch.presenceState():{},peers=Object.keys(st).map(function(k){var x=(st[k]&&st[k][0])||{};return{peer:k,isMe:k===me,kind:'viewer',presence:x.p||{}}});
@@ -292,7 +292,16 @@
             else if(wasDown&&sesInfo){sendAsk()}
             if(pendAsk){pendAsk=0;sendAsk()}}
           else if(BAD[st]){sesConn=false;sesTr=(sesTr||0)+1;clearTimeout(sesRt);if(document.visibilityState==='hidden'||killed)return;var w2=Math.max(rtBackoff(st,sesTr),Math.max(0,CB.until-Date.now()));sesRt=setTimeout(function(){if(!sesConn&&!killed&&sesCh===sx&&document.visibilityState!=='hidden'){sesBuild()}},w2)}})};
-    var killAll=function(){if(killed)return;killed=true;conn=false;sesConn=false;clearTimeout(rt);clearTimeout(et);clearTimeout(ht);clearTimeout(sesRt);
+    var gPend=[];
+    var gBuild=function(){if(killed||window.__SES_KICKED||!gGid)return;if(gCh){try{sb.removeChannel(gCh)}catch(e){}gCh=null}gConn=false;
+      var gid0=gGid,gx=sb.channel('gchat:'+gid0,{config:{broadcast:{self:false}}});gCh=gx;
+      gx.on('broadcast',{event:'gchat'},function(m){if(gCh!==gx||killed)return;var v=m&&m.payload;if(!v||v.u===me||v.g!==gid0)return;gchatCb.forEach(function(f){try{f({isMe:false,gid:v.g,data:v.d})}catch(e){}})})
+        .subscribe(function(st){if(gCh!==gx||killed)return;if(st==='SUBSCRIBED'){gConn=true;gTr=0;clearTimeout(gRt);if(gPend.length){var q0=gPend.splice(0);q0.forEach(function(it){if(it.g===gid0&&gCh===gx&&gConn)try{gx.send({type:'broadcast',event:'gchat',payload:{u:me,g:it.g,d:it.d}}).catch(function(){})}catch(e){}})}}
+          else if(BAD[st]){gConn=false;gTr=(gTr||0)+1;clearTimeout(gRt);if(document.visibilityState==='hidden'||killed)return;var w3=Math.max(rtBackoff(st,gTr),Math.max(0,CB.until-Date.now()));gRt=setTimeout(function(){if(!gConn&&!killed&&gCh===gx&&gGid===gid0&&document.visibilityState!=='hidden')gBuild()},w3)}})};
+    var joinGuild=function(gid){gid=gid?String(gid):null;if(gid===gGid){if(gid&&!gCh&&!killed)gBuild();return}gGid=gid;gConn=false;gTr=0;gPend=[];clearTimeout(gRt);if(gCh){try{sb.removeChannel(gCh)}catch(e){}gCh=null}if(gGid&&!killed&&!window.__SES_KICKED)gBuild()};
+    var emitGuild=async function(gid,d){if(killed||window.__SES_KICKED||!gid)return;gid=String(gid);if(gGid!==gid)joinGuild(gid);if(gConn&&gCh)await gCh.send({type:'broadcast',event:'gchat',payload:{u:me,g:gid,d:d}});else{gPend.push({g:gid,d:d});if(gPend.length>5)gPend.shift()}};
+    var killAll=function(){if(killed)return;killed=true;conn=false;sesConn=false;gConn=false;clearTimeout(rt);clearTimeout(et);clearTimeout(ht);clearTimeout(sesRt);clearTimeout(gRt);
+      try{if(gCh){sb.removeChannel(gCh);gCh=null}}catch(e){}
       try{if(sesCh){sb.removeChannel(sesCh);sesCh=null}}catch(e){}
       try{if(ch){ch.untrack().catch(function(){});sb.removeChannel(ch);ch=null}}catch(e){}
       for(var k in PO){try{PO[k].dead=true;clearTimeout(PO[k].t)}catch(e){}delete PO[k]}
@@ -305,11 +314,12 @@
         .on('broadcast',{event:'chatrx'},function(m){if(ch!==x||killed)return;var v=m&&m.payload;if(!v||v.u===me)return;rxCb.forEach(function(f){try{f({isMe:false,sameTab:false,data:v.d})}catch(e){}})})
         .on('broadcast',{event:'poke'},function(m){if(ch!==x||killed)return;var v=m&&m.payload;if(!v||v.u===me||!v.c)return;chDeliver(v.c,{_re:1})})
         .subscribe(function(s){if(ch!==x||killed)return;if(s==='SUBSCRIBED'){conn=true;rtr=0;clearTimeout(rt);if(document.visibilityState!=='hidden')track(1);emit(true)}else if(BAD[s]){conn=false;rtr++;emit(true);clearTimeout(rt);if(document.visibilityState==='hidden'||killed)return;var wait=Math.max(rtBackoff(s,rtr),Math.max(0,CB.until-Date.now()));rt=setTimeout(function(){if(!conn&&!killed&&ch===x&&document.visibilityState!=='hidden'){try{sb.removeChannel(x)}catch(e){}build()}},wait)}})};
-    var rtr=0;build();ROOMX={fix:function(){if(killed||window.__SES_KICKED)return;if(!conn){rtr=0;try{sb.removeChannel(ch)}catch(e){}build()}else if(untr){track(1)}if(sesInfo&&!sesConn){sesTr=0;sesBuild()}},poke:function(col){if(!killed&&conn&&ch)try{ch.send({type:'broadcast',event:'poke',payload:{u:me,c:col}}).catch(function(){})}catch(e){}},kill:killAll};
-    return{onPeers:function(f){peersCb.push(f);return function(){}},on:function(t,f){if(t==='chat')chatCb.push(f);else if(t==='chatrx')rxCb.push(f);return function(){}},
+    var rtr=0;build();ROOMX={fix:function(){if(killed||window.__SES_KICKED)return;if(!conn){rtr=0;try{sb.removeChannel(ch)}catch(e){}build()}else if(untr){track(1)}if(sesInfo&&!sesConn){sesTr=0;sesBuild()}if(gGid&&!gConn){gTr=0;gBuild()}},poke:function(col){if(!killed&&conn&&ch)try{ch.send({type:'broadcast',event:'poke',payload:{u:me,c:col}}).catch(function(){})}catch(e){}},kill:killAll};
+    return{onPeers:function(f){peersCb.push(f);return function(){}},on:function(t,f){if(t==='chat')chatCb.push(f);else if(t==='chatrx')rxCb.push(f);else if(t==='gchat')gchatCb.push(f);return function(){}},
       onSes:function(f){sesCb.push(f);return function(){var i=sesCb.indexOf(f);if(i>=0)sesCb.splice(i,1)}},
       claimSes:function(s,t,fresh){if(killed||window.__SES_KICKED)return;sesInfo={s:String(s),t:+t||snow()};if(!sesCh)sesBuild();sendClaim(!!fresh)},
       askSes:function(s,t){if(killed||window.__SES_KICKED)return;if(!sesInfo)sesInfo={s:String(s),t:+t||snow()};if(!sesCh)sesBuild();sendAsk()},
+      joinGuild:joinGuild,emitGuild:emitGuild,poke:function(col){if(ROOMX&&ROOMX.poke)ROOMX.poke(col)},
       kill:killAll,
       presence:async function(p){pres=norm(p);track(0)},emit:async function(t,d){if(!killed&&!window.__SES_KICKED&&(t==='chat'||t==='chatrx')&&conn&&ch)await ch.send({type:'broadcast',event:t,payload:{u:me,d:d}})},connected:function(){return conn&&!killed}}}
   // ---------- เข้าสู่ระบบ ----------
