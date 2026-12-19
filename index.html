@@ -1797,7 +1797,7 @@ const B=HSORT_ON?sortBoxHeroes(pool.filter(h=>(!bf||h.sk===bf)&&(!bw||h.wp===bw)
 const stBar=`<div class="hv-stbar"><button type="button" class="hv-stb${bstat==='all'?' on':''}" onclick="bstat='all';refresh()">ทั้งหมด <b>${allH.length}</b></button><button type="button" class="hv-stb${bstat==='act'?' on':''}" onclick="bstat='act';refresh()">ประจำการ <b>${A.length}</b></button><button type="button" class="hv-stb${bstat==='box'?' on':''}" onclick="bstat='box';refresh()">ในคลัง <b>${allB.length}</b></button><button type="button" class="hv-stb hv-stb-t${bstat==='tal'?' on':''}" onclick="bstat='tal';refresh()">✦ พรสวรรค์ <b>${talN}</b></button></div>`;
 const ctl=`<div class="card hbox-ctl wide"><p class="lg" style="margin:0 0 5px">รวมฮีโร่ทั้งหมด <b>${allH.length}</b> ตน (ประจำการ <b>${A.length}/${cap()}</b> · ในคลัง <b>${allB.length}/${bcap()}</b>) · แตะการ์ดเพื่อดูข้อมูลและส่งเข้า/เก็บคลัง</p>${stBar}<div class="hbox-row"><select class="hbox-sel" onchange="bf=this.value;refresh()"><option value="">ทุกความสามารถ</option>${Object.keys(SN).map(k=>`<option value="${k}" ${bf===k?'selected':''}>${SN[k]}</option>`).join('')}</select><select class="hbox-sel" onchange="bw=this.value;refresh()"><option value="">ทุกอาวุธ</option>${WTK.map(k=>`<option value="${k}" ${bw===k?'selected':''}>${WT[k][1]} ${WT[k][0]}</option>`).join('')}</select></div>${HSORT_ON?`<div class="hbox-row"><select class="hbox-sel" onchange="setBoxSort(this.value,bd)">${HSORT_OPTS.map(x=>`<option value="${x[0]}" ${bs===x[0]?'selected':''}>เรียง: ${x[1]}</option>`).join('')}</select><button class="btn g s hbox-dir" onclick="setBoxSort(bs,-bd)">${bd>0?'↓ มาก → น้อย':'↑ น้อย → มาก'}</button></div>`:''}<div class="hbox-meta"><span class="lg">แสดง ${B.length}/${allH.length} ตน</span>${(bf||bw||bstat!=='all')?`<button class="btn g s" onclick="bf=bw='';bstat='all';refresh()">ล้างตัวกรอง</button>`:''}</div></div>`;
 const emptyMsg=allH.length?'<div class="card lg wide" style="text-align:center">ไม่พบฮีโร่ที่ตรงกับตัวกรอง</div>':'<div class="card lg wide" style="text-align:center">ยังไม่มีฮีโร่</div>';
-if(B.length&&window.HV63)setTimeout(()=>{try{window.HV63.draw($('pn'))}catch(e){}},0);
+if(B.length&&window.HV63){setTimeout(()=>{try{window.HV63.draw($('pn'))}catch(e){}},0);requestAnimationFrame(()=>{try{window.HV63.draw($('pn'))}catch(e){}})}
 return o+ctl+(B.length?(window.HV63?window.HV63.grid(B):''):emptyMsg)}
 function heroOpts(f,mark){return S.h.filter(f).sort((a,b)=>b.r-a.r).map(h=>`<option value="${h.id}">${h.bx?'📦 ':''}${h.n} [${R[h.r]}]${mark?mark(h):''}</option>`).join('')}
 function vInv(){const sg=[['eq','⚔️ อุปกรณ์'],['book','📕 คัมภีร์สกิล'],['pot','🧪 ของใช้'],['forge','⚒️ ตีอาวุธ']];
@@ -1823,7 +1823,7 @@ return`<div class="card"><div class="row"><span class="eyebrow" style="font:600 
 ${sweepCard()}${teamCard('t')}${teamCard('d')}`}
 function dmUI(){const d=$('dm'),h=S.h.find(x=>x.id===dId);if(!h){d.hidden=true;dId=0;return}d.hidden=false;const x=work(h),eqn=h.sks.filter(s=>s.eq).length;
 const slot=(k,lab)=>{const g=gear(h,k),opts=S.inv.filter(i=>(window.ISK?ISK(i):i.k)===k&&(i.by==null||i.by===h.id)).sort((a,b)=>b.g-a.g);return`<div class="row" style="margin:4px 0"><span style="width:92px">${lab}</span><select style="flex:1" onchange="equip(${h.id},'${k}',this.value?+this.value:null)"><option value="">— ว่าง —</option>${opts.map(i=>`<option value="${i.id}" ${g&&g.id===i.id?'selected':''}>${iIcon(i)} ${i.n} [${SG[i.g]}]${k==='w'&&i.wt===h.wp?' ★':''}</option>`).join('')}</select></div>${g?`<div class="lg" style="margin-left:96px">${iDesc(g)}</div>`:''}`};
-d.innerHTML=`<div class="card"><div class="row"><span style="font-size:17px"><b>${h.n}</b> ${tagH(h)}${tiTx(h)}${window.HTAL?HTAL.badge(h):''}</span><span style="white-space:nowrap"><button class="btn ${h.lk?'':'g'} s" onclick="HLOCK(${h.id})">${h.lk?'🔒 ล็อกอยู่':'🔓 ล็อก'}</button> <button class="btn g s" onclick="dId=0;refresh()">✕</button></span></div>
+d.innerHTML=`<div class="card"><div class="row hv-dmhead"><div class="hv-dmpor hv-r${Math.max(0,Math.min(9,h.r|0))}">${(h.r|0)>=1?'<i class="hv-cr tl"></i><i class="hv-cr tr"></i><i class="hv-cr bl"></i><i class="hv-cr br"></i>':''}<canvas class="hv-cv" data-hid="${h.id}" width="148" height="152"></canvas></div><div class="hv-dmmeta"><div class="hv-dmrow1"><b class="hv-dmnm">${h.n}</b><span class="hv-dmact"><button class="btn ${h.lk?'':'g'} s" onclick="HLOCK(${h.id})">${h.lk?'🔒 ล็อกอยู่':'🔓 ล็อก'}</button> <button class="btn g s" onclick="dId=0;refresh()">✕</button></span></div><div class="hv-dmtags">${tagH(h)}${tiTx(h)}${window.HTAL?HTAL.badge(h):''}</div></div></div>
 <div class="lg">${KT[h.tr]?'😈 ':''}<b>${TN[h.tr]}</b> — ${T(h)[1]} · กำเนิด ${R[h.o]} · ${h.bx?'📦 อยู่ในคลัง':'🏰 ประจำการ'} · ภักดี ${h.loy|0}${thW(h)}</div>
 <div class="row" style="margin-top:6px"><span>⚔️ พลังต่อสู้ <b>${tpw(h)}</b> <small class="lg">(พื้นฐาน ${pw(h)})</small></span><span style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${h.hub?'<span class="chip">🛸 อยู่ในลอบบี้รวม</span>':h.bx?`<button class="btn s" ${act().length<cap()?'':'disabled'} onclick="mvAct(${h.id})">🏰 ส่งเข้าล็อบบี้</button>`:`<button class="btn s" onclick="follow(${h.id},'follow')">🎯 ติดตาม</button><button class="btn s" onclick="follow(${h.id},'2d')">🎬 2D</button><button class="btn g s" ${canBox()?'':'disabled'} onclick="mvBox(${h.id})">📦 เก็บเข้าคลัง</button>`}</span></div>
 ${window.HTAL?HTAL.dmBox(h):''}${xpBar(h)}${window.FAM&&FAM.pregBanner?FAM.pregBanner(h):''}${relTx(h)}${window.BONDTX?BONDTX(h):''}<div class="sec">ความสามารถ</div><div class="lg">งาน: ${skTx(h)} — ${SD[h.sk]}</div><div class="lg">${WT[h.wp][1]} ถนัด${WT[h.wp][0]} <span class="tag" style="background:${GC[h.wg]}">${GR[h.wg]}</span> — ใช้${WT[h.wp][0]}ได้โบนัส ×${(.6+.15*h.wg).toFixed(2)} <button class="btn g s" onclick="WPCHG(${h.id})">เปลี่ยนสาย</button></div><div class="lg">สไตล์: <b>${CS[h.cs][0]}</b> — ${CS[h.cs][1]}</div><div class="lg">การแต่งกาย: ${lookTx(h)}</div>${(h.fx||[]).length?`<div class="sec">สถานะ</div><div>${stsChips(h)}</div><p class="lg">${h.fx.filter(e=>STS[e.k]).map(e=>STS[e.k][1]+': '+STS[e.k][4]).join(' · ')}</p>`:''}
@@ -53092,7 +53092,7 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
 <style id="hv63-css">
 /* =====================================================================
  *  HV63 · คลังฮีโร่โฉมใหม่ (Dark Gothic Grimoire Collectible Cards · Common–LR+)
- *  เรียงกริดสะอาดตาแบบคลังไอเทม · 3 คอลัมน์มือถือ / 4–6 คอลัมน์จอใหญ่
+ *  เรียงกริดสะอาดตาแบบคลังไอเทม · ภาพหน้าตาฮีโร่พิกเซลแท้ 2× คมชัด + กรอบสมเกรด
  * ===================================================================== */
 .hv-stbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:2px 0 3px}
 .hv-stb{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:6px 4px;background:linear-gradient(180deg,#1f1829,#14101c);border:1px solid #4d3c57;border-radius:4px;color:#cfc2dc;font:600 11px/1.2 var(--fh,Sarabun),sans-serif;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}
@@ -53111,6 +53111,7 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
 @keyframes hvSweep{0%,62%{transform:translateX(-145%) skewX(-22deg)}100%{transform:translateX(275%) skewX(-22deg)}}
 @keyframes hvPrism{0%{border-color:#ff78e8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px rgba(255,79,216,.48),0 4px 12px rgba(0,0,0,.6)}33%{border-color:#68fff0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px rgba(64,235,220,.45),0 4px 12px rgba(0,0,0,.6)}66%{border-color:#ffe066;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 15px rgba(255,205,65,.52),0 4px 12px rgba(0,0,0,.6)}100%{border-color:#ff78e8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px rgba(255,79,216,.48),0 4px 12px rgba(0,0,0,.6)}}
 @keyframes hvAura{0%,100%{opacity:.58}50%{opacity:.95}}
+@keyframes hvShim{0%{opacity:.22}50%{opacity:.55}100%{opacity:.22}}
 
 .hv-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:4px 4px 5px;border-radius:6px;border:1.5px solid #565b66;background:linear-gradient(180deg,#1d1826 0%,#100d17 100%);cursor:pointer;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.52);transition:transform .12s ease,filter .14s ease;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .hv-card:active{transform:scale(.97);filter:brightness(1.08)}
@@ -53131,110 +53132,123 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
 .hv-loc.on::before{content:"";width:4px;height:4px;border-radius:50%;background:#5ef09a;box-shadow:0 0 4px #5ef09a}
 .hv-loc.in{background:rgba(24,19,34,.86);border:1px solid rgba(154,136,178,.32);color:#aea1c2}
 .hv-loc.hub{background:rgba(16,44,62,.88);border:1px solid rgba(102,216,255,.55);color:#a6ebff}
-.hv-lk{position:absolute;top:2px;left:3px;z-index:6;font-size:9px;line-height:1;filter:drop-shadow(0 1px 2px #000)}
+.hv-lk{position:absolute;top:3px;left:3px;z-index:6;font-size:10px;line-height:1;filter:drop-shadow(0 1px 2px #000)}
 
-/* เวทีภาพตัวละครพิกเซลอาร์ต */
-.hv-stage{position:relative;width:100%;aspect-ratio:1/1.02;border-radius:4px;overflow:hidden;background:radial-gradient(ellipse 76% 70% at 50% 56%,rgba(86,68,118,.28),rgba(10,7,16,.92) 78%);border:1px solid rgba(255,255,255,.08);display:flex;align-items:flex-end;justify-content:center}
-.hv-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,var(--hvg,transparent) 0%,transparent 68%);opacity:.34;pointer-events:none;z-index:1}
-.hv-stage::after{content:"";position:absolute;inset:auto 0 0 0;height:28%;background:linear-gradient(transparent,rgba(8,5,14,.86));pointer-events:none;z-index:2}
-.hv-cv{position:relative;z-index:2;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block}
-.hv-el{position:absolute;top:2px;right:2px;z-index:5;width:17px;height:17px;border-radius:3px;display:flex;align-items:center;justify-content:center;background:rgba(12,9,20,.82);border:1px solid rgba(255,255,255,.16);font-size:10px;line-height:1}
-.hv-lv{position:absolute;left:3px;bottom:2px;z-index:5;padding:0 3.5px;border-radius:2px;background:rgba(10,7,18,.84);border:1px solid rgba(212,188,136,.3);font:700 8.5px/1.3 var(--fd,Cinzel),sans-serif;color:#f4e6c8;font-variant-numeric:tabular-nums}
-.hv-wp{position:absolute;right:2px;bottom:2px;z-index:5;display:inline-flex;align-items:center;gap:1.5px;padding:0 3px;border-radius:2px;background:rgba(10,7,18,.84);border:1px solid rgba(255,255,255,.14);font:700 8.5px/1.3 var(--fd,Cinzel),sans-serif;color:#e6dcf5}
+/* เวทีภาพหน้าตาฮีโร่พิกเซลอาร์ต */
+.hv-stage{position:relative;width:100%;aspect-ratio:74/76;border-radius:4px;overflow:hidden;background:radial-gradient(ellipse 76% 70% at 50% 48%,rgba(86,68,118,.3),rgba(10,7,16,.94) 80%);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center}
+.hv-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,var(--hvg,transparent) 0%,transparent 68%);opacity:.36;pointer-events:none;z-index:1}
+.hv-stage::after{content:"";position:absolute;inset:auto 0 0 0;height:28%;background:linear-gradient(transparent,rgba(8,5,14,.88));pointer-events:none;z-index:3}
+.hv-stage.hv-wait::before{animation:hvShim 1.2s ease-in-out infinite}
+.hv-cv{position:relative;z-index:2;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+.hv-el{position:absolute;top:2px;right:2px;z-index:5;width:18px;height:18px;border-radius:3px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,var(--hve,rgba(160,130,255,.32)) 0%,rgba(12,9,20,.88) 78%);border:1px solid rgba(255,255,255,.2);font-size:10px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.hv-lv{position:absolute;left:3px;bottom:2px;z-index:5;padding:0 3.5px;border-radius:2px;background:rgba(10,7,18,.86);border:1px solid rgba(212,188,136,.32);font:700 8.5px/1.3 var(--fd,Cinzel),sans-serif;color:#f4e6c8;font-variant-numeric:tabular-nums}
+.hv-wp{position:absolute;right:2px;bottom:2px;z-index:5;display:inline-flex;align-items:center;gap:1.5px;padding:0 3.5px;border-radius:2px;background:rgba(10,7,18,.86);border:1px solid rgba(255,255,255,.16);font:700 8.5px/1.3 var(--fd,Cinzel),sans-serif;color:#e6dcf5}
 
 /* ดาว + ข้อมูลด้านล่างการ์ด */
 .hv-stars{position:relative;z-index:4;text-align:center;font-size:9px;line-height:1.15;letter-spacing:.5px;margin:3px 0 1px;color:#ffd24a;text-shadow:0 1px 2px #000}
 .hv-stars .dim{color:#46392a;text-shadow:none}
 .hv-info{position:relative;z-index:4;display:flex;flex-direction:column;gap:2px;padding:1px 2px 0;flex:1}
 .hv-name{font:700 11.5px/1.22 var(--fh,Sarabun),sans-serif;color:#f6eefc;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
-.hv-sub{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:9.5px;line-height:1.2;color:#bfb2d0;margin-top:1px}
-.hv-job{display:inline-flex;align-items:center;gap:2px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hv-sub{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:9.5px;line-height:1.2;color:#c9bddb;margin-top:1px}
+.hv-job{display:inline-flex;align-items:center;gap:2.5px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .hv-jg{flex:none;display:inline-block;padding:0 3px;border-radius:2px;font:800 8px/1.25 var(--fd,Cinzel),sans-serif;color:#120b16}
 .hv-pw{flex:none;display:inline-flex;align-items:center;gap:1.5px;font:700 9.5px/1.2 var(--fb,Sarabun),sans-serif;color:#ffd88a;font-variant-numeric:tabular-nums}
 .hv-ht{position:relative;z-index:5;margin-top:4px}
 .hv-card .pxi,.hv-card .ic img{width:11px!important;height:11px!important;vertical-align:-1.5px!important}
-.hv-el .pxi{width:11px!important;height:11px!important;vertical-align:0!important}
+.hv-el .pxi{width:12px!important;height:12px!important;vertical-align:0!important}
+
+/* กรอบรูปหน้าตาฮีโร่ในหน้าข้อมูลฮีโร่ (#dm) */
+.hv-dmhead{display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:nowrap!important;margin-bottom:4px}
+.hv-dmpor{position:relative;flex:none;width:66px;height:68px;border-radius:6px;border:1.5px solid #6a587c;background:radial-gradient(ellipse 76% 70% at 50% 48%,rgba(86,68,118,.34),rgba(10,7,16,.95) 82%);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.55)}
+.hv-dmpor::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,var(--hvg,transparent) 0%,transparent 70%);opacity:.42;pointer-events:none;z-index:1}
+.hv-dmpor .hv-cv{width:100%;height:100%}
+.hv-dmmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.hv-dmrow1{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.hv-dmnm{font:700 17px/1.2 var(--fh,Sarabun),sans-serif;color:#f8f0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hv-dmact{flex:none;white-space:nowrap}
+.hv-dmtags{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;line-height:1.35}
+.hv-dmtags .ht-pill{margin-left:0}
 
 /* ========= งานกรอบการ์ด 10 เกรด (Common 0 -> LR+ 9) ========= */
 /* 0: Common — เหล็กหล่อเรียบขรึม */
 .hv-r0{--hvg:#7b8290;border-color:#5b606e;background:linear-gradient(180deg,#1d1c24 0%,#111017 100%)}
-.hv-r0::before{border-color:rgba(165,172,186,.16)}
+.hv-card.hv-r0::before{border-color:rgba(165,172,186,.16)}
 .hv-r0 .hv-gr{background:linear-gradient(180deg,#6c727e,#3f434c);border-color:#969ca8}
 
 /* 1: Uncommon — มรกตบรอนซ์ */
 .hv-r1{--hvg:#4caf6a;border-color:#3f8a57;background:linear-gradient(180deg,#16241d 0%,#0e1513 100%);box-shadow:inset 0 0 0 1px rgba(108,214,142,.12),0 3px 10px rgba(0,0,0,.52)}
-.hv-r1::before{border-color:rgba(92,196,125,.24)}
+.hv-card.hv-r1::before{border-color:rgba(92,196,125,.24)}
 .hv-r1 .hv-gr{background:linear-gradient(180deg,#3d9458,#1f5732);border-color:#74d694}
 .hv-r1 .hv-cr{border-color:rgba(116,214,148,.55)}
 
 /* 2: R — ไพลินเหล็กกล้า */
 .hv-r2{--hvg:#3d8bff;border-color:#3a7ae0;background:linear-gradient(180deg,#162138 0%,#0d1120 100%);box-shadow:inset 0 0 0 1px rgba(120,185,255,.16),0 3px 12px rgba(24,78,176,.32)}
-.hv-r2::before{border-color:rgba(95,165,255,.32)}
+.hv-card.hv-r2::before{border-color:rgba(95,165,255,.32)}
 .hv-r2 .hv-gr{background:linear-gradient(180deg,#387ee8,#1a468f);border-color:#84bcff}
 .hv-r2 .hv-cr{border-color:#68acff}
 
 /* 3: SR — อเมทิสต์เงิน */
 .hv-r3{--hvg:#a45cff;border-color:#9452e8;background:linear-gradient(180deg,#251738 0%,#120b1e 100%);box-shadow:inset 0 0 0 1px rgba(208,166,255,.22),0 3px 13px rgba(128,58,220,.38)}
-.hv-r3::before{border-color:rgba(190,136,255,.38)}
+.hv-card.hv-r3::before{border-color:rgba(190,136,255,.38)}
 .hv-r3 .hv-gr{background:linear-gradient(180deg,#8d48e6,#4c1f8a);border-color:#cfa2ff}
 .hv-r3 .hv-cr{border-color:#c894ff;width:9px;height:9px}
 .hv-r3 .hv-stage{border-color:rgba(180,120,255,.28)}
 
 /* 4: SSR — ทองคำโบราณขัดเงา */
 .hv-r4{--hvg:#ff9f1c;border-color:#e59d30;background:linear-gradient(180deg,#322011 0%,#170f0a 100%);box-shadow:inset 0 0 0 1px rgba(255,224,145,.32),0 0 12px rgba(235,148,28,.34),0 4px 12px rgba(0,0,0,.58)}
-.hv-r4::before{border-color:rgba(255,212,118,.48)}
-.hv-r4::after{content:"";position:absolute;top:0;bottom:0;left:0;width:42%;background:linear-gradient(108deg,transparent,rgba(255,232,162,.16),transparent);pointer-events:none;z-index:3;animation:hvSweep 4.8s ease-in-out infinite}
+.hv-card.hv-r4::before{border-color:rgba(255,212,118,.48)}
+.hv-card.hv-r4::after{content:"";position:absolute;top:0;bottom:0;left:0;width:42%;background:linear-gradient(108deg,transparent,rgba(255,232,162,.16),transparent);pointer-events:none;z-index:3;animation:hvSweep 4.8s ease-in-out infinite}
 .hv-r4 .hv-gr{background:linear-gradient(180deg,#d98216,#7a4107);border-color:#ffd878;color:#fff8dc}
 .hv-r4 .hv-cr{border-color:#ffd470;width:10px;height:10px}
-.hv-r4 .hv-stage{border-color:rgba(255,196,88,.38);background:radial-gradient(ellipse 80% 72% at 50% 54%,rgba(220,132,32,.26),rgba(14,8,6,.94) 78%)}
+.hv-r4 .hv-stage{border-color:rgba(255,196,88,.38);background:radial-gradient(ellipse 80% 72% at 50% 50%,rgba(220,132,32,.28),rgba(14,8,6,.94) 78%)}
 .hv-r4 .hv-name{color:#fff2d0}
 
 /* 5: SSR+ — โรสโกลด์ชาดหลวง */
 .hv-r5{--hvg:#ff5d8f;border-color:#e85584;background:linear-gradient(180deg,#3a1527 0%,#170912 100%);box-shadow:inset 0 0 0 1px rgba(255,194,214,.32),0 0 13px rgba(235,68,125,.4),0 4px 12px rgba(0,0,0,.58)}
-.hv-r5::before{border-color:rgba(255,168,198,.5)}
-.hv-r5::after{content:"";position:absolute;top:0;bottom:0;left:0;width:44%;background:linear-gradient(108deg,transparent,rgba(255,196,218,.2),transparent);pointer-events:none;z-index:3;animation:hvSweep 4.2s ease-in-out infinite}
+.hv-card.hv-r5::before{border-color:rgba(255,168,198,.5)}
+.hv-card.hv-r5::after{content:"";position:absolute;top:0;bottom:0;left:0;width:44%;background:linear-gradient(108deg,transparent,rgba(255,196,218,.2),transparent);pointer-events:none;z-index:3;animation:hvSweep 4.2s ease-in-out infinite}
 .hv-r5 .hv-gr{background:linear-gradient(180deg,#cc2d64,#6e1134);border-color:#ff9ec0;color:#fff0f6}
 .hv-r5 .hv-cr{border-color:#ff94ba;width:10px;height:10px}
-.hv-r5 .hv-stage{border-color:rgba(255,120,165,.42);background:radial-gradient(ellipse 80% 72% at 50% 54%,rgba(235,70,130,.28),rgba(16,7,14,.94) 78%)}
+.hv-r5 .hv-stage{border-color:rgba(255,120,165,.42);background:radial-gradient(ellipse 80% 72% at 50% 50%,rgba(235,70,130,.3),rgba(16,7,14,.94) 78%)}
 .hv-r5 .hv-name{color:#ffe6f0}
 
 /* 6: UR — อเวจีทับทิมทอง */
 .hv-r6{--hvg:#ff3b3b;border-color:#f03e44;background:linear-gradient(180deg,#3d1016 0%,#16070a 100%);box-shadow:inset 0 0 0 1px rgba(255,196,130,.36),0 0 15px rgba(240,46,54,.48),0 4px 14px rgba(0,0,0,.62)}
-.hv-r6::before{border-color:rgba(255,186,102,.55)}
-.hv-r6::after{content:"";position:absolute;top:0;bottom:0;left:0;width:46%;background:linear-gradient(108deg,transparent,rgba(255,190,120,.24),transparent);pointer-events:none;z-index:3;animation:hvSweep 3.6s ease-in-out infinite}
+.hv-card.hv-r6::before{border-color:rgba(255,186,102,.55)}
+.hv-card.hv-r6::after{content:"";position:absolute;top:0;bottom:0;left:0;width:46%;background:linear-gradient(108deg,transparent,rgba(255,190,120,.24),transparent);pointer-events:none;z-index:3;animation:hvSweep 3.6s ease-in-out infinite}
 .hv-r6 .hv-gr{background:linear-gradient(180deg,#cf1f2a,#6b0a12);border-color:#ffc478;color:#fff4dc}
 .hv-r6 .hv-cr{border-color:#ffbc68;width:11px;height:11px;filter:drop-shadow(0 0 3px rgba(255,90,60,.8))}
-.hv-r6 .hv-stage{border-color:rgba(255,98,84,.48);background:radial-gradient(ellipse 82% 74% at 50% 52%,rgba(230,45,45,.34),rgba(16,5,9,.95) 78%)}
+.hv-r6 .hv-stage{border-color:rgba(255,98,84,.48);background:radial-gradient(ellipse 82% 74% at 50% 48%,rgba(230,45,45,.34),rgba(16,5,9,.95) 78%)}
 .hv-r6 .hv-stage::before{opacity:.48;animation:hvAura 2.8s ease-in-out infinite}
 .hv-r6 .hv-name{color:#ffe6d6}
 
 /* 7: UR+ — คริสตัลทวิภพแพลตินัม */
 .hv-r7{--hvg:#00d8c8;border-color:#1ed6c5;background:linear-gradient(180deg,#0f2f35 0%,#08141a 100%);box-shadow:inset 0 0 0 1px rgba(205,255,252,.36),0 0 15px rgba(0,206,192,.48),0 4px 14px rgba(0,0,0,.62)}
-.hv-r7::before{border-color:rgba(155,255,246,.55)}
-.hv-r7::after{content:"";position:absolute;top:0;bottom:0;left:0;width:48%;background:linear-gradient(108deg,transparent,rgba(195,255,250,.26),transparent);pointer-events:none;z-index:3;animation:hvSweep 3.3s ease-in-out infinite}
+.hv-card.hv-r7::before{border-color:rgba(155,255,246,.55)}
+.hv-card.hv-r7::after{content:"";position:absolute;top:0;bottom:0;left:0;width:48%;background:linear-gradient(108deg,transparent,rgba(195,255,250,.26),transparent);pointer-events:none;z-index:3;animation:hvSweep 3.3s ease-in-out infinite}
 .hv-r7 .hv-gr{background:linear-gradient(180deg,#0c8f86,#064542);border-color:#a8fff8;color:#ebfffe}
 .hv-r7 .hv-cr{border-color:#96fff6;width:11px;height:11px;filter:drop-shadow(0 0 3px rgba(30,235,218,.85))}
-.hv-r7 .hv-stage{border-color:rgba(70,235,222,.5);background:radial-gradient(ellipse 82% 74% at 50% 52%,rgba(0,210,196,.32),rgba(6,14,19,.95) 78%)}
+.hv-r7 .hv-stage{border-color:rgba(70,235,222,.5);background:radial-gradient(ellipse 82% 74% at 50% 48%,rgba(0,210,196,.32),rgba(6,14,19,.95) 78%)}
 .hv-r7 .hv-stage::before{opacity:.5;animation:hvAura 2.6s ease-in-out infinite}
 .hv-r7 .hv-name{color:#e2fffc}
 
 /* 8: LR — สุริยะจักรพรรดิทองคำขาว */
 .hv-r8{--hvg:#ffd24a;border-color:#ffd04c;background:linear-gradient(180deg,#3f2c0b 0%,#191005 100%);box-shadow:inset 0 0 0 1px rgba(255,250,214,.5),0 0 16px rgba(255,201,58,.55),0 4px 14px rgba(0,0,0,.64)}
-.hv-r8::before{border-color:rgba(255,240,168,.65)}
-.hv-r8::after{content:"";position:absolute;top:0;bottom:0;left:0;width:52%;background:linear-gradient(108deg,transparent,rgba(255,248,200,.34),transparent);pointer-events:none;z-index:3;animation:hvSweep 2.8s ease-in-out infinite}
+.hv-card.hv-r8::before{border-color:rgba(255,240,168,.65)}
+.hv-card.hv-r8::after{content:"";position:absolute;top:0;bottom:0;left:0;width:52%;background:linear-gradient(108deg,transparent,rgba(255,248,200,.34),transparent);pointer-events:none;z-index:3;animation:hvSweep 2.8s ease-in-out infinite}
 .hv-r8 .hv-gr{background:linear-gradient(180deg,#d99a18,#734804);border-color:#fff3b0;color:#fffce6;text-shadow:0 0 6px rgba(255,224,110,.9)}
 .hv-r8 .hv-cr{border-color:#ffef9c;width:12px;height:12px;filter:drop-shadow(0 0 4px rgba(255,210,70,.95))}
-.hv-r8 .hv-stage{border-color:rgba(255,222,115,.58);background:radial-gradient(ellipse 84% 76% at 50% 50%,rgba(255,198,58,.36),rgba(18,11,4,.95) 78%)}
+.hv-r8 .hv-stage{border-color:rgba(255,222,115,.58);background:radial-gradient(ellipse 84% 76% at 50% 48%,rgba(255,198,58,.36),rgba(18,11,4,.95) 78%)}
 .hv-r8 .hv-stage::before{opacity:.55;animation:hvAura 2.3s ease-in-out infinite}
 .hv-r8 .hv-name{color:#fff7d6}
 
 /* 9: LR+ — ปฐมกาลพริซึมดารา */
 .hv-r9{--hvg:#ff58de;border-color:#ff72e4;background:linear-gradient(160deg,#331144 0%,#130c24 52%,#2e1036 100%);animation:hvPrism 4s linear infinite}
-.hv-r9::before{border-color:rgba(255,214,252,.65)}
-.hv-r9::after{content:"";position:absolute;top:0;bottom:0;left:0;width:56%;background:linear-gradient(108deg,transparent,rgba(255,205,250,.32),rgba(165,250,255,.28),transparent);pointer-events:none;z-index:3;animation:hvSweep 2.4s ease-in-out infinite}
+.hv-card.hv-r9::before{border-color:rgba(255,214,252,.65)}
+.hv-card.hv-r9::after{content:"";position:absolute;top:0;bottom:0;left:0;width:56%;background:linear-gradient(108deg,transparent,rgba(255,205,250,.32),rgba(165,250,255,.28),transparent);pointer-events:none;z-index:3;animation:hvSweep 2.4s ease-in-out infinite}
 .hv-r9 .hv-gr{background:linear-gradient(135deg,#9b1ea3,#3635a8);border-color:#ffd0fa;color:#ffffff;text-shadow:0 0 6px rgba(255,140,245,1)}
 .hv-r9 .hv-cr{border-color:#ffd6fa;width:12px;height:12px;filter:drop-shadow(0 0 4px #ff66e0) drop-shadow(0 0 7px #74f4ff)}
-.hv-r9 .hv-stage{border-color:rgba(255,148,238,.58);background:radial-gradient(ellipse 86% 78% at 50% 50%,rgba(225,80,220,.34),rgba(70,150,240,.16) 46%,rgba(14,8,24,.96) 80%)}
+.hv-r9 .hv-stage{border-color:rgba(255,148,238,.58);background:radial-gradient(ellipse 86% 78% at 50% 48%,rgba(225,80,220,.34),rgba(70,150,240,.16) 46%,rgba(14,8,24,.96) 80%)}
 .hv-r9 .hv-stage::before{opacity:.6;animation:hvAura 2s ease-in-out infinite}
 .hv-r9 .hv-name{color:#fff4ff;text-shadow:0 0 6px rgba(255,130,240,.65),0 1px 2px #000}
 
@@ -53245,12 +53259,102 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
   const G=window;
   const RSHORT=['C','UC','R','SR','SSR','SSR+','UR','UR+','LR','LR+'];
   const CACHE=new Map();
+  const SCR=document.createElement('canvas');
+  SCR.width=148; SCR.height=152;
+  const PW=148, PH=152, SW=74, SH=76;
+
+  function getState(){
+    try{ return (typeof S!=='undefined'&&S)?S:(G.S||null); }catch(e){ return null; }
+  }
+  function getWT(k){
+    try{ if(typeof WT!=='undefined'&&WT&&WT[k])return WT[k]; }catch(e){}
+    return (G.WT&&G.WT[k])||['','⚔️'];
+  }
+  function getSN(k){
+    try{ if(typeof SN!=='undefined'&&SN&&SN[k])return SN[k]; }catch(e){}
+    return (G.SN&&G.SN[k])||'';
+  }
+  function getR(r){
+    try{ if(typeof R!=='undefined'&&R&&R[r])return R[r]; }catch(e){}
+    return RSHORT[r]||'C';
+  }
+  function getGR(g){
+    try{ if(typeof GR!=='undefined'&&GR)return GR[g]||'F'; }catch(e){}
+    return 'F';
+  }
+  function getGC(g){
+    try{ if(typeof GC!=='undefined'&&GC)return GC[g]||'#8a8a8a'; }catch(e){}
+    return '#8a8a8a';
+  }
 
   function cacheKey(h){
-    const w=h.eqp&&h.eqp.w!=null?h.eqp.w:'';
-    const a=h.eqp&&h.eqp.a!=null?h.eqp.a:'';
-    const hd=h.eqp&&h.eqp.hd!=null?h.eqp.hd:'';
-    return `${h.id}|${h.r|0}|${h.wp||''}|${w}|${a}|${hd}|${JSON.stringify(h.look||{})}`;
+    const e=h.eqp||{};
+    return `${h.id}|${h.r|0}|${h.aw|0}|${h.race||''}|${e.a||''}|${e.hd||''}|${JSON.stringify(h.look||{})}`;
+  }
+
+  function scanTopY(srcCv){
+    try{
+      const sc=srcCv.getContext('2d');
+      if(!sc)return 68;
+      const d=sc.getImageData(68, 24, 72, 82).data;
+      for(let y=0;y<82;y++){
+        const row=y*72*4;
+        for(let x=0;x<72;x+=2){
+          if(d[row+x*4+3]>24)return 24+y;
+        }
+      }
+    }catch(e){}
+    return 68;
+  }
+
+  function hasPixels(ctx, w, h){
+    try{
+      const d=ctx.getImageData(0,0,w,h).data;
+      for(let i=3;i<d.length;i+=20)if(d[i]>24)return true;
+    }catch(e){ return true; }
+    return false;
+  }
+
+  // วาดภาพหน้าตา+อกฮีโร่แบบครึ่งตัวบนจาก V2H พิกเซลแท้ 2× พร้อมจัดเฟรมอัตโนมัติ (ไม่ตัดหู/เขา/หมวก/ผม)
+  function captureV2H(h){
+    if(!G.V2H||!G.V2H.on||typeof G.V2H.figure!=='function'||G.PX_OFF||!h||!h.look)return null;
+    const pxm=G.PXGAME&&G.PXGAME.PXM;
+    const prevSide=pxm?pxm.side:0;
+    if(pxm)pxm.side=0;
+    let F=null;
+    try{
+      F=G.V2H.figure(h, {wp:null, view:'f', dir:1, __x:104, __y:177, __k:1, __cv:SCR}, performance.now());
+    }catch(e){ F=null; }
+    finally{ if(pxm)pxm.side=prevSide; }
+    if(!F||!F.cv)return 'wait';
+    const topY=scanTopY(F.cv);
+    const srcX=67; // จุดศูนย์กลางร่าง V2H = 56 + OXs(48) = 104 -> 104 - 37 = 67
+    const srcY=Math.min(54, Math.max(30, topY-5));
+    const off=document.createElement('canvas');
+    off.width=PW; off.height=PH;
+    const oc=off.getContext('2d');
+    if(!oc)return null;
+    oc.imageSmoothingEnabled=false;
+    oc.clearRect(0,0,PW,PH);
+    oc.drawImage(F.cv, srcX, srcY, SW, SH, 0, 0, PW, PH);
+    if(!hasPixels(oc, PW, PH))return 'wait';
+    return off;
+  }
+
+  // สำรองกรณีปิด V2H หรือโหลดภาพเก่าไม่สำเร็จหลังรอนาน
+  function captureFallback(h){
+    const off=document.createElement('canvas');
+    off.width=PW; off.height=PH;
+    const oc=off.getContext('2d');
+    if(!oc)return null;
+    oc.imageSmoothingEnabled=false;
+    try{
+      const ar=typeof arOf==='function'?arOf(h):null;
+      if(typeof chibi==='function'){
+        chibi(oc, Math.round(PW/2), 258, 212/22, h, {wp:null, ar, dir:1, view:'f', noDir:1});
+      }
+    }catch(e){}
+    return hasPixels(oc, PW, PH)?off:null;
   }
 
   function renderPortrait(cv, h, retry){
@@ -53258,51 +53362,54 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
     const key=cacheKey(h), hit=CACHE.get(key);
     const ctx=cv.getContext('2d');
     if(!ctx)return;
+    const stage=cv.parentElement;
     ctx.imageSmoothingEnabled=false;
     if(hit){
       ctx.clearRect(0,0,cv.width,cv.height);
-      ctx.drawImage(hit,0,0);
+      ctx.drawImage(hit,0,0,cv.width,cv.height);
+      if(stage)stage.classList.remove('hv-wait');
       return;
     }
-    const off=document.createElement('canvas');
-    off.width=cv.width; off.height=cv.height;
-    const oc=off.getContext('2d');
-    if(!oc)return;
-    oc.imageSmoothingEnabled=false;
-    try{
-      const wp=(typeof wpOf==='function'&&wpOf(h))||h.wp;
-      const ar=typeof arOf==='function'?arOf(h):null;
-      if(typeof chibi==='function')chibi(oc, Math.round(off.width/2), Math.round(off.height-7), 3.6, h, {wp, ar, glow:(h.r|0)>=4, view:'f'});
-    }catch(e){}
-    ctx.clearRect(0,0,cv.width,cv.height);
-    ctx.drawImage(off,0,0);
-    if(G.V2H&&G.V2H_LAST==='wait'){
-      if((retry|0)<16)setTimeout(()=>renderPortrait(cv, h, (retry|0)+1), 160);
-      return;
+    const res=captureV2H(h);
+    if(res==='wait'){
+      if(stage)stage.classList.add('hv-wait');
+      if((retry|0)<65){
+        setTimeout(()=>renderPortrait(cv, h, (retry|0)+1), 180);
+        return;
+      }
     }
-    if(CACHE.size>180)CACHE.clear();
-    CACHE.set(key, off);
+    const off=(res&&res!=='wait')?res:captureFallback(h);
+    if(off){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      ctx.drawImage(off,0,0,cv.width,cv.height);
+      if(stage)stage.classList.remove('hv-wait');
+      if(CACHE.size>200)CACHE.clear();
+      CACHE.set(key, off);
+    }else if((retry|0)<30){
+      if(stage)stage.classList.add('hv-wait');
+      setTimeout(()=>renderPortrait(cv, h, (retry|0)+1), 220);
+    }
   }
 
   function cardHTML(h){
     const r=Math.max(0,Math.min(9,h.r|0));
-    const gr=RSHORT[r]||(G.R&&G.R[r])||'C';
+    const gr=RSHORT[r]||getR(r);
     const locCls=h.hub?'hub':h.bx?'in':'on';
     const locTxt=h.hub?'ลอบบี้รวม':h.bx?'ในคลัง':'ประจำการ';
     const stCls=h.bx?' hv-stored':(h.hub?' hv-hub':' hv-active');
     const starN=Math.max(1,Math.min(5,(h.star|0)||1));
     const stars='★'.repeat(starN)+(starN<5?`<span class="dim">${'★'.repeat(5-starN)}</span>`:'');
     const el=(typeof heroEl==='function'&&typeof EL3!=='undefined')?EL3[heroEl(h)]:null;
-    const elHtml=el?`<span class="hv-el" style="border-color:${el[2]}66;color:${el[2]}" title="ธาตุ${el[0]}">${el[1]}</span>`:'';
-    const wt=G.WT&&G.WT[h.wp]?G.WT[h.wp]:['','⚔️'];
+    const elHtml=el?`<span class="hv-el" style="--hve:${el[2]}55;border-color:${el[2]}88;color:${el[2]}" title="ธาตุ${el[0]}">${el[1]}</span>`:'';
+    const wt=getWT(h.wp);
     const wg=Math.max(0,Math.min(6,h.wg|0));
     const sg=Math.max(0,Math.min(6,h.sg|0));
-    const jobNm=(G.SN&&G.SN[h.sk])||'';
+    const jobNm=getSN(h.sk);
     const pwStr=typeof fmtN==='function'?fmtN(Math.round(tpw(h))):Math.round(tpw(h));
     const htHtml=(G.HTAL&&typeof G.HTAL.badge==='function')?G.HTAL.badge(h,{card:1}):'';
     const crHtml=r>=1?'<i class="hv-cr tl"></i><i class="hv-cr tr"></i><i class="hv-cr bl"></i><i class="hv-cr br"></i>':'';
     const nm=typeof esc==='function'?esc(h.n):String(h.n||'');
-    return `<div class="hv-card hv-r${r}${stCls}" onclick="dId=${h.id};refresh()" role="button" tabindex="0">${crHtml}<div class="hv-top"><span class="hv-gr">${gr}</span><span class="hv-loc ${locCls}">${locTxt}</span></div><div class="hv-stage">${h.lk?'<span class="hv-lk" title="ล็อกอยู่">🔒</span>':''}${elHtml}<canvas class="hv-cv" data-hid="${h.id}" width="96" height="106"></canvas><span class="hv-lv">Lv.${h.lv||1}</span><span class="hv-wp" title="${wt[0]} เกรด ${GR[wg]}">${wt[1]}<b style="color:${GC[wg]}">${GR[wg]}</b></span></div><div class="hv-stars">${stars}</div><div class="hv-info"><div class="hv-name">${nm}</div><div class="hv-sub"><span class="hv-job"><i class="hv-jg" style="background:${GC[sg]}">${GR[sg]}</i>${jobNm}</span><span class="hv-pw">⚔️${pwStr}</span></div></div>${htHtml?`<div class="hv-ht">${htHtml}</div>`:''}</div>`;
+    return `<div class="hv-card hv-r${r}${stCls}" onclick="dId=${h.id};refresh()" role="button" tabindex="0">${crHtml}<div class="hv-top"><span class="hv-gr">${gr}</span><span class="hv-loc ${locCls}">${locTxt}</span></div><div class="hv-stage hv-wait">${h.lk?'<span class="hv-lk" title="ล็อกอยู่">🔒</span>':''}${elHtml}<canvas class="hv-cv" data-hid="${h.id}" width="${PW}" height="${PH}"></canvas><span class="hv-lv">Lv.${h.lv||1}</span><span class="hv-wp" title="${wt[0]} เกรด ${getGR(wg)}">${wt[1]}<b style="color:${getGC(wg)}">${getGR(wg)}</b></span></div><div class="hv-stars">${stars}</div><div class="hv-info"><div class="hv-name">${nm}</div><div class="hv-sub"><span class="hv-job"><i class="hv-jg" style="background:${getGC(sg)}">${getGR(sg)}</i>${jobNm}</span><span class="hv-pw">⚔️${pwStr}</span></div></div>${htHtml?`<div class="hv-ht">${htHtml}</div>`:''}</div>`;
   }
 
   function grid(list){
@@ -53310,18 +53417,32 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
   }
 
   function draw(root){
-    if(!root||!G.S||!Array.isArray(G.S.h))return;
+    const st=getState();
+    if(!root||!st||!Array.isArray(st.h))return;
     const cvs=root.querySelectorAll('canvas.hv-cv[data-hid]');
     if(!cvs.length)return;
     const byId=new Map();
-    for(const h of G.S.h)byId.set(h.id, h);
+    for(const h of st.h)byId.set(h.id, h);
     cvs.forEach(cv=>{
       const h=byId.get(+cv.dataset.hid);
       if(h)renderPortrait(cv, h, 0);
     });
   }
 
-  G.HV63={grid, draw, clearCache:()=>CACHE.clear()};
+  // วาดภาพหน้าตาฮีโร่ในหน้าข้อมูลฮีโร่ (#dm) อัตโนมัติทุกครั้งที่เปิดหรืออัปเดตอุปกรณ์
+  if(typeof dmUI==='function'){
+    const _dm0=dmUI;
+    dmUI=function(){
+      const r=_dm0.apply(this,arguments);
+      try{
+        const d=document.getElementById('dm');
+        if(d&&!d.hidden)draw(d);
+      }catch(e){}
+      return r;
+    };
+  }
+
+  G.HV63={grid, draw, renderPortrait, clearCache:()=>CACHE.clear()};
 })();
 </script>
 <script src="htalent.js?v=29063"></script>
