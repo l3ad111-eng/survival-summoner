@@ -1791,7 +1791,7 @@ function setBoxSort(k,d){if(HSORT_OPTS.some(x=>x[0]===k))bs=k;bd=d<0?-1:1;try{lo
 function sortBoxHeroes(list,key,dir){const d=dir<0?-1:1,pm=new Map();for(const h of list)pm.set(h.id,tpw(h)||0);const val=(h,k)=>k==='pw'?(pm.get(h.id)||0):k==='sg'?(h.sg||0):k==='wg'?(h.wg||0):k==='lv'?(h.lv||1):(h.r||0);return list.slice().sort((a,b)=>{const p=(val(b,key)-val(a,key))*d;if(p)return p;return (b.r||0)-(a.r||0)||((pm.get(b.id)||0)-(pm.get(a.id)||0))||(b.sg||0)-(a.sg||0)||(b.wg||0)-(a.wg||0)||(b.lv||1)-(a.lv||1)||(a.id||0)-(b.id||0)})}
 function vHeroes(){const A=act().sort((a,b)=>b.r-a.r||b.sg-a.sg),allB=box(),allH=S.h.filter(h=>!h.dead),low=A.length>3?lowU(A):null;
 let o=`<div class="seg"><button class="btn ${sub==='act'?'':'g'}" onclick="sub='act';refresh()">🏰 ประจำการ ${A.length}/${cap()}</button><button class="btn ${sub==='box'?'':'g'}" onclick="sub='box';refresh()">📦 คลังฮีโร่ ${allB.length}/${bcap()}</button></div>`;
-if(sub==='act')return o+`<div class="card row hact"><span class="lg hai">ว่างงาน ${A.filter(h=>!h.job&&!h.trn).length} คน · สูญเสียถาวร ${S.dead} คน</span><button class="btn s" onclick="openWorkers()">จัดการคนงาน</button><button class="btn s" onclick="autoJob()">จัดงานอัตโนมัติ</button><button class="btn s eqb eqb-in" onclick="autoEqAll()" title="สวมอุปกรณ์อัตโนมัติให้ฮีโร่ประจำการทุกคน"><svg class="eqic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 3.2L3.5 5.6v5.2c0 4.3 2.6 7.8 6 9.5 3.4-1.7 6-5.2 6-9.5V5.6l-6-2.4z" fill="rgba(95,78,138,.45)" stroke="#dcd2f5" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 5.4v12.4M5.4 9.5h8.2" stroke="rgba(220,210,245,.45)" stroke-width="1.1"/><path d="M19 16.5V7.5M15.8 10.6L19 7.2l3.2 3.4" stroke="#4ef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>สวมทั้งหมด</span></button><button class="btn g s eqb eqb-out" onclick="unEqAll()" title="ถอดอุปกรณ์ฮีโร่ประจำการทุกคน"><svg class="eqic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 3.2L3.5 5.6v5.2c0 4.3 2.6 7.8 6 9.5 3.4-1.7 6-5.2 6-9.5V5.6l-6-2.4z" fill="rgba(120,62,78,.4)" stroke="#dcd2f5" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 5.4v12.4M5.4 9.5h8.2" stroke="rgba(220,210,245,.45)" stroke-width="1.1"/><path d="M19 7.5v9M15.8 13.4L19 16.8l3.2-3.4" stroke="#ff5a68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ถอดทั้งหมด</span></button><button class="btn g s" onclick="boxIdle()">เก็บคนว่างงาน</button></div>`+A.map(h=>heroCard(h,low)).join('');
+if(sub==='act'){if(A.length&&window.HV63){setTimeout(()=>{try{window.HV63.draw($('pn'))}catch(e){}},0);requestAnimationFrame(()=>{try{window.HV63.draw($('pn'))}catch(e){}})}return o+`<div class="card row hact"><span class="lg hai">ว่างงาน ${A.filter(h=>!h.job&&!h.trn).length} คน · สูญเสียถาวร ${S.dead} คน</span><button class="btn s" onclick="openWorkers()">จัดการคนงาน</button><button class="btn s" onclick="autoJob()">จัดงานอัตโนมัติ</button><button class="btn s eqb eqb-in" onclick="autoEqAll()" title="สวมอุปกรณ์อัตโนมัติให้ฮีโร่ประจำการทุกคน"><svg class="eqic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 3.2L3.5 5.6v5.2c0 4.3 2.6 7.8 6 9.5 3.4-1.7 6-5.2 6-9.5V5.6l-6-2.4z" fill="rgba(95,78,138,.45)" stroke="#dcd2f5" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 5.4v12.4M5.4 9.5h8.2" stroke="rgba(220,210,245,.45)" stroke-width="1.1"/><path d="M19 16.5V7.5M15.8 10.6L19 7.2l3.2 3.4" stroke="#4ef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>สวมทั้งหมด</span></button><button class="btn g s eqb eqb-out" onclick="unEqAll()" title="ถอดอุปกรณ์ฮีโร่ประจำการทุกคน"><svg class="eqic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 3.2L3.5 5.6v5.2c0 4.3 2.6 7.8 6 9.5 3.4-1.7 6-5.2 6-9.5V5.6l-6-2.4z" fill="rgba(120,62,78,.4)" stroke="#dcd2f5" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 5.4v12.4M5.4 9.5h8.2" stroke="rgba(220,210,245,.45)" stroke-width="1.1"/><path d="M19 7.5v9M15.8 13.4L19 16.8l3.2-3.4" stroke="#ff5a68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ถอดทั้งหมด</span></button><button class="btn g s" onclick="boxIdle()">เก็บคนว่างงาน</button></div>`+(window.ST66?window.ST66.view(A,low):A.map(h=>heroCard(h,low)).join(''))}
 const talN=allH.filter(h=>h.ht&&h.ht.length).length;
 const pool=allH.filter(h=>{if(bstat==='act')return !h.bx&&!h.hub;if(bstat==='box')return !!h.bx;if(bstat==='tal')return !!(h.ht&&h.ht.length);return true});
 const B=HSORT_ON?sortBoxHeroes(pool.filter(h=>(!bf||h.sk===bf)&&(!bw||h.wp===bw)),bs,bd):pool.filter(h=>!bf||h.sk===bf).sort((a,b)=>b.r-a.r||b.sg-a.sg);
@@ -53570,6 +53570,596 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
   }
 
   G.HV63={grid, draw, renderPortrait, clearCache:()=>CACHE.clear()};
+})();
+</script>
+<!-- ===== ST66: การ์ดประจำการแยกตามความถนัดงานล็อบบี้ + หมวดหมู่อาคาร + ภาพหน้าตา V2H ===== -->
+<style id="st66-css">
+.st-wrap{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.st-catbar{display:flex;flex-wrap:wrap;gap:4px;padding:6px 7px;border-radius:7px;background:linear-gradient(180deg,#1d1628,#120d1a);border:1px solid #3c2f4d;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.st-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:5px;border:1px solid #3c304e;background:#161020;color:#b8acc8;font:600 11.5px/1.2 var(--fh,Sarabun,sans-serif);cursor:pointer;transition:border-color .15s,background .15s,color .15s;white-space:nowrap}
+.st-pill b{font-weight:700;opacity:.92}
+.st-pill:hover{border-color:#6d588a;color:#eee4fa}
+.st-pill.on{background:linear-gradient(180deg,#3d2c1b,#22170e);border-color:#d49c46;color:#ffe6b0;box-shadow:0 0 8px rgba(212,156,70,.24)}
+.st-pill.idle-hi{border-color:#9e6a2a;color:#ffca78}
+.st-pill.idle-hi.on{background:linear-gradient(180deg,#4c3114,#29190a);border-color:#f5a638;color:#fff0c8}
+.st-pill.empty{opacity:.65}
+.st-grp{display:flex;flex-direction:column;gap:6px}
+.st-ghd{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:7px;background:linear-gradient(180deg,#251d32,#150f20);border:1px solid #48385c;cursor:pointer;user-select:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 6px rgba(0,0,0,.35)}
+.st-ghd.is-idle{border-color:#7d5528;background:linear-gradient(180deg,#2a1f16,#17110d)}
+.st-ghd.is-trn{border-color:#3d5a7a;background:linear-gradient(180deg,#182334,#0f1520)}
+.st-ghd.is-empty{opacity:.76;background:linear-gradient(180deg,#1b1724,#120f19);border-style:dashed;border-color:#3a3147}
+.st-ghd-ic{font-size:17px;line-height:1;flex:none}
+.st-ghd-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.st-ghd-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.st-ghd-nm{font:700 13.5px/1.2 var(--fh,Sarabun,sans-serif);color:#f3e6d0}
+.st-ghd-lv{font:600 10.5px/1 var(--fh,Sarabun,sans-serif);color:#cbb6dc;background:rgba(120,96,155,.22);border:1px solid rgba(160,136,196,.3);padding:2px 5px;border-radius:4px}
+.st-ghd-cnt{font:700 11px/1 var(--fh,Sarabun,sans-serif);color:#e9d6ff;background:rgba(255,255,255,.07);padding:2px 6px;border-radius:4px}
+.st-ghd-fit{font:600 10.5px/1 var(--fh,Sarabun,sans-serif);color:#ffd478;background:rgba(240,165,40,.14);border:1px solid rgba(240,165,40,.32);padding:2px 5px;border-radius:4px}
+.st-ghd-efx{font:500 11px/1.35 var(--fh,Sarabun,sans-serif);color:#bfb2d0;display:flex;flex-wrap:wrap;gap:4px 8px}
+.st-ghd-tag{display:inline-flex;align-items:center;gap:3px;color:#ffdca0;background:rgba(218,158,66,.13);border:1px solid rgba(218,158,66,.3);padding:1px 6px;border-radius:4px;font-size:10.5px}
+.st-ghd-tag.muted{color:#a8aab6;background:rgba(130,134,148,.12);border-color:rgba(130,134,148,.28)}
+.st-ghd-chv{font-size:12px;color:#a896be;flex:none;margin-left:auto;transition:transform .16s}
+.st-grp.fold .st-ghd-chv{transform:rotate(-90deg)}
+.st-grp.fold .st-list{display:none}
+.st-list{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:740px){.st-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== การ์ดประจำการแยก — สีและกรอบตามความถนัดงานล็อบบี้ ===== */
+.st-card{position:relative;display:flex;flex-direction:column;gap:7px;padding:9px 10px;border-radius:9px;border:1.5px solid var(--stb,#585c66);background:linear-gradient(180deg,var(--stbg1,#1f1c28) 0%,var(--stbg2,#110f17) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.045),0 3px 10px rgba(0,0,0,.48);overflow:hidden}
+.st-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 45% at 18% 0%,var(--stg,transparent) 0%,transparent 72%);opacity:var(--stgo,.2);z-index:0}
+.st-card>*{position:relative;z-index:1}
+
+/* มุมประดับกอธิคตามเกรดความถนัดงาน */
+.st-cr{position:absolute;width:10px;height:10px;pointer-events:none;z-index:2;border-color:var(--stc,transparent);border-style:solid;border-width:0;opacity:.92}
+.st-cr.tl{top:2px;left:2px;border-top-width:2px;border-left-width:2px;border-top-left-radius:4px}
+.st-cr.tr{top:2px;right:2px;border-top-width:2px;border-right-width:2px;border-top-right-radius:4px}
+.st-cr.bl{bottom:2px;left:2px;border-bottom-width:2px;border-left-width:2px;border-bottom-left-radius:4px}
+.st-cr.br{bottom:2px;right:2px;border-bottom-width:2px;border-right-width:2px;border-bottom-right-radius:4px}
+
+/* แสงวิ่งโลหะสำหรับความถนัด A และ S */
+@keyframes stSweep{0%{transform:translateX(-140%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+.st-card.st-sheen::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;z-index:1;background:linear-gradient(90deg,transparent,var(--stsh,rgba(255,220,140,.13)),transparent);animation:stSweep 5.2s ease-in-out infinite}
+
+/* เกรดความถนัดงานล็อบบี้: ไร้ความสามารถ (สีเทาหม่น) + F(0) ถึง S(6) */
+.st-none{--stb:#50535c;--stc:transparent;--stg:transparent;--stgo:0;--stbg1:#1c1d21;--stbg2:#121316;--stjb:#292b31;--stjbd:#525660;--stjt:#9ea2ae;--stpb:#4e515a;--stpg:transparent;box-shadow:inset 0 0 0 1px rgba(160,165,178,.07),0 2px 8px rgba(0,0,0,.46)}
+.st-none .st-por .hv-cv{filter:saturate(.72) brightness(.92)}
+.st-g0{--stb:#727885;--stc:#8f96a6;--stg:rgba(145,152,168,.26);--stgo:.2;--stbg1:#202129;--stbg2:#121218;--stjb:#272933;--stjbd:#757b8a;--stjt:#d0d5e0;--stpb:#777e8d;--stpg:rgba(145,152,168,.25)}
+.st-g1{--stb:#9c744c;--stc:#c49464;--stg:rgba(176,128,80,.32);--stgo:.24;--stbg1:#261d17;--stbg2:#130e0b;--stjb:#312217;--stjbd:#a67b50;--stjt:#edd0af;--stpb:#a67b50;--stpg:rgba(180,130,82,.3)}
+.st-g2{--stb:#439e62;--stc:#66cf89;--stg:rgba(68,168,104,.34);--stgo:.26;--stbg1:#16261d;--stbg2:#0c1510;--stjb:#173021;--stjbd:#4ab06d;--stjt:#baf2cb;--stpb:#4ab06d;--stpg:rgba(70,175,108,.34)}
+.st-g3{--stb:#3b86f2;--stc:#72b2ff;--stg:rgba(61,139,255,.38);--stgo:.3;--stbg1:#142138;--stbg2:#0b111f;--stjb:#152846;--stjbd:#4692ff;--stjt:#c6e0ff;--stpb:#4692ff;--stpg:rgba(61,139,255,.38);box-shadow:inset 0 0 0 1px rgba(114,178,255,.12),0 0 10px rgba(61,139,255,.16),0 3px 10px rgba(0,0,0,.5)}
+.st-g4{--stb:#a35cff;--stc:#c996ff;--stg:rgba(164,92,255,.42);--stgo:.32;--stbg1:#231638;--stbg2:#110a1d;--stjb:#2c1947;--stjbd:#ad6aff;--stjt:#e3ccff;--stpb:#ad6aff;--stpg:rgba(164,92,255,.42);box-shadow:inset 0 0 0 1px rgba(201,150,255,.16),0 0 12px rgba(164,92,255,.22),0 3px 10px rgba(0,0,0,.52)}
+.st-g4 .st-cr{width:12px;height:12px}
+.st-g5{--stb:#e89b24;--stc:#ffd478;--stg:rgba(245,168,42,.48);--stgo:.36;--stbg1:#302010;--stbg2:#160f08;--stjb:#3e270f;--stjbd:#f2a830;--stjt:#ffe5a8;--stpb:#f0a62d;--stpg:rgba(245,168,42,.48);--stsh:rgba(255,220,132,.14);box-shadow:inset 0 0 0 1px rgba(255,212,120,.2),0 0 14px rgba(240,160,36,.26),0 3px 12px rgba(0,0,0,.56)}
+.st-g5 .st-cr{width:13px;height:13px}
+.st-g6{--stb:#f04452;--stc:#ffb668;--stg:rgba(255,66,78,.52);--stgo:.4;--stbg1:#381219;--stbg2:#15070a;--stjb:#4a131c;--stjbd:#ff5560;--stjt:#ffd6c8;--stpb:#ff505c;--stpg:rgba(255,72,82,.52);--stsh:rgba(255,190,120,.16);box-shadow:inset 0 0 0 1px rgba(255,182,104,.24),0 0 16px rgba(255,64,78,.32),0 3px 12px rgba(0,0,0,.6)}
+.st-g6 .st-cr{width:14px;height:14px}
+
+/* ส่วนบนการ์ด: ภาพหน้าตาฮีโร่ V2H + ข้อมูลตัวละคร + ป้ายความถนัดงาน */
+.st-head{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.st-por{position:relative;flex:none;width:62px;height:64px;border-radius:7px;border:1.5px solid var(--stpb,#5a5d66);background:radial-gradient(ellipse 78% 72% at 50% 48%,var(--stpg,rgba(80,76,94,.24)),rgba(10,8,15,.95) 82%);box-shadow:inset 0 0 8px rgba(0,0,0,.68),0 0 8px var(--stpg,transparent);overflow:hidden;cursor:pointer}
+@media(min-width:520px){.st-por{width:66px;height:68px}}
+.st-por .hv-cv{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.st-por-lv{position:absolute;left:2px;bottom:2px;padding:1px 4px;border-radius:3px;background:rgba(8,6,14,.84);border:1px solid rgba(255,255,255,.16);color:#f3e8d8;font:700 9.5px/1.1 var(--fh,Sarabun,sans-serif);pointer-events:none}
+.st-por-lk{position:absolute;left:2px;top:2px;font-size:10px;line-height:1;filter:drop-shadow(0 1px 2px #000);pointer-events:none}
+.st-por-el{position:absolute;right:2px;top:2px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:rgba(10,8,18,.82);border:1px solid rgba(255,255,255,.22);font-size:10px;line-height:1;pointer-events:none}
+
+.st-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.st-r1{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.st-nm{font:700 14.5px/1.15 var(--fh,Sarabun,sans-serif);color:#fbf3e4;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.st-nm:hover{text-decoration:underline}
+.st-rar{font:800 10px/1.1 Kanit,var(--fh,sans-serif);padding:2px 5px;border-radius:4px;color:#120d16;letter-spacing:.2px;flex:none}
+.st-jbadge{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:5px;background:var(--stjb,#2a2634);border:1px solid var(--stjbd,#6a5e7e);color:var(--stjt,#ece2f8);font:700 11px/1.15 var(--fh,Sarabun,sans-serif);white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.st-jbadge .st-jg{display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 3px;border-radius:3px;font:800 10px/1 Kanit,sans-serif;color:#110d14}
+.st-none .st-jbadge .st-jg{background:#5c606b!important;color:#d6d8e0!important}
+.st-sub{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;font:500 11.5px/1.3 var(--fh,Sarabun,sans-serif);color:#b6aac6}
+.st-loy{display:inline-flex;align-items:center;gap:4px}
+.st-lbar{width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.11);overflow:hidden;display:inline-block;vertical-align:middle}
+.st-lbar i{display:block;height:100%;background:linear-gradient(90deg,#c96444,#e8b44c,#5fd18a);border-radius:99px}
+.st-chips{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;margin-top:1px}
+.st-chips .chip,.st-chips .tag{font-size:10.5px!important;padding:1px 5px!important}
+.st-warn{font:600 11px/1.3 var(--fh,Sarabun,sans-serif);color:#ff7d88}
+
+/* กล่องรายละเอียดงานล็อบบี้แบบครบทุกค่า */
+.st-jbox{display:flex;flex-direction:column;gap:4px;padding:7px 8px;border-radius:6px;background:rgba(8,6,14,.62);border:1px solid rgba(255,255,255,.08)}
+.st-jbox.is-fit{border-color:rgba(240,180,70,.28);background:linear-gradient(180deg,rgba(44,30,14,.38),rgba(10,8,15,.68))}
+.st-jbox.is-unfit{border-color:rgba(165,112,126,.28);background:rgba(18,14,20,.68)}
+.st-none .st-jbox{border-color:rgba(130,134,148,.22);background:rgba(12,13,16,.66)}
+.st-jtop{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.st-match{font:700 11.5px/1.2 var(--fh,Sarabun,sans-serif)}
+.st-match.fit{color:#ffd678}
+.st-match.unfit{color:#c49ca6}
+.st-none .st-match.unfit{color:#9ca0ac}
+.st-match.trn{color:#86c8ff}
+.st-match.idle{color:#c0b4d0}
+.st-pills{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.st-mp{font:600 10.5px/1.1 var(--fh,Sarabun,sans-serif);padding:2px 5px;border-radius:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);color:#d8cee6}
+.st-mp.good{color:#8cf0b2;border-color:rgba(88,204,132,.32);background:rgba(40,110,68,.2)}
+.st-mp.warn{color:#ffc56b;border-color:rgba(235,168,62,.35);background:rgba(120,76,18,.22)}
+.st-mp.bad{color:#ff8a94;border-color:rgba(230,86,98,.38);background:rgba(130,28,38,.25)}
+.st-jlines{display:flex;flex-direction:column;gap:2px;font:500 11.5px/1.38 var(--fh,Sarabun,sans-serif);color:#e4daf0}
+.st-jline-sub{color:#b3a8c4;font-size:11px}
+.st-jline-hint{color:#b89ea8;font-size:10.5px}
+.st-none .st-jline-hint{color:#8e93a0}
+
+/* หลอดความคืบหน้าและเวลานับถอยหลังสด */
+.st-prog{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.st-proglbl{display:flex;align-items:center;justify-content:space-between;gap:6px;font:600 10.5px/1.2 var(--fh,Sarabun,sans-serif);color:#d8cbb0}
+.st-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.07)}
+.st-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c8762a,#f5b84b);transition:width .35s linear}
+.st-bar.trn i{background:linear-gradient(90deg,#2d78c8,#6cc8ff)}
+.st-none .st-bar i{background:linear-gradient(90deg,#5b606c,#888e9c)}
+
+/* แถบควบคุมล่างการ์ด */
+.st-foot{display:flex;align-items:center;gap:6px}
+.st-foot select{flex:1;min-width:0;padding:6px 8px;font-size:12.5px;border-radius:6px}
+.st-foot .btn{padding:6px 9px!important;font-size:12.5px!important;flex:none}
+.st-empty-msg{text-align:center;padding:16px 10px;color:#a89cbe;font-size:12.5px}
+</style>
+<script id="st66-js">
+(function(){
+  const G=window;
+  const RSHORT=['C','UC','R','SR','SSR','SSR+','UR','UR+','LR','LR+'];
+  const BORD=['lobby','store','inn','restaurant','smith','mine','infirmary'];
+  const LCP=[3,4,5,6,7,8,10];
+  const TR_CO={c0:'ฝึกเบา',c1:'ฝึกหนัก',c2:'ค่ายฝึกนักรบ',c3:'ฝึกนรกกลางคืน'};
+  const ST={cat:'all', fold:{}};
+
+  const getS=()=>{try{return (typeof S!=='undefined'&&S)?S:(G.S||null)}catch(e){return null}};
+  const getBL=k=>{try{if(typeof BL!=='undefined'&&BL&&BL[k])return BL[k]}catch(e){}return (G.BL&&G.BL[k])||[k,'🏛️',null]};
+  const getSN=k=>{try{if(typeof SN!=='undefined'&&SN&&SN[k])return SN[k]}catch(e){}return (G.SN&&G.SN[k])||k||''};
+  const getSD=k=>{try{if(typeof SD!=='undefined'&&SD&&SD[k])return SD[k]}catch(e){}return (G.SD&&G.SD[k])||''};
+  const getGR=i=>{try{if(typeof GR!=='undefined'&&GR)return GR[i]||'F'}catch(e){}return ['F','E','D','C','B','A','S'][i]||'F'};
+  const getGC=i=>{try{if(typeof GC!=='undefined'&&GC)return GC[i]||'#8a8a8a'}catch(e){}return ['#8a8a8a','#a0784e','#4caf6a','#3d8bff','#a45cff','#ff9f1c','#ff3b3b'][i]||'#8a8a8a'};
+  const getGA=i=>{try{if(typeof GA!=='undefined'&&GA)return GA[i]||1}catch(e){}return [.6,.8,1,1.3,1.7,2.3,3.2][i]||1};
+  const getGS=i=>{try{if(typeof GS!=='undefined'&&GS)return GS[i]||1}catch(e){}return [.6,.75,.9,1,1.2,1.45,1.8][i]||1};
+  const getRC=r=>{try{if(typeof RC!=='undefined'&&RC)return RC[r]||'#9aa0a6'}catch(e){}return '#9aa0a6'};
+  const getTN=k=>{try{if(typeof TN!=='undefined'&&TN&&TN[k])return TN[k]}catch(e){}return k||''};
+  const getKT=k=>{try{if(typeof KT!=='undefined'&&KT)return !!KT[k]}catch(e){}return false};
+  const getTMod=h=>{try{if(typeof T==='function'){const t=T(h);if(t&&typeof t[5]==='number')return t[5]}}catch(e){}return 1};
+  const getEsc=s=>{try{if(typeof esc==='function')return esc(s)}catch(e){}return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))};
+  const getN=n=>{try{if(typeof fmtN==='function')return fmtN(n)}catch(e){}return String(n)};
+  const getSlots=k=>{try{if(typeof slots==='function')return slots(k)}catch(e){}return 1};
+  const getFit=(h,k)=>{try{if(typeof fitJ==='function')return !!fitJ(h,k)}catch(e){}return h&&h.sk===k};
+  const getAct=()=>{try{if(typeof act==='function')return act()}catch(e){}const st=getS();return st&&Array.isArray(st.h)?st.h.filter(x=>!x.dead&&!x.bx&&!x.hub):[]};
+
+  function fDur(ms){
+    const s=Math.max(0,Math.ceil(ms/1000)), m=Math.floor(s/60), h=Math.floor(m/60), rm=m%60;
+    if(h>0)return rm?`${h} ชม. ${rm} นาที`:`${h} ชม.`;
+    if(m>0)return `${m} นาที`;
+    return `${s} วิ`;
+  }
+  function pctW(p){return Math.max(0,Math.min(100,(p||0)*100)).toFixed(1)}
+
+  function jobChance(h, k){
+    const PC=[10,16,23,31,41,52,65];
+    const fit=getFit(h,k);
+    if(k==='inn'&&!fit)return 0;
+    return fit?(PC[h.sg|0]||10):3;
+  }
+
+  function bldSummary(k, list){
+    const jpt=G.JPT?G.JPT(k):0;
+    const tags=[];
+    if(jpt>0)tags.push(`แต้มงาน ${jpt}`);
+    try{
+      if(k==='lobby'){
+        const g=G.LBG?G.LBG():0;
+        const c=G.LBX?G.LBX():0;
+        const d=G.J12G?Math.round(G.J12G()*100):0;
+        if(g>0)tags.push(`🪙 +${getN(g)}/รอบ`);
+        if(c>0)tags.push(`📦 คลัง +${c}`);
+        if(d>0)tags.push(`🛡️ ป้องกัน +${d}%`);
+      }else if(k==='store'){
+        const sb=G.STB?Math.round(G.STB()*100):0;
+        const cp=G.J12CAP?G.J12CAP():0;
+        if(sb>0)tags.push(`⚡ เร่งงาน +${sb}%`);
+        if(cp>0)tags.push(`📦 คลัง +${cp}`);
+      }else if(k==='restaurant'){
+        if(jpt>0)tags.push(`🍳 ครัวอัตโนมัติ ${(jpt*0.5).toFixed(1)} จาน/ชม.`);
+      }else if(k==='inn'){
+        if(jpt>0)tags.push(`🍺 บาร์อัตโนมัติ ${(jpt*0.3).toFixed(1)} ชิ้น/ชม. · ที่นั่ง ${jpt}/ชม.`);
+      }else if(k==='smith'){
+        if(G.SMB){
+          const b=G.SMB(null);
+          if(b&&b.n>0)tags.push(`🔨 ลดตีพลาด -${Math.round(b.fl*100)}% · ลดแตก -${(b.br*100).toFixed(1)}%`);
+        }
+      }else if(k==='mine'){
+        if(jpt>0)tags.push(`🌱 เร่งฟาร์ม +${Math.round(4*jpt)}%`);
+      }else if(k==='infirmary'){
+        const d=G.J12D?(G.J12D()*100).toFixed(1):0;
+        const r=G.J12R?Math.round(G.J12R()*100):0;
+        if(+d>0||r>0)tags.push(`🛡️ ลดตายหอคอย -${d}% · 💚 ฟื้น +${r}%`);
+      }
+      if(G.JC13dur&&['lobby','store','inn','restaurant','smith','infirmary'].includes(k)){
+        const D=G.JC13dur(k);
+        if(D>0)tags.push(`⏱️ รอบละ ${fDur(D)}`);
+      }
+    }catch(e){}
+    if(!list.length)return '<span class="st-ghd-tag muted">ยังไม่มีคนทำงาน</span>';
+    if(!tags.length)return '<span class="st-ghd-tag muted">ไม่มีผลผลิตพิเศษ</span>';
+    return tags.map(t=>`<span class="st-ghd-tag">${t}</span>`).join('');
+  }
+
+  function buildJobDetails(h){
+    const now=Date.now();
+    // 1) กำลังฝึกในโรงฝึก
+    if(h.trn){
+      const cn=TR_CO[h.trn.c]||'กำลังฝึก';
+      const tot=Math.max(1,(h.trn.t1||now)-(h.trn.t0||now));
+      const p=Math.max(0,Math.min(1,(now-(h.trn.t0||now))/tot));
+      const done=!!(h.trn.done||now>=(h.trn.t1||0));
+      const rem=done?'เสร็จแล้ว':fDur((h.trn.t1||now)-now);
+      return `<div class="st-jbox">
+        <div class="st-jtop">
+          <span class="st-match trn">🥋 กำลังฝึก · ${getEsc(cn)}</span>
+          <div class="st-pills">
+            ${done?`<button class="btn s" style="padding:2px 8px!important;font-size:11px!important" onclick="TRclaim(${h.id})">🎁 รับฮีโร่</button>`:`<button class="btn g s" style="padding:2px 7px!important;font-size:10.5px!important" onclick="openTrain(${h.id})">เปิดโรงฝึก</button>`}
+          </div>
+        </div>
+        <div class="st-prog">
+          <div class="st-proglbl"><span>${done?'✅ ฝึกเสร็จพร้อมรับผลฝึก':'กำลังซ้อมในโรงฝึก'}</span><span data-trl="${h.id}">${rem}</span></div>
+          <div class="st-bar trn"><i data-trc="${h.id}" style="width:${pctW(p)}%"></i></div>
+        </div>
+      </div>`;
+    }
+
+    const k=h.job;
+    const sg=Math.max(0,Math.min(6,h.sg|0));
+    const isNone=h.sk==='none';
+
+    // 2) ว่างงาน
+    if(!k){
+      let hint='';
+      if(isNone){
+        hint=`ไร้ความสามารถ (พรสวรรค์แฝงเกรด ${getGR(sg)}) · ส่งลงงานได้แต้มงานพื้นฐาน +1`;
+      }else if(BL&&BL[h.sk]){
+        const b=getBL(h.sk);
+        hint=`★ เหมาะกับ: <b>${b[1]} ${b[0]}</b> · ผลผลิต ×${getGA(sg)} · ความเร็ว ×${getGS(sg)}`;
+      }else{
+        hint=`⚔️ ${getSD(h.sk)||'สายต่อสู้'} · ส่งฝึกที่โรงฝึกหรือช่วยงานเสริมในล็อบบี้ได้`;
+      }
+      return `<div class="st-jbox">
+        <div class="st-jtop">
+          <span class="st-match idle">💤 ว่างงาน (ยังไม่ได้มอบหมายอาคาร)</span>
+        </div>
+        <div class="st-jlines">
+          <div class="st-jline-sub">${hint}</div>
+        </div>
+      </div>`;
+    }
+
+    // 3) ทำงานในอาคาร k
+    const fit=getFit(h,k);
+    const jph=G.JPH?G.JPH(h,k):(fit?sg+2:1);
+    let wm=1, hun=0, thr=0;
+    try{
+      if(G.ND7){
+        wm=G.ND7.wm(h);
+        hun=G.ND7.hunS(h)|0;
+        thr=G.ND7.thrS(h)|0;
+      }
+    }catch(e){}
+    const effPct=Math.round(wm*100);
+    const effCls=effPct>=105?'good':(effPct<80?'bad':(effPct<95?'warn':''));
+    const I=G.JC13info?G.JC13info(h):null;
+    const cyc=(G.JC13dur&&['lobby','store','inn','restaurant','smith','infirmary'].includes(k))?G.JC13dur(k):0;
+
+    const lines=[];
+    let hint='';
+    if(k==='lobby'){
+      const g1=G.LBG1?Math.round(G.LBG1(h)):0;
+      const capAdd=h.sk==='lobby'?(LCP[sg]||3):2;
+      const defPct=(jph*0.5).toFixed(1);
+      lines.push(`🪙 ผลผลิต: ทอง <b>+${getN(g1)}</b> / รอบ`);
+      lines.push(`<span class="st-jline-sub">📦 ขยายคลังฮีโร่ +${capAdd} ที่ · 🛡️ ป้องกันล็อบบี้ +${defPct}%</span>`);
+    }else if(k==='store'){
+      const ch=jobChance(h,k);
+      lines.push(`📦 ผลผลิต: วัตถุดิบอาหารประจำวัน (โอกาส <b>${ch}%</b> / รอบ)`);
+      lines.push(`<span class="st-jline-sub">⚡ เร่งงานอาคารอื่น +${jph}% · 📦 ขยายคลังอาหาร/โรงเตี๊ยม +${jph*2} ที่</span>`);
+    }else if(k==='inn'){
+      if(fit){
+        const ch=jobChance(h,k);
+        const wat=(2*(sg+1));
+        lines.push(`🍺 ผลผลิต: เหล้า/กับแกล้ม (โอกาส <b>${ch}%</b>) · 💧 น้ำจืดมิติ ${wat}%/ชม.`);
+        lines.push(`<span class="st-jline-sub">🍻 บาร์อัตโนมัติ +${(jph*0.3).toFixed(1)} ชิ้น/ชม. · 🪑 ที่นั่ง +${jph} คน/ชม.</span>`);
+      }else{
+        lines.push(`🍺 หน้าที่: ช่วยบาร์ (ไม่ถนัด · ไม่ได้รับเหล้า/กับแกล้ม)`);
+        lines.push(`<span class="st-jline-sub">🍻 บาร์อัตโนมัติ +0.3 ชิ้น/ชม. · 🪑 ที่นั่ง +1 คน/ชม.</span>`);
+        hint='แนะนำให้ย้ายไปงานที่ถนัดหรือถอดออก';
+      }
+    }else if(k==='restaurant'){
+      const ch=jobChance(h,k);
+      lines.push(`🥚 ผลผลิต: วัตถุดิบอาหารบัฟ (โอกาส <b>${ch}%</b> / รอบ)`);
+      lines.push(`<span class="st-jline-sub">🍳 ครัวอัตโนมัติ +${(jph*0.5).toFixed(1)} จาน/ชม.</span>`);
+    }else if(k==='smith'){
+      lines.push(`⛏️ หน้าที่: ถลุงแร่ → วัสดุช่างทุก 1 ชม.`);
+      if(fit){
+        const fl=(sg+1), br=((sg+1)*0.5).toFixed(1);
+        lines.push(`<span class="st-jline-sub">🔨 ช่วยลดตีพลาด -${fl}% · ลดตีบวกแตก -${br}%</span>`);
+      }else{
+        hint='ไม่ถนัดงานตีเหล็ก · ไม่ได้โบนัสช่วยลดตีพลาด/ตีแตก';
+      }
+    }else if(k==='mine'){
+      lines.push(`🌾 หน้าที่: ดูแลสัตว์และพืชในฟาร์ม`);
+      lines.push(`<span class="st-jline-sub">🌱 เร่งการเติบโตฟาร์ม +${jph*4}% · ผลผลิต ×${getGA(sg)}</span>`);
+    }else if(k==='infirmary'){
+      const ch=jobChance(h,k);
+      lines.push(`🧪 ผลผลิต: ปรุงยาฟื้น/ยาล้างสถานะ (โอกาส <b>${ch}%</b> / รอบ)`);
+      lines.push(`<span class="st-jline-sub">🛡️ ลดตายหอคอย -${(jph*0.2).toFixed(1)}% · 💚 ฟื้นอาการเร็วขึ้น +${jph}% · ฟื้นภักดี</span>`);
+    }else if(I&&I.tx){
+      lines.push(I.tx);
+    }
+
+    if(hun>=2)lines.push('<span class="st-warn">🍖 กำลังอดอยาก (ประสิทธิภาพตกหนัก)</span>');
+    else if(hun===1)lines.push('<span class="st-warn" style="color:#ffbe68">🍖 เริ่มหิว</span>');
+    if(thr>=2)lines.push('<span class="st-warn">💧 กระหายน้ำรุนแรง</span>');
+    else if(thr===1)lines.push('<span class="st-warn" style="color:#7cc8ff">💧 เริ่มกระหายน้ำ</span>');
+
+    let progHtml='';
+    if(I&&I.bar){
+      progHtml=`<div class="st-prog">
+        <div class="st-proglbl"><span>กำลังทำงาน${cyc?` (รอบละ ${fDur(cyc)})`:''}</span><span>เหลืออีก <b data-jl="${h.id}">${I.L}</b></span></div>
+        <div class="st-bar"><i data-jc="${h.id}" style="width:${pctW(I.p)}%"></i></div>
+      </div>`;
+    }
+
+    return `<div class="st-jbox ${fit?'is-fit':'is-unfit'}">
+      <div class="st-jtop">
+        <span class="st-match ${fit?'fit':'unfit'}">${fit?'★ ตรงสายงาน (ถนัด)':'✗ ไม่ถนัดงานนี้'}</span>
+        <div class="st-pills">
+          <span class="st-mp ${effCls}">ประสิทธิภาพ ${effPct}%</span>
+          <span class="st-mp">แต้มงาน +${jph}</span>
+        </div>
+      </div>
+      <div class="st-jlines">
+        ${lines.map(l=>`<div>${l}</div>`).join('')}
+        ${hint?`<div class="st-jline-hint">${hint}</div>`:''}
+      </div>
+      ${progHtml}
+    </div>`;
+  }
+
+  function cardHTML(h, low){
+    const st=getS();
+    const sg=Math.max(0,Math.min(6,h.sg|0));
+    const isNone=h.sk==='none';
+    const tierCls=isNone?'st-none':`st-g${sg}${sg>=5?' st-sheen':''}`;
+    const crHtml=(!isNone&&sg>=1)?'<i class="st-cr tl"></i><i class="st-cr tr"></i><i class="st-cr bl"></i><i class="st-cr br"></i>':'';
+
+    const r=Math.max(0,Math.min(9,h.r|0));
+    const rShort=RSHORT[r]||'C';
+    const rCol=getRC(r);
+    const nm=getEsc(h.n);
+    const el=(typeof heroEl==='function'&&typeof EL3!=='undefined')?EL3[heroEl(h)]:null;
+    const elHtml=el?`<span class="st-por-el" style="border-color:${el[2]}88;color:${el[2]}" title="ธาตุ${el[0]}">${el[1]}</span>`:'';
+    const raceHtml=(typeof G.RACETAG==='function')?G.RACETAG(h,2):'';
+    const loy=Math.max(0,Math.min(100,h.loy|0));
+    const hp=(h.nd&&typeof h.nd.hp==='number')?Math.round(h.nd.hp):null;
+    const tMod=getTMod(h);
+    const tModTx=tMod!==1?` (${tMod>1?'+':''}${Math.round((tMod-1)*100)}% งาน)`:'';
+    const trHtml=`${getKT(h.tr)?'😈 ':''}${getEsc(getTN(h.tr))}${tModTx}`;
+    const thWarn=(typeof thW==='function')?thW(h):'';
+    const sts=(typeof stsChips==='function')?stsChips(h):'';
+    const preg=(G.FAM&&typeof G.FAM.pregChip==='function')?G.FAM.pregChip(h):'';
+    const htBadge=(G.HTAL&&typeof G.HTAL.badge==='function'&&Array.isArray(h.ht)&&h.ht.length)?G.HTAL.badge(h):'';
+    const lowHtml=(h===low)?'<div class="st-warn">⚠️ ประโยชน์น้อย เสี่ยงถูกสังเวย</div>':'';
+
+    const jBadge=isNone
+      ?`<span class="st-jbadge" title="ไร้ความสามารถ (พรสวรรค์แฝงเกรด ${getGR(sg)})"><i class="st-jg">${getGR(sg)}</i>ไร้ความสามารถ</span>`
+      :`<span class="st-jbadge" title="${getEsc(getSD(h.sk))} · ผลผลิต ×${getGA(sg)} · ความเร็ว ×${getGS(sg)}"><i class="st-jg" style="background:${getGC(sg)}">${getGR(sg)}</i>งาน ${getEsc(getSN(h.sk))}</span>`;
+
+    // ตัวเลือกอาคารในล็อบบี้ (คง onchange="setJob(id,this.value)" เพื่อให้ระบบสอนเล่นใช้งานได้ 100%)
+    const Aall=getAct();
+    let jobSel='';
+    if(h.trn){
+      const cn=TR_CO[h.trn.c]||'กำลังฝึก';
+      jobSel=`<select disabled><option>🥋 ${getEsc(cn)} (โรงฝึก)</option></select>`;
+    }else{
+      const jobKeys=(typeof JOBS!=='undefined'&&Array.isArray(JOBS))?JOBS:[...BORD,'train'];
+      const opts=jobKeys.filter(k=>st&&st.b&&st.b[k]>0).map(k=>{
+        const b=getBL(k);
+        const cnt=Aall.filter(x=>x.job===k).length;
+        const capN=getSlots(k);
+        const mark=getFit(h,k)?' ★':' ✗';
+        const sel=h.job===k?' selected':'';
+        return `<option value="${k}"${sel}>${b[1]} ${b[0]}${mark} (${cnt}/${capN})</option>`;
+      }).join('');
+      jobSel=`<select onchange="setJob(${h.id},this.value)"><option value="">— ว่างงาน —</option>${opts}</select>`;
+    }
+
+    return `<div class="st-card ${tierCls}" data-shid="${h.id}">
+      ${crHtml}
+      <div class="st-head">
+        <div class="st-por" onclick="dId=${h.id};refresh()" role="button" tabindex="0" title="แตะเพื่อดูข้อมูล ${nm}">
+          ${h.lk?'<span class="st-por-lk" title="ล็อกอยู่">🔒</span>':''}
+          ${elHtml}
+          <canvas class="hv-cv" data-hid="${h.id}" width="148" height="152"></canvas>
+          <span class="st-por-lv">Lv.${h.lv||1}</span>
+        </div>
+        <div class="st-meta">
+          <div class="st-r1">
+            <span class="st-nm" onclick="dId=${h.id};refresh()">${nm}</span>
+            <span class="st-rar" style="background:${rCol}">${rShort}</span>
+            ${raceHtml}
+            ${jBadge}
+          </div>
+          <div class="st-sub">
+            <span class="st-loy">ภักดี <b>${loy}</b><span class="st-lbar"><i style="width:${loy}%"></i></span></span>
+            ${hp!==null?`<span>ความสุข <b>${hp}%</b></span>`:''}
+            <span>นิสัย: ${trHtml}</span>
+          </div>
+          ${thWarn?`<div class="st-warn">${thWarn}</div>`:''}
+          ${(htBadge||sts||preg)?`<div class="st-chips">${htBadge}${sts}${preg}</div>`:''}
+          ${lowHtml}
+        </div>
+      </div>
+      ${buildJobDetails(h)}
+      <div class="st-foot">
+        ${jobSel}
+        <button class="btn s" onclick="dId=${h.id};refresh()">ดู</button>
+        <button class="btn g s" onclick="mvBox(${h.id})" title="เก็บเข้าคลังฮีโร่">📦</button>
+      </div>
+    </div>`;
+  }
+
+  function sortWorkers(list, bKey){
+    return list.slice().sort((a,b)=>{
+      if(bKey&&bKey!=='idle'&&bKey!=='trn'){
+        const fa=getFit(a,bKey)?1:0, fb=getFit(b,bKey)?1:0;
+        if(fb!==fa)return fb-fa;
+      }
+      const na=a.sk==='none'?0:1, nb=b.sk==='none'?0:1;
+      if(nb!==na)return nb-na;
+      return ((b.sg|0)-(a.sg|0))||((b.r|0)-(a.r|0))||((b.lv|1)-(a.lv|1))||((a.id|0)-(b.id|0));
+    });
+  }
+
+  function groupHTML(key, icon, title, lv, capN, list, efxHtml, low, extraCls){
+    const folded=!!ST.fold[key];
+    const fitN=(key!=='idle'&&key!=='trn')?list.filter(h=>getFit(h,key)).length:0;
+    const cntTx=capN!=null?`${list.length}/${capN}`:`${list.length} คน`;
+    const body=list.length
+      ?`<div class="st-list">${sortWorkers(list,key).map(h=>cardHTML(h,low)).join('')}</div>`
+      :`<div class="st-list"><div class="card st-empty-msg">ยังไม่มีฮีโร่ประจำการในอาคารนี้</div></div>`;
+    return `<section class="st-grp${folded?' fold':''}" data-stgrp="${key}">
+      <div class="st-ghd ${extraCls||''}" onclick="ST66.toggle('${key}')" role="button" tabindex="0">
+        <span class="st-ghd-ic">${icon}</span>
+        <div class="st-ghd-main">
+          <div class="st-ghd-top">
+            <span class="st-ghd-nm">${title}</span>
+            ${lv>0?`<span class="st-ghd-lv">Lv.${lv}</span>`:''}
+            <span class="st-ghd-cnt">${cntTx}</span>
+            ${fitN>0?`<span class="st-ghd-fit">★ ถนัด ${fitN}</span>`:''}
+          </div>
+          ${efxHtml?`<div class="st-ghd-efx">${efxHtml}</div>`:''}
+        </div>
+        <span class="st-ghd-chv">▼</span>
+      </div>
+      ${body}
+    </section>`;
+  }
+
+  function view(A, low){
+    const st=getS();
+    const built=BORD.filter(k=>st&&st.b&&(st.b[k]|0)>0);
+    const byB={};
+    for(const k of built)byB[k]=[];
+    const trnList=[], idleList=[], otherList=[];
+    for(const h of A){
+      if(h.trn){trnList.push(h);continue}
+      if(!h.job){idleList.push(h);continue}
+      if(byB[h.job])byB[h.job].push(h);
+      else otherList.push(h);
+    }
+
+    // ตรวจสอบว่าตัวกรองที่เลือกอยู่ยังมีอยู่จริงไหม
+    const validCats=new Set(['all',...built,'trn','idle']);
+    if(!validCats.has(ST.cat))ST.cat='all';
+
+    // แถบปุ่มกรองหมวดหมู่อาคาร
+    const pills=[];
+    pills.push(`<button type="button" class="st-pill${ST.cat==='all'?' on':''}" onclick="ST66.setCat('all')">ทั้งหมด <b>${A.length}</b></button>`);
+    for(const k of built){
+      const b=getBL(k), n=byB[k].length, cp=getSlots(k);
+      pills.push(`<button type="button" class="st-pill${ST.cat===k?' on':''}${n===0?' empty':''}" onclick="ST66.setCat('${k}')">${b[1]} ${b[0]} <b>${n}/${cp}</b></button>`);
+    }
+    if(trnList.length||(st&&st.b&&(st.b.train|0)>0)){
+      pills.push(`<button type="button" class="st-pill${ST.cat==='trn'?' on':''}${trnList.length===0?' empty':''}" onclick="ST66.setCat('trn')">🥋 กำลังฝึก <b>${trnList.length}</b></button>`);
+    }
+    pills.push(`<button type="button" class="st-pill${ST.cat==='idle'?' on':''}${idleList.length>0?' idle-hi':' empty'}" onclick="ST66.setCat('idle')">💤 ว่างงาน <b>${idleList.length}</b></button>`);
+
+    const sections=[];
+    if(ST.cat==='all'){
+      // 1) อาคารที่มีคนทำงานอยู่
+      for(const k of built){
+        if(!byB[k].length)continue;
+        const b=getBL(k), lv=(st&&st.b&&st.b[k])|0, cp=getSlots(k);
+        sections.push(groupHTML(k, b[1], b[0], lv, cp, byB[k], bldSummary(k, byB[k]), low, ''));
+      }
+      // 2) อื่นๆ (ถ้ามี)
+      if(otherList.length){
+        sections.push(groupHTML('other', '🏛️', 'งานอื่นๆ', 0, null, otherList, '', low, ''));
+      }
+      // 3) กำลังฝึก
+      if(trnList.length){
+        const doneN=trnList.filter(h=>h.trn&&(h.trn.done||Date.now()>=h.trn.t1)).length;
+        const trnEfx=doneN?`<span class="st-ghd-tag">✅ ฝึกเสร็จพร้อมรับ ${doneN} คน</span>`:'<span class="st-ghd-tag muted">กำลังฝึกสกิลในโรงฝึก</span>';
+        sections.push(groupHTML('trn', '🥋', 'โรงฝึก (กำลังฝึก)', (st&&st.b&&st.b.train)|0, null, trnList, trnEfx, low, 'is-trn'));
+      }
+      // 4) ว่างงาน
+      if(idleList.length){
+        sections.push(groupHTML('idle', '💤', 'ว่างงาน (รอจัดลงอาคาร)', 0, null, idleList, '<span class="st-ghd-tag">เลือกอาคารที่แถบล่างการ์ด หรือกด "จัดงานอัตโนมัติ"</span>', low, 'is-idle'));
+      }
+      // 5) อาคารที่สร้างแล้วแต่ยังไม่มีคนทำงาน (แสดงเป็นหัวข้อพับไว้ด้านล่างเพื่อไม่ให้รก)
+      for(const k of built){
+        if(byB[k].length)continue;
+        const b=getBL(k), lv=(st&&st.b&&st.b[k])|0, cp=getSlots(k);
+        if(ST.fold[k]===undefined)ST.fold[k]=1;
+        sections.push(groupHTML(k, b[1], b[0], lv, cp, [], bldSummary(k, []), low, 'is-empty'));
+      }
+    }else if(ST.cat==='trn'){
+      const doneN=trnList.filter(h=>h.trn&&(h.trn.done||Date.now()>=h.trn.t1)).length;
+      const trnEfx=doneN?`<span class="st-ghd-tag">✅ ฝึกเสร็จพร้อมรับ ${doneN} คน</span>`:'<span class="st-ghd-tag muted">กำลังฝึกสกิลในโรงฝึก</span>';
+      ST.fold.trn=0;
+      sections.push(groupHTML('trn', '🥋', 'โรงฝึก (กำลังฝึก)', (st&&st.b&&st.b.train)|0, null, trnList, trnEfx, low, 'is-trn'));
+    }else if(ST.cat==='idle'){
+      ST.fold.idle=0;
+      sections.push(groupHTML('idle', '💤', 'ว่างงาน (รอจัดลงอาคาร)', 0, null, idleList, '<span class="st-ghd-tag">เลือกอาคารที่แถบล่างการ์ด หรือกด "จัดงานอัตโนมัติ"</span>', low, 'is-idle'));
+    }else{
+      const k=ST.cat, b=getBL(k), lv=(st&&st.b&&st.b[k])|0, cp=getSlots(k);
+      ST.fold[k]=0;
+      sections.push(groupHTML(k, b[1], b[0], lv, cp, byB[k]||[], bldSummary(k, byB[k]||[]), low, (byB[k]||[]).length?'':'is-empty'));
+    }
+
+    const emptyAll=!A.length?'<div class="card st-empty-msg">ยังไม่มีฮีโร่ประจำการในล็อบบี้</div>':'';
+    return `<div class="st-wrap wide">
+      <div class="st-catbar">${pills.join('')}</div>
+      ${emptyAll||sections.join('')}
+    </div>`;
+  }
+
+  function setCat(k){
+    ST.cat=k||'all';
+    if(k&&k!=='all')ST.fold[k]=0;
+    try{if(typeof refresh==='function')refresh()}catch(e){}
+  }
+
+  function toggle(k){
+    ST.fold[k]=ST.fold[k]?0:1;
+    const el=document.querySelector(`[data-stgrp="${k}"]`);
+    if(el){
+      el.classList.toggle('fold',!!ST.fold[k]);
+      if(!ST.fold[k]){
+        try{if(G.HV63)G.HV63.draw(el)}catch(e){}
+      }
+    }
+  }
+
+  // อัปเดตหลอดฝึกและเวลานับถอยหลังสดทุก 1 วินาที (ส่วนงานอาคารอัปเดตสดผ่าน JC13 [data-jc]/[data-jl] อยู่แล้ว)
+  setInterval(()=>{
+    try{
+      if(typeof scr!=='undefined'&&scr!=='game')return;
+      const st=getS();if(!st||!Array.isArray(st.h))return;
+      const els=document.querySelectorAll('[data-trc],[data-trl]');
+      if(!els.length)return;
+      const now=Date.now();
+      for(const el of els){
+        const id=+(el.dataset.trc||el.dataset.trl);
+        const h=st.h.find(x=>x.id===id);
+        if(!h||!h.trn)continue;
+        const tot=Math.max(1,(h.trn.t1||now)-(h.trn.t0||now));
+        const p=Math.max(0,Math.min(1,(now-(h.trn.t0||now))/tot));
+        const done=!!(h.trn.done||now>=(h.trn.t1||0));
+        if(el.dataset.trc!=null)el.style.width=pctW(p)+'%';
+        else{
+          const tx=done?'เสร็จแล้ว':fDur((h.trn.t1||now)-now);
+          if(el.textContent!==tx)el.textContent=tx;
+        }
+      }
+    }catch(e){}
+  },1000);
+
+  G.ST66={view, cardHTML, setCat, toggle};
 })();
 </script>
 <script src="htalent.js?v=29063"></script>
