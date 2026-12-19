@@ -301,8 +301,8 @@ const bObey=(a,L)=>{if(!L||a===L)return 0;const f=afv(a.h,L.h),hp=a.hp/(a.mx||1)
  if(isT(a.h,['tactician','genius','calm']))return f<-20?.35:.85;
  return a.g==='lead'?1:(a.g==='creep'||a.g==='proud'||a.g==='solo')?(f>20?.5:.05):f>10?.9:f<-20?.1:.6};
 const bRel=(a,b,v)=>{try{R.rd=R.rd||{};const k=a.h.id<b.h.id?a.h.id+'-'+b.h.id:b.h.id+'-'+a.h.id;R.rd[k]=(R.rd[k]||0)+v}catch(e){}};
-function brain(a,L,live,post){const B=a.br||(a.br={k:'guard',t:null}),hp=a.hp/a.mx,g=a.g,war=R.ph==='wave',isObj=m=>(SPX[m.k]||{}).obj,C=[];
- const near=live.filter(m=>!isObj(m)&&dist(m,post)<240).length,far=live.filter(m=>!isObj(m)&&dist(m,post)>=240);
+function brain(a,L,live,post,lsh){const B=a.br||(a.br={k:'guard',t:null}),hp=a.hp/a.mx,g=a.g,war=R.ph==='wave',isObj=m=>(SPX[m.k]||{}).obj,C=[];
+ const _r=Math.min(240,lsh||220),near=live.filter(m=>!isObj(m)&&dist(m,post)<_r).length,far=live.filter(m=>!isObj(m)&&dist(m,post)>=_r);
  C.push(['guard',null,(BW.guard[g]??.4)+Math.min(.8,near*.12)+(R.ord&&R.ord.k==='guard'&&R.t<R.ord.u?bObey(a,L)*.7:0)]);
  if(war&&far.length)C.push(['hunt',null,(BW.hunt[g]??.4)*(.4+hp*.6)+Math.min(.4,far.length*.05)+(R.q&&R.q.length?-.2:.15)]);
  for(const o of [...R.hs.filter(x=>!x.dead&&x!==a&&!x.hide),...R.npc.filter(n=>!n.dead&&n.role!=='trap'&&n.role!=='lost')]){const sv=bTrb(o);if(sv<.25)continue;const f=o.h?afv(a.h,o.h):0;
@@ -311,7 +311,7 @@ function brain(a,L,live,post){const B=a.br||(a.br={k:'guard',t:null}),hp=a.hp/a.
   C.push(['help',o,(BW.help[g]??.6)*sv*hm*(o.h?1+f/120:.8)*(dist(a,o)<450?1:.5)+(R.ord&&R.ord.k==='help'&&R.ord.t===o&&R.t<R.ord.u?bObey(a,L)*.7:0)])}
  const big=war?live.filter(m=>(m.el||m.big||(SPX[m.k]||{}).boss)&&!isObj(m)).sort((p,q)=>q.mx-p.mx)[0]:null;if(big)C.push(['champ',big,((BW.champ[g]??.3)+(isT(a.h,['tactician','genius','vengeful','hero'])?.35:0))*(.3+hp*.7)]);
  const bTh=isT(a.h,['coward','paranoid','vain','lazy'])?.45:.35;
- if(hp<bTh&&!isT(a.h,['berserk','bloodthirst','aggr']))C.push(['back',null,(g==='fear'?1.6:g==='lazy'||isT(a.h,['vain'])?1:.45)*(1-hp)*1.4]);
+ if(!(R&&R.fb&&war)&&hp<bTh&&!isT(a.h,['berserk','bloodthirst','aggr']))C.push(['back',null,(g==='fear'?1.6:g==='lazy'||isT(a.h,['vain'])?1:.45)*(1-hp)*1.4]);
  for(const c of C){c[2]+=rnd(0,.2);if(c[0]===B.k&&c[1]===B.t)c[2]+=.15}C.sort((p,q)=>q[2]-p[2]);const c=C[0];
  // คำสั่งลีดเดอร์: คนไม่ชอบหน้าลีดเดอร์อาจเถียง
  if(a!==L&&R.ord&&R.t<R.ord.u&&B.os!==R.ord){B.os=R.ord;const ob=bObey(a,L);if(ob<.3&&L&&Math.random()<.6){bSay(a,'no');bRel(a,L,-2)}else if(ob>=.6&&Math.random()<.3)bSay(a,'ok')}
@@ -763,7 +763,7 @@ const AB={fearO:['ขอโทษนะ %... ข้าไปก่อน!','% �
  vic:['จะทิ้งข้าเหรอ %!?','อย่าไป! ช่วยข้าก่อน!','% ไอ้ขี้ขลาด!','% กลับมานะ!!','ข้าเชื่อใจเจ้านะ %...'],wit:['ไอ้คนทรยศ!','ขี้ขลาดเอ๊ย!','ไม่ต้องไปสนมัน สู้ต่อ!','เดี๋ยวข้าค่อยคิดบัญชีกับเจ้า!'],
  conf:['เมื่อกี้เจ้าทิ้งข้า!','ข้าจะจำเรื่องนี้ไว้','อย่ามาพูดกับข้าอีก','ข้าเกือบตายเพราะเจ้า!'],exc:['ข...ข้าไปตามคนมาช่วย','ข้านึกว่าเจ้าไม่รอดแล้ว','ขอโทษ... ข้ากลัว','ก็เจ้ารอดมาได้ไม่ใช่เหรอ'],back:['ข...ข้าแค่ไปหาของ','อย่ามองข้าแบบนั้นสิ','จบแล้วใช่ไหม...']};
 function sep(al){for(let p=0;p<al.length;p++)for(let q=p+1;q<al.length;q++){const A=al[p],B=al[q];if(A.hide||B.hide)continue;const dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy),isD=A.duo===B||B.duo===A,lim=A.avoid===B||B.avoid===A?55:(isT(A.h,['romantic'])||isT(B.h,['romantic']))&&(isD||afv(A.h,B.h)>=45)?11:(isT(A.h,['silent','gloomy','nihilist','proud','vain'])||isT(B.h,['silent','gloomy','nihilist','proud','vain']))&&!isD?22:15;if(d>0&&d<lim){const pu=(lim-d)*.25,ux=dx/d*pu,uy=dy/d*pu;if(!blk(A.x-ux,A.y-uy)){A.x-=ux;A.y-=uy}if(!blk(B.x+ux,B.y+uy)){B.x+=ux;B.y+=uy}}}}
-function flee(a,al,live,dt){if(a.hide||isT(a.h,['pious','stoic','nihilist','hero','brave','loyal','fanatic']))return;const fear=a.g==='fear',cold=isT(a.h,['cold','traitor','manipulator']);if(!fear&&!cold)return;a.fck=(a.fck||0)-dt;if(a.fck>0)return;a.fck=.5;
+function flee(a,al,live,dt){if(a.hide||(R&&R.fb)||isT(a.h,['pious','stoic','nihilist','hero','brave','loyal','fanatic']))return;const fear=a.g==='fear',cold=isT(a.h,['cold','traitor','manipulator']);if(!fear&&!cold)return;a.fck=(a.fck||0)-dt;if(a.fck>0)return;a.fck=.5;
  const o=al.find(x=>x!==a&&!x.hide&&x.hp<x.mx*.35&&dist(x,a)<180&&live.some(m=>dist(m,x)<60));
  if(o){let p=(fear?.4:.25)*(a.brave?.4:a.scared?1.8:1)*(R.wx==='blood'?1.5:1);if(afv(a.h,o.h)>=50)p*=.35;if(Math.random()<p)return run(a,o)}
  const bad=(R.ph==='wave'&&R.cry.hp<R.cry.mx*.35)||R.hs.filter(x=>x.dead).length>=2||live.filter(m=>dist(m,a)<90).length>=8;
@@ -816,28 +816,30 @@ function step(dt){R.t+=dt;R.ac=0;if(R.mobs&&R.mobs.length){let rm=0;for(const m 
  for(const a of al){a.cd-=dt*(a.slw>0?.6:1);if(a.fa!=null)a.fa+=(Math.random()-.5)*dt*.8;a.gd=Math.max(0,a.gd-dt);a.bf=Math.max(0,a.bf-dt);if(a.asb>0)a.asb-=dt;if(a.blsA>0)a.blsA-=dt;if(a.blsD>0)a.blsD-=dt;{const rg=RSX(a,'regen');if(rg&&!a.dead&&a.hp<a.mx)a.hp=Math.min(a.mx,a.hp+a.mx*rg*dt/10)}if(a.hot>0){a.hot-=dt;const v=(a.hotv||0)*dt;if(a.hots)a.hots.heald=(a.hots.heald||0)+Math.min(v,a.mx-a.hp);a.hp=Math.min(a.mx,a.hp+v)}if(a.xhr>0&&a._hp0!=null&&a.hp>a._hp0&&!a.dead)a.hp=Math.min(a.mx,a.hp+(a.hp-a._hp0)*a.xhr);a._hp0=a.hp;a.sk.forEach(s=>s.cl-=dt);a.sw=Math.max(0,a.sw-dt*3);a.at=Math.max(0,(a.at||0)-dt);useItems(a);if(a.dead)continue;if(a.poi>0){a.poi-=dt;dmg(a,a.mx*.01*dt)}if(a.bld>0){a.bld-=dt;dmg(a,a.mx*.012*dt)}if(a.slw>0)a.slw-=dt;a.mv=0;if(a.dead)continue;if(a.para>0){a.para-=dt;continue}healAsk(a);
   flee(a,al,live,dt);
   if(a.hide){const t=TENTS[a.i%TENTS.length],p={x:t[0]+(a.i%2?8:-8),y:t[1]+24};if(dist(a,p)>4)mv(a,p,50*dt);continue}
-  const post=postOf(a,L),tire=a.st<25?.65:1,mor=(R.wx==='storm'?.92:1)*(a.morale||1)*(isT(a.h,['berserk','bloodthirst'])&&a.hp<a.mx*.4?1.5:1),spd=44*tire*a.spf*(R.hurry&&!a.dis?1.15:1)*(a.slw>0?.6:1)*(R.wx==='storm'?.85:1)*dt,crowd=a.g==='fear'&&live.filter(m=>dist(m,a)<90).length>=6,cow=a.g==='fear'&&(a.hp<a.mx*.4||crowd),leash=R.ph==='rescue'?200:cow?30:a.g==='wild'||a.g==='creep'?380:a.g==='lead'&&a!==L?140:a.lead?260:220;
+  const _fbFull=!!(R.fb&&R.ph==='wave'),post=postOf(a,L),tire=a.st<25?.65:1,mor=(R.wx==='storm'?.92:1)*(a.morale||1)*(isT(a.h,['berserk','bloodthirst'])&&a.hp<a.mx*.4?1.5:1),spd=44*tire*a.spf*(R.hurry&&!a.dis?1.15:1)*(a.slw>0?.6:1)*(R.wx==='storm'?.85:1)*dt,crowd=a.g==='fear'&&live.filter(m=>dist(m,a)<90).length>=6,cow=!R.fb&&a.g==='fear'&&(a.hp<a.mx*.4||crowd),leash=R.ph==='rescue'?200:cow?30:a.g==='wild'||a.g==='creep'?380:a.g==='lead'&&a!==L?140:a.lead?260:220;
   if(FO()&&(a.carry||a.bury||a.tk)&&FO().hero(a,spd,live,dt))continue;
   if(a.cast){a.cast.t-=dt;a.sw=Math.max(a.sw,.4);if(a.cast.t<=0){const f=a.cast.f;a.cast=null;try{f()}catch(e){}}continue}
   if(a.heal&&a.mp>=(R.ph==='wave'?33:8)&&a.cd<=0){const _snt=isT(a.h,['kind','pious','noble','pacifist']),_w0=[...al,...fighters()].filter(o=>o.hp<o.mx*.6&&dist(a,o)<130),_w1=_snt?_w0:_w0.filter(o=>o!==a.hate),_wp=_w1.length?_w1:_w0;const _hsc=o=>o.hp/o.mx-(o.req>R.t?.3:0)-(isT(a.h,['romantic'])&&o.h&&afv(a.h,o.h)>=35?.2:0)-(isT(a.h,['fanatic','loyal'])&&o.lead?.18:0)+(!_snt&&o===a.grudge?.25:0);const w=_wp.sort((p,q)=>_hsc(p)-_hsc(q))[0];if(w){const hv=a.atk*4*a.gf;a.mp-=8;a.cd=1.4;a.heald=(a.heald||0)+Math.min(hv,w.mx-w.hp);w.hp=Math.min(w.mx,w.hp+hv);try{window.DGLIVE_HEAL&&DGLIVE_HEAL(a,w,hv)}catch(e){}R.fx.push({x:w.x,y:w.y-14,t:.9,heal:1},{x:w.x,y:w.y-34,t:.8,tx:'+'+Math.round(hv),c:'#7dff9a'});continue}}
-  if(R.t>=(a.brT||0)&&(R.ph==='wave'||R.ph==='rescue')&&!cow){a.brT=R.t+rnd(1,1.8);try{brain(a,L,live,post)}catch(e){}}
+  if(R.t>=(a.brT||0)&&(R.ph==='wave'||R.ph==='rescue')&&!cow){a.brT=R.t+rnd(1,1.8);try{brain(a,L,live,post,leash)}catch(e){}}
   const B=a.br||{k:'guard'},it=cow?'back':B.k,bt=B.t&&!B.t.dead?B.t:null;let home=post,pool=null,lsh=leash;
-  if(it==='back'&&R.ph!=='rescue'){home=fire;lsh=cow?30:60}else if(it==='help'&&bt){home={x:bt.x,y:bt.y};lsh=130;pool=live.filter(m=>m.tgt===bt||dist(m,bt)<110)}else if(it==='hunt'&&R.ph==='wave'){pool=live;home=null}else if(it==='champ'&&bt&&R.ph==='wave'){pool=[bt];home=null}
+  if(it==='back'&&R.ph!=='rescue'&&!_fbFull){home=fire;lsh=cow?30:60}else if(it==='help'&&bt){home={x:bt.x,y:bt.y};lsh=130;pool=live.filter(m=>m.tgt===bt||dist(m,bt)<110)}else if(it==='hunt'&&R.ph==='wave'){pool=live;home=null}else if(it==='champ'&&bt&&R.ph==='wave'){pool=[bt];home=null}
+  if(pool&&!pool.length)pool=null;
   if(cow&&!a.cowSaid){a.cowSaid=1;bub(a.h,'ข้าขอถอยไปหลังกองไฟ!',2);lg(`${a.h.n} (ขี้ขลาด) ถอยไปหลบหลังกองไฟ`)}
   if(!cow&&a.bag&&(isT(a.h,CARE)||isT(a.h,['tactician','genius','loyal']))&&!live.some(m=>dist(m,a)<35)){const _noH=!!(R&&R._bpact&&R._bpact.noheal),_hH=!_noH&&(a.bag.hp>0||a.bag.bandage>0||PKH.some(k=>a.bag[k]>0)),_hC=a.bag.cure>0,_hM=a.bag.mp>0||a.bag.focus>0,_hHo=a.bag.holy>0,_hF=a.bag.food>0;
    if(_hH||_hC||_hM||_hHo||_hF){const _dl=al.find(o=>o!==a&&!o.hide&&o!==a.hate&&dist(a,o)>95&&dist(a,o)<260&&((a.shCd&&a.shCd[o.h.id])||0)<=R.t&&((_hH&&o.hp<o.mx*.3&&a.hp>a.mx*.45)||(_hC&&(o.poi>0||o.para>0))||(_hM&&o.heal&&o.mp<18&&(!a.mag||a.mp>45))||(_hHo&&o.scared&&!o.holy)||(_hF&&o.st<18&&a.st>55)));
     if(_dl){mv(a,_dl,spd*1.08);if(!busy(a.h)&&R.t>(a._dlvS||0)){a._dlvS=R.t+8;bub(a.h,`${_dl.h.n} รอเดี๋ยว ข้าเอายาไปให้!`,1.6,'g')}continue}}}
   const greed=isT(a.h,['greed','thief','scavenger']),curL=isT(a.h,['curious','lucky']),dr=R.drops.find(d=>!d.got&&dist(a,d)<(isT(a.h,['scavenger'])?170:greed?150:curL?95:45));
-  let tg=null,bd=1e9,bw=1e9;const HU=R.hunt&&R.ph!=='rescue'&&!cow,me=live.find(m=>m.tgt===a&&dist(m,a)<45);
-  if(me&&it!=='champ'){tg=me;bd=dist(a,me)}else for(const m of (pool||live)){if(!pool){if(!m.ch&&!(HU&&(m.tgN||m.tgt||m.ch)))continue;const dh=dist(home,m);if(dh>lsh&&!HU&&!(a.g==='care'&&m.tgN&&dh<lsh*1.6)&&!(m.tgt===a&&dist(a,m)<150&&dh<lsh*1.5))continue}
+  let tg=null,bd=1e9,bw=1e9;const HU=(R.hunt||(a._noTg||0)>2.5||_fbFull)&&R.ph!=='rescue'&&!cow,me=live.find(m=>m.tgt===a&&dist(m,a)<45);
+  if(me&&it!=='champ'){tg=me;bd=dist(a,me)}else for(const m of (pool||live)){if(!pool){if(!_fbFull&&!m.ch&&!(HU&&(m.tgN||m.tgt||m.ch)))continue;if(!_fbFull){const dh=dist(home,m);if(dh>lsh&&!HU&&!(a.g==='care'&&m.tgN&&dh<lsh*1.6)&&!(m.tgt===a&&dist(a,m)<150&&dh<lsh*1.5))continue}}
    const d=dist(a,m);let tm=1;
+   if(_fbFull&&!R.fb.ar&&!R.fb.atk&&!R.fb.wp&&R.cry&&!R.cry.dead&&dist(m,R.cry)<160)tm*=.7;
    if(a.g==='care'&&m.tgN)tm*=.35;else if(a.g==='lead'&&m.tgt===L)tm*=.4;
    if(isT(a.h,['protective','hero','noble'])&&m.tgt&&m.tgt.h&&m.tgt.hp<m.tgt.mx*.45)tm*=.4;
    if(isT(a.h,['romantic'])&&m.tgt&&m.tgt.h&&afv(a.h,m.tgt.h)>=35)tm*=.35;
    if(isT(a.h,['tactician','genius','cunning'])&&(m.el||m.big||m.hp<m.mx*.3))tm*=.65;
    if(isT(a.h,['vengeful'])&&a._hitBy===m)tm*=.45;
    const w=d*tm;if(w<bw){bw=w;bd=d;tg=m}}
-  if(tg)R._tgF=1;
+  if(tg){R._tgF=1;a._noTg=0}else if(R.ph==='wave'&&live.some(m=>m.ch||m.tgN||m.tgt)){a._noTg=(a._noTg||0)+dt}else{a._noTg=0}
   const dr2=dr||(!tg||bd>110?R.drops.find(d=>!d.got&&dist(a,d)<120):null);if(dr2&&(greed?(!tg||bd>60):curL?(!tg||bd>85):(!tg||bd>110))){mv(a,dr2,spd);if(dist(a,dr2)<10)take(a,dr2);continue}
   if(!tg){let hm=home||post;if(R.ph==='wave'&&it==='guard'){if(!a.ptl||R.t>a.ptl.u||dist(a.ptl,post)>70){const an=rnd(0,6.28),r=rnd(10,45);a.ptl={x:post.x+Math.cos(an)*r,y:post.y+Math.sin(an)*r*.6,u:R.t+rnd(3,6)}}if(!blk(a.ptl.x,a.ptl.y))hm=a.ptl}if(dist(a,hm)>6)mv(a,hm,spd*(hm===a.ptl?.5:1));continue}const d=bd;if(a.cd<=0&&cast(a,tg,live,al,d))continue;
   if(a.rng<=30&&isT(a.h,['protective','hero','noble'])&&a.hp>a.mx*.35&&R.t>(a._bgCd||0)){const _w=al.find(o=>o!==a&&!o.hide&&o!==a.hate&&o.hp<o.mx*.28&&!(o.cov>R.t)&&dist(a,o)<55);if(_w){a._bgCd=R.t+14;_w.cov=R.t+3;_w.covBy=a;bub(a.h,`${_w.h.n} ถอยไป ข้ารับเอง!`,1.6,'s')}}
