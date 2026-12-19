@@ -1061,6 +1061,56 @@ function loadPropAtlas(){
   return PROP_ATLAS_EL;
 }
 
+// ---------- Authentic 4-Frame Animated Lobby Props (LPROPS e0a07bdec3.webp) ----------
+const MW_LP_SPEC={
+  banner:[348,72,287,80,13,33,104,4],
+  brazier:[438,101,226,121,12,22,122,4],
+  campfire:[49,276,327,385,19,21,296,4],
+  crys_p:[666,376,779,525,19,19,394,4],
+  lamp:[475,177,871,243,11,28,204,4],
+  obelisk:[145,51,128,40,10,26,76,4],
+  shrine:[476,135,880,161,16,26,160,4]
+};
+let MW_ANIM_CV=null, MW_ANIM_MAP=null, MW_ANIM_LOADING=false;
+function loadLobbyAnimProps(){
+  if(MW_ANIM_CV||MW_ANIM_LOADING)return;
+  const src=(G.LPROPS&&G.LPROPS.img)||(G.TWI&&G.TWI['e0a07bdec3'])||'assets/twimg/e0a07bdec3.webp?v=2.67.0';
+  MW_ANIM_LOADING=true;
+  const im=new Image();
+  im.onload=()=>{
+    try{
+      const keys=Object.keys(MW_LP_SPEC);
+      const rows=keys.map(k=>MW_LP_SPEC[k]);
+      let pol=im;
+      if(G.SSTOWN60&&typeof G.SSTOWN60.sheet==='function'){
+        try{const p2=G.SSTOWN60.sheet(im,rows);if(p2&&p2.width)pol=p2}catch(e){}
+      }
+      let maxW=0, totH=0;
+      for(const k of keys){
+        const r=MW_LP_SPEC[k], w=r[4], h=r[5], nf=r[7];
+        maxW=Math.max(maxW, w*nf + (nf-1));
+        totH+=h+2;
+      }
+      const cv=document.createElement('canvas');
+      cv.width=maxW; cv.height=totH;
+      const g=cv.getContext('2d');
+      g.imageSmoothingEnabled=false;
+      const map={}; let cy=0;
+      for(const k of keys){
+        const r=MW_LP_SPEC[k], sx=r[2], sy=r[3], w=r[4], h=r[5], nf=r[7];
+        const stripW=w*nf + (nf-1);
+        g.drawImage(pol, sx, sy, stripW, h, 0, cy, stripW, h);
+        map[k]={sx:0, sy:cy, w, h, nf};
+        cy+=h+2;
+      }
+      if(pol!==im){try{pol.width=0;pol.height=0}catch(e){}}
+      MW_ANIM_CV=cv; MW_ANIM_MAP=map;
+    }catch(e){MW_ANIM_LOADING=false}
+  };
+  im.onerror=()=>{MW_ANIM_LOADING=false};
+  im.src=src;
+}
+
 // ---------- Single Crisp Pixel-Art Animated Rift Sprite ----------
 let RIFT_SPR=null;
 function getRiftSprite(){
@@ -2229,252 +2279,79 @@ function drawGate(c, g, now){
   c.restore();
 }
 
-// ---------- Living Prop VFX Caches (Cached Pixel Fire + Soft Glow, Zero Per-Frame Gradients) ----------
-const _MW_FIRE_C={}, _MW_GLOW_C={};
-function mwGlowSpr(col){
-  if(_MW_GLOW_C[col])return _MW_GLOW_C[col];
+// ---------- Authentic Lobby-Style Prop Rendering (4-Frame LPROPS + Soft LPROPL Glow) ----------
+const _MW_GLOW_C={};
+function mwGlowSpr(rgb){
+  if(_MW_GLOW_C[rgb])return _MW_GLOW_C[rgb];
   const sz=64, cv=document.createElement('canvas');
   cv.width=cv.height=sz;
   const g=cv.getContext('2d');
   if(g){
-    const rg=g.createRadialGradient(32,32,2,32,32,30);
-    rg.addColorStop(0,col);
-    rg.addColorStop(0.45,col);
+    const rg=g.createRadialGradient(32,32,0,32,32,32);
+    rg.addColorStop(0,`rgba(${rgb},1)`);
+    rg.addColorStop(0.45,`rgba(${rgb},0.35)`);
     rg.addColorStop(1,'rgba(0,0,0,0)');
     g.fillStyle=rg;
     g.fillRect(0,0,sz,sz);
   }
-  return _MW_GLOW_C[col]=cv;
+  return _MW_GLOW_C[rgb]=cv;
 }
-function drawMwGlow(c, x, y, r, col, alpha){
-  const sp=mwGlowSpr(col);
+function drawMwGlow(c, x, y, r, rgb, alpha){
+  const sp=mwGlowSpr(rgb);
   c.save();
   c.globalCompositeOperation='lighter';
   c.globalAlpha=alpha;
-  c.drawImage(sp, x-r, y-r, r*2, r*2);
-  c.restore();
-}
-function mwFireBase(g, x, y, s, tm, smoke){
-  const t=tm/1000;
-  if(smoke){
-    for(let i=0;i<4;i++){
-      const p=((t*0.42+i*0.25)%1);
-      g.globalAlpha=(1-p)*0.26;
-      g.fillStyle='#4a444e';
-      g.beginPath();
-      g.arc(x+Math.sin(t*1.2+i*2.1)*4*s+p*7*s, y-9*s-p*28*s, (2.6+p*5.5)*s, 0, Math.PI*2);
-      g.fill();
-    }
-  }
-  g.globalAlpha=0.28;
-  g.fillStyle='#ff8a2a';
-  g.beginPath();g.ellipse(x, y-2*s, 8.5*s, 4.5*s, 0, 0, Math.PI*2);g.fill();
-  g.globalAlpha=1;
-  const tg=(cx,w,h,col,sw)=>{
-    g.fillStyle=col;
-    g.beginPath();
-    g.moveTo(cx-w,y);
-    g.quadraticCurveTo(cx-w*1.05,y-h*0.45,cx+sw,y-h);
-    g.quadraticCurveTo(cx+w*1.05,y-h*0.45,cx+w,y);
-    g.closePath();g.fill();
-  };
-  const L=[[-3.1,0.8],[3.0,1.2],[0,0]];
-  for(const [ox,ph] of L){
-    const f=Math.sin(t*9+ph)*0.5+Math.sin(t*14.7+ph)*0.3;
-    const h=(ox?6.4:10.2)*s*(1+f*0.18);
-    const sw=Math.sin(t*6.2+ph)*1.7*s;
-    const w=(ox?2.2:3.5)*s;
-    tg(x+ox*s,w,h,'#b8301a',sw);
-    tg(x+ox*s,w*0.74,h*0.78,'#ee6a20',sw*0.8);
-    tg(x+ox*s,w*0.48,h*0.52,'#ffb83a',sw*0.6);
-    tg(x+ox*s,w*0.24,h*0.28,'#fff0b8',sw*0.4);
-  }
-  for(let i=0;i<4;i++){
-    const p=((t*0.95+i*0.27)%1);
-    g.globalAlpha=1-p;
-    g.fillStyle=p<0.5?'#ffd27a':'#ff7a2a';
-    const sz=Math.max(1.5,0.9*s);
-    g.fillRect(x+Math.sin(t*3.2+i*1.9)*4.2*s, y-5*s-p*19*s, sz, sz);
-  }
-  g.globalAlpha=1;
-}
-function drawMwFire(c, x, y, s, now, sd, smoke){
-  const qs=Math.max(0.4, Math.min(4.5, Math.round(s*10)/10));
-  const key=qs+'|'+(smoke?1:0);
-  let sp=_MW_FIRE_C[key];
-  if(!sp){
-    const w=Math.ceil(qs*(smoke?48:32)), h=Math.ceil(qs*(smoke?60:34));
-    const ax=Math.round(w*0.5), ay=Math.round(h-qs*6);
-    const nf=10, stepMs=105, fr=[];
-    for(let i=0;i<nf;i++){
-      const cv=document.createElement('canvas');
-      cv.width=w;cv.height=h;
-      const g=cv.getContext('2d');
-      if(g){
-        const tm=i*stepMs;
-        mwFireBase(g, ax, ay, qs, tm, smoke);
-        if(G.NOCTFIELD&&typeof G.NOCTFIELD.flame==='function'){
-          try{G.NOCTFIELD.flame(g, ax, ay, Math.min(2.6, qs*0.85), tm, 0)}catch(e){}
-        }
-      }
-      fr.push(cv);
-    }
-    sp=_MW_FIRE_C[key]={fr,w,h,ax,ay,nf,stepMs};
-  }
-  const fi=((Math.floor(now/sp.stepMs)+((sd|0)*3))%sp.nf+sp.nf)%sp.nf;
-  c.save();
-  c.imageSmoothingEnabled=false;
-  c.drawImage(sp.fr[fi], Math.round(x-sp.ax), Math.round(y-sp.ay), sp.w, sp.h);
+  c.drawImage(sp, x-r, y-r*0.75, r*2, r*1.5);
   c.restore();
 }
 
 function drawProp(c, p, now){
-  if(!PROP_ATLAS_OK||!PROP_ATLAS_EL)return;
   const ty=p[0], rect=PROPS_DATA.rects[ty];
   if(!rect)return;
   const [sx,sy,sw,sh]=rect;
   const x=p[1], y=p[2], sc=p[3], flip=p[4];
   const dw=Math.round(sw*sc), dh=Math.round(sh*sc);
-  const t=(now||0)/1000;
-  const sd=Math.abs(Math.floor(x*0.13 + y*0.07));
-  const wx=RUN?RUN.wx:'clear';
-  const windMul=wx==='storm'?2.25:(wx==='rain'||wx==='snow')?1.45:1.0;
+  const sd=x*0.13 + y*0.07;
+  const fl=1 + 0.1*Math.sin(now/170 + sd*1.7) + 0.05*Math.sin(now/53 + sd);
 
-  if(ty==='shrine'){
-    if(G.NOCTFIELD&&typeof G.NOCTFIELD.seal==='function'){
-      c.save();c.translate(x, y-6);c.scale(2.1, 2.1);
-      try{G.NOCTFIELD.seal(c, 0, 0, t, RUN&&RUN.ph==='break'?'#8ef0b2':'#97e0f6', 24)}catch(e){}
-      c.restore();
-    }
-    drawMwGlow(c, x, y-dh*0.45, 76, RUN&&RUN.ph==='break'?'rgba(110,245,175,0.45)':'rgba(120,210,255,0.42)', 0.42+Math.sin(t*2.4)*0.12);
-  }else if(ty==='campfire'){
-    const flk=0.52+Math.sin(t*8.5+sd)*0.1+Math.sin(t*13.2)*0.06;
-    drawMwGlow(c, x, y-dh*0.32, 118, 'rgba(255,138,44,0.5)', flk);
+  if(ty==='campfire'){
+    drawMwGlow(c, x, y-dh*0.35, 110, '255,140,60', Math.min(0.42, 0.34*fl));
   }else if(ty==='brazier'){
-    const flk=0.36+Math.sin(t*7.8+sd)*0.09;
-    drawMwGlow(c, x, y-dh*0.72, 62, 'rgba(255,126,38,0.48)', flk);
+    drawMwGlow(c, x, y-dh*0.72, 62, '255,140,60', Math.min(0.36, 0.28*fl));
   }else if(ty==='lamp'){
-    const flk=0.38+Math.sin(t*4.6+sd)*0.07;
-    drawMwGlow(c, x, y-dh*0.78, 56, 'rgba(255,212,110,0.48)', flk);
+    drawMwGlow(c, x, y-dh*0.76, 58, '255,170,80', Math.min(0.32, 0.25*fl));
   }else if(ty==='crys_p'){
-    const pul=0.34+Math.sin(t*2.6+sd)*0.14;
-    drawMwGlow(c, x, y-dh*0.48, 56, 'rgba(182,112,255,0.52)', pul);
+    drawMwGlow(c, x, y-dh*0.50, 56, '170,90,255', Math.min(0.34, 0.26*fl));
   }else if(ty==='obelisk'){
-    const pul=0.22+Math.sin(t*2.1+sd)*0.11;
-    drawMwGlow(c, x, y-dh*0.58, 44, 'rgba(120,196,255,0.45)', pul);
+    drawMwGlow(c, x, y-dh*0.55, 48, '170,90,255', Math.min(0.28, 0.22*fl));
+  }else if(ty==='shrine'){
+    const rgb=(RUN&&RUN.ph==='break')?'110,235,165':'170,130,255';
+    drawMwGlow(c, x, y-dh*0.50, 76, rgb, Math.min(0.36, 0.28*fl));
   }
+
+  const anim=(MW_ANIM_CV&&MW_ANIM_MAP)?MW_ANIM_MAP[ty]:null;
+  let img=null, ax=sx, ay=sy, aw=sw, ah=sh;
+  if(anim){
+    const f=((Math.floor(now/170 + sd)%anim.nf)+anim.nf)%anim.nf;
+    img=MW_ANIM_CV;
+    ax=anim.sx + f*(anim.w+1);
+    ay=anim.sy;
+    aw=anim.w;
+    ah=anim.h;
+  }else if(PROP_ATLAS_OK&&PROP_ATLAS_EL){
+    img=PROP_ATLAS_EL;
+  }else return;
 
   c.save();
   c.imageSmoothingEnabled=false;
-  if(ty==='tw_flag'||ty==='banner'||ty==='tw9_banner'){
-    c.translate(x, y);
-    if(flip)c.scale(-1, 1);
-    const poleH=ty==='tw_flag'?Math.round(sh*0.36):Math.round(sh*0.18);
-    const clothH=sh-poleH;
-    if(ty==='tw_flag'){
-      const dPole=Math.round(poleH*sc);
-      c.drawImage(PROP_ATLAS_EL, sx, sy+clothH, sw, poleH, -dw/2, -dPole, dw, dPole);
-      const slices=7, amp=1.9*windMul;
-      for(let i=0;i<slices;i++){
-        const y0=Math.floor(clothH*i/slices), y1=Math.floor(clothH*(i+1)/slices), h0=Math.max(1,y1-y0);
-        const factor=1 - (i/slices)*0.45;
-        const off=Math.round(Math.sin(t*4.2*windMul + sd + i*0.72)*amp*factor);
-        c.drawImage(PROP_ATLAS_EL, sx, sy+y0, sw, h0, -dw/2+off, -dh+Math.round(y0*sc), dw, Math.ceil(h0*sc));
-      }
-    }else{
-      const dTop=Math.round(poleH*sc);
-      c.drawImage(PROP_ATLAS_EL, sx, sy, sw, poleH, -dw/2, -dh, dw, dTop);
-      const slices=7, amp=1.7*windMul;
-      for(let i=0;i<slices;i++){
-        const y0=poleH+Math.floor(clothH*i/slices), y1=poleH+Math.floor(clothH*(i+1)/slices), h0=Math.max(1,y1-y0);
-        const factor=(i+1)/slices;
-        const off=Math.round(Math.sin(t*3.8*windMul + sd - i*0.65)*amp*factor);
-        c.drawImage(PROP_ATLAS_EL, sx, sy+y0, sw, h0, -dw/2+off, -dh+Math.round(y0*sc), dw, Math.ceil(h0*sc));
-      }
-    }
-  }else if(ty==='dead_tr1'||ty==='dead_tr2'){
-    const sway=Math.sin(t*1.6*windMul + sd)*0.022*windMul;
-    c.translate(x, y);
-    c.transform(1, 0, sway, 1, 0, 0);
-    if(flip)c.scale(-1, 1);
-    c.drawImage(PROP_ATLAS_EL, sx, sy, sw, sh, -dw/2, -dh, dw, dh);
-  }else if(flip){
+  if(flip){
     c.translate(x, y);
     c.scale(-1, 1);
-    c.drawImage(PROP_ATLAS_EL, sx, sy, sw, sh, -dw/2, -dh, dw, dh);
+    c.drawImage(img, ax, ay, aw, ah, -dw/2, -dh, dw, dh);
   }else{
-    c.drawImage(PROP_ATLAS_EL, sx, sy, sw, sh, x-dw/2, y-dh, dw, dh);
+    c.drawImage(img, ax, ay, aw, ah, x-dw/2, y-dh, dw, dh);
   }
   c.restore();
-
-  if(ty==='campfire'){
-    drawMwFire(c, x, y-dh*0.30, 3.1, now, sd, true);
-  }else if(ty==='brazier'){
-    drawMwFire(c, x, y-dh*0.70, 1.55, now, sd, false);
-  }else if(ty==='lamp'){
-    const lx=x, ly=y-dh*0.79;
-    const f=0.72+Math.sin(t*9.4+sd)*0.22;
-    c.save();
-    c.globalAlpha=f;
-    c.fillStyle='#fff4c2';
-    c.fillRect(Math.round(lx-3), Math.round(ly-4), 6, 8);
-    c.fillStyle='#ffbd4a';
-    c.fillRect(Math.round(lx-4), Math.round(ly-2), 8, 5);
-    for(let i=0;i<2;i++){
-      const ang=t*(1.4+i*0.6)+sd+i*3.1;
-      const mx=lx+Math.cos(ang)*(10+i*6), my=ly+Math.sin(ang*1.3)*(6+i*4);
-      c.globalAlpha=0.55+Math.sin(t*6+i)*0.3;
-      c.fillStyle='#ffe69a';
-      c.fillRect(Math.round(mx), Math.round(my), 2.5, 2.5);
-    }
-    c.restore();
-  }else if(ty==='crys_p'){
-    c.save();
-    for(let i=0;i<3;i++){
-      const pr=((t*0.34+i*0.33+(sd%17)*0.07)%1);
-      const mx=x+Math.sin(t*1.8+sd+i*2.1)*(12+i*5);
-      const my=y-dh*0.25 - pr*dh*0.85;
-      c.globalAlpha=Math.sin(pr*Math.PI)*0.85;
-      c.fillStyle=i%2?'#f0d4ff':'#b678ff';
-      c.fillRect(Math.round(mx), Math.round(my), 3, 3);
-    }
-    const gl=Math.sin(t*3.8+sd*1.7);
-    if(gl>0.45){
-      const gx=Math.round(x+Math.sin(sd)*10), gy=Math.round(y-dh*0.56);
-      const a=(gl-0.45)/0.55;
-      c.globalAlpha=a;
-      c.fillStyle='#ffffff';
-      c.fillRect(gx-5, gy-1, 11, 2);
-      c.fillRect(gx-1, gy-5, 2, 11);
-    }
-    c.restore();
-  }else if(ty==='obelisk'){
-    c.save();
-    const scan=((t*0.45+(sd%13)*0.1)%1);
-    const ry=Math.round(y - dh*0.22 - scan*dh*0.62);
-    c.globalAlpha=Math.sin(scan*Math.PI)*0.78;
-    c.fillStyle='#a8ecff';
-    c.fillRect(Math.round(x-4), ry, 8, 3);
-    c.fillStyle='#ffffff';
-    c.fillRect(Math.round(x-2), ry, 4, 2);
-    const p2=((t*0.42+sd*0.17)%1);
-    c.globalAlpha=Math.sin(p2*Math.PI)*0.8;
-    c.fillStyle='#88dcff';
-    c.fillRect(Math.round(x+Math.sin(t*2+sd)*8), Math.round(y-dh*0.82-p2*22), 2.5, 2.5);
-    c.restore();
-  }else if(ty==='shrine'){
-    c.save();
-    const col=RUN&&RUN.ph==='break'?'#8ef0b2':'#9eeeff';
-    for(let i=0;i<5;i++){
-      const pr=((t*0.32+i*0.2)%1);
-      const mx=x+Math.cos(t*1.2+i*1.9)*(16+i*3);
-      const my=y-dh*0.18 - pr*dh*0.95;
-      c.globalAlpha=Math.sin(pr*Math.PI)*0.85;
-      c.fillStyle=i%2?'#fff6cc':col;
-      c.fillRect(Math.round(mx), Math.round(my), 3, 3);
-    }
-    c.restore();
-  }
 }
 
 function drawMob(c, m, now){
@@ -2739,7 +2616,7 @@ function render(now){
   const ents=[];
   const halfW=(vw/2)/z + 220, halfH=(vh/2)/z + 240;
   const minX=RUN.cam.x-halfW, maxX=RUN.cam.x+halfW, minY=RUN.cam.y-halfH, maxY=RUN.cam.y+halfH;
-  if(PROP_ATLAS_OK&&PROPS_DATA&&PROPS_DATA.items){
+  if((PROP_ATLAS_OK||MW_ANIM_CV)&&PROPS_DATA&&PROPS_DATA.items){
     for(const p of PROPS_DATA.items){
       if(p[1]>=minX&&p[1]<=maxX&&p[2]>=minY&&p[2]<=maxY){
         ents.push({y:p[2],ty:'p',o:p});
@@ -3103,6 +2980,7 @@ function startCombat(cfg){
   ensureCombatCss();
   loadMapImg();
   loadPropAtlas();
+  loadLobbyAnimProps();
   G.__MW_ACTIVE=1;
 
   const avgP=chosen.reduce((a,h)=>a+getCpw(h),0)/chosen.length;
