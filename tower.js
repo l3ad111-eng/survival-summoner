@@ -48,26 +48,159 @@ const IW={food:2,wine:2},iw=k=>IW[k]||1;
 const IDESC={...Object.fromEntries(P7.flatMap((g,i)=>[['hp'+(i+1),`ฟื้นเลือด ${PP[i]*100|0}% ตอนเลือดต่ำ`],['mp'+(i+1),`ฟื้นมานา ${PP[i]*100|0}%`]])),hp:'ฟื้นเลือด 45% ตอนใกล้ตาย',mp:'ฟื้นมานาเต็ม',food:'ฟื้นแรงตอนพัก',cure:'ล้างพิษและสถานะ',bandage:'ฟื้นเลือด 25%',holy:'หายกลัว ไม่หนี',might:'โจมตี +15% ทั้งชั้น',ironp:'รับดาเมจ −15% ทั้งชั้น',focus:'ฟื้นมานา 40%',wine:'ดื่มตอนพัก ทีมสนิทกันขึ้น'};
 const capOf=h=>RL(h)==='scout'?{n:5,w:10}:{n:3,w:6},wOf=b=>Object.keys(b||{}).reduce((t,k)=>t+iw(k)*(b[k]||0),0);
 const have=k=>REAL.has(k)?Math.max(0,(S.pot&&S.pot[k])|0):ITEMS[k][1];
-const SCSS=`<style>.dgs .lg2{font-size:11px;color:#b9a6d8}.dgs .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
-.dgs .sl{position:relative;border:1px solid #3a2c50;border-radius:10px;background:linear-gradient(180deg,#211932,#16111f);padding:4px 2px 3px;text-align:center;cursor:pointer;min-width:0}
-.dgs .sl.e{border-style:dashed;opacity:.55;cursor:default}.dgs .sl.f{border-color:#f5b942;box-shadow:0 0 0 1px #f5b94255,0 0 10px #f5b94233}
-.dgs .sl img.pt{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;border-radius:8px;background:radial-gradient(#2a2040,#0d0a14);display:block;margin:0 auto}
-.dgs .sl .nm{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.dgs .sl .cr{position:absolute;top:-7px;left:50%;transform:translateX(-50%);color:#f5b942;font-size:13px;text-shadow:0 1px 2px #000}
-.dgs .sl .bg{display:flex;justify-content:center;gap:1px;min-height:12px;flex-wrap:wrap}.dgs .sl .bg span{font-size:9px;color:#cfc4e0;display:inline-flex;align-items:center}
-.dgs .fc{border:1px solid #f5b94288;border-radius:12px;background:linear-gradient(180deg,#241a36,#16111f);padding:8px;margin:6px 0 10px}
-.dgs .fc .top{display:flex;gap:8px;align-items:center}.dgs .fc img.pt{width:56px;height:56px;object-fit:contain;image-rendering:pixelated;border-radius:10px;background:radial-gradient(#2a2040,#0d0a14)}
-.dgs .bs{display:flex;gap:6px;margin:8px 0 4px}.dgs .bx{position:relative;width:48px;height:48px;flex:none;border-radius:9px;border:1px solid #5a4680;background:#120d1a;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.dgs .bx.e{border-style:dashed;color:#8a78b0;font-size:22px;font-weight:300}.dgs .bx.e:active{background:#231a36}.dgs .bx b{position:absolute;right:3px;bottom:1px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}
-.dgs .wb{display:flex;align-items:center;gap:6px;font-size:11px;color:#b9a6d8}.dgs .wb .t{flex:1;height:5px;background:#2a2040;border-radius:3px;overflow:hidden}.dgs .wb .t i{display:block;height:100%;background:linear-gradient(90deg,#c8a55a,#f5d48a)}.dgs .wb .t i.x{background:#e05a5a}
-.dgs .ir{display:flex;align-items:center;gap:8px;padding:5px 2px;border-top:1px solid #2a2040}.dgs .ir .n{flex:1;font-size:12px;min-width:0}.dgs .ir .n small{display:block;color:#8a7aa8;font-size:10px}
-.dgs .ir .st{display:flex;align-items:center;gap:6px}.dgs .ir .st b{min-width:18px;text-align:center}.dgs .ir button{width:30px;height:28px;padding:0}
-.dgs .pk{border:1px solid #6a5a90;border-radius:12px;background:#120d1a;padding:6px 8px;margin:6px 0 10px}.dgs .pk .h{display:flex;align-items:center;gap:6px;font-weight:700;margin-bottom:2px}
-.dgs .pk .it{display:flex;align-items:center;gap:8px;padding:6px 4px;border-top:1px solid #2a2040;cursor:pointer;border-radius:6px}.dgs .pk .it:active{background:#231a36}.dgs .pk .it.no{opacity:.4;cursor:default}
-.dgs .pk .it .n{flex:1;font-size:12px;min-width:0}.dgs .pk .it .n small{display:block;color:#8a7aa8;font-size:10px}.dgs .pk .it .q{font-size:11px;color:#cfc4e0;text-align:right;white-space:nowrap}.dgs .tag{font-size:9px;border-radius:4px;padding:0 4px;margin-left:4px}
-.dgs .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
-.dgs .hc{position:relative;border:1px solid #3a2c50;border-radius:10px;background:#16111f;padding:5px;text-align:center;cursor:pointer;min-width:0}.dgs .hc.on{border-color:#c8a55a;background:linear-gradient(180deg,#2a2036,#16111f)}
-.dgs .hc img.pt{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;display:block;margin:0 auto;border-radius:8px;background:radial-gradient(#2a2040,#0d0a14)}.dgs .hc .nm{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dgs .hc .s{font-size:9px;color:#b9a6d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dgs .hc .ck{position:absolute;top:3px;right:4px;width:16px;height:16px;border-radius:50%;background:#2a8a50;color:#fff;font-size:10px;line-height:16px}.dgs .lo{border:1px solid #4a3868;border-radius:10px;background:linear-gradient(180deg,#1d152b,#130e1d);padding:7px 8px;margin:4px 0 8px}.dgs .lo.sv{border-color:#f5b942;box-shadow:0 0 0 1px #f5b94255}.dgs .lo-h{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;font-size:11px;color:#d6c6ee}.dgs .lo-r{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.dgs .lo-r .btn{padding:4px 7px;font-size:11px;min-height:28px}.dgs .lo-slot{flex:1;min-width:60px}.dgs .lo-slot.has{border-color:#7c5eb5;background:linear-gradient(180deg,#2c1f45,#1c142e);color:#f3e6c8}.dgs .lo-slot.sva{border-color:#f5b942;background:linear-gradient(180deg,#4a3314,#291b0a);color:#ffe4a0}.dgs .fc-lo{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 4px}.dgs .fc-lo .btn{padding:3px 7px;font-size:10.5px;min-height:26px}.dgs .ir .st .mx{padding:2px 6px;font-size:10px;min-width:34px;color:#f5d48a;border-color:#6a5228}</style>`;
+const SCSS=`<style>
+.dgs{color:#efe5d8;font-family:var(--fb,Sarabun),sans-serif}
+.dgs .lg2{font-size:11.5px;color:#b8acc2;line-height:1.45}
+
+/* แถบเลือกชั้นหอคอย */
+.dgs .fls{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 9px}
+html body #sheet .dgs .fls .btn{padding:5px 10px!important;font-size:12px!important;min-height:30px;border-radius:4px!important}
+html body #sheet .dgs .fls .btn.fl-done{border-color:#8a6a44!important;color:#f3dca8!important}
+html body #sheet .dgs .fls .btn.fl-cur{background:linear-gradient(180deg,#7a2e42,#43192a)!important;border-color:#f0c474!important;color:#fff4d8!important;box-shadow:inset 0 1px 0 rgba(255,232,175,.3),0 0 10px rgba(180,68,94,.35)!important}
+
+/* ปุ่มบุกหลัก + ปุ่มข้อมูลมอนสเตอร์ */
+.dgs .dgs-cta{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
+html body #sheet .dgs .btn.dgs-go{width:100%;min-height:42px;font:700 14.5px var(--fh,Sarabun),sans-serif!important;letter-spacing:.2px;border-radius:5px!important}
+html body #sheet .dgs .btn.dgs-go:not([disabled]){background:linear-gradient(180deg,#8c2a3e 0%,#521626 100%)!important;border:1.5px solid #f0c474!important;color:#fff6dc!important;box-shadow:inset 0 1px 0 rgba(255,236,184,.35),0 3px 12px rgba(140,36,56,.42)!important}
+html body #sheet .dgs .btn.dgs-go[disabled]{background:linear-gradient(180deg,#211b27,#15111b)!important;border:1px solid #483b4a!important;color:#7e7488!important;opacity:.85!important;box-shadow:none!important}
+html body #sheet .dgs .btn.dgs-minfo{width:100%;min-height:35px;font:600 12.5px var(--fh,Sarabun),sans-serif!important;background:linear-gradient(180deg,#261d29,#17121d)!important;border:1px solid #7d5f42!important;color:#f2d8a6!important;border-radius:4px!important;box-shadow:inset 0 1px 0 rgba(255,222,162,.12)!important}
+html body #sheet .dgs .btn.dgs-minfo:active{filter:brightness(1.12)}
+
+/* กล่องกติกา & โอกาสผ่าน */
+.dgs .dgs-rules{margin:6px 0 8px;padding:8px 10px;border-radius:5px;background:linear-gradient(180deg,#1a131f,#120d17);border:1px solid #4d3b46;border-left:3px solid #c4545c}
+.dgs .dgs-rules p{margin:0;font-size:11.5px;line-height:1.45;color:#cabfd4}
+.dgs .dgs-rules .dgs-ch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(200,165,90,.2);font-size:12px}
+.dgs .dgs-rules .dgs-ch-val{padding:1px 8px;border-radius:3px;background:rgba(12,9,16,.85);border:1px solid currentColor;font-weight:700;font-size:11.5px}
+.dgs .dgs-tut{margin:6px 0;padding:8px 10px;border-radius:5px;background:linear-gradient(180deg,rgba(24,52,72,.55),rgba(14,28,42,.82));border:1px solid #5ca8d6;border-left:3px solid #7cd4ff;color:#d8f2ff;font-size:11.5px;line-height:1.45}
+
+/* แผงขบวนทัพ 5 ช่อง */
+.dgs .dgs-box{margin:7px 0 8px;padding:8px 9px;border-radius:5px;background:linear-gradient(180deg,#1c1624,#120e19);border:1px solid #584346;box-shadow:inset 0 1px 0 rgba(255,222,166,.08)}
+.dgs .dgs-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.dgs .dgs-hd-t{font:700 12.5px var(--fh,Sarabun),sans-serif;color:#f3dca8;display:flex;align-items:center;gap:5px}
+.dgs .dgs-hd-t small{font:600 11px var(--fb,Sarabun),sans-serif;color:#b8acc4;background:#110d17;border:1px solid #4b3b49;border-radius:3px;padding:0 6px}
+.dgs .qol-tload{display:inline-flex;margin:0}
+html body #sheet .dgs .qol-tload .btn.g{padding:4px 9px!important;font-size:11.5px!important;min-height:28px!important;background:linear-gradient(180deg,#2c2231,#1b1521)!important;border:1px solid #8a6c4c!important;color:#f4dfa8!important;border-radius:4px!important}
+.dgs .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0}
+.dgs .sl{position:relative;border:1px solid #584346;border-radius:5px;background:linear-gradient(180deg,#211929,#130f1a);padding:4px 2px 4px;text-align:center;cursor:pointer;min-width:0;transition:border-color .15s,box-shadow .15s}
+.dgs .sl.e{border-style:dashed;border-color:#443543;background:#110d17;opacity:.75;cursor:default}
+.dgs .sl.f{border-color:#f0c474;background:linear-gradient(180deg,#30212b,#19121e);box-shadow:0 0 0 1px rgba(240,196,116,.45),0 0 10px rgba(220,164,74,.28)}
+.dgs .sl-em{width:44px;height:44px;margin:0 auto;border-radius:4px;border:1px dashed #4a3a48;background:#0c0912;display:flex;align-items:center;justify-content:center;color:#6c5c6e;font-size:17px}
+.dgs .sl .sl-pic{width:44px;height:44px;margin:0 auto;border-radius:4px;border:1px solid rgba(200,165,90,.28);background:radial-gradient(ellipse at 50% 45%,#281f32,#0e0b14);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.dgs .sl .sl-pic canvas,.dgs .sl img.pt{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;display:block}
+.dgs .sl .nm{font-size:10px;font-weight:700;color:#f6ebda;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.dgs .sl.e .nm{color:#6e6274;font-weight:500}
+.dgs .sl .pos{font-size:8.5px;color:#c9b49a;line-height:1.15;margin-top:1px}
+.dgs .sl .cr{position:absolute;top:-7px;left:50%;transform:translateX(-50%);color:#ffd86a;font-size:13px;text-shadow:0 1px 3px #000,0 0 6px rgba(255,205,70,.65);z-index:3}
+.dgs .sl .bg{display:flex;justify-content:center;gap:2px;min-height:12px;flex-wrap:wrap;margin-top:2px}
+.dgs .sl .bg span{font-size:9px;color:#e6d8c4;display:inline-flex;align-items:center;background:rgba(10,8,14,.75);border:1px solid #433544;border-radius:3px;padding:0 2px}
+
+/* แผงจัดการไอเทมฮีโร่ที่เลือก (.fc) & ตัวเลือกไอเทม (.pk) */
+.dgs .fc{border:1px solid #b58c52;border-radius:5px;background:linear-gradient(180deg,#211928,#140f1b);padding:9px;margin:7px 0 9px;box-shadow:inset 0 1px 0 rgba(255,228,175,.14),0 3px 12px rgba(0,0,0,.45)}
+.dgs .fc .top{display:flex;gap:9px;align-items:center}
+.dgs .fc .fc-pic{width:56px;height:56px;flex:none;border-radius:5px;border:1px solid #967248;background:radial-gradient(ellipse at 50% 45%,#2c2136,#0e0b14);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.dgs .fc .fc-pic canvas,.dgs .fc img.pt{width:56px;height:56px;object-fit:contain;image-rendering:pixelated;display:block}
+.dgs .bs{display:flex;gap:6px;margin:8px 0 5px;flex-wrap:wrap}
+.dgs .bx{position:relative;width:46px;height:46px;flex:none;border-radius:5px;border:1px solid #7d5f42;background:linear-gradient(180deg,#1e1726,#120d18);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dgs .bx.e{border-style:dashed;border-color:#53424e;color:#8e7e90;font-size:20px;font-weight:300}
+.dgs .bx.e:active{background:#281e30}
+.dgs .bx b{position:absolute;right:3px;bottom:1px;font-size:10.5px;color:#fff3d2;text-shadow:0 1px 2px #000,0 0 2px #000}
+.dgs .wb{display:flex;align-items:center;gap:6px;font-size:11px;color:#c2b4c8}
+.dgs .wb .t{flex:1;height:6px;background:#0e0a14;border:1px solid #443543;border-radius:3px;overflow:hidden}
+.dgs .wb .t i{display:block;height:100%;background:linear-gradient(90deg,#9c7238,#f0c978)}
+.dgs .wb .t i.x{background:linear-gradient(90deg,#9a2434,#eb5a6a)}
+.dgs .ir{display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid #352938}
+.dgs .ir .n{flex:1;font-size:12px;color:#f2e7d8;min-width:0}
+.dgs .ir .n small{display:block;color:#a598b0;font-size:10px}
+.dgs .ir .st{display:flex;align-items:center;gap:5px}
+.dgs .ir .st b{min-width:18px;text-align:center;color:#ffe6b3}
+.dgs .ir button{width:30px;height:28px;padding:0!important}
+html body #sheet .dgs .ir .st .btn.mx{width:auto;padding:2px 7px!important;font-size:10px!important;min-width:36px;color:#f5d48a!important;border-color:#7c5e34!important}
+.dgs .pk{border:1px solid #7d5f42;border-radius:5px;background:#120d18;padding:7px 8px;margin:8px 0 2px}
+.dgs .pk .h{display:flex;align-items:center;gap:6px;font-weight:700;color:#f4dfa8;margin-bottom:4px}
+.dgs .pk .it{display:flex;align-items:center;gap:8px;padding:6px 5px;border-top:1px solid #2e2433;cursor:pointer;border-radius:4px}
+.dgs .pk .it:active{background:#251c2e}
+.dgs .pk .it.no{opacity:.42;cursor:default}
+.dgs .pk .it .n{flex:1;font-size:12px;color:#f0e6d8;min-width:0}
+.dgs .pk .it .n small{display:block;color:#a598b0;font-size:10px}
+.dgs .pk .it .q{font-size:11px;color:#d6c8dc;text-align:right;white-space:nowrap}
+.dgs .tag{font-size:9px;border-radius:3px;padding:0 4px;margin-left:3px}
+
+/* แผงชุดพกพาไอเทม (Loadouts) */
+.dgs .lo{border:1px solid #5c4644;border-radius:5px;background:linear-gradient(180deg,#1d1624,#120e19);padding:8px 9px;margin:7px 0 8px;box-shadow:inset 0 1px 0 rgba(255,222,166,.08)}
+.dgs .lo.sv{border-color:#f0c474;box-shadow:0 0 0 1px rgba(240,196,116,.45),0 0 12px rgba(220,164,74,.22)}
+.dgs .lo-h{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;font-size:11.5px;color:#ebd8bc}
+.dgs .lo-h b{color:#ffe4a6}
+.dgs .lo-r{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+html body #sheet .dgs .lo-r .btn{padding:5px 8px!important;font-size:11.5px!important;min-height:30px!important;border-radius:4px!important}
+.dgs .lo-slot{flex:1;min-width:58px}
+html body #sheet .dgs .lo-r .btn.lo-slot.has{border-color:#9e7748!important;background:linear-gradient(180deg,#2e2228,#1a141c)!important;color:#ffe4ac!important}
+html body #sheet .dgs .lo-r .btn.lo-slot.sva{border-color:#f5c45e!important;background:linear-gradient(180deg,#543716,#2c1b0a)!important;color:#fff0c2!important}
+.dgs .fc-lo{display:flex;gap:4px;flex-wrap:wrap;margin:7px 0 5px}
+html body #sheet .dgs .fc-lo .btn{padding:4px 7px!important;font-size:10.5px!important;min-height:26px!important}
+
+/* คำแนะนำ + กริดการ์ดฮีโร่สมเกรด Grimoire */
+.dgs .dgs-hint{font-size:11.5px;color:#c0b2c8;margin:4px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dgs .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}
+@media(min-width:520px){.dgs .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}}
+@media(max-width:340px){.dgs .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.dgs .hc{position:relative;display:flex;flex-direction:column;min-width:0;padding:4px 4px 5px;border-radius:6px;border:1.5px solid #565b66;background:linear-gradient(180deg,#1d1826 0%,#100d17 100%);cursor:pointer;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 3px 9px rgba(0,0,0,.5);transition:transform .12s ease,border-color .15s,box-shadow .15s;text-align:left;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.dgs .hc:active{transform:scale(.97)}
+.dgs .hc::before{content:"";position:absolute;inset:2px;border-radius:4px;border:1px solid rgba(255,255,255,.07);pointer-events:none;z-index:2}
+.dgs .hc.on{border-color:#f2c96c!important;box-shadow:inset 0 0 0 1px rgba(255,235,170,.42),0 0 0 1.5px rgba(242,201,108,.65),0 0 14px rgba(235,176,66,.35)!important}
+.dgs .hc.dg-trial{border-color:#56a8d8!important;background:linear-gradient(180deg,#152738 0%,#0c1520 100%)!important}
+.dgs .hc.dg-dis{opacity:.54;filter:saturate(.75)}
+
+.dgs .dg-top{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:2px;margin-bottom:3px;min-height:15px}
+.dgs .dg-gr{display:inline-flex;align-items:center;justify-content:center;padding:1px 4.5px;border-radius:2.5px;font:800 8.5px/1.15 var(--fd,Cinzel),serif;letter-spacing:.25px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+.dgs .dg-rtag{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border-radius:2.5px;font:700 8.5px/1.15 var(--fh,Sarabun),sans-serif;white-space:nowrap;border:1px solid rgba(255,255,255,.16);background:rgba(14,11,20,.88);color:#e4d9ee}
+.dgs .dg-rtag.tr{background:rgba(16,46,68,.92);border-color:#68c4f2;color:#c2f0ff}
+.dgs .dg-rtag.lead{background:linear-gradient(180deg,#6e4514,#3c2308);border-color:#ffd86e;color:#fff0be}
+.dgs .dg-rtag.in{background:rgba(16,58,36,.92);border-color:#5ee092;color:#a6ffc8}
+
+.dgs .dg-stage{position:relative;z-index:3;width:100%;aspect-ratio:1/1.02;border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:radial-gradient(ellipse 84% 76% at 50% 48%,rgba(120,92,155,.18),rgba(10,8,15,.94) 80%);display:flex;align-items:center;justify-content:center}
+.dgs .dg-stage canvas.dg-cv{width:100%;height:100%;display:block;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges}
+.dgs .dg-lv{position:absolute;left:3px;bottom:3px;z-index:4;padding:1px 4px;border-radius:2.5px;background:rgba(10,8,14,.86);border:1px solid rgba(235,200,130,.36);font:700 8.5px/1.15 var(--fb,Sarabun),sans-serif;color:#f6e6c2;font-variant-numeric:tabular-nums}
+.dgs .dg-wpb{position:absolute;right:3px;bottom:3px;z-index:4;padding:1px 4px;border-radius:2.5px;background:rgba(10,8,14,.86);border:1px solid rgba(255,255,255,.15);font:700 9px/1.15 var(--fb,Sarabun),sans-serif;color:#f2e6d6}
+.dgs .dg-el{position:absolute;right:3px;top:3px;z-index:4;padding:1px 4px;border-radius:2.5px;background:rgba(10,8,16,.86);border:1px solid rgba(255,255,255,.18);font:700 8.5px/1.15 var(--fb,Sarabun),sans-serif;white-space:nowrap}
+.dgs .dg-band{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50%);z-index:5;text-align:center;padding:2px 3px;border-radius:3px;font:700 9px/1.2 var(--fb,Sarabun),sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.75)}
+.dgs .dg-band.bad{background:rgba(66,14,22,.94);border:1px solid #ff6e7e;color:#ffd0d6}
+.dgs .dg-band.ref{background:rgba(56,34,12,.94);border:1px solid #f0b25a;color:#ffe2b0}
+.dgs .hc .ck{position:absolute;left:3px;top:3px;z-index:5;width:16px;height:16px;border-radius:3px;background:linear-gradient(180deg,#2ca862,#18683b);border:1px solid #96ffc2;color:#fff;font-size:10px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+
+.dgs .dg-body{position:relative;z-index:4;display:flex;flex-direction:column;gap:2px;margin-top:4px;flex:1}
+.dgs .hc .nm{font:700 11.5px/1.2 var(--fh,Sarabun),sans-serif;color:#fff4dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.dgs .dg-meta{font-size:9px;line-height:1.25;color:#cabfd4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.dgs .dg-meta.wp{color:#e6cfa4}
+.dgs .dg-stats{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:auto;padding-top:3px}
+.dgs .dg-st{background:rgba(9,7,14,.82);border:1px solid rgba(200,165,90,.2);border-radius:3px;padding:2px 3px;text-align:center;min-width:0}
+.dgs .dg-st span{display:block;font-size:7.5px;line-height:1.1;color:#a496b2}
+.dgs .dg-st b{display:block;font:700 9.5px/1.15 var(--fb,Sarabun),sans-serif;color:#f7ecd8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.dgs .dg-st.atk b{color:#ffd89a}
+
+/* สีตราเกรดภายใน .dgs (รองรับ hv-r0..hv-r9 ของ HV63 โดยตรง) */
+.dgs .hv-r0 .dg-gr{background:linear-gradient(180deg,#6c727e,#3f434c);border-color:#969ca8}
+.dgs .hv-r1 .dg-gr{background:linear-gradient(180deg,#3d9458,#1f5732);border-color:#74d694}
+.dgs .hv-r2 .dg-gr{background:linear-gradient(180deg,#387ee8,#1a468f);border-color:#84bcff}
+.dgs .hv-r3 .dg-gr{background:linear-gradient(180deg,#8d48e6,#4c1f8a);border-color:#cfa2ff}
+.dgs .hv-r4 .dg-gr{background:linear-gradient(180deg,#d98216,#7a4107);border-color:#ffd878;color:#fff8dc}
+.dgs .hv-r5 .dg-gr{background:linear-gradient(180deg,#cc2d64,#6e1134);border-color:#ff9ec0;color:#fff0f6}
+.dgs .hv-r6 .dg-gr{background:linear-gradient(180deg,#d92534,#751019);border-color:#ff8a94;color:#fff0f2}
+.dgs .hv-r7 .dg-gr{background:linear-gradient(180deg,#0c9c90,#064f49);border-color:#78fff2;color:#e6fffd}
+.dgs .hv-r8 .dg-gr{background:linear-gradient(180deg,#e0a018,#7d5106);border-color:#fff09e;color:#fffbe0}
+.dgs .hv-r9 .dg-gr{background:linear-gradient(135deg,#e832b8,#8f28d6,#d99818);border-color:#ffc4f2;color:#fff}
+
+/* หน้าข้อมูลมอนสเตอร์ (pxShow) */
+.dgs-px-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.dgs-px-hd b{font:700 17px var(--fh,Sarabun),sans-serif;color:#ffe6b5}
+.dgs-px-sub{padding:7px 9px;border-radius:4px;background:#140f1b;border:1px solid #4c3b46;margin:6px 0 8px;font-size:11.5px;color:#c2b5cc;line-height:1.45}
+.dgs-px-card{margin:8px 0;padding:9px 10px;border-radius:5px;background:linear-gradient(180deg,#1f1827,#130e19);border:1px solid #5c4644;box-shadow:inset 0 1px 0 rgba(255,222,166,.08)}
+.dgs-px-card.boss{border-color:#c83c4c;background:linear-gradient(180deg,#2a121b,#150b12);box-shadow:inset 0 1px 0 rgba(255,150,165,.18),0 0 14px rgba(196,40,58,.18)}
+.dgs-px-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}
+.dgs-px-cell{background:#120d18;border:1px solid #423442;border-radius:3px;padding:4px 6px;min-width:0}
+.dgs-px-cell span{display:block;font-size:10px;color:#a89bb4;line-height:1.2}
+.dgs-px-cell b{display:block;font:700 13.5px var(--fh,Sarabun),sans-serif;color:#f6ecdc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>`;
 const used=k=>SEL.ids.reduce((a,i)=>a+((SEL.bag[i]||{})[k]||0),0),left=k=>have(k)-used(k);
 // ---------- เงื่อนไขก่อนเข้า: สถานะไม่ดีต้องพักก่อน · ภักดีต่ำกว่า 20 ปฏิเสธ · 20–39 ปฏิเสธ 50% (สุ่มวันละครั้ง) ----------
 const BAD=['injured','sick','exhausted','cursed','poisoned','fear','depressed'];
@@ -308,19 +441,27 @@ function clearTutTrials(done){
 function open(){if(typeof B!=='undefined'&&B)return toast('กำลังต่อสู้อยู่');const _fl0=(SEL&&SEL.fl)||1;const _trOn=tutTrialOn(_fl0);const hs=[...(_trOn?getTutTrials():[]),...act().filter(h=>!h.dead&&!h.bx).sort((a,b)=>cpw(b)-cpw(a))];
  if(!SEL)SEL={ids:[],lead:null,bag:{},foc:null,pk:0};SEL.ids=SEL.ids.filter(i=>{const h=hs.find(x=>x.id===i);return h&&(h._trial||!badOf(h).length)});if(!SEL.ids.includes(SEL.lead))SEL.lead=null;if(!SEL.ids.includes(SEL.foc)){SEL.foc=SEL.ids[SEL.ids.length-1]??null;SEL.pk=0}fitBag();
  const hb=id=>hs.find(h=>h.id===id);
- const slot=i=>{const id=SEL.ids[i];if(id==null)return`<div class="sl e"><div style="width:44px;height:44px;margin:0 auto;border-radius:8px;border:1px dashed #4a3a66;display:flex;align-items:center;justify-content:center;color:#5a4a76;font-size:18px">+</div><div class="nm" style="color:#5a4a76">ว่าง</div><div class="bg"></div></div>`;
-  const h=hb(id),b=SEL.bag[id]||{};return`<div class="sl ${SEL.foc===id?'f':''}" onclick="DG._f(${id})">${SEL.lead===id?'<span class="cr">♛</span>':''}<img class="pt" src="${hFace(h)}"><div class="nm">${esc(h.n)}</div><div class="s" style="font-size:9px;color:#b8a8d8">${typeof PX_POSN!=="undefined"?PX_POSN[i]:""}</div><div class="bg">${Object.keys(b).filter(k=>b[k]).map(k=>`<span>${IMG(k,10)}${b[k]}</span>`).join('')}</div></div>`};
+ const RSHORT=['C','UC','R','SR','SSR','SSR+','UR','UR+','LR','LR+'];
+ const rLab=r=>{try{if(typeof R!=='undefined'&&R&&R[r])return R[r]}catch(e){}return RSHORT[r]||'C'};
+ const elChip=h=>{try{if(typeof heroEl==='function'&&typeof EL3!=='undefined'&&EL3){const e=EL3[heroEl(h)];if(e)return`<span class="dg-el" style="color:${e[2]};border-color:${e[2]}55">${e[1]} ${e[0]}</span>`}}catch(e){}return''};
+ const wpIco=h=>{try{const w=wpo(h);if(typeof WT!=='undefined'&&WT&&WT[w])return WT[w][1]}catch(e){}return'⚔️'};
+ const useHvCv=!!(G.HV63&&typeof G.HV63.renderPortrait==='function');
+ const slot=i=>{const id=SEL.ids[i];if(id==null)return`<div class="sl e"><div class="sl-em">+</div><div class="nm">ว่าง</div><div class="bg"></div></div>`;
+  const h=hb(id),b=SEL.bag[id]||{};
+  const pic=useHvCv?`<div class="sl-pic"><canvas class="dg-cv" data-hid="${h.id}" width="148" height="152"></canvas></div>`:`<div class="sl-pic"><img class="pt" src="${hFace(h)}"></div>`;
+  return`<div class="sl ${SEL.foc===id?'f':''}" onclick="DG._f(${id})">${SEL.lead===id?'<span class="cr">♛</span>':''}${pic}<div class="nm">${esc(h.n)}</div><div class="pos">${typeof PX_POSN!=="undefined"?PX_POSN[i]:""}</div><div class="bg">${Object.keys(b).filter(k=>b[k]).map(k=>`<span>${IMG(k,10)}${b[k]}</span>`).join('')}</div></div>`};
  const f=SEL.foc!=null?hb(SEL.foc):null;let foc='';
  if(f){const fb=SEL.bag[f.id]||{},cp=capOf(f),ks=Object.keys(fb).filter(k=>fb[k]),w=wOf(fb);
   const box=i=>{const k=ks[i];return k?`<div class="bx" onclick="DG._pk(1)">${IMG(k,30)}<b>${fb[k]}</b></div>`:`<div class="bx e" onclick="DG._pk(1)">+</div>`};
-  const pick=SEL.pk?`<div class="pk"><div class="h"><span style="flex:1">เลือกไอเทมให้ ${esc(f.n)}</span><button class="btn g" style="padding:3px 10px;font-size:12px" onclick="DG._pk(0)">ปิด</button></div>
+  const pick=SEL.pk?`<div class="pk"><div class="h"><span style="flex:1">🎒 เลือกไอเทมให้ ${esc(f.n)}</span><button class="btn g" style="padding:3px 10px;font-size:12px" onclick="DG._pk(0)">ปิด</button></div>
    ${IK.filter(k=>fb[k]||left(k)>0).map(k=>{const own=!!fb[k],full=!own&&ks.length>=cp.n,heavy=w+iw(k)>cp.w,lf=left(k),no=!own&&(full||heavy||lf<=0),why=own?'พกอยู่แล้ว':full?'ช่องเต็ม':lf<=0?((PKH.includes(k)||PKM.includes(k))?'ไม่มีในคลัง · ปรุงที่โบสถ์':k==='food'?'ไม่มีในคลัง · ทำที่คลังเสบียง':'ไม่มีในคลัง'):heavy?'หนักเกิน':'';
     return`<div class="it ${no||own?'no':''}" ${no||own?'':`onclick="DG._i(${f.id},'${k}')"`}>${IMG(k,28)}<div class="n">${ITEMS[k][0]}${REAL.has(k)?'':'<span class="tag" style="background:#3a2a10;color:#f5d48a">ทดลอง</span>'}<small>${IDESC[k]} · หนัก ${iw(k)}</small></div><div class="q">${REAL.has(k)?'ในคลัง':'เหลือแจก'} ${Math.max(0,lf)}${why?`<br><span style="color:#ff9a8a">${why}</span>`:''}</div></div>`}).join('')}</div>`:'';
-  foc=`<div class="fc"><div class="top"><img class="pt" src="${hFace(f)}"><div style="flex:1;min-width:0"><b style="font-size:14px">${SEL.lead===f.id?'<span style="color:#f5b942">♛</span> ':''}${esc(f.n)}</b><div class="lg2">Lv.${f.lv} · ${esc(raceN(f))}</div><div class="lg2">อาชีพหลัก <b>${esc(jobN(f))}</b> · อาชีพรอง ${esc(job2N(f))}</div><div class="lg2">นิสัย: ${esc(trN(f))}</div><div class="lg2">อาวุธ: ${esc((typeof WT!=='undefined'&&WT[wpo(f)])?WT[wpo(f)][0]:wpo(f))} · ความเร็วโจมตี${aspdW(aspdOf(f))}</div>${RL(f)==='mage'?`<div class="lg2">ธาตุเวท: <b style="color:${ELC[elmOf(f)]}">${ELN[elmOf(f)]}</b></div>`:wpo(f)==='shield'?'<div class="lg2">บทบาท: ผู้พิทักษ์ (ถือโล่)</div>':''}</div>
+  const fPic=useHvCv?`<div class="fc-pic"><canvas class="dg-cv" data-hid="${f.id}" width="148" height="152"></canvas></div>`:`<div class="fc-pic"><img class="pt" src="${hFace(f)}"></div>`;
+  foc=`<div class="fc"><div class="top">${fPic}<div style="flex:1;min-width:0"><b style="font-size:14.5px;color:#fff2d4">${SEL.lead===f.id?'<span style="color:#ffd86a">♛</span> ':''}${esc(f.n)}</b><div class="lg2">Lv.${f.lv} · ${esc(raceN(f))} · ${esc(trN(f))}</div><div class="lg2">อาชีพ <b style="color:#f5e2c0">${esc(jobN(f))}</b> · รอง ${esc(job2N(f))}</div><div class="lg2">อาวุธ: ${esc((typeof WT!=='undefined'&&WT[wpo(f)])?WT[wpo(f)][0]:wpo(f))} · ความเร็ว${aspdW(aspdOf(f))}</div>${RL(f)==='mage'?`<div class="lg2">ธาตุเวท: <b style="color:${ELC[elmOf(f)]}">${ELN[elmOf(f)]}</b></div>`:wpo(f)==='shield'?'<div class="lg2">บทบาท: ผู้พิทักษ์ (ถือโล่)</div>':''}</div>
   <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${SEL.lead===f.id?'':'g'}" style="padding:5px 8px;font-size:12px" onclick="DG._l(${f.id})">${SEL.lead===f.id?'♛ ลีดเดอร์':'ตั้งลีดเดอร์'}</button><button class="btn g" style="padding:5px 8px;font-size:12px" onclick="DG._t(${f.id})">เอาออก</button></div></div>
   <div class="lg2" style="margin-top:8px">ช่องพกของ ${ks.length}/${cp.n} ชนิด${RL(f)==='scout'?' (นักธนู/สายปืนพกได้มากกว่า)':''}</div>
   <div class="bs">${Array.from({length:cp.n},(_,i)=>box(i)).join('')}</div>
-  <div class="wb">น้ำหนัก <div class="t"><i class="${w>cp.w?'x':''}" style="width:${Math.min(100,w/cp.w*100)}%"></i></div><b style="color:#f3e6c8">${w}/${cp.w}</b></div>
+  <div class="wb">น้ำหนัก <div class="t"><i class="${w>cp.w?'x':''}" style="width:${Math.min(100,w/cp.w*100)}%"></i></div><b style="color:#f5deb2">${w}/${cp.w}</b></div>
   <div class="fc-lo">
     <button class="btn g" onclick="DG._loAutoH(${f.id})">⚡ จัดให้ตัวนี้</button>
     ${f._trial?'':`<button class="btn g" onclick="DG._loSvH(${f.id})">💾 จำของตัวนี้</button><button class="btn ${loRoot().twh[f.id]?'':'g'}" ${loRoot().twh[f.id]?'':'disabled'} onclick="DG._loLdH(${f.id})">🧠 ดึงที่จำไว้</button>`}
@@ -328,17 +469,45 @@ function open(){if(typeof B!=='undefined'&&B)return toast('กำลังต่
   </div>
   ${ks.map(k=>`<div class="ir">${IMG(k,26)}<div class="n">${ITEMS[k][0]}<small>${IDESC[k]} · หนัก ${iw(k)} ต่อชิ้น</small></div><div class="st"><button class="btn g" onclick="DG._r(${f.id},'${k}')">−</button><b>${fb[k]}</b><button class="btn g" ${left(k)>0&&w+iw(k)<=cp.w?'':'disabled'} onclick="DG._i(${f.id},'${k}')">+</button><button class="btn g mx" ${left(k)>0&&w+iw(k)<=cp.w?'':'disabled'} onclick="DG._imax(${f.id},'${k}')">MAX</button></div></div>`).join('')}
   ${pick}</div>`}
- const card=h=>{const on=SEL.ids.includes(h.id),bd=h._trial?[]:badOf(h),rf=h._trial?false:(!on&&refShown(h));return`<div class="hc ${on?'on':''}" style="${bd.length||rf?'opacity:.55':''}${h._trial?';border-color:#4fa8d8':''}" onclick="DG._t(${h.id})">${h._trial?`<span style="position:absolute;left:3px;right:3px;top:3px;background:#122b3ae8;border:1px solid #5ac8ff;color:#b8f0ff;font-size:9px;border-radius:4px;padding:1px 3px;font-weight:700">🎓 ทดลอง</span>`:''}${bd.length?`<span style="position:absolute;left:3px;right:3px;top:34px;background:#3a0e14e6;color:#ffb0b0;font-size:9px;border-radius:4px;padding:1px 2px">${bd.map(k=>{try{return STS[k][0]}catch(e){return''}}).join('')} ต้องพักฟื้น</span>`:rf?`<span style="position:absolute;left:3px;right:3px;top:34px;background:#2a1a08e6;color:#ffcf8a;font-size:9px;border-radius:4px;padding:1px 2px">ไม่ยอมไป</span>`:''}${on?'<span class="ck">✓</span>':''}${SEL.lead===h.id?'<span style="position:absolute;top:2px;left:5px;color:#f5b942">♛</span>':''}<img class="pt" src="${hFace(h)}"><div class="nm">${esc(h.n)}</div><div class="s">Lv.${h.lv}</div><div class="s" title="อาวุธ">⚔ ${esc(wpnN(h))}</div><div class="s" title="อาชีพ">อาชีพ: ${esc(jobN(h))}${RLN[RL(h)]&&RLN[RL(h)]!==jobN(h)?' · '+RLN[RL(h)]:''}</div><div class="s" title="นิสัย">นิสัย: ${esc(trN(h))}</div><div class="s" title="เผ่า · ธาตุ">เผ่า: ${esc(raceN(h))}${typeof ELB==="function"?ELB(h):""}</div>${(()=>{const p=cpw(h),g=RL(h)==="guard",m=RL(h)==="mage"||RL(h)==="healer",K=typeof pxK==="function"?pxK:(v=>Math.round(v));return `<div class="s" title="ค่าในหอคอย">หอคอย HP ${K(p*4*(g?1.6:1))}</div><div class="s">ATK ${K(p*.16*(g?.55:1))} · ${m?"เวท":"กายภาพ"}</div>`})()}</div>`};
+ const card=h=>{
+  const on=SEL.ids.includes(h.id),bd=h._trial?[]:badOf(h),rf=h._trial?false:(!on&&refShown(h));
+  const r=Math.max(0,Math.min(9,h.r|0)),gr=rLab(r);
+  const crHtml=r>=2?'<i class="hv-cr tl"></i><i class="hv-cr tr"></i><i class="hv-cr bl"></i><i class="hv-cr br"></i>':'';
+  const rTag=h._trial?'<span class="dg-rtag tr">🎓 ทดลอง</span>':SEL.lead===h.id?'<span class="dg-rtag lead">♛ ลีด</span>':on?'<span class="dg-rtag in">✓ ในทีม</span>':`<span class="dg-rtag">${esc(raceN(h))}</span>`;
+  const band=bd.length?`<span class="dg-band bad">${bd.map(k=>{try{return STS[k][0]}catch(e){return''}}).join('')} ต้องพักฟื้น</span>`:rf?'<span class="dg-band ref">ไม่ยอมไป</span>':'';
+  const p=cpw(h),g=RL(h)==="guard",m=RL(h)==="mage"||RL(h)==="healer",K=typeof pxK==="function"?pxK:(v=>Math.round(v));
+  const hpTx=K(p*4*(g?1.6:1)),atkTx=K(p*.16*(g?.55:1)),jb=jobN(h),rln=RLN[RL(h)];
+  const stageBody=useHvCv?`<canvas class="dg-cv" data-hid="${h.id}" width="148" height="152"></canvas>`:`<img class="pt" src="${hFace(h)}" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated">`;
+  return`<div class="hc hv-r${r}${on?' on':''}${h._trial?' dg-trial':''}${bd.length||rf?' dg-dis':''}" onclick="DG._t(${h.id})">${crHtml}<div class="dg-top"><span class="dg-gr">${gr}</span>${rTag}</div><div class="dg-stage">${on?'<span class="ck">✓</span>':''}${elChip(h)}${stageBody}${band}<span class="dg-lv">Lv.${h.lv}</span><span class="dg-wpb" title="${esc(wpnN(h))}">${wpIco(h)}</span></div><div class="dg-body"><div class="nm">${esc(h.n)}</div><div class="dg-meta wp" title="${esc(wpnN(h))}">${esc(wpnN(h))}</div><div class="dg-meta" title="อาชีพ · นิสัย">${esc(jb)}${rln&&rln!==jb?' · '+esc(rln):''} · ${esc(trN(h))}</div><div class="dg-stats"><div class="dg-st" title="HP ในหอคอย"><span>หอคอย HP</span><b>${hpTx}</b></div><div class="dg-st atk" title="ATK ในหอคอย"><span>${m?'เวท':'กายภาพ'}</span><b>${atkTx}</b></div></div></div></div>`;
+ };
  const sh=document.getElementById('sheet'),y0=sh?sh.scrollTop:0,cd=sh&&sh.querySelector('.card'),y1=cd?cd.scrollTop:0;
  const mf=Math.min(MAXF,(S.dgf|0)+1);SEL.fl=Math.max(1,Math.min(SEL.fl||mf,mf));
- openSheet(shead((window.TWM&&TWM.on&&!window.DG_TEST?'หอคอย เนื้อเรื่องหลัก · ':'หอคอย เนื้อเรื่องหลัก (ตัวทดลอง) · ')+`ชั้น ${SEL.fl} · ${FN[SEL.fl][0]}`)+SCSS+`<div class="dgs"><div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">${Array.from({length:mf},(_,i)=>i+1).map(f=>`<button class="btn ${f===SEL.fl?'':'g'}" style="padding:4px 10px;font-size:12px" onclick="DG._fl(${f})">ชั้น ${f}${f<=(S.dgf|0)?' ✓':''}</button>`).join('')}${mf<MAXF?'':`${MAXF>=200?((S.dgf|0)>=200&&window.__END20?'<button class="btn g" style="padding:4px 10px;font-size:12px" onclick="__END20()">🎬 ดูฉากจบอีกครั้ง</button>':'<span class="lg2" style="align-self:center">ยอดหอคอย ชั้น 200</span>'):`<span class="lg2" style="align-self:center">ชั้น ${MAXF+1}+ กำลังสร้าง</span>`}`}</div><button class="btn" style="width:100%;margin:0 0 8px" ${SEL.ids.length&&SEL.lead!=null?'':'disabled'} onclick="DG._go()">${!SEL.ids.length?'เลือกฮีโร่ก่อน':SEL.lead==null?'ต้องตั้งลีดเดอร์ก่อน':'เข้าสู่ชั้น '+SEL.fl}</button>${typeof pxInfo==='function'?pxInfo(SEL.fl):''}${_trOn?'<div style="margin:6px 0;padding:7px 10px;border-radius:8px;background:rgba(28,74,104,.35);border:1px solid #5ac8ff;color:#d6f4ff;font-size:12px;line-height:1.45">🎓 <b>โหมดฝึกสอนชั้น 1:</b> มีฮีโร่ทดลอง 4 สาย (<b>ฮีล · ธนู · ดาบ · มีด</b>) ให้ใช้ฟรีเพื่อกันฮีโร่จริงล้มหรือหลงทาง — <b>เมื่อจบชั้น 1 ตัวทดลองจะหายไปอัตโนมัติ</b></div>':''}<p class="lg2" style="margin:0 0 4px">${window.TWM&&TWM.on&&!window.DG_TEST?'<b style="color:#ff8a7a">ฮีโร่ที่ล้มในหอคอยตายจริง</b> ·':'<b style="color:#ffb07a">โหมดทดสอบ</b> ฮีโร่ที่ตายในโหมดนี้ไม่ตายจริง ·'} <b style="color:#ffb07a">ของจากคลังจริงจะถูกหักตอนเข้า</b> ของที่เหลือคืนคลังเมื่อจบชั้น ฮีโร่ที่ตาย ของที่พกจะหายไป${window.TWM&&TWM.on?'':' · ยาที่มีป้าย "ทดลอง" แจกฟรี'}</p>
- <div class="lg2">${(()=>{if(!SEL.ids.length)return '';const tp=SEL.ids.map(i=>findH(i)).filter(Boolean).reduce((t,h)=>t+cpw(h),0),r=window.DGSTR?DGSTR(SEL.ids,SEL.fl||1,tp):tp/TPMIN(SEL.fl||1),L=r<1?['เป็นไปไม่ได้','#ff4a4a']:r<1.1?['ต่ำมาก','#ff7a5a']:r<1.25?['ต่ำ','#ffb03a']:r<1.45?['ปานกลาง','#f3e6c8']:r<1.8?['สูง','#7dd87a']:['สูงมาก','#5ad0ff'];return `โอกาสผ่าน : <b style="color:${L[1]}">${L[0]}</b><br>`})()}เลือกฮีโร่ 1–5 ตัว และ<b>ต้องตั้งลีดเดอร์</b>ก่อนบุก ลีดเดอร์ตัดสินใจเรื่องการพัก ถ้าลีดเดอร์ตาย ทีมจะเสียขวัญ</div>
- <div class="slots">${[0,1,2,3,4].map(slot).join('')}</div>
- ${(()=>{const R0=loRoot(),sv=!!SEL._loSv,totBag=SEL.ids.reduce((t,id)=>t+loBagCnt(SEL.bag[id]),0);return`<div class="lo${sv?' sv':''}"><div class="lo-h"><span>🎒 <b>ชุดพกพาไอเทม (Loadouts)</b></span><span>${sv?'<b style="color:#ffd87a">แตะชุด 1–3 เพื่อบันทึกทับ</b>':totBag?`พกแล้ว <b style="color:#f5d48a">${totBag}</b> ชิ้น`:'จัดของทั้งทีมใน 1 แตะ'}</span></div><div class="lo-r"><button class="btn" onclick="DG._loAuto()">⚡ จัดอัตโนมัติ</button>${[0,1,2].map(i=>{const has=!!R0.tw[i];return`<button class="btn g lo-slot${sv?' sva':has?' has':''}" onclick="DG._loSlot(${i})">${sv?`💾 ทับชุด ${i+1}`:`ชุด ${i+1}${has?' ✓':''}`}</button>`}).join('')}</div><div class="lo-r" style="margin-top:4px"><button class="btn ${sv?'':'g'}" style="flex:1" onclick="DG._loSv()">${sv?'✕ ยกเลิกบันทึก':'💾 บันทึกชุดทีม'}</button><button class="btn g" style="flex:1" ${totBag?'':'disabled'} onclick="DG._loClr()">🧹 ล้างของทั้งทีม</button></div></div>`})()}
- ${foc||(SEL.ids.length?'':'<div class="lg2" style="margin:2px 0 8px">แตะการ์ดฮีโร่ด้านล่างเพื่อเพิ่มเข้าทีม แล้วแตะช่องในทีมเพื่อจัดของ</div>')}
- ${G.DG_TEST?`<button class="btn g" style="width:100%;margin:2px 0 6px" onclick="DG._add()">(หน้าทดสอบ) เพิ่มฮีโร่ทดสอบ 6 ตัว</button>`:''}
- <div class="grid">${hs.map(card).join('')}</div>
+ const chanceHtml=(()=>{if(!SEL.ids.length)return '';const tp=SEL.ids.map(i=>findH(i)).filter(Boolean).reduce((t,h)=>t+cpw(h),0),r=window.DGSTR?DGSTR(SEL.ids,SEL.fl||1,tp):tp/TPMIN(SEL.fl||1),L=r<1?['เป็นไปไม่ได้','#ff5a64']:r<1.1?['ต่ำมาก','#ff8260']:r<1.25?['ต่ำ','#ffb84a']:r<1.45?['ปานกลาง','#f5e4be']:r<1.8?['สูง','#7de086']:['สูงมาก','#68d8ff'];return `<div class="dgs-ch"><span>โอกาสผ่านชั้น ${SEL.fl}</span><span class="dgs-ch-val" style="color:${L[1]}">${L[0]}</span></div>`})();
+ const hasTTeam=typeof G.QOL25010_loadTTeam==='function';
+ openSheet(shead((window.TWM&&TWM.on&&!window.DG_TEST?'หอคอย เนื้อเรื่องหลัก · ':'หอคอย เนื้อเรื่องหลัก (ตัวทดลอง) · ')+`ชั้น ${SEL.fl} · ${FN[SEL.fl][0]}`)+SCSS+`<div class="dgs">
+  <div class="fls">${Array.from({length:mf},(_,i)=>i+1).map(f=>`<button class="btn ${f===SEL.fl?'fl-cur':'g'}${f<=(S.dgf|0)&&f!==SEL.fl?' fl-done':''}" onclick="DG._fl(${f})">ชั้น ${f}${f<=(S.dgf|0)?' ✓':''}</button>`).join('')}${mf<MAXF?'':`${MAXF>=200?((S.dgf|0)>=200&&window.__END20?'<button class="btn g" onclick="__END20()">🎬 ดูฉากจบอีกครั้ง</button>':'<span class="lg2" style="align-self:center">ยอดหอคอย ชั้น 200</span>'):`<span class="lg2" style="align-self:center">ชั้น ${MAXF+1}+ กำลังสร้าง</span>`}`}</div>
+  <div class="dgs-cta">
+   <button class="btn dgs-go" ${SEL.ids.length&&SEL.lead!=null?'':'disabled'} onclick="DG._go()">${!SEL.ids.length?'⚔️ เลือกฮีโร่ก่อน':SEL.lead==null?'♛ ต้องตั้งลีดเดอร์ก่อน':'⚔️ เข้าสู่ชั้น '+SEL.fl}</button>
+   ${typeof pxInfo==='function'?pxInfo(SEL.fl):''}
+  </div>
+  <div id="dgsBpSlot"></div>
+  ${_trOn?'<div class="dgs-tut">🎓 <b>โหมดฝึกสอนชั้น 1:</b> มีฮีโร่ทดลอง 4 สาย (<b>ฮีล · ธนู · ดาบ · มีด</b>) ให้ใช้ฟรีเพื่อกันฮีโร่จริงล้มหรือหลงทาง — <b>เมื่อจบชั้น 1 ตัวทดลองจะหายไปอัตโนมัติ</b></div>':''}
+  <div class="dgs-rules">${chanceHtml}<p>${window.TWM&&TWM.on&&!window.DG_TEST?'<b style="color:#ff867e">ฮีโร่ที่ล้มในหอคอยตายจริง</b> ·':'<b style="color:#ffbd78">โหมดทดสอบ</b> ฮีโร่ที่ตายในโหมดนี้ไม่ตายจริง ·'} <b style="color:#f5c882">ของจากคลังจริงจะถูกหักตอนเข้า</b> ของที่เหลือคืนคลังเมื่อจบชั้น (หากตายของที่พกจะหาย)${window.TWM&&TWM.on?'':' · ยาป้าย "ทดลอง" แจกฟรี'} · เลือก 1–5 ตัว และ<b style="color:#ffe4a0">ต้องตั้งลีดเดอร์</b>ก่อนบุก</p></div>
+  <div class="dgs-box">
+   <div class="dgs-hd"><span class="dgs-hd-t">⚔️ ขบวนทัพบุกหอคอย <small>${SEL.ids.length}/5</small></span>${hasTTeam?'<div class="qol-tload"><button class="btn g s" onclick="QOL25010_loadTTeam()">📋 ดึงทีมบุกที่จัดไว้</button></div>':''}</div>
+   <div class="slots">${[0,1,2,3,4].map(slot).join('')}</div>
+  </div>
+  ${(()=>{const R0=loRoot(),sv=!!SEL._loSv,totBag=SEL.ids.reduce((t,id)=>t+loBagCnt(SEL.bag[id]),0);return`<div class="lo${sv?' sv':''}"><div class="lo-h"><span>🎒 <b>ชุดพกพาไอเทม (Loadouts)</b></span><span>${sv?'<b style="color:#ffd87a">แตะชุด 1–3 เพื่อบันทึกทับ</b>':totBag?`พกแล้ว <b style="color:#f5d48a">${totBag}</b> ชิ้น`:'จัดของทั้งทีมใน 1 แตะ'}</span></div><div class="lo-r"><button class="btn" onclick="DG._loAuto()">⚡ จัดอัตโนมัติ</button>${[0,1,2].map(i=>{const has=!!R0.tw[i];return`<button class="btn g lo-slot${sv?' sva':has?' has':''}" onclick="DG._loSlot(${i})">${sv?`💾 ทับชุด ${i+1}`:`ชุด ${i+1}${has?' ✓':''}`}</button>`}).join('')}</div><div class="lo-r" style="margin-top:5px"><button class="btn ${sv?'':'g'}" style="flex:1" onclick="DG._loSv()">${sv?'✕ ยกเลิกบันทึก':'💾 บันทึกชุดทีม'}</button><button class="btn g" style="flex:1" ${totBag?'':'disabled'} onclick="DG._loClr()">🧹 ล้างของทั้งทีม</button></div></div>`})()}
+  ${foc||(SEL.ids.length?'':'<div class="dgs-hint"><span>แตะการ์ดฮีโร่ด้านล่างเพื่อเพิ่มเข้าทีม แล้วแตะช่องด้านบนเพื่อจัดของ</span></div>')}
+  ${G.DG_TEST?`<button class="btn g" style="width:100%;margin:2px 0 6px" onclick="DG._add()">(หน้าทดสอบ) เพิ่มฮีโร่ทดสอบ 6 ตัว</button>`:''}
+  <div class="grid">${hs.map(card).join('')}</div>
  </div>`);
+ if(useHvCv){
+  try{
+   const root=document.querySelector('#sheet .dgs');
+   if(root)root.querySelectorAll('canvas.dg-cv[data-hid]').forEach(cv=>{const h=hb(+cv.dataset.hid);if(h)G.HV63.renderPortrait(cv,h,0)});
+  }catch(e){}
+ }
  if(sh){sh.scrollTop=y0;const c2=sh.querySelector('.card');if(c2)c2.scrollTop=y1}}
 function tog(id){const i=SEL.ids.indexOf(id);const hh=findH(id);if(i<0&&hh&&!hh._trial){const bd=badOf(hh);if(bd.length)return toast(`${hh.n} ต้องรักษาหรือพักฟื้นก่อน: ${bd.map(stI).join(' ')}`);if(refuse(hh)){toast(`${hh.n}: "${pick(REFL)}"`);return reopen()}}if(i>=0){SEL.ids.splice(i,1);delete SEL.bag[id];if(SEL.lead===id)SEL.lead=null;if(SEL.foc===id){SEL.foc=null;SEL.pk=0}}else{if(SEL.ids.length>=5)return toast('ทีมละไม่เกิน 5 ตัว');SEL.ids.push(id);SEL.foc=id;SEL.pk=0}reopen()}
 function lead(id){SEL.lead=id;reopen()}
@@ -1055,55 +1224,51 @@ function tn(o,tx){if(/^[\p{Extended_Pictographic}❗❓️\s]+$/u.test(tx))retur
  if(/ฮิๆ|เลือด|เสียงร้อง/.test(tx))return'fd';if(/ไอ้|บังอาจ|ทรยศ|ขี้ขลาด|ทิ้งข้า|คิดบัญชี|ข้าจะจำ/.test(tx))return'b';if(/ไม่อยากตาย|กลัว|ช่วยด้วย|ไม่ไหว|หนี|ข้าไปก่อน|กรี๊ด|อย่าเข้ามา|ขอโทษ/.test(tx))return'f';
  if(e&&e.g==='wild'&&/!/.test(tx))return's';if(/^\.\.\.|^\(|ง่วง|หลับ/.test(tx))return'w';if(/ขอบคุณ|ขอบใจ|ปลอดภัย|ไม่ต้องกลัว|ทำได้|เพื่อมาสเตอร์|ฮ่าๆ/.test(tx))return'g';if(/ของ|ทอง|ขโมย|ยืม/.test(tx)&&e&&e.g==='loot')return'm';if(/!$/.test(tx)&&tx.length<14)return's';return'n'}
 function bub(o,tx,t=2.6,tone){R.bub=R.bub.filter(b=>b.o!==o);R.bub.push({o,tx,t,d:t,tone:tone||tn(o,tx)})}
-const CSS=`#dgov{position:fixed;inset:0;z-index:9000;background:#05030a;display:flex;flex-direction:column;font:13px var(--fb,Kanit,Sarabun),sans-serif;color:#f4ecff}
-#dgov .tb{position:relative;display:flex;gap:6px;align-items:center;padding:8px 10px;background:linear-gradient(180deg,#1e132c 0%,#100918 100%);border-bottom:1.5px solid rgba(235,222,255,.72);box-shadow:0 2px 16px rgba(145,85,255,.32),inset 0 -2px 0 #120a1c,inset 0 -3px 0 rgba(210,190,245,.28)}
-#dgov .tt{flex:1;line-height:1.18;min-width:0}#dgov .tt b{font-size:14.5px;color:#fff;letter-spacing:.2px;text-shadow:0 0 8px rgba(185,110,255,.9),0 1px 2px #000}#dgov .tt small{display:block;font-size:10px;color:#d2c0f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 6px rgba(155,95,255,.45)}
-#dgov .pb{position:relative;border:1px solid rgba(232,220,255,.68);background:linear-gradient(135deg,#2a1b3f,#150d22);color:#f5eeff;border-radius:3px;padding:5px 10px;font:700 11px var(--fb,Kanit,Sarabun),sans-serif;letter-spacing:.2px;box-shadow:inset 0 0 0 1.5px #11091b,inset 0 0 0 2.5px rgba(215,198,248,.22),0 0 10px rgba(145,85,255,.25);text-shadow:0 0 6px rgba(175,105,255,.75)}
-#dgov .pb.on{background:linear-gradient(135deg,#56348c,#2d1852);color:#fff;border-color:#fff;box-shadow:inset 0 0 0 1.5px #1e1036,inset 0 0 10px rgba(215,170,255,.4),0 0 12px rgba(190,120,255,.78);text-shadow:0 0 8px rgba(220,175,255,1)}
-#dgov .pb.r{border-color:rgba(255,165,185,.82);background:linear-gradient(135deg,#3e1424,#1d0810);color:#ffe0e6;box-shadow:inset 0 0 0 1.5px #19070e,inset 0 0 0 2.5px rgba(255,150,175,.22),0 0 10px rgba(220,45,85,.35);text-shadow:0 0 7px rgba(255,80,115,.9)}
+const CSS=`#dgov{position:fixed;inset:0;z-index:9000;background:#08060c;display:flex;flex-direction:column;font:13px var(--fb,Sarabun),sans-serif;color:#f3eadc}
+#dgov .tb{position:relative;display:flex;gap:6px;align-items:center;padding:8px 10px;background:linear-gradient(180deg,#1e1726 0%,#110d17 100%);border-bottom:1.5px solid #967248;box-shadow:0 2px 14px rgba(0,0,0,.65),inset 0 -2px 0 #0d0a12}
+#dgov .tt{flex:1;line-height:1.18;min-width:0}#dgov .tt b{font-size:14.5px;color:#ffe6b5;letter-spacing:.2px;text-shadow:0 1px 2px #000}#dgov .tt small{display:block;font-size:10px;color:#c2b4c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dgov .pb{position:relative;border:1px solid #6b5458;background:linear-gradient(180deg,#261e2e,#16111d);color:#f3e7d8;border-radius:4px;padding:5px 10px;font:700 11px var(--fb,Sarabun),sans-serif;letter-spacing:.2px;box-shadow:inset 0 1px 0 rgba(255,228,175,.12),0 2px 5px rgba(0,0,0,.45)}
+#dgov .pb.on{background:linear-gradient(180deg,#7a2e42,#421828);color:#fff2d4;border-color:#f0c474;box-shadow:inset 0 1px 0 rgba(255,235,180,.3),0 0 10px rgba(186,68,94,.4)}
+#dgov .pb.r{border-color:#d85a6a;background:linear-gradient(180deg,#681b28,#380d16);color:#ffe4e8;box-shadow:inset 0 1px 0 rgba(255,180,192,.25),0 2px 6px rgba(0,0,0,.45)}
 #dgzm{position:absolute;right:8px;top:8px;z-index:4;display:flex;gap:4px;touch-action:manipulation}#dgzm .pb{padding:4px 8px;min-width:34px;text-align:center;font-size:11px;cursor:pointer}
-#dgqs{position:absolute;left:8px;top:58px;z-index:2;padding:4px;pointer-events:none;width:min(68%,268px);transform:translateZ(0);contain:layout style;filter:drop-shadow(0 0 6px rgba(225,205,255,.48)) drop-shadow(0 4px 14px rgba(135,75,220,.38))}
-#dgqs .qsin{position:relative;padding:8px 11px 8px;font-size:11px;line-height:1.45;background:linear-gradient(130deg,rgba(40,26,58,.92) 0%,rgba(18,11,27,.95) 48%,rgba(30,19,44,.93) 100%);border:1.2px solid rgba(238,228,255,.78);box-shadow:inset 0 0 0 2px #130b1d,inset 0 0 0 3px rgba(215,198,248,.28),inset 0 0 20px rgba(125,65,205,.2);border-radius:3px;overflow:hidden}
-#dgqs .qsin::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,.04) 28%,transparent 30%,transparent 64%,rgba(255,255,255,.035) 78%,transparent 80%);pointer-events:none}
-#dgqs .qc{position:absolute;width:19px;height:19px;z-index:2;pointer-events:none;filter:drop-shadow(0 0 3px rgba(255,255,255,.92))}
+#dgqs{position:absolute;left:8px;top:58px;z-index:2;padding:3px;pointer-events:none;width:min(68%,268px);transform:translateZ(0);contain:layout style;filter:drop-shadow(0 4px 12px rgba(0,0,0,.65))}
+#dgqs .qsin{position:relative;padding:8px 11px 8px;font-size:11px;line-height:1.45;background:linear-gradient(180deg,rgba(31,24,38,.94) 0%,rgba(16,12,22,.96) 100%);border:1.2px solid #9e784c;box-shadow:inset 0 0 0 2px #100c16,inset 0 1px 0 rgba(255,228,175,.18);border-radius:4px;overflow:hidden}
+#dgqs .qsin::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 0%,rgba(255,222,166,.04) 28%,transparent 32%);pointer-events:none}
+#dgqs .qc{position:absolute;width:16px;height:16px;z-index:2;pointer-events:none;opacity:.65;filter:sepia(.7) saturate(1.4) hue-rotate(-10deg)}
 #dgqs .qc.tl{top:0;left:0}#dgqs .qc.tr{top:0;right:0;transform:scaleX(-1)}#dgqs .qc.bl{bottom:0;left:0;transform:scaleY(-1)}#dgqs .qc.br{bottom:0;right:0;transform:scale(-1,-1)}
-#dgqs .h{position:relative;z-index:1;color:#fff;font-weight:700;letter-spacing:.35px;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid rgba(225,210,255,.26);display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:auto;cursor:pointer;touch-action:manipulation;user-select:none;text-shadow:0 0 7px rgba(190,115,255,.95),0 1px 2px #000}#dgqs .h span{color:#e2d2ff;font-weight:600;font-size:10px;text-shadow:0 0 6px rgba(165,105,255,.7);display:inline-flex;align-items:center;gap:4px}#dgqs .qstog{display:inline-flex;align-items:center;justify-content:center;font-size:9px;line-height:1;padding:2px 5px;border-radius:3px;background:rgba(165,115,255,.24);border:1px solid rgba(225,210,255,.45);color:#f3e6ff}#dgqs.min{width:auto;max-width:min(74%,268px)}#dgqs.min .qsin{padding:6px 9px}#dgqs.min .h{margin-bottom:0;padding-bottom:0;border-bottom:none}#dgqs.min .qsbody{display:none}
-#dgqs .q{position:relative;z-index:1;display:flex;gap:6px;margin-top:2px;color:#f3ecff;text-shadow:0 1px 2px #000}#dgqs .ck{flex:none;width:12px;height:12px;margin-top:2px;border:1px solid rgba(225,210,255,.65);border-radius:2px;font-size:9px;line-height:10px;text-align:center;background:rgba(16,10,26,.85);box-shadow:0 0 5px rgba(165,105,255,.35)}
-#dgqs .q.ok{color:#a8ffd0;text-shadow:0 0 7px rgba(70,220,140,.65),0 1px 2px #000}#dgqs .q.ok .ck{background:linear-gradient(135deg,#2fa866,#1c6b42);border-color:#98ffd0;color:#fff;box-shadow:0 0 6px rgba(90,235,155,.75)}#dgqs .q.bo{color:#d8c8f5}#dgqs .q.bo .ck{border-style:dashed;border-color:rgba(200,175,245,.55)}
-#dgqs .pg{position:relative;z-index:1;height:3px;background:rgba(12,6,22,.9);border:1px solid rgba(215,195,245,.2);border-radius:2px;margin:2px 0 4px 18px;overflow:hidden}#dgqs .pg i{display:block;height:100%;background:linear-gradient(90deg,#b47aff,#ffe28a);box-shadow:0 0 6px rgba(215,165,255,.8)}
-#dgqs .cr{position:relative;z-index:1;margin-top:6px;padding-top:5px;border-top:1px solid rgba(225,210,255,.26);display:flex;gap:10px;flex-wrap:wrap;color:#dfd2f5;font-size:10.5px}#dgqs .cr b{color:#bdf0ff;text-shadow:0 0 7px rgba(110,215,255,.75)}
-#dgbar{display:flex;gap:7px;overflow-x:auto;padding:8px 8px 7px;transform:translateZ(0);contain:layout style;background:linear-gradient(180deg,#150d22 0%,#0a0612 100%);border-top:1.5px solid rgba(235,222,255,.7);box-shadow:0 -2px 16px rgba(145,85,255,.3),inset 0 2px 0 #120a1c,inset 0 3px 0 rgba(210,190,245,.22);scrollbar-width:none}#dgbar::-webkit-scrollbar{display:none}
-#dgbar .hc{flex:none;width:128px;background:linear-gradient(135deg,rgba(42,28,60,.96),rgba(18,11,28,.98));border:1px solid rgba(225,210,255,.55);border-radius:3px;padding:6px 7px;display:flex;gap:6px;cursor:pointer;position:relative;box-shadow:inset 0 0 0 1.5px #120a1c,inset 0 0 14px rgba(120,65,200,.18),0 2px 10px rgba(0,0,0,.55)}
-#dgbar .hc::before,#dgbar .hc::after{content:'';position:absolute;width:7px;height:7px;pointer-events:none;border-color:#f5eeff;border-style:solid;filter:drop-shadow(0 0 3px rgba(215,175,255,.85))}
-#dgbar .hc::before{top:-1px;left:-1px;border-width:2px 0 0 2px}#dgbar .hc::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
-#dgbar .hc.sel{border-color:#fff;background:linear-gradient(135deg,rgba(68,42,102,.96),rgba(26,15,44,.98));box-shadow:inset 0 0 0 1.5px #1a0f2c,inset 0 0 16px rgba(195,125,255,.35),0 0 14px rgba(190,120,255,.78),0 0 4px rgba(255,255,255,.85)}
-#dgbar .hc.dead{filter:grayscale(1) brightness(.68);opacity:.58}
-#dgbar .pt{flex:none;width:32px;height:37px;image-rendering:pixelated;background:radial-gradient(#34244f,#0d0816);border:1px solid rgba(225,210,255,.45);border-radius:3px;box-shadow:inset 0 0 8px rgba(145,85,235,.3)}
-#dgbar .in{flex:1;min-width:0}#dgbar .nm{font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 6px rgba(180,110,255,.75),0 1px 1px #000}#dgbar .nm .ld{color:#ffe48a;text-shadow:0 0 6px rgba(255,205,70,.95)}
-#dgbar .tg{font-size:9px;color:#cbb8eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:12px}#dgbar .tg.w{color:#ffb885;text-shadow:0 0 6px rgba(255,140,70,.65)}
-#dgbar .b{height:4px;background:rgba(12,6,20,.92);border:1px solid rgba(215,195,245,.2);border-radius:2px;margin-top:2.5px;overflow:hidden}#dgbar .b i{display:block;height:100%;transition:width .25s;box-shadow:0 0 6px currentColor}
-#dgbar .it{display:flex;gap:4px;font-size:9px;color:#dfd2f5;margin-top:3px}#dgbar .it span{display:inline-flex;align-items:center;gap:2px}#dgbar .bt{display:inline-block;width:5px;height:7px;border-radius:1px 1px 2px 2px}
+#dgqs .h{position:relative;z-index:1;color:#ffe6b5;font-weight:700;letter-spacing:.3px;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid rgba(200,165,90,.28);display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:auto;cursor:pointer;touch-action:manipulation;user-select:none;text-shadow:0 1px 2px #000}#dgqs .h span{color:#d8c4a6;font-weight:600;font-size:10px;display:inline-flex;align-items:center;gap:4px}#dgqs .qstog{display:inline-flex;align-items:center;justify-content:center;font-size:9px;line-height:1;padding:2px 5px;border-radius:3px;background:rgba(122,46,66,.45);border:1px solid #c49456;color:#ffeac0}#dgqs.min{width:auto;max-width:min(74%,268px)}#dgqs.min .qsin{padding:6px 9px}#dgqs.min .h{margin-bottom:0;padding-bottom:0;border-bottom:none}#dgqs.min .qsbody{display:none}
+#dgqs .q{position:relative;z-index:1;display:flex;gap:6px;margin-top:2px;color:#efe5d8;text-shadow:0 1px 2px #000}#dgqs .ck{flex:none;width:12px;height:12px;margin-top:2px;border:1px solid #967248;border-radius:2px;font-size:9px;line-height:10px;text-align:center;background:#100c16}
+#dgqs .q.ok{color:#a8ffd0}#dgqs .q.ok .ck{background:linear-gradient(180deg,#2fa866,#1c6b42);border-color:#98ffd0;color:#fff}#dgqs .q.bo{color:#d2c4d6}#dgqs .q.bo .ck{border-style:dashed;border-color:#7d6658}
+#dgqs .pg{position:relative;z-index:1;height:4px;background:#0c0912;border:1px solid #4a3a46;border-radius:2px;margin:2px 0 4px 18px;overflow:hidden}#dgqs .pg i{display:block;height:100%;background:linear-gradient(90deg,#b07c3e,#ffd878)}
+#dgqs .cr{position:relative;z-index:1;margin-top:6px;padding-top:5px;border-top:1px solid rgba(200,165,90,.24);display:flex;gap:10px;flex-wrap:wrap;color:#d6c8dc;font-size:10.5px}#dgqs .cr b{color:#ffe4a6}
+#dgbar{display:flex;gap:6px;overflow-x:auto;padding:7px 8px;transform:translateZ(0);contain:layout style;background:linear-gradient(180deg,#16111e 0%,#0b0810 100%);border-top:1.5px solid #8a6842;box-shadow:0 -2px 14px rgba(0,0,0,.65);scrollbar-width:none}#dgbar::-webkit-scrollbar{display:none}
+#dgbar .hc{flex:none;width:128px;background:linear-gradient(180deg,#221a2b,#140f1b);border:1px solid #5e484a;border-radius:4px;padding:6px 7px;display:flex;gap:6px;cursor:pointer;position:relative;box-shadow:inset 0 1px 0 rgba(255,222,166,.08),0 2px 8px rgba(0,0,0,.5)}
+#dgbar .hc::before,#dgbar .hc::after{content:'';position:absolute;width:6px;height:6px;pointer-events:none;border-color:#c8a55a;border-style:solid;opacity:.7}
+#dgbar .hc::before{top:1px;left:1px;border-width:1.5px 0 0 1.5px}#dgbar .hc::after{bottom:1px;right:1px;border-width:0 1.5px 1.5px 0}
+#dgbar .hc.sel{border-color:#f2c96c;background:linear-gradient(180deg,#38222e,#1b111b);box-shadow:inset 0 1px 0 rgba(255,235,180,.28),0 0 12px rgba(226,174,76,.4)}
+#dgbar .hc.dead{filter:grayscale(1) brightness(.65);opacity:.56}
+#dgbar .pt{flex:none;width:32px;height:37px;image-rendering:pixelated;background:radial-gradient(#2c2236,#0e0b14);border:1px solid #7c5e42;border-radius:3px}
+#dgbar .in{flex:1;min-width:0}#dgbar .nm{font-size:11.5px;font-weight:700;color:#fff2d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 1px #000}#dgbar .nm .ld{color:#ffd86a}
+#dgbar .tg{font-size:9px;color:#c2b4c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:12px}#dgbar .tg.w{color:#ffb878}
+#dgbar .b{height:4px;background:#0d0a14;border:1px solid #443544;border-radius:2px;margin-top:2.5px;overflow:hidden}#dgbar .b i{display:block;height:100%;transition:width .25s}
+#dgbar .it{display:flex;gap:4px;font-size:9px;color:#dfd2e2;margin-top:3px}#dgbar .it span{display:inline-flex;align-items:center;gap:2px}#dgbar .bt{display:inline-block;width:5px;height:7px;border-radius:1px 1px 2px 2px}
 #dgnote{position:absolute;left:50%;top:96px;transform:translateX(-50%);width:min(94vw,410px);z-index:5;pointer-events:none}
-#dgnote .nt.mh{position:relative;padding:5px;filter:drop-shadow(0 0 7px rgba(235,220,255,.82)) drop-shadow(0 0 18px rgba(150,95,255,.55));animation:dgnin .38s cubic-bezier(.2,.9,.3,1) both}
+#dgnote .nt.mh{position:relative;padding:4px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.75));animation:dgnin .38s cubic-bezier(.2,.9,.3,1) both}
 #dgnote .nt.mh.o{animation:dgnout .42s ease-in both}
-#dgnote .nt.mh .mhin{position:relative;padding:12px 26px;text-align:center;background:linear-gradient(125deg,rgba(46,32,62,.96) 0%,rgba(22,14,31,.97) 36%,rgba(34,23,48,.96) 58%,rgba(16,10,24,.98) 100%);border:1.5px solid rgba(242,234,255,.88);box-shadow:inset 0 0 0 2px #140c1e,inset 0 0 0 3px rgba(220,205,245,.38),inset 0 0 24px rgba(120,65,200,.22);border-radius:3px;overflow:hidden}
-#dgnote .nt.mh .mhin::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,.045) 26%,transparent 28%,transparent 62%,rgba(255,255,255,.04) 76%,transparent 78%);pointer-events:none}
-#dgnote .nt.mh .mc{position:absolute;width:28px;height:28px;z-index:2;pointer-events:none;filter:drop-shadow(0 0 4px rgba(255,255,255,.95))}
+#dgnote .nt.mh .mhin{position:relative;padding:12px 24px;text-align:center;background:linear-gradient(180deg,rgba(36,24,34,.96) 0%,rgba(16,11,19,.98) 100%);border:1.5px solid #d4a65e;box-shadow:inset 0 0 0 2px #120d16,inset 0 0 18px rgba(130,36,54,.22);border-radius:4px;overflow:hidden}
+#dgnote .nt.mh .mhin::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 0%,rgba(255,222,166,.05) 28%,transparent 32%);pointer-events:none}
+#dgnote .nt.mh .mc{position:absolute;width:24px;height:24px;z-index:2;pointer-events:none;opacity:.75;filter:sepia(.75) saturate(1.5) hue-rotate(-10deg)}
 #dgnote .nt.mh .mc.tl{top:0;left:0}#dgnote .nt.mh .mc.tr{top:0;right:0;transform:scaleX(-1)}#dgnote .nt.mh .mc.bl{bottom:0;left:0;transform:scaleY(-1)}#dgnote .nt.mh .mc.br{bottom:0;right:0;transform:scale(-1,-1)}
-#dgnote .nt.mh .l1,#dgnote .nt.mh .l2{position:relative;z-index:1;color:#ffffff;font-family:var(--fb,Kanit,Sarabun),sans-serif;font-weight:700;letter-spacing:.25px;text-shadow:0 0 6px rgba(185,105,255,.98),0 0 14px rgba(150,60,255,.82),0 1px 2px #000}
+#dgnote .nt.mh .l1,#dgnote .nt.mh .l2{position:relative;z-index:1;color:#fff3d6;font-family:var(--fh,Sarabun),sans-serif;font-weight:700;letter-spacing:.2px;text-shadow:0 1px 3px #000}
 #dgnote .nt.mh .l1{font-size:14.5px;line-height:1.38}
-#dgnote .nt.mh .l2{font-size:13.5px;line-height:1.38;margin-top:2px;color:#f6eeff}
-#dgnote .nt.mh.c{filter:drop-shadow(0 0 7px rgba(255,195,210,.88)) drop-shadow(0 0 18px rgba(220,45,85,.65))}
-#dgnote .nt.mh.c .l1,#dgnote .nt.mh.c .l2{text-shadow:0 0 6px rgba(255,80,115,.98),0 0 14px rgba(210,30,65,.85),0 1px 2px #000}
-#dgnote .nt.mh.a{filter:drop-shadow(0 0 8px rgba(255,240,185,.92)) drop-shadow(0 0 20px rgba(245,180,55,.68))}
-#dgnote .nt.mh.a .l1,#dgnote .nt.mh.a .l2{text-shadow:0 0 6px rgba(255,215,90,.98),0 0 15px rgba(235,155,35,.85),0 1px 2px #000}
-#dgnote .nt.mh.d{filter:drop-shadow(0 0 8px rgba(248,236,210,.9)) drop-shadow(0 0 18px rgba(205,165,95,.62))}
-#dgnote .nt.mh.d .l1,#dgnote .nt.mh.d .l2{text-shadow:0 0 6px rgba(240,205,130,.95),0 0 14px rgba(185,135,65,.78),0 1px 2px #000}
-#dgnote .nt.mh.w{filter:drop-shadow(0 0 7px rgba(210,235,255,.85)) drop-shadow(0 0 16px rgba(95,165,255,.55))}
-#dgnote .nt.mh.w .l1,#dgnote .nt.mh.w .l2{text-shadow:0 0 6px rgba(120,195,255,.95),0 0 14px rgba(70,135,235,.78),0 1px 2px #000}
+#dgnote .nt.mh .l2{font-size:13px;line-height:1.38;margin-top:2px;color:#e6d5bc}
+#dgnote .nt.mh.c .mhin{border-color:#e05264;background:linear-gradient(180deg,rgba(56,16,26,.96),rgba(20,8,14,.98))}#dgnote .nt.mh.c .l1{color:#ffd4da}
+#dgnote .nt.mh.a .mhin{border-color:#f2c664}#dgnote .nt.mh.a .l1{color:#ffe69a}
+#dgnote .nt.mh.d .mhin{border-color:#d8b072}#dgnote .nt.mh.d .l1{color:#f8e6c0}
+#dgnote .nt.mh.w .mhin{border-color:#6cb8ec}#dgnote .nt.mh.w .l1{color:#d8f0ff}
 @keyframes dgnin{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}@keyframes dgnout{to{opacity:0;transform:scale(.97) translateY(-6px)}}
-#dglog{padding:5px 11px 9px;font-size:11px;color:#c9b8e6;min-height:48px;background:linear-gradient(180deg,#120a1d,#07040d);border-top:1px solid rgba(220,205,250,.32);box-shadow:inset 0 6px 14px rgba(130,70,220,.14);line-height:1.48}#dglog div{opacity:.58;padding-left:6px;border-left:2px solid transparent}#dglog div:last-child{opacity:1;color:#fff;border-left-color:rgba(215,165,255,.9);text-shadow:0 0 8px rgba(175,105,255,.68),0 1px 2px #000}
-@media(pointer:coarse){#dgqs,#dgqs .qc,#dgbar .hc::before,#dgbar .hc::after,#dgnote .nt.mh,#dgnote .nt.mh .mc{filter:none!important}}`;
+#dglog{padding:5px 11px 9px;font-size:11px;color:#beb0c6;min-height:48px;background:linear-gradient(180deg,#130e19,#09070d);border-top:1px solid #4e3b44;line-height:1.48}#dglog div{opacity:.62;padding-left:6px;border-left:2px solid transparent}#dglog div:last-child{opacity:1;color:#fff0d4;border-left-color:#d8a85c;text-shadow:0 1px 2px #000}
+@media(pointer:coarse){#dgqs,#dgqs .qc,#dgnote .nt.mh,#dgnote .nt.mh .mc{filter:none!important}}`;
 function ui(){let d=document.getElementById('dgov');if(d)d.remove();d=document.createElement('div');d.id='dgov';
  d.innerHTML=`<style>${CSS}</style><div class="tb"><div class="tt"><b>${FLN()}</b><small>หอคอย เนื้อเรื่องหลัก (ตัวทดลอง)</small></div><button class="pb" id="dgb-all" onclick="DG._cm('all')">ภาพรวม</button><button class="pb" id="dgb-f" onclick="DG._cm('f')">ติดตาม</button><button class="pb r" onclick="DG._q()">ถอยทัพ</button></div><div id="dgqs"></div>
  <div style="flex:1;min-height:0;position:relative;display:flex"><canvas id="dgcv" style="flex:1;width:100%;min-height:0;touch-action:none"></canvas><div id="dgzm"><button class="pb on" id="dgz-1" onclick="DG._zm(1)">1×</button><button class="pb" id="dgz-2" onclick="DG._zm(2)">2×</button><button class="pb" id="dgz-4" onclick="DG._zm(4)">4×</button></div><div id="dgnote" style="top:auto;bottom:10px"></div></div><div id="dgbar"></div><div id="dglog"></div>`;document.body.appendChild(d);
@@ -9200,17 +9365,16 @@ function pxData(f){const F=FLS[f],W=F?F.waves:(f===1?WAVES:null);if(!W)return nu
 // ตัวเลขย่อ (ใช้ในการ์ดฮีโร่/หน้าข้อมูล)
 const pxK=v=>{v=Math.round(v);const a=Math.abs(v);return a>=1e9?(v/1e9).toFixed(a>=1e11?0:2)+'B':a>=1e6?(v/1e6).toFixed(a>=1e8?0:2)+'M':a>=1e4?(v/1e3).toFixed(a>=1e5?0:1)+'K':v.toLocaleString('en-US')};
 // ปุ่มใต้ปุ่มเลือกชั้น (ใช้ปุ่มของเกม) → เปิดหน้าข้อมูลในแผ่นเดียวกับหน้าอื่นของเกม
-function pxInfo(f){try{if(!PREP.on)return'';const d=pxData(f);if(!d)return'';return`<button class="btn" onclick="DGpx(${f})" style="display:block;width:100%;margin:8px 0">ข้อมูลมอนสเตอร์ชั้น ${f} · ${d.L.length} ชนิด</button>`}catch(e){return''}}
+function pxInfo(f){try{if(!PREP.on)return'';const d=pxData(f);if(!d)return'';return`<button class="btn g dgs-minfo" onclick="DGpx(${f})">📖 ข้อมูลมอนสเตอร์ชั้น ${f} · ${d.L.length} ชนิด</button>`}catch(e){return''}}
 function pxShow(f){try{const d=pxData(f);if(!d)return;const ET=k=>{try{return typeof elTx==='function'?elTx(k):k}catch(e){return k}};
- const cell=(t,v)=>`<div style="background:var(--iron,#1a1519);border:1px solid var(--line);border-radius:3px;padding:3px 6px;min-width:0"><div style="font-size:10.5px;color:var(--mu)">${t}</div><div style="font:700 14px var(--fh);color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v}</div></div>`;
+ const cell=(t,v)=>`<div class="dgs-px-cell"><span>${t}</span><b>${v}</b></div>`;
  const at=t=>t==='m'?'เวท':t==='h'?'ไฮบริด':'กายภาพ';
- const html=`<div class="row"><b style="font:700 18px var(--fh)">มอนสเตอร์ชั้น ${f}${FN[f]?' · '+esc(FN[f][0]):''}</b><button class="btn g s" onclick="DG.open()">← กลับ</button></div>
- <div class="lg2" style="margin:6px 0 2px">ค่าต่อ 1 ตัว · ${d.waves} คลื่น · อีลิท ${(d.pe*100).toFixed(1)}% (HP/ATK ×3)${d.pm?` · กลายพันธุ์ ${(d.pm*100).toFixed(2)}% (×6)`:''}</div>
- <div class="lg2" style="margin-bottom:4px">${DGST.on?'ค่าเทียบกับหน้าฮีโร่ได้ตรงๆ · ทั้งสองฝั่งใช้สูตรเดียวกัน: ดาเมจ = ATK × ATK ÷ (ATK + Def × (1 − เจาะเกราะ)) · สกิลที่ตีเป็น % HP ยังลดตาม Def':'ฮีโร่ในหอคอย: HP = พลัง×4 · ATK = พลัง×0.16'}</div>
- ${d.L.map(m=>`<div class="card" style="margin:8px 0;padding:9px 10px${m.b?';border-color:var(--blood2,#c4283a)':''}"><div class="row"><b style="font:700 15.5px var(--fh);color:${m.b?'var(--blood2,#c4283a)':'var(--gold2,#f0d090)'}">${m.b?'บอส · ':''}${esc(m.n)}</b><span class="lg2">${m.c} ตัว</span></div>
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px">${cell('HP',pxK(DGST.on?m.hp/DGST.KA:m.hp))}${cell('ATK',pxK(DGST.on?m.atk/DGST.KM:m.atk))}${cell('ตีทุก',m.iv+' วิ')}${cell('โจมตี',at(m.at))}${cell('Pdef',DGST.on?pxK(dsD(.25*FP(f),m.def[0]/100)):m.def[0]+'%')}${cell('Mdef',DGST.on?pxK(dsD(.25*FP(f),m.def[1]/100)):m.def[1]+'%')}${G.PEN&&PEN.on?cell('เจาะเกราะ',!m.pen.pp&&!m.pen.mp?'ไม่มี':m.pen.pp&&m.pen.mp?'กาย '+Math.round(m.pen.pp*100)+'% · เวท '+Math.round(m.pen.mp*100)+'%':m.pen.mp?'เวท '+Math.round(m.pen.mp*100)+'%':'กาย '+Math.round(m.pen.pp*100)+'%'):''}${cell('ธาตุ',m.el?ET(m.el):'ไม่มี')}${cell('ระยะ',m.rng?'ไกล '+m.rng:'ประชิด')}${cell('ความเร็ว',m.spd)}</div>
-  <div class="lg2" style="margin-top:6px">อาวุธ: ${esc(m.w)}</div>${m.sk.length?`<div style="margin-top:3px;font-size:12.5px;color:var(--tx)">${m.sk.map(x=>`<div><span style="color:var(--gold,#c8a55a)">✦</span> ${esc(x)}</div>`).join('')}</div>`:''}</div>`).join('')}
- <button class="btn" style="display:block;width:100%;margin-top:10px" onclick="DG.open()">← กลับไปจัดทีม</button>`;
+ const html=SCSS+`<div class="dgs"><div class="dgs-px-hd"><b>📖 มอนสเตอร์ชั้น ${f}${FN[f]?' · '+esc(FN[f][0]):''}</b><button class="btn g s" onclick="DG.open()">← กลับ</button></div>
+ <div class="dgs-px-sub">ค่าต่อ 1 ตัว · <b style="color:#f5deb2">${d.waves} คลื่น</b> · อีลิท ${(d.pe*100).toFixed(1)}% (HP/ATK ×3)${d.pm?` · กลายพันธุ์ ${(d.pm*100).toFixed(2)}% (×6)`:''}<br>${DGST.on?'ค่าเทียบกับหน้าฮีโร่ได้ตรงๆ · สูตรเดียวกัน: ดาเมจ = ATK × ATK ÷ (ATK + Def × (1 − เจาะเกราะ))':'ฮีโร่ในหอคอย: HP = พลัง×4 · ATK = พลัง×0.16'}</div>
+ ${d.L.map(m=>`<div class="dgs-px-card${m.b?' boss':''}"><div class="row"><b style="font:700 15px var(--fh);color:${m.b?'#ff7888':'#f5d696'}">${m.b?'👑 บอส · ':''}${esc(m.n)}</b><span class="lg2">${m.c} ตัว</span></div>
+  <div class="dgs-px-grid">${cell('HP',pxK(DGST.on?m.hp/DGST.KA:m.hp))}${cell('ATK',pxK(DGST.on?m.atk/DGST.KM:m.atk))}${cell('ตีทุก',m.iv+' วิ')}${cell('โจมตี',at(m.at))}${cell('Pdef',DGST.on?pxK(dsD(.25*FP(f),m.def[0]/100)):m.def[0]+'%')}${cell('Mdef',DGST.on?pxK(dsD(.25*FP(f),m.def[1]/100)):m.def[1]+'%')}${G.PEN&&PEN.on?cell('เจาะเกราะ',!m.pen.pp&&!m.pen.mp?'ไม่มี':m.pen.pp&&m.pen.mp?'กาย '+Math.round(m.pen.pp*100)+'% · เวท '+Math.round(m.pen.mp*100)+'%':m.pen.mp?'เวท '+Math.round(m.pen.mp*100)+'%':'กาย '+Math.round(m.pen.pp*100)+'%'):''}${cell('ธาตุ',m.el?ET(m.el):'ไม่มี')}${cell('ระยะ',m.rng?'ไกล '+m.rng:'ประชิด')}${cell('ความเร็ว',m.spd)}</div>
+  <div class="lg2" style="margin-top:6px">อาวุธ: <b style="color:#ebd9bd">${esc(m.w)}</b></div>${m.sk.length?`<div style="margin-top:4px;font-size:12px;color:#efe5d8">${m.sk.map(x=>`<div><span style="color:#e6ba6c">✦</span> ${esc(x)}</div>`).join('')}</div>`:''}</div>`).join('')}
+ <button class="btn dgs-go" style="margin-top:10px" onclick="DG.open()">← กลับไปจัดทีม</button></div>`;
  openSheet(html);const sh=document.getElementById('sheet');if(sh){sh.onclick=e=>{if(e.target===sh)DG.open()};const c=sh.querySelector('.card');if(c)c.scrollTop=0}}catch(e){console.error(e)}}
 G.DGpx=pxShow;
 // ---- โอกาสผ่าน (หน้าจัดทีม): เทียบค่าสถานะทีมกับมอนสเตอร์ของชั้น แทนพลังรวม · 1 = ทีมอ้างอิง (ไม่มีอุปกรณ์ พลังเท่าขั้นต่ำ) ----
