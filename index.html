@@ -53406,6 +53406,118 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
 .hv-r9 .hv-stage::before{opacity:.6;animation:hvAura 2s ease-in-out infinite}
 .hv-r9 .hv-name{color:#fff4ff;text-shadow:0 0 6px rgba(255,130,240,.65),0 1px 2px #000}
 
+
+/* ========= สถานะฮีโร่บนการ์ด (HV63 · ดรอปสีการ์ดเมื่อติดดีบัฟ + แถบพาดกลางรูป + นับถอยหลังชั่วโมง) ========= */
+.hv-card.hv-has-bad{
+  border-color:#783846!important;
+  background:linear-gradient(180deg,#20171d 0%,#110c11 100%)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,110,128,.16),0 3px 10px rgba(0,0,0,.62)!important;
+  animation:none!important;
+}
+.hv-card.hv-has-bad::before{border-color:rgba(215,96,114,.26)!important}
+.hv-card.hv-has-bad::after{display:none!important;animation:none!important}
+.hv-card.hv-has-bad .hv-stage{
+  border-color:rgba(220,90,110,.36)!important;
+  background:radial-gradient(ellipse 76% 70% at 50% 48%,rgba(74,40,48,.34),rgba(10,7,12,.96) 80%)!important;
+}
+.hv-card.hv-has-bad .hv-stage::before{opacity:.14!important;animation:none!important}
+.hv-card.hv-has-bad .hv-cv{filter:grayscale(64%) saturate(38%) brightness(.74) contrast(1.06) drop-shadow(0 2px 3px rgba(0,0,0,.7))!important}
+.hv-card.hv-has-bad .hv-gr,
+.hv-card.hv-has-bad .hv-el,
+.hv-card.hv-has-bad .hv-stars,
+.hv-card.hv-has-bad .hv-cr,
+.hv-card.hv-has-bad .hv-ht{filter:saturate(.38) brightness(.8)}
+.hv-card.hv-has-bad .hv-name{color:#d8c4cb!important;text-shadow:0 1px 2px #000!important}
+.hv-card.hv-has-bad .hv-sub{opacity:.82}
+
+/* แถบพาดสถานะตรงรูปฮีโร่ (ไม่ทับ Lv. ด้านล่าง และไม่ทับธาตุ/ล็อกด้านบน) */
+.hv-sts-band{
+  position:absolute;left:-1px;right:-1px;top:52%;transform:translateY(-50%);z-index:6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:3px 4px 3.5px;pointer-events:none;text-align:center;
+  backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);
+}
+.hv-sts-band.is-bad{
+  background:linear-gradient(90deg,rgba(26,7,13,.9) 0%,rgba(98,18,36,.95) 50%,rgba(26,7,13,.9) 100%);
+  border-top:1px solid rgba(255,122,138,.78);
+  border-bottom:1px solid rgba(255,122,138,.78);
+  box-shadow:0 2px 8px rgba(0,0,0,.78),inset 0 0 10px rgba(255,70,95,.18);
+}
+.hv-sts-band.is-good{
+  top:auto;bottom:19px;transform:none;padding:2px 4px 2.5px;
+  background:linear-gradient(90deg,rgba(8,30,22,.88) 0%,rgba(18,74,52,.94) 50%,rgba(8,30,22,.88) 100%);
+  border-top:1px solid rgba(102,235,172,.68);
+  border-bottom:1px solid rgba(102,235,172,.68);
+  box-shadow:0 2px 6px rgba(0,0,0,.68);
+}
+.hv-sts-band.is-spec{
+  top:auto;bottom:19px;transform:none;padding:2px 4px 2.5px;
+  background:linear-gradient(90deg,rgba(16,24,46,.88) 0%,rgba(34,60,112,.94) 50%,rgba(16,24,46,.88) 100%);
+  border-top:1px solid rgba(126,196,255,.72);
+  border-bottom:1px solid rgba(126,196,255,.72);
+  box-shadow:0 2px 6px rgba(0,0,0,.68);
+}
+.hv-sts-band.is-preg{
+  top:auto;bottom:19px;transform:none;padding:2px 4px 2.5px;
+  background:linear-gradient(90deg,rgba(44,12,30,.88) 0%,rgba(128,34,82,.94) 50%,rgba(44,12,30,.88) 100%);
+  border-top:1px solid rgba(255,158,208,.75);
+  border-bottom:1px solid rgba(255,158,208,.75);
+  box-shadow:0 2px 6px rgba(0,0,0,.68);
+}
+.hv-sts-row1{
+  display:flex;align-items:center;justify-content:center;gap:2px;max-width:100%;
+  font:800 9.5px/1.18 var(--fh,Sarabun),sans-serif;color:#fff4f6;
+  text-shadow:0 1px 2px rgba(0,0,0,.95);white-space:nowrap;overflow:hidden;
+}
+.hv-sts-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hv-sts-cnt{
+  flex:none;padding:0 3.5px;border-radius:99px;margin-left:1px;
+  background:rgba(255,214,120,.24);border:1px solid rgba(255,214,120,.6);
+  font:800 8px/1.25 var(--fb,Sarabun),sans-serif;color:#ffe49a;
+}
+.hv-sts-tm{
+  font:700 8.2px/1.15 var(--fb,Sarabun),sans-serif;color:#ffd88a;
+  letter-spacing:.1px;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px rgba(0,0,0,.95);white-space:nowrap;
+}
+.hv-sts-band.is-good .hv-sts-row1{color:#e6fff2}
+.hv-sts-band.is-good .hv-sts-tm{color:#9effcf}
+.hv-sts-band.is-spec .hv-sts-row1{color:#e8f5ff}
+.hv-sts-band.is-spec .hv-sts-tm{color:#a8dcff}
+.hv-sts-band.is-preg .hv-sts-row1{color:#ffeaf4}
+.hv-sts-band.is-preg .hv-sts-tm{color:#ffc2e0}
+
+/* แถบชิปสถานะเพิ่มเติมด้านล่างการ์ด (แสดงเมื่อมีมากกว่า 1 สถานะพร้อมกัน) */
+.hv-sts-more{
+  position:relative;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;
+  gap:2px;margin-top:3px;padding:0 1px;
+}
+.hv-sts-pill{
+  display:inline-flex;align-items:center;gap:2px;max-width:100%;
+  padding:1px 4px;border-radius:3px;
+  font:700 8px/1.2 var(--fh,Sarabun),sans-serif;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;
+}
+.hv-sts-pill.bad{background:rgba(92,18,34,.82);border:1px solid rgba(235,98,116,.58);color:#ffd2d8}
+.hv-sts-pill.good{background:rgba(16,66,46,.82);border:1px solid rgba(82,210,148,.52);color:#c2ffe0}
+.hv-sts-pill.spec{background:rgba(24,48,88,.82);border:1px solid rgba(112,182,255,.52);color:#d2ecff}
+.hv-sts-pill.preg{background:rgba(104,26,66,.82);border:1px solid rgba(240,142,194,.58);color:#ffd8ec}
+.hv-sts-pill b{font-weight:700;color:#ffe29e;margin-left:1px}
+.hv-sts-pill.good b{color:#8effc8}
+
+/* ภาพหน้าตาในหน้าประจำการ (ST66) เมื่อติดสถานะไม่ดี */
+.st-por.st-por-bad{border-color:#a83c52!important;box-shadow:inset 0 0 8px rgba(0,0,0,.78),0 0 8px rgba(210,58,82,.35)!important}
+.st-por.st-por-bad .hv-cv{filter:grayscale(62%) saturate(40%) brightness(.74)!important}
+.st-por-band{
+  position:absolute;left:0;right:0;top:52%;transform:translateY(-50%);z-index:4;
+  padding:2px 2px;text-align:center;pointer-events:none;
+  background:linear-gradient(90deg,rgba(26,7,13,.9),rgba(98,18,36,.96),rgba(26,7,13,.9));
+  border-top:1px solid rgba(255,120,138,.72);border-bottom:1px solid rgba(255,120,138,.72);
+  font:800 8px/1.15 var(--fh,Sarabun),sans-serif;color:#ffeef0;
+  text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.st-por-band small{display:block;font:700 7.5px/1.1 var(--fb,Sarabun),sans-serif;color:#ffd88a;font-variant-numeric:tabular-nums}
+
 @media (prefers-reduced-motion:reduce){.hv-card::after,.hv-r9,.hv-stage::before{animation:none!important}}
 </style>
 <script>
@@ -53545,6 +53657,170 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
     }
   }
 
+  function getSTS(){
+    try{ if(typeof STS!=='undefined'&&STS)return STS; }catch(e){}
+    return G.STS||null;
+  }
+  function escStr(s){
+    return typeof esc==='function'?esc(s):String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // แปลงเวลานับถอยหลังเป็นชั่วโมง/นาที (ชัด อ่านง่าย นับย้อนหลังได้จริง)
+  function fmtHoursGame(remMin, compact){
+    const m=Math.max(0, remMin||0);
+    if(m<=0)return 'ใกล้หาย';
+    if(m<60){
+      const mn=Math.max(1, Math.ceil(m));
+      return compact?`${mn}น.`:`${mn} นาที`;
+    }
+    const hrs=Math.floor(m/60), mins=Math.floor(m%60);
+    if(hrs>=24)return compact?`${Math.ceil(m/60)}ชม.`:`${Math.ceil(m/60)} ชม.`;
+    if(compact)return mins>=5?`${hrs}ชม.${mins}น.`:`${hrs}ชม.`;
+    return mins>0?`${hrs} ชม. ${mins} น.`:`${hrs} ชม.`;
+  }
+  function fmtHoursReal(remMs, compact){
+    if(remMs<=0)return 'เสร็จแล้ว';
+    const totMin=Math.ceil(remMs/60000);
+    if(totMin<60)return compact?`${totMin}น.`:`${totMin} นาที`;
+    const hrs=Math.floor(totMin/60), mins=totMin%60;
+    if(hrs>=24)return compact?`${Math.ceil(totMin/60)}ชม.`:`${Math.ceil(totMin/60)} ชม.`;
+    if(compact)return mins>=5?`${hrs}ชม.${mins}น.`:`${hrs}ชม.`;
+    return mins>0?`${hrs} ชม. ${mins} น.`:`${hrs} ชม.`;
+  }
+
+  const BAD_PRIO={exhausted:1,injured:2,sick:3,poisoned:4,cursed:5,depressed:6,fear:7,tr_shell:8,tr_dark:9,tr_paranoia:10,tr_grief:11,c63_lock:12,nd_hun2:13,nd_thr2:14,nd_hun1:15,nd_thr1:16};
+
+  // รวมสถานะทั้งหมดของฮีโร่ (อ่อนล้า, หดหู่, บาดเจ็บ, ป่วย, ติดพิษ, ต้องคำสาป, หวาดกลัว, บาดแผลจิตใจ, อาฆาต, อาหาร, บัฟทั้งหมด, ต้องสาปยึดร่าง, หิว/กระหาย, กำลังฝึก, ตั้งครรภ์)
+  function collectStatuses(h){
+    const st=getState(), stMap=getSTS();
+    const nowG=(st&&typeof st.time==='number')?st.time:0;
+    const nowR=Date.now();
+    const bad=[], good=[], spec=[];
+    if(!h)return{bad,good,spec,all:[]};
+
+    // 1) สถานะทั้งหมดใน h.fx (อ้างอิงจากตาราง STS จริงครบทุกตัว)
+    if(Array.isArray(h.fx)&&stMap){
+      for(const e of h.fx){
+        if(!e||!e.k||!stMap[e.k])continue;
+        if(e.u<=nowG)continue;
+        const def=stMap[e.k];
+        const isGood=!!def[2];
+        const rawNm=String(def[1]||e.k);
+        const shortNm=/^meal_/.test(e.k)?rawNm.split(' (')[0]:rawNm;
+        const item={
+          k:e.k, ic:def[0]||(isGood?'✨':'⚠️'), name:shortNm, fullName:rawNm,
+          desc:def[4]||'', cls:isGood?'good':'bad', bad:!isGood,
+          kind:'game', u:e.u, rem:Math.max(0,e.u-nowG)
+        };
+        if(isGood)good.push(item); else bad.push(item);
+      }
+    }
+
+    // 2) อุปกรณ์ต้องสาปยึดร่าง (c63.locked)
+    try{
+      if(h.eqp&&st&&Array.isArray(st.inv)){
+        let lkCnt=0;
+        const seen=new Set();
+        for(const sl of ['w','a','hd','pt','bt','c','n','r','e','b','bl']){
+          const iid=h.eqp[sl];
+          if(iid==null||seen.has(iid))continue;
+          seen.add(iid);
+          const it=st.inv.find(x=>x&&x.id===iid);
+          if(it&&it.c63&&it.c63.locked)lkCnt++;
+        }
+        if(lkCnt>0){
+          bad.push({
+            k:'c63_lock', ic:'🔒', name:lkCnt>1?`ต้องสาป×${lkCnt}`:'ต้องสาปยึดร่าง',
+            fullName:`อุปกรณ์ต้องสาปยึดร่าง ×${lkCnt}`,
+            desc:'ถอดอุปกรณ์ไม่ได้จนกว่าจะชำระที่โบสถ์', cls:'bad', bad:true,
+            kind:'none', u:0, rem:0
+          });
+        }
+      }
+    }catch(e){}
+
+    // 3) ความหิว / กระหาย (ND7 — เฉพาะฮีโร่ประจำการ)
+    try{
+      if(!h.bx&&G.ND7){
+        const hs=typeof G.ND7.hunS==='function'?G.ND7.hunS(h):0;
+        const ts=typeof G.ND7.thrS==='function'?G.ND7.thrS(h):0;
+        if(hs>=2)bad.push({k:'nd_hun2',ic:'🍽️',name:'หิวจัด',fullName:'หิวจัด (งาน -40%)',desc:'คลังอาหารขาดแคลน',cls:'bad',bad:true,kind:'none',u:0,rem:0});
+        else if(hs===1)bad.push({k:'nd_hun1',ic:'🍽️',name:'หิว',fullName:'หิว (งาน -10%)',desc:'ต้องการอาหาร',cls:'bad',bad:true,kind:'none',u:0,rem:0});
+        if(ts>=2)bad.push({k:'nd_thr2',ic:'💧',name:'กระหายจัด',fullName:'กระหายจัด (งาน -40%)',desc:'คลังเครื่องดื่มขาดแคลน',cls:'bad',bad:true,kind:'none',u:0,rem:0});
+        else if(ts===1)bad.push({k:'nd_thr1',ic:'💧',name:'กระหาย',fullName:'กระหาย (งาน -10%)',desc:'ต้องการเครื่องดื่ม',cls:'bad',bad:true,kind:'none',u:0,rem:0});
+      }
+    }catch(e){}
+
+    // 4) กำลังฝึกในโรงฝึก (นับเวลาจริง)
+    if(h.trn&&typeof h.trn==='object'){
+      const t1=h.trn.t1||nowR;
+      const done=!!(h.trn.done||nowR>=t1);
+      spec.push({
+        k:'trn', ic:'🥋', name:done?'ฝึกเสร็จแล้ว':'กำลังฝึก',
+        fullName:done?'ฝึกเสร็จพร้อมรับสกิล':'กำลังฝึกที่โรงฝึก',
+        desc:'', cls:'spec', bad:false, kind:'real', u:t1, rem:Math.max(0,t1-nowR)
+      });
+    }
+
+    // 5) กำลังตั้งครรภ์ (FAM)
+    try{
+      const p=st&&st.fam254&&st.fam254.preg&&st.fam254.preg[h.id];
+      if(p){
+        const totDays=p.days||30;
+        const endG=((p.t0||0)+totDays)*1440;
+        spec.push({
+          k:'preg', ic:'🤰', name:'ตั้งครรภ์', fullName:'กำลังตั้งครรภ์',
+          desc:'', cls:'preg', bad:false, kind:'game', u:endG, rem:Math.max(0,endG-nowG)
+        });
+      }
+    }catch(e){}
+
+    bad.sort((a,b)=>((BAD_PRIO[a.k]||50)-(BAD_PRIO[b.k]||50))||(b.rem-a.rem));
+    good.sort((a,b)=>a.rem-b.rem);
+    return {bad, good, spec, all:[...bad, ...spec, ...good]};
+  }
+
+  function itemTimeLabel(it, isMain){
+    if(it.kind==='game'){
+      const tx=fmtHoursGame(it.rem, !isMain);
+      if(!isMain)return tx;
+      if(it.cls==='bad')return `หายใน ${tx}`;
+      if(it.cls==='preg')return `คลอดใน ${tx}`;
+      return `เหลือ ${tx}`;
+    }
+    if(it.kind==='real'){
+      const tx=fmtHoursReal(it.rem, !isMain);
+      if(tx==='เสร็จแล้ว')return isMain?'แตะรับผลฝึก':'เสร็จ';
+      return isMain?`เสร็จใน ${tx}`:tx;
+    }
+    return isMain?(it.k==='c63_lock'?'ชำระที่โบสถ์':'เติมเสบียง'):'';
+  }
+
+  function statusOverlayHTML(h, info){
+    if(!info||!info.all.length)return{band:'',more:'',hasBad:false};
+    const hasBad=info.bad.length>0;
+    const primary=hasBad?info.bad[0]:(info.spec[0]||info.good[0]);
+    const rest=info.all.filter(x=>x!==primary);
+    const bandCls=hasBad?'is-bad':(primary.cls==='preg'?'is-preg':primary.cls==='spec'?'is-spec':'is-good');
+    const tip=info.all.map(x=>{
+      const tl=itemTimeLabel(x, true);
+      return `${x.ic} ${x.fullName}${tl?' ('+tl+')':''}${x.desc?' — '+x.desc:''}`;
+    }).join(' | ');
+    const cntHtml=rest.length?`<span class="hv-sts-cnt">+${rest.length}</span>`:'';
+    const tmTx=itemTimeLabel(primary, true);
+    const band=`<div class="hv-sts-band ${bandCls}" data-hv-band="${h.id}" title="${escStr(tip)}"><div class="hv-sts-row1"><span class="hv-sts-nm">${primary.ic} ${escStr(primary.name)}</span>${cntHtml}</div>${tmTx?`<div class="hv-sts-tm">${escStr(tmTx)}</div>`:''}</div>`;
+    let more='';
+    if(rest.length){
+      const shown=rest.slice(0, 3).map(x=>{
+        const st=itemTimeLabel(x, false);
+        return `<span class="hv-sts-pill ${x.cls}" title="${escStr(x.fullName+(x.desc?' — '+x.desc:''))}">${x.ic} ${escStr(x.name)}${st?`<b>${escStr(st)}</b>`:''}</span>`;
+      }).join('');
+      const extraN=rest.length>3?`<span class="hv-sts-pill ${hasBad?'bad':'good'}">+${rest.length-3}</span>`:'';
+      more=`<div class="hv-sts-more" data-hv-more="${h.id}">${shown}${extraN}</div>`;
+    }
+    return{band, more, hasBad};
+  }
+
   function cardHTML(h){
     const r=Math.max(0,Math.min(9,h.r|0));
     const gr=RSHORT[r]||getR(r);
@@ -53562,13 +53838,77 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
     const pwStr=typeof fmtN==='function'?fmtN(Math.round(tpw(h))):Math.round(tpw(h));
     const htHtml=(G.HTAL&&typeof G.HTAL.badge==='function')?G.HTAL.badge(h,{card:1}):'';
     const crHtml=r>=1?'<i class="hv-cr tl"></i><i class="hv-cr tr"></i><i class="hv-cr bl"></i><i class="hv-cr br"></i>':'';
-    const nm=typeof esc==='function'?esc(h.n):String(h.n||'');
-    return `<div class="hv-card hv-r${r}${stCls}" onclick="dId=${h.id};refresh()" role="button" tabindex="0">${crHtml}<div class="hv-top"><span class="hv-gr">${gr}</span><span class="hv-loc ${locCls}">${locTxt}</span></div><div class="hv-stage hv-wait">${h.lk?'<span class="hv-lk" title="ล็อกอยู่">🔒</span>':''}${elHtml}<canvas class="hv-cv" data-hid="${h.id}" width="${PW}" height="${PH}"></canvas><span class="hv-lv">Lv.${h.lv||1}</span><span class="hv-wp" title="${wt[0]} เกรด ${getGR(wg)}">${wt[1]}<b style="color:${getGC(wg)}">${getGR(wg)}</b></span></div><div class="hv-stars">${stars}</div><div class="hv-info"><div class="hv-name">${nm}</div><div class="hv-sub"><span class="hv-job"><i class="hv-jg" style="background:${getGC(sg)}">${getGR(sg)}</i>${jobNm}</span><span class="hv-pw">⚔️${pwStr}</span></div></div>${htHtml?`<div class="hv-ht">${htHtml}</div>`:''}</div>`;
+    const nm=escStr(h.n);
+    const stInfo=collectStatuses(h);
+    const stUI=statusOverlayHTML(h, stInfo);
+    const badCls=stUI.hasBad?' hv-has-bad':'';
+    return `<div class="hv-card hv-r${r}${stCls}${badCls}" data-hvid="${h.id}" onclick="dId=${h.id};refresh()" role="button" tabindex="0">${crHtml}<div class="hv-top"><span class="hv-gr">${gr}</span><span class="hv-loc ${locCls}">${locTxt}</span></div><div class="hv-stage hv-wait">${h.lk?'<span class="hv-lk" title="ล็อกอยู่">🔒</span>':''}${elHtml}<canvas class="hv-cv" data-hid="${h.id}" width="${PW}" height="${PH}"></canvas>${stUI.band}<span class="hv-lv">Lv.${h.lv||1}</span><span class="hv-wp" title="${wt[0]} เกรด ${getGR(wg)}">${wt[1]}<b style="color:${getGC(wg)}">${getGR(wg)}</b></span></div><div class="hv-stars">${stars}</div><div class="hv-info"><div class="hv-name">${nm}</div><div class="hv-sub"><span class="hv-job"><i class="hv-jg" style="background:${getGC(sg)}">${getGR(sg)}</i>${jobNm}</span><span class="hv-pw">⚔️${pwStr}</span></div>${stUI.more}</div>${htHtml?`<div class="hv-ht">${htHtml}</div>`:''}</div>`;
   }
 
   function grid(list){
     return `<div class="hv-grid wide">${list.map(cardHTML).join('')}</div>`;
   }
+
+  function syncStatusCards(){
+    try{
+      const st=getState();
+      if(!st||!Array.isArray(st.h))return;
+      const cards=document.querySelectorAll('.hv-card[data-hvid]');
+      const stPors=document.querySelectorAll('.st-por[data-stpor-hid]');
+      if(!cards.length&&!stPors.length)return;
+      const byId=new Map();
+      for(const h of st.h)byId.set(h.id, h);
+      cards.forEach(card=>{
+        const h=byId.get(+card.dataset.hvid);
+        if(!h)return;
+        const info=collectStatuses(h);
+        const ui=statusOverlayHTML(h, info);
+        card.classList.toggle('hv-has-bad', ui.hasBad);
+        const stage=card.querySelector('.hv-stage');
+        if(stage){
+          const cur=stage.querySelector('.hv-sts-band');
+          if(ui.band){
+            if(cur)cur.outerHTML=ui.band;
+            else{
+              const lv=stage.querySelector('.hv-lv');
+              if(lv)lv.insertAdjacentHTML('beforebegin', ui.band);
+              else stage.insertAdjacentHTML('beforeend', ui.band);
+            }
+          }else if(cur){
+            cur.remove();
+          }
+        }
+        const infoEl=card.querySelector('.hv-info');
+        if(infoEl){
+          const curM=infoEl.querySelector('.hv-sts-more');
+          if(ui.more){
+            if(curM)curM.outerHTML=ui.more;
+            else infoEl.insertAdjacentHTML('beforeend', ui.more);
+          }else if(curM){
+            curM.remove();
+          }
+        }
+      });
+      stPors.forEach(por=>{
+        const h=byId.get(+por.dataset.stporHid);
+        if(!h)return;
+        const info=collectStatuses(h);
+        const hasBad=info.bad.length>0;
+        por.classList.toggle('st-por-bad', hasBad);
+        const cur=por.querySelector('.st-por-band');
+        if(hasBad){
+          const p=info.bad[0];
+          const tl=itemTimeLabel(p, false);
+          const html=`<span class="st-por-band">${p.ic}${escStr(p.name)}${info.bad.length>1?` +${info.bad.length-1}`:''}${tl?`<small>${escStr(tl)}</small>`:''}</span>`;
+          if(cur)cur.outerHTML=html;
+          else por.insertAdjacentHTML('beforeend', html);
+        }else if(cur){
+          cur.remove();
+        }
+      });
+    }catch(e){}
+  }
+  setInterval(syncStatusCards, 1500);
 
   function draw(root){
     const st=getState();
@@ -53596,7 +53936,7 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
     };
   }
 
-  G.HV63={grid, draw, renderPortrait, clearCache:()=>CACHE.clear()};
+  G.HV63={grid, draw, renderPortrait, collectStatuses, syncStatusCards, clearCache:()=>CACHE.clear()};
 })();
 </script>
 <!-- ===== ST66: การ์ดประจำการแยกตามความถนัดงานล็อบบี้ + หมวดหมู่อาคาร + ภาพหน้าตา V2H ===== -->
@@ -53997,11 +54337,12 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
     return `<div class="st-card ${tierCls}" data-shid="${h.id}">
       ${crHtml}
       <div class="st-head">
-        <div class="st-por" onclick="dId=${h.id};refresh()" role="button" tabindex="0" title="แตะเพื่อดูข้อมูล ${nm}">
+        ${(()=>{const si=(G.HV63&&typeof G.HV63.collectStatuses==='function')?G.HV63.collectStatuses(h):null;const b0=si&&si.bad&&si.bad.length?si.bad[0]:null;const bCnt=si&&si.bad?si.bad.length:0;const bTm=b0&&b0.kind==='game'?(b0.rem<60?`${Math.max(1,Math.ceil(b0.rem))}น.`:`${Math.ceil(b0.rem/60)}ชม.`):'';return`<div class="st-por${b0?' st-por-bad':''}" data-stpor-hid="${h.id}" onclick="dId=${h.id};refresh()" role="button" tabindex="0" title="แตะเพื่อดูข้อมูล ${nm}">
           ${h.lk?'<span class="st-por-lk" title="ล็อกอยู่">🔒</span>':''}
           ${elHtml}
           <canvas class="hv-cv" data-hid="${h.id}" width="148" height="152"></canvas>
-          <span class="st-por-lv">Lv.${h.lv||1}</span>
+          ${b0?`<span class="st-por-band">${b0.ic}${getEsc(b0.name)}${bCnt>1?` +${bCnt-1}`:''}${bTm?`<small>${bTm}</small>`:''}</span>`:''}
+          <span class="st-por-lv">Lv.${h.lv||1}</span>`})()}
         </div>
         <div class="st-meta">
           <div class="st-r1">
@@ -55756,10 +56097,53 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
     if(!el)return{atB:true,top:0};
     return{atB:(el.scrollHeight-el.scrollTop-el.clientHeight)<40,top:el.scrollTop};
   }
+  let _wScrollToken=0;
+  function scrollWorldBottom(){
+    const tok=++_wScrollToken;
+    let userTouched=false;
+    const el0=document.getElementById('chatl');
+    if(el0&&!el0._ch69TouchBound){
+      el0._ch69TouchBound=1;
+      const stop=()=>{el0._ch69UserMoved=Date.now()};
+      el0.addEventListener('touchstart',stop,{passive:true});
+      el0.addEventListener('wheel',stop,{passive:true});
+      el0.addEventListener('pointerdown',stop,{passive:true});
+    }
+    const startTs=Date.now();
+    if(el0)el0._ch69UserMoved=0;
+    const go=()=>{
+      if(tok!==_wScrollToken||userTouched)return;
+      const el=document.getElementById('chatl');
+      if(!el)return;
+      if(el._ch69UserMoved&&el._ch69UserMoved>=startTs){userTouched=true;return}
+      const wb=document.getElementById('ch69-wbox');
+      if(wb&&wb.hidden)return;
+      el.scrollTop=el.scrollHeight;
+      if(el.scrollHeight>el.clientHeight&&el.scrollTop<el.scrollHeight-el.clientHeight-8){
+        const last=el.lastElementChild;
+        if(last&&typeof last.scrollIntoView==='function'){
+          try{last.scrollIntoView({block:'end',behavior:'auto'})}catch(e){}
+        }
+        el.scrollTop=el.scrollHeight;
+      }
+    };
+    go();
+    requestAnimationFrame(()=>{go();requestAnimationFrame(go)});
+    setTimeout(go,50);
+    setTimeout(go,160);
+    setTimeout(go,320);
+  }
   function applyScroll(id,sc,forceBottom){
     const el=document.getElementById(id);
     if(!el)return;
-    el.scrollTop=(forceBottom||!sc||sc.atB)?el.scrollHeight:sc.top;
+    const toB=forceBottom||!sc||sc.atB;
+    el.scrollTop=toB?el.scrollHeight:sc.top;
+    if(toB){
+      requestAnimationFrame(()=>{
+        const e2=document.getElementById(id);
+        if(e2)e2.scrollTop=e2.scrollHeight;
+      });
+    }
   }
 
   // ---------- แชทกิลด์ ----------
@@ -56055,7 +56439,9 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
     });
     wbox.hidden=ST.tab!=='world';
     vbox.hidden=ST.tab==='world';
-    if(ST.tab==='guild'){
+    if(ST.tab==='world'){
+      scrollWorldBottom();
+    }else if(ST.tab==='guild'){
       syncGuildSub();
       markGuildSeen();
       renderGuildBody(true);
@@ -56070,6 +56456,9 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
   if(typeof chatRender==='function'){
     const _cr=chatRender;
     chatRender=function(){
+      const el0=document.getElementById('chatl');
+      const wasEmpty=!el0||el0.children.length===0;
+      const wasAtB=!el0||wasEmpty||(el0.scrollHeight-el0.scrollTop-el0.clientHeight)<60;
       const r=_cr.apply(this,arguments);
       try{
         const el=document.getElementById('chatl');
@@ -56092,6 +56481,7 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
           b.onclick=()=>CH69.dmWith(uid,cleanName,m.av||'summoner');
           act.appendChild(b);
         });
+        if(wasAtB&&ST.tab==='world')scrollWorldBottom();
       }catch(e){}
       return r;
     };
