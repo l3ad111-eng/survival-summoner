@@ -48,7 +48,25 @@ function newHeading8(e,now){
  if(e.pending!==v+d){e.pending=v+d;e.from=now}
  if(now-e.from>=56||now-e.mv>400){e.view=v;e.d=d;e.pending=null}
 }
+function stride91(ch,p,run=false){
+ const c=Math.cos(p),s=Math.sin(p),swing=Math.abs(s),stride=run?13:10;
+ const A=Math.max(0,-s),B=Math.max(0,s),roll=run?9:5;
+ // Grounded foot travels back. Returning heel rises before the knee swings forward.
+ const foot=(sign,up)=>{
+  const x=sign*c*stride-2.2*up*up;
+  return [x,sign*(ch.sp.sx==='m'?1.05:.45)]
+ };
+ return {gait:1,P:[0,-(run?2.65:1.72)*c*c-.32,1.18*s],
+  FA:foot(1,A),FB:foot(-1,B),FAlift:A*roll*(1-.29*c),FBlift:B*roll*(1+.29*c),
+  rollA:A*(12-20*c),rollB:B*(12+20*c),
+  tw:5*c,sl:.86*s,hd:.48*s,lean:run?10:2,
+  A:V3.add(ch.R3.A.hang,[-8*c,1.4*c*c,0]),B:V3.add(ch.R3.B.hang,[8*c,1.4*c*c,0])}
+}
 function step8(ch,old){
+ if(ch.sp.art){
+  const frames=Array.from({length:12},(_,i)=>stride91(ch,i*Math.PI/6));
+  return {...old,k:loopK(ch,frames,'lin')}
+ }
  const a=ch.R3.A.hang,b=ch.R3.B.hang,L=[];
  for(let j=0;j<16;j++){
   const p=j*Math.PI/8,s=Math.sin(p),d=Math.cos(p);
@@ -422,11 +440,38 @@ function pose(ch,view,an,u){const V=ch.v[view]||_baseView(ch,view),R3=ch.R3,S=V.
  }
  solve(S);
  O.arm={};for(const s of['A','B']){const r=R3[s],sh3=bodyX(R3,k,s,V3.sub(r.sh,R3.pel),tf),bn=BN(view,s);O.arm[s]={sh3,bn,anc:PR(view,sh3)}}
+ // Separate the feet in profile, including clips where both ankles share the origin.
+ const brace=ch.sp.art&&view==='side'&&!k.gait&&!an.__pk&&(an.phs||an.w||an.worn||an.shield||an.book);
+ const spread=brace?Math.max(0,(ch.sp.sx==='m'?17:16)-((k.FB?.[0]||0)-(k.FA?.[0]||0)))*.5:0;
  O.leg={};for(const s of['A','B']){const r=R3[s],bn=BN(view,s),hk={...k,lean:0,sl:0,tw:(k.tw||0)*.3},hip3=bodyX(R3,hk,s,V3.sub(r.hip,R3.pel),tf);
-  const F=k['F'+s]||[0,0],lift=k['F'+s+'lift']||0,an3=[r.an[0]+F[0],r.an[1]+lift,r.an[2]+F[1]];const q=ik3(V3.sub(an3,hip3),r.T1,r.T2,[1,0,s==='A'?.15:-.15],.999);
+  const F=k['F'+s]||[0,0],lift=k['F'+s+'lift']||0,an3=[r.an[0]+F[0]+(s==='A'?-spread:spread),r.an[1]+lift,r.an[2]+(brace?0:F[1])];const q=ik3(V3.sub(an3,hip3),r.T1,r.T2,[1,0,s==='A'?.15:-.15],.999);
   O.leg[s]={bn,hip3,hip:PR(view,hip3),kn:PR(view,V3.add(hip3,q.E)),an:PR(view,V3.add(hip3,q.T)),over:q.over};
   const leg=O.leg[s],sign=s==='A'?1:-1;
-  if(k.folded){leg.kn=[56+19*sign,138];leg.an=[56-4*sign,s==='A'?146:143]}
+  if(brace){
+   // A slightly foreshortened stance must still put the sole on the ground.
+   leg.an=PR(view,an3);
+   leg.kn[0]=Math.max(leg.kn[0],leg.hip[0]+(leg.an[0]-leg.hip[0])*r.T1/(r.T1+r.T2)+.65)
+  }else if(ch.sp.art&&k.gait){
+   // Preserve the stance ankle in world space, even at the extension limit.
+   leg.an=PR(view,an3);
+   const profile=view==='side',rear=rear8(view),diag=diag8(view);
+   const axis=rear?-sign:sign;
+   if(profile)leg.roll=k['roll'+s]||0;
+   else{
+    // Foreshorten the stride in a diagonal view, keeping the two boots on their own tracks.
+    const steer=diag?.36:0,x=an3[0],ank=56+axis*(Math.abs(an3[2])+(diag?1.35:0))+steer*x;
+    leg.an[0]=ank;
+    const t=r.T1/(r.T1+r.T2),base=leg.hip[0]*(1-t)+ank*t;
+    const bend=q.E[0]-q.T[0]*t;
+    leg.kn[0]=base+steer*bend+axis*.22;
+    leg.kn[1]=leg.hip[1]*(1-t)+leg.an[1]*t+cl(bend*(rear?-.12:.12),-2,2);
+    leg.an[1]=151-an3[1]+(leg.an[1]-(151-an3[1]))*.58
+   }
+  }else if(ch.sp.art&&!k.folded&&!k.seated&&!k.plank&&!an.hits?.length&&!an.n&&view!=='side'&&!diag8(view)){
+   const straight=(leg.hip[0]+leg.an[0])*.5;
+   leg.kn[0]=straight+cl((leg.kn[0]-straight)*.48,-1,1);
+  }
+  if(k.folded){leg.kn=[56+18*sign,137];leg.an=[56-2*sign,s==='A'?145:142]}
   else if(k.seated){leg.kn=[56+11*sign,126];leg.an=[56+10*sign,144]}
   else if(k.plank){leg.kn=[(leg.hip[0]+leg.an[0])/2,(leg.hip[1]+leg.an[1])/2+1]}
  }
@@ -671,13 +716,33 @@ const LEGH={crew:'m_crew',hipony:'f_hipony',twinbraid:'f_twinbraid',lowtie:'f_lo
  hairpin:'f_hairpin',samuraitail:'m_samuraitail',afro:'m_afro',pompadour:'m_pompadour',bobbraid:'f_bobbraid',straightbang:'f_straightbang',windswept:'f_windswept',wavyshort:'medium_wavy',
  emobang:{m:'m_sideswept',f:'f_windswept'},shaggy2:{m:'m_shaggy',f:'f_layered'}};
 const hvSx=v=>v.slice(0,2)==='f_'?'f':v.slice(0,2)==='m_'?'m':null;
-function hairOf(L,id){const h0=hash(id,3)<.5?'f':'m';
+function legacyHair(L,id){const h0=hash(id,3)<.5?'f':'m';
  if(typeof L.hv==='string'&&DATA.hair[L.hv]){const sx=L.sx==='f'||L.sx==='m'?L.sx:(hvSx(L.hv)||h0);return[sx,L.hv]}
  const hs=L.hs||'short',X=LEGH[hs];
  if(typeof X==='string')return[hvSx(X)||h0,X];
  if(X)return[h0,X[h0]];
  if(hs.slice(0,3)==='fz_'&&DATA.hair[hs])return[L.sx==='f'||L.sx==='m'?L.sx:h0,hs];
  const sx=FEM.has(hs)?'f':MAL.has(hs)?'m':h0;return[sx,HM[sx][hs]||(sx==='f'?'f_bob':'m_short')]}
+// Preserve an explicit sex even when a haircut was cleared during a character transition.
+// Old saves without sex retain their original, deterministic inference.
+const cutPairs={
+ m:{bob:'m_bowl',braid:'m_dread',twin:'m_shaggy',wavy:'medium_wavy',hime:'m_slick',buns:'m_topknot',curly:'m_afro',longtail:'m_samuraitail',sidetail:'m_sideswept',hipony:'m_samuraitail',twinbraid:'m_dread',lowtie:'m_samuraitail',drill:'m_dread',layered:'m_wolf',halfup:'m_topknot',hairpin:'m_sideswept',bobbraid:'m_bowl',straightbang:'m_curtain',windswept:'m_shaggy'},
+ f:{short:'f_bob',spiky:'f_windswept',undercut:'f_halfup',mohawk:'f_windswept',sidecut:'f_sidetail',wolf:'f_layered',topknot:'f_buns',shaved:'f_bob',curtain:'f_straightbang',slick:'f_lowtie',dread:'f_braid',shaggy:'f_layered',crew:'f_bob',bowl:'f_bob',superspiky:'f_windswept',sideswept:'f_hairpin',samuraitail:'f_hipony',afro:'f_curly',pompadour:'f_halfup'}
+};
+function hairOf(L,id){
+ if(L.dgn||L.kid)return legacyHair(L,id);
+ const hs=typeof L.hs==='string'?L.hs:'short';
+ const known=v=>typeof v==='string'&&Object.prototype.hasOwnProperty.call(DATA.hair,v);
+ const v=known(L.hv)?L.hv:known(hs)?hs:null;
+ const sx=L.sx==='f'||L.sx==='m'?L.sx:v?hvSx(v)||(hash(id,3)<.5?'f':'m'):legacyHair({hs},id)[0];
+ let h=v;
+ if(!h){
+  const old=Object.prototype.hasOwnProperty.call(LEGH,hs)?LEGH[hs]:null;
+  h=typeof old==='string'?old:old?.[sx]||HM[sx][hs];
+ }
+ if(known(h)&&hvSx(h)&&hvSx(h)!==sx)h=cutPairs[sx][h.slice(2)];
+ return [sx,known(h)?h:sx==='f'?'f_bob':'m_short']
+}
 G.V2H_HAIR=(h)=>{try{return hairOf((h&&h.look)||{},+(h&&h.id)||0)}catch(e){return null}};
 const OTM={tunic:'base_tunic',vest:'base_shirt',coat:'drop_leather_02',leather:'gacha_leather_00',noble:'drop_robe_04',rags:'drop_robe_00',robe:'drop_robe_01',cloak:'base_cape_l',armor:'drop_plate_02',plate:'drop_plate_03',
  samurai:'gacha_plate_01',kimono:'drop_robe_03',assassin:'gacha_leather_04',priest:'drop_robe_02',knight:'drop_plate_04',battlemage:'gacha_robe_00',
@@ -1087,11 +1152,12 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
  }
  // Hair is built from one nape, a crown and a cut-specific set of locks.
  // The nape follows the skull. Long lengths share the existing spring integrator.
- const test=re=>re.test(style),short=test(/^m_|short_messy/),buzz=test(/crew|shaved/),bob=test(/bob|bowl/);
+ const sharedCut=!girl&&!hvSx(style);
+ const test=re=>re.test(style),short=test(/^m_|short_messy/)||sharedCut&&!test(/long_straight|high_ponytail|serpent|spirit/),buzz=test(/crew|shaved/),bob=test(/bob|bowl/);
  const tailStyle=test(/tail|pony|lowtie|braid|twin|drill|dread/),twin=test(/twin|drill|dread/);
  const fancy=test(/^fz_/),loose=!short&&!bob&&!tailStyle&&!test(/buns/),wave=test(/wavy|curly|layered|wolf|smoke|feather|spirit|flame/);
  const straight=test(/straight|hime|bowl|bob/),wild=test(/spiky|messy|shaggy|wolf|windswept|flame|feather/);
- const center=test(/curtain|halfup|samurai|topknot|wavy|lowtie|slick|spirit|moon/);
+ const center=sharedCut?test(/long_straight|high_ponytail|moon|crystal|void/):test(/curtain|halfup|samurai|topknot|wavy|lowtie|slick|spirit|moon/);
  S.hp={B:[],M:[],F:[]};S.hair_front=S.hair_mid=S.hair_back=null;
  const pal={k:line,d:deep,s:dim,m:baseHair,l:light,h:glint};
  if(back)S.head=plate(45,45,22,22,()=>{});
@@ -1102,14 +1168,14 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
    for(let y=start;y<end;y+=stride)links.push({sp:cut(a,y,y+stride+1),pv:[x,y],nx:[x,y+stride]});
    S.hp[layer].push({links,ph:{stiff:.44,damp:.84,mass:.52,wind:.58}})
   };
-  const cutEnd=test(/long|hime|aurora|void/)?103:test(/medium|layered|windswept|halfup|bobbraid/)?79:test(/straightbang|hairpin|smoke/)?86:94;
+  const cutEnd=sharedCut?test(/long_straight|serpent/)?90:81:test(/long|hime|aurora|void/)?103:test(/medium|layered|windswept|halfup|bobbraid/)?79:test(/straightbang|hairpin|smoke/)?86:94;
   if(loose||tailStyle){
    const tied=tailStyle,braid=test(/braid/),drill=test(/drill/),long=style==='f_longtail';
    const high=test(/hipony|high_pony|samurai|twin|drill/);
    const y0=high?46:tied?59:54,y1=short?test(/dread/)?79:82:long?111:cutEnd;
    for(const sign of twin&&!side?[-1,1]:[side?-1:test(/sidetail|bobbraid/)?-1:1]){
     const root=side?48:twin?56+sign*10:test(/sidetail|bobbraid/)?47:high?61:56;
-    const width=braid?4:drill?6:twin?5:tied?7:side?9:11;
+    const width=braid?4:drill?6:twin?5:sharedCut?tied?5:8:tied?7:side?9:11;
     const flow=side?(tied?14:10):test(/windswept/)?14:twin?8:test(/sidetail|bobbraid/)?6:high?10:tied?7:1;
     const locks=plate(root-36,y0,72,y1-y0+4,(r,t,p)=>{
      const bx=(u)=>root+sign*(flow*Math.sin(u*1.84)+(wave||tied?2.4:1)*Math.sin(u*(test(/curly/)?15:8)));
@@ -1234,7 +1300,7 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
     p(deep,46,55,52,47,57,46,64,48,66,56,61,54,58,51,59,54,55,50,50,56,50,54,46,59);
     p(baseHair,46,54,50,47,55,46,61,47,65,50,66,54,62,53,58,49,58,52,55,48,51,54,51,52,46,57);
     t(48,49,['..lhll...llhl.','.lhml.....llml','ll..l.......ml'],pal);
-   }else if(test(/side|hairpin|lowtie|pompadour|windswept|blood|aurora|serpent/)){
+   }else if(sharedCut||test(/side|hairpin|lowtie|pompadour|windswept|blood|aurora|serpent/)){
     p(deep,46,56,48,48,55,46,65,49,70,52,65,55,61,54,63,56,57,54,51,57,53,54,47,57);
     p(baseHair,46,55,49,47,57,45,65,49,69,51,65,54,59,51,61,54,57,52,52,56,55,51,47,56);
     t(49,48,['...lllmlhl..','.lhlmlmmlmll','llmm......ml'],pal);
@@ -1250,8 +1316,8 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
   }
   for(const d of side?[-1]:[1,-1]){
    g.save();g.translate(side?64:turn?d>0?56:57:56,0);g.scale(d,1);
-   const end=short?test(/wolf|shaggy/)?66:61:bob?67:test(/hime|long|wavy|layered|straight/)?76:69;
-   const a=7,b=wave?12:9;
+   const end=sharedCut?test(/spirit|medium_wavy/)?65:60:short?test(/wolf|shaggy/)?66:61:bob?67:test(/hime|long|wavy|layered|straight/)?76:69;
+   const a=7,b=sharedCut?8:wave?12:9;
    p(line,a,53,10,51,11,59,b,end-4,b+2,end-2,b,end,8,end-3,7,62);
    p(dim,a,53,10,52,10,59,b-1,end-4,b+1,end-2,b,end-1,8,end-4);
    p(baseHair,a,53,9,51,9,59,b-2,end-5,b,end-2,8,end-5);
@@ -1326,7 +1392,7 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
   const key=sp.ar,def=DATA.armor[key],type=def.at||(/cyclops|deathlord|dracolich|tarmor/.test(key)?'plate':/goblin|narmor/.test(key)?'leather':/abyss|lucifer/.test(key)?'cloak':'robe');
   const metal=type==='plate',leather=type==='leather',robe=type==='robe',cloak=type==='cloak';
   const variant=Array.from(key).reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0);
-  const cut=variant%3, Sx=girl?1:0;
+  const cut=variant%3;
   const open=girl&&!sp.cover, crop=open&&(leather&&cut!==2||cloak&&cut===1||key==='rb_succubus'),bare=open&&(crop||robe&&cut!==1||metal&&cut===1);
   const slit=open&&robe&&cut!==1,full=metal&&(!open||cut!==1);
   // Accents are sampled once from the front atlas. Keep the same dye when turning.
@@ -1464,7 +1530,7 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
    r(buckle-2,93,6,5,G);r(buckle-1,94,4,3,D);r(buckle,95,2,2,gem);r(buckle,94,1,1,F);
    if(!side){const k=X+a-2;r(k-1,96,6,7,line);r(k,97,4,5,belt);r(k,97,4,2,E);r(k+1,99,2,1,F)}
   })}
-  S.skp={m:{top:92,hem,cx:56},parts:{front:rowsOf(panel(false))}};
+  S.skp={m:{top:92,hem,cx:56},parts:girl?{front:rowsOf(panel(false))}:{}};
   if(robe||cloak)S.skp.parts.back=rowsOf(panel(true));
   S.skirt=S.skirtb=S.front=null;S.bootOverlap=true;
   for(const n of ['L','R']){
@@ -1574,6 +1640,7 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
   starter();
   if(!girl)trousersForMen('#4c485e','#e8a45d','#bf7054','linen',1);
  }
+ if(S.skp)S.skp.hero=true;
  S.neck=plate(46,60,21,15,(r,t,p)=>{
   const a=girl?3:4,b=side?57:56;
   p(contour,b-a,61,b+a,61,b+a,67,b+a+2,70,b,71,b-a-2,70,b-a,67);
@@ -1583,11 +1650,11 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
 
  // A high-collared travel coat, a fitted tunic and a short doublet.
  function starter(){
-  const sage=imp&&sp.horn!=='hcurve',pearl=imp&&!sage;
+  const sage=girl&&imp&&sp.horn!=='hcurve',pearl=girl&&imp&&!sage;
   const C=girl?sage?'#a8b58a':beast?'#d99579':pearl?'#fff8ec':'#e8c9a6':'#52758b';
   const D=mix(C,'#322038',.64),M=mix(C,'#49344e',.35),L=mix(C,'#fff7dd',.46);
-  const black='#171423',coal='#2a2739',steel='#4a4659',trim=pearl?'#116574':beast?'#873345':sage?coal:'#673448';
-  const gold='#edb674',b=side?57:56,w=side?7+size:girl?10+size:12+size*2,a=side?6+size:girl?7+size:9+size;
+  const black='#171423',coal='#2a2739',steel='#4a4659',trim=!girl?'#553346':pearl?'#116574':beast?'#873345':sage?coal:'#673448';
+  const gold='#edb674',b=side?57:56,w=side?(girl?7:9)+size:girl?10+size:13+size*2,a=side?(girl?6:8)+size:girl?7+size:10+size;
   const left=b-w,right=b+w;
   S.torso_lower=plate(38,83,37,27,(r,t,p)=>{
    p(ink,b-a-1,86,b+a+1,86,b+a+2,94,right+2,100,right+1,107,left-1,107,left-2,100,b-a-1,93);
@@ -1599,6 +1666,19 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
    p(ink,l-3,73,b-4,68,b+4,68,u+2,73,u+2,81,u,84,b+a+1,89,b+a+2,94,b-a-2,94,b-a-1,88,l-2,82);
    p(D,l-2,73,b-4,69,b+4,69,u+1,73,u+1,81,u-1,84,b+a,89,b+a+1,94,b-a-1,94,b-a,88,l-1,81);
    p(M,l,73,b-3,69,b+4,70,u,74,u+1,80,u-1,83,b+a-1,87,b+a,94,b-a,94,b-a+1,88,l,82);
+   if(!girl){
+    p(C,l,74,b,69,u,74,u-3,83,b+a-1,91,b-a+1,91,l+1,81);
+    p(M,l+2,81,b,84,u-2,81,b+a-1,88,b-a+1,88);
+    p(D,l,73,b-3,69,b,74,b+3,69,u,73,b,79);
+    p(coal,l-2,74,b-4,68,b,73,b+4,68,u,73,b,77);
+    p(L,l,74,b-4,77,b-7,78);
+    if(!back){
+     p(black,l,87,u-4,71,u+1,73,l+3,92);p(trim,l+1,87,u-4,72,u-1,73,l+3,91);
+     r(b-2,79,5,4,gold);r(b-1,80,3,2,ink);
+     r(b-1,85,2,6,D)
+    }
+    return
+   }
    if(back){
     p(C,l+1,74,b,69,u-1,74,u-3,84,b+2,89,b-4,87);
     p(M,b-3,73,b,86,b+2,74);p(trim,l-1,73,b,68,u+1,73,b+1,80);
@@ -1618,10 +1698,6 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
     p(D,l+2,72,b-4,69,b,73,b+4,69,u-2,72,b,75);
     p(trim,b-1,75,b+1,75,b-3,83,b-3,93,b-5,92,b-5,83);
     t(b-2,73,['..k..','.kgk.','kgwgk','.kgk.','..k..'],{k:ink,g:gold,w:paper})
-   }
-   if(!girl){
-    p(ink,l,87,u-4,71,u+1,73,l+3,92);p(trim,l+1,87,u-4,72,u-1,73,l+3,91);
-    r(b-2,79,5,4,gold);r(b-1,80,3,2,ink)
    }
   });
   S.front=S.skirt=S.skirtb=S.skp=null;S.bootOverlap=true;
@@ -1779,6 +1855,7 @@ g.save();g.translate(Math.round(a2[0]),Math.round(a2[1]));g.rotate(Math.round(de
 function drawArm(g,ch,V,O,s){const A=O.arm[s];if(!A||A.cut)return;const n=A.bn,pv=V.pv;drawLimb(g,V,'arm_upper_'+n,pv['shoulder_'+n],pv['elbow_'+n],A.anc,A.el);drawLimb(g,V,'arm_lower_'+n,pv['elbow_'+n],V.hand[n],A.el,A.hd)}
 function drawShin(g,V,O,s){const L=O.leg[s];if(!L)return;const n=L.bn,pv=V.pv;drawLimb(g,V,'shin_'+n,pv['knee_'+n],pv['ankle_'+n],L.kn,L.an);
  const f=V.sp['foot_'+n];if(f){const a=pv['ankle_'+n];
+  if(L.roll){drawAt(g,f,L.roll,a,L.an[0],L.an[1]);return}
   if(O.k.plank||O.k.folded){drawAt(g,f,O.k.plank?53:s==='A'?73:-73,a,L.an[0],L.an[1]);return}
   g.drawImage(f.c,Math.round(f.x+L.an[0]-a[0]),Math.round(f.y+L.an[1]-a[1]))}}
 function drawThigh(g,V,O,s){const L=O.leg[s];if(!L)return;const n=L.bn,pv=V.pv;drawLimb(g,V,'leg_upper_'+n,pv['hip_'+n],pv['knee_'+n],L.hip,L.kn)}
@@ -1848,6 +1925,14 @@ function skirtStep(sk,st,pv,B,env,dt){const N=4;if(!st.lag){st.lag={L:new Float3
   p[j*2]+=vx+wx*dt*dt;const kk=.22*(1.4-.8*t);p[j*2]+=(q[0]-p[j*2])*kk;p[j*2+1]=q[1];const lim=2.2+3*t;p[j*2]=cl(p[j*2],q[0]-lim,q[0]+lim)}}st.init=true}
 function lagAt(a,N,t){t=cl(t,0,1)*(N-1);const i=Math.min(N-2,Math.floor(t)),f=t-i;return a[i*2]+(a[i*2+2]-a[i*2])*f}
 function drawSkirt(g,sk,st,B,k){const P=sk&&sk.parts[k];if(!P)return;const sp=P.sp,m=sk.m,N=4;
+ if(sk.hero&&Math.abs(B.body.wa||0)<45&&B.body.wy-B.body.ry>8&&sp.y+sp.h+B.body.wy-B.body.ry>149){
+  const root=boneXf(B.body)([56,m.top]),dy=Math.round(root[1]-m.top),split=cl(101-sp.y,0,sp.h-1);
+  const x=Math.round(sp.x+root[0]-56),y=sp.y+dy;
+  if(split)g.drawImage(sp.c,0,0,sp.w,split,x,y,sp.w,split);
+  const room=Math.min(sp.h-split,150-y-split);
+  if(room>0)g.drawImage(sp.c,0,split,sp.w,sp.h-split,x,y+split,sp.w,room);
+  return
+ }
  if(!st||!st.lag){const b=B.body;g.save();g.translate(Math.round(b.wx),Math.round(b.wy));if(b.wa)g.rotate(Math.round(b.wa)*D2R);g.drawImage(sp.c,Math.round(sp.x-b.rx),Math.round(sp.y-b.ry));g.restore();return}
  const cx=m.cx-sp.x,bd=boneXf(B.body)([56,m.top]);bbR();
  for(let ry=0;ry<sp.h;ry++){const[sa,sb]=P.rows[ry];if(sa<0)continue;const y=sp.y+ry,t=cl((y-m.top)/(m.hem-m.top),0,1),dL=lagAt(st.lag.L,N,t),dR=lagAt(st.lag.R,N,t),yy=Math.round(y+(bd[1]-m.top)),dx0=bd[0]-56;
@@ -1912,7 +1997,11 @@ if(G.SSRender?.fast&&!Math.round(hb.wa)){
  }else if(behind){arm('A');arm('B')}
  if(an.carry)behA=rearHero;if(behA)itemA();if(behB)itemB();
  if(view==='side'){arm('B');if(!bFront)itemB();shin('B');thigh('B');shin('A');if(!hide('torso'))drawB(g,V,['torso_lower']);thigh('A')}
- else{shin('A');shin('B');if(!hide('torso'))drawB(g,V,['torso_lower']);thigh('A');thigh('B')}
+ else if(ch.sp.art&&k.gait){
+  // In both rear and front diagonals B is nearer. Keep its calf in front of the far thigh.
+  const near=diag8(view)?'B':O.leg.A.an[1]>O.leg.B.an[1]?'A':'B',far=near==='A'?'B':'A';
+  shin(far);if(!hide('torso'))drawB(g,V,['torso_lower']);thigh(far);shin(near);thigh(near)
+ }else{shin('A');shin('B');if(!hide('torso'))drawB(g,V,['torso_lower']);thigh('A');thigh('B')}
  if(!hide('torso')){if(V.sp.skp)drawSkirt(g,V.sp.skp,!k.plank&&S&&S.cl&&S.cl.sk,V.S.bones,'front');sway(g,V,'skirt','body',S)}if(k.folded){if(!hide('legB'))drawShin(g,V,O,'B');if(!hide('legA'))drawShin(g,V,O,'A')}
  if(!hide('upper'))drawB(g,V,['torso_upper']);
  // The near arm is on the visible side of the rib cage, under the cape and hair.
@@ -1931,7 +2020,7 @@ if(G.SSRender?.fast&&!Math.round(hb.wa)){
 const HANG=r=>r.hang;
 function baseKey(ch,o){const R3=ch.R3;return Object.assign({P:[0,0,0],lean:0,tw:0,sl:0,FA:[0,0],FB:[0,0],hd:0,A:R3.A.hang.slice(),B:R3.B.hang.slice()},o||{})}
 const KC=new Map();
-function animOf(ch,name,build){if(ch.sp.art&&build===IDLE){build=artIdle;name='artIdle'+(ch.sp.race||'')+(ch.sp.horn||'')}const key=ch.sp.sx+ch.sp.bd+'|'+name;let a=KC.get(key);if(!a){a=build(ch);a.hits=a.hits||[];KC.set(key,a)}return a}
+function animOf(ch,name,build){if(ch.sp.art&&build===IDLE){build=artIdle;name='artIdle'+(ch.sp.race||'')+(ch.sp.horn||'')}const key=ch.sp.sx+ch.sp.bd+'|'+(ch.sp.art?'hero|':'base|')+name;let a=KC.get(key);if(!a){a=build(ch);a.hits=a.hits||[];KC.set(key,a)}return a}
 const loopK=(ch,keys,ez)=>{const n=keys.length;return keys.map((k,i)=>[i/n,baseKey(ch,k),ez||'io']).concat([[1,baseKey(ch,keys[0])]])};
 const artIdle=(ch,sideLook)=>{
  const f=ch.sp.sx==='f',a=ch.R3.A.sh[2],b=ch.R3.B.sh[2];
@@ -1984,7 +2073,11 @@ function lifeKey(ch,o,code,view){
  const name=code.slice(1).split('|')[0],K=o.K;
  if(!K)return o;
  const p={...o,K:{...K}},k=p.K;
- if(name==='pushup'&&view==='side'){
+ if(code.startsWith('wj|')&&K.FA&&K.FB){
+  const phase=Math.atan2(((K.FAlift||0)-(K.FBlift||0))/2.6,K.FA[0]/7);
+  const stride=stride91(ch,phase,true);
+  for(const key of ['gait','P','FA','FB','FAlift','FBlift','rollA','rollB'])k[key]=stride[key]
+ }else if(name==='pushup'&&view==='side'){
   const u=cl(((K.P?.[1]??-38)+38)/7,0,1);
   const a=.18+.223*u,leg=38,hip=6.5+leg*Math.sin(a);
   k.P=[leg*Math.cos(a)-37,hip-47,0];k.lean=90-a/D2R;k.plank=1;
@@ -2005,7 +2098,7 @@ function lifeKey(ch,o,code,view){
   p.A3=[6,76+20*s,24+6*(1-s*s)];p.B3=[6,76-20*s,-24-6*(1-s*s)]
  }else if(name==='squat'&&view==='side'&&K.P){
   const s=cl(-K.P[1]/24,0,1);
-  k.P=[-8*s,-22*s,0];k.lean=5+23*s;
+  k.P=[-7*s,-20*s,0];k.lean=4+22*s;k.FA=[2,2];k.FB=[-1,-2];
   p.A3=[13+22*s,47+8*s,10];p.B3=[12+21*s,47+8*s,-10]
  }else if(K.P&&K.P[1]<-33&&K.FA?.[1]<-4&&K.FB?.[1]>4&&view==='front'){
   k.folded=1;k.P=[0,-33,0];
