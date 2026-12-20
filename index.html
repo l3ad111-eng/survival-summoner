@@ -16157,7 +16157,7 @@ const DUR=[[36e5,'1 ชั่วโมง'],[864e5,'1 วัน'],[3*864e5,'3 �
 const conf=(b,f)=>{if(b.dataset.c){f();return}b.dataset.c=1;b.dataset.t=b.textContent;b.textContent='แตะอีกครั้งเพื่อยืนยัน';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent=b.dataset.t}},3500)};
 G.openAdmin=async function(){if(!NET.owner||!NET.db)return toast('เฉพาะผู้พัฒนา');openSheet(shead('🛡️ เมนูแอดมิน')+'<p class="lg">กำลังโหลดรายชื่อผู้เล่น…</p>');
  const db=NET.db,M={},bans={},mutes={};let na=0,totAcc=0;
- try{const qs=await db.collection('accounts').get();qs.docs.forEach(d=>{const x=d.data()||{};na++;M[d.id]={id:d.id,n:String(x.name||'').slice(0,20),acc:1,seen:x.seen||'',ip:x.ip||'',dev:x.dev||'',fp:x.fp||''}})}catch(e){}
+ try{const qs=await db.collection('accounts').get();qs.docs.forEach(d=>{const x=d.data()||{};na++;M[d.id]={id:d.id,n:String(x.name||'').slice(0,20),idn:String(x.idn||''),acc:1,seen:x.seen||'',ip:x.ip||'',dev:x.dev||'',fp:x.fp||''}})}catch(e){}
  try{const aq=db.collection('accounts');if(typeof aq.count==='function'){const cs=await aq.count().get();totAcc=+cs.data().count||0}}catch(e){}
  if(totAcc<na)totAcc=na;
  try{const qs=await db.collection('bans').get();qs.docs.forEach(d=>bans[d.id]=d.data()||{})}catch(e){}
@@ -16167,8 +16167,8 @@ G.openAdmin=async function(){if(!NET.owner||!NET.db)return toast('เฉพา�
  ADM.L=Object.values(M);ADM.bans=bans;ADM.mutes=mutes;const on=ADM.L.filter(x=>x.on).length,nb=Object.keys(bans).filter(u=>bans[u].all?active(bans[u]):1).length,nmu=Object.keys(mutes).filter(u=>active(mutes[u])).length,mt=ADM.maint&&ADM.maint.on;
  openSheet(shead('🛡️ เมนูแอดมิน')+`<p class="lg" style="margin-top:0">🟢 ออนไลน์ <b id="admOn">${on}</b> · 👤 ไอดีทั้งหมด ${totAcc}${totAcc>na?` <small>(โหลด ${na})</small>`:''} · ⛔ แบน ${nb} · 🔇 ปิดแชท ${nmu}${mt?' · <b style="color:#ffb040">🔧 กำลังปิดปรับปรุง</b>':''}</p>
  <div class="sec">📡 ทั้งเซิร์ฟเวอร์</div><div class="admG"><button class="btn g s" onclick="admNotice()">📢 ประกาศถึงทุกคน</button><button class="btn g s" onclick="admMaint()">🔧 ปิดปรับปรุง ${mt?'(เปิดอยู่)':''}</button><button class="btn r s" onclick="admKickAll()">👢 เตะทุกคนออก</button><button class="btn r s" onclick="admClearChat(this)">🧹 ล้างแชทโลก</button><button class="btn g s" onclick="openMailDev()">✉️ ส่งจดหมาย/ของ</button><button class="btn s" style="background:linear-gradient(180deg,#a86c10,#6a4008);border-color:#ffd27a" onclick="openSupGift()">🎁 กิฟแพ็คผู้สนับสนุน</button><button class="btn g s" onclick="openDevLog()">📜 Dev Log</button><button class="btn s" onclick="admEcon()">📊 เศรษฐกิจเกม</button><button class="btn r s" onclick="admHWList()">🚫 แบน IP/เครื่อง</button></div>
- <div class="sec">👥 ผู้เล่น</div><input id="admQ" type="search" placeholder="ค้นหาชื่อ หรือ UID" oninput="admList()" style="width:100%">
- <div class="seg" style="margin:6px 0">${[['all','ทั้งหมด'],['on','ออนไลน์'],['ban','ถูกแบน'],['mute','ปิดแชท']].map(([k,t])=>`<button class="btn s ${ADM.flt===k?'':'g'}" onclick="ADM.flt='${k}';openAdmin()">${t}</button>`).join('')}</div><div id="admL"></div>`);admList()};
+ <div class="sec">👥 ผู้เล่น</div><input id="admQ" type="search" placeholder="ค้นหาชื่อ · ไอดีล็อกอิน · UID" oninput="admList()" style="width:100%">
+ <div class="seg" style="margin:6px 0">${[['all','ทั้งหมด'],['on','ออนไลน์'],['ban','ถูกแบน'],['mute','ปิดแชท']].map(([k,t])=>`<button class="btn s ${ADM.flt===k?'':'g'}" onclick="ADM.flt='${k}';openAdmin()">${t}</button>`).join('')}</div><div id="admL"></div>`);_admDbLast='';admList()};
 let _admDbTm=0,_admDbLast='';
 G.admFindDB=async function(raw){
  const s=String(raw!=null?raw:(($('admQ')||{}).value||'')).trim();
@@ -16178,8 +16178,8 @@ G.admFindDB=async function(raw){
   if(!d||!d.exists)return false;
   const x=d.data()||{};
   let cur=ADM.L.find(a=>a.id===d.id);
-  if(!cur){cur={id:d.id,n:String(x.name||'').slice(0,20),acc:1,seen:x.seen||'',ip:x.ip||'',dev:x.dev||'',fp:x.fp||''};ADM.L.push(cur);return true}
-  cur.acc=1;if(x.name)cur.n=String(x.name).slice(0,20);if(x.seen)cur.seen=x.seen;if(x.ip)cur.ip=x.ip;if(x.dev)cur.dev=x.dev;if(x.fp)cur.fp=x.fp;
+  if(!cur){cur={id:d.id,n:String(x.name||'').slice(0,20),idn:String(x.idn||''),acc:1,seen:x.seen||'',ip:x.ip||'',dev:x.dev||'',fp:x.fp||''};ADM.L.push(cur);return true}
+  cur.acc=1;if(x.name)cur.n=String(x.name).slice(0,20);if(x.idn)cur.idn=String(x.idn);if(x.seen)cur.seen=x.seen;if(x.ip)cur.ip=x.ip;if(x.dev)cur.dev=x.dev;if(x.fp)cur.fp=x.fp;
   return false;
  };
  let found=0;
@@ -16196,7 +16196,7 @@ G.admFindDB=async function(raw){
  else if(raw!=null&&!found)toast('ไม่พบชื่อหรือ UID นี้ในฐานข้อมูล');
 };
 G.admList=function(noRemote){const el=$('admL');if(!el)return;const raw=(($('admQ')||{}).value||'').trim(),q=raw.toLowerCase(),f=ADM.flt;
- let L=ADM.L.filter(x=>(!q||nm(x).toLowerCase().includes(q)||x.id.toLowerCase().includes(q)||(x.ip||'').toLowerCase().includes(q)||(x.dev||'').toLowerCase().includes(q))&&(f==='all'||(f==='on'&&x.on)||(f==='ban'&&ADM.bans[x.id])||(f==='mute'&&active(ADM.mutes[x.id]))));
+ let L=ADM.L.filter(x=>(!q||nm(x).toLowerCase().includes(q)||(x.idn||'').toLowerCase().includes(q)||x.id.toLowerCase().includes(q)||(x.ip||'').toLowerCase().includes(q)||(x.dev||'').toLowerCase().includes(q))&&(f==='all'||(f==='on'&&x.on)||(f==='ban'&&ADM.bans[x.id])||(f==='mute'&&active(ADM.mutes[x.id]))));
  L.sort((a,b)=>(b.on|0)-(a.on|0)||nm(a).localeCompare(nm(b),'th'));const tot=L.length;L=L.slice(0,150);
  if(!noRemote&&raw.length>=2&&!tot&&raw!==_admDbLast){clearTimeout(_admDbTm);_admDbTm=setTimeout(()=>admFindDB(),450)}
  el.innerHTML=L.map(x=>{const b=ADM.bans[x.id],tg=[x.id===NET.uid?['ผู้พัฒนา','#00b8aa']:null,x.acc?null:['Guest','#9aa0a6'],b?(b.all?(active(b)?['แบน','#ff4a6a']:['แบน(หมดเวลา)','#888']):['แบนลอบบี้','#ff9f1c']):null,active(ADM.mutes[x.id])?['ปิดแชท','#ffb040']:null].filter(Boolean);
@@ -16430,7 +16430,7 @@ try{CHANGES['1.43.0']=['📜 หน้าแรกมีปุ่ม “บั�
  '🦸 ส่งฮีโร่ทางจดหมายหรือโค้ดได้ทุกระดับ (Common–UR+) และทุกดาว (1★–5★)']}catch(e){}
 // 1.74.0 อัปเดตสด: รายชื่อ (ออนไลน์ทุก 4 วิ · ไอดี/แบน/ปิดแชททุก 30 วิ) และหน้าผู้เล่นรายคน (ทุก 8 วิ)
 let LV=0;async function admLive(){if(LV||!NET.owner||!NET.db)return;const sh=$('sheet');if(!sh||sh.hidden)return;LV=1;try{const onM={};for(const p of NET.peers||[])if(p&&p.peer)onM[p.peer]=p.presence||{};
- const reload=async()=>{if(Date.now()-(ADM.lr||0)<30000)return 0;ADM.lr=Date.now();let ch=0;try{const aq=NET.db.collection('accounts');const qs=await(aq.orderBy?aq.orderBy('seen','desc').limit(100).get():aq.get());qs.docs.forEach(d=>{const v=d.data()||{};let x=ADM.L.find(a=>a.id===d.id);if(!x){x={id:d.id,acc:1,n:''};ADM.L.push(x);ch=1}x.acc=1;if(v.name)x.n=String(v.name).slice(0,20);x.seen=v.seen||x.seen;if(v.ip)x.ip=v.ip;if(v.dev)x.dev=v.dev;if(v.fp)x.fp=v.fp})}catch(e){}
+ const reload=async()=>{if(Date.now()-(ADM.lr||0)<30000)return 0;ADM.lr=Date.now();let ch=0;try{const aq=NET.db.collection('accounts');const qs=await(aq.orderBy?aq.orderBy('seen','desc').limit(100).get():aq.get());qs.docs.forEach(d=>{const v=d.data()||{};let x=ADM.L.find(a=>a.id===d.id);if(!x){x={id:d.id,acc:1,n:''};ADM.L.push(x);ch=1}x.acc=1;if(v.name)x.n=String(v.name).slice(0,20);if(v.idn)x.idn=String(v.idn);x.seen=v.seen||x.seen;if(v.ip)x.ip=v.ip;if(v.dev)x.dev=v.dev;if(v.fp)x.fp=v.fp})}catch(e){}
   try{const qs=await NET.db.collection('bans').get();const o={};qs.docs.forEach(d=>o[d.id]=d.data()||{});ADM.bans=o;ch=1}catch(e){}try{const qs=await NET.db.collection('mutes').get();const o={};qs.docs.forEach(d=>o[d.id]=d.data()||{});ADM.mutes=o}catch(e){}return ch};
  if($('admL')){let ch=0;for(const x of ADM.L){const o=onM[x.id],on=o?1:0;if((x.on|0)!==on||(o&&x.st!==o.st)){x.on=on;x.st=o?o.st:undefined;ch=1}}
   for(const u in onM)if(!ADM.L.some(x=>x.id===u)){const pr=onM[u];ADM.L.push({id:u,n:String(pr.n||'').slice(0,20),acc:0,on:1,st:pr.st});ch=1}
