@@ -471,6 +471,15 @@ function pose(ch,view,an,u){const V=ch.v[view]||_baseView(ch,view),R3=ch.R3,S=V.
    const straight=(leg.hip[0]+leg.an[0])*.5;
    leg.kn[0]=straight+cl((leg.kn[0]-straight)*.48,-1,1);
   }
+  if(an.strike93&&s==='B'&&view==='side'){
+   const lift=k.wind93||0,ext=k.extend93||0,high=an.strike93===3,knee=an.strike93===1;
+   // Forward kinematics from the hip: the knee leads and the shin unfolds on contact.
+   const thigh=.14+lift*1.41+ext*(high?.62:knee?.67:-.21);
+   const shin=.06-lift*.47+ext*(knee?.31:high?2.56:1.53);
+   leg.kn=[leg.hip[0]+Math.sin(thigh)*r.T1,leg.hip[1]+Math.cos(thigh)*r.T1];
+   leg.an=[leg.kn[0]+Math.sin(shin)*r.T2,leg.kn[1]+Math.cos(shin)*r.T2];
+   leg.roll=-ext*(knee?8:high?48:31)
+  }
   if(k.folded){leg.kn=[56+18*sign,137];leg.an=[56-2*sign,s==='A'?145:142]}
   else if(k.seated){leg.kn=[56+11*sign,126];leg.an=[56+10*sign,144]}
   else if(k.plank){leg.kn=[(leg.hip[0]+leg.an[0])/2,(leg.hip[1]+leg.an[1])/2+1]}
@@ -761,7 +770,7 @@ function armorOf(h,L){const it=itm(h.eqp&&h.eqp.a);if(it&&it.n){if(ANAME[it.n])r
   if(DATA.armor[alt])return alt
  }
  return DATA.armor.base_linen?'base_linen':'base_tunic'}// 2.41.0 ไม่ใส่เกราะ = ชุดเริ่มต้นตาม asset (ทูนิกลินิน คาดเอวแดง กางเกง รองเท้าหนัง) ทุกตัว
-function weaponOf(h){const it=itm(h.eqp&&h.eqp.w);if(!it){const wt=h.wp;if(!wt||typeof wt!=='string')return null;const gl=h.wgl!=null&&h.wgl>=0?h.wgl|0:-1,wv=(h.wv|0)%3;
+function weaponOf(h){if(h._demo93)return "d_"+h.wp+"_"+(h.wv|0)+"_0";const it=itm(h.eqp&&h.eqp.w);if(!it){const wt=h.wp;if(!wt||typeof wt!=='string')return null;const gl=h.wgl!=null&&h.wgl>=0?h.wgl|0:-1,wv=(h.wv|0)%3;
   if(gl>=0&&DATA.wi['g_'+wt+'_'+gl])return'g_'+wt+'_'+gl;return DATA.wi['d_'+wt+'_'+wv+'_0']?'d_'+wt+'_'+wv+'_0':null}return WNAME[it.n]||WGAME[it.wt+'|'+it.wv+'|'+it.g]||(DATA.wi['d_'+it.wt+'_'+(it.wv|0)+'_'+(it.g|0)]?'d_'+it.wt+'_'+(it.wv|0)+'_'+(it.g|0):null)}
 function specOf(h){if(h._npc)return npcSpec(h);const L=h.look||{},id=+(L.dgn&&L.nid?L.nid:h.id)||0,HX=hairOf(L,id),sx=HX[0];
  const bq=hash(id,5),E40=DATA.eyes40[sx];let ey=0;try{const P=G.PXGAME&&G.PXGAME.pxSpec&&G.PXGAME.pxSpec(h,{});if(P&&P.eyes!=null)ey=P.eyes|0}catch(e){}if(L.ey&&E40&&E40.names.indexOf(L.ey)>=0&&!(L.ac==='eyepatch'||L.mk==='scar'))ey=E40.names.indexOf(L.ey);
@@ -2238,6 +2247,85 @@ if(o.view==='b')return['back',e.d];if(o.view==='f')return['front',o.dir||1];if(o
  const R_=(moving||idle<300||turn8&&idle<2500&&!fight)?[e.view,e.d,moving]:(fight||idle<2500)?(e.view==='side'||od!==e.d||fight?['side',od]:[e.view,od]):['front',od];if(G.V2H_DBG&&o.__wx!=null)G.V2H_DBG.push([h.id,Math.round(x*10)/10,Math.round(y*10)/10,now|0,R_[0],R_[1],o.dir,o.step!=null?1:0,+e.vx.toFixed(3),+e.vy.toFixed(3)]);return R_}
 // ---------- จุดต่อเข้าเกม ----------
 let READY=false,FAIL=0;const PXG=()=>G.PXGAME,side=()=>{const p=PXG();return!!(p&&p.PXM&&p.PXM.side)};
+// Skill poses are isolated from the attack cache. Feet stay on the existing IK rig.
+const castClips93=new WeakMap();
+function skillClip93(ch,p,time){
+ const cat=WP[ch.w]?.it?.anim||'fist',L=attackAnims(ch),tag=k=>p.tags.includes(k);
+ const sweep=p.area||tag('sweep')||tag('spin'),stab=p.t==='pierce'||p.t==='line'||tag('thrust');
+ let idx=0;
+ switch(cat){
+ case 'sword':idx=stab?3:sweep?2:p.t==='exec'||tag('heavy')?1:p.variant%3;break;
+ case 'spear':idx=+sweep;break;
+ case 'axe':case 'hammer':idx=+(sweep&&!tag('smash'));break;
+ case 'scythe':idx=sweep?2:tag('hook')||p.n>1?1:0;break;
+ case 'dual_daggers':idx=p.n>2?2:p.t==='exec'?1:0;break;
+ case 'fist':idx=p.n>1?3:sweep?1:tag('smash')?2:p.variant%3;break;
+ case 'staff':idx=1;break;
+ case 'grimoire':idx=+(p.n>1);break;
+ case 'shield':idx=+!p.support;break;
+ case 'scepter':idx=+p.support;break
+ }
+ const base=L[idx]||L[0];if(!base?.k)return null;
+ let clips=castClips93.get(ch);if(!clips){clips=new Map();castClips93.set(ch,clips)}
+ const key=p.ck;let an=clips.get(key);
+ const contact=base.hits?.[0]?.t??base.auto?.t0??(cat==='sniper'?.42:.46);
+ if(!an){
+  an={...base,__skill93:1,hits:[],__id:'sk93/'+key};
+  const rest=base.k[0][1],strong=p.grade>=2,rise=p.t==='buff'||p.t==='heal';
+  if(cat==='fist'&&(tag('kick')||tag('knee'))){
+   const knee=tag('knee'),low=p.ck==='fist.2.a1';
+   an.k=K_(rest,[[0,{wind93:0,extend93:0}],[.23,{P:[-3,-4,0],tw:-34,lean:8,A:[11,7,-3],B:[10,-2,5],wind93:.68},'in2'],
+    [.4,{P:[-4,-1,0],lean:knee?8:low?-6:-14,tw:20,A:[13,5,-2],B:[-5,-9,6],wind93:1,extend93:1},'out'],
+    [.51,{P:[-3,-1.5,0],lean:knee?5:-10,tw:23,A:[10,6,-3],B:[-3,-7,6],wind93:1,extend93:.9}],
+    [.72,{P:[-2,-3,0],lean:1,tw:-7,A:[9,6,-2],B:[9,2,6],wind93:.68,extend93:.04}],[1,{wind93:0,extend93:0}]]);
+   an.strike93=knee?1:low?2:3
+  }else if(cat==='sword'&&p.n>1){
+   // Cross cuts: keep both feet planted through the reversal.
+   const swing=(idx,u)=>({...sampleK(L[idx].k,u),FA:[-6,0],FB:[9,0]});
+   an.k=K_(rest,[[0,{}],[.13,swing(0,.29),'in2'],[.2,swing(0,.42),'out'],
+    [.31,swing(0,.59)],[.42,swing(2,.32),'in2'],[.5,swing(2,.46),'out'],[.61,swing(2,.62)],
+    [.70,swing(1,.32),'in2'],[.8,swing(1,.42),'out'],[.89,swing(1,.6)],[1,{}]]);
+  }else if(p.support&&!p.magic&&cat!=='shield'){
+   // Defensive brace, raised standard, drawn aim or low berserker stance.
+   const aim=p.kind==='aim',rage=p.kind==='rage',brace=p.t==='guard',hold=aim||base.gun||base.bow;
+   const src=sampleK(base.k,hold?Math.max(.08,contact-.095):.04);
+   const middle={...src,FA:rest.FA,FB:rest.FB,P:[brace?2:-1,rage?-6:brace?-4:-2,0],
+    lean:brace?11:rage?8:rise?-6:3,tw:brace?-20:rise?14:-9,hd:rise?-1:1,flash:0};
+   if(!hold){
+    middle.A=rise?[5,19,6]:rage?[1,4,10]:[12,-6,4];
+    middle.B=rise?[10,-8,-6]:rage?[0,4,-9]:[13,3,-6];
+    middle.W=rise?[.31,.95,.05]:rage?[.67,.68,.3]:[.4,.91,-.06];
+    if(base.w2)middle.W2=[.55,.65,-.5]
+   }
+   const settle={...middle,lean:middle.lean+(rage?-12:2),P:[0,rage?-1:-2,0],tw:middle.tw+6};
+   if(rage&&!hold)Object.assign(settle,{A:[8,12,9],B:[8,12,-8]});
+   an.k=K_(rest,[[0,{}],[.24,{P:[-2,-4,0],lean:8,tw:-16},'in2'],[.45,middle,'out'],[.69,settle],[1,{}]]);
+   an.auto=null
+  }else{
+   // Keep constraints, weapon angles, bow draw and two-hand grips from the matched weapon.
+   an.k=base.k.map(([t,k,e])=>{
+    const lead=Math.sin(Math.PI*Math.min(1,t/contact)),strike=Math.max(0,1-Math.abs(t-contact)*6);
+    const force=(p.heavy?1.15:.68)+p.grade*.19,reach=p.range?.4:1;
+    const b={...k,lean:(k.lean||0)+force*(3*strike-3.5*lead)*reach,tw:(k.tw||0)+(p.variant-2)*lead*3,
+     hd:(k.hd||0)-lead*.8,flash:0};
+    if(k.P)b.P=[k.P[0]+force*(strike-lead)*reach,k.P[1]-lead*force*(strong?2:1),k.P[2]];
+    return [t,b,e]
+   });
+   if(base.auto)an.auto={...base.auto,rate:Math.min(19,Math.max(3,p.n)/((base.auto.t1-base.auto.t0)*base.d))}
+  }
+  if(clips.size>=12)clips.delete(clips.keys().next().value);clips.set(key,an)
+ }
+ const focus=an.strike93?.4:p.support&&!p.magic&&cat!=='shield'?.45:contact;
+ const peak=p.range||p.support?p.rel:p.at,follow=Math.min(.84,focus+.17);
+ const land=Math.max(peak+.05,Math.min(p.span-.115,peak+.092+(p.n-1)*p.gap));
+ const u=time<peak?focus*time/peak:time<land?focus+(follow-focus)*(time-peak)/(land-peak):follow+(1-follow)*(time-land)/(p.span-land);
+ if(cat==='sword'&&p.n>1){
+  const a=p.at,b=a+p.gap*(p.n-1),q=time<=a?.2*time/a:time<=b?.2+.6*(time-a)/(b-a):.8+.2*(time-b)/(p.span-b);
+  return{an,u:cl(q,0,1)}
+ }
+ return{an,u:cl(u,0,1)}
+}
+
 function figure(h,o,now){let ch=charOf(h);if(!ch)return null;const sd=side();const HDg=sd?['side',o.dir||1]:heading(h,o.__x,o.__y,now,o);if(HDg[2]&&o.step==null&&o.__wx!=null&&!o.lie&&!o.dead)o.step=now/90+(+h.id||0);let view=HDg[0],dd=HDg[1],an=null,u=0,face=null,S=null,wi=null;RT=now/1000;
  const bs=BT.get(h),id=+h.id||0;
  const small=(o.__k||1)<.5,RCm=cvMap(o.__cv,'rc');
@@ -2250,6 +2338,10 @@ if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][(
   an=lobbyAnim(ch,o.pose);if(an){const inf=(PXG()&&G.PXF&&G.PXF.POSE&&G.PXF.POSE[o.pose])||{fps:2},f=now/1000*(inf.fps||2)+id*.37,fi=Math.floor(f)%an.n,s=f%1,hs=s<.6?0:EASE.io((s-.6)/.4);u=(fi+hs)/an.n}else an=animOf(ch,'idle',IDLE),u=((now/2600)+id*.13)%1}
  if(!an&&bs&&bs.hit>0){an=animOf(ch,'hurt',HURT);u=cl(1-bs.hit/.3,0,1)}
  if(!an&&o._an==='hurt'){an=animOf(ch,'hurt',HURT);u=cl(((o._fi|0)+.5)/3*.6,0,1)}
+ if(!an&&ch.sp.art&&G.Skill93){
+  const ev=o.__skill93||G.Skill93.motion(h,o,now);
+  if(ev){const m=skillClip93(ch,ev.p,ev.time);if(m){an=m.an;u=m.u;view='side';dd=o.dir||dd}}
+ }
  if(!an&&o._an==='attack'){const L=attackAnims(ch);let a=ATK.get(h);const fi=o._fi|0;if(!a||a.tw!==1||fi<a.fi||now-a.tc>600){a={tw:1,i:a&&a.tw===1?(a.i+1)%L.length:Math.floor(hash(id,11)*L.length),fi,tc:now,fd:90,t0:now};ATK.set(h,a)}
   if(fi!==a.fi){a.fd=cl(now-a.tc,30,220);a.fi=fi;a.tc=now}const fr=cl((now-a.tc)/a.fd,0,1);an=L[a.i];u=turn8&&Number.isFinite(o._phase8)?cl(o._phase8,0,1):cl((fi+fr)/6,0,1)}
  if(!an&&o.__u!=null){const L=attackAnims(ch);an=L[(o.__ai||0)%L.length];u=o.__u}
@@ -2258,12 +2350,12 @@ if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][(
  if(an&&!sd&&(o._an||(an.hits&&an.hits.length))&&!o.pose){view='side';if(turn8)dd=o.dir||dd}
  if(!an&&o.step!=null){const it=o.wp&&ch.w&&WP[ch.w]&&WP[ch.w].it;if(it){const cat=it.anim,H0=HOLD(ch,cat).k[0][1];an=animOf(ch,(ch.sp.art?'artWalk|':'walkw|')+ch.w,ch2=>{const A=WALK(ch2);for(const q of A.k){q[1].A=H0.A.slice();q[1].W=H0.W.slice()}A.w=ch.w;A.flip=cat==='scythe'&&it.blade_side==='left'?1:0;return carry(ch2,A,cat)})}else an=animOf(ch,'walk',WALK);u=((o.step%TAU)+TAU)%TAU/TAU}
  if(!an){if(o.wp&&ch.w){const it=WP[ch.w]&&WP[ch.w].it,cat=it?it.anim:'sword';an=animOf(ch,(ch.sp.art?'artHold|':'hold|')+ch.w,ch2=>carry(ch2,Object.assign(HOLD(ch2,cat),{w:ch.w,flip:cat==='scythe'&&it.blade_side==='left'?1:0}),cat))}else an=ch.sp.art&&view==='side'?animOf(ch,'artSide'+(ch.sp.race||'')+(ch.sp.horn||''),ch=>artIdle(ch,true)):animOf(ch,'idle',IDLE);u=((now/2600)+id*.13)%1}
-  if(ch.sp.art&&!o._an&&!o.pose&&!o.pk&&!o.kneel&&!an.hits?.length&&!(bs&&bs.hit>0)&&o.__u==null){
+  if(ch.sp.art&&!an.__skill93&&!o._an&&!o.pose&&!o.pk&&!o.kneel&&!an.hits?.length&&!(bs&&bs.hit>0)&&o.__u==null){
    // Pose samples only. Combat phases, world coordinates and prop timing are untouched.
    const steps=o.step!=null?12:16;u=Math.floor(u*steps)/steps;
    if((o.__wx!=null||o.__k<1)&&o.step==null&&ch.sp.ey!==4&&((now+Math.abs(id%97)*181)%4100)<145)face='z'
   }
-  const atk=!!(an.hits&&an.hits.length)||!!o._an||!!(bs&&bs.hit>0),mov=o.step!=null;
+  const atk=!!an.__skill93||!!(an.hits&&an.hits.length)||!!o._an||!!(bs&&bs.hit>0),mov=o.step!=null;
  if(turn8){
  if(diag8(view)||view==='side'&&dd<0){
  const left=dd<0&&[9,10,11].includes(ch.sp.ey),V=buildTurn8(ch,view,left);
@@ -2285,7 +2377,7 @@ if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][(
   try{ST1.segs=trailSegs(ch,view,an,{u},ST1)}catch(e){ST1.segs=null}
   if(an.bow&&O.k.draw<.05&&u>=an.hits[0].t&&!ST1.shot&&u<an.hits[0].t+.12){ST1.shot=1;const n2=O.bowN,d2=PV(view,[1,0,0]);if(n2)ST1.fx.push({k:'arrow',x:n2[0],y:n2[1],vx:d2[0]*260,vy:d2[1]*260,t:0,life:.4})}
   ST1.lu=u}else ST1.segs=null;
- if(an.gun){const shot=()=>{ST1.fx.push({k:'mflash',t:0,life:.05});if(O.muz){const d2=PV(view,O.d3);ST1.fx.push({k:'bullet',x:O.muz[0],y:O.muz[1],vx:d2[0]*300,vy:d2[1]*300,t:0,life:.3})}};
+ if(an.gun&&!an.__skill93){const shot=()=>{ST1.fx.push({k:'mflash',t:0,life:.05});if(O.muz){const d2=PV(view,O.d3);ST1.fx.push({k:'bullet',x:O.muz[0],y:O.muz[1],vx:d2[0]*300,vy:d2[1]*300,t:0,life:.3})}};
   if((O.k.flash||0)>.5){if(!ST1.fired){ST1.fired=1;shot()}}else ST1.fired=0;if(O.shotN!=null&&O.shotN>ST1.lastShot){ST1.lastShot=O.shotN;shot()}}
  for(const f of ST1.fx){f.t+=dt;if(f.vx!=null){f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g)f.vy+=f.g*dt}}ST1.fx=ST1.fx.filter(f=>f.t<f.life);
  if(an.whip&&O.W&&!Array.isArray(O.W.lash)){const W=O.W,hd=O.arm.A.hd,pA=PV(view,O.d3),dr=Math.atan2(pA[1],pA[0]),La=Math.hypot(pA[0],pA[1]),g=W.points.grip,lr=W.points.lash_root||g,al=(g[1]-lr[1])*Math.max(.25,La);AN=an;whipStep(ST1,[hd[0]+Math.cos(dr)*al,hd[1]+Math.sin(dr)*al],dr,1/30)}
