@@ -54,13 +54,13 @@ const bQ=id=>BOSSQ+anV(id,'q',0);
 const fmtD=ms=>{const h=Math.max(0,Math.floor(ms/3600000)),d=Math.floor(h/24);return d?`${d} วัน ${h%24} ชม.`:`${h} ชม.`};
 // ---------------------------------------------------------------- ค่าพลัง / เกณฑ์
 const SK={};function hs(h){try{return STX.stats(h)}catch(e){return null}}
-const atkOf=h=>{const s=hs(h);return s?Math.max(s.pa,s.ma):0},defOf=h=>{const s=hs(h);return s?(s.pd+s.md)/2:0};
+const atkOf=h=>{const s=hs(h);return s?s.pa+s.ma:0},defOf=h=>{const s=hs(h);return s?(s.pd+s.md)/2:0};
 const tATK=tm=>tm.reduce((a,h)=>a+atkOf(h),0),tDEF=tm=>tm.reduce((a,h)=>a+defOf(h),0);
 // สัดส่วน ATK/DEF ต่อพลังรวม (วัดจากฮีโร่จริงของผู้เล่น · ไม่มีใช้ค่ากลาง)
-function fr(){let a=0,d=0,p=0;for(const h of (S.h||[]).slice(0,30)){const s=hs(h);if(!s||!s.tp)continue;a+=Math.max(s.pa,s.ma);d+=(s.pd+s.md)/2;p+=s.tp}return p>0?{a:a/p,d:d/p}:{a:.3,d:.2}}
+function fr(){let a=0,d=0,p=0;for(const h of (S.h||[]).slice(0,30)){const s=hs(h);if(!s||!s.tp)continue;a+=s.pa+s.ma;d+=(s.pd+s.md)/2;p+=s.tp}return p>0?{a:a/p,d:d/p}:{a:.3,d:.2}}
 const need=n=>{const l=L(n.id);try{return DB().locNeed(l)}catch(e){return 1}},floorOf=n=>{try{return DB().locF(L(n.id))}catch(e){return FL3[n.id]||1}};
 function req(n,f){const p=need(n);if((window.WEN&&WEN.rd)){const r=WEN.req(p);return{atk:r.atk,def:r.def,p}}f=f||fr();let tw=1;try{tw=W().tw||1}catch(e){}return{atk:Math.round(p*f.a/tw),def:Math.round(p*f.d/tw),p}}
-let CA={t:0};function cst(tm){const now=performance.now(),key=tm.map(h=>h.id).join(',');if(now-CA.t<2000&&CA.key===key)return CA;CA=(()=>{if((window.WEN&&WEN.rd)){const s=WEN.st(tm);return{t:now,key,a:s.a,d:s.d,f:fr()}}return{t:now,key,a:tATK(tm),d:tDEF(tm),f:fr()}})();return CA}
+let CA={t:0};function cst(tm){const now=performance.now(),key=tm.map(h=>[h.id,h.r,h.lv,h.star,Object.values(h.eqp||{}).join('.')].join('/')).join(',');if(now-CA.t<2000&&CA.key===key)return CA;CA=(()=>{if((window.WEN&&WEN.rd)){const s=WEN.st(tm);return{t:now,key,a:s.a,d:s.d,f:fr()}}return{t:now,key,a:tATK(tm),d:tDEF(tm),f:fr()}})();return CA}
 function fit(n,tm){const c0=cst(tm),r=req(n,c0.f),a=c0.a,d=c0.d;return{a,d,r,ra:r.atk?a/r.atk:9,rd:r.def?d/r.def:9,rr:Math.min(r.atk?a/r.atk:9,r.def?d/r.def:9)}}
 const recEl=n=>{try{return elCounter(elN(n))}catch(e){return null}};
 const elMatch=(n,tm)=>{const e=recEl(n);return tm.filter(h=>{try{return heroEl(h)===e}catch(x){return false}}).length};

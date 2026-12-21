@@ -199,7 +199,7 @@
   function mwaveFx(h) {
     const f = sumFx(h);
     return {
-      atkMul: 1 + f.mWave + f.boss * 0.25 + f.crit * 0.4,
+      atkMul: 1,
       spdMul: 1 + Math.min(0.45, f.spd * 0.4),
       lifesteal: f.lifesteal,
       reflect: f.reflect,
@@ -466,63 +466,64 @@
     }
 
     // 2) STX.stats(h) — พลังต่อสู้ทุกโหมด + สภาพอากาศ/กลางวันกลางคืน/โหมดปัจจุบัน + บัฟทีม
-    if (!_hooked.stats && G.STX && typeof G.STX.stats === 'function' && !G.STX.stats._htHooked) {
-      _hooked.stats = 1;
-      const _stats = G.STX.stats;
-      const wrappedStats = function(h) {
-        const st = _stats.apply(this, arguments);
-        if (!st || !h) return st;
-        const fx = sumFx(h);
-        const tf = teamFx();
-        const hasSelf = Array.isArray(h.ht) && h.ht.length > 0;
-        if (!hasSelf && !tf.teamAtk && !tf.teamDef) return st;
+    // Combat effects feed B95.stats directly, including team modifiers.
+    _hooked.stats=1;
 
-        // ตรวจโหมดและสภาพอากาศปัจจุบัน
-        let modeB = 0;
-        try {
-          const b = G.B;
-          if (document.getElementById('mw-stage')) modeB += fx.mWave;
-          else if (b && b.mode === 'arena') modeB += fx.mArena;
-          else if (b && (b.mode === 'pvp' || b.mode === 'raid')) modeB += fx.mLobby;
-          else if (document.getElementById('dgov') || (b && b.mode === 'tower')) modeB += fx.mTower;
-          if (typeof G.isNight === 'function') modeB += G.isNight() ? fx.mNight : fx.mDay;
-          if (typeof G.W === 'function') {
-            const w = G.W();
-            if (w && w.id && /rain|storm|snow|blizzard|fog/.test(w.id)) modeB += fx.mStorm;
-          }
-        } catch(e) {}
 
-        const lvGrow = fx.grow ? Math.min(2.5, (Math.max(1, (h.lv|0)||1) - 1) * 0.015 * fx.grow) : 0;
-        let udMul = 1;
-        if (fx.underdog && (h.r|0) <= 3) {
-          const gap = Math.pow(3, Math.max(0, 4 - (h.r|0)));
-          const prog = Math.min(1, (((h.lv|0)||1) / 50) * 0.65 + ((((h.star|0)||1) - 1) / 4) * 0.35);
-          udMul = 1 + (gap - 1) * Math.max(0.25, prog);
-        }
 
-        const allM = (1 + fx.all + modeB + lvGrow) * udMul;
-        const paM  = allM * (1 + fx.atk + fx.crit * 0.35 + fx.pierce * 0.3 + tf.teamAtk);
-        const maM  = allM * (1 + fx.matk + fx.atk * 0.3 + fx.heal * 0.25 + tf.teamAtk);
-        const hpM  = allM * (1 + fx.hp + fx.shield * 0.35);
-        const pdM  = allM * (1 + fx.def + fx.dodge * 0.4 + tf.teamDef);
-        const mdM  = allM * (1 + fx.mdef + fx.def * 0.35 + tf.teamDef);
 
-        const out = Object.assign({}, st);
-        out.pa = Math.round((st.pa || 0) * paM);
-        out.ma = Math.round((st.ma || 0) * maM);
-        out.hp = Math.round((st.hp || 0) * hpM);
-        out.pd = Math.round((st.pd || 0) * pdM);
-        out.md = Math.round((st.md || 0) * mdM);
-        const avgM = (paM + maM + hpM + pdM + mdM) / 5;
-        out.tp = Math.max(st.tp || 1, Math.round((st.tp || 1) * avgM * (1 + fx.spd * 0.25)));
-        return out;
-      };
-      wrappedStats._htHooked = true;
-      G.STX.stats = wrappedStats;
-      G.STX.tp = h => wrappedStats(h).tp;
-      G.STX.atk = h => { const s = wrappedStats(h); return (s.pa||0) + (s.ma||0); };
-      G.STX.hp = h => wrappedStats(h).hp;
-    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     // 3) bon(h, k) — ครบทั้ง 5 คีย์จริงของเกม: atk, prod, spd, surv, loy
     if (!_hooked.bon && typeof G.bon === 'function' && !G.bon._htHooked) {
@@ -532,7 +533,7 @@
         let v = _bon.apply(this, arguments);
         if (!h || !Array.isArray(h.ht) || !h.ht.length) return v;
         const fx = sumFx(h);
-        if (k === 'atk')  v += (fx.atk + fx.all) * 100;
+        if (k === 'atk') return v;
         else if (k === 'prod') v += (fx.prod + (h.job && fx.jobs[h.job] ? fx.jobs[h.job] * 0.5 : 0)) * 100;
         else if (k === 'spd')  v += (fx.prod + fx.spd + fx.expSpd) * 100;
         else if (k === 'surv') v += (fx.surv + fx.def * 0.3) * 100;
@@ -616,10 +617,10 @@
       const wrappedHitE = function(b, u, x, d, col) {
         if (u && u.h && x && !x.dead && d > 0 && Array.isArray(u.h.ht) && u.h.ht.length) {
           const fx = sumFx(u.h);
-          let mul = 1;
-          if (fx.boss > 0 && (x.kind === 'boss' || x.kind === 'mini')) mul += fx.boss * 0.6;
-          if (fx.exec > 0 && x.mx > 0 && (x.hp / x.mx) < 0.45) mul += fx.exec * 0.6;
-          d = Math.round(d * mul);
+          // Execute damage is included in the turn hit bonus.
+
+
+
           // ดูดเลือด
           if (fx.lifesteal > 0 && u.hp > 0 && u.mx > 0) {
             const healAmt = Math.max(1, Math.round(d * fx.lifesteal * 0.5));

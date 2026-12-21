@@ -111,13 +111,13 @@ const DROP_BY_G=[
   [.0025,   .025,   .080  ], // 1: E
   [.0015,   .016,   .050  ], // 2: D
   [.0009,   .010,   .033  ], // 3: C
-  [.0005,   .0060,  .021  ], // 4: B
-  [.00025,  .0035,  .013  ], // 5: A
-  [.00010,  .0018,  .0075 ], // 6: S
-  [.00004,  .00080, .0038 ], // 7: SS
-  [.000015, .00035, .0018 ], // 8: SSS
-  [.000005, .00012, .00070], // 9: SSS+
-  [.0000015,.000040,.00025]  // 10: EX
+  ...B95.equipment.slice(4).map(v=>[v/100,v/100,v/100])
+
+
+
+
+
+
 ];
 
 function dropRateForTier(T,big,isBoss){
@@ -125,7 +125,7 @@ function dropRateForTier(T,big,isBoss){
   const g=Math.max(0,Math.min(10,T.g|0));
   const row=DROP_BY_G[g];
   const base=isBoss?row[2]:(big?row[1]:row[0]);
-  return base/Math.max(1,T.mult||1);
+  return g>=4?base:base/Math.max(1,T.mult||1);
 }
 
 function dropRate(fl,big,isBoss){
@@ -168,7 +168,7 @@ function make(d){
   const T=TIERS[d.tw];
   if(!T)return genItem('w',0,d.wt||'sword',d.g|0);
   const g=T.g|0,mult=T.mult||1,q=(.94+Math.random()*.12)*mult;
-  const it={id:S.iid++,k:d.k,g,by:null,tw:T.id,twZ:T.zone,twT:T.tier,n:d.n};
+  const it={id:S.iid++,k:d.k,g,by:null,tw:T.id,twZ:T.zone,twT:T.tier,n:d.n};B95.stamp(it);
   if(d.k==='w'){
     const baseV=(typeof IV!=='undefined'&&IV[g])?IV[g]:12;
     it.wt=d.wt;
