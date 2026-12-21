@@ -1,4 +1,4 @@
-// v2.91.00 — Dark Gothic Grimoire Warp Minimize UI
+// v2.91.04 — Tower 60-200 Power Sync & High-Tier Balance
 // =====================================================================
 //  1.73.0 มิติพิเศษโฉมใหม่ — แมพใหญ่มุมมองเดียวกับลอบบี้ · 3 เขต (ชั้นใน / ชั้นนอก / แดนปฐมกาล)
 //  แตะจุด → ฮีโร่ 3 คนเดินตามถนนไปทำงานจริงบนแมพ (ขุด ตัด เก็บ ล่า แทงปลา ค้นซาก) หลายนาที
@@ -59,7 +59,7 @@ const atkOf=h=>{const s=hs(h);return s?s.pa+s.ma:0},defOf=h=>{const s=hs(h);retu
 const tATK=tm=>tm.reduce((a,h)=>a+atkOf(h),0),tDEF=tm=>tm.reduce((a,h)=>a+defOf(h),0);
 // สัดส่วน ATK/DEF ต่อพลังรวม (วัดจากฮีโร่จริงของผู้เล่น · ไม่มีใช้ค่ากลาง)
 function fr(){let a=0,d=0,p=0;for(const h of (S.h||[]).slice(0,30)){const s=hs(h);if(!s||!s.tp)continue;a+=s.pa+s.ma;d+=(s.pd+s.md)/2;p+=s.tp}return p>0?{a:a/p,d:d/p}:{a:.3,d:.2}}
-const need=n=>{const l=L(n.id);try{return DB().locNeed(l)}catch(e){return 1}},floorOf=n=>{try{return DB().locF(L(n.id))}catch(e){return FL3[n.id]||1}};
+const need=n=>{const l=L(n.id);try{return DB().locNeed(l)}catch(e){return 1}},floorOf=n=>{try{return DB().locF(L(n.id))}catch(e){return FL3[n.id]||1}},hiDropMul=n=>{if(!n)return 1;if(n.band==='prime')return 1/3;const f=window.WEN&&WEN.nf?WEN.nf(floorOf(n)):Math.round(floorOf(n)/10);return f>=60?1/3:1};
 function req(n,f){const p=need(n);if((window.WEN&&WEN.rd)){const r=WEN.req(p);return{atk:r.atk,def:r.def,p}}f=f||fr();let tw=1;try{tw=W().tw||1}catch(e){}return{atk:Math.round(p*f.a/tw),def:Math.round(p*f.d/tw),p}}
 let CA={t:0};function cst(tm){const now=performance.now(),key=tm.map(h=>[h.id,h.r,h.lv,h.star,Object.values(h.eqp||{}).join('.')].join('/')).join(',');if(now-CA.t<2000&&CA.key===key)return CA;CA=(()=>{if((window.WEN&&WEN.rd)){const s=WEN.st(tm);return{t:now,key,a:s.a,d:s.d,f:fr()}}return{t:now,key,a:tATK(tm),d:tDEF(tm),f:fr()}})();return CA}
 function fit(n,tm){const c0=cst(tm),r=req(n,c0.f),a=c0.a,d=c0.d;return{a,d,r,ra:r.atk?a/r.atk:9,rd:r.def?d/r.def:9,rr:Math.min(r.atk?a/r.atk:9,r.def?d/r.def:9)}}
@@ -312,7 +312,7 @@ function start(id){const n=NBY[id],l=L(id),tm=team();if(!n||!l)return;if(!tm.len
  if(n.act==='boss'){const q=bq();q.n[id]=(q.n[id]|0)+1;try{save()}catch(e){}}
  say(ST.T[0],pick(['ไปกันเลย!','ตามข้ามา','ออกเดินทาง!','เตรียมของให้พร้อมนะ']),0);panel();hud()}
 function jlog(t){const J=ST.J;if(!J)return;J.log.unshift(t);J.log.length=Math.min(5,J.log.length)}
-function lootRoll(l,mul){const o={};mul*=(ST.J?anV(ST.J.id,'loot',1):1)*(G.COLB?G.COLB('mat'):1);for(const[k,a,b,ch]of l.dr){let p;try{p=DB().dropCh(ch)}catch(e){p=ch*.25}if(ch<.1)p*=.15;else if(ch<.3)p*=.35;if(R01()<Math.min(1,p*mul))o[k]=(o[k]||0)+Math.max(1,Math.round((a+R01()*(b-a))*Math.max(.6,Math.min(1.4,mul))))}return o}
+function lootRoll(l,mul){const o={},hm=ST.J?hiDropMul(NBY[ST.J.id]):1;mul*=(ST.J?anV(ST.J.id,'loot',1):1)*(G.COLB?G.COLB('mat'):1);for(const[k,a,b,ch]of l.dr){let p;try{p=DB().dropCh(ch)}catch(e){p=ch*.25}if(ch<.1)p*=.15;else if(ch<.3)p*=.35;p*=hm;if(R01()<Math.min(1,p*mul))o[k]=(o[k]||0)+Math.max(1,Math.round((a+R01()*(b-a))*Math.max(.6,Math.min(1.4,mul))))}return o}
 function give(o,at){const L2=[];const n=NBY[ST.J.id],l=L(ST.J.id);for(const k in o){const v=Math.round(o[k]);if(v<=0)continue;try{PXEC.add(k,v)}catch(e){}ST.J.got[k]=(ST.J.got[k]||0)+v;L2.push(k);
   const M=(PM().MATS||{})[k]||{},rare=(l.dr.find(d=>d[0]===k)||[0,0,0,1])[3]<.3;if(ST.on)ST.POP.push({x:at[0]+ri(-6,6),y:at[1]-14,t0:performance.now(),k,v,tx:`+${v} ${M.n||k}`,rare});
   if(rare){if(ST.on)burst(at[0],at[1]-10,'#ffd27a',18);const h=pick(ST.T);if(h)say(h,pick(TALK.rare),1);jlog(`✨ ได้ของหายาก ${M.n||k}!`)}}
@@ -335,7 +335,7 @@ function ambush(boss){const J=ST.J,n=NBY[J.id],l=L(J.id),tm=(J.tm||[]).filter(h=
  const th=[l.n,l.env||(G.WSC_AMB&&WSC_AMB[n.id]&&WSC_AMB[n.id][0])||'thorns',['#120c22','#3a2a58'],'#2a2433',sp,[`จ่าฝูง${sp[0][0]}`,sp[0][1],sp[0][2]],l.boss||[`เจ้าแห่ง${l.n}`,sp[1%sp.length][1],sp[0][2]],[['','',''],['','',''],['','','']]];
  J.ph='battle';J.bt0=performance.now();J.nAmb++;try{WP.ph='battle'}catch(x){}
  newBattle({mode:'warp',th,f:floorOf(n),welx:elN(n),waves:W2,title:boss?`👑 ${l.n}`:'⚠️ มอนสเตอร์บุก!',team:tm,onEnd:win=>{try{WP.ph='idle'}catch(x){}const J2=ST.J;if(!J2||J2!==J)return;J.pause=(J.pause||0)+(performance.now()-J.bt0);
-  if(boss){if(win){const o={},RN=anOf(n.id)&&anOf(n.id).bl?(R01()<.5?4:5):3,cb=G.COLB?G.COLB('mat'):1;for(let r=0;r<RN;r++)for(const[k,a1,b1,ch]of l.dr){let p;try{p=DB().dropCh(ch)}catch(x){p=ch*.25}if(R01()<Math.min(1,p*1.6*cb))o[k]=(o[k]||0)+Math.max(1,Math.round(a1+R01()*(b1-a1)))}if(!Object.keys(o).length){const d0=l.dr.slice().sort((a,b)=>b[3]-a[3])[0];o[d0[0]]=ri(d0[1],d0[2])}try{G.P5boss&&G.P5boss(n,o)}catch(x){}give(o,n.ld);try{gain({gold:200+floorOf(n)*20})}catch(x){}for(const t of ST.T)try{gainXp(t.h,(40+floorOf(n))*anV(n.id,'xp',1))}catch(x){}
+  if(boss){if(win){const o={},hm=hiDropMul(n),RN=anOf(n.id)&&anOf(n.id).bl?(R01()<.5?4:5):3,cb=G.COLB?G.COLB('mat'):1;for(let r=0;r<RN;r++)for(const[k,a1,b1,ch]of l.dr){let p;try{p=DB().dropCh(ch)}catch(x){p=ch*.25}p*=hm;if(R01()<Math.min(1,p*1.6*cb))o[k]=(o[k]||0)+Math.max(1,Math.round(a1+R01()*(b1-a1)))}if(!Object.keys(o).length){const d0=l.dr.slice().sort((a,b)=>b[3]-a[3])[0];o[d0[0]]=ri(d0[1],d0[2])}try{G.P5boss&&G.P5boss(n,o)}catch(x){}give(o,n.ld);try{gain({gold:200+floorOf(n)*20})}catch(x){}for(const t of ST.T)try{gainXp(t.h,(40+floorOf(n))*anV(n.id,'xp',1))}catch(x){}
     const ft=warpFatigue(tm,'farm');J.boss='win';ST.T.forEach(t=>say(t,pick(['ชนะแล้ว!!','มันล้มแล้ว!','เราทำได้!']),0));endJob(`โค่นบอสสำเร็จ!${ft?' · '+ft:''}`,1)}
    else{const x=hurt(tm,J,1.4);const ft=warpFatigue(tm,'farm');endJob(`พ่ายแพ้บอส ถอยกลับ${x?' · '+x:''}${ft?' · '+ft:''}`,0)}return}
   if(win){const o=lootRoll(l,.8);give(o,n.ld);const h=pick(ST.T);if(h)say(h,pick(TALK.win),1);jlog('⚔️ ขับไล่มอนสเตอร์ที่บุกได้');J.ph='work';panel()}
@@ -479,13 +479,13 @@ function panel(){const p=$('w3p');if(!p)return;const J=ST.J;let h='';
    <p style="margin:2px 0 4px;font-size:13px">ศัตรูธาตุ ${elTx(elN(n))} · <b>ธาตุแนะนำ</b> ${elTx(e)} <small class="lg">(ทีมตรงธาตุ ${em}/${tm.length} คน: ของออกเพิ่ม มอนบุกน้อยลง)</small></p>
    ${rk.ex.length?`<div style="margin:0 0 6px;padding:6px 8px;border-radius:6px;background:rgba(196,40,58,.16);border:1px solid rgba(255,100,110,.55);color:#ffd0d6;font-size:12px;line-height:1.4">⚠️ <b>${rk.ex.map(h=>h.n).join(', ')} กำลังอ่อนล้า!</b> ฝืนลงเสี่ยงเสียชีวิต <b>12%–60%</b><br>💡 แนะนำกด <b>👥 ทีม</b> เพื่อสลับฮีโร่ตัวอื่น (โควตาปลอดภัย 4 รอบ/คน/วัน), ใช้ <b>🩹 ยารักษาบาดแผล</b> / <b>🧪 ยาล้างพิษสารพัด</b> ล้างอ่อนล้า (ปรุงได้ที่โบสถ์), หรือพักให้หายก่อน</div>`:rk.over.length?`<p style="margin:0 0 4px;font-size:12px;color:#ffe09a">💡 ${rk.over.map(h=>h.n).join(', ')} ครบโควตาปลอดภัย 4 รอบ/วันแล้ว แนะนำสลับฮีโร่เพื่อเลี่ยงสถานะอ่อนล้า</p>`:''}
    ${F.rr<1?`<p style="margin:0 0 4px;font-size:12.5px;color:#ff8a8a">⚠️ ทีมต่ำกว่าเกณฑ์: เข้าได้ แต่มอนสเตอร์บุกบ่อยและแรงขึ้น และอาจมีคนตาย</p>`:''}
-   <div class="req">${l.dr.map(([k,a1,b1,ch])=>{let p;try{p=DB().dropCh(ch)}catch(x){p=ch}if(ch<.1)p*=.15;else if(ch<.3)p*=.35;return`<span onclick="m51_mInfo&&m51_mInfo('${k}')">${mIco3(k)} ${mt(k)} <small class="lg">${pctT(p)}${boss?'':'/รอบ'}</small></span>`}).join('')}</div>
+   <div class="req">${l.dr.map(([k,a1,b1,ch])=>{let p;try{p=DB().dropCh(ch)}catch(x){p=ch}if(ch<.1)p*=.15;else if(ch<.3)p*=.35;p*=hiDropMul(n);return`<span onclick="m51_mInfo&&m51_mInfo('${k}')">${mIco3(k)} ${mt(k)} <small class="lg">${pctT(p)}${boss?'':'/รอบ'}</small></span>`}).join('')}</div>
    <button class="btn" style="width:100%;${ST.arm===n.id?'border-color:var(--bad)':''}" ${(J&&J.ph!=='done')||(boss&&bLeft(n.id)<=0)?'disabled':''} onclick="W3.go('${n.id}')">${ST.arm===n.id?'⚠️ แตะอีกครั้งเพื่อยืนยัน':boss?(bLeft(n.id)>0?`👑 บุกรัง${l.n}`:'วันนี้ล่าครบแล้ว'):`🚶 เข้าเขต · ${a[1]}`}</button></div>`}}}
  if(!J&&!ST.sel)h+=`<div class="card" style="padding:6px 9px"><p class="lg" style="margin:0;font-size:12.5px">แตะจุดบนแมพเพื่อส่งทีมไปทำงาน · ✨ แดนปฐมกาลอยู่บนสุด</p></div>`;
  if(!J||J.ph==='done')h+=anCard();
  p.innerHTML=h}
 function anCard(){const A=Object.values(anoms());if(!A.length)return'';const hd=`<button class="w3anh" onclick="W3.anx()"><b style="font:800 13.5px var(--fh);flex:1">⚡ ความผิดปกติสัปดาห์นี้ ${A.length} จุด</b><span class="lg" style="font-size:12px">เปลี่ยนใน ${fmtD(wkLeft())} ${ST.ax?'▾':'▸'}</span></button>`;if(!ST.ax)return`<div class="card" style="padding:6px 9px">${hd}</div>`;return`<div class="card" style="padding:6px 9px">${hd}${A.map(a=>{const n=NBY[a.id],l=L(a.id)||{};return`<button class="w3an" style="border-color:${a.col};width:100%;text-align:left;margin-top:5px" onclick="W3.focus('${a.id}')"><b style="color:${a.col}">${a.i} ${a.n}</b> · ${BANDN[n.band][0]} ${l.n||a.id}<br><small>${a.d}${a.el?` (ธาตุ ${elTx(n.el)} → ${elTx(a.el)})`:''}</small></button>`}).join('')}</div>`}
-const pctT=v=>{v*=100;return v>=10?Math.round(v)+'%':v>=1?v.toFixed(1)+'%':v.toFixed(2)+'%'};
+const pctT=v=>{v*=100;return v>=10?Math.round(v)+'%':v>=1?v.toFixed(1)+'%':v>=.05?v.toFixed(2)+'%':v.toFixed(3)+'%'};
 const fmtT=ms=>{const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m?`${m} นาที ${s%60} วิ`:`${s} วิ`};
 const mIco3=k=>{try{return PXEC.ico(k,18)}catch(e){return''}};
 // ---------------------------------------------------------------- วนลูป
