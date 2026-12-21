@@ -535,8 +535,14 @@ const WAVES=[
  {cap:['คลื่นที่ 3 · ฝูงใหญ่','ทั้งป่ากำลังเคลื่อนเข้าหาค่าย'],gap:.36,list:Z1ON?[['wolf',0,12],['wolf',1,12],['gob',2,10],['cfly',-1,7],['ccrow',2,8],['rootb',-1,3]]:[['wolf',0,12],['wolf',1,12],['skel',2,9],['ghoul',-1,7],['spider',-1,7],['wraith',2,5],['treant',-1,2],['knight',2,1]]}];
 // ความยากต่อชั้น [ตัวคูณ HP, ตัวคูณ ATK] ของมอนสเตอร์ · วัดกับทีม 5 ตัวที่พลังเท่าขั้นต่ำพอดีและจัดทีมดี: ชั้นปกติชนะ ~20% · ชั้นบอส ~10%
 const DFT={31:[0.27,0.27],32:[0.28,0.28],33:[0.28,0.28],34:[0.29,0.29],35:[0.25,0.25],36:[0.28,0.28],37:[0.28,0.28],38:[0.28,0.28],39:[0.28,0.28],40:[0.26,0.26],21:[0.24,0.24],22:[0.28,0.28],23:[0.28,0.28],24:[0.28,0.28],25:[0.25,0.25],26:[0.3,0.3],27:[0.25,0.25],28:[0.22,0.22],29:[0.25,0.25],30:[0.23,0.23],11:[0.29,0.29],12:[0.27,0.27],13:[0.26,0.26],14:[0.31,0.31],15:[0.27,0.27],16:[0.24,0.24],17:[0.24,0.24],18:[0.26,0.26],19:[0.22,0.22],20:[0.18,0.18],1:[0.92,0.92],2:[0.92,0.92],3:[1.08,1.08],4:[0.83,0.83],5:[0.98,0.98],6:[0.86,0.86],7:[0.8,0.8],8:[0.66,0.66],9:[1,1],10:[0.95,0.95]};
-const dfo=()=>{const d=DFT[FLOOR]||[1,1],x=G.DG_DFX||1,y=G.DG_DFA||x;return[d[0]*x,d[1]*y]};
+const dfo=(f=FLOOR)=>{const d=DFT[f]||[1,1],x=G.DG_DFX||1,y=G.DG_DFA||x;return[d[0]*x,d[1]*y]};
 const ASN=['wolf','gargo','banshee','spider','wraith','goba'];
+// Base stats for the selected floor, before mission, elite and phase modifiers.
+function mobBase96(s,avg,f,field=false,blood=false){
+ const d=dfo(f),scale=field?1:((G.TWM&&G.TWM.MH)||1);
+ return {hp:avg*.48*s[3]*d[0]*(G.DG_MHP||1)*scale,
+         atk:avg*.036*s[4]*d[1]*(blood?1.2:1)*scale};
+}
 function mob(k,road){const _m=mob0(k,road);
  const remote=R.fb&&SPX[k]?.u;
  if(remote?.sh==='hero'&&remote.est&&DGST.on){
@@ -545,11 +551,11 @@ function mob(k,road){const _m=mob0(k,road);
  }else if(R.fb?.mode==='gboss'&&SPX[k]?.boss&&G.GBX&&DGST.on){
    const b=G.GBX.boss(R.fb.lv);_m.atk=b.atk*DGST.KM;_m._duel={pd:b.def,md:b.def,pa:b.atk,ma:0};
  }
- try{window.DGSFX&&DGSFX.spawn(_m,k,!!((SPX[k]||{}).boss))}catch(e){}return _m}function mob0(k,road){const s=SP[k],hp=R.avg*.48*s[3]*dfo()[0]*(G.DG_MHP||1)*(R.fb?1:((window.TWM&&TWM.MH)||1))*(FO()&&FO().mhp?FO().mhp(k):1);let path,x,y;
+ try{window.DGSFX&&DGSFX.spawn(_m,k,!!((SPX[k]||{}).boss))}catch(e){}return _m}function mob0(k,road){const s=SP[k],base=mobBase96(s,R.avg,FLOOR,!!R.fb,R.wx==='blood'),hp=base.hp*(FO()&&FO().mhp?FO().mhp(k):1);let path,x,y;
  if(road<0&&FO()&&FO().ring){const q=FO().ring();x=q[0];y=q[1];path=[[x,y],q[2]]}else if(road<0){const a=rnd(.15,2.99),r=rnd(560,680);x=C0.x+Math.cos(a)*r*1.2;y=C0.y-Math.sin(a)*r*.75;path=[[x,y],[C0.x,C0.y]]}else{path=RS[road];x=path[0][0]+rnd(-34,34);y=path[0][1]+rnd(-24,24)}
  for(let i=0;i<20&&blk(x,y);i++){x+=rnd(-30,30);y+=rnd(-30,30)}
  if(blk(x,y)){const f=freeAt(path[0][0],path[0][1]);x=f.x;y=f.y}
- const mm={n:s[0],sh:s[1],col:s[2],k,x,y,hp,mx:hp,atk:R.avg*.036*s[4]*dfo()[1]*(R.wx==='blood'?1.2:1)*(R.fb?1:((window.TWM&&TWM.MH)||1)),sp:s[5]*rnd(.85,1.1),cd:rnd(.3,1.2),hit:0,dead:0,f:0,dir:1,poi:k==='spider',big:k==='treant'||k==='knight',path,pi:0,ox:rnd(-26,26),oy:rnd(-16,16),ch:0};if(FO()&&FO().cs&&road>=0&&road<FO().cs)mm.cs=1;const X=SPX[k];if(X){if(X.big)mm.big=1;if(X.rng)mm.rng=X.rng;if(X.bk)mm.bk=X.bk;if(X.burn)mm.burn=1;if(X.tk)mm.tick=X.tk;if(X.poi)mm.poi=1;if(X.asn)mm.asn=1;if(X.fc)mm.fc=1;if(X.obj){mm.obj=1;mm.sp=0;mm.ch=1;mm.gd=0;mm.od=X.od;mm.big=1}}if(ASN.includes(k))mm.asn=1;if(!R.fb||!X?.hh)elRoll(mm);return mm}
+ const mm={n:s[0],sh:s[1],col:s[2],k,x,y,hp,mx:hp,atk:base.atk,sp:s[5]*rnd(.85,1.1),cd:rnd(.3,1.2),hit:0,dead:0,f:0,dir:1,poi:k==='spider',big:k==='treant'||k==='knight',path,pi:0,ox:rnd(-26,26),oy:rnd(-16,16),ch:0};if(FO()&&FO().cs&&road>=0&&road<FO().cs)mm.cs=1;const X=SPX[k];if(X){if(X.big)mm.big=1;if(X.rng)mm.rng=X.rng;if(X.bk)mm.bk=X.bk;if(X.burn)mm.burn=1;if(X.tk)mm.tick=X.tk;if(X.poi)mm.poi=1;if(X.asn)mm.asn=1;if(X.fc)mm.fc=1;if(X.obj){mm.obj=1;mm.sp=0;mm.ch=1;mm.gd=0;mm.od=X.od;mm.big=1}}if(ASN.includes(k))mm.asn=1;if(!R.fb||!X?.hh)elRoll(mm);return mm}
 function wave(n){try{window.DGSFX&&DGSFX.wave()}catch(e){}const W=WV()[n];R.mobs.forEach(m=>{if(m.gd)m.ch=1});R.wave=n+1;R.ph='wave';R.q=[];let t=0;const L=[];W.list.forEach(([k,r,c])=>{for(let i=0;i<Math.round(c*(G.DG_WN||1));i++)L.push([k,r])});
  const tail=L.filter(e=>e[0]==='knight'||e[0]==='treant'||(SPX[e[0]]&&SPX[e[0]].big)),body=L.filter(e=>!tail.includes(e)).sort(()=>Math.random()-.5);
  [...body,...tail].forEach(e=>{R.q.push({t,k:e[0],r:e[1]});t+=W.gap*(e[0]==='knight'||(SPX[e[0]]&&SPX[e[0]].big)?6:1)});R.wt=0;R.wtot=L.length;cap(W.cap,2.4);lg(W.cap[0]+` (${L.length} ตัว)`);
@@ -9367,22 +9373,24 @@ const pxN=v=>Math.round(v).toLocaleString('en-US');
 const PX_EXM={1:{gob:38,wolf:9},2:{skelg:15,skel:6,ghoul:6}};
 function pxData(f){const F=FLS[f],W=F?F.waves:(f===1?WAVES:null);if(!W)return null;const cnt={};W.forEach(w=>w.list.forEach(e=>{cnt[e[0]]=(cnt[e[0]]||0)+e[2]}));
  const ad=(k,n)=>{if(SP[k]&&!(SPX[k]&&SPX[k].obj))cnt[k]=(cnt[k]||0)+(n||1)},C=F&&F._C;if(C){(C.guards||[]).forEach(g=>ad(g[0],g[3]));(C.tasks||[]).forEach(t=>{(t.g||[]).forEach(g=>ad(g[0],g[3]));(t.sp||[]).forEach(g=>ad(g[0],g[1]))})}const ex=PX_EXM[f];if(ex)for(const k in ex)ad(k,ex[k]);
- const D=DFT[f]||[1,1],avg=FP(f),isB=k=>SPX[k]&&SPX[k].boss;
+ const avg=FP(f),isB=k=>SPX[k]&&SPX[k].boss;
  const ks=Object.keys(cnt).filter(k=>SP[k]).sort((a,b)=>(isB(b)?1:0)-(isB(a)?1:0)||cnt[b]-cnt[a]);
  return{f,waves:W.length,pe:Math.min(.25,.06+.006*f),pm:f>=21?Math.min(.08,.01+(f-20)*.0005):f>=5?.01:0,L:ks.map(k=>{const s=SP[k],X=SPX[k]||{},m={k,sh:s[1]},big=X.big||k==='treant'||k==='knight',iv=big?1.5:X.rng?1.9:1,sk=(PX_SKT[k]||[]).slice(),st=MST[k];
   if(st&&PX_STN[st[0]])sk.push(`${PX_STN[st[0]]} ${Math.round(st[1]*100)}%`);if(X.poi||k==='spider')sk.push('ติดพิษ');if((X.asn||ASN.includes(k))&&!/แนวหลัง/.test(sk.join()))sk.push('เล็งตัวยิงไกลและผู้รักษาก่อน');
-  return{k,n:s[0],b:isB(k),c:cnt[k],el:pxMel(m),at:pxAtkT(m),hp:avg*.48*s[3]*D[0]*(DGST.on?DGST.MH:1),atk:avg*.036*s[4]*D[1],iv,rng:X.rng||0,spd:s[5],def:pxDef(m),pen:G.PEN&&PEN.on&&pxPenOK(k,!!isB(k))?PEN.mon(f,k,pxAtkT(m),!!isB(k)):{pp:0,mp:0},w:PX_WPN[k]||PX_WPN[s[1]]||'-',sk}})}}
+  return{k,n:s[0],b:isB(k),c:cnt[k],el:pxMel(m),at:pxAtkT(m),...mobBase96(s,avg,f),iv,rng:X.rng||0,spd:s[5],def:pxDef(m),pen:G.PEN&&PEN.on&&pxPenOK(k,!!isB(k))?PEN.mon(f,k,pxAtkT(m),!!isB(k)):{pp:0,mp:0},w:PX_WPN[k]||PX_WPN[s[1]]||'-',sk}})}}
 // ตัวเลขย่อ (ใช้ในการ์ดฮีโร่/หน้าข้อมูล)
 const pxK=v=>{v=Math.round(v);const a=Math.abs(v);return a>=1e9?(v/1e9).toFixed(a>=1e11?0:2)+'B':a>=1e6?(v/1e6).toFixed(a>=1e8?0:2)+'M':a>=1e4?(v/1e3).toFixed(a>=1e5?0:1)+'K':v.toLocaleString('en-US')};
 // ปุ่มใต้ปุ่มเลือกชั้น (ใช้ปุ่มของเกม) → เปิดหน้าข้อมูลในแผ่นเดียวกับหน้าอื่นของเกม
 function pxInfo(f){try{if(!PREP.on)return'';const d=pxData(f);if(!d)return'';return`<button class="btn g dgs-minfo" onclick="DGpx(${f})">📖 ข้อมูลมอนสเตอร์ชั้น ${f} · ${d.L.length} ชนิด</button>`}catch(e){return''}}
 function pxShow(f){try{const d=pxData(f);if(!d)return;const ET=k=>{try{return typeof elTx==='function'?elTx(k):k}catch(e){return k}};
+ // Convert to hero units before rounding. Avoid losing exact halves to binary floating point.
+ const displayDef=p=>DGST.on?pxK(dsD(.16*FP(f),p/100)/DGST.KA+1e-10):p+'%';
  const cell=(t,v)=>`<div class="dgs-px-cell"><span>${t}</span><b>${v}</b></div>`;
  const at=t=>t==='m'?'เวท':t==='h'?'ไฮบริด':'กายภาพ';
  const html=SCSS+`<div class="dgs"><div class="dgs-px-hd"><b>📖 มอนสเตอร์ชั้น ${f}${FN[f]?' · '+esc(FN[f][0]):''}</b><button class="btn g s" onclick="DG.open()">← กลับ</button></div>
- <div class="dgs-px-sub">ค่าต่อ 1 ตัว · <b style="color:#f5deb2">${d.waves} คลื่น</b> · อีลิท ${(d.pe*100).toFixed(1)}% (HP/ATK ×3)${d.pm?` · กลายพันธุ์ ${(d.pm*100).toFixed(2)}% (×6)`:''}<br>${DGST.on?'ค่าเทียบกับหน้าฮีโร่ได้ตรงๆ · สูตรเดียวกัน: ดาเมจ = ATK × ATK ÷ (ATK + Def × (1 − เจาะเกราะ))':'ฮีโร่ในหอคอย: HP = พลัง×4 · ATK = พลัง×0.16'}</div>
+ <div class="dgs-px-sub">ค่าพื้นฐานต่อ 1 ตัว · <b style="color:#f5deb2">${d.waves} คลื่น</b> · อีลิท ${(d.pe*100).toFixed(1)}% (HP/ATK ×3)${d.pm?` · กลายพันธุ์ ${(d.pm*100).toFixed(2)}% (×6)`:''}<br>ค่าจริงอาจเปลี่ยนตามสภาพอากาศ ภารกิจ และช่วงการต่อสู้ของบอส<br>${DGST.on?'ค่าเทียบกับหน้าฮีโร่ได้ตรงๆ · สูตรเดียวกัน: ดาเมจ = ATK × ATK ÷ (ATK + Def × (1 − เจาะเกราะ))':'ฮีโร่ในหอคอย: HP = พลัง×4 · ATK = พลัง×0.16'}</div>
  ${d.L.map(m=>`<div class="dgs-px-card${m.b?' boss':''}"><div class="row"><b style="font:700 15px var(--fh);color:${m.b?'#ff7888':'#f5d696'}">${m.b?'👑 บอส · ':''}${esc(m.n)}</b><span class="lg2">${m.c} ตัว</span></div>
-  <div class="dgs-px-grid">${cell('HP',pxK(DGST.on?m.hp/DGST.KA:m.hp))}${cell('ATK',pxK(DGST.on?m.atk/DGST.KM:m.atk))}${cell('ตีทุก',m.iv+' วิ')}${cell('โจมตี',at(m.at))}${cell('Pdef',DGST.on?pxK(dsD(.25*FP(f),m.def[0]/100)):m.def[0]+'%')}${cell('Mdef',DGST.on?pxK(dsD(.25*FP(f),m.def[1]/100)):m.def[1]+'%')}${G.PEN&&PEN.on?cell('เจาะเกราะ',!m.pen.pp&&!m.pen.mp?'ไม่มี':m.pen.pp&&m.pen.mp?'กาย '+Math.round(m.pen.pp*100)+'% · เวท '+Math.round(m.pen.mp*100)+'%':m.pen.mp?'เวท '+Math.round(m.pen.mp*100)+'%':'กาย '+Math.round(m.pen.pp*100)+'%'):''}${cell('ธาตุ',m.el?ET(m.el):'ไม่มี')}${cell('ระยะ',m.rng?'ไกล '+m.rng:'ประชิด')}${cell('ความเร็ว',m.spd)}</div>
+  <div class="dgs-px-grid">${cell('HP',pxK(DGST.on?m.hp/DGST.KA:m.hp))}${cell('ATK',pxK(DGST.on?m.atk/DGST.KM:m.atk))}${cell('ตีทุก',m.iv+' วิ')}${cell('โจมตี',at(m.at))}${cell('Pdef',displayDef(m.def[0]))}${cell('Mdef',displayDef(m.def[1]))}${G.PEN&&PEN.on?cell('เจาะเกราะ',!m.pen.pp&&!m.pen.mp?'ไม่มี':m.pen.pp&&m.pen.mp?'กาย '+Math.round(m.pen.pp*100)+'% · เวท '+Math.round(m.pen.mp*100)+'%':m.pen.mp?'เวท '+Math.round(m.pen.mp*100)+'%':'กาย '+Math.round(m.pen.pp*100)+'%'):''}${cell('ธาตุ',m.el?ET(m.el):'ไม่มี')}${cell('ระยะ',m.rng?'ไกล '+m.rng:'ประชิด')}${cell('ความเร็ว',m.spd)}</div>
   <div class="lg2" style="margin-top:6px">อาวุธ: <b style="color:#ebd9bd">${esc(m.w)}</b></div>${m.sk.length?`<div style="margin-top:4px;font-size:12px;color:#efe5d8">${m.sk.map(x=>`<div><span style="color:#e6ba6c">✦</span> ${esc(x)}</div>`).join('')}</div>`:''}</div>`).join('')}
  <button class="btn dgs-go" style="margin-top:10px" onclick="DG.open()">← กลับไปจัดทีม</button></div>`;
  openSheet(html);const sh=document.getElementById('sheet');if(sh){sh.onclick=e=>{if(e.target===sh)DG.open()};const c=sh.querySelector('.card');if(c)c.scrollTop=0}}catch(e){console.error(e)}}
@@ -11149,7 +11157,7 @@ const _pdA=pxData;pxData=function(f){const d=_pdA.apply(this,arguments);try{cons
   const html=`<div class="card" style="margin:8px 0;padding:9px 10px;border-color:#7a5aa8"><b style="font:700 14px var(--fh);color:#d8c0ff">คุณสมบัติมอนสเตอร์ชั้นนี้ (เกรด ${A.GN[g]} · บอส ${A.GN[A.grade(f,true)]})</b>
    <div class="lg2" style="margin:4px 0">มอนทุกตัวมีคุณสมบัติประจำชนิด 1 อย่าง (ดูในการ์ดแต่ละชนิด) · ทำงานเป็นครั้งคราว โอกาส ${Math.round(A.pc(g)*10)/10}% · รูนกันสถานะลดโอกาสนี้</div>
    <details><summary style="font-size:12.5px"><b>อีลิท/กลายพันธุ์: + คุณสมบัติโหดสุ่ม 1 อย่างจาก 14</b></summary><div style="font-size:12px;margin-top:4px">${hz}</div></details>${nm}</div>`;
-  const hd=c.querySelector('.lg2');if(hd)hd.insertAdjacentHTML('beforebegin',html);else c.insertAdjacentHTML('afterbegin',html)}catch(e){console.warn('aff info',e)}return r}}
+  const hd=c.querySelector('.dgs-px-sub');if(hd)hd.insertAdjacentHTML('afterend',html);else c.insertAdjacentHTML('afterbegin',html)}catch(e){console.warn('aff info',e)}return r}}
 // ---------- กล้องเนื้อเรื่อง: NPC/บอส/มอนพูดเนื้อเรื่อง → กล้องจับตัวที่พูด (ไม่จับบทคุยของฮีโร่ · ลากจอเอง = หยุดจับ) ----------
 // 2.43.1 บั๊กคำพูดไม่แสดง: บทพูดใหม่ของตัวเดียวกันทับบทเดิมทันที (บางบรรทัดหายก่อนได้อ่าน เช่น ชั้น 40 62) → ต่อคิวให้บทเดิมแสดงครบเวลาอ่านก่อน (0.9 วิ + 1 วิต่อ 16 ตัวอักษร)
 //   NPC/บอส/มอน: เข้าคิวทุกบรรทัดตามลำดับ · ฮีโร่ (คำพูดระหว่างสู้): เก็บแค่บรรทัดล่าสุดบรรทัดเดียว
