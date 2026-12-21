@@ -763,6 +763,11 @@ const OTM0={knight:'drop_plate_02',plate:'drop_plate_01',armor:'drop_plate_01',d
  leather:'drop_leather_01',assassin:'drop_leather_03',ranger:'drop_leather_02',cloak:'gacha_cloak_00',coat:'drop_leather_02',noble:'drop_leather_04',royal:'drop_leather_05',tunic:'drop_leather_00',vest:'drop_leather_00',rags:'drop_leather_00',berserker:'drop_leather_03',pirate:'drop_leather_02',smith:'drop_leather_01'};
 const ANAME={},WNAME={},WGAME={},HNAME={};for(const k in DATA.armor)if(DATA.armor[k].n)ANAME[DATA.armor[k].n]=k;for(const k in DATA.wi){const w=DATA.wi[k];if(w.name)WNAME[w.name]=k;if(w.game)WGAME[w.game]=k}
 const APRE=[['ชุดเกราะ','drop_leather'],['เกราะหนัง','gacha_leather'],['เสื้อคลุมเวท','gacha_robe'],['เสื้อคลุม','drop_robe'],['ผ้าคลุม','gacha_cloak'],['เกราะเหล็ก','gacha_plate'],['เกราะ','drop_plate']];
+// Death Scythe was registered in the legacy axe slot. Both variants share its scythe rig.
+for(let g=0;g<=10;g++){
+ const key='d_axe_2_'+g;
+ if(DATA.wi[key]?.anim==='scythe')for(const variant of [4,54])WGAME['scythe|'+variant+'|'+g]??=key;
+}
 const itm=id=>{try{return id!=null&&typeof itemOf==='function'?itemOf(id):null}catch(e){return null}};
 function armorOf(h,L){const it=itm(h.eqp&&h.eqp.a);if(it&&it.n){if(ANAME[it.n])return ANAME[it.n];const g=String(cl(+it.g||0,0,10)).padStart(2,'0');for(const[p,k]of APRE)if(it.n.indexOf(p)===0&&DATA.armor[k+'_'+g])return k+'_'+g}
  if(it&&['plate','robe','leather','cloak'].includes(it.at)){
