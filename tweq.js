@@ -28345,6 +28345,7 @@ function drawV2HArmorIcon(c, T, at){
 }
 
 function drawV2HHatIcon(c, T){
+  const art=window.V2H?.hatSprite92?.('tw_'+T.id+'_hat');if(art)return drawTrimmed(c,art.c,7);
   const key='tw_'+T.id+'_hat';
   const fn=E.H&&E.H[key];
   if(typeof fn!=='function')return false;
