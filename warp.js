@@ -1,3 +1,4 @@
+// v2.91.00 — Dark Gothic Grimoire Warp Minimize UI
 // =====================================================================
 //  1.73.0 มิติพิเศษโฉมใหม่ — แมพใหญ่มุมมองเดียวกับลอบบี้ · 3 เขต (ชั้นใน / ชั้นนอก / แดนปฐมกาล)
 //  แตะจุด → ฮีโร่ 3 คนเดินตามถนนไปทำงานจริงบนแมพ (ขุด ตัด เก็บ ล่า แทงปลา ค้นซาก) หลายนาที
@@ -125,20 +126,47 @@ function css(){if($('w3css'))return;const st=document.createElement('style');st.
 #w3 .w3an{display:block;border:1px solid #6b5248;border-left:3px solid #e0b260;border-radius:5px;background:rgba(20,14,26,.85);padding:6px 8px;margin:5px 0;font-size:12.5px;color:#f4eadc;line-height:1.35}#w3 .w3an small{color:#cbbba8}
 #w3 .w3bar{height:8px;background:#140f1c;border:1px solid #59464e;border-radius:99px;overflow:hidden;margin:6px 0}#w3 .w3bar i{display:block;height:100%;background:linear-gradient(90deg,#9e2438,#e0b260)}
 #w3 .w3got{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}#w3 .w3got span{display:flex;align-items:center;gap:3px;font-size:12px}
-#w3 .w3top .btn.w3minb{background:linear-gradient(180deg,#3a2248,#20112a)!important;border-color:#9e78c8!important;color:#f4e6ff!important}
+#w3 .w3top .btn.w3minb{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;background:linear-gradient(180deg,#372631,#201724 62%,#16101b)!important;border:1px solid #b38856!important;border-radius:4px!important;color:#f8e9d1!important;box-shadow:inset 0 1px 0 rgba(248,225,178,.22),inset 0 -1px 0 #100c15,0 2px 8px rgba(0,0,0,.62)!important}
+#w3 .w3top .btn.w3minb:active{background:linear-gradient(180deg,#682c3e,#381726)!important;border-color:#f1c583!important;color:#ffedc7!important}
+#w3 .w3top .btn.w3minb svg,#w3p .btn.w3minb2 svg{width:13px;height:13px;flex:none;color:#f1c583;display:block}
+#w3p .btn.w3minb2{display:inline-flex!important;align-items:center;justify-content:center;gap:6px}
 #w3 .w3top #w3x{min-width:36px;padding-inline:10px}
-#w3 .w3top .btn.w3arm{background:linear-gradient(180deg,#a82436,#661220)!important;border-color:#ff9898!important;color:#fff6e8!important;box-shadow:0 0 12px rgba(255,90,90,.45)!important;font-size:11.5px;padding-inline:8px}
-#w3mini{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:22;display:flex;align-items:center;gap:7px;max-width:calc(100vw - 24px);padding:7px 11px;border-radius:99px;background:linear-gradient(180deg,rgba(36,23,48,.96),rgba(18,11,26,.98));border:1.3px solid #9e78c8;color:#f5ebff;font:600 12.5px var(--fh,sans-serif);box-shadow:0 4px 18px rgba(0,0,0,.68),0 0 12px rgba(154,108,255,.28);cursor:pointer;user-select:none;-webkit-user-select:none}
-#w3mini .w3m-tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58vw}
-#w3mini .w3m-bar{display:inline-block;width:36px;height:5px;background:#120c1a;border:1px solid #6b5280;border-radius:99px;overflow:hidden;flex:none}
-#w3mini .w3m-bar i{display:block;height:100%;background:linear-gradient(90deg,#9e2438,#e0b260)}
-#w3mini.w3m-alert{border-color:#ff7a5a;background:linear-gradient(180deg,rgba(88,22,34,.97),rgba(38,10,18,.98));color:#fff0dc;animation:w3mPulse 1.1s infinite}
-#w3mini.w3m-done{border-color:#6bd698;background:linear-gradient(180deg,rgba(22,58,38,.96),rgba(12,30,20,.98));color:#e6fff0}
-#w3mini .w3m-x{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);color:#f5ebff;border-radius:50%;width:20px;height:20px;line-height:18px;text-align:center;padding:0;font-size:11px;cursor:pointer;flex:none}
-@keyframes w3mPulse{50%{box-shadow:0 0 0 6px rgba(255,122,90,.35),0 4px 18px rgba(0,0,0,.7)}}
+#w3 .w3top .btn.w3arm{background:linear-gradient(180deg,#a82436,#661220)!important;border-color:#f1c583!important;color:#fff6e8!important;box-shadow:0 0 12px rgba(200,72,72,.45)!important;font-size:11.5px;padding-inline:8px}
+#w3mini{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:22;display:flex;align-items:center;gap:9px;max-width:min(310px,calc(100vw - 24px));padding:7px 10px 7px 9px;border-radius:5px;background:linear-gradient(115deg,#30242d,#211b26 56%,#17131e);border:1px solid #b38856;border-left:3px solid #e6bc74;color:#f8e9d1;font:600 12px/1.3 var(--fh,sans-serif);box-shadow:inset 0 0 0 2px #100c15,inset 0 0 0 3px rgba(241,198,136,.16),0 6px 18px rgba(7,5,12,.84);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#w3mini::after{content:"";position:absolute;inset:3px;pointer-events:none;background:linear-gradient(#edc47b,#edc47b) top right/8px 1.5px,linear-gradient(#edc47b,#edc47b) top right/1.5px 8px,linear-gradient(#edc47b,#edc47b) bottom right/8px 1.5px,linear-gradient(#edc47b,#edc47b) bottom right/1.5px 8px;background-repeat:no-repeat;opacity:.58}
+#w3mini:active{filter:brightness(1.16);border-color:#f5ce8a}
+#w3mini .w3m-ico{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:4px;border:1px solid #ba9359;background:radial-gradient(ellipse at 50% 100%,#5e3144,#120e19 90%);box-shadow:inset 0 0 0 1.5px #140f18,0 2px 5px rgba(0,0,0,.55);color:#f1c583}
+#w3mini .w3m-ico svg{width:17px;height:17px;display:block}
+#w3mini.w3m-work .w3m-ico svg{animation:w3mSpin 9s linear infinite}
+#w3mini .w3m-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+#w3mini .w3m-top{display:flex;align-items:center;gap:6px;min-width:0}
+#w3mini .w3m-nm{font:700 12.5px/1.25 var(--fh,sans-serif);color:#f8e9d1;text-shadow:0 1px 2px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+#w3mini .w3m-tag{flex:none;font:700 10.5px/1.2 var(--fb,sans-serif);color:#f1c583;background:rgba(16,12,21,.75);border:1px solid #6b5244;border-radius:3px;padding:1px 5px;white-space:nowrap}
+#w3mini .w3m-sub{display:flex;align-items:center;gap:6px;min-width:0;font:600 11px/1.25 var(--fb,sans-serif);color:#d6c6be}
+#w3mini .w3m-st{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#w3mini .w3m-bar{display:inline-block;width:46px;height:5px;background:#0e0b14;border:1px solid #59464e;border-radius:2px;overflow:hidden;flex:none}
+#w3mini .w3m-bar i{display:block;height:100%;background:linear-gradient(90deg,#9e2438,#f0c978);transition:width .35s ease}
+#w3mini.w3m-alert{border-color:#d88a58;border-left-color:#ffd282;background:linear-gradient(115deg,#5a1d2c,#31111c 58%,#1e0b12);color:#ffefc8;animation:w3mPulse 1.25s infinite}
+#w3mini.w3m-alert .w3m-ico{border-color:#f0b868;background:radial-gradient(ellipse at 50% 100%,#9e2438,#1b0a10 90%);color:#ffd98a}
+#w3mini.w3m-alert .w3m-st{color:#ffd8a8}
+#w3mini.w3m-alert .w3m-tag{border-color:#c86a58;color:#ffe2a6;background:rgba(48,12,20,.85)}
+#w3mini.w3m-done{border-color:#cfa058;border-left-color:#84d49c;background:linear-gradient(115deg,#22342c,#16211c 58%,#111618);color:#f5ebda}
+#w3mini.w3m-done .w3m-ico{border-color:#c8a45c;background:radial-gradient(ellipse at 50% 100%,#2d6649,#101c16 90%);color:#ffe69e}
+#w3mini.w3m-done .w3m-st{color:#b9e4c5}
+#w3mini .w3m-x{position:relative;z-index:1;background:linear-gradient(180deg,#2d212b,#18121d);border:1px solid #8a6846;color:#f1c583;border-radius:4px;width:24px;height:24px;line-height:22px;text-align:center;padding:0;font-size:12px;font-weight:700;cursor:pointer;flex:none;box-shadow:inset 0 1px 0 rgba(248,225,178,.16)}
+#w3mini .w3m-x:active{background:#52202e;border-color:#f1c583;color:#fff2d4}
+html.wide61 body.ss59 #w3mini{left:var(--side61,max(10px,env(safe-area-inset-left,0px)));bottom:var(--gap61,calc(74px + env(safe-area-inset-bottom,0px)))}
+@media(min-width:1100px){html:not(.wide61) body.ss59 #w3mini{left:260px;bottom:16px}}
+@keyframes w3mPulse{50%{box-shadow:inset 0 0 0 2px #100c15,0 0 0 5px rgba(216,138,88,.34),0 6px 18px rgba(7,5,12,.88)}}
+@keyframes w3mSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#w3mini.w3m-work .w3m-ico svg,#w3mini.w3m-alert{animation:none!important}}
 `;document.head.append(st)}
+const W3_MIN_ICO='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5" opacity=".82"/><path d="M5 10.5h6M8 4.8v4.1M6.2 7.2 8 9l1.8-1.8"/></svg>';
+const W3_PORTAL_ICO='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.2" stroke-dasharray="6 3.5" opacity=".78"/><path d="M10 3.4a6.6 6.6 0 0 1 5.6 9.9M10 16.6a6.6 6.6 0 0 1-5.6-9.9"/><circle cx="10" cy="10" r="2.2" fill="currentColor" stroke="none"/></svg>';
+const W3_ALERT_ICO='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.6 17.4 10 10 17.4 2.6 10Z" fill="rgba(168,36,54,.35)"/><path d="M10 6.4v4.4M10 13.7h.01"/></svg>';
+const W3_DONE_ICO='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 17.5 10 10 17.5 2.5 10Z" opacity=".48"/><path d="M6.4 10.3 9 12.9 14 7.4"/></svg>';
 function el(){let o=$('w3');if(o)return o;css();o=document.createElement('div');o.id='w3';o.hidden=true;
- o.innerHTML=`<canvas id="w3c"></canvas><div class="w3top"><b>🌀 มิติพิเศษ</b><span class="sp" id="w3s"></span><button type="button" class="btn g s w3minb" id="w3minb" onclick="W3.minimize()" title="พับหน้าจอไปเล่นโหมดอื่น (ทีมทำงานต่อเบื้องหลัง)">🗕 พับจอ</button><button type="button" class="btn g s" onclick="W3.team()">👥 ทีม</button><button type="button" class="btn g s" id="w3x" onclick="W3.close()" aria-label="ออก">✕</button></div>
+ o.innerHTML=`<canvas id="w3c"></canvas><div class="w3top"><b>🌀 มิติพิเศษ</b><span class="sp" id="w3s"></span><button type="button" class="btn g s w3minb" id="w3minb" onclick="W3.minimize()" title="พับหน้าจอไปเล่นโหมดอื่น (ทีมทำงานต่อเบื้องหลัง)">${W3_MIN_ICO}<span>พับจอ</span></button><button type="button" class="btn g s" onclick="W3.team()">👥 ทีม</button><button type="button" class="btn g s" id="w3x" onclick="W3.close()" aria-label="ออก">✕</button></div>
  <div class="w3z"><button onclick="W3.zoom(1)" aria-label="ซูมเข้า">＋</button><button onclick="W3.zoom(-1)" aria-label="ซูมออก">－</button><button onclick="W3.home()" title="กลับไปที่ทีม">🎯</button></div>
  <div class="w3leg"><button onclick="W3.go2('prime')">✨ แดนปฐมกาล</button><button onclick="W3.go2('outer')">🌌 ชั้นนอก</button><button onclick="W3.go2('inner')">🌀 ชั้นใน</button></div><div id="w3p"></div>`;
  document.body.append(o);cv=$('w3c');cx=cv.getContext('2d');bind();return o}
@@ -203,13 +231,24 @@ function dismissMini(){hideMini();if(!isActive()){stopBg();ST.bg=0;ST.bgDone=0;S
 function renderMini(){const m=miniEl();if(ST.on||(typeof scr!=='undefined'&&scr!=='game')||(!ST.bg&&!ST.bgDone)||!ST.J){m.hidden=true;return}
  const J=ST.J,l=L(J.id)||{},gotN=Object.values(J.got||{}).reduce((a,b)=>a+b,0);
  const pr=(J.ph==='work'||J.ph==='appr')?cl(J.el/Math.max(1,J.dur),0,1):J.ph==='done'?1:0;
- let tx='',bar='',cls='',xBtn='';
- if(J.ph==='wait_bt'){cls='w3m-alert';tx=J.pendBoss?`👑 รอสู้บอส: ${l.n||''} · แตะเพื่อเข้าสู้`:`⚠️ มอนบุก: ${l.n||''} · แตะเพื่อเข้าสู้`}
- else if(J.ph==='done'){cls='w3m-done';tx=`✅ วาร์ปเสร็จแล้ว: ${l.n||''} (${gotN} ชิ้น)`;xBtn='<button type="button" class="w3m-x" title="ปิดป้าย">✕</button>'}
- else if(J.ph==='walk'||J.ph==='settle'){tx=`🌀 ${l.n||''} · กำลังเดินทาง`}
- else if(J.ph==='appr'){tx=`👑 ${l.n||''} · เข้ารังบอส ${fmtT(Math.max(0,J.dur-J.el))}`;bar=`<span class="w3m-bar"><i style="width:${(pr*100).toFixed(0)}%"></i></span>`}
- else{tx=`🌀 ${l.n||''} · ${fmtT(Math.max(0,J.dur-J.el))} (${gotN})`;bar=`<span class="w3m-bar"><i style="width:${(pr*100).toFixed(0)}%"></i></span>`}
- m.className=cls;m.innerHTML=`<span class="w3m-tx">${tx}</span>${bar}${xBtn}`;m.hidden=false}
+ const nm=l.n||'มิติพิเศษ';
+ let mode='work',cls='w3m-work',ico=W3_PORTAL_ICO,tag=gotN>0?`+${gotN}`:'วาร์ป',sub='',showBar=0,showX=0;
+ if(J.ph==='wait_bt'){mode='alert';cls='w3m-alert';ico=W3_ALERT_ICO;tag=J.pendBoss?'บอส':'มอนบุก';sub='แตะเพื่อเข้าสู่การต่อสู้'}
+ else if(J.ph==='done'){mode='done';cls='w3m-done';ico=W3_DONE_ICO;tag=`${gotN} ชิ้น`;sub='วาร์ปเสร็จแล้ว · แตะเปิดดู';showX=1}
+ else if(J.ph==='walk'||J.ph==='settle'){sub='กำลังเดินทางไปยังจุดหมาย…'}
+ else if(J.ph==='appr'){tag='รังบอส';sub=`เข้ารัง ${fmtT(Math.max(0,J.dur-J.el))}`;showBar=1}
+ else{sub=`เหลือ ${fmtT(Math.max(0,J.dur-J.el))}`;showBar=1}
+ if(m.dataset.mode!==mode){
+  m.dataset.mode=mode;
+  m.className=cls;
+  m.innerHTML=`<span class="w3m-ico">${ico}</span><span class="w3m-body"><span class="w3m-top"><span class="w3m-nm"></span><span class="w3m-tag"></span></span><span class="w3m-sub"><span class="w3m-st"></span><span class="w3m-bar" hidden><i></i></span></span></span>${showX?'<button type="button" class="w3m-x" title="ปิดป้าย" aria-label="ปิดป้าย">✕</button>':''}`;
+ }
+ const nmEl=m.querySelector('.w3m-nm'),tagEl=m.querySelector('.w3m-tag'),stEl=m.querySelector('.w3m-st'),barEl=m.querySelector('.w3m-bar');
+ if(nmEl)nmEl.textContent=nm;
+ if(tagEl)tagEl.textContent=tag;
+ if(stEl)stEl.textContent=sub;
+ if(barEl){barEl.hidden=!showBar;const f=barEl.firstElementChild;if(f)f.style.width=`${(pr*100).toFixed(0)}%`}
+ m.hidden=false}
 let bgPT=0;
 function stopBg(){if(ST.bgIv){clearInterval(ST.bgIv);ST.bgIv=0}}
 function startBg(){stopBg();ST.bgLast=performance.now();bgPT=0;ST.bgIv=setInterval(()=>{
@@ -428,7 +467,7 @@ function panel(){const p=$('w3p');if(!p)return;const J=ST.J;let h='';
   ${busy&&(J.ph==='work'||J.ph==='appr')?`<div class="w3bar"><i style="width:${(pr*100).toFixed(1)}%"></i></div><p class="lg" style="margin:0">เหลืออีก ${fmtT(Math.max(0,J.dur-J.el))} · ${J.ph==='appr'?'จากนั้นสู้บอส':'ได้ของทุก ~45 วินาที'}${J.F.rr<1?' · <b style="color:#ff8a8a">⚠️ ทีมต่ำกว่าเกณฑ์</b>':''}</p>`:''}
   <div class="w3got">${got.length?got.map(([k,v])=>`<span>${mIco3(k)} ${mt(k)} ×${v}</span>`).join(''):'<span class="lg">ยังไม่ได้ของ</span>'}</div>
   ${J.log.length?`<p class="lg" style="margin:6px 0 0">${J.log.join('<br>')}</p>`:''}
-  ${busy?`<div style="display:flex;gap:6px;margin-top:8px"><button class="btn" style="flex:1" ${J.ph==='battle'||J.ph==='alert'?'disabled':''} onclick="W3.minimize()">🗕 พับจอ (ทำต่อเบื้องหลัง)</button><button class="btn g" style="flex:1" ${J.ph==='battle'||J.ph==='alert'?'disabled':''} onclick="W3.stop()">🏳️ ถอนตัว</button></div>`:`<button class="btn" style="width:100%;margin-top:8px" onclick="W3.again()">🔁 ทำต่อที่เดิม</button>`}</div>`}
+  ${busy?`<div style="display:flex;gap:6px;margin-top:8px"><button class="btn w3minb2" style="flex:1" ${J.ph==='battle'||J.ph==='alert'?'disabled':''} onclick="W3.minimize()">${W3_MIN_ICO}<span>พับจอ (ทำต่อเบื้องหลัง)</span></button><button class="btn g" style="flex:1" ${J.ph==='battle'||J.ph==='alert'?'disabled':''} onclick="W3.stop()">🏳️ ถอนตัว</button></div>`:`<button class="btn" style="width:100%;margin-top:8px" onclick="W3.again()">🔁 ทำต่อที่เดิม</button>`}</div>`}
  if(ST.sel&&(!J||J.ph==='done'||ST.sel!==J.id)){if(ST.sel==='fish')h+=`<div class="card"><div class="row"><b style="font:800 15px var(--fh);color:#7ad8ff">🎣 บึงตกปลามิติ</b><span class="lg">ปลอดภัย</span></div><p class="lg" style="margin:4px 0">บึงน้ำใสใต้ดวงจันทร์คู่ ส่งฮีโร่ 1 คนไปตกปลาแบบเดิม · ผ่าท้องปลาได้หินรูน</p><button class="btn" style="width:100%" onclick="fishPick()">🎣 เลือกฮีโร่ไปตกปลา</button></div>`;
   else{const n=NBY[ST.sel],l=L(ST.sel);if(n&&l){const tm=team(),F=fit(n,tm),rk=warpRisk(tm),a=ACT[n.act],e=recEl(n),em=elMatch(n,tm),boss=n.act==='boss',ok=v=>v>=1?'#7ae0a0':v>=.8?'#e8c04a':'#ff7a8a';
    h+=`<div class="card"><div class="row"><b style="font:800 16px var(--fh);color:${l.col||'#fff'}">${a[0]} ${l.n}</b><span class="skl">${'☠'.repeat(l.rk||1)}<span style="color:#4a3a48">${'☠'.repeat(5-(l.rk||1))}</span></span></div>
