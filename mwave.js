@@ -1327,11 +1327,16 @@ function skillCol(s, u){
   return u.mag?'#c49cff':'#ffb060';
 }
 
-function buildHeroUnit(h, idx, isLead, bagObj,tm){
+function buildHeroUnit(h, idx, isLead, bagObj){
   const dg=getDG();
-  const p=getCpw(h),rl=RL(h),bs=G.TBS?.on?TBS.stats(h,tm,true):STX.stats(h),cq=G.DGCRIT?.SUM(h)||{};
-  const hpMx=Math.max(30,Math.round(bs.hp*3.48*(rl==='guard'?1.6:rl==='warrior'?1.2:1)));
-  const atk=Math.max(1,(bs.pa+bs.ma)*.64*(rl==='guard'?.55:rl==='healer'?.75:1));
+  const p=getCpw(h), rl=RL(h);
+  const st=(window.STX&&typeof STX.stats==='function')?STX.stats(h):null;
+  const stHp=st&&st.hp>0?st.hp*3.48:p*4;
+  const stAtk=st&&((st.pa||0)+(st.ma||0))>0?((st.pa||0)+(st.ma||0))*0.64:p*0.16;
+  const stDef=st?Math.max(1,((st.pd||0)+(st.md||0))/2):p*0.25;
+  const crSum=(window.DGCRIT&&typeof DGCRIT.SUM==='function')?DGCRIT.SUM(h):{c:0,d:50,bdmg:0};
+  const hpMx=Math.max(50, Math.round(stHp*(rl==='guard'?1.25:rl==='warrior'?1.1:1)));
+  const atk=Math.max(4, stAtk*(rl==='guard'?0.65:rl==='healer'?0.78:1));
   const rng=rl==='scout'?220:rl==='mage'?195:rl==='healer'?180:52;
   const spd=rl==='scout'?118:rl==='guard'?84:rl==='melee'?112:96;
   const ang=(idx/5)*Math.PI*2 - Math.PI/2;
@@ -1342,7 +1347,7 @@ function buildHeroUnit(h, idx, isLead, bagObj,tm){
   const htFx=(window.HTAL&&typeof HTAL.mwaveFx==='function')?HTAL.mwaveFx(h):null;
   const hpMx2=htFx&&htFx.shield>0?Math.round(hpMx*(1+htFx.shield*0.5)):hpMx;
   const spd2=htFx?Math.round(spd*htFx.spdMul):spd;
-  if(htFx)atkMul*=htFx.atkMul;
+  if(htFx&&!(window.HTAL&&HTAL.statPct))atkMul*=htFx.atkMul;
   const pt=typeof MW._hFace==='function'?MW._hFace(h):'';
   const jb=typeof MW._jobN==='function'?MW._jobN(h):rl;
   const tr=typeof MW._trN==='function'?MW._trN(h):'';
@@ -1350,13 +1355,13 @@ function buildHeroUnit(h, idx, isLead, bagObj,tm){
   try{if(dg&&typeof dg.wpo==='function')wp=dg.wpo(h)}catch(e){}
   try{if(dg&&typeof dg.arOf==='function')ar=dg.arOf(h);else if(typeof arOf==='function')ar=arOf(h)}catch(e){}
   return {
-    bs,cq,id:h.id, h, n:h.n, rl, mag:(rl==='mage'||rl==='healer'), lead:!!isLead,
+    id:h.id, h, n:h.n, rl, mag:(rl==='mage'||rl==='healer'), lead:!!isLead,
     pt, sub:tr?`${jb} · ${tr}`:jb, wp, ar,
     race:h.race||(h.look&&h.look.race)||'human',
     x:REST_ZONE.x+Math.cos(ang)*95, y:REST_ZONE.y+Math.sin(ang)*95,
     hx:REST_ZONE.x+Math.cos(ang)*115, hy:REST_ZONE.y+Math.sin(ang)*115,
     hp:hpMx2, mx:hpMx2, mp:100, mpMx:100, st:100, stMx:100,
-    atk, rng, spd:spd2, cd:rnd(0.1,0.4), atkMul, defMul, wineBuff:0, htFx, htRevived:false,
+    atk, def:stDef, crC:crSum.c||0, crD:crSum.d||50, bdmg:crSum.bdmg||0, rng, spd:spd2, cd:rnd(0.1,0.4), atkMul, defMul, wineBuff:0, htFx, htRevived:false,
     bag, sk:getHeroSkills(h), skc:0,
     bf:0, gd:0, at:0, ad:0, mv:false,
     down:false, fell:false, resting:false, dir:1, hit:0, sw:0, poi:0, bld:0
@@ -1370,7 +1375,7 @@ function makeMob(wave, gate, mobKey, kind){
   const X=(SPX&&SPX[mobKey])||{};
   const isMini=kind==='miniboss', isBoss=kind==='boss';
   // 1-to-1 Tower Floor `wave` fixed power (NEVER scaled to player's team power!)
-  const flAvg=B95.tower(wave)/5;
+  const flAvg=(dg&&typeof dg.FP==='function')?dg.FP(wave):(Math.pow(1.06,wave-1)*50);
   const dRaw=(DFT&&DFT[wave])||[1,1];
   const dfx=G.DG_DFX||1, dfa=G.DG_DFA||dfx;
   const dfoHp=dRaw[0]*dfx, dfoAtk=dRaw[1]*dfa;
@@ -1378,8 +1383,16 @@ function makeMob(wave, gate, mobKey, kind){
   const alreadyBoss=!!X.boss;
   const bossHpMul=isBoss?(alreadyBoss?1.35:6.5):isMini?(alreadyBoss?1.15:3.2):1;
   const bossAtkMul=isBoss?(alreadyBoss?1.15:1.55):isMini?(alreadyBoss?1.08:1.25):1;
-  const hpBase=Math.max(12, flAvg*0.48*s[3]*dfoHp*(G.DG_MHP||1)*twmMh*bossHpMul);
-  const atkBase=Math.max(1, flAvg*0.036*s[4]*dfoAtk*(RUN.wx==='blood'?1.2:1)*twmMh*bossAtkMul);
+  // Sync Floor 60-200 Tower balance (HP / ATK / Def + separate Boss tier; Waves 1-59 untouched)
+  const _t60=wave<60?0:Math.min(1,(wave-60)/140);
+  const _scNorm=(dg&&typeof dg.mobScale==='function')?dg.mobScale(wave,false):{hp:wave<60?1:1+0.25*_t60,atk:wave<60?1:1+0.15*_t60,def:wave<60?1:1+0.20*_t60};
+  const _scBoss=(dg&&typeof dg.mobScale==='function')?dg.mobScale(wave,true):{hp:wave<60?1:(1+0.25*_t60)*(1.20+0.25*_t60),atk:wave<60?1:(1+0.15*_t60)*(1.10+0.15*_t60),def:wave<60?1:(1+0.20*_t60)*(1.10+0.20*_t60)};
+  const scHp=(isBoss||alreadyBoss)?_scBoss.hp:isMini?(_scNorm.hp+(_scBoss.hp-_scNorm.hp)*0.5):_scNorm.hp;
+  const scAtk=(isBoss||alreadyBoss)?_scBoss.atk:isMini?(_scNorm.atk+(_scBoss.atk-_scNorm.atk)*0.5):_scNorm.atk;
+  const scDef=(isBoss||alreadyBoss)?_scBoss.def:isMini?(_scNorm.def+(_scBoss.def-_scNorm.def)*0.5):_scNorm.def;
+  const defMit=wave<60?1:(1/Math.max(1,scDef));
+  const hpBase=Math.max(12, flAvg*0.48*s[3]*dfoHp*(G.DG_MHP||1)*twmMh*bossHpMul*scHp);
+  const atkBase=Math.max(1, flAvg*0.036*s[4]*dfoAtk*(RUN.wx==='blood'?1.2:1)*twmMh*bossAtkMul*scAtk);
   const spX=gate.x + Math.cos(gate.inwardAngle)*22 + rnd(-22,22);
   const spY=gate.y + Math.sin(gate.inwardAngle)*22 + rnd(-22,22);
   const big=!!(X.big||isBoss||isMini||mobKey==='knight'||mobKey==='treant');
@@ -1391,7 +1404,7 @@ function makeMob(wave, gate, mobKey, kind){
   return {
     _mw:1, _rt:RUN.t,
     id:++RUN.mid, k:mobKey, n:s[0], sh:s[1], col:s[2],
-    x:spX, y:spY, hp:hpBase, mx:hpBase, atk:atkBase,
+    x:spX, y:spY, hp:hpBase, mx:hpBase, atk:atkBase, defMit,
     sp:Math.max(48, s[5]*2.05)*(isBoss?0.80:isMini?0.90:rnd(0.88,1.12)),
     r:isBoss?28:isMini?23:big?21:15, big, rng:effRng, rawRng,
     pc:X.pc||(arrow?'#e8e0cc':'#d8c890'), arrow, spSc, alreadyBoss,
@@ -1656,7 +1669,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
   if(!u.sk||!u.sk.length)return false;
   const aliveAllies=RUN.heroes.filter(a=>!a.down);
   const liveMobs=RUN.mobs.filter(m=>!m.dead);
-  const rawRate=u.bs?.raw?(u.bs.raw.pa+u.bs.raw.ma)/Math.max(1,u.bs.pa+u.bs.ma):1;const mor=stormAtk+(u.bf>0?.2:0)+(u.wineBuff>0?.1:0);
+  const mor=(u.bf>0?1.2:1)*(u.wineBuff>0?1.1:1)*stormAtk;
 
   for(const s of u.sk){
     if(s.cl>0)continue;
@@ -1664,7 +1677,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
     if(u.mag?u.mp<cost:u.st<cost)continue;
 
     const col=skillCol(s, u);
-    const skillCrit=Math.random()<Math.min(.85,(u.cq.c||0)/100), P=u.atk*Math.max(.1,1+(u.atkMul+mor-2)*rawRate)*Math.max(1.15,(s.d||130)/100)*.9;
+    const P=u.atk * u.atkMul * mor * Math.max(1.15, (s.d||130)/100) * 0.9;
     let ok=false;
 
     if(s.t==='heal'){
@@ -1717,7 +1730,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
       if(s.t==='aoe'||ct==='enova'||ct==='cleave'){
         const rad=u.mag?95:76;
         const hitMobs=[];
-        for(const m of liveMobs){if(dist(m,target)<rad){damageMob(m, B95.hit(P*0.75,0,skillCrit,u.cq.d||50,m.boss,u.cq.bdmg), skillCrit, dk);applyCC(m);hitMobs.push(m)}}
+        for(const m of liveMobs){if(dist(m,target)<rad){damageMob(m, P*0.75, false, dk);applyCC(m);hitMobs.push(m)}}
         const pts=(hitMobs.length?hitMobs:[target]).slice(0,4).map(m=>[m.x,m.y]);
         if(!pushTowerZfx(s,u,'boom',{x:target.x,y:target.y-14,pts,R:55,ax:target.x,ay:target.y},0)){
           RUN.fx.push({ty:'burst',x:target.x,y:target.y-8,r:rad,col,life:0.5,mx:0.5});
@@ -1729,7 +1742,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
           const proj=((m.x-u.x)*(ex-u.x)+(m.y-u.y)*(ey-u.y))/(170*170);
           if(proj>=0&&proj<=1.05){
             const px=u.x+(ex-u.x)*proj, py=u.y+(ey-u.y)*proj;
-            if(Math.hypot(m.x-px,m.y-py)<36){damageMob(m, B95.hit(P*0.85,0,skillCrit,u.cq.d||50,m.boss,u.cq.bdmg), skillCrit, dk);applyCC(m)}
+            if(Math.hypot(m.x-px,m.y-py)<36){damageMob(m, P*0.85, false, dk);applyCC(m)}
           }
         }
         if(!pushTowerZfx(s,u,'beam',{x:target.x,y:target.y-14,x2:target.x+dir*30,y2:target.y-14},0)){
@@ -1737,12 +1750,12 @@ function castHeroSkill(u, target, bestD, stormAtk){
         }
       }else if(s.t==='exec'){
         const execMul=target.hp<target.mx*0.4?1.65:1.15;
-        damageMob(target, B95.hit(P*execMul,0,skillCrit,u.cq.d||50,target.boss,u.cq.bdmg), skillCrit, dk);applyCC(target);
+        damageMob(target, P*execMul, true, dk);applyCC(target);
         if(!pushTowerZfx(s,u,'xslash',{x:target.x,y:target.y-14},0)){
           RUN.fx.push({ty:'slash',x:target.x,y:target.y-10,dir,col,r:30,life:0.3,mx:0.3});
         }
       }else if(s.t==='dot'){
-        damageMob(target, B95.hit(P*0.95,0,skillCrit,u.cq.d||50,target.boss,u.cq.bdmg), skillCrit, dk);
+        damageMob(target, P*0.95, false, dk);
         if(!target.dead){target.dot=Math.max(target.dot||0,4);target.dps=Math.max(target.dps||0,P*0.22);applyCC(target)}
         if(!pushTowerZfx(s,u,'poison',{x:target.x,y:target.y-14},0)){
           RUN.fx.push({ty:'ring',x:target.x,y:target.y-10,r:28,col:'#88ff66',life:0.45,mx:0.45});
@@ -1751,14 +1764,14 @@ function castHeroSkill(u, target, bestD, stormAtk){
         const hits=Math.max(2, Math.min(5, (s.h|0)||3));
         for(let k=0;k<hits;k++){
           const m=target.dead?(liveMobs.find(x=>!x.dead&&dist(x,u)<u.rng+60)||target):target;
-          if(m&&!m.dead){damageMob(m, B95.hit(P*0.52,0,skillCrit,u.cq.d||50,m.boss,u.cq.bdmg), skillCrit, dk);applyCC(m)}
+          if(m&&!m.dead){damageMob(m, P*0.52, k===hits-1, dk);applyCC(m)}
           const zk=ranged?'proj':'slash';
           if(!pushTowerZfx(s,u,zk,{x:(m||target).x,y:(m||target).y-14,x2:(m||target).x,y2:(m||target).y-14},k*0.07)){
             RUN.fx.push({ty:'slash',x:(m||target).x,y:(m||target).y-10,dir,col,r:24,life:0.25,mx:0.25});
           }
         }
       }else{
-        damageMob(target, B95.hit(P*1.12,0,skillCrit,u.cq.d||50,target.boss,u.cq.bdmg), skillCrit, dk);applyCC(target);
+        damageMob(target, P*1.12, true, dk);applyCC(target);
         const zk=ranged?'proj':'slash';
         if(!pushTowerZfx(s,u,zk,{x:target.x,y:target.y-14,x2:target.x,y2:target.y-14},0)){
           if(ranged)RUN.fx.push({ty:'proj',x:u.x,y:u.y-18,tx:target.x,ty2:target.y-10,col,arrow:u.wp==='bow'||u.wp==='gun',life:0.24,mx:0.24});
@@ -1798,9 +1811,9 @@ function applyMobHit(m, target, rawDmg){
   if(!RUN||RUN.ended||!target||target.down)return;
   if(G.SSE62&&typeof G.SSE62.connect==='function')G.SSE62.connect(m,target,RUN.t);
   const gdMul=target.gd>0?0.68:1;
-  const def=target.bs?(/mage|wraith|lich|cultist|imp|witch|elem|ghost|shaman/.test(m?.sh||'')?target.bs.md:target.bs.pd):0;
-  const ref=Math.max(1,(m?.atk||rawDmg)/.144);
-  const dmg=Math.max(1,rawDmg*target.defMul*gdMul*2*ref/(ref+def));
+  const mAtkRef=Math.max(1,(m&&m.atk?m.atk/0.144:rawDmg));
+  const defMit=target.def>0?(mAtkRef/(mAtkRef+target.def)):1;
+  const dmg=Math.max(1, rawDmg*defMit*target.defMul*gdMul);
   target.hp-=dmg;
   target.hit=0.22;
   try{if(window.DGSFX&&typeof DGSFX.hurt==='function')DGSFX.hurt(target,dmg,m)}catch(e){}
@@ -2048,11 +2061,15 @@ function stepSim(dt){
       if((u.rl==='scout'||u.rl==='mage') && RUN.wx==='rain' && Math.random()<0.18){
         addFloat(target.x,target.y-18,'พลาด!','#a8c4e8');
       }else{
-        let dmg=u.atk*rnd(.9,1.12),add=u.atkMul-1+stormAtk-1+(u.bf>0?.2:0)+(u.wineBuff>0?.1:0);
-        if(RUN.wx==='fog'&&u.race==='beast')add+=.12;
-        if(u.st<=5)add-=.35;
-        const crit=Math.random()<Math.min(.85,.15+(u.cq.c||0)/100);
-        dmg=B95.hit(dmg,add*(u.bs?.raw?(u.bs.raw.pa+u.bs.raw.ma)/Math.max(1,u.bs.pa+u.bs.ma):1),crit,u.cq.d||50,target.boss,u.cq.bdmg);
+        let dmg=u.atk*u.atkMul*stormAtk*(u.bf>0?1.2:1)*(u.wineBuff>0?1.1:1)*rnd(0.9,1.12);
+        if(RUN.wx==='fog'&&u.race==='beast')dmg*=1.12;
+        if(u.st<=5)dmg*=0.65;
+        let cbAdd=0;
+        if((target.boss||target.mini)&&u.bdmg>0)cbAdd+=u.bdmg/100;
+        const critCh=Math.min(0.85, Math.max(0.05, (u.crC||0)/100));
+        const crit=Math.random()<critCh;
+        if(crit)cbAdd+=(u.crD||50)/100;
+        if(cbAdd>0)dmg*=1+cbAdd;
         const atkCol=crit?'#ffe066':u.rl==='mage'?'#b894ff':u.rl==='healer'?'#98ffb8':u.wp==='gun'?'#ffdf78':u.wp==='bow'?'#f0e2b6':'#fff0d6';
         try{if(window.DGSFX&&typeof DGSFX.hit==='function')DGSFX.hit(u,target,dmg)}catch(e){}
         if(u.rng>80){
@@ -2266,6 +2283,7 @@ function stepSim(dt){
 
 function damageMob(m, dmg, crit, dk){
   if(!m||m.dead)return;
+  if(m.defMit&&m.defMit<1&&dk!=='poison')dmg*=m.defMit;
   if(m.sd>0)dmg*=1.25;
   m.hp-=dmg;
   m.hit=0.25;
@@ -3063,7 +3081,7 @@ function startCombat(cfg){
     cam:{x:REST_ZONE.x, y:REST_ZONE.y, z:0.55},
     cv:null, ctx:null, elCap:null, elBoss:null, elBreak:null, raf:0, _hc:null
   };
-  RUN.heroes=chosen.map((h,i)=>buildHeroUnit(h,i,h.id===cfg.lead,cfg.bag[h.id],chosen));
+  RUN.heroes=chosen.map((h,i)=>buildHeroUnit(h,i,h.id===cfg.lead,cfg.bag[h.id]));
 
   // Exact Tower Combat Stage DOM (Zoom-Only 1x/2x/4x — NO speed system!)
   const old=document.getElementById('mw-stage');if(old)old.remove();
