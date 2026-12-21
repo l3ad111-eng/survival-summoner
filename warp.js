@@ -73,7 +73,7 @@ function route(a,b){if(a===b)return[WD.nodes[a]];const dist={[a]:0},prev={},Q=ne
  while(Q.size){let u=null;for(const k of Q)if(dist[k]!=null&&(u==null||dist[k]<dist[u]))u=k;if(u==null||u===b)break;Q.delete(u);for(const[v,pts]of ADJ[u]||[]){const d=dist[u]+plen(pts);if(dist[v]==null||d<dist[v]){dist[v]=d;prev[v]=[u,pts]}}}
  if(dist[b]==null)return null;const segs=[];let c=b;while(c!==a){const[p,pts]=prev[c];segs.unshift(pts);c=p}const out=[];for(const s of segs)for(const p of s)if(!out.length||Math.hypot(out[out.length-1][0]-p[0],out[out.length-1][1]-p[1])>.5)out.push(p);return out}
 // ---------------------------------------------------------------- สถานะ
-const ST={on:0,bg:0,bgDone:0,bgIv:0,bgLast:0,bgHidAt:0,z:.9,cx:WD.nodes.portal[0],cy:WD.nodes.portal[1]-80,drag:0,sel:null,arm:'',at:'portal',J:null,T:[],M:[],FX:[],POP:[],BUB:[],CRIT:[],last:0,raf:0,follow:1,pan:0,lastTalk:0};G.W3=ST;
+const ST={on:0,bg:0,bgDone:0,bgIv:0,bgLast:0,bgHidAt:0,armClose:0,armCloseT:0,z:.9,cx:WD.nodes.portal[0],cy:WD.nodes.portal[1]-80,drag:0,sel:null,arm:'',at:'portal',J:null,T:[],M:[],FX:[],POP:[],BUB:[],CRIT:[],last:0,raf:0,follow:1,pan:0,lastTalk:0};G.W3=ST;
 function isActive(){return !!(ST.J&&ST.J.ph!=='done')}
 function busyList(){if(!isActive())return[];const out=[],seen=new Set(),addH=h=>{if(!h||seen.has(h.id))return;if(typeof S!=='undefined'&&S&&Array.isArray(S.h)&&!S.h.includes(h))return;seen.add(h.id);out.push(h)};for(const h of (ST.J.tm||[]))addH(h);for(const t of (ST.T||[]))if(t&&t.h)addH(t.h);return out}
 function busyIds(){return new Set(busyList().map(h=>h.id))}
@@ -101,9 +101,9 @@ const RREP={human:['เงียบน่า ทำงานไป','ข้า�
 function css(){if($('w3css'))return;const st=document.createElement('style');st.id='w3css';st.textContent=`
 #w3{position:fixed;inset:0;z-index:21;background:#0a070e;touch-action:none;user-select:none;-webkit-user-select:none}
 #w3c{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
-#w3 .w3top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:max(6px,env(safe-area-inset-top,0px)) 8px 8px;background:linear-gradient(180deg,rgba(14,10,18,.96) 0%,rgba(14,10,18,.78) 70%,rgba(14,10,18,0) 100%);color:#f4eadc;z-index:2}
-#w3 .w3top b{font:800 16px var(--fh);color:#f6e2b3;text-shadow:0 1px 4px #000}#w3 .w3top .sp{flex:1;min-width:0;font-size:11.5px;color:#d6c6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
-#w3 .w3top .btn{background:linear-gradient(180deg,#261b2a,#16101c)!important;border:1px solid #755b4e!important;border-radius:5px!important;color:#f5e4c0!important;text-shadow:0 1px 2px #000!important;box-shadow:0 2px 8px rgba(0,0,0,.55)!important}
+#w3 .w3top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:max(6px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(14,10,18,.96) 0%,rgba(14,10,18,.78) 70%,rgba(14,10,18,0) 100%);color:#f4eadc;z-index:4}
+#w3 .w3top b{font:800 15px var(--fh);color:#f6e2b3;text-shadow:0 1px 4px #000;white-space:nowrap;flex:none}#w3 .w3top .sp{flex:1;min-width:0;font-size:11.5px;color:#d6c6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+#w3 .w3top .btn{background:linear-gradient(180deg,#261b2a,#16101c)!important;border:1px solid #755b4e!important;border-radius:5px!important;color:#f5e4c0!important;text-shadow:0 1px 2px #000!important;box-shadow:0 2px 8px rgba(0,0,0,.55)!important;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none;min-height:32px;white-space:nowrap}
 #w3 .w3z{position:absolute;right:8px;top:calc(max(6px,env(safe-area-inset-top,0px)) + 44px);display:flex;flex-direction:column;gap:5px;z-index:2}
 #w3 .w3z button{background:linear-gradient(180deg,rgba(32,23,36,.92),rgba(16,11,20,.95));color:#f5e4c0;border:1px solid #7a5e4e;border-radius:5px;font:700 14px var(--fh,sans-serif);width:34px;height:32px;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.6)}
 #w3 .w3z button:active{border-color:#e0b260;background:#3a1826}
@@ -126,6 +126,8 @@ function css(){if($('w3css'))return;const st=document.createElement('style');st.
 #w3 .w3bar{height:8px;background:#140f1c;border:1px solid #59464e;border-radius:99px;overflow:hidden;margin:6px 0}#w3 .w3bar i{display:block;height:100%;background:linear-gradient(90deg,#9e2438,#e0b260)}
 #w3 .w3got{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}#w3 .w3got span{display:flex;align-items:center;gap:3px;font-size:12px}
 #w3 .w3top .btn.w3minb{background:linear-gradient(180deg,#3a2248,#20112a)!important;border-color:#9e78c8!important;color:#f4e6ff!important}
+#w3 .w3top #w3x{min-width:36px;padding-inline:10px}
+#w3 .w3top .btn.w3arm{background:linear-gradient(180deg,#a82436,#661220)!important;border-color:#ff9898!important;color:#fff6e8!important;box-shadow:0 0 12px rgba(255,90,90,.45)!important;font-size:11.5px;padding-inline:8px}
 #w3mini{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:22;display:flex;align-items:center;gap:7px;max-width:calc(100vw - 24px);padding:7px 11px;border-radius:99px;background:linear-gradient(180deg,rgba(36,23,48,.96),rgba(18,11,26,.98));border:1.3px solid #9e78c8;color:#f5ebff;font:600 12.5px var(--fh,sans-serif);box-shadow:0 4px 18px rgba(0,0,0,.68),0 0 12px rgba(154,108,255,.28);cursor:pointer;user-select:none;-webkit-user-select:none}
 #w3mini .w3m-tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58vw}
 #w3mini .w3m-bar{display:inline-block;width:36px;height:5px;background:#120c1a;border:1px solid #6b5280;border-radius:99px;overflow:hidden;flex:none}
@@ -136,7 +138,7 @@ function css(){if($('w3css'))return;const st=document.createElement('style');st.
 @keyframes w3mPulse{50%{box-shadow:0 0 0 6px rgba(255,122,90,.35),0 4px 18px rgba(0,0,0,.7)}}
 `;document.head.append(st)}
 function el(){let o=$('w3');if(o)return o;css();o=document.createElement('div');o.id='w3';o.hidden=true;
- o.innerHTML=`<canvas id="w3c"></canvas><div class="w3top"><b>🌀 มิติพิเศษ</b><span class="sp" id="w3s"></span><button class="btn g s w3minb" id="w3minb" onclick="W3.minimize()" title="พับหน้าจอไปเล่นโหมดอื่น (ทีมทำงานต่อเบื้องหลัง)">🗕 พับจอ</button><button class="btn g s" onclick="W3.team()">👥 ทีม</button><button class="btn g s" onclick="W3.close()" aria-label="ออก">✕</button></div>
+ o.innerHTML=`<canvas id="w3c"></canvas><div class="w3top"><b>🌀 มิติพิเศษ</b><span class="sp" id="w3s"></span><button type="button" class="btn g s w3minb" id="w3minb" onclick="W3.minimize()" title="พับหน้าจอไปเล่นโหมดอื่น (ทีมทำงานต่อเบื้องหลัง)">🗕 พับจอ</button><button type="button" class="btn g s" onclick="W3.team()">👥 ทีม</button><button type="button" class="btn g s" id="w3x" onclick="W3.close()" aria-label="ออก">✕</button></div>
  <div class="w3z"><button onclick="W3.zoom(1)" aria-label="ซูมเข้า">＋</button><button onclick="W3.zoom(-1)" aria-label="ซูมออก">－</button><button onclick="W3.home()" title="กลับไปที่ทีม">🎯</button></div>
  <div class="w3leg"><button onclick="W3.go2('prime')">✨ แดนปฐมกาล</button><button onclick="W3.go2('outer')">🌌 ชั้นนอก</button><button onclick="W3.go2('inner')">🌀 ชั้นใน</button></div><div id="w3p"></div>`;
  document.body.append(o);cv=$('w3c');cx=cv.getContext('2d');bind();return o}
@@ -222,8 +224,8 @@ function startBg(){stopBg();ST.bgLast=performance.now();bgPT=0;ST.bgIv=setInterv
 function open(){if(scr!=='game')return;
  if(otherBusy())return toast('รอให้การต่อสู้ปัจจุบันจบก่อนจึงเข้ามิติวาร์ปได้');
  const resuming=isActive()||(ST.bgDone&&ST.J);
- stopBg();ST.bg=0;hideMini();
- el().hidden=false;ST.on=1;ST.pm=S.w3min?1:0;ST.lsel=ST.sel;size();
+ stopBg();ST.bg=0;hideMini();clearCloseArm();
+ el().hidden=false;ST.on=1;syncCloseBtn();ST.pm=S.w3min?1:0;ST.lsel=ST.sel;size();
  try{WP.on=1;WP.ph=(ST.J&&ST.J.ph==='battle')?'battle':'idle'}catch(e){}
  if(!ST.M.length)spawnMons();
  if(resuming){
@@ -247,7 +249,7 @@ function restore(){open()}
 function minimize(silent){
  if(typeof B!=='undefined'&&B&&B.mode==='warp'&&B.ph!=='end')return toast('รอการต่อสู้ในมิติวาร์ปจบก่อน');
  if(!isActive()){close();return}
- ST.on=0;ST.bg=1;ST.bgDone=0;
+ clearCloseArm();ST.on=0;ST.bg=1;ST.bgDone=0;
  const o=$('w3');if(o)o.hidden=true;
  if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}
  if(cv){cv.width=0;cv.height=0}
@@ -255,9 +257,12 @@ function minimize(silent){
  startBg();
  try{refresh()}catch(e){}
  if(!silent)toast('🌀 พับหน้าจอมิติวาร์ปแล้ว · ทีมทำงานต่อเบื้องหลัง (ฮีโร่ในทีมนี้จะลงต่อสู้อื่นไม่ได้จนกว่าจะเสร็จ)')}
-function close(){if(B&&B.mode==='warp'&&B.ph!=='end')return toast('รอการต่อสู้จบก่อน');ST.bot=0;if(ST.J&&ST.J.ph!=='done'){if(ST.armClose!==1){ST.armClose=1;setTimeout(()=>ST.armClose=0,2500);return toast('ทีมกำลังทำงานอยู่ — แตะ 🗕 พับจอ เพื่อทำงานต่อเบื้องหลัง หรือแตะ ✕ อีกครั้งเพื่อถอนตัวและออก')}endJob('ถอนตัวกลับล็อบบี้',0)}
+function syncCloseBtn(){const b=$('w3x');if(!b)return;const arm=ST.armClose===1&&isActive();b.classList.toggle('w3arm',arm);b.textContent=arm?'✕ ยืนยันออก':'✕';b.setAttribute('aria-label',arm?'ยืนยันถอนตัวและออก':'ออก')}
+function clearCloseArm(){if(ST.armCloseT){clearTimeout(ST.armCloseT);ST.armCloseT=0}ST.armClose=0;syncCloseBtn()}
+function skipCloseLoad(){if(!ST.on)return true;if(typeof B!=='undefined'&&B&&B.mode==='warp'&&B.ph!=='end')return true;if(isActive()&&ST.armClose!==1)return true;return false}
+function close(force){if(typeof B!=='undefined'&&B&&B.mode==='warp'&&B.ph!=='end')return toast('รอการต่อสู้จบก่อน');ST.bot=0;if(ST.J&&ST.J.ph!=='done'){if(!force&&ST.armClose!==1){clearCloseArm();ST.armClose=1;syncCloseBtn();ST.armCloseT=setTimeout(()=>{ST.armCloseT=0;ST.armClose=0;syncCloseBtn()},4500);return toast('ทีมกำลังทำงานอยู่ — แตะ 🗕 พับจอ เพื่อทำงานต่อเบื้องหลัง หรือแตะ "✕ ยืนยันออก" เพื่อถอนตัวและออก')}clearCloseArm();endJob('ถอนตัวกลับล็อบบี้',0)}else{clearCloseArm()}
  stopBg();ST.bg=0;ST.bgDone=0;hideMini();ST.on=0;const o=$('w3');if(o)o.hidden=true;if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}if(cv){cv.width=0;cv.height=0}const _wp=$('w3p');if(_wp)_wp.innerHTML='';try{WP.on=0;WP.ph='enter'}catch(e){}ST.J=null;try{refresh()}catch(e){}}
-function reset(){stopBg();if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}ST.on=0;ST.bg=0;ST.bgDone=0;ST.bgHidAt=0;ST.bot=0;ST.J=null;ST.T=[];hideMini();const o=$('w3');if(o)o.hidden=true;if(cv){cv.width=0;cv.height=0}const _wp=$('w3p');if(_wp)_wp.innerHTML='';try{WP.on=0;WP.ph='enter'}catch(e){}}
+function reset(){clearCloseArm();stopBg();if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}ST.on=0;ST.bg=0;ST.bgDone=0;ST.bgHidAt=0;ST.bot=0;ST.J=null;ST.T=[];hideMini();const o=$('w3');if(o)o.hidden=true;if(cv){cv.width=0;cv.height=0}const _wp=$('w3p');if(_wp)_wp.innerHTML='';try{WP.on=0;WP.ph='enter'}catch(e){}}
 function leaveCut(why){if(ST.J&&ST.J.ph!=='done'&&!(B&&B.mode==='warp'))endJob(why,0)}
 // ---------------------------------------------------------------- งาน
 function start(id){const n=NBY[id],l=L(id),tm=team();if(!n||!l)return;if(!tm.length)return toast('ยังไม่มีฮีโร่ในทีมฟาร์มวาร์ป · กด 👥 ทีม');if(ST.J&&ST.J.ph!=='done')return toast('ทีมกำลังทำงานอยู่');if(B&&B.ph==='end'&&B.mode==='warp'){B=null;try{btUI()}catch(e){}}if(B)return toast('กำลังต่อสู้อยู่');
@@ -275,7 +280,7 @@ function give(o,at){const L2=[];const n=NBY[ST.J.id],l=L(ST.J.id);for(const k in
  return L2}
 function tickWork(J,n,l){const mul=(1+.05*J.em)*(1+ST.T.reduce((s,t)=>s+(t.h.sk==='scout'?.1:0),0))*(J.F.rr<1?Math.max(.5,J.F.rr):1);const o=lootRoll(l,mul);const at=n.ld;give(o,at);
  const xp=Math.round((4+floorOf(n)*.25)*anV(n.id,'xp',1));for(const t of ST.T)try{gainXp(t.h,xp)}catch(e){}}
-function endJob(why,ok){const J=ST.J;if(!J)return;const n=NBY[J.id],l=L(J.id);J.ph='done';J.end=why;J.ok=ok;
+function endJob(why,ok){const J=ST.J;if(!J)return;clearCloseArm();const n=NBY[J.id],l=L(J.id);J.ph='done';J.end=why;J.ok=ok;
  const items=Object.entries(J.got).map(([k,v])=>`${((PM().MATS||{})[k]||{}).n||k}×${v}`).join(' ');
  const m=`🌀 ${l.n}: ${why}${items?' · ได้ '+items:' · ไม่ได้อะไรติดมือ'}`;log(m);if(ok||J.boss||J.nAmb){try{dc('warp')}catch(e){}try{dc('wch')}catch(e){}}if(ok)try{window.RQ12&&RQ12('wfull')}catch(e){}try{hdr()}catch(e){}try{save()}catch(e){}ST.at=J.id;
  try{if(G.BONDadd)G.BONDadd(ST.T.map(t=>t.h),ok?4:2)}catch(e){}
@@ -449,7 +454,7 @@ let pT=0;function loop(now){ST.raf=0;if(!ST.on)return;if(ST.hold){ST.last=now;ST
  if(now-pT>1000){pT=now;if(ST.J&&ST.J.ph!=='done')panel()}ST.raf=requestAnimationFrame(loop)}
 // ---------------------------------------------------------------- API
 Object.assign(ST,{open,close,go:id=>start(id),stop:()=>{if(ST.J&&ST.J.ph!=='done'&&!(B&&B.mode==='warp')){endJob('ถอนตัวกลางคัน',0)}},again:()=>{const id=ST.J&&ST.J.id;ST.J=null;if(id){ST.sel=id;start(id)}},
- minimize,restore,reset,isActive,busyIds,isBusy,jobInfo,renderMini,
+ minimize,restore,reset,isActive,busyIds,isBusy,jobInfo,renderMini,clearCloseArm,skipCloseLoad,syncCloseBtn,
  team:()=>{if(isActive())return toast('ทีมกำลังทำงานอยู่ · รอให้เสร็จหรือถอนตัวก่อนจึงเปลี่ยนทีมวาร์ปได้');openSheet(shead('🌀 ทีมฟาร์มวาร์ป (3 คน)')+teamCard('w')+`<button class="btn" style="width:100%;margin-top:8px" onclick="closeSheet();W3.sync()">เสร็จ</button>`)},sync:()=>{if(!ST.J||ST.J.ph==='done'){ST.T=[];syncTeam()}hud();panel()},
  zoom:d=>{ST.z=cl(ST.z*(d>0?1.3:1/1.3),.32,2.6);clampCam()},home:()=>{ST.follow=1},go2:b=>{ST.follow=0;const[y0,y1]=WD.bands[b];ST.cy=(y0+y1)/2;ST.cx=WW/2;ST.z=.45;clampCam()},NODES,data:WD,
  pmin:v=>{ST.pm=v?1:0;try{S.w3min=ST.pm}catch(e){}panel()},anx:()=>{ST.ax=!ST.ax;panel()},
