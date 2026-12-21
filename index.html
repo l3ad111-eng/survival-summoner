@@ -20045,9 +20045,10 @@ try{CHANGES['1.50.0']=['เกราะและเครื่องประ�
 // เลือกชิ้นตรงสายที่ดีที่สุดก่อนเสมอ (รวมชนิดปืนตามสกิลที่ติด) ถ้าไม่มีของตรงสายจึงสวมชิ้นที่พลังสูงสุดที่มีอยู่ · ไม่แย่งของจากฮีโร่นอกกลุ่ม
 (function(){
 const SL=['w','a','n','r','e','b'];
+const score=h=>{try{return window.STX?STX.stats(h).tp:tpw(h)}catch(e){return 0}};
 const gunSubOf=it=>{try{return window.WPN2?WPN2.fOf(it):((it.wv|0)%4)}catch(e){return 0}};
 const prefGunSub=h=>{if(!h||h.wp!=='gun')return null;try{const skc=window.SK170&&SK170.SKC;if(!skc)return null;const all=(h.sks||[]).filter(s=>s&&s.ck),eq=all.filter(s=>s.eq),src=eq.length?eq:all;const cnt={};for(const s of src){const C=skc[s.ck];if(C&&C.wt==='gun'&&C.sub!=null)cnt[C.sub]=(cnt[C.sub]||0)+1+(s.g|0)*.2}let bs=-1,bk=null;for(const k in cnt)if(cnt[k]>bs){bs=cnt[k];bk=+k}return bk}catch(e){return null}};
-const atkProfile=h=>{const dual=!!(h&&(h.dual||(typeof dualOf==='function'&&dualOf(h)))),mag=!dual&&!!(h&&(h.cs==='magic'||['staff','scepter','tome'].includes(h.wp)));return{p:dual||!mag,m:dual||mag}};
+const atkProfile=h=>{if(h&&h.dual==null)score(h);const dual=!!(h&&h.dual),mag=!dual&&!!(h&&(h.cs==='magic'||['staff','scepter','tome'].includes(h.wp)));return{p:dual||!mag,m:dual||mag}};
 // คะแนนคร่าวๆ ใช้คัดตัวเลือกก่อนทดลองจริง (ให้น้ำหนักค่าที่ตรงสายกายภาพ/เวทของฮีโร่)
 const pre=(it,h)=>{const m=1+BAL2.ek*(it.up||0);if(it.k==='w')return B95.weaponValue(it)+(it.wt===h.wp?2*(h.wg||0):0)+B95.flat(it).atk*2.4;
  try{window.GEAR2&&GEAR2.norm(it)}catch(e){}const ap=atkProfile(h),st=it.st||{},fl=B95.flat(it);
@@ -20055,7 +20056,6 @@ const pre=(it,h)=>{const m=1+BAL2.ek*(it.up||0);if(it.k==='w')return B95.weaponV
  s+=(B95.gearPct(st.pdef||0)+B95.gearPct(st.mdef||0))*.6+B95.gearPct(st.hp||0)*.5;
  const flatS=(fl.atk||0)*2.4+((fl.pd||0)+(fl.md||0))*.6+(fl.hp||0)*.25;
  return s*m+flatS+it.g*1.5+(it.up||0)*.2+(it.k==='a'?(it.v||0)*.05:0)};
-const score=h=>{try{return window.STX?STX.stats(h).tp:tpw(h)}catch(e){return 0}};
 const isC63Lk=it=>!!(it&&it.c63&&it.c63.locked);
 function evalPool(h,k,pool){
  const C=pool.slice().sort((a,b)=>pre(b,h)-pre(a,h)).slice(0,14);
@@ -20083,12 +20083,14 @@ function run(list,quiet){
  for(const h of order){if(isC63Lk(itemOf(h.eqp.w)))continue;const it=pickBest(h,'w','match');if(it){it.by=h.id;h.eqp.w=it.id}}
  // รอบที่ 2: ใครยังไม่มีอาวุธตรงสายให้ใส่อาวุธที่ดีที่สุดที่มีอยู่แทน จากนั้นสวมเกราะและเครื่องประดับทุกช่อง
  for(const h of order){
-  if(!h.eqp.w&&!isC63Lk(itemOf(h.eqp.w))){const it=pickBest(h,'w','any');if(it){it.by=h.id;h.eqp.w=it.id}}
+  if(h.eqp.w==null){const it=pickBest(h,'w','any');if(it){it.by=h.id;h.eqp.w=it.id}}
   for(const k of SL){if(k==='w'||isC63Lk(itemOf(h.eqp[k])))continue;const it=pickBest(h,k);if(it){it.by=h.id;h.eqp[k]=it.id}}}
  let ch=0,hn=0;for(const h of H){const b=before.get(h.id);let d=0;for(const k of SL)if((b[k]??null)!==(h.eqp[k]??null))d++;if(d){ch+=d;hn++}}
- try{AU&&AU.sfx&&AU.sfx('equip')}catch(e){}
- save();refresh();
- if(!quiet)toast(ch?`สวมอุปกรณ์ใหม่ให้ ${hn} คน · เปลี่ยน ${ch} ชิ้น`:'ทุกคนใส่ชิ้นที่ดีที่สุดอยู่แล้ว');
+ if(quiet!==2){
+  try{AU&&AU.sfx&&AU.sfx('equip')}catch(e){}
+  save();refresh();
+  if(!quiet)toast(ch?`สวมอุปกรณ์ใหม่ให้ ${hn} คน · เปลี่ยน ${ch} ชิ้น`:'ทุกคนใส่ชิ้นที่ดีที่สุดอยู่แล้ว');
+ }
  return ch}
 window.autoEq=function(hid){const h=S.h.find(x=>x.id===hid);if(!h)return 0;return run([h])};
 window.autoEqAll=function(){return run(S.h.filter(h=>!h.bx&&!h.dead))};window.unEqAll=function(){const H=S.h.filter(h=>!h.bx&&!h.dead);if(!H.length)return toast('ไม่มีฮีโร่ประจำการ');const hMap=new Map(H.map(h=>[h.id,h]));const ALLSL=['w','a','hd','pt','bt','n','r','e','b','bl','c'];let ch=0,hn=0,sk=0;for(const h of H){h.eqp=h.eqp||{};const keys=new Set([...ALLSL,...Object.keys(h.eqp)]);let d=0;for(const k of keys){if(h.eqp[k]!=null){const it=itemOf(h.eqp[k]);if(isC63Lk(it)){it.by=h.id;sk++;continue}if(it&&(it.by===h.id||it.by==null))it.by=null;h.eqp[k]=null;d++}}if(d){ch+=d;hn++}}for(const it of S.inv||[]){if(it&&it.by!=null&&hMap.has(it.by)){const ow=hMap.get(it.by);if(isC63Lk(it)&&ow&&ow.eqp&&Object.values(ow.eqp).includes(it.id))continue;it.by=null;if(!ch)ch++}}if(!ch)return toast(sk?`🔒 อุปกรณ์ที่สวมอยู่ทั้งหมดเป็นของต้องสาปยึดติดร่าง (${sk} ชิ้น) ต้องล้างที่โบสถ์ก่อน`:'ไม่มีฮีโร่ประจำการที่ใส่อุปกรณ์อยู่');try{AU&&AU.sfx&&AU.sfx('equip')}catch(e){}save();refresh();toast(`ถอดอุปกรณ์ฮีโร่ประจำการ ${hn} คน · รวม ${ch} ชิ้น`+(sk?` (ข้ามของต้องสาปยึดติดร่าง ${sk} ชิ้น)`:''))};
@@ -43104,12 +43106,13 @@ if(on)G.UMB=function(g,x,y,h,wx,t){
  const STN={patk:'P.Atk',matk:'M.Atk',pdef:'P.Def',mdef:'M.Def',hp:'HP'};
  G.D21=it=>{if(!isNew(it))return'';prep(it);const e=eff(it);let s=Object.entries(e).map(([k,v])=>`${STN[k]} +${v}%`).join(' · ');
   if(it.rp){const d=P()[it.rp.k];if(d)s+=` · <span style="color:#9ae8a8">${d[1]} ${d[0].replace(/ \(.*\)$/,'')} ${it.rp.v}${d[3]||'%'}</span>`}else s+=' · <span class="lg">ไม่มีคุณสมบัติพิเศษ</span>';return s};
- // ---------- สวมอัตโนมัติ: ช่องใหม่ด้วย ----------
+ // ---------- สวมอัตโนมัติ: ช่องใหม่ด้วย (รวมยอด Toast ครบทั้ง 10 ช่อง) ----------
  const score=h=>{try{return G.AUTOEQ&&AUTOEQ.score?AUTOEQ.score(h):0}catch(e){return 0}};
- const pre21=(it,h)=>{prep(it);const st=eff(it)||{},fl=G.B95?B95.flat(it):{},dual=!!(h&&(h.dual||(typeof dualOf==='function'&&dualOf(h)))),mag=!dual&&!!(h&&(h.cs==='magic'||['staff','scepter','tome'].includes(h.wp)));
+ const pre21=(it,h)=>{prep(it);if(h&&h.dual==null)score(h);const st=eff(it)||{},fl=G.B95?B95.flat(it):{},dual=!!(h&&h.dual),mag=!dual&&!!(h&&(h.cs==='magic'||['staff','scepter','tome'].includes(h.wp)));
   let s=0;if(st.patk&&(dual||!mag))s+=st.patk*2.4;if(st.matk&&(dual||mag))s+=st.matk*2.4;s+=((st.pdef||0)+(st.mdef||0))*.6+(st.hp||0)*.5;
   return s+(fl.atk||0)*2.4+((fl.pd||0)+(fl.md||0))*.6+(fl.hp||0)*.25+(it.g|0)*1.5+(it.up||0)*.2};
- function autoNew(list,prevCh){const H=list.filter(h=>h&&!h.dead);if(!H.length)return 0;
+ const ALL10=['w','a','n','r','e','b',...SL];
+ function autoNew(list,quiet){const H=list.filter(h=>h&&!h.dead);if(!H.length)return 0;
   const before=new Map(H.map(h=>[h.id,Object.assign({},h.eqp||{})]));
   const isLk=it=>!!(it&&it.c63&&it.c63.locked);
   for(const h of H){h.eqp=h.eqp||{};for(const s of SL){const it=itemOf(h.eqp[s]);if(isLk(it)){it.by=h.id;continue}if(it&&it.by===h.id)it.by=null;h.eqp[s]=null}}
@@ -43117,13 +43120,23 @@ if(on)G.UMB=function(g,x,y,h,wx,t){
   for(const h of order)for(const s of SL){if(isLk(itemOf(h.eqp[s])))continue;const free=S.inv.filter(i=>isNew(i)&&slotOf(i)===s&&i.by==null&&!i.c63);if(!free.length)continue;
    let best=null,bs=-1;for(const c of free.sort((a,b)=>pre21(b,h)-pre21(a,h)).slice(0,14)){prep(c);h.eqp[s]=c.id;c.by=h.id;const v=score(h)+c.g*.01+(c.up||0)*.001;c.by=null;h.eqp[s]=null;if(v>bs){bs=v;best=c}}
    if(best){best.by=h.id;h.eqp[s]=best.id}}
-  let ch=0,hn=0;for(const h of H){const b=before.get(h.id);let d=0;for(const s of SL)if((b[s]??null)!==(h.eqp[s]??null))d++;if(d){ch+=d;hn++}}
+  let ch=0;for(const h of H){const b=before.get(h.id);for(const s of SL)if((b[s]??null)!==(h.eqp[s]??null))ch++}
+  if(!quiet)try{save();refresh()}catch(e){}
+  return ch}
+ function runCombined(list){
+  const H=list.filter(h=>h&&!h.dead);
+  if(!H.length){try{toast('ไม่มีฮีโร่ให้สวมอุปกรณ์')}catch(e){}return 0}
+  const before=new Map(H.map(h=>[h.id,Object.assign({},h.eqp||{})]));
+  try{if(G.AUTOEQ&&typeof AUTOEQ.run==='function')AUTOEQ.run(H,2)}catch(e){}
+  try{autoNew(H,true)}catch(e){}
+  let ch=0,hn=0;for(const h of H){const b=before.get(h.id);let d=0;for(const k of ALL10)if((b[k]??null)!==(h.eqp[k]??null))d++;if(d){ch+=d;hn++}}
+  try{AU&&AU.sfx&&AU.sfx('equip')}catch(e){}
   try{save();refresh()}catch(e){}
-  if(ch&&!prevCh){try{AU&&AU.sfx&&AU.sfx('equip')}catch(e){}try{toast(`สวมอุปกรณ์ใหม่ให้ ${hn} คน · เปลี่ยน ${ch} ชิ้น`)}catch(e){}}
+  try{toast(ch?`สวมอุปกรณ์ใหม่ให้ ${hn} คน · เปลี่ยน ${ch} ชิ้น`:'ทุกคนใส่ชิ้นที่ดีที่สุดอยู่แล้ว')}catch(e){}
   return ch}
  G.G21AUTO=autoNew;
- if(typeof G.autoEq==='function'){const _a=G.autoEq;G.autoEq=function(hid){const r=_a.apply(this,arguments);let c2=0;try{const h=S.h.find(x=>x.id===hid);if(h)c2=autoNew([h],r)}catch(e){}return(r|0)+(c2|0)}}
- if(typeof G.autoEqAll==='function'){const _a=G.autoEqAll;G.autoEqAll=function(){const r=_a.apply(this,arguments);let c2=0;try{c2=autoNew(S.h.filter(h=>!h.bx&&!h.dead),r)}catch(e){}return(r|0)+(c2|0)}}
+ if(typeof G.autoEq==='function'){G.autoEq=function(hid){const h=S.h.find(x=>x.id===hid);if(!h)return 0;return runCombined([h])}}
+ if(typeof G.autoEqAll==='function'){G.autoEqAll=function(){return runCombined(S.h.filter(h=>!h.bx&&!h.dead))}}
  // ---------- ไอคอนพิกเซล ----------
  try{const D=G.EVSPR&&EVSPR.def,PL={b:'#888',d:'#444',l:'#ccc',a:'#c9a227',g:'#f00',w:'#fff'};if(D){
   D('g_hat',["................",".....dddddd.....","....dbbbbbbd....","...dbblbbbbbd...","..dbblbbbbbbbd..","..dbbbbbbbbbbd..","..dbbbbaabbbbd..",".ddaaaagaaaaadd.",".dbbbbbbbbbbbbd.",".dbbddbbbbddbbd.","..dbd.dbbd.dbd..","..dbd..dd..dbd..","...d........d...","................","................","................"],PL);
