@@ -1403,7 +1403,7 @@ function makeMob(wave, gate, mobKey, kind){
   const flankAng=rnd(0, Math.PI*2);
   return {
     _mw:1, _rt:RUN.t,
-    id:++RUN.mid, k:mobKey, n:s[0], sh:s[1], col:s[2],
+    id:++RUN.mid, k:mobKey, n:s[0], sh:G.BXS_ON&&G.PXE?.SPEC['bx_'+mobKey]?'bx_'+mobKey:s[1], col:s[2],
     x:spX, y:spY, hp:hpBase, mx:hpBase, atk:atkBase, defMit,
     sp:Math.max(48, s[5]*2.05)*(isBoss?0.80:isMini?0.90:rnd(0.88,1.12)),
     r:isBoss?28:isMini?23:big?21:15, big, rng:effRng, rawRng,
@@ -2441,7 +2441,8 @@ function drawMob(c, m, now){
   const md=(G.DG&&typeof G.DG._md==='function')?G.DG._md:null;
   const rx=Math.round(m.x), ry=Math.round(m.y);
   // Keep Tower hero-to-monster proportions (Hero=1.65x; avoid double-scaling bosses whose SPX.sc is already large)
-  const sc=m.boss?(m.alreadyBoss?1.82:2.12):m.mini?(m.alreadyBoss?1.72:1.92):1.65;
+  const hWorld=G.DG?.visualHeight?.(m)||0;
+  const sc=hWorld?1.65:(m.boss?(m.alreadyBoss?1.82:2.12):m.mini?(m.alreadyBoss?1.72:1.92):1.65);
   c.save();
   if(!m.dead&&(m.boss||m.mini)){
     c.strokeStyle=m.boss?'rgba(255,64,78,0.85)':'rgba(255,180,60,0.8)';
@@ -2455,15 +2456,15 @@ function drawMob(c, m, now){
     c.translate(rx, ry);
     c.scale(sc, sc);
     c.translate(-rx, -ry);
-    const _hp=m.hp;
-    if(!m.dead)m.hp=m.mx; // suppress Tower's inner HP bar so only 1 clean bar is drawn
+    const useLegacy=!G.DG?.visualHeight,_hp=m.hp;
+    if(useLegacy&&!m.dead)m.hp=m.mx; // suppress Tower's inner HP bar so only 1 clean bar is drawn
     try{
       md(c, m, now||performance.now());
-      if(!m.dead&&G.SSE62&&typeof G.SSE62.strike==='function')G.SSE62.strike(c, m, now||performance.now(), RUN.t);
     }catch(e){}finally{
-      m.hp=_hp;
+      if(useLegacy)m.hp=_hp;
     }
     c.restore();
+    try{if(!m.dead&&G.SSE62&&typeof G.SSE62.strike==='function')G.SSE62.strike(c, m, now||performance.now(), RUN.t);}catch(e){}
   }else if(!m.dead){
     c.fillStyle=m.hit>0?'#fff':m.col;
     c.beginPath();c.arc(rx, ry-m.r*0.7, m.r*0.85, 0, Math.PI*2);c.fill();
@@ -2471,7 +2472,7 @@ function drawMob(c, m, now){
   if(!m.dead&&(m.hp<m.mx||m.boss||m.mini)){
     const bw=m.boss?54:m.mini?42:28, bh=m.boss?5:3.5;
     const hEst=Math.round((m.spSc||0.42)*sc*56);
-    const by=ry - Math.max(m.boss?58:m.mini?48:36, Math.min(82, hEst+10));
+    const by=ry - (hWorld?Math.ceil(hWorld*sc+9):Math.max(m.boss?58:m.mini?48:36,Math.min(82,hEst+10)));
     c.fillStyle='rgba(16,8,20,0.9)';
     c.fillRect(rx-bw/2-1, by-1, bw+2, bh+2);
     c.fillStyle=m.boss?'#ff4a5a':m.mini?'#ffaa3a':m.dot>0?'#8adf4a':'#e84a5a';
