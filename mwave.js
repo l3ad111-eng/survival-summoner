@@ -884,7 +884,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 'use strict';
 if(!G.MWAVE||!G.MWAVE.on)return;
 const MW=G.MWAVE;
-MW.ver='2.90.60';
+MW.ver='2.91.10';
 
 const WORLD_W=2800, WORLD_H=2800;
 const REST_ZONE={x:1400,y:1400,r:290};
@@ -1836,6 +1836,58 @@ function applyMobHit(m, target, rawDmg){
   }
 }
 
+// v2.91.10 โปรไฟล์ถอยรักษาระยะ–หันยิงสวนตามนิสัยสำหรับ Monster Wave
+function mwKiteProf(h){
+  const tr=h&&h.tr;
+  if(['berserk','bloodthirst','aggr','brave','fanatic','feral','chaotic','psycho','sadist'].includes(tr))
+    return {tr:.32,id:.58,maxT:.45,ex:2.5,cdMin:.28,sp:.82};
+  if(['coward','paranoid','pacifist','vain','gloomy'].includes(tr))
+    return {tr:.66,id:.88,maxT:1.05,ex:1.1,cdMin:.14,sp:.95};
+  if(['tactician','genius','cunning','calm','cold','manipulator','stoic'].includes(tr))
+    return {tr:.54,id:.82,maxT:.68,ex:1.8,cdMin:.16,sp:.90};
+  return {tr:.46,id:.76,maxT:.75,ex:1.5,cdMin:.18,sp:.88};
+}
+function mwIsFeared(u){
+  if(!u||u.holy)return false;
+  if(u.scared)return true;
+  try{
+    const st=getS();
+    if(u.h&&Array.isArray(u.h.fx)&&st)return u.h.fx.some(x=>x.k==='fear'&&x.u>(st.time||0));
+  }catch(e){}
+  return false;
+}
+function mwStepAway(u,tg,stepDist,maxRange,margin){
+  const dx=u.x-tg.x,dy=u.y-tg.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd,pad=margin||180;
+  const ok=(nx,ny)=>{
+    if(nx<pad||nx>WORLD_W-pad||ny<pad||ny>WORLD_H-pad)return false;
+    if(maxRange&&Math.hypot(nx-tg.x,ny-tg.y)>maxRange)return false;
+    return true;
+  };
+  const go=(nx,ny)=>{
+    const ox=u.x,oy=u.y;
+    u.x=nx;u.y=ny;
+    pushOutProps(u,u.r?u.r*0.65:14);
+    u.x=cl(u.x,pad,WORLD_W-pad);
+    u.y=cl(u.y,pad,WORLD_H-pad);
+    if(Math.hypot(u.x-ox,u.y-oy)>0.2){
+      u.mv=u.r?1:true;
+      u.dir=(u.x-ox)>=0?1:-1;
+      return true;
+    }
+    return false;
+  };
+  if(ok(u.x+ux*stepDist,u.y+uy*stepDist)&&go(u.x+ux*stepDist,u.y+uy*stepDist))return true;
+  const sd=u._ks||(u._ks=Math.random()<.5?1:-1);
+  if(ok(u.x-uy*sd*stepDist,u.y+ux*sd*stepDist)&&go(u.x-uy*sd*stepDist,u.y+ux*sd*stepDist))return true;
+  if(ok(u.x+uy*sd*stepDist,u.y-ux*sd*stepDist)&&go(u.x+uy*sd*stepDist,u.y-ux*sd*stepDist)){u._ks=-sd;return true}
+  if(!maxRange){
+    for(const ang of [0.6,-0.6,1.15,-1.15,2.0,-2.0]){
+      const c=Math.cos(ang),s=Math.sin(ang),nx=u.x+(ux*c-uy*s)*stepDist,ny=u.y+(ux*s+uy*c)*stepDist;
+      if(ok(nx,ny)&&go(nx,ny))return true;
+    }
+  }
+  return false;
+}
 function stepSim(dt){
   if(!RUN||RUN.ended)return;
   RUN.t+=dt;
@@ -2036,14 +2088,26 @@ function stepSim(dt){
       if(dm<bestD){bestD=dm;target=m}
     }
 
-    // Try casting equipped Tower skill first (heal/buff/guard can fire even before target closes in!)
-    if(u.cd<=0 && castHeroSkill(u, target, bestD, stormAtk)){
+    const effRng=(u.rl==='scout'||u.rl==='mage') && RUN.wx==='fog' ? u.rng*0.75 : u.rng;
+    if(target && mwIsFeared(u) && bestD < Math.max(effRng*1.15, 160)){
+      u._kt=0;
+      mwStepAway(u, target, u.spd*1.05*stormSpd*dt, 0, 180);
       continue;
     }
-    if(!target)continue;
 
-    const effRng=(u.rl==='scout'||u.rl==='mage') && RUN.wx==='fog' ? u.rng*0.75 : u.rng;
+    // Try casting equipped Tower skill first (heal/buff/guard can fire even before target closes in!)
+    if(u.cd<=0 && castHeroSkill(u, target, bestD, stormAtk)){
+      u._kt=0;
+      continue;
+    }
+    if(!target){u._kt=0;continue;}
+
+    const isRanged=u.rng>80;
+    const kp=mwKiteProf(u.h);
+    const noKite=u.h&&['berserk','bloodthirst'].includes(u.h.tr)&&u.hp<u.mx*0.5;
+    const estDmg=u.atk*u.atkMul*stormAtk*(u.bf>0?1.2:1)*(u.wineBuff>0?1.1:1);
     if(bestD > effRng + target.r){
+      u._kt=0;
       if(!RUN.rally){
         const ang=Math.atan2(target.y-u.y, target.x-u.x);
         u.x=cl(u.x+Math.cos(ang)*u.spd*stormSpd*dt, 180, WORLD_W-180);
@@ -2053,7 +2117,11 @@ function stepSim(dt){
         pushOutProps(u, 14);
         if(!inRest)u.st=Math.max(0, u.st - 3.2*stDrainMul*dt);
       }
+    }else if(!RUN.rally && isRanged && !noKite && target.hp > estDmg*kp.ex && ((u.cd > kp.cdMin && bestD < effRng*kp.id) || (bestD < effRng*kp.tr && u.cd > 0 && (u._kt||0) < kp.maxT)) && mwStepAway(u, target, u.spd*kp.sp*stormSpd*dt, effRng*0.92 + target.r, 180)){
+      u._kt=(u._kt||0)+dt;
+      if(!inRest)u.st=Math.max(0, u.st - 1.6*stDrainMul*dt);
     }else if(u.cd<=0){
+      u._kt=0;
       u.dir=target.x>=u.x?1:-1;
       u.at=u.ad=0.36; // Exact Tower 6-frame weapon swing!
       u.sw=1;
@@ -2181,15 +2249,13 @@ function stepSim(dt){
       continue;
     }
 
-    // Ranged kiting (identical to Tower: step back when hero is too close while on cooldown)
-    if(m.rng && dm < m.rng*0.45 && m.cd > 0.3 && (m.kt2=(m.kt2||0)+dt) < 5){
-      const dd=dm||1;
-      const spNow=m.sp*0.85*(m.slw>0?0.6:1)*stormSpd*dt;
-      m.x=cl(m.x+(m.x-target.x)/dd*spNow, 140, WORLD_W-140);
-      m.y=cl(m.y+(m.y-target.y)/dd*spNow, 140, WORLD_H-140);
+    // Ranged kiting (v2.91.10: step back within attack range during cooldown, strafe edges, counter-fire when ready or finish-off)
+    const mCanFin=target.hp <= m.atk*1.25;
+    if(m.rng && !mCanFin && dm < m.rng*0.78 && (m.cd > 0.22 || (dm < m.rng*0.45 && m.cd > 0)) && (m.kt2=(m.kt2||0)+dt) < 0.9 && mwStepAway(m, target, m.sp*0.85*(m.slw>0?0.6:1)*stormSpd*dt, m.rng*0.92, 140)){
       m.dir=target.x>=m.x?1:-1;
       m.mv=1;
     }else if(dm > atkRange){
+      m.kt2=0;
       // Approach with slight personal flank offset so mobs encircle instead of single-file stacking
       const flankScale=cl((dm-atkRange)/90, 0, 1);
       const gx=target.x + m.ox*flankScale, gy=target.y + m.oy*flankScale;
