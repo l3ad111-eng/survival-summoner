@@ -1589,9 +1589,11 @@ function skipBreak(){
   startCountdown(RUN.wave+1, 3, false);
 }
 
-function addFloat(x,y,txt,col,sk){
+function addFloat(x,y,txt,col,sk,opt){
   if(!RUN||RUN.fx.length>160)return;
-  RUN.fx.push({ty:'txt',x,y,vy:sk?-22:-28,txt,col:col||'#fff',sk:!!sk,life:sk?1.15:0.85,mx:sk?1.15:0.85});
+  const o=opt||{};
+  const lf=o.life||(sk?1.15:o.crit?1.05:0.85);
+  RUN.fx.push({ty:'txt',x,y,vy:sk?-20:o.crit?-30:-26,txt,col:col||'#fff',sk:!!sk,crit:!!o.crit,big:!!(o.big||o.crit),kind:o.kind||null,life:lf,mx:lf});
 }
 
 // ---------- Hero Support Bag Auto-Use ----------
@@ -2288,7 +2290,7 @@ function damageMob(m, dmg, crit, dk){
   m.hp-=dmg;
   m.hit=0.25;
   if(crit||m.boss||m.mini||Math.random()<0.35){
-    addFloat(m.x+rnd(-8,8),m.y-m.r-12, (crit?'★':'')+fmtK(dmg), crit?'#ffe066':'#fff');
+    addFloat(m.x+rnd(-8,8),m.y-m.r-12, (crit?'★ ':'')+fmtK(dmg), crit?'#ffe066':'#fff', false, {crit:!!crit, big:!!crit});
   }
   if(m.hp<=0&&!m.dead){
     m.hp=0;
@@ -2852,12 +2854,14 @@ function render(now){
       c.beginPath();c.arc(f.x,f.y,f.r*(1.3-p*0.5),0,Math.PI*2);c.fill();
       c.globalAlpha=1;
     }else if(f.ty==='txt'){
-      c.globalAlpha=Math.min(1,p*1.5);
-      c.font=f.sk?'bold 14px sans-serif':'bold 13px sans-serif';
-      c.textAlign='center';
-      c.fillStyle='#000';c.fillText(f.txt,f.x+1.5,f.y+1.5);
-      c.fillStyle=f.col;c.fillText(f.txt,f.x,f.y);
-      c.globalAlpha=1;
+      if(!(G.FCT&&G.FCT.on&&G.FCT.draw(c,{x:f.x,y:f.y,text:f.txt,col:f.col,p:1-p,size:f.sk?13.5:f.crit?17:14,rise:0,sk:!!f.sk,crit:!!f.crit,big:!!f.big,kind:f.kind}))){
+        c.globalAlpha=Math.min(1,p*1.5);
+        c.font=f.sk?'bold 14px sans-serif':'bold 13px sans-serif';
+        c.textAlign='center';
+        c.fillStyle='#000';c.fillText(f.txt,f.x+1.5,f.y+1.5);
+        c.fillStyle=f.col;c.fillText(f.txt,f.x,f.y);
+        c.globalAlpha=1;
+      }
     }
   }
 
