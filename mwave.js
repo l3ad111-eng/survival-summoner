@@ -1821,7 +1821,7 @@ function applyMobHit(m, target, rawDmg){
   try{if(window.DGSFX&&typeof DGSFX.hurt==='function')DGSFX.hurt(target,dmg,m)}catch(e){}
   if(m.poi&&Math.random()<0.28)target.poi=Math.max(target.poi||0,5);
   if(m.burn&&Math.random()<0.25)target.bld=Math.max(target.bld||0,4);
-  addFloat(target.x,target.y-24,`-${fmtK(dmg)}`,'#ff7a84');
+  addFloat(target.x,target.y-24,`-${fmtK(dmg)}`,'#ff7a84',false,{kind:'hdmg'});
   if(target.hp<=0&&target.htFx&&target.htFx.revive>0&&!target.htRevived){
     target.htRevived=true;
     target.hp=Math.max(1,Math.round(target.mx*Math.min(0.6,Math.max(0.25,target.htFx.revive))));
@@ -2061,7 +2061,7 @@ function stepSim(dt){
       if(!inRest)u.st=Math.max(0, u.st - 3.8*stDrainMul);
 
       if((u.rl==='scout'||u.rl==='mage') && RUN.wx==='rain' && Math.random()<0.18){
-        addFloat(target.x,target.y-18,'พลาด!','#a8c4e8');
+        addFloat(target.x,target.y-18,'พลาด!','#a8c4e8',false,{kind:'miss'});
       }else{
         let dmg=u.atk*u.atkMul*stormAtk*(u.bf>0?1.2:1)*(u.wineBuff>0?1.1:1)*rnd(0.9,1.12);
         if(RUN.wx==='fog'&&u.race==='beast')dmg*=1.12;
