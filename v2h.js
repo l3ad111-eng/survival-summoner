@@ -739,7 +739,7 @@ const cutPairs={
  f:{short:'f_bob',spiky:'f_windswept',undercut:'f_halfup',mohawk:'f_windswept',sidecut:'f_sidetail',wolf:'f_layered',topknot:'f_buns',shaved:'f_bob',curtain:'f_straightbang',slick:'f_lowtie',dread:'f_braid',shaggy:'f_layered',crew:'f_bob',bowl:'f_bob',superspiky:'f_windswept',sideswept:'f_hairpin',samuraitail:'f_hipony',afro:'f_curly',pompadour:'f_halfup'}
 };
 function hairOf(L,id){
- if(L.dgn||L.kid)return legacyHair(L,id);
+ if(!L.dgn&&L.kid)return legacyHair(L,id);
  const hs=typeof L.hs==='string'?L.hs:'short';
  const known=v=>typeof v==='string'&&Object.prototype.hasOwnProperty.call(DATA.hair,v);
  const v=known(L.hv)?L.hv:known(hs)?hs:null;
@@ -777,7 +777,19 @@ function armorOf(h,L){const it=itm(h.eqp&&h.eqp.a);if(it&&it.n){if(ANAME[it.n])r
  return DATA.armor.base_linen?'base_linen':'base_tunic'}// 2.41.0 ไม่ใส่เกราะ = ชุดเริ่มต้นตาม asset (ทูนิกลินิน คาดเอวแดง กางเกง รองเท้าหนัง) ทุกตัว
 function weaponOf(h){if(h._demo93)return "d_"+h.wp+"_"+(h.wv|0)+"_0";const it=itm(h.eqp&&h.eqp.w);if(!it){const wt=h.wp;if(!wt||typeof wt!=='string')return null;const gl=h.wgl!=null&&h.wgl>=0?h.wgl|0:-1,wv=(h.wv|0)%3;
   if(gl>=0&&DATA.wi['g_'+wt+'_'+gl])return'g_'+wt+'_'+gl;return DATA.wi['d_'+wt+'_'+wv+'_0']?'d_'+wt+'_'+wv+'_0':null}return WNAME[it.n]||WGAME[it.wt+'|'+it.wv+'|'+it.g]||(DATA.wi['d_'+it.wt+'_'+(it.wv|0)+'_'+(it.g|0)]?'d_'+it.wt+'_'+(it.wv|0)+'_'+(it.g|0):null)}
-function specOf(h){if(h._npc)return npcSpec(h);const L=h.look||{},id=+(L.dgn&&L.nid?L.nid:h.id)||0,HX=hairOf(L,id),sx=HX[0];
+// Use the hero rig and motion cache. Only the drawing spec is changed, never inventory.
+function npcArt07(sp,rank,base,trim){
+ sp.art=4;sp.cover=true;sp.rank=rank;sp.hrank=rank;
+ sp.equipped=!!DATA.armor[sp.ar];
+ sp.npcDye=[okHex(base)||'#655145',okHex(trim)||(rank>1?'#c2a16a':'#aa8764')];
+ return sp
+}
+function specOf(h){if(h._npc){
+  const sp=npcSpec(h);
+  if(!artOn)return sp;
+  const auc=sp.ar==='npc_auction',bm=sp.ar==='npc_bmarket';
+  return npcArt07({...sp},auc?6:bm?5:h.wp?3:1,auc?'#741f38':bm?'#342242':sp.tint,auc?'#f6c662':bm?'#b377df':null)
+ }const L=h.look||{},id=+(L.dgn&&L.nid?L.nid:h.id)||0,HX=hairOf(L,id),sx=HX[0];
  const bq=hash(id,5),E40=DATA.eyes40[sx];let ey=0;try{const P=G.PXGAME&&G.PXGAME.pxSpec&&G.PXGAME.pxSpec(h,{});if(P&&P.eyes!=null)ey=P.eyes|0}catch(e){}if(L.ey&&E40&&E40.names.indexOf(L.ey)>=0&&!(L.ac==='eyepatch'||L.mk==='scar'))ey=E40.names.indexOf(L.ey);
  const MO={smile:'smile',smirk:'smirk',grin:'grin',fang:'grin',frown:'frown',open:'open'},fq=hash(id,13);
  const sp={sx,bd:bq<.25?'slim':bq<.75?'normal':'broad',ey:cl(ey,0,39),mo:MO[L.mo]||(sx==='f'?'soft':'line'),fh:sx==='m'?(fq<5/9?'none':['stubble','mustache','beard','goatee'][Math.floor((fq-5/9)/(4/9)*4)%4]):'none',hd:['round','oval','heart','square'][Math.floor(hash(id,7)*4)],hair:HX[1],sk:okHex(L.sk)||'#e7c09c',hc:okHex(L.hc)||'#2a2230',ec:okHex(L.ec)||'#5fb3ff',ar:armorOf(h,L),w:weaponOf(h),race:null};
@@ -793,6 +805,11 @@ function specOf(h){if(h._npc)return npcSpec(h);const L=h.look||{},id=+(L.dgn&&L.
  sp.ec2=okHex(L.ec2);sp.equipped=!!itm(h.eqp&&h.eqp.a);
  if(L.kid)sp.fh='none';
  const _hd=itm(h.eqp&&h.eqp.hd);if(_hd&&_hd.n&&HNAME[_hd.n])sp.ac=HNAME[_hd.n];
+ if(artOn&&L.dgn){
+  const rank=L.kid?0:L.ar?({knight:6,priest:4,coat:5,robe:5,cloak:4,leather:3}[L.ot]||3):L.ot==='plate'?3:1;
+  if(!DATA.armor[sp.ar])sp.ar='base_tunic';
+  return npcArt07(sp,rank,L.cl?.[0],L.cl?.[1])
+ }
  if(artOn&&!L.dgn&&!L.kid&&!h.kid&&!h.child&&!h.isChild&&!L.child&&!L.isChild){
   sp.art=4;
   const ar=itm(h.eqp?.a),ad=DATA.armor[sp.ar],grade=ad?.g;
@@ -815,7 +832,7 @@ const MERCH={
 function merchOf(o){if(!o||o.name&&o.name!=='พ่อค้าประมูล'&&o.name!=='พ่อค้าตลาดมืด')return null;const c=String(o.col||'').toLowerCase();
  if(!o.hood&&c==='#5a3a14')return MERCH.auc;if(o.hood&&(c==='#2a1838'||c==='#24142e'))return MERCH.bm;return null}
 function npcSpec(h){if(h._npc.sp)return h._npc.sp;const N=h._npc,L=h.look,id=h.id,sx=hash(id,3)<.35?'f':'m',bq=hash(id,5);
- return{sx,bd:bq<.25?'slim':bq<.75?'normal':'broad',ey:0,mo:sx==='f'?'soft':'line',fh:sx==='m'&&hash(id,13)<.4?'beard':'none',hd:['round','oval','heart','square'][Math.floor(hash(id,7)*4)],hair:HM[sx][L.hs]||'m_short',sk:L.sk,hc:L.hc,ec:L.ec,
+ return{sx,bd:bq<.25?'slim':bq<.75?'normal':'broad',ey:0,mo:sx==='f'?'soft':'line',fh:sx==='m'&&hash(id,13)<.4?'beard':'none',hd:['round','oval','heart','square'][Math.floor(hash(id,7)*4)],hair:hairOf({...L,sx},id)[1],sk:L.sk,hc:L.hc,ec:L.ec,
   ar:N.hood?'base_cape_l':h.wp?'drop_plate_01':'base_tunic',ac:N.hood?'hood':null,w:weaponOf(h),race:null,tint:N.col}}
 // ---------- ประกอบร่าง ----------
 const REFS=skinPal('#e7c09c');
@@ -1422,7 +1439,7 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
  // Equipment is keyed by the item, never rolled on entering a scene. The cape,
  // wing layers and all grip pivots come from the actual equipment and rig.
  function dress(){
-  const key=sp.ar,def=DATA.armor[key],type=def.at||(/cyclops|deathlord|dracolich|tarmor/.test(key)?'plate':/goblin|narmor/.test(key)?'leather':/abyss|lucifer/.test(key)?'cloak':'robe');
+  const key=sp.ar,def=DATA.armor[key],type=sp.npcDye&&key==='npc_bmarket'?'cloak':sp.npcDye&&key==='npc_auction'?'robe':def.at||(/cyclops|deathlord|dracolich|tarmor/.test(key)?'plate':/goblin|narmor/.test(key)?'leather':/abyss|lucifer/.test(key)?'cloak':'robe');
   const metal=type==='plate',leather=type==='leather',robe=type==='robe',cloak=type==='cloak';
   const variant=Array.from(key).reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0);
   const cut=variant%3;
@@ -1461,7 +1478,7 @@ function heroArt(S,sp,v,RG,bp,fp,mkSp){
     gearColors.set(front,sw)
    }
   }
-  const [base,second]=night?['#442340','#eab870']:rough?[mix(sw?.[0]||'#675042','#56433b',.34),'#91745b']:sw||['#575374','#dea771'];
+  const [base,second]=sp.npcDye?sp.npcDye:night?['#442340','#eab870']:rough?[mix(sw?.[0]||'#675042','#56433b',.34),'#91745b']:sw||['#575374','#dea771'];
   const line='#251723',D=mix(base,ink,.68),M=mix(base,ink,.33),C=mix(base,'#ece0d1',.095),L=mix(base,'#fff1d4',metal?.55:.3);
   const G=mix(second,'#ffd795',.27),F=mix(G,paper,.53),E=mix(second,line,.44),belt='#492d36';
   const gem=rough?M:night?'#fb386b':rank===10?'#73f2ec':sp.ec,glo=mix(gem,paper,.66),X=side?57:56;
@@ -2439,8 +2456,8 @@ chibi=function(c,x,y,s,h,o){o=o||{};if(!h&&(o.col||o.hood)&&!G.PX_OFF&&FAIL<=200
   blit(c,F.cv,xx,y,k,F.d||d);if(FL>0){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=FL*.8;blit(c,F.cv,xx,y,k,F.d||d);c.restore()}
   if(o.pose&&!side()&&G.PXPROP&&G.PXPROP[o.pose])try{G.PXPROP[o.pose](c,xx,y,22*s/55,d,now,h,pfi(o.pose,now,h))}catch(e){}
   if(ur&&typeof urFront==='function')try{urFront(c,xx,y,s,h,now,o)}catch(e){}
-  const clearHead=artOn&&!h._npc&&!h.look.dgn&&!h.look.kid&&!o.lie&&!o.dead&&F.top>40;
-  const gap=clearHead?(/^(witchhat|wizhat|tophat|kabuto)$/.test(h.look.ac)||h.look.rk==='b_rabbit'?31:/^d_hcurve/.test(h.look.rk)?24:11):0;
+  const clearHead=artOn&&(!h.look.kid||h.look.dgn)&&!o.lie&&!o.dead&&F.top>40;
+  const gap=clearHead?(/^(witchhat|wizhat|tophat|kabuto)$/.test(h._npc?.sp?.ac||h.look.ac)||h.look.rk==='b_rabbit'?31:/^d_hcurve/.test(h.look.rk)?24:11):0;
   nameTag(c,h,o,x,y-(F.top+gap)*k);READY=true;return}
  catch(e){FAIL++;try{BAD.add(h)}catch(x){}if(FAIL<6)console.warn('v2h',e);return _ch.apply(this,arguments)}};
 // ท่าตายในฉากต่อสู้/การ์ดตาย (แทนท่าตายพิกเซลเดิม · ชนิดการตายเดิมครบ)
@@ -2590,7 +2607,7 @@ function relic92(key,view,sp){
  const type=z?headSets92[z-1][+(m[2]==='b')]:key,rank=sp.hrank??tier?.g??(z?Math.min(10,z>>1):4);
  const side=view==='side',back=view==='back',x=side?8:0,K='#1c1422',W='#fff0c9',A=rank<2?'#a68a68':dye.g||'#e7b765';
  const metal=/^(helm|kabuto|lamp|ram|great|oath|rivet|plume|glass|scorpion|valkyrie|wolf|dragon|blood)$/.test(type);
- const B=dye.m||({hood:'#644164',witchhat:'#4e3867',wizhat:'#303856',straw:'#bd8652',ngob:'#a57549',mushroom:'#b3404f',beret:'#9c3942',wrap:'#b1977a',chefhat:'#d4c3a7',trapper:'#754639',bandana:'#96333b',turban:'#78466c',sailorcap:'#948c82',mitre:'#d7baa0',cowboy:'#6e4434',beanie:'#4c6775',feather:'#315257',shako:'#71353c',cap:'#426053',scarf:'#93283d',veil:'#8b6f9b'}[type]||(metal?'#61657c':'#413449'));
+ const B=sp.npcDye&&(sp.acol?.c||(/^(hood|scarf|bandana|helm)$/.test(type)?sp.npcDye[0]:null))||dye.m||({hood:'#644164',witchhat:'#4e3867',wizhat:'#303856',straw:'#bd8652',ngob:'#a57549',mushroom:'#b3404f',beret:'#9c3942',wrap:'#b1977a',chefhat:'#d4c3a7',trapper:'#754639',bandana:'#96333b',turban:'#78466c',sailorcap:'#948c82',mitre:'#d7baa0',cowboy:'#6e4434',beanie:'#4c6775',feather:'#315257',shako:'#71353c',cap:'#426053',scarf:'#93283d',veil:'#8b6f9b'}[type]||(metal?'#61657c':'#413449'));
  const mix=(a,b,n)=>'#'+hexRGB(a).map((v,i)=>Math.round(v+(hexRGB(b)[i]-v)*n).toString(16).padStart(2,'0')).join('');
  const L=dye.l||mix(B,W,.43),D=mix(B,K,.56),E=mix(A,K,.48),J=dye.a||(/moon|halo|circlet|wiz|witch|glass/.test(type)?'#5ce0d9':'#d54257');
  const pal={k:K,d:D,m:B,l:L,g:A,a:E,w:W,j:J,b:'#b57753',r:'#ac3543'};
@@ -2756,7 +2773,7 @@ function relic92(key,view,sp){
 G.V2H.hatSprite92=k=>artOn&&relic92(k,'front',{});
 
 function buildAcc(S,V,view,sp){const L=[];if(sp.ac&&ACK[sp.ac]){const fn=ACC[ACK[sp.ac]];const s=(sp.art&&relic92(sp.ac,view,sp))||accSprite(fn,{sp:S,an:V.an},view,sp.ac==='catears'?sp.hc:sp.acol);if(s)L.push(s)}
- if(sp.ac2&&ACK[sp.ac2]){const s=accSprite(ACC[ACK[sp.ac2]],{sp:S,an:V.an},view,sp.acol2);if(s)L.push(s)}
+ if(sp.ac2&&ACK[sp.ac2]){const s=(sp.npcDye&&relic92(sp.ac2,view,sp))||accSprite(ACC[ACK[sp.ac2]],{sp:S,an:V.an},view,sp.acol2);if(s)L.push(s)}
  if(sp.mk2&&MKK[sp.mk2]){const s=accSprite(ACC[MKK[sp.mk2]],{sp:S,an:V.an},view);if(s)L.push(s)}return L}
 // ---- อาวุธที่ยังวาดด้วยตัววาดเก่า (มอนสเตอร์ โครงกระดูก อัศวิน ฯลฯ): ใช้ภาพอาวุธ v2 ขนาดเท่าของเดิม จุดจับเดิม ----
 try{const _wpn=wpn,OL={sword:14,dagger:9,spear:17,axe:14,hammer:14,bow:15,staff:17,fist:6,gun:12,scythe:16,whip:12,tome:7,shield:9};
