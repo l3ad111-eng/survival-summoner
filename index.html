@@ -26668,6 +26668,15 @@ if(G.COL22_ON!==false&&!/[?&]col22=0/.test(location.search)&&(()=>{try{return lo
  fish:{n:'ปลา',i:'🐟',bn:'HP ฮีโร่',st:.5,how:'ตกปลาชนิดใหม่ที่บึงตกปลามิติ'}});
 const CK=Object.keys(CATS);
 let CAT=null;
+const EQGRP=[
+ ['tw','🗼 หอคอย','ดรอปเฉพาะโซนในหอคอยเนื้อเรื่อง 200 ชั้น (20 โซน · 40 เซ็ต)'],
+ ['gen','⚔️ ทั่วไป','ดรอปทั่วไป · ตีที่โรงตีเหล็ก · ร้านค้า · กวาดชั้น'],
+ ['ga','🎰 กาชา','สุ่มจากตู้อาวุธ · ตู้เกราะ · ตู้เครื่องประดับ'],
+ ['rd','👑 Raid Boss','รางวัลพิเศษจากบอสเรดทั้ง 7 ตน (เกรด F–SSS)'],
+ ['leg','🌀 มิติ','หลอมจากวัสดุมิติชั้นนอกในโรงตีเหล็ก'],
+ ['c63','🩸 ต้องสาป','หลอมด้วยเศษคำสาปในกระดานล่าค่าหัว']
+];
+const eqGrpOf=e=>!e?'gen':(e.grp||(e.tw?'tw':'gen'));
 function buildCat(){const C={mon:[],mat:[],dish:[],farm:[]};for(const k of CK)C[k]=C[k]||[];try{if(G.COL22CAT)G.COL22CAT(C)}catch(e){}
  // มอนสเตอร์: แยกตาม "สายพันธุ์" (รูปร่าง) — ใช้ชั้นแรกที่พบเป็นตัวกำหนดเกรด
  const M={},put=(x,f,kind)=>{if(!x||!x[1])return;const e=M[x[1]];if(e&&(e.f<f||(e.f===f&&e.kind==='n')))return;M[x[1]]={k:x[1],n:x[0],col:x[2]||'#8a6aa8',f,kind}};
@@ -26682,7 +26691,9 @@ function buildCat(){const C={mon:[],mat:[],dish:[],farm:[]};for(const k of CK)C[
  const FI=G.FMINFO;if(FI){FI.AN.forEach((a,i)=>C.farm.push({k:'a_'+a.k,n:a.n,g:FI.GRD[i]|0,p:a.p,ty:'สัตว์'}));FI.CR.forEach((c,i)=>C.farm.push({k:'c_'+c.k,n:c.n,g:FI.GRD[i]|0,p:c.p,ty:'พืช'}))}
  for(const c of CK){C[c].sort((a,b)=>a.g-b.g||String(a.n).localeCompare(String(b.n),'th'));C[c].by={};for(const e of C[c])C[c].by[e.k]=e}
  return C}
-const cat=()=>{if(!CAT||!CAT.mon.length||!CAT.farm.length)CAT=buildCat();return CAT};
+const catVer=()=>[!!(G.COL22CAT&&G.COL22CAT._tweq),!!(G.TWEQ&&Object.keys(G.TWEQ.ZONES||{}).length>=20),!!G.M51_LEG,!!(G.SS63C&&G.SS63C.CATALOG),!!(G.WPN2&&G.WPN2.NT),typeof RBOSS!=='undefined'?Object.keys(RBOSS).length:0].join('|');
+const cat=()=>{const v=catVer();if(!CAT||!CAT.mon.length||!CAT.farm.length||CAT._v!==v){CAT=buildCat();CAT._v=v;BT=0}return CAT};
+G.COL_RESET=()=>{CAT=null;BT=0};
 const CS=()=>S.col;
 let MSET=null,MSRC=null;const mset=()=>{const c=CS();if(!c)return new Set();if(MSRC!==c){MSRC=c;MSET=new Set((c.m||'').split(' ').filter(Boolean))}return MSET};
 const has=(ct,k)=>{const c=CS();if(!c)return false;if(ct==='mon')return mset().has(k);return!!(c[ct]&&c[ct][k])};
@@ -26698,11 +26709,11 @@ function award(acc){if(!acc.length)return;let gm=0;for(const[ct,e]of acc)gm+=GEM
  try{toast(t);log(t+(acc.length>1?' · '+acc.slice(0,6).map(x=>x[1].n).join(', ')+(acc.length>6?'…':''):''))}catch(e){}
  try{hdr()}catch(e){}chkMs(false)}
 function chkMs(quiet){const c=CS();if(!c)return;c.ms=c.ms||{};BT=0;for(const ct of CK){const m=msOf(ct),o=c.ms[ct]|0;if(m>o){c.ms[ct]=m;if(!quiet){const C=CATS[ct],t=`🏅 สมุดสะสม${C.n} ครบ ${MSP[m-1]*100}% · ${C.bn} +${+(C.st*m).toFixed(2)}%`;try{toast(t);log(t);sfx('lv')}catch(e){}}}}}
-function scan(quiet){const c=CS();if(!c)return;const acc=[];
+function scan(quiet,force){const c=CS();if(!c)return;const acc=[];
  for(const k in S.mats||{})if(S.mats[k]>0)mark('mat',k,quiet,acc);
  for(const k in S.foods||{})if(S.foods[k]>0)mark('dish',String(k).split('|')[0],quiet,acc);
  const FI=G.FMINFO;if(FI&&S.farm){const f=S.farm;for(const a of f.an||[]){const x=FI.AN[a.t];if(x)mark('farm','a_'+x.k,quiet,acc)}for(const p of f.pl||[]){if(p.c==null)continue;const x=FI.CR[p.c];if(x)mark('farm','c_'+x.k,quiet,acc)}}
- try{if(G.COL22SCAN)G.COL22SCAN((ct,x)=>mark(ct,x,quiet,acc))}catch(e){}
+ try{if(G.COL22SCAN)G.COL22SCAN((ct,x)=>mark(ct,x,quiet,acc),!!force)}catch(e){}
  if(quiet)chkMs(true);else award(acc)}
 G.COLg=(ct,k)=>{try{const C=cat()[ct],e=C&&C.by[k];return e?e.g:null}catch(x){return null}};
 G.COLsum=function(){let n=0,t=0;for(const c of CK){const[a,b]=cnt(c);n+=a;t+=b}return{n,t}};
@@ -26715,7 +26726,7 @@ setInterval(()=>{try{if(typeof scr==='undefined'||scr!=='game')return;if(ensure(
 {const _g=gainXp;gainXp=function(h,n){return _g.call(this,h,(+n||0)*COLB('mon'))}}
 {const _a=addSts;addSts=function(h,k,days){if(/^meal_/.test(k||''))days*=COLB('dish');return _a.call(this,h,k,days)}}
 // ---------- หน้าจอสมุดสะสม
-const CO={t:'mon',g:-1};
+const CO={t:'mon',g:-1,eqs:'tw',eqz:0};
 function thumb(ct,e,known){if(G.COL22TH&&!/^(mon|mat|dish|farm)$/.test(ct)){const r=G.COL22TH(ct,e,known);if(r!=null)return r}const ic=k=>{try{return PXEC.ico(k,34)}catch(x){return''}};
  if(ct==='mon')return`<canvas width="64" height="56" data-mk="${e.k}" data-kn="${known?1:0}"></canvas>`;
  if(ct==='farm')return`<span class="cbi">${ic(e.p)}</span>`;return`<span class="cbi">${ic(e.k)}</span>`}
@@ -26728,21 +26739,42 @@ function drawMon(cv){if(cv._d)return;cv._d=1;const e=cat().mon.by[cv.dataset.mk]
  t.drawImage(o,x0,y0,w,h,(cv.width-w*k)/2,cv.height-2-h*k,w*k,h*k)}
 function lazy(){const box=document.querySelector('#sheet .cbg');if(!box)return;const L=[...box.querySelectorAll('canvas[data-mk]')];
  if(!('IntersectionObserver' in G)){L.forEach(drawMon);return}const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){drawMon(x.target);io.unobserve(x.target)}},{root:null,rootMargin:'120px'});L.forEach(c=>io.observe(c))}
-G.COLopen=function(t,g){if(!ensure())return;scan(false);if(t)CO.t=t;if(g!=null)CO.g=g;const C=cat(),ct=CO.t,CT=CATS[ct],[n,tot]=cnt(ct),ms=msOf(ct);
+G.COLopen=function(t,g,eqs,eqz){if(!ensure())return;scan(false,true);if(t){CO.t=t;if(g==null)CO.g=-1}if(eqs){CO.eqs=eqs;CO.g=-1;CO.eqz=0}if(eqz!=null)CO.eqz=+eqz||0;if(g!=null)CO.g=g;const C=cat(),ct=CO.t,CT=CATS[ct],[n,tot]=cnt(ct),ms=msOf(ct);
  const tabs=CK.map(k=>{const[a,b]=cnt(k);return`<button class="btn s ${k===ct?'':'g'}" onclick="COLopen('${k}')">${CATS[k].i} ${CATS[k].n}<br><small>${a}/${b}</small></button>`}).join('');
  const mrow=MSP.map((p,i)=>{const ok=i<ms,need=Math.ceil(tot*p);return`<span class="cbm ${ok?'on':''}"><b>${p*100}%</b><small>${ok?'✅':need+' ชนิด'}</small><small>+${+(CT.st*(i+1)).toFixed(2)}%</small></span>`}).join('');
- const gcnt={};for(const e of C[ct])gcnt[e.g]=(gcnt[e.g]||0)+1;
- const gf=`<div class="cbf"><button class="${CO.g<0?'on':''}" onclick="COLopen(null,-1)">ทั้งหมด</button>${Object.keys(gcnt).map(Number).sort((a,b)=>a-b).map(g=>`<button class="${CO.g===g?'on':''}" style="color:${window.COLGC?COLGC(ct,g):GCL[g]}" onclick="COLopen(null,${g})">${window.COLGN?COLGN(ct,g):GN[g]}</button>`).join('')}</div>`;
- const L=C[ct].filter(e=>CO.g<0||e.g===CO.g);
+ let eqBar='',eqInfo='',zoneBar='',baseL=C[ct];
+ if(ct==='eq'){
+  const gStat={};for(const [gk] of EQGRP)gStat[gk]=[0,0];
+  for(const e of C.eq){const gk=eqGrpOf(e);if(!gStat[gk])gStat[gk]=[0,0];gStat[gk][1]++;if(has('eq',e.k))gStat[gk][0]++}
+  if(!gStat[CO.eqs]||!gStat[CO.eqs][1])CO.eqs=(EQGRP.find(([gk])=>gStat[gk]&&gStat[gk][1]>0)||['gen'])[0];
+  eqBar=`<div class="cbeq">${EQGRP.map(([gk,lb])=>{const[a,b]=gStat[gk]||[0,0];return`<button class="${CO.eqs===gk?'on':''}" onclick="COLopen('eq',-1,'${gk}',0)">${lb}<small>${a}/${b}</small></button>`}).join('')}</div>`;
+  const curG=EQGRP.find(x=>x[0]===CO.eqs)||EQGRP[0],[ga,gb]=gStat[CO.eqs]||[0,0];
+  eqInfo=`<div class="cbsub"><span><b>${curG[1]}</b> ${ga}/${gb} ชิ้น</span><span class="lg" style="margin:0;font-size:11px">${curG[2]}</span></div>`;
+  baseL=C.eq.filter(e=>eqGrpOf(e)===CO.eqs);
+  if(CO.eqs==='tw'){
+   const zMap={};for(const e of baseL){const zn=e.twZ|0;if(!zn)continue;if(!zMap[zn])zMap[zn]={n:e.zNm||('โซน '+zn),a:0,b:0};zMap[zn].b++;if(has('eq',e.k))zMap[zn].a++}
+   const zKeys=Object.keys(zMap).map(Number).sort((a,b)=>a-b);
+   if(zKeys.length){
+    zoneBar=`<select class="cbz" onchange="COLopen('eq',null,'tw',+this.value)"><option value="0"${!CO.eqz?' selected':''}>🗼 ทุกโซนหอคอย (${ga}/${gb} ชิ้น)</option>${zKeys.map(zn=>{const flA=(zn-1)*10+1,flB=zn*10,z=zMap[zn];return`<option value="${zn}"${CO.eqz===zn?' selected':''}>โซน ${zn} · ${esc3(z.n)} (ชั้น ${flA}–${flB}) — ${z.a}/${z.b}</option>`}).join('')}</select>`;
+    if(CO.eqz)baseL=baseL.filter(e=>(e.twZ|0)===CO.eqz);
+   }
+  }
+ }
+ const gcnt={};for(const e of baseL)gcnt[e.g]=(gcnt[e.g]||0)+1;
+ if(CO.g>=0&&!gcnt[CO.g])CO.g=-1;
+ const gf=`<div class="cbf"><button class="${CO.g<0?'on':''}" onclick="COLopen(null,-1)">ทั้งหมด (${baseL.length})</button>${Object.keys(gcnt).map(Number).sort((a,b)=>a-b).map(g=>`<button class="${CO.g===g?'on':''}" style="color:${window.COLGC?COLGC(ct,g):GCL[g]}" onclick="COLopen(null,${g})">${window.COLGN?COLGN(ct,g):GN[g]}</button>`).join('')}</div>`;
+ const L=baseL.filter(e=>CO.g<0||e.g===CO.g);
  const cells=L.map(e=>{const kn=has(ct,e.k);return`<button class="cbc ${kn?'':'lk'}" style="border-color:${window.COLGC?COLGC(ct,e.g):GCL[e.g]}" onclick="COLinfo('${ct}','${e.k}')">${thumb(ct,e,kn)}<span class="cbn">${kn?esc3(e.n):'???'}</span><span class="cbg2" style="background:${window.COLGC?COLGC(ct,e.g):GCL[e.g]}">${window.COLGN?COLGN(ct,e.g):GN[e.g]}</span></button>`}).join('');
  openSheet(shead('📖 สมุดสะสม')+`<div class="cbt">${tabs}</div>
  <div class="card" style="margin:6px 0"><div class="row"><b>${CT.i} ${CT.n} ${n}/${tot}</b><span class="lg">${tot?Math.floor(n/tot*100):0}%</span></div><div class="cbbar"><i style="width:${tot?n/tot*100:0}%"></i></div>
  <p class="lg" style="margin:4px 0">วิธีเพิ่ม: ${CT.how} · ค้นพบครั้งแรกได้เพชร ${window.COLGEM?COLGEM(ct):'F–C 1 · B–A 2 · S 3 · SS 5 · SSS 8 · SSS+ 12 · EX 20'}</p>
- <div class="cbms">${mrow}</div><p style="margin:4px 0 0;font-size:13px">โบนัสตอนนี้: <b style="color:#ffd27a">${CT.bn} +${+(CT.st*ms).toFixed(2)}%</b></p></div>${gf}
+ <div class="cbms">${mrow}</div><p style="margin:4px 0 0;font-size:13px">โบนัสตอนนี้: <b style="color:#ffd27a">${CT.bn} +${+(CT.st*ms).toFixed(2)}%</b></p></div>${eqBar}${eqInfo}${zoneBar}${gf}
  <div class="cbg">${cells||'<p class="lg">ไม่มีรายการ</p>'}</div>`);setTimeout(lazy,30)};
-G.COLinfo=function(ct,k){const e=cat()[ct].by[k];if(!e)return;const kn=has(ct,k);if(!kn)return toast(`❔ ยังไม่พบ (${window.COLGN?COLGN(ct,e.g):GN[e.g]}) · ${CATS[ct].how}`);
+G.COLinfo=function(ct,k){const e=cat()[ct].by[k];if(!e)return;const kn=has(ct,k);const gTx=window.COLGN?COLGN(ct,e.g):GN[e.g];
+ if(!kn)return toast(`❔ ยังไม่พบ (${gTx}) · ${e.how||CATS[ct].how}`);
  if(ct==='mat'&&G.m51_mInfo)return m51_mInfo(k);
- let t=`${e.n} · เกรด ${window.COLGN?COLGN(ct,e.g):GN[e.g]}`;if(ct==='mon')t+=String(e.k).slice(0,2)==='t_'?` · หอคอยเนื้อเรื่อง ชั้น ${e.f}${e.kind==='boss'?' (บอส)':''}`:e.f>2000?' · มิติพิเศษ':` · พบครั้งแรกแถวหอคอยชั้น ${e.f}${e.kind==='boss'?' (บอส)':''}`;
+ let t=`${e.n} · เกรด ${gTx}`;if(ct==='mon')t+=String(e.k).slice(0,2)==='t_'?` · หอคอยเนื้อเรื่อง ชั้น ${e.f}${e.kind==='boss'?' (บอส)':''}`:e.f>2000?' · มิติพิเศษ':` · พบครั้งแรกแถวหอคอยชั้น ${e.f}${e.kind==='boss'?' (บอส)':''}`;
+ if(ct==='eq'&&e.how)t+=` · ${e.how}`;
  if(ct==='dish'){try{t+=' · วัตถุดิบ: '+Object.entries(e.ing).map(([a,b])=>((PXMAT.MATS[a]||{}).n||a)+'×'+b).join(' ')}catch(x){}}
  if(ct==='farm')t+=' · '+e.ty;toast(t)};
 try{if(G.UI2&&UI2.FEAT){UI2.FEAT.col={n:'สมุดสะสม',i:'book2',go:()=>COLopen(),kw:'สะสม คอลเลกชัน collection มอนสเตอร์ วัสดุ อาหาร ฟาร์ม สมุด โบนัส'};const g=UI2.GRP&&UI2.GRP.find(x=>x.id==='home');if(g&&!g.f.includes('col'))g.f.push('col')}}catch(e){}
@@ -26820,6 +26852,14 @@ G.admEcon=async function(days){if(typeof NET==='undefined'||!NET.owner)return to
 // ---------- CSS
 const st=document.createElement('style');st.textContent=`
 .cbt{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.cbt .btn{padding:5px 2px;font-size:12px;line-height:1.2}.cbt small{opacity:.8}
+.cbeq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0 4px}
+@media(min-width:560px){.cbeq{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.cbeq button{background:#181222;border:1px solid #493954;border-radius:5px;color:#d6c8e0;font:700 11.5px/1.25 var(--fh,sans-serif);padding:5px 4px;cursor:pointer;text-align:center}
+.cbeq button small{display:block;font:600 10px/1.15 var(--fb,sans-serif);opacity:.85;margin-top:2px;font-variant-numeric:tabular-nums}
+.cbeq button.on{background:linear-gradient(180deg,#6c3146,#3d1a2c);border-color:#ffd27a;color:#fff2d0;box-shadow:inset 0 1px 0 rgba(255,228,170,.24)}
+.cbsub{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:4px 0;padding:5px 8px;border-radius:5px;background:rgba(16,12,24,.78);border:1px solid #3c2f48;font-size:12px;color:#d8cce2}
+.cbsub b{color:#ffd27a}
+.cbz{width:100%;margin:4px 0;padding:5px 8px;background:#16111e;border:1px solid #4d3c56;border-radius:5px;color:#f0e5d2;font:600 12px var(--fb,sans-serif)}
 .cbbar{height:8px;background:#1a1420;border:1px solid #3a2e40;margin:5px 0}.cbbar i{display:block;height:100%;background:linear-gradient(90deg,#8a5ae0,#ffd27a)}
 .cbms{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.cbm{display:flex;flex-direction:column;align-items:center;border:1px solid #3a2e40;padding:3px;font-size:12px;opacity:.6}.cbm.on{opacity:1;border-color:#ffd27a;color:#ffd27a}.cbm small{font-size:10.5px}
 .cbf{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}.cbf button{background:#1a1420;border:1px solid #3a2e40;color:#d8c8b0;font:700 11.5px var(--fh,sans-serif);padding:3px 7px}.cbf button.on{border-color:#ffd27a;background:#2a2018}
@@ -44625,20 +44665,170 @@ const NM=AF.nem={chance:.25,
  G.MONG=function(f,kind,dg){f=Math.max(1,+f||1);let g;if(dg)g=Math.floor((f-1)*11/200);else if(f>2000)g=7;else g=Math.floor(Math.floor((f-1)/25)*11/80);if(kind==='boss')g++;return Math.max(0,Math.min(10,g))};
  if(!on)return;
  const ST5=['patk','matk','pdef','mdef','hp'];
- // ---------- รายการหมวดใหม่ ----------
- const WTN={sword:'ดาบ',dagger:'มีดสั้น',axe:'ขวาน',hammer:'ค้อน',spear:'หอก',fist:'สนับมือ',bow:'ธนู',staff:'คทาเวท',scythe:'เคียว',whip:'แส้',shield:'โล่',gun:'ปืน',tome:'คัมภีร์',scepter:'คทานักบวช'};
+ // ---------- รายการหมวดใหม่ (ครบอุปกรณ์ 2,535 แบบหลัก: หอคอย 1,160 · ทั่วไป 671 · กาชา 495 · Raid Boss 189 · มิติ 14 · ต้องสาป 6) ----------
+ const ORIG_W=['sword','spear','bow','axe','staff','dagger','hammer','fist'];
+ const WPN2_W=['gun','scythe','whip','tome','scepter','shield'];
+ const TN_GA={sword:'ดาบ',spear:'หอก',bow:'ธนู',axe:'ขวาน',staff:'คทา',dagger:'กริช',hammer:'ค้อน',fist:'สนับมือ'};
+ const GSUF=['ผุพัง','ฝึกหัด','เหล็ก','เหล็กกล้า','อัศวิน','มิธริล','อาดามันไทต์','ตำนาน','เทพเจ้า','อมตะ','ปฐมกาล'];
+ const GWP_N=['สนิม','หินผา','เหล็กดำ','ไพลิน','อเมทิสต์','ทองคำ','โลหิต','ราตรี','ห้วงดารา','อมตะ','ปฐมกาล'];
+ const SUF_GA=['','','','','','',' ✧',' ★',' ✦',' ✶',' ❂'];
  const ATN={plate:'เกราะเหล็ก',leather:'เกราะหนัง',robe:'เสื้อคลุมเวท',cloak:'ผ้าคลุม',hat:'หมวก',pants:'กางเกง',boots:'รองเท้า'};
  const CTN={neck:'สร้อยคอ',ring:'แหวน',ear:'ต่างหู',brace:'กำไล',belt:'เข็มขัด'};
- const eqKey=it=>!it?null:it.k==='w'&&it.wt?'w.'+it.wt:it.k==='a'&&it.at?'a.'+it.at:it.k==='c'&&it.ct?'c.'+it.ct:null;
+ const C63_DEF=[
+   {id:'soulreaver',k:'w',wt:'sword',g:5,n:'🩸 ดาบสูบวิญญาณ',upside:'P.Atk +42%',downside:'HP -22% · P.Def -12%'},
+   {id:'abyss_staff',k:'w',wt:'staff',g:5,n:'🌑 คทาอเวจีต้องสาป',upside:'M.Atk +45%',downside:'HP -20% · M.Def -15%'},
+   {id:'stone_plate',k:'a',sub:'a.plate',g:5,n:'🪨 เกราะศิลาต้องสาป',upside:'P.Def +52% · M.Def +42% · HP +18%',downside:'P.Atk -22% · M.Atk -22%'},
+   {id:'blood_cloak',k:'a',sub:'a.cloak',g:5,n:'🧥 ผ้าคลุมเงาโลหิต',upside:'P.Atk +26% · M.Atk +26%',downside:'P.Def -28% · M.Def -28%'},
+   {id:'blood_ring',k:'c',sub:'c.ring',g:5,n:'💍 แหวนสัญญาโลหิต',upside:'P.Atk +30% · M.Atk +30%',downside:'HP -25%'},
+   {id:'demon_eye',k:'c',sub:'c.neck',g:5,n:'🧿 เครื่องรางเนตรอสูร',upside:'HP +35% · P.Def +25%',downside:'M.Def -30%'}
+ ];
+ const EQ_STUB={};
+ const LEG_BY_NM={},RD_BY_NM={},RD_BY_BK={};
+ const stripNm=s=>String(s||'').replace(/\s*〔[^〕]*〕/g,'').replace(/\s*\+\d+$/,'').trim();
+ const inferAt=n=>{n=String(n||'');return /หมวก/.test(n)?'hat':/กางเกง/.test(n)?'pants':/รองเท้า/.test(n)?'boots':/คลุมเวท|เสื้อคลุม|อาภรณ์/.test(n)?'robe':/ผ้าคลุม/.test(n)?'cloak':/หนัง/.test(n)?'leather':'plate'};
+ const inferCt=n=>{n=String(n||'');return /เข็มขัด/.test(n)?'belt':/แหวน/.test(n)?'ring':/ต่างหู/.test(n)?'ear':/กำไล|ตรวน/.test(n)?'brace':'neck'};
+ const eqColKey=it=>{
+   if(!it||it.k==='b'||it.tw)return null;
+   const g=Math.max(0,Math.min(10,it.g|0));
+   if(it.c63&&it.c63.id)return 'c63.'+it.c63.id;
+   const cn=stripNm(it.n);
+   if(it.leg||LEG_BY_NM[cn]){
+     const lid=LEG_BY_NM[cn];
+     if(lid)return 'leg.'+lid;
+     const LL=G.M51_LEG||[];
+     const hit=LL.find(L=>L.k===it.k&&(L.g|0)===g&&(!L.wt||L.wt===it.wt)&&(!L.at||L.at===it.at)&&(!L.ct||L.ct===it.ct));
+     if(hit)return 'leg.'+hit.id;
+   }
+   if(it.bs||RD_BY_NM[cn]){
+     const rm=RD_BY_NM[cn];
+     if(rm)return `rd.${rm[0]}.${rm[1]}|${Math.min(8,g)}`;
+     if(it.bs&&RD_BY_BK[it.bs]){
+       const si=it.k==='w'?0:it.k==='a'?1:2;
+       return `rd.${it.bs}.${si}|${Math.min(8,g)}`;
+     }
+   }
+   const WFN=tr(()=>G.WPN2&&G.WPN2.FN,{})||{};
+   const isGa=!!(it.gw||it.gg||(it.k==='w'&&(it.wv|0)>=50&&(it.wv|0)<1050));
+   if(isGa){
+     if(it.k==='w'&&it.wt){
+       if(WFN[it.wt]){const f=tr(()=>G.WPN2.fOf(it),0)|0;return `ga.w.${it.wt}.${f}|${g}`}
+       if(TN_GA[it.wt])return `ga.w.${it.wt}|${g}`;
+     }
+     if(it.k==='a'){const at=ATN[it.at]?it.at:inferAt(it.n);return `ga.a.${at}|${g}`}
+     if(it.k==='c'){const ct0=it.ct==='amulet'?'neck':it.ct;const ct=CTN[ct0]?ct0:inferCt(it.n);return `ga.c.${ct}|${g}`}
+     return null;
+   }
+   if(it.k==='w'&&it.wt){
+     const arr=tr(()=>WVN[it.wt],null)||WFN[it.wt];
+     if(arr&&arr.length){const v=(((it.wv|0)%arr.length)+arr.length)%arr.length;return `gen.w.${it.wt}.${v}|${g}`}
+   }
+   if(it.k==='a'){const at=ATN[it.at]?it.at:inferAt(it.n);return `gen.a.${at}|${g}`}
+   if(it.k==='c'){const ct0=it.ct==='amulet'?'neck':it.ct;const ct=CTN[ct0]?ct0:inferCt(it.n);return `gen.c.${ct}|${g}`}
+   return null;
+ };
  const RN=()=>tr(()=>R,['Common','Uncommon','R','SR','SSR','SSR+','UR','UR+','LR','LR+']),RCc=()=>tr(()=>RC,GC);
  G.COL22CAT=function(C){try{
    // ฮีโร่: สายงาน × ระดับความหายาก
    const SNm=tr(()=>SN,{});for(const sk in SNm)for(let r=0;r<10;r++)C.hero.push({k:sk+'|'+r,n:`${SNm[sk]} ${RN()[r]}`,g:r,sk,r});
    // สัตว์เลี้ยง: ชนิด · เกรดเริ่มของชนิด
    const PD=tr(()=>PETG.PETDB,{});for(const k in PD){const D=PD[k];C.pet.push({k,n:D.n||k,g:Math.max(0,Math.min(10,(D.g&&D.g[0])|0))})}
-   // อุปกรณ์: ชนิด × เกรด
-   const T=[];for(const k in WTN)T.push(['w.'+k,WTN[k],{k:'w',wt:k}]);for(const k in ATN)T.push(['a.'+k,ATN[k],{k:'a',at:k}]);for(const k in CTN)T.push(['c.'+k,CTN[k],{k:'c',ct:k}]);
-   for(const[k,n,it]of T)for(let g=0;g<11;g++)C.eq.push({k:k+'|'+g,n,g,it});
+   // อุปกรณ์ 5 หมวดหลักใน index.html (รวมกับหมวดหอคอย 1,160 จาก tweq.js = 2,535 ชิ้นพอดี)
+   const WFN=tr(()=>G.WPN2&&G.WPN2.FN,{})||{};
+   const wvMap=tr(()=>WVN,{})||{};
+   const gwTh=G.GW_TH||[];
+   const thNm=g=>(gwTh[g]&&gwTh[g].n)||GWP_N[g]||'';
+   // 1) อุปกรณ์ทั่วไปทุกเกรด: (อาวุธ 24+25 + เกราะ 7 + ประดับ 5 = 61) × 11 เกรด = 671 ชิ้น
+   for(const wt of [...ORIG_W,...WPN2_W]){
+     const arr=wvMap[wt]||WFN[wt]||[];
+     for(let v=0;v<arr.length;v++){
+       for(let g=0;g<11;g++){
+         const k=`gen.w.${wt}.${v}|${g}`,st={k:'w',wt,wv:v,g};
+         EQ_STUB[k]=st;
+         C.eq.push({k,n:arr[v]+GSUF[g],g,grp:'gen',how:'อุปกรณ์ทั่วไป · ดรอป/ตีที่โรงตีเหล็ก/ร้านค้า',it:st});
+       }
+     }
+   }
+   for(const at in ATN){
+     for(let g=0;g<11;g++){
+       const k=`gen.a.${at}|${g}`,st={k:'a',at,g,st:{}};
+       EQ_STUB[k]=st;
+       C.eq.push({k,n:ATN[at]+GSUF[g],g,grp:'gen',how:'อุปกรณ์ทั่วไป · ดรอป/ตีที่โรงตีเหล็ก/ร้านค้า',it:st});
+     }
+   }
+   for(const ct in CTN){
+     for(let g=0;g<11;g++){
+       const k=`gen.c.${ct}|${g}`,st={k:'c',ct,g,st:{}};
+       EQ_STUB[k]=st;
+       C.eq.push({k,n:CTN[ct]+GSUF[g],g,grp:'gen',how:'อุปกรณ์ทั่วไป · ดรอป/ตีที่โรงตีเหล็ก/ร้านค้า',it:st});
+     }
+   }
+   // 2) อุปกรณ์กาชา: (อาวุธเดิม 8 + อาวุธใหม่ 25 + เกราะ 7 + ประดับ 5 = 45) × 11 เกรด = 495 ชิ้น
+   for(const wt of ORIG_W){
+     for(let g=0;g<11;g++){
+       const k=`ga.w.${wt}|${g}`,st={k:'w',wt,wv:100+g,g,gw:1};
+       EQ_STUB[k]=st;
+       C.eq.push({k,n:TN_GA[wt]+thNm(g)+SUF_GA[g],g,grp:'ga',how:`ตู้สุ่มอาวุธ · ธีม${thNm(g)}`,it:st});
+     }
+   }
+   for(const wt of WPN2_W){
+     const arr=WFN[wt]||wvMap[wt]||[];
+     for(let f=0;f<arr.length;f++){
+       for(let g=0;g<11;g++){
+         const k=`ga.w.${wt}.${f}|${g}`,st={k:'w',wt,wv:50+f,g,gw:1};
+         EQ_STUB[k]=st;
+         C.eq.push({k,n:arr[f]+GWP_N[g]+SUF_GA[g],g,grp:'ga',how:`ตู้สุ่มอาวุธ · ธีม${GWP_N[g]}`,it:st});
+       }
+     }
+   }
+   for(const at in ATN){
+     for(let g=0;g<11;g++){
+       const k=`ga.a.${at}|${g}`,st={k:'a',at,g,gg:1,st:{}};
+       EQ_STUB[k]=st;
+       C.eq.push({k,n:ATN[at]+thNm(g)+SUF_GA[g],g,grp:'ga',how:`ตู้สุ่มเกราะ · ธีม${thNm(g)}`,it:st});
+     }
+   }
+   for(const ct in CTN){
+     for(let g=0;g<11;g++){
+       const k=`ga.c.${ct}|${g}`,st={k:'c',ct,g,gg:1,st:{}};
+       EQ_STUB[k]=st;
+       C.eq.push({k,n:CTN[ct]+thNm(g)+SUF_GA[g],g,grp:'ga',how:`ตู้สุ่มเครื่องประดับ · ธีม${thNm(g)}`,it:st});
+     }
+   }
+   // 3) อุปกรณ์ Raid Boss: 7 บอส × 3 ชิ้น × 9 เกรด (F–SSS) = 189 ชิ้น
+   const RB=tr(()=>RBOSS,{})||{};
+   const rbOrder=['goblin','cyclops','deathlord','lucifer','dracolich','succubus','abyss'];
+   const rbKeys=[...rbOrder.filter(k=>RB[k]),...Object.keys(RB).filter(k=>!rbOrder.includes(k))];
+   for(const bk of rbKeys){
+     const b=RB[bk];if(!b||!Array.isArray(b.items))continue;
+     RD_BY_BK[bk]=b.items;
+     b.items.forEach((bi,si)=>{
+       RD_BY_NM[stripNm(bi.n)]=[bk,si];
+       for(let g=0;g<9;g++){
+         const k=`rd.${bk}.${si}|${g}`;
+         const st=bi.k==='w'?{k:'w',wt:bi.wt||'sword',wv:0,g,bs:bk}:bi.k==='a'?{k:'a',at:inferAt(bi.n),g,bs:bk,st:{}}:{k:'c',ct:inferCt(bi.n),g,bs:bk,st:{}};
+         EQ_STUB[k]=st;
+         C.eq.push({k,n:bi.n,g,grp:'rd',how:`รางวัล Raid Boss: ${b.ic||'👑'} ${b.n}`,it:st});
+       }
+     });
+   }
+   // 4) อุปกรณ์มิติ (LEG): 14 ชิ้น
+   const LL=G.M51_LEG||[];
+   for(const L of LL){
+     LEG_BY_NM[stripNm(L.n)]=L.id;
+     const g=Math.max(0,Math.min(10,L.g|0)),k=`leg.${L.id}`;
+     const st=L.k==='w'?{k:'w',wt:L.wt||'sword',wv:0,g,leg:1}:L.k==='a'?{k:'a',at:L.at||inferAt(L.n),g,leg:1,st:{}}:{k:'c',ct:L.ct||inferCt(L.n),g,leg:1,st:{}};
+     EQ_STUB[k]=st;
+     C.eq.push({k,n:L.n,g,grp:'leg',how:'อุปกรณ์มิติ · หลอมจากวัสดุมิติชั้นนอกในโรงตีเหล็ก',it:st});
+   }
+   // 5) อุปกรณ์ต้องสาป (SS63C): 6 ชิ้น
+   const CC=(G.SS63C&&Array.isArray(G.SS63C.CATALOG)&&G.SS63C.CATALOG.length)?G.SS63C.CATALOG:C63_DEF;
+   for(const d of CC){
+     const g=Math.max(0,Math.min(10,d.g|0)),k=`c63.${d.id}`;
+     const subTy=d.sub&&d.sub.includes('.')?d.sub.split('.')[1]:'';
+     const st=d.k==='w'?{k:'w',wt:d.wt||'sword',wv:0,g,c63:{id:d.id}}:d.k==='a'?{k:'a',at:subTy||inferAt(d.n),g,c63:{id:d.id},st:{}}:{k:'c',ct:subTy||inferCt(d.n),g,c63:{id:d.id},st:{}};
+     EQ_STUB[k]=st;
+     C.eq.push({k,n:d.n,g,grp:'c63',how:`อุปกรณ์ต้องสาป (กระดานล่าค่าหัว)${d.upside?' · '+d.upside:''}`,it:st});
+   }
    // รูน: รูนค่าสถานะ (สาย × เกรด) + รูนสกิล (สกิล × เกรด)
    const F=tr(()=>G.R22F.FAM,null);if(F)for(const t in F)for(let g=0;g<11;g++)C.rune.push({k:'s.'+t+'|'+g,n:F[t].n,g,rt:'s',t});
    const K=tr(()=>Object.keys(SRK),[]);for(const k of K)for(let g=0;g<11;g++)C.rune.push({k:'k.'+k+'|'+g,n:'รูนสกิล '+SRK[k].n,g,rt:'k',t:k});
@@ -44651,10 +44841,24 @@ const NM=AF.nem={chance:.25,
  }catch(e){console.warn('col22 cat',e)}};
  // ---------- ตรวจของที่มี (เรียกจาก scan ทุก 4 วินาที) ----------
  let lastT=0;
- G.COL22SCAN=function(mark){const now=Date.now();if(now-lastT<3500)return;lastT=now;try{
+ G.COL22SCAN=function(mark,force){const now=Date.now();if(!force&&now-lastT<3500)return;lastT=now;try{
+   // ย้ายคีย์อุปกรณ์รุ่นเก่า (w.sword|0 / a.plate|0 / c.ring|0) เข้าหมวดทั่วไปแบบเงียบ 1 ครั้งเพื่อไม่ให้ยอดสะสมเดิมหาย
+   if(S&&S.col&&S.col.eq&&!S.col._eq2535){
+     const eq=S.col.eq;
+     for(const k of Object.keys(eq)){
+       if(!eq[k])continue;
+       let m=/^w\.([a-z0-9_]+)\|(\d+)$/.exec(k);
+       if(m){eq[`gen.w.${m[1]}.0|${m[2]}`]=1;continue}
+       m=/^a\.([a-z0-9_]+)\|(\d+)$/.exec(k);
+       if(m){eq[`gen.a.${m[1]}|${m[2]}`]=1;continue}
+       m=/^c\.([a-z0-9_]+)\|(\d+)$/.exec(k);
+       if(m){const ct=m[1]==='amulet'?'neck':m[1];eq[`gen.c.${ct}|${m[2]}`]=1;continue}
+     }
+     S.col._eq2535=1;
+   }
    for(const h of S.h||[])if(h&&h.sk!=null&&h.r!=null)mark('hero',h.sk+'|'+h.r);
    for(const p of S.pets||[])if(p&&p.k)mark('pet',p.k);
-   const its=S.inv||[];for(const it of its){const k=eqKey(it);if(k)mark('eq',k+'|'+Math.max(0,Math.min(10,it.g|0)))
+   const its=S.inv||[];for(const it of its){const k=eqColKey(it);if(k)mark('eq',k);
     for(const r of(it&&it.r2)||[])if(r&&r.t)mark('rune','s.'+r.t+'|'+r.g);for(const x of(it&&it.sr)||[]){const[k,g]=String(x).split('|');if(k&&g!=null)mark('rune','k.'+k+'|'+g)}}
    for(const r of S.r22||[])if(r&&r.t)mark('rune','s.'+r.t+'|'+r.g);
    for(const key in S.sr||{})if(S.sr[key]>0){const[k,g]=key.split('|');mark('rune','k.'+k+'|'+g)}
@@ -44669,12 +44873,13 @@ const NM=AF.nem={chance:.25,
  G.COL22TH=function(ct,e,known){try{
    if(ct==='hero')return tile(String(e.n).split(' ')[0].slice(0,4),RCc()[e.r]||'#888',known);
    if(ct==='pet')return`<span class="cbi"><img data-c22="p|${e.k}|${known?1:0}" alt=""></span>`;
-   if(ct==='eq')return`<span class="cbi">${tr(()=>iIcon(e.it),'🗡️')}</span>`;
+   if(ct==='eq'){if(e&&e.it)EQ_STUB[e.k]=e.it;return`<span class="cbi"><img data-c22="eq|${e.k}" alt="" style="width:40px;height:40px;image-rendering:pixelated"></span>`}
    if(ct==='rune'||ct==='aura'||ct==='fish')return`<span class="cbi"><img data-c22="${ct}|${e.k}" alt=""></span>`;
    if(ct==='title')return tile(e.ty==='ฮีโร่'?'ฉายา':'มาสเตอร์',GC[e.g],known);
  }catch(x){}return null};
  const FC={};
  function src(code){const p=code.split('|');try{
+   if(p[0]==='eq'){const ck=code.slice(3),st=EQ_STUB[ck];if(!st)return'';if(FC['e|'+ck]==null){const h=typeof G.wIcon==='function'?G.wIcon(st):'';const m=/src="([^"]+)"/.exec(h||'');FC['e|'+ck]=m?m[1]:''}return FC['e|'+ck]}
    if(p[0]==='rune'){const[kind,t]=p[1].split('.');const g=+p[2];return kind==='s'?G.R22F.sIcon(t,g):G.R22F.kIcon(t,g)}
    if(p[0]==='aura')return G.AU22.icon(p[1],+p[2]);
    if(p[0]==='fish'){if(!FC[p[1]])FC[p[1]]=PXFISH.fishImg(p[1]).toDataURL();return FC[p[1]]}
@@ -44695,8 +44900,10 @@ const NM=AF.nem={chance:.25,
    if(x1>=0){const w=x1-x0+1,h=y1-y0+1,f=Math.min(44/w,44/h,2);c.imageSmoothingEnabled=false;c.drawImage(o,x0,y0,w,h,32-w*f/2,54-h*f,w*f,h*f)}}catch(er){}
   return FC[key]=cv.toDataURL()}
  function fill(){const box=document.querySelector('#sheet');if(!box)return;const L=[...box.querySelectorAll('img[data-c22]:not([src])')];if(!L.length)return;
-  const set=i=>{const s=src(i.dataset.c22);if(s)i.src=s};if(!('IntersectionObserver' in G)){L.forEach(set);return}
-  const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){set(x.target);io.unobserve(x.target)}},{rootMargin:'160px'});L.forEach(i=>io.observe(i))}
+  const set=i=>{const s=src(i.dataset.c22);if(s)i.src=s};
+  L.slice(0,36).forEach(set);const rest=L.slice(36);if(!rest.length)return;
+  if(!('IntersectionObserver' in G)){rest.forEach(set);return}
+  const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){set(x.target);io.unobserve(x.target)}},{rootMargin:'220px'});rest.forEach(i=>io.observe(i))}
  {const _o=G.COLopen;if(_o)G.COLopen=function(){const r=_o.apply(this,arguments);try{setTimeout(fill,0)}catch(e){}return r}}
  // ---------- โบนัสค่าสถานะ (ครบ 25/50/75/100%) ----------
  const BON={hero:ST5,pet:['hp'],eq:['pdef','mdef'],rune:['patk','matk'],aura:['patk','matk'],title:ST5,fish:['hp']};
@@ -55299,7 +55506,7 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
 }};
 })(window);
 </script>
-<script src="tweq.js?v=29095"></script>
+<script src="tweq.js?v=29095"></script><script>try{if(window.COL_RESET)window.COL_RESET()}catch(e){}</script>
 
 <script>// 2.90.16 — Hardware / IP Ban Fingerprint & Auto-Sync (accounts/{uid})
 (function(){
