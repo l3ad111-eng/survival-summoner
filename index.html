@@ -2964,35 +2964,62 @@ function bmImg(s,sz){
  let u='';
  try{
   if((s.mk||s.ek)&&window.PXMAT&&PXMAT.iconURL)u=PXMAT.iconURL(s.mk||s.ek);
-  else if(s.rg!=null&&window.PXFISH&&PXFISH.runeURL)u=PXFISH.runeURL(s.rg);
+  else if(s.rt&&s.rg!=null&&window.R22F){u=(R22F.isRS&&R22F.isRS(s.rt)&&R22F.xIcon)?R22F.xIcon(s.rt,s.rg):(R22F.sIcon?R22F.sIcon(s.rt,s.rg):'');}
+  else if(s.rg!=null&&window.PXFISH&&PXFISH.runeURL)u=PXFISH.runeURL(Math.min(8,s.rg|0));
   else if(window.PXI&&PXI.url){const ic=s.ic||(s.n||'').split(' ')[0];u=PXI.url(ic)||PXI.url(String(ic||'').replace(/\uFE0F/g,''))||'';}
  }catch(e){}
  return u?`<img src="${u}" alt="" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;display:block">`:`<span style="font-size:${Math.round(sz*.75)}px">${s.ic||'🎁'}</span>`;
 }
 function bmStock(){
- const b=3+Math.floor(TWQ()/60),L2=[];let id=1;
- // 1. อุปกรณ์สุ่ม 4 ชิ้น
- for(let i=0;i<4;i++){const it=genItem(rnd(['w','a','c']),b+(i>2?1:0));const ic=iIcon(it);L2.push({id:id++,k:'item',it,ic,tag:`[${SG[it.g]}]`,sn:it.n,n:`${ic} ${it.n} [${SG[it.g]}]`,d:iDesc(it),p:{gems:bmP(it.g)}})}
- // 2. คัมภีร์สกิลสุ่ม 2 เล่ม
- for(let i=0;i<2;i++){const sk=genSkill(b+1+i,rnd(WTK),rnd(CSK));L2.push({id:id++,k:'book',sk,ic:'📕',tag:`[${SG[sk.g]}]`,sn:sk.n,n:`📕 คัมภีร์ ${sk.n} [${SG[sk.g]}]`,d:sDesc(sk)+(sk.wt==='any'?'':' · '+WT[sk.wt][0]),p:{gems:bmP(sk.g,1)}})}
- // 3. สัญญาทาสฮีโร่ 2 ใบ
- for(let i=0;i<2;i++){const r=wpick([2,3,4],j=>[55,33,12][j-2]);L2.push({id:id++,k:'hero',r,ic:'📜',tag:R[r],sn:`ฮีโร่ ${R[r]}`,n:`📜 สัญญาทาส: ฮีโร่ระดับ ${R[r]}`,d:'ฮีโร่ที่ถูกขายมาจากมิติอื่น จะเข้าคลังฮีโร่ทันที',p:{gems:[200,450,900][r-2]}})}
- // 4. หินรูน 2 ก้อน (D–S)
- const RG_N=['F','E','D','C','B','A','S','SS','SSS'],RG_P=[40,70,110,200,420,980,1750];
- for(let i=0;i<2;i++){const rg=wpick([2,3,4,5,6],j=>[35,30,20,11,4][j-2]);L2.push({id:id++,k:'rune',rg,ic:'🔮',tag:`รูน ${RG_N[rg]}`,sn:`หินรูน ${RG_N[rg]}`,n:`🔮 หินรูน ${RG_N[rg]}`,d:`ใส่อาวุธเพิ่มพลังโจมตีถาวร (ระดับ ${RG_N[rg]})`,p:{gems:RG_P[rg]||200}})}
- // 5. รูนสกิลสุ่ม 2 ก้อน (C–A)
- const SR_G=[[3,'C',480],[4,'B',850],[5,'A',1550]];
- for(let i=0;i<2;i++){const[sg,sn,sp]=wpick(SR_G,x=>x[0]===3?55:x[0]===4?35:10);L2.push({id:id++,k:'srune',sg,ic:'✴️',tag:`สกิล ${sn}`,sn:`รูนสกิล ${sn}`,n:`✴️ รูนสกิลสุ่ม [${sn}]`,d:`สุ่มสกิลติดตัวระดับ ${sn} 1 อย่าง`,p:{gems:sp}})}
- // 6. ผลึกเวทตีบวกปัจจุบัน 2 กอง (mcrys1..mcrys5)
+ const L2=[];let id=1;
+ const rollEqG=()=>B95.grade(B95.equipment),rollSkG=()=>B95.grade(B95.rates());
+ // 1. อุปกรณ์สุ่ม 4 ชิ้น (ครบทุกเกรด F–EX ตามเรทกาชาอุปกรณ์)
+ for(let i=0;i<4;i++){const g=rollEqG(),it=genItem(rnd(['w','a','c']),0,null,g),ic=iIcon(it);L2.push({id:id++,k:'item',it,ic,tag:`[${SG[it.g]}]`,sn:it.n,n:`${ic} ${it.n} [${SG[it.g]}]`,d:iDesc(it),p:{gems:bmP(it.g)}})}
+ // 2. คัมภีร์สกิลสุ่ม 2 เล่ม (ครบทุกเกรด F–EX ตามเรทกาชาสกิล)
+ for(let i=0;i<2;i++){const sk=B95.skill(rnd(WTK),rnd(CSK));L2.push({id:id++,k:'book',sk,ic:'📕',tag:`[${SG[sk.g]}]`,sn:sk.n,n:`📕 คัมภีร์ ${sk.n} [${SG[sk.g]}]`,d:sDesc(sk)+(sk.wt==='any'?'':' · '+WT[sk.wt][0]),p:{gems:bmP(sk.g,1)}})}
+ // 3. สัญญาทาสฮีโร่ 2 ใบ (ครบทุกเกรด Common–LR+ ตามเรทกาชาฮีโร่)
+ const H_P=[80,130,200,450,900,3000,12000,40000,120000,360000];
+ for(let i=0;i<2;i++){const r=roll();L2.push({id:id++,k:'hero',r,ic:'📜',tag:R[r],sn:`ฮีโร่ ${R[r]}`,n:`📜 สัญญาทาส: ฮีโร่ระดับ ${R[r]}`,d:'ฮีโร่ที่ถูกขายมาจากมิติอื่น จะเข้าคลังฮีโร่ทันที',p:{gems:H_P[r]||200}})}
+ // 4. รูน / หินรูน 2 ก้อน (ครบทุกเกรด F–EX ตามเรทกาชารูน)
+ const RG_P=[40,70,110,200,420,980,1750,5000,15000,45000,150000];
+ const R22_S=['patk','matk','pdef','mdef','hp'],R22_P=['atk','def','war','arc','vit'];
+ for(let i=0;i<2;i++){
+  const rg=rollEqG(),gn=SG[rg]||'F',pr=RG_P[rg]||200;
+  if(window.R22ON&&window.R22F&&R22F.FAM){
+   const isRes=R22F.RSK&&R22F.RSK.length&&Math.random()<(1/3);
+   const rt=isRes?R22F.RSK[Math.random()*R22F.RSK.length|0]:(()=>{const x=Math.random()*100;return x<60?R22_S[Math.random()*5|0]:x<92?R22_P[Math.random()*5|0]:'all'})();
+   const fm=R22F.FAM[rt];
+   L2.push({id:id++,k:'rune',rg,rt,ic:'🔮',tag:`รูน ${gn}`,sn:`${fm?fm.n:'รูน'} [${gn}]`,n:`🔮 ${fm?fm.n:'รูน'} [${gn}]`,d:`รูน${isRes?'กันสถานะ':'ค่าสถานะ'}ระดับ ${gn} (สุ่มค่าตามเกรด)`,p:{gems:pr}});
+  }else{
+   const lg=Math.min(8,rg);
+   L2.push({id:id++,k:'rune',rg:lg,ic:'🔮',tag:`รูน ${SG[lg]}`,sn:`หินรูน ${SG[lg]}`,n:`🔮 หินรูน ${SG[lg]}`,d:`ใส่อาวุธเพิ่มพลังโจมตีถาวร (ระดับ ${SG[lg]})`,p:{gems:RG_P[lg]||200}});
+  }
+ }
+ // 5. รูนสกิลสุ่ม 2 ก้อน (ครบทุกเกรด F–EX ตามเรทกาชารูนสกิล)
+ const SR_P=[120,200,320,480,850,1550,4500,14000,42000,120000,380000];
+ for(let i=0;i<2;i++){const sg=rollSkG(),sn=SG[sg]||'F';L2.push({id:id++,k:'srune',sg,ic:'✴️',tag:`สกิล ${sn}`,sn:`รูนสกิล ${sn}`,n:`✴️ รูนสกิลสุ่ม [${sn}]`,d:`สุ่มสกิลติดตัวระดับ ${sn} 1 อย่าง`,p:{gems:SR_P[sg]||480}})}
+ // 6. ผลึกเวทตีบวก 2 กอง (อิงเรทกาชาอุปกรณ์ F–D → ต่ำสุด · C–B → ต่ำ · A–S → กลาง · SS–SSS → สูง · SSS+–EX → สูงสุด)
  const MC=[['mcrys1','ผลึกต่ำสุด',6,'🔷',70],['mcrys2','ผลึกต่ำ',5,'💠',140],['mcrys','ผลึกกลาง',5,'🟣',290],['mcrys4','ผลึกสูง',4,'🟣',480],['mcrys5','ผลึกสูงสุด',3,'✨',820]];
- MC.slice().sort(()=>Math.random()-.5).slice(0,2).forEach(([mk,mn,mq,mic,mp])=>{
+ for(let i=0;i<2;i++){
+  const g=rollEqG(),mi=g<=2?0:g<=4?1:g<=6?2:g<=8?3:4,[mk,mn,mq,mic,mp]=MC[mi];
   L2.push({id:id++,k:'mat',mk,q:mq,ic:mic,tag:`×${mq}`,sn:`${mn} ×${mq}`,n:`${mn} ×${mq}`,d:'ผลึกเวทสำหรับตีบวกอุปกรณ์ให้แข็งแกร่งขึ้น',p:{gems:mp}});
- });
- // 7. แร่คราฟต์ & Raid หายาก 2 กอง
- const EC=[['core','แก่นศิลา',3,'🪨',250],['adaman','อดาแมนต์',3,'⛓️',380],['titanite','ไททาไนต์',3,'🪨',680],['starfall','แก่นดาวตก',3,'🌠',760],['gtear','น้ำตาเทพธิดา',1,'💧',1450]];
- EC.slice().sort(()=>Math.random()-.5).slice(0,2).forEach(([ek,en,eq,eic,ep])=>{
-  L2.push({id:id++,k:'ec',ek,q:eq,ic:eic,tag:`×${eq}`,sn:`${en} ×${eq}`,n:`${en} ×${eq}`,d:'วัสดุหายากสำหรับคราฟต์และอัปเกรดระดับสูง',p:{gems:ep}});
- });
+ }
+ // 7. แร่คราฟต์ & วัสดุหายาก 2 กอง (ครบทุกเกรด F–EX ตามเรทกาชาอุปกรณ์)
+ const EC_P=[30,50,90,150,250,420,700,1200,2400,6000,18000];
+ const EC_FB=[['core','แก่นศิลา',3,'🪨',250],['adaman','อดาแมนต์',3,'⛓️',380],['starfall','แก่นดาวตก',3,'🌠',760],['titanite','ไททาไนต์',3,'🪨',680],['gtear','น้ำตาเทพธิดา',1,'💧',1450]];
+ const MT=window.PXMAT&&PXMAT.MATS;
+ for(let i=0;i<2;i++){
+  const g=rollEqG();
+  if(MT){
+   let ks=Object.keys(MT).filter(k=>!/^mcrys/.test(k)&&['ore','craft','part'].includes(MT[k].cat)&&(MT[k].t|0)===g);
+   if(!ks.length)ks=Object.keys(MT).filter(k=>!/^mcrys/.test(k)&&['ore','craft','part'].includes(MT[k].cat));
+   const ek=ks[Math.random()*ks.length|0],m=MT[ek],eq=g<=2?5:g<=4?4:g<=7?3:g===8?2:1,ep=EC_P[g]||250;
+   L2.push({id:id++,k:'ec',ek,q:eq,ic:'🪨',tag:`[${SG[g]}]`,sn:`${m.n} ×${eq}`,n:`${m.n} [${SG[g]}] ×${eq}`,d:m.d||'วัสดุสำหรับคราฟต์และอัปเกรด',p:{gems:ep}});
+  }else{
+   const fi=g<=4?0:g<=6?1:g===7?2:g===8?3:4,[ek,en,eq,eic,ep]=EC_FB[fi];
+   L2.push({id:id++,k:'ec',ek,q:eq,ic:eic,tag:`×${eq}`,sn:`${en} ×${eq}`,n:`${en} ×${eq}`,d:'วัสดุหายากสำหรับคราฟต์และอัปเกรดระดับสูง',p:{gems:ep}});
+  }
+ }
  // 8. สินค้าประจำตลาดมืด & ตั๋ว/ยา (4 ชิ้น + โอกาสคัมภีร์คืนชีพ)
  if(Math.random()<0.000078)L2.push({id:id++,k:'pot',pk:'revive',q:1,ic:'⚱️',tag:'หายาก',sn:'คัมภีร์คืนชีพ',n:'⚱️ คัมภีร์คืนชีพ (ของหายากที่สุดในตลาดมืด)',d:'ชุบชีวิตฮีโร่ 1 ตนจากสุสานสำเร็จแน่นอน ไม่ต้องบูชายัญ',p:{gems:10000}});
  const fixPool=[
@@ -3073,7 +3100,7 @@ function bmBuy(id){
  if(s.k==='item'){addItem(s.it);m=`ได้ ${s.it.n}`}
  else if(s.k==='book'){addItem({id:S.iid++,k:'b',sk:s.sk});m=`ได้คัมภีร์ ${s.sk.n}`}
  else if(s.k==='hero'){const h=mk(s.r);h.bx=true;h.loy=45;S.h.push(h);m=`${h.n} [${R[h.r]}] เข้าสู่คลังฮีโร่`}
- else if(s.k==='rune'){if(!S.runes||S.runes.length!==9)S.runes=[0,0,0,0,0,0,0,0,0].map((v,i)=>(S.runes&&+S.runes[i])||0);S.runes[s.rg]=(S.runes[s.rg]||0)+1;m=`ได้ ${s.n}`}
+ else if(s.k==='rune'){if(s.rt&&window.R22ON&&window.R22F&&R22F.mk){const r=R22F.mk(s.rt,s.rg);S.r22=Array.isArray(S.r22)?S.r22:[];S.r22.push(r);m=`ได้ ${s.n}${R22F.valTx?' ('+R22F.valTx(r)+')':''}`}else{if(!S.runes||S.runes.length!==9)S.runes=[0,0,0,0,0,0,0,0,0].map((v,i)=>(S.runes&&+S.runes[i])||0);const lg=Math.min(8,s.rg|0);S.runes[lg]=(S.runes[lg]||0)+1;m=`ได้ ${s.n}`}}
  else if(s.k==='srune'){const K=window.SRK?Object.keys(SRK):[];if(K.length){const sk=K[Math.floor(Math.random()*K.length)];if(window.SRUNE_GIVE)SRUNE_GIVE(sk,s.sg);m=`ได้รูนสกิล ${SRK[sk].n}`}else m=`ได้ ${s.n}`}
  else if(s.k==='mat'){add(s.mk,s.q);m=`ได้ ${s.n}`}
  else if(s.k==='ec'){if(window.PXEC&&PXEC.add)PXEC.add(s.ek,s.q);m=`ได้ ${s.n}`}
@@ -3322,7 +3349,7 @@ function devCodeForm(){return`<div class="sec">🎁 โค้ดรับรา�
 // ================= เหตุการณ์ใหม่ (ผลลัพธ์สุ่ม ดี/แย่) =================
 const ch2=(p,a,b)=>Math.random()<p?a():b();
 EV.push(
-{k:'beast',w:()=>.8,f:A=>{const h=rnd(A),bst=rnd(['หมาป่าเงาตัวเล็ก','ค้างคาวโลหิตปีกหัก','แมวดำตาสีม่วง','ลูกมังกรกระดูก']);return{ti:'🐾 สัตว์หลงทาง',tx:`${nm(h)} พบ${bst}บาดเจ็บอยู่หลังล็อบบี้ มันจ้องมองมาอย่างหวาดกลัว`,hs:[h],ch:[
+{k:'beast',w:()=>.8,f:A=>{const h=rnd(A),_pg=(typeof rollPet==='function'?rollPet():0),_DB=(window.PETG&&PETG.PETDB)||window.PETDB||{},_pl=Object.keys(_DB).filter(k=>_DB[k].g&&_DB[k].g[0]<=_pg&&_DB[k].g[1]>=_pg&&!_DB[k].ev),_pk=_pl.length?rnd(_pl):'lizard',bst=(_DB[_pk]&&_DB[_pk].n)||rnd(['หมาป่าเงาตัวเล็ก','ค้างคาวโลหิตปีกหัก','แมวดำตาสีม่วง','ลูกมังกรกระดูก']);return{ti:'🐾 สัตว์หลงทาง',tx:`${nm(h)} พบ${bst}บาดเจ็บอยู่หลังล็อบบี้ มันจ้องมองมาอย่างหวาดกลัว`,hs:[h],_pk,_pg,ch:[
 ['รับเลี้ยงเป็นสัตว์ประจำล็อบบี้',()=>ch2(.65,()=>{spread(5);addSts(h,'regen',1);return `${bst}กลายเป็นขวัญใจของทุกคน`},()=>{L(h,-5);return `${bst}ตื่นตกใจกัดมือ ${h.n} แล้ววิ่งหนีไป ${addSts(h,'injured',.4)}`}),{food:20}],
 ['รักษาแล้วปล่อยไป',()=>ch2(.5,()=>`วันต่อมา${bst}กลับมาพร้อมของบางอย่าง ${gain({ess:2+TWQ()/15,ore:10})}`,()=>'มันหายไปในความมืดโดยไม่หันกลับมา'),{water:10}],
 ['จับทำอาหาร ☠️',()=>ch2(.7,()=>{L(h,-4);return `ได้เนื้อสัตว์ ${gain({food:40})} แต่ ${h.n} ดูไม่สบายใจ`},()=>`เนื้อมีพิษ! ${h.n} ${addSts(h,'poisoned',1)}`)],
@@ -19891,7 +19918,7 @@ function epitaph(g){const M=g.mem||[],days=Math.max(1,day((g.dt||S.time))-day(g.
 // =====================================================================
 //  2) บันทึกตำนาน (สะสมเหตุการณ์และผลลัพธ์)
 // =====================================================================
-const RARE=[{k:'twin',re:/ปาฏิหาริย์/,n:'ร่างเงาที่ยอมสงบ',p:'1%'},{k:'egg',re:/\[(SSR\+|UR|UR\+)\]/,n:'ไข่ฟักเป็นสัตว์ระดับ SSR+ ขึ้นไป'},{k:'egg',re:/\[UR\+\]/,n:'สัตว์ในตำนานระดับ UR+'},{k:'egg',re:/ขนนกทอง/,n:'ขนนกทองจากแม่นกยักษ์'},{k:'deserter',re:/คลาดไป/,n:'ซ่อนทหารหนีทัพจนรอด'},{k:'beast',re:/กลับมาพร้อมของ/,n:'สัตว์ที่รักษาไว้กลับมาตอบแทน'},{k:'fu_des',re:/ขอสาบานตน/,n:'ทหารหนีทัพขอเป็นพวก'},{k:'pq2',re:/สำเร็จ/,n:'ปลดปมในใจของฮีโร่'},{k:'fu_egg',re:/./,n:'สัตว์จากไข่โตเต็มวัย'},{k:'fu_crow',re:/./,n:'ของขวัญจากอีกา'},{k:'avenge',re:/ล้างแค้น/,n:'ชำระแค้นแทนเพื่อน'},{k:'ghost',re:/ความรู้สุดท้าย/,n:'ความรู้สุดท้ายของผู้ตาย'}];
+const RARE=[{k:'twin',re:/ปาฏิหาริย์/,n:'ร่างเงาที่ยอมสงบ',p:'1%'},{k:'egg',re:/\[(SSR\+|UR|UR\+|LR|LR\+)\]/,n:'ไข่ฟักเป็นสัตว์ระดับ SSR+ ขึ้นไป'},{k:'egg',re:/\[(UR\+|LR|LR\+)\]/,n:'สัตว์ในตำนานระดับ UR+'},{k:'egg',re:/ขนนกทอง/,n:'ขนนกทองจากแม่นกยักษ์'},{k:'deserter',re:/คลาดไป/,n:'ซ่อนทหารหนีทัพจนรอด'},{k:'beast',re:/กลับมาพร้อมของ/,n:'สัตว์ที่รักษาไว้กลับมาตอบแทน'},{k:'fu_des',re:/ขอสาบานตน/,n:'ทหารหนีทัพขอเป็นพวก'},{k:'pq2',re:/สำเร็จ/,n:'ปลดปมในใจของฮีโร่'},{k:'fu_egg',re:/./,n:'สัตว์จากไข่โตเต็มวัย'},{k:'fu_crow',re:/./,n:'ของขวัญจากอีกา'},{k:'avenge',re:/ล้างแค้น/,n:'ชำระแค้นแทนเพื่อน'},{k:'ghost',re:/ความรู้สุดท้าย/,n:'ความรู้สุดท้ายของผู้ตาย'}];
 const norm=(s,names)=>{let t=clean(s);for(const n of names||[])if(n&&n.length>1)t=t.split(n).join('…');return t.replace(/[+-]?\d[\d,.]*/g,'#').replace(/✦.*$/,'').trim().slice(0,90)};
 function cdxRec(key,ti,ci,lbl,msg,names,nch){ST();const c=S.cdx[key]||(S.cdx[key]={ti:clean(ti),n:0,o:{},nch:nch||0,d:S.time});c.n++;c.ti=clean(ti)||c.ti;c.nch=Math.max(c.nch||0,nch||0);const o=c.o[ci]||(c.o[ci]={l:clean(lbl),r:[]});o.l=clean(lbl)||o.l;const r=norm(msg,names);if(r&&!o.r.includes(r)){o.r.push(r);if(o.r.length>5)o.r.shift()}
  let rare=null;for(const q of RARE)if(q.k===key&&q.re.test(clean(msg))){const id='rare:'+q.n;if(!S.cdx[id]){S.cdx[id]={rare:1,n:1,ti:q.n,d:S.time};rare=q}}return rare}
@@ -19949,7 +19976,7 @@ const PETDB={
  stardrag:{af:['matk','patk','hp','pdef','mdef'],n:'มังกรดวงดาว',sp:['bone_sit','bone_sit'],sit:'bone_sit',pv:'stardrag',hop:1,g:[7,7],st:{atk:7,surv:5},gl:'255,230,120'},
  catdivine:{n:'แมวเทพนิรันดร์',sp:CATW,sit:'cat_sit',pv:'catDivine',g:[7,7],st:{prod:5,spd:4,loy:.06},gl:'255,245,200'},
  // ---- เฉพาะเหตุการณ์แมวจร (Common–R) ----
- cat_bk:{n:'แมวดำตาทอง',sp:CATW,sit:'cat_sit',pv:'catBlackGold',g:[0,2],st:{prod:2,spd:1,loy:.02},ev:1}};
+ cat_bk:{n:'แมวดำตาทอง',sp:CATW,sit:'cat_sit',pv:'catBlackGold',g:[0,9],st:{prod:2,spd:1,loy:.02},ev:1}};
 try{Object.assign(EVSPR.PV,{mouse:{b:'#b08a5a',d:'#7a5a34',p:'#f0b0b0',E:'#1a1008',n:'#f0a0a0',t:'#e0a0a0',rim:'#d0aa7a'},mouseW:{b:'#f0eef0',d:'#b8b4bc',p:'#f0a0b0',E:'#e02a3a',n:'#f0a0b0',t:'#f0b0c0',rim:'#ffffff'},
  fox:{b:'#d8702a',d:'#8a3a14',l:'#f4e8d8',E:'#2a1408',n:'#1a0a06',rim:'#f0a060'},foxice:{b:'#a8d8f0',d:'#5a8ab0',l:'#ffffff',E:'#3ac0ff',n:'#2a3a5a',rim:'#e0f6ff'},foxGold:{b:'#f0c050',d:'#b0801a',l:'#fff8e0',E:'#c02a2a',n:'#3a2008',rim:'#ffe090'},
  dog:{b:'#a87a4a',d:'#6a4a2a',l:'#e8d0b0',E:'#2a1a0a',n:'#1a0a06',rim:'#c89a6a'},wolfsn:{b:'#e8eef4',d:'#a8b4c4',l:'#ffffff',E:'#6ad0ff',n:'#3a3a4a',rim:'#ffffff'},wolfFire:{b:'#2a1a1a',d:'#120808',l:'#ff7a2a',E:'#ffd040',n:'#ff5a1a',rim:'#ff6a2a'},wolfMoon:{b:'#c8d4f0',d:'#7a88b0',l:'#ffffff',E:'#a0c8ff',n:'#3a4a6a',rim:'#ffffff'},
@@ -20128,9 +20155,9 @@ const kindOf=tx=>/หมาป่า/.test(tx)?'wolf':/ค้างคาว/.te
   for(const h of hs)if(S.h.includes(h))mem(h,`${ti}: ${lb} — ${clean(m).replace(/✦.*$/,'').slice(0,70)}`,'ev');
   const rare=cdxRec(e.k,e.ti,i,c[0],m,hs.map(h=>h.n),e.ch.length);if(rare&&!['pq2'].includes(e.k))setTimeout(()=>hl('rare',rare.n,`${ti} · ${lb}`,hs[0]),1600);
   const h=hs[0],k=e.k,M=clean(m);
-  if(k==='cat'&&(i===0||i===1)){const p=addPet('cat_bk',h,ti,Math.min(rollG(0,7),2));if(p)later('fu_pet',1440,4320,{p:p.id,a:h&&h.id})}
-  if(k==='pup'&&(i===0||i===1)){const p=addPet('pup',h,ti,Math.min(rollG(0,7),3));if(p)later('fu_pet',1440,4320,{p:p.id,a:h&&h.id})}
-  if(k==='beast'&&i===0&&!/กัด/.test(M)){const kk=kindOf(e.tx||''),sp={cat:'cat_wt',wolf:'wolf',bat:'bat',bone:'bone'}[kk];const p=addPet(sp,h,ti);if(p)later('fu_pet',1440,4320,{p:p.id,a:h&&h.id})}
+  if(k==='cat'&&(i===0||i===1)){const p=addPet('cat_bk',h,ti,rollG(0,9));if(p)later('fu_pet',1440,4320,{p:p.id,a:h&&h.id})}
+  if(k==='pup'&&(i===0||i===1)){const p=addPet('pup',h,ti,rollG(0,9));if(p)later('fu_pet',1440,4320,{p:p.id,a:h&&h.id})}
+  if(k==='beast'&&i===0&&!/กัด/.test(M)){const bg=e._pg!=null?e._pg:rollG(0,9),bpool=Object.keys(PETDB).filter(x=>PETDB[x].g[0]<=bg&&PETDB[x].g[1]>=bg&&!PETDB[x].ev),sp=(e._pk&&PETDB[e._pk])?e._pk:(bpool.length?pickR(bpool):'lizard');const p=addPet(sp,h,ti,bg);if(p)later('fu_pet',1440,4320,{p:p.id,a:h&&h.id})}
   if(k==='beast'&&i===1&&/กลับมา/.test(M))mem(h,'สัตว์ที่รักษาไว้กลับมาตอบแทน','pet');
   if(k==='deserter'){if((i===0&&!/ถูกจับ/.test(M))||i===2)later('fu_des',1440,4320,{a:h&&h.id});if(i===1)later('fu_desrev',720,2880,{a:h&&h.id})}
   if(k==='crow'&&i===1)later('fu_crow',1440,3600,{a:h&&h.id});
@@ -26304,7 +26331,7 @@ E({k:'n_fakedeath',w:A=>A.some(h=>h.loy<45)&&A.length>=3?.55:0,f:A=>{const h=A.r
 
 E({k:'n_beastcage',w:A=>.45,f:A=>{const h=P(A);
  return{ti:'🦇 พ่อค้าสัตว์ประหลาด',tx:`เกวียนคลุมผ้าดำจอดหน้าล็อบบี้ พ่อค้าเปิดผ้าออก ในกรงมีสัตว์ประหลาดตาสีทองหลายตัว ${nm(h)} ยื่นมือเข้าไปใกล้กรงด้วยความอยากรู้`,hs:[h],ch:[
- ['ซื้อสัตว์ประหลาด 1 ตัว',()=>{try{const D=W.PETG&&PETG.PETDB;if(D){const ks=Object.keys(D);const p=PETG.addPet(P(ks),null,'พ่อค้าสัตว์ประหลาด',null,1);if(p)return `ได้สัตว์เลี้ยง ${p.n||'ตัวใหม่'} มาอยู่ในล็อบบี้`}}catch(e){}return `ได้ของแปลกจากกรงแทน ${gain({crys:2,ess:4})}`},{gems:40}],
+ ['ซื้อสัตว์ประหลาด 1 ตัว',()=>{try{const D=W.PETG&&PETG.PETDB;if(D){const g=(typeof rollPet==='function'?rollPet():0);const ks=Object.keys(D).filter(k=>D[k].g&&D[k].g[0]<=g&&D[k].g[1]>=g&&!D[k].ev);const pk=ks.length?P(ks):'lizard';const p=PETG.addPet(pk,null,'พ่อค้าสัตว์ประหลาด',g,1);if(p)return `ได้สัตว์เลี้ยง ${p.n||'ตัวใหม่'} [${(PETG.RNAME&&PETG.RNAME(g))||R[g]||''}] มาอยู่ในล็อบบี้`}}catch(e){}return `ได้ของแปลกจากกรงแทน ${gain({crys:2,ess:4})}`},{gems:40}],
  ['ซื้อทั้งหมดแล้วปล่อยเป็นอิสระ',()=>{sts(h,'blessed',1);spread(3);return 'สัตว์ทุกตัววิ่งหายเข้าป่า ทุกคนรู้สึกดีอย่างประหลาด'},{gold:80}],
  ['ไล่ไป',()=>{if(R0()<.2){sts(h,'injured',.5);return `ระหว่างดึงมือออก สัตว์ตัวหนึ่งงับนิ้ว ${h.n}`}return 'พ่อค้ายักไหล่แล้วจากไป'}]]}}});
 
