@@ -5,7 +5,7 @@
    - ลอบบี้รวม: Realtime presence + broadcast แทน Realtime Database */
 /* ---------- ย้ายเว็บ: เว็บเก่า (github.io) ส่งเซฟในเครื่องไปเว็บใหม่ทางลิงก์ แล้วเว็บใหม่รับเซฟ ---------- */
 (function(){
-  var NEW='https://survival-summoner.pages.dev/';
+  var NEW='https://survivalsummoner.com/';
   function keys(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(pmu|ss_)/.test(k))o[k]=localStorage.getItem(k)}return o}
   function b64u(u8){var s='';for(var i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
   function ub64(t){var s=atob(t.replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
@@ -402,7 +402,7 @@
   // ---------- เริ่มระบบ ----------
   var ready=(async function(){try{
     if(!window.supabase||!window.supabase.createClient)await load(SDK);
-    sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'},realtime:{params:{eventsPerSecond:20}}});
+    sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{params:{eventsPerSecond:20}}});
     window.SB=sb;
     var g=await sb.auth.getSession();sess=g.data&&g.data.session||null;if(g&&g.error&&!sess)throw g.error;bootU=sess&&sess.user&&sess.user.id||null;
     sb.auth.onAuthStateChange(function(ev,s){sess=s||null;try{if(s&&s.access_token)sb.realtime.setAuth(s.access_token)}catch(e){}
