@@ -5,3 +5,4 @@ window.SB_CFG = {
   key: "sb_publishable_JyW32_-gC_XYYPj93IsYyQ_-WbdGSy9"
 };
 window.GAME_OWNER_UID = "Qxui1LePkQXWfsGaHMfpfVUOs8B3";
+window.GAME_ADMIN_UIDS = ["ozLWoGOaBAVTg2iJKt9kQKkgcbT2"];
