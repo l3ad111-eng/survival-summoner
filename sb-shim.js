@@ -11,7 +11,7 @@
   function ub64(t){var s=atob(t.replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
   async function gz(str,de){var cs=de?new DecompressionStream('gzip'):new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(de?str:new TextEncoder().encode(str));w.close();var b=await new Response(cs.readable).arrayBuffer();return de?new TextDecoder().decode(b):new Uint8Array(b)}
   try{
-    if(/github\.io$/i.test(location.hostname)){window.__MOVING=1;document.documentElement.style.visibility='hidden';
+    if(/(github\.io|pages\.dev)$/i.test(location.hostname)){window.__MOVING=1;document.documentElement.style.visibility='hidden';
       var o=keys(),n=Object.keys(o).length;
       if(!n||!window.CompressionStream){location.replace(NEW);return}
       gz(JSON.stringify({v:1,t:Date.now(),k:o})).then(function(u){location.replace(NEW+'#mv='+b64u(u))}).catch(function(){location.replace(NEW)});return}
