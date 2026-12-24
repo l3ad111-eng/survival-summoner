@@ -25,6 +25,7 @@
   const SECTOR_LABEL = { north: '⬆️ ปีกเหนือ', center: '🎯 กลางสนาม', south: '⬇️ ปีกใต้' };
   const INTENT_LABEL = { aggressive: '🔥 บุกทะลวง', balanced: '⚖️ สมดุล', defensive: '🛡️ ตั้งรับมั่นคง', flank: '🗡️ โอบตีสองปีก', stealth: '🌿 ซุ่มโจมตี' };
   const CAT_LABEL = { offense: '⚔️ รุก', defense: '🛡️ รับ', stealth: '🌿 ซุ่ม', maneuver: '🧭 เคลื่อนพล', support: '💚 ช่วยเหลือ', tactical: '⛈️ ยุทธวิธี' };
+  const BATTLE_INTENT_TH={advance:'เดินทัพ',advance_obj:'ไปยึดจุด',combat:'กำลังต่อสู้',advance_cautious:'เดินหน้าอย่างระวัง',ambush:'ซุ่มโจมตี',avoid_hazard:'หลบภัย',capture_obj:'ยึดจุด',cut_retreat:'ตัดทางถอย',defend:'ตั้งรับ',escort:'คุ้มกัน',flank_stealth:'อ้อมปีก',guard_backline:'คุมแนวหลัง',guard_choke:'คุมทางแคบ',hide:'ซ่อนตัว',hold_pos:'รักษาที่มั่น',lure:'ล่อศัตรู',observe:'สังเกตการณ์',patrol:'ลาดตระเวน',rally:'รวมพล',rescue_ally:'ช่วยพันธมิตร',retreat:'ถอนทัพ',rout:'ถอยเพราะขวัญต่ำ',scout_area:'สอดแนม',split:'แยกกำลัง',support_ally:'สนับสนุน',take_highground:'ขึ้นที่สูง',weather_stance:'ปรับตามอากาศ'};
   const GRADE_COL = ['#a8a8a8', '#c08a58', '#5ad07a', '#4a9aff', '#b06aff', '#ffa020', '#ff3b3b', '#e0218a', '#00b8aa', '#ffc93a', '#ff4fd8'];
   const GRADE_NAME = ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'SSS+', 'EX'];
 
@@ -36,7 +37,7 @@
     selRole: 'vanguard',
     selSector: 'center',
     cmdCat: 'offense',
-    cmdOpen: true,
+    cmdOpen: true, sandboxPrep:60,sandboxBattle:720,
     cmdCooldownUntil: 0,
     cmdTargetObj: 'obj_center',
     cmdTargetAlly: '',
@@ -55,7 +56,7 @@
     mySide: 'west',
     myUid: null,
     // Camera & Input
-    cam: { x: 2400, y: 1600, z: 0.72, follow: true },
+    cam: { x: 2400, y: 1600, z: 1.35, follow: true }, liveVisual:new Map(), simAccum:0, minimap:null,
     drag: null,
     pinch: null,
     canvas: null,
@@ -167,6 +168,25 @@
       .gw-table{width:100%;border-collapse:collapse;font-size:11.5px}
       .gw-table th,.gw-table td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
       .gw-table th{color:#ffd166;font-size:11px}
+      .gw-fs{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+      .gw-fs .gw-topbar{min-width:0;max-width:100%;overflow:hidden;background:linear-gradient(180deg,#231c2b,#101725);padding:5px 8px;flex-direction:column;gap:4px;align-items:stretch;border-bottom:1px solid #9f8051}
+      #gw-topbar-actions{min-width:0;max-width:100%}#gw-topbar-actions>div{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:4px!important;padding-bottom:2px}
+      .gw-fs #gw-topbar-actions button{flex:0 0 auto;min-height:34px;padding:5px 8px!important;border-radius:7px;font-size:11px!important}
+      .gw-scoreline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;text-align:center}
+      .gw-scoreline b{font-size:16px}.gw-timer{padding:3px 9px;background:#17131f;border:1px solid #b39b62;border-radius:8px;color:#ffdda0;font-size:15px;font-weight:800}
+      .gw-prepnote{font-size:11px;color:#ffe4b0;text-align:center;margin-top:4px}
+      .gw-hud-tr{max-width:58%;right:6px;top:6px}.gw-hud-tr .gw-pill{font-size:10px;max-width:100%}.gw-feed{max-width:39%;top:6px;left:6px}.gw-feed-item{font-size:10px}
+      .gw-hud-bl{left:6px;right:6px;bottom:6px;max-width:none}.gw-cmd-dock{background:linear-gradient(180deg,rgba(23,23,36,.96),rgba(10,14,26,.97));border-color:#a68a55}
+      .gw-cmd-cats{touch-action:pan-x;overscroll-behavior-x:contain}.gw-cmd-cat{min-height:32px}.gw-cmd-btn{min-height:37px}
+      .gw-report-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.gw-report-scroll table{min-width:600px}.gw-report-scroll td{white-space:nowrap}
+      .gw-report-cards{display:none}.gw-report-row{padding:8px;background:#171c2b;border:1px solid #30384e;border-left:3px solid var(--gw-team);border-radius:8px;margin-top:6px}
+      .gw-report-main{display:flex;align-items:flex-start;gap:7px;justify-content:space-between}.gw-report-main strong{color:var(--gw-team)}.gw-report-kda{color:#ffe2a0;font-weight:700;font-size:11px;white-space:nowrap}.gw-report-axes{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.gw-report-axes span{font-size:10px;border-radius:5px;background:#242b3b;padding:3px 5px;color:#d6dff0}.gw-report-cards .lg{font-size:10px}
+      @media(max-width:640px){.gw-report-scroll{display:none}.gw-report-cards{display:block}}
+      
+      .gw-preview-options{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.gw-preview-options select{min-height:36px}
+      @media(min-width:650px){.gw-hud-bl{right:auto;width:min(470px,60vw)}}
+      .gw-fs .gw-stage{min-height:0}
+      
     `;
     document.head.appendChild(st);
   }
@@ -344,7 +364,7 @@
   // ---------- 4. Live Match WebSocket + Automatic Exponential Reconnect ----------
   async function joinLiveMatch(matchId) {
     if (!matchId) return toast('ไม่พบรหัสแมตช์');
-    ST.mode = 'live';
+    ST.mode = 'live'; ST.lastReport=null; ST.myUid=getNet().uid; ST.liveVisual.clear(); ST.heroCache.clear(); ST.cam.z=1.35; ST.cam.follow=true;
     ST.sim = null;
     ST.liveUnits.clear();
     ST.zfx.length = 0; ST.slashFx.length = 0; ST.fcts.length = 0;
@@ -410,12 +430,12 @@
     if (!pkt) return;
     ST.liveMeta = pkt;
     if (pkt.type === 'gw_keyframe') ST.liveUnits.clear();
-    if (Array.isArray(pkt.rm)) pkt.rm.forEach(id => ST.liveUnits.delete(id));
+    if (Array.isArray(pkt.rm)) pkt.rm.forEach(id => {ST.liveUnits.delete(id);ST.liveVisual.delete(id);});
     if (Array.isArray(pkt.u)) {
       for (const patch of pkt.u) {
         const cur = ST.liveUnits.get(patch.id);
         if (!cur) {
-          ST.liveUnits.set(patch.id, Object.assign({ side: patch.s, hp: patch.hp, mx: patch.mx || 1000, shield: patch.sh || 0, morale: patch.mo || 85, dir: patch.d || 1, dead: !!patch.ko, retreated: !!patch.rt, at: patch.at ? 0.35 : 0, hit: patch.ht ? 0.2 : 0, intent: patch.in || '', cmdState: patch.cs || '' }, patch));
+          ST.liveUnits.set(patch.id,Object.assign({},patch,{side:patch.s,hp:patch.hp,mx:patch.mx||1000,shield:patch.sh||0,morale:patch.mo??85,dir:patch.d||1,dead:!!patch.ko,retreated:!!patch.rt,at:patch.ap==null?(patch.at?.35:0):patch.ap/100,ad:patch.ad==null?.45:patch.ad/100,hit:patch.htMs==null?(patch.ht?.2:0):patch.htMs/100,intent:patch.in||'',cmdState:patch.cs||'',aura:patch.au}));
         } else {
           Object.assign(cur, patch);
           if (patch.s) cur.side = patch.s;
@@ -424,13 +444,16 @@
           if (patch.mo != null) cur.morale = patch.mo;
           if (patch.ko != null) cur.dead = !!patch.ko;
           if (patch.rt != null) cur.retreated = !!patch.rt;
-          if (patch.at) cur.at = 0.35;
-          if (patch.ht) cur.hit = 0.2;
+          if(patch.ap!=null)cur.at=patch.ap/100;else if(patch.at!=null)cur.at=patch.at?.35:0;
+          if(patch.ad!=null)cur.ad=patch.ad/100;
+          if(patch.htMs!=null)cur.hit=patch.htMs/100;else if(patch.ht!=null)cur.hit=patch.ht?.2:0;
           if (patch.in != null) cur.intent = patch.in;
           if (patch.cs != null) cur.cmdState = patch.cs;
         }
       }
     }
+    for(const u of ST.liveUnits.values()){if(u.au&&!u.aura)u.aura=u.au;}
+    
     if (Array.isArray(pkt.objectives) && ST.liveMap) {
       for (const o of pkt.objectives) {
         const target = ST.liveMap.objectives.find(x => x.id === o.id);
@@ -458,7 +481,7 @@
         h: [{
           id: 500 + i, n: (side === 'west' ? 'อัศวิน' : 'ทมิฬ') + (i + 1),
           r: 4 + (i % 5), lv: 50 + (i % 35), star: 1 + (i % 5), tr: trs[i % trs.length], loy: 75,
-          wp, cs: css[i % css.length], wv: wp === 'gun' ? (i % 4) : 12, elm: CORE.ELK[i % 8],
+          wp, look:{sk:['#d8af8c','#b88764','#e7c09c','#9f6c51'][i%4],hc:['#26232d','#674132','#be9a71','#362f38'][i%4],ec:'#d9dfed',ot:'tunic',cl:side==='west'?['#3c4c60','#7b92a0']:['#602d38','#93626a'],hs:'short',ac:'none'}, cs: css[i % css.length], wv: wp === 'gun' ? (i % 4) : 12, elm: CORE.ELK[i % 8],
           eqp: { w: 1, a: 2 }, sks: [{ ck: null, n: wp === 'scepter' ? 'แสงฟื้นฟู' : 'คลื่นสังหาร', t: wp === 'scepter' ? 'heal' : 'aoe', g: 5, lv: 8, cd: 5, d: 170, eq: 1 }]
         }],
         inv: [
@@ -474,7 +497,7 @@
     ST.mySide = 'west';
     const westRoster = [], eastRoster = [];
     if (myHero) {
-      const mySnap = computeAuthoritativeSnapshot(save, myHero.id, { lv: 5 }, myUid);
+      const mySnap = computeAuthoritativeSnapshot(save, myHero.id, G.GLD?.d || {lv:1}, myUid);
       westRoster.push({ uid: myUid, snapshot: mySnap ? mySnap.snapshot : makeBotSnap(0, 'west'), squad_role: ST.selRole, deploy_sector: ST.selSector, master_name: (save.name || 'ท่าน') });
     } else {
       westRoster.push({ uid: myUid, snapshot: makeBotSnap(0, 'west'), squad_role: ST.selRole, deploy_sector: ST.selSector, master_name: 'ท่าน' });
@@ -482,7 +505,7 @@
     for (let i = 1; i < 20; i++) westRoster.push({ uid: 'w_bot_' + i, snapshot: makeBotSnap(i, 'west'), master_name: 'พันธมิตร ' + i });
     for (let i = 0; i < 20; i++) eastRoster.push({ uid: 'e_bot_' + i, snapshot: makeBotSnap(i, 'east'), master_name: 'ศัตรู ' + (i + 1) });
 
-    ST.mode = 'sandbox';
+    ST.mode = 'sandbox'; ST.cmdOpen=!!startLive; ST.cam.z=1.35; ST.cam.follow=true; ST.simAccum=0; ST.lastReport=null;
     ST.connState = 'connected';
     ST.zfx.length = 0; ST.slashFx.length = 0; ST.fcts.length = 0; ST.heroCache.clear();
     ST.sim = new GrandBattlefieldSim({
@@ -492,7 +515,7 @@
       westName: (ST.status && ST.status.guild && ST.status.guild.guildName) || 'กิลด์ภาคีตะวันตก',
       eastName: 'กองทัพทมิฬตะวันออก',
       westRoster, eastRoster,
-      rules: { prepDurationSec: startLive ? 0 : 20, battleDurationSec: 360, scoreToWin: 3000 },
+      rules: { prepDurationSec: startLive ? 0 : ST.sandboxPrep, battleDurationSec: ST.sandboxBattle, scoreToWin:12000, moveSpeed:42, respawnEnabled:true, respawnSec:15, casualtyPolicy:'KO_NON_PERMADEATH' },
       startLive: !!startLive,
       onFinish: (rep) => {
         ST.lastReport = rep;
@@ -560,7 +583,7 @@
       </div>
     `;
     document.body.appendChild(root);
-    ST.cmdCooldownUntil=0;ST.lastCmdFeedback=null;ST.pointers.clear();ST.drag=null;ST.pinch=null;
+    ST.cmdCooldownUntil=0;ST.lastCmdFeedback=null;ST.pointers.clear(); ST.minimap=null;ST.drag=null;ST.pinch=null;
     ST.canvas = document.getElementById('gw-canvas');
     ST.ctx = ST.canvas.getContext('2d');
     bindCanvasControls(ST.canvas);
@@ -589,6 +612,11 @@
     return getVisibleUnits().find(u => u.uid === ST.myUid) || getVisibleUnits().find(u => u.side === ST.mySide);
   }
 
+  function minimapRect4(w,h,map){
+    const mw=Math.min(144,w*.30),mh=mw*map.H/map.W;
+    const dock=document.getElementById('gw-hud-bl'),dh=dock?.offsetHeight||100;
+    return {w:mw,h:mh,x:w-mw-8,y:Math.max(68,h-mh-dh-18)};
+  }
   function bindCanvasControls(cv) {
     const toWorld = (cx, cy) => {
       const r = cv.getBoundingClientRect();
@@ -600,8 +628,7 @@
       const r = cv.getBoundingClientRect();
       const lx = clientX - r.left, ly = clientY - r.top;
       // Check Minimap tap (bottom-right)
-      const mmW = Math.min(180, r.width * 0.34), mmH = mmW * (map.H / map.W);
-      const mmX = r.width - mmW - 10, mmY = r.height - mmH - 10;
+      const {w:mmW,h:mmH,x:mmX,y:mmY}=ST.minimap||minimapRect4(r.width,r.height,map);
       if (lx >= mmX && lx <= mmX + mmW && ly >= mmY && ly <= mmY + mmH) {
         const wx = ((lx - mmX) / mmW) * map.W, wy = ((ly - mmY) / mmH) * map.H;
         ST.cam.x = wx; ST.cam.y = wy; ST.cam.follow = false;
@@ -614,13 +641,14 @@
       const b = map.bases[ST.mySide];
       if (phase === 'prep' && wpt.x >= b.x && wpt.x <= b.x + b.w && wpt.y >= b.y && wpt.y <= b.y + b.h) {
         if (ST.mode === 'sandbox' && ST.sim) {
-          ST.sim.setPrepDeploy(ST.myUid, ST.mySide, wpt.x, wpt.y);
-          toast('📍 ปรับจุดวางทัพก่อนเริ่มศึกแล้ว');
+          const r=ST.sim.setPrepDeploy(ST.myUid, ST.mySide, wpt.x, wpt.y);
+          toast(r.ok?'📍 ปรับจุดวางทัพก่อนเริ่มศึกแล้ว':'วางทัพไม่ได้: '+r.error);
         } else if (ST.mode === 'live' && ST.status && ST.status.match) {
           api('/gw/deploy-pos', 'POST', { matchId: ST.status.match.matchId, x: wpt.x, y: wpt.y }).then(r => { if (r.data.ok) toast('📍 ปรับจุดวางทัพแล้ว'); });
         }
         return;
       }
+      if(phase==='prep'){toast('เลือกตำแหน่งภายในฐานฝ่ายตัวเอง');return;}
       ST.inspectedZone = weatherAtPoint(map.weatherZones, wpt.x, wpt.y);
     };
 
@@ -640,7 +668,7 @@
       if (ST.pointers.size === 2 && ST.pinch) {
         const pts = Array.from(ST.pointers.values());
         const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        ST.cam.z = Math.max(0.32, Math.min(1.65, ST.pinch.z0 * (d / ST.pinch.d0)));
+        ST.cam.z = Math.max(1.0, Math.min(2.25, ST.pinch.z0 * (d / ST.pinch.d0)));
         return;
       }
       if (!ST.drag || ST.drag.id !== e.pointerId) return;
@@ -662,20 +690,20 @@
     cv.addEventListener('pointercancel', e=>{ST.pointers.delete(e.pointerId);ST.drag=null;ST.pinch=null;});
     cv.addEventListener('wheel', (e) => {
       e.preventDefault();
-      ST.cam.z = Math.max(0.32, Math.min(1.65, ST.cam.z * (e.deltaY < 0 ? 1.12 : 0.89)));
+      ST.cam.z = Math.max(1.0, Math.min(2.25, ST.cam.z * (e.deltaY < 0 ? 1.12 : 0.89)));
     }, { passive: false });
   }
 
   let uiRefreshTick = 0;
   function loop(now) {
-    const dt = Math.min(0.05, (now - ST.lastT) / 1000);
+    const realDt=Math.max(0,Math.min(.20,(now-ST.lastT)/1000));
+    const dt = Math.min(.05,realDt);
     ST.lastT = now;
     if (dt > 0.001) ST.fpsSmooth = ST.fpsSmooth * 0.9 + (1 / dt) * 0.1;
 
     if (ST.mode === 'sandbox' && ST.sim && ST.sim.phase !== 'finished') {
-      ST.sim.step(dt);
-      consumeVfxList(ST.sim.vfxQueue);
-    }
+      ST.simAccum=Math.min(.25,ST.simAccum+realDt);while(ST.simAccum>=.05){ST.sim.step(.05);consumeVfxList(ST.sim.vfxQueue);ST.simAccum-=.05;}
+    }else if(ST.mode==='live')for(const u of ST.liveUnits.values()){u.at=Math.max(0,(u.at||0)-dt);u.hit=Math.max(0,(u.hit||0)-dt);}
 
     const myU = getMyHeroUnit();
     if (ST.cam.follow && myU) {
@@ -690,6 +718,94 @@
     renderBattlefield(dt, now);
     if (++uiRefreshTick % 12 === 0) { updateTopbarDom(); updateCmdDockDom(false); }
     ST.raf = requestAnimationFrame(loop);
+  }
+
+  // r4: use the game's existing WebP ground and both prop atlases, not a debug grid.
+  const ART4={img:{},ready:0,map:null,props:[],chunks:new Map(),ground:null};
+  const propR4={banner:[4,4,13,33],brazier:[21,4,12,22],campfire:[37,4,19,21],cart:[60,4,27,20],crate1:[91,4,13,13],crate2:[108,4,11,12],dead_tr1:[146,4,23,34],dead_tr2:[173,4,16,22],gate:[211,4,40,33],lamp:[255,4,11,28],obelisk:[270,4,10,26],rack:[284,4,19,22],shrine:[307,4,16,26],statue:[327,4,20,39],tower_r:[351,4,22,46],tw_flag:[393,4,21,36],tw_palisade:[418,4,56,24],tw_tent:[4,54,40,34],tw_wagon:[48,54,34,30]};
+  const forestR4={pine:[10,0,20,22],oak:[0,39,27,38],oak2:[55,39,26,38],pine2:[73,79,25,35],stone:[0,0,11,9],shrub:[40,40,15,9]};
+  const rand4=(x,y,n=0)=>{let z=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(n+1,1442695041);z=Math.imul(z^(z>>>13),1274126177);return ((z^(z>>>16))>>>0)/4294967296;};
+  function loadArt4(){
+    if(ART4.started||typeof Image==='undefined')return;ART4.started=true;
+    for(const [id,src] of Object.entries({ground:'assets/twimg/763999a9e6.webp',stone:'assets/twimg/3c266366f1.webp',forest:'assets/twimg/e0a07bdec3.webp',props:'assets/mwave/mwave_props.webp'})){
+      const im=new Image();ART4.img[id]=im;im.onload=()=>{ART4.ready++;ART4.chunks.clear();if(id==='ground'){const tile=document.createElement('canvas');tile.width=48;tile.height=48;tile.getContext('2d').drawImage(im,1140,660,48,48,0,0,48,48);ART4.ground=tile;}else if(id==='stone'){const tile=document.createElement('canvas');tile.width=32;tile.height=32;tile.getContext('2d').drawImage(im,366,76,32,32,0,0,32,32);ART4.stone=tile;}};im.src=src;
+    }
+  }
+  function props4(map){
+    if(ART4.map===map)return ART4.props;
+    ART4.map=map; ART4.chunks.clear(); const out=[];
+    const add=(id,x,y,sc=2,src='props')=>out.push({id,x,y,sc,src});
+    for(const f of map.forests){for(let y=f.y+35;y<f.y+f.h-20;y+=76)for(let x=f.x+32;x<f.x+f.w-22;x+=82){
+      const xx=x+(rand4(x,y,1)-.5)*55, yy=y+(rand4(x,y,2)-.5)*52;
+      if(rand4(x,y,3)<.20)continue;
+      add(['pine','oak','oak2','pine2'][Math.floor(rand4(x,y,4)*4)],xx,yy,1.8+rand4(x,y,5)*.8,'forest');
+      if(rand4(x,y,7)<.28)add('shrub',xx+25,yy+17,1.6,'forest');
+    }}
+    for(const [side,b] of Object.entries(map.bases)){
+      const facing=side==='west'?1:-1;
+      for(const yy of [b.y+70,b.y+b.h-62]){
+        add('tower_r',b.cx+facing*140,yy,2.4);add('tw_flag',b.cx-facing*160,yy,2.3);
+        add('tw_tent',b.cx-facing*100,yy+34,2.6);add('crate1',b.cx-facing*38,yy+60,2);
+        add('brazier',b.cx+facing*195,yy+32,2.2);
+      }
+      add('campfire',b.cx-facing*160,b.cy,2.3);add('rack',b.cx-facing*160,b.cy+70,2);
+      add('banner',b.cx+facing*190,b.cy-65,2.8);add('lamp',b.cx+facing*190,b.cy+65,2.3);
+    }
+    for(const o of map.objectives){
+      const cx=o.x,cy=o.y;
+      if(o.type==='citadel'){add('gate',cx,cy-45,3.0);add('statue',cx-82,cy-8,2.7);add('statue',cx+82,cy-8,2.7);add('brazier',cx-70,cy+55,2.4);add('brazier',cx+70,cy+55,2.4);}
+      else if(o.type==='watchtower'){add('tower_r',cx,cy-22,3.4);add('tw_flag',cx-45,cy+25,2.3);add('lamp',cx+44,cy+20,2);}
+      else{add('tw_tent',cx,cy-42,2.8);add('cart',cx-40,cy+30,2.5);add('crate1',cx+48,cy+24,2.3);add('crate2',cx+66,cy+32,2);}
+    }
+    for(const h of map.highGrounds)for(let i=0;i<10;i++)add(i%3?'stone':'dead_tr2',h.x+18+rand4(h.x,i,10)*(h.w-36),h.y+14+rand4(h.y,i,11)*(h.h-28),1.6,i%3?'forest':'props');
+    for(let y=140;y<map.H-80;y+=182)for(let x=110;x<map.W-80;x+=178){if(rand4(x,y,1)>.18||CORE.terrainAt(map,x,y)!==0)continue; if(map.bases.west.x<x&&x<map.bases.west.x+map.bases.west.w&&map.bases.west.y<y&&y<map.bases.west.y+map.bases.west.h||map.bases.east.x<x&&x<map.bases.east.x+map.bases.east.w&&map.bases.east.y<y&&y<map.bases.east.y+map.bases.east.h)continue; add(rand4(x,y,2)<.6?'shrub':'stone',x,y,1.8,'forest');}
+    for(let x=30;x<map.W;x+=70){add(x%3?'pine':'oak',x,55,2.2,'forest');add(x%4?'oak2':'pine',x,map.H-25,2.1,'forest');}
+    for(let y=110;y<map.H-110;y+=100){add('oak',40,y,2.1,'forest');add('pine2',map.W-38,y,2.1,'forest');}
+    return ART4.props=out.sort((a,b)=>a.y-b.y);
+  }
+  function groundChunk4(map,gx,gy){
+    const key=gx+','+gy;let tile=ART4.chunks.get(key);if(tile){ART4.chunks.delete(key);ART4.chunks.set(key,tile);return tile;}
+    tile=document.createElement('canvas');tile.width=tile.height=256;const c=tile.getContext('2d');c.imageSmoothingEnabled=false;
+    c.fillStyle='#3b4740';c.fillRect(0,0,256,256);
+    if(ART4.ground){for(let y=0;y<256;y+=48)for(let x=0;x<256;x+=48){c.drawImage(ART4.ground,x,y);}}
+    for(let i=0;i<260;i++){const x=Math.floor(rand4(gx,gy,i+20)*256),y=Math.floor(rand4(gy,gx,i+220)*256);c.fillStyle=['#536047','#384436','#495344','#687353','#343a35'][Math.floor(rand4(x,y,4)*5)];c.globalAlpha=.55;c.fillRect(x,y,1+i%3,1+i%2);}
+    c.globalAlpha=1;c.scale(.5,.5);c.translate(-gx,-gy);
+    const rect=(r,col)=>{c.fillStyle=col;c.fillRect(r.x,r.y,r.w,r.h);};
+    // Winding trails follow the real bridges, watchtowers and objectives.
+    const path=(p)=>{c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length-1;i++)c.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);c.lineTo(...p[p.length-1]);};
+    for(const p of [[[350,1600],[850,1460],[1380,1940],[1890,1600],[2400,1600],[2950,1600],[3420,1260],[4000,1700],[4450,1600]],[[350,1600],[900,1020],[1450,1100],[2000,720],[2400,1055],[2980,950],[3420,1260],[4450,1600]],[[350,1600],[900,2180],[1380,1940],[2400,2145],[2800,2480],[3480,2320],[4450,1600]]]){
+      path(p);c.strokeStyle='#28342c';c.lineWidth=98;c.lineJoin='round';c.lineCap='round';c.stroke();c.strokeStyle='#655b4a';c.lineWidth=76;c.stroke();c.strokeStyle='#716450';c.lineWidth=56;c.stroke();
+    }
+    for(const h of map.highGrounds){rect(h,'#4b4b45');c.strokeStyle='#6c6551';c.lineWidth=12;c.strokeRect(h.x+7,h.y+7,h.w-14,h.h-14);for(let y=h.y+25;y<h.y+h.h-10;y+=28){c.strokeStyle='#3c413b';c.lineWidth=3;c.beginPath();c.moveTo(h.x+10,y);c.lineTo(h.x+h.w-10,y);c.stroke();}}
+    // Forest patches mirror stealth terrain; trees are decorative and not new blockers.
+    for(const f of map.forests){c.fillStyle='rgba(20,45,32,.53)';c.fillRect(f.x,f.y,f.w,f.h);}
+    c.beginPath();for(let y=0;y<=map.H;y+=24){let x=2400+Math.sin(y/420)*80-96;y===0?c.moveTo(x,y):c.lineTo(x,y);}for(let y=map.H;y>=0;y-=24)c.lineTo(2400+Math.sin(y/420)*80+96,y);c.closePath();c.fillStyle='#82715b';c.fill();
+    c.beginPath();for(let y=0;y<=map.H;y+=24){let x=2400+Math.sin(y/420)*80-86;y===0?c.moveTo(x,y):c.lineTo(x,y);}for(let y=map.H;y>=0;y-=24)c.lineTo(2400+Math.sin(y/420)*80+86,y);c.closePath();c.fillStyle='#244353';c.fill();
+    for(let y=Math.max(0,gy);y<Math.min(map.H,gy+512);y+=12){const x=2400+Math.sin(y/420)*80;for(let i=0;i<4;i++){c.fillStyle=i%2?'#486879':'#355768';c.fillRect(x-73+rand4(y,i,7)*125,y,8+rand4(y,i,8)*23,2);}}
+    for(const f of map.fords){c.fillStyle='rgba(146,166,163,.42)';c.fillRect(f.x,f.y,f.w,f.h);for(let y=f.y+8;y<f.y+f.h;y+=20){c.fillStyle='#708486';c.fillRect(f.x+8+(y%24),y,f.w-28,5);}}
+    for(const b of map.bridges){rect(b,'#292326');for(let x=b.x+3;x<b.x+b.w-3;x+=12){c.fillStyle=x%24===3?'#80644a':'#6c533d';c.fillRect(x,b.y+7,10,b.h-14);}c.fillStyle='#b39a72';c.fillRect(b.x,b.y+4,b.w,5);c.fillRect(b.x,b.y+b.h-9,b.w,5);}
+    for(const [side,b] of Object.entries(map.bases)){
+      rect(b,'#51463d');c.save();c.beginPath();c.rect(b.x+5,b.y+5,b.w-10,b.h-10);c.clip();
+      if(ART4.stone){for(let y=b.y;y<b.y+b.h;y+=40)for(let x=b.x;x<b.x+b.w;x+=40)c.drawImage(ART4.stone,x,y,40,40);}else{for(let y=b.y+8;y<b.y+b.h-8;y+=22){c.fillStyle='#665950';for(let x=b.x+8+(y%44?10:0);x<b.x+b.w-22;x+=24)c.fillRect(x,y,21,19);}}
+      c.globalAlpha=.22;c.fillStyle='#6a5140';c.fillRect(b.x,b.y,b.w,b.h);c.restore();
+      c.strokeStyle=side==='west'?'#95b8cc':'#bc747b';c.lineWidth=6;c.strokeRect(b.x+4,b.y+4,b.w-8,b.h-8);
+    }
+    for(const w of map.walls){c.fillStyle='#171c23';c.fillRect(w.x-2,w.y+8,w.w+7,w.h+5);rect(w,'#666469');for(let y=w.y+2;y<w.y+w.h;y+=12)for(let x=w.x+2+(y%24?6:0);x<w.x+w.w-3;x+=17){c.fillStyle=['#77767a','#51555a','#858184'][Math.floor(rand4(x,y,9)*3)];c.fillRect(x,y,Math.min(15,w.x+w.w-x-2),Math.min(9,w.y+w.h-y));}c.fillStyle='#a19a90';c.fillRect(w.x,w.y,w.w,3);}
+    for(const o of map.objectives){c.beginPath();c.arc(o.x,o.y,o.r*.82,0,Math.PI*2);c.fillStyle='#595350';c.fill();if(ART4.stone){c.save();c.clip();for(let yy=o.y-o.r;yy<o.y+o.r;yy+=40)for(let xx=o.x-o.r;xx<o.x+o.r;xx+=40)c.drawImage(ART4.stone,xx,yy,40,40);c.fillStyle='rgba(80,69,52,.20)';c.fillRect(o.x-o.r,o.y-o.r,o.r*2,o.r*2);c.restore();}c.strokeStyle='#9e8b6b';c.lineWidth=11;c.stroke();c.beginPath();c.arc(o.x,o.y,o.r*.61,0,Math.PI*2);c.lineWidth=3;c.stroke();for(let i=0;i<16;i++){const a=i*Math.PI/8;c.fillStyle='#999079';c.fillRect(o.x+Math.cos(a)*o.r*.70-3,o.y+Math.sin(a)*o.r*.70-3,6,6);}}
+    ART4.chunks.set(key,tile);while(ART4.chunks.size>24)ART4.chunks.delete(ART4.chunks.keys().next().value);
+    return tile;
+  }
+  function drawArt4(c,map,x0,y0,x1,y1){
+    loadArt4();props4(map);
+    c.imageSmoothingEnabled=false;
+    for(let y=Math.max(0,Math.floor(y0/512)*512);y<Math.min(map.H,y1);y+=512)for(let x=Math.max(0,Math.floor(x0/512)*512);x<Math.min(map.W,x1);x+=512)c.drawImage(groundChunk4(map,x,y),x,y,512,512);
+    for(const p of ART4.props){
+      if(p.x<x0-180||p.x>x1+180||p.y<y0-180||p.y>y1+180)continue;
+      const im=ART4.img[p.src], r=(p.src==='props'?propR4:forestR4)[p.id];if(!im||!im.complete||!im.naturalWidth||!r)continue;
+      const w=r[2]*p.sc,h=r[3]*p.sc;
+      c.fillStyle='rgba(12,18,17,.34)';c.beginPath();c.ellipse(p.x,p.y,w*.47,Math.max(3,w*.17),0,0,6.283);c.fill();
+      c.drawImage(im,...r,Math.round(p.x-w/2),Math.round(p.y-h),w,h);
+    }
   }
 
   function renderBattlefield(dt, now) {
@@ -713,54 +829,7 @@
     c.scale(z, z);
     c.translate(-ST.cam.x, -ST.cam.y);
 
-    // 1. World Terrain Base & Grid
-    c.fillStyle = '#203125';
-    c.fillRect(0, 0, map.W, map.H);
-    c.strokeStyle = 'rgba(255,255,255,.03)';
-    c.lineWidth = 2;
-    for (let x = Math.max(0, Math.floor(vx0 / 320) * 320); x <= Math.min(map.W, vx1); x += 320) {
-      c.beginPath(); c.moveTo(x, Math.max(0, vy0)); c.lineTo(x, Math.min(map.H, vy1)); c.stroke();
-    }
-    for (let y = Math.max(0, Math.floor(vy0 / 320) * 320); y <= Math.min(map.H, vy1); y += 320) {
-      c.beginPath(); c.moveTo(Math.max(0, vx0), y); c.lineTo(Math.min(map.W, vx1), y); c.stroke();
-    }
-
-    // 2. River, Bridges, High Grounds, Forests, Bases, Walls
-    c.fillStyle = '#1b4764';
-    c.beginPath();
-    for (let y = 0; y <= map.H; y += 80) {
-      const rx = 2400 + Math.sin(y / 420) * 80;
-      if (y === 0) c.moveTo(rx - 86, y); else c.lineTo(rx - 86, y);
-    }
-    for (let y = map.H; y >= 0; y -= 80) {
-      const rx = 2400 + Math.sin(y / 420) * 80;
-      c.lineTo(rx + 86, y);
-    }
-    c.closePath(); c.fill();
-
-    for (const f of map.fords) { c.fillStyle = 'rgba(130,180,210,.28)'; c.fillRect(f.x, f.y, f.w, f.h); }
-    for (const b of map.bridges) {
-      c.fillStyle = '#6c563f'; c.fillRect(b.x, b.y, b.w, b.h);
-      c.strokeStyle = '#a98a64'; c.lineWidth = 4; c.strokeRect(b.x, b.y, b.w, b.h);
-    }
-    for (const hg of map.highGrounds) {
-      c.fillStyle = 'rgba(148,136,104,.32)'; c.fillRect(hg.x, hg.y, hg.w, hg.h);
-      c.strokeStyle = 'rgba(218,200,152,.55)'; c.lineWidth = 3; c.strokeRect(hg.x, hg.y, hg.w, hg.h);
-    }
-    for (const f of map.forests) {
-      c.fillStyle = 'rgba(18,62,34,.72)'; c.fillRect(f.x, f.y, f.w, f.h);
-      c.strokeStyle = 'rgba(84,180,110,.35)'; c.lineWidth = 2; c.strokeRect(f.x, f.y, f.w, f.h);
-    }
-    // Bases
-    for (const [side, b] of Object.entries(map.bases)) {
-      c.fillStyle = side === 'west' ? 'rgba(56,128,255,.16)' : 'rgba(255,72,96,.16)';
-      c.fillRect(b.x, b.y, b.w, b.h);
-      c.strokeStyle = side === 'west' ? '#5ea8ff' : '#ff647c';
-      c.lineWidth = 4; c.strokeRect(b.x, b.y, b.w, b.h);
-    }
-    // Walls (LOS & Movement blockers)
-    c.fillStyle = '#484f5e'; c.strokeStyle = '#9aa6bd'; c.lineWidth = 2;
-    for (const w of map.walls) { c.fillRect(w.x, w.y, w.w, w.h); c.strokeRect(w.x, w.y, w.w, w.h); }
+    drawArt4(c,map,vx0,vy0,vx1,vy1);
 
     // 3. Objectives
     for (const o of map.objectives) {
@@ -769,7 +838,7 @@
       c.fillStyle = o.owner === 'west' ? 'rgba(64,148,255,.22)' : o.owner === 'east' ? 'rgba(255,72,96,.22)' : 'rgba(255,215,100,.14)';
       c.fill();
       c.strokeStyle = o.owner === 'west' ? '#6cb4ff' : o.owner === 'east' ? '#ff6c84' : '#ffd86b';
-      c.lineWidth = 3; c.stroke();
+      c.lineWidth = 2; c.setLineDash([8,5]);c.stroke();c.setLineDash([]);
       c.fillStyle = '#fff'; c.font = 'bold 16px sans-serif'; c.textAlign = 'center';
       c.fillText(`${o.type === 'citadel' ? '🏰' : o.type === 'watchtower' ? '🗼' : '📦'} ${o.name}`, o.x, o.y - o.r - 10);
       // Capture progress bar
@@ -781,18 +850,22 @@
     }
 
     // 4. Units — REAL Tower/Arena heroDraw + AU22FX + Weapon Swing + HP/Shield/Morale + Speech
-    const visUnits = getVisibleUnits().slice().sort((a, b) => a.y - b.y);
+    const visUnits = getVisibleUnits().map(u=>{
+      if(ST.mode!=='live')return u;
+      let v=ST.liveVisual.get(u.id);if(!v||v.life!==u.life||Math.hypot(v.x-u.x,v.y-u.y)>180){v={x:u.x,y:u.y,life:u.life};ST.liveVisual.set(u.id,v);}
+      const t=Math.min(1,dt*12);v.x+=(u.x-v.x)*t;v.y+=(u.y-v.y)*t;return {...u,x:v.x,y:v.y};
+    }).sort((a,b)=>a.y-b.y);
     const mw = G.DG && typeof G.DG._mw === 'function' ? G.DG._mw() : null;
     for (let i = 0; i < visUnits.length; i++) {
       const u = visUnits[i];
       if (u.x < vx0 || u.x > vx1 || u.y < vy0 || u.y > vy1) continue;
-      if (u.retreated) continue;
+      if(u.retreated)continue;if(u.dead){const remaining=ST.mode==='sandbox'?u.respawnAt-(ST.sim?.time||0):u.resp;if(remaining<=12||!remaining)continue;}
       const isMine = u.uid === ST.myUid;
       const isFriendly = u.side === ST.mySide;
 
       c.save();
       if (u.stealthed) c.globalAlpha = isFriendly ? 0.55 : 0.78;
-      if (u.dead) c.globalAlpha = 0.35;
+      if (u.dead) c.globalAlpha = 0.30;
 
       // Ground Ring (friendly blue / enemy red / my hero gold)
       c.beginPath(); c.ellipse(u.x, u.y + 2, isMine ? 16 : 12, isMine ? 6 : 4.5, 0, 0, Math.PI * 2);
@@ -805,6 +878,8 @@
       const ag = rec.ag;
       ag.x = u.x; ag.y = u.y; ag.dir = u.dir || 1; ag.mv = u.mv ? 1 : 0; ag.dead = u.dead ? 1 : 0;
       ag.at = u.at || 0; ag.ad = u.ad || 0.45; ag.hit = u.hit || 0;
+      const step=(u.mv&&!u.dead)?now/120+(Number(u.heroId)||Number(String(u.id).split('_').pop())||0)*.87:null;
+      const idleBob=!u.mv&&!u.dead&&ag.at<=0?Math.sin(now/260+(Number(String(u.id).split('_').pop())||0))*.55:0;
       if (typeof G.AU22FX === 'function' && u.aura && !u.dead) { try { G.AU22FX(c, ag, now, 0, 1); } catch (_) {} }
 
       let drewReal = false;
@@ -812,7 +887,7 @@
         try {
           const pp = ag.at > 0 ? 1 - ag.at / ag.ad : -1;
           const ox = pp >= 0 ? (u.dir || 1) * Math.sin(pp * Math.PI) * 5 : 0;
-          mw.heroDraw(c, ag, u.x + ox, u.y, 1.35, { kneel: !!u.dead, name: '', fs: 6, ar: rec.ar, glow: u.r >= 5, dir: u.dir || 1 }, u.wp || 'sword', !!u.mv, ag.at > 0, now);
+          mw.heroDraw(c, ag, u.x + ox, u.y+idleBob, 1.35, { kneel: !!u.dead, pose:u.dead?'sleep':undefined, name: '', fs: 6, ar: rec.ar, glow:u.r>=5, dir:u.dir||1, step, sh:false }, u.wp || 'sword', !!u.dead, ag.hit>.1&&!u.dead, now);
           drewReal = true;
         } catch (_) {}
       }
@@ -917,9 +992,9 @@
 
       // Feathered world-edge highlight
       c.strokeStyle = { rain: '#68b2ff', fog: '#d4e2ea', storm: '#9888ff', snow: '#cfefff', blood: '#ff647c' }[wx] || '#fff';
-      c.setLineDash([12, 8]); c.lineWidth = 3;
+      c.globalAlpha=.30;c.setLineDash([6,10]); c.lineWidth = 1.5;
       c.strokeRect(wz.x + 2, wz.y + 2, wz.w - 4, wz.h - 4);
-      c.setLineDash([]);
+      c.setLineDash([]);c.globalAlpha=1;
 
       // Deterministic World-Coordinate Particles (anchored strictly to wz.x..wz.x+wz.w, wz.y..wz.y+wz.h)
       const count = 42;
@@ -965,8 +1040,7 @@
     c.restore();
 
     // 7. Screen-Space Tactical Minimap (Bottom-Right)
-    const mmW = Math.min(180, W * 0.34), mmH = mmW * (map.H / map.W);
-    const mmX = W - mmW - 10, mmY = H - mmH - 10;
+    const {w:mmW,h:mmH,x:mmX,y:mmY}=ST.minimap=minimapRect4(W,H,map);
     c.save();
     c.fillStyle = 'rgba(10,14,24,.88)'; c.fillRect(mmX, mmY, mmW, mmH);
     c.strokeStyle = 'rgba(255,209,102,.55)'; c.lineWidth = 1.5; c.strokeRect(mmX, mmY, mmW, mmH);
@@ -1010,13 +1084,7 @@
       tb.innerHTML='<div id="gw-topbar-score"></div><div id="gw-topbar-actions"></div>';
     }
     const scoreDock=document.getElementById('gw-topbar-score'),actionDock=document.getElementById('gw-topbar-actions');
-    const scoreHTML = `
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <b style="color:#6cb4ff">西 ${Math.round(score.west)}</b>
-        <span style="color:#ffd166;font-weight:800">${phase === 'prep' ? '⏳ เตรียมทัพ' : '⚔️ ศึกสด'} ${mm}:${ss}</span>
-        <b style="color:#ff6c84">${Math.round(score.east)} 東</b>
-        <span style="font-size:11px;opacity:.85">${connBadge}</span>
-      </div>`;
+    const scoreHTML=`<div class="gw-scoreline"><div style="color:#8dc7ff"><small>ฝ่ายตะวันตก</small><br><b>${Math.round(score.west)}</b></div><div class="gw-timer">${phase==='prep'?'⏳ เตรียมทัพ':'⚔ ศึกสด'} ${mm}:${ss}<br><small style="font-size:9px">${connBadge}</small></div><div style="color:#ff94a5"><small>ฝ่ายตะวันออก</small><br><b>${Math.round(score.east)}</b></div></div>${phase==='prep'?'<div class="gw-prepnote">แตะภายในฐานฝ่ายคุณเพื่อเลือกจุดเกิด · เตรียมแผนก่อนเริ่มศึก</div>':''}`;
     const actionHTML=`
       <div style="display:flex;gap:5px;flex-wrap:wrap">
         <button class="btn s" onclick="window.GWAR.zoom(1.18)">＋</button>
@@ -1035,7 +1103,7 @@
     const insp = ST.inspectedZone ? (TOWER_WX[ST.inspectedZone.wx] || TOWER_WX.clear) : null;
     if (tr) {
       tr.innerHTML = `
-        ${myU ? `<div class="gw-pill"><b>${esc(myU.n)}</b> · ❤️ ${Math.round(myU.hp)}/${myU.mx}${myU.shield ? ` · 🛡️${Math.round(myU.shield)}` : ''} · 🔥ขวัญ ${Math.round(myU.morale)}%<br>${myWx.ic} ${myWx.name} · สถานะ: ${esc(myU.intent || 'ready')}</div>` : ''}
+        ${myU ? `<div class="gw-pill"><b>${esc(myU.n)}</b> · ❤️ ${Math.round(myU.hp)}/${myU.mx}${myU.shield ? ` · 🛡️${Math.round(myU.shield)}` : ''} · 🔥${Math.round(myU.morale)}%<br><b style="color:#ffe3a2">K/D/A ${myU.stats?.kills??myU.k??0}/${myU.stats?.deaths??myU.de??0}/${myU.stats?.assists??myU.ass??0}</b> · ${myWx.ic} ${myWx.name}<br>${myU.dead?'เกิดใหม่ใน '+(ST.mode==='sandbox'?Math.max(0,Math.ceil(myU.respawnAt-(ST.sim?.time||0))):myU.resp||0)+' วิ':myU.prot||myU.protectedUntil>(ST.sim?.time||1e9)?'ป้องกันหลังเกิด' :phase==='prep'?'รอเริ่มศึก':esc(BATTLE_INTENT_TH[myU.intent]||'พร้อมรบ')}</div>` : ''}
         ${insp ? `<div class="gw-pill" style="max-width:235px;border-color:#ffd166"><b>${insp.ic} ${esc(ST.inspectedZone.name)}</b><br><span style="font-size:10px;color:#cfe0ff">${esc(insp.desc)}</span></div>` : ''}
         ${ST.showPerf ? `<div class="gw-pill" style="border-color:#5ad07a">FPS: ${Math.round(ST.fpsSmooth)} · Units: ${getVisibleUnits().length}/40 · VFX: ${ST.zfx.length + ST.slashFx.length}</div>` : ''}
       `;
@@ -1045,8 +1113,8 @@
       else al.style.display = 'none';
     }
     if (fd && ST.mode === 'sandbox' && ST.sim) {
-      const evs = ST.sim.events.slice(-3);
-      fd.innerHTML = evs.map(e => `<div class="gw-feed-item">${esc(e.text || (e.type === 'ko' ? `💀 ${e.killer} โค่น ${e.victim}` : e.type === 'capture' ? `🚩 ยึด ${e.name}` : e.type === 'command' ? `📣 ${e.hero}: ${e.speech}` : ''))}</div>`).join('');
+      const evs = ST.sim.events.filter(e=>['ko','capture','command','milestone','respawn'].includes(e.type)).slice(-3);
+      fd.innerHTML = evs.map(e => `<div class="gw-feed-item">${esc(e.text || (e.type === 'ko' ? `💀 ${e.killer} โค่น ${e.victim}` : e.type === 'capture' ? `🚩 ยึด ${e.name}` : e.type === 'command' ? `📣 ${e.hero}: ${e.speech}` : e.type==='respawn'?`✦ ${e.hero} กลับเข้าสนาม`:''))}</div>`).join('');
     }
   }
 
@@ -1054,7 +1122,7 @@
     const bl = document.getElementById('gw-hud-bl');
     if (!bl) return;
     const cdSec = Math.max(0, Math.ceil((ST.cmdCooldownUntil - Date.now()) / 1000));
-    if(!force&&(bl.__gwCd===cdSec||bl.contains(document.activeElement)))return;
+    const phase=ST.mode==='sandbox'?ST.sim?.phase:ST.liveMeta?.phase;if(!force&&((bl.__gwCd===cdSec&&bl.__gwPhase===phase)||bl.contains(document.activeElement)))return; bl.__gwPhase=phase;
     const cats = Object.keys(CAT_LABEL);
     const cmds = COMMANDS.filter(c => c.cat === ST.cmdCat);
     const fb = ST.lastCmdFeedback;
@@ -1189,32 +1257,35 @@
             <b>🧪 โหมดจำลองสมรภูมิ 20 vs 20 (Sandbox Test)</b>
             <p class="lg" style="margin:4px 0 8px">ทดสอบฮีโร่ 40 ตัวเต็มสนาม สภาพอากาศ 6 โซนตามพิกัดโลก Fog of War และคำสั่งมาสเตอร์ทั้ง 24 คำสั่งได้ทันทีโดยไม่กระทบเซฟจริง</p>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <div class="gw-preview-options"><label>เตรียมทัพ <select onchange="window.GWAR.setPrepTime(this.value)"><option value="20" ${ST.sandboxPrep===20?'selected':''}>20 วิ (เร็ว)</option><option value="60" ${ST.sandboxPrep===60?'selected':''}>1 นาที</option><option value="180" ${ST.sandboxPrep===180?'selected':''}>3 นาที</option><option value="300" ${ST.sandboxPrep===300?'selected':''}>5 นาที</option></select></label>
+              <label>เวลาศึก <select onchange="window.GWAR.setBattleTime(this.value)"><option value="180" ${ST.sandboxBattle===180?'selected':''}>3 นาที (เร็ว)</option><option value="360" ${ST.sandboxBattle===360?'selected':''}>6 นาที</option><option value="720" ${ST.sandboxBattle===720?'selected':''}>12 นาที</option><option value="900" ${ST.sandboxBattle===900?'selected':''}>15 นาที</option></select></label></div>
               <button class="btn" onclick="window.GWAR.sandbox(true)">🚀 เริ่มศึกจำลอง 20 vs 20 ทันที</button>
-              <button class="btn g" onclick="window.GWAR.sandbox(false)">⏳ ทดสอบช่วงเตรียมทัพ (วางจุดเกิด 20 วิ)</button>
+              <button class="btn g" onclick="window.GWAR.sandbox(false)">⏳ ทดสอบช่วงเตรียมทัพ (วางจุดเกิด ${ST.sandboxPrep} วิ)</button>
             </div>
           </div>
         </div>`;
     } else if (ST.tab === 'report') {
       const rep = ST.lastReport || (st && st.match && st.match.summary);
-      const canClaim=st&&st.match&&st.match.status==='finished'&&st.config?.rewardsApproved&&!st.myClaim;
+      const canClaim=rep&&!String(rep.matchId).startsWith('sandbox_')&&st&&st.match&&st.match.status==='finished'&&rep.matchId===st.match.matchId&&st.config?.rewardsApproved&&!st.myClaim;
       body = rep ? `
         <div class="gw-card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
             <div>
               <b>🏆 ผลสงคราม: ${esc(rep.guildNames.west)} (${rep.score.west}) vs ${esc(rep.guildNames.east)} (${rep.score.east})</b>
-              <div class="lg">ฝ่ายชนะ: <b>${rep.winnerSide === 'west' ? esc(rep.guildNames.west) : rep.winnerSide === 'east' ? esc(rep.guildNames.east) : 'เสมอ'}</b> · ระยะเวลา ${rep.durationSec} วิ · นโยบายฮีโร่: ${esc(rep.casualtyPolicy)}</div>
+              <div class="lg">ฝ่ายชนะ: <b>${rep.winnerSide === 'west' ? esc(rep.guildNames.west) : rep.winnerSide === 'east' ? esc(rep.guildNames.east) : 'เสมอ'}</b> · ระยะเวลา ${Math.floor(rep.durationSec/60)} นาที ${rep.durationSec%60} วิ · ${rep.respawnEnabled?'ล้มแล้วเกิดใหม่ (ไม่ตายจริง)':'KO ไม่ตายจริง'}</div>
             </div>
             ${canClaim ? `<button class="btn" data-match-id="${esc(st.match.matchId)}" onclick="window.GWAR.claim(this.dataset.matchId)">🎁 รับรางวัลสงคราม</button>` : st && st.myClaim ? `<span style="color:#52e088;font-weight:700">✅ รับรางวัลแล้ว (Tier ${esc(st.myClaim.reward_tier)})</span>` : ''}
           </div>
-          <table class="gw-table" style="margin-top:8px">
-            <thead><tr><th>#</th><th>ฮีโร่ (มาสเตอร์)</th><th>รบ</th><th>แทงก์</th><th>ช่วย</th><th>จุดยึด</th><th>สอดแนม</th><th>รวม</th><th>Tier</th></tr></thead>
+          <div class="gw-report-scroll"><table class="gw-table" style="margin-top:8px">
+            <thead><tr><th>#</th><th>ฮีโร่ (มาสเตอร์)</th><th>K/D/A</th><th>รบ</th><th>แทงก์</th><th>ช่วย</th><th>จุดยึด</th><th>สอดแนม</th><th>รวม</th><th>Tier</th></tr></thead>
             <tbody>${(rep.rows || []).slice(0,40).map((r, i) => `<tr>
               <td>${i + 1}</td>
               <td><b style="color:${r.side === 'west' ? '#6cb4ff' : '#ff728a'}">${esc(r.heroName)}</b> <small class="lg">(${esc(r.masterName)})</small></td>
-              <td>${r.axes.combat}</td><td>${r.axes.tank}</td><td>${r.axes.supp}</td><td>${r.axes.obj}</td><td>${r.axes.recon}</td>
+              <td><b>${r.kills??0}/${r.deaths??0}/${r.assists??0}</b></td><td>${r.axes.combat}</td><td>${r.axes.tank}</td><td>${r.axes.supp}</td><td>${r.axes.obj}</td><td>${r.axes.recon}</td>
               <td><b>${r.total}</b></td><td><b style="color:#ffd166">${esc(r.tier)}</b></td>
             </tr>`).join('')}</tbody>
-          </table>
+          </table></div>
+          <div class="gw-report-cards">${(rep.rows||[]).slice(0,40).map((r,i)=>`<div class="gw-report-row" style="--gw-team:${r.side==='west'?'#82bfff':'#ff8a9d'}"><div class="gw-report-main"><div><strong>#${i+1} ${esc(r.heroName)}</strong><br><small class="lg">${esc(r.masterName)}</small></div><div class="gw-report-kda">K/D/A ${r.kills??0}/${r.deaths??0}/${r.assists??0}<br><span style="color:#ddd">คะแนน ${r.total} · ${esc(r.tier)}</span></div></div><div class="gw-report-axes"><span>รบ ${r.axes.combat}</span><span>แทงก์ ${r.axes.tank}</span><span>ช่วย ${r.axes.supp}</span><span>จุดยึด ${r.axes.obj}</span><span>สอดแนม ${r.axes.recon}</span></div></div>`).join('')}</div>
         </div>` : `<div class="gw-card"><p class="lg">ยังไม่มีรายงานผลสงครามล่าสุด (ลองรบในโหมดจำลองหรือรอแมตช์จบ)</p></div>`;
     } else if (ST.tab === 'admin' && dev) {
       const cfg = (st && st.config) || {};
@@ -1239,7 +1310,7 @@
     return `<div class="gw-wrap">
       <div class="gw-banner">
         <div>
-          <b style="font-size:15px;color:#ffd166">⚔️ สงครามกิลด์ 20 vs 20 — Grand Battlefield</b>${dev?'<small style="margin-left:6px;color:#c6d5fa">UI r3</small>':''}
+          <b style="font-size:15px;color:#ffd166">⚔️ สงครามกิลด์ 20 vs 20 — Grand Battlefield</b>${dev?'<small style="margin-left:6px;color:#c6d5fa">UI r4</small>':''}
           <div style="font-size:11px;color:#b8c7e4">${st && st.season ? `ซีซัน: ${esc(st.season.title)} (${esc(st.season.phase)})` : 'พร้อมระบบจำลอง 40 ฮีโร่ · สภาพอากาศ 6 โซนตามพิกัดโลก · 24 คำสั่งมาสเตอร์'}</div>
         </div>
         <button class="btn s" onclick="window.GWAR.reload()">🔄 รีเฟรช</button>
@@ -1310,7 +1381,7 @@
     unregister: unregisterHero,
     saveStrategy,
     joinLive: joinLiveMatch,
-    sandbox: startSandbox,
+    sandbox: startSandbox, setPrepTime(n){if([20,60,180,300].includes(+n)){ST.sandboxPrep=+n;rerenderGuildUI();}},setBattleTime(n){if([180,360,720,900].includes(+n)){ST.sandboxBattle=+n;rerenderGuildUI();}},
     claim: claimReward,
     cmd: sendCommand,
     setCmdCat(cat) { ST.cmdCat = cat; updateCmdDockDom(); },
@@ -1318,7 +1389,7 @@
     setCmdAlly(id) { ST.cmdTargetAlly = id || ''; },
     toggleCmdOpen() { ST.cmdOpen = !ST.cmdOpen; updateCmdDockDom(); },
     toggleFollow() { ST.cam.follow = !ST.cam.follow; updateTopbarDom(); },
-    zoom(f) { ST.cam.z = Math.max(0.32, Math.min(1.65, ST.cam.z * (Number(f) || 1))); },
+    zoom(f) { ST.cam.z = Math.max(1.0, Math.min(2.25, ST.cam.z * (Number(f) || 1))); },
     jumpCenter() { ST.cam.x = 2400; ST.cam.y = 1600; ST.cam.follow = false; },
     togglePerf() { ST.showPerf = !ST.showPerf; updateTopbarDom(); },
     exitBattle: closeFullscreenBattle,

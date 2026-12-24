@@ -952,13 +952,16 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       this.rules = Object.assign({
         prepDurationSec: 300,
         battleDurationSec: 900,
-        scoreToWin: 3000,
+        scoreToWin: 12000,
+        minBattleSec: 180, moveSpeed: 42, respawnEnabled: true, respawnSec: 15, spawnProtectionSec: 4,
         simHz: 20,
         aiHz: 4,
         commandCooldownMs: 8000,
         commandBurstLimit: 4,
         casualtyPolicy: 'PENDING_DEV_APPROVAL'
       }, opts.rules || {});
+      // Enforce bounded rules shared by Sandbox and the authoritative VPS.
+      for(const [k,lo,hi,df] of [['moveSpeed',24,70,42],['respawnSec',5,60,15],['spawnProtectionSec',1,8,4],['minBattleSec',0,300,180],['scoreToWin',1000,50000,12000],['prepDurationSec',0,600,300],['battleDurationSec',30,1800,900]]) this.rules[k]=clamp(Number.isFinite(+this.rules[k])?+this.rules[k]:df,lo,hi);
       this.seed = (Number(opts.mapSeed) || 20261224) >>> 0;
       this.rng = mulberry32(this.seed);
       this.map = createGrandBattlefieldMap(this.seed);
@@ -1054,11 +1057,11 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
           morale: 85, rout: false,
           wx: 'clear', wxZoneId: 'wz_center', terr: 0, inForest: false, onHighGround: false,
           stealthed: false, lastActTime: -10,
-          dead: false, retreated: false,
+          dead: false, retreated: false, respawnAt:0, protectedUntil:0, life:0, damageBy:{}, supportBy:{}, initialShield:initShield,
           cmd: null, cmdState: 'idle', cmdReason: '', intent: 'advance', speech: '', speechUntil: 0,
           targetId: null, tx: sx, ty: sy, path: null, pi: 0, pathUntil: 0,
           patrolIdx: idx % 4,
-          stats: { dmg: 0, tank: 0, heal: 0, kills: 0, assists: 0, objSec: 0, recon: 0, cmdFollow: 0, rescues: 0 }
+          stats: { dmg: 0, tank: 0, heal: 0, kills: 0, deaths: 0, assists: 0, objSec: 0, recon: 0, cmdFollow: 0, rescues: 0 }
         });
       });
     }
@@ -1073,6 +1076,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       const ny = clamp(num(y), b.y + 28, b.y + b.h - 28);
       u.x = u.homeX = u.tx = nx;
       u.y = u.homeY = u.ty = ny;
+      this._rebuildGridAndFoW();
       return { ok: true, x: Math.round(nx), y: Math.round(ny) };
     }
 
@@ -1084,7 +1088,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       const keys=new Set(this.units.map(u=>u.id));if(cp.units.some(u=>!u||!keys.delete(u.id))||keys.size)return false;
       this.tick=cp.tick;this.time=cp.time;this.phase=cp.phase;this.prepLeft=cp.prepLeft;this.battleLeft=cp.battleLeft;this.score=structuredClone(cp.score);this.rng.restore(cp.rngState);
       for(const co of cp.objectives||[]){const o=this.map.objectives.find(x=>x.id===co.id);if(o){o.owner=co.owner;o.cap=co.cap;}}
-      this.units=structuredClone(cp.units);this.projectiles=structuredClone(cp.projectiles||[]);this.events=structuredClone(cp.events||[]);this.lastDeltaSnap={west:new Map(),east:new Map()};this.deltaSeq={west:0,east:0};this._rebuildGridAndFoW();return true;
+      this.units=structuredClone(cp.units);for(const u of this.units){u.stats.deaths??=u.dead?1:0;u.life??=0;u.damageBy??={};u.supportBy??={};u.initialShield??=0;u.protectedUntil??=0;u.respawnAt??=u.dead?this.time+this.rules.respawnSec:0;}this.projectiles=structuredClone(cp.projectiles||[]);this.events=structuredClone(cp.events||[]);this.lastDeltaSnap={west:new Map(),east:new Map()};this.deltaSeq={west:0,east:0};this._rebuildGridAndFoW();return true;
     }
 
     issueCommand(uid, side, cmdId, target) {
@@ -1164,6 +1168,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       }
 
       this.battleLeft = Math.max(0, this.battleLeft - dt);
+      if(this.rules.respawnEnabled) for(const u of this.units) if(u.dead && !u.retreated && u.respawnAt && this.time>=u.respawnAt) this._respawnUnit(u);
       this._rebuildGridAndFoW();
 
       // Staggered 4 Hz Tactical AI (update 1/5th of units per 20Hz tick; capped A* budget = 4/tick)
@@ -1187,9 +1192,9 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
 
       const wAlive = this.units.filter(u => u.side === 'west' && !u.dead && !u.retreated).length;
       const eAlive = this.units.filter(u => u.side === 'east' && !u.dead && !u.retreated).length;
-      if (this.score.west >= this.rules.scoreToWin || this.score.east >= this.rules.scoreToWin) {
+      if (this.rules.battleDurationSec-this.battleLeft>=Math.min(this.rules.minBattleSec,this.rules.battleDurationSec) && (this.score.west >= this.rules.scoreToWin || this.score.east >= this.rules.scoreToWin)) {
         this._finish(this.score.west >= this.score.east ? 'west' : 'east', 'score_limit');
-      } else if (wAlive === 0 || eAlive === 0) {
+      } else if (!this.rules.respawnEnabled && (wAlive === 0 || eAlive === 0)) {
         this._finish(wAlive > eAlive ? 'west' : eAlive > wAlive ? 'east' : 'draw', 'elimination');
       } else if (this.battleLeft <= 0) {
         const w = this.score.west > this.score.east ? 'west' : this.score.east > this.score.west ? 'east' : 'draw';
@@ -1584,8 +1589,20 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       return this._setDest(u, obj.x + (this.rng() - 0.5) * 140, obj.y + (this.rng() - 0.5) * 140, allowPath, { avoidMud: true, avoidWx: badWx });
     }
 
+    _respawnUnit(u) {
+      const b=this.map.bases[u.side];
+      u.dead=false;u.respawnAt=0;u.life=(u.life||0)+1;
+      u.x=u.tx=clamp(u.homeX,b.x+28,b.x+b.w-28);u.y=u.ty=clamp(u.homeY,b.y+28,b.y+b.h-28);
+      u.hp=u.mx;u.shield=u.initialShield||0;u.st=100;u.mp=u.mag?100:0;u.morale=85;
+      u.damageBy={};u.supportBy={};u.protectedUntil=this.time+this.rules.spawnProtectionSec;
+      for(const k of ['bld','slw','para','poi','burn','wk','mk','fear','bf','gd','asb','hit','at','mv','pi','pathUntil'])u[k]=0;
+      u.cmd=null;u.cmdState='idle';u.cmdReason='';u.targetId=null;u.path=null;u.rout=false;u.stealthed=false;u.ambushReady=false;u.intent='advance';u.lastActTime=this.time;u.cd=1;
+      for(const k of u.sks)k.cl=Math.max(k.cl||0,2);
+      this.events.push({tick:this.tick,t:rd(this.time),type:'respawn',hero:u.n,side:u.side});
+      if(this.events.length>160)this.events.shift();
+    }
     _applyDamage(att, tg, rawV, isMagic, isSkill, isCrit, skName, noDbl) {
-      if (!tg || tg.dead || tg.retreated) return 0;
+      if (!att || !tg || tg.dead || tg.retreated || tg.protectedUntil>this.time) return 0;
       const fx = att.fx || {};
       if (fx.rage && fx.rage.v && att.hp < att.mx * 0.3) rawV *= 1 + (fx.rage.v / 100);
       if (fx.exec && fx.exec.v && tg.hp < tg.mx * 0.3) rawV *= 1 + (fx.exec.v / 100);
@@ -1622,7 +1639,9 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       }
       if (dmg <= 0) return 0;
 
+      dmg=Math.min(dmg,tg.hp);
       tg.hp = Math.max(0, tg.hp - dmg);
+      if(att.side!==tg.side && dmg>0){tg.damageBy[att.id]=this.time;for(const [id,t] of Object.entries(tg.damageBy))if(this.time-t>12)delete tg.damageBy[id];}
       tg.hit = 0.24;
       att.stats.dmg += dmg;
       tg.stats.tank += dmg;
@@ -1653,12 +1672,18 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
         const o2 = this.grid.query(tg.x, tg.y, 84).find(o => o !== tg && o.side === tg.side && !o.dead && !o.retreated);
         if (o2) this._applyDamage(att, o2, rawV * (fx.spl.v / 100), isMagic, isSkill, false, skName, true);
       }
-      if (!noDbl && fx.dbl && fx.dbl.c && !tg.dead && this.rng() * 100 < fx.dbl.c) {
+      if (!noDbl && fx.dbl && fx.dbl.c && !tg.dead && tg.hp>0 && this.rng() * 100 < fx.dbl.c) {
         this._applyDamage(att, tg, rawV * 0.85, isMagic, isSkill, false, skName, true);
       }
 
-      if (tg.hp <= 0) {
-        tg.dead = true;
+      if (tg.hp <= 0 && !tg.dead) {
+        tg.dead = true; tg.mv=0; tg.at=0; tg.stats.deaths++;
+        tg.respawnAt=this.rules.respawnEnabled?this.time+this.rules.respawnSec:0;
+        // Credit only recent hostile damage (not everyone merely standing nearby).
+        const helpers=new Set(Object.keys(tg.damageBy||{}).filter(id=>this.time-tg.damageBy[id]<=12));
+        for(const id of [...helpers,att.id]){const actor=this.units.find(u=>u.id===id);if(actor)for(const [sid,t] of Object.entries(actor.supportBy||{}))if(this.time-t<=12)helpers.add(sid);}
+        helpers.delete(att.id);
+        for(const id of helpers){const a=this.units.find(u=>u.id===id&&u.side===att.side);if(a)a.stats.assists++;}
         att.stats.kills++;
         this.score[att.side] += 40;
         att.morale = Math.min(100, att.morale + 10);
@@ -1670,7 +1695,6 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
             const loss = (a.g === 'fear' ? 16 : FEARLESS_TRAITS.has(a.tr) ? 4 : 10) * w.fearMul * (1 - (a.elRes.fear || 0));
             a.morale = Math.max(0, a.morale - loss);
           } else if (a.side === att.side && a !== att && !a.dead) {
-            a.stats.assists++;
             a.morale = Math.min(100, a.morale + 4);
           }
         }
@@ -1700,7 +1724,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
           hurt.slice(0, 4).forEach(o => {
             const v = Math.round(u.atk * (1.8 + s.g * 0.22) * (1 + (o.mods.hrec || 0) / 100));
             const actual = Math.min(v, o.mx - o.hp);
-            o.hp += actual; o.bld = 0; o.poi = 0;
+            o.hp += actual; o.bld = 0; o.poi = 0; if(actual>0&&o!==u)o.supportBy[u.id]=this.time;
             u.stats.heal += actual;
             this.vfxQueue.push({ k: 'fct', x: o.x, y: o.y - 26, txt: '+' + actual, col: '#7dff9a', kind: 'heal' });
           });
@@ -1834,7 +1858,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
 
             if (u.isRanged) {
               this.projectiles.push({
-                attId: u.id, tgId: tg.id, side: u.side,
+                attId: u.id, tgId: tg.id, tgLife:tg.life||0, side: u.side,
                 x: u.x, y: u.y - 12, vx: (tg.x - u.x) / Math.max(1, d) * 440, vy: (tg.y - u.y) / Math.max(1, d) * 440,
                 life: 0.9, rawV, isMag: u.mag || u.shM >= 0.5, isCrit, missP: w.rangedMiss,
                 kind: u.ak, col: u.mag ? (u.isHealer ? '#9fe8ff' : '#c49cff') : '#ffe6a8'
@@ -1857,7 +1881,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       const dx = gx - u.x, dy = gy - u.y, dg = Math.hypot(dx, dy);
       if (dg > 8) {
         const terrMul = u.terr === 4 ? 0.58 : u.terr === 2 ? 1.12 : u.terr === 3 ? 0.90 : 1.0;
-        const spd = 88 * w.moveMul * terrMul * (u.slw > 0 ? 0.6 : 1) * (u.st < 25 ? 0.65 : 1) * (u.isScout ? 1.14 : u.isGuard ? 0.9 : 1);
+        const spd = this.rules.moveSpeed * w.moveMul * terrMul * (u.slw > 0 ? 0.6 : 1) * (u.st < 25 ? 0.65 : 1) * (u.isScout ? 1.14 : u.isGuard ? 0.9 : 1);
         const step = Math.min(dg, spd * dt);
         let nx = u.x + (dx / dg) * step, ny = u.y + (dy / dg) * step;
         if (pointBlocked(this.map, nx, ny, 14)) {
@@ -1882,7 +1906,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
           continue;
         }
         p.x = nx; p.y = ny;
-        const tg = this.units.find(x => x.id === p.tgId && !x.dead && !x.retreated);
+        const tg = this.units.find(x => x.id === p.tgId && !x.dead && !x.retreated && (p.tgLife==null || (x.life||0)===p.tgLife));
         if (!tg) { this.projectiles.splice(i, 1); continue; }
         if (Math.hypot(tg.x - p.x, (tg.y - 10) - p.y) <= 22) {
           const att = this.units.find(x => x.id === p.attId);
@@ -1951,20 +1975,22 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
           hp: Math.round(u.hp), mx: u.mx, sh: Math.round(u.shield),
           mo: Math.round(u.morale), wx: u.wx, st: u.stealthed ? 1 : 0,
           ko: u.dead ? 1 : 0, rt: u.retreated ? 1 : 0, at: u.at > 0 ? 1 : 0, ht: u.hit > 0 ? 1 : 0,
+          ap:Math.round(u.at*100), ad:Math.round(u.ad*100), htMs:Math.round(u.hit*100), life:u.life||0, resp:mine&&u.dead?Math.max(0,Math.ceil(u.respawnAt-this.time)):0, prot:u.protectedUntil>this.time?1:0,
+          k:mine?u.stats.kills:0, de:mine?u.stats.deaths:0, ass:mine?u.stats.assists:0,
           in: mine ? u.intent : '', cs: mine ? u.cmdState : ''
         };
         const prev = cache.get(u.id);
         if (full || !prev) {
           changedUnits.push(Object.assign({
             uid: u.uid, s: u.side, n: u.n, r: u.r, lv: u.lv, wp: u.wp, wv: u.wv, wgl: u.wgl, ak: u.ak,
-            look: u.look, arm: u.arm, hlm: u.hlm, au: u.aura
+            look: u.look, arm: u.arm, hlm: u.hlm, au: u.aura, star:u.star, tr:u.tr, wt97:u.wt97
           }, cur));
           cache.set(u.id, cur);
         } else {
           const patch = { id: u.id };
           let dirty = false;
           if (Math.abs(cur.x - prev.x) > 2 || Math.abs(cur.y - prev.y) > 2) { patch.x = cur.x; patch.y = cur.y; dirty = true; }
-          for (const k of ['d', 'mv', 'hp', 'sh', 'mo', 'wx', 'st', 'ko', 'rt', 'at', 'ht', 'in', 'cs']) {
+          for (const k of ['d', 'mv', 'hp', 'sh', 'mo', 'wx', 'st', 'ko', 'rt', 'at', 'ht', 'ap', 'ad', 'htMs', 'life', 'resp', 'prot', 'k', 'de', 'ass', 'in', 'cs']) {
             if (cur[k] !== prev[k]) { patch[k] = cur[k]; dirty = true; }
           }
           if (dirty) { changedUnits.push(patch); cache.set(u.id, cur); }
@@ -2002,7 +2028,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
         const total  = combat + tank + supp + obj + recon + (u.dead ? 0 : 100);
         return {
           uid: u.uid, side: u.side, heroId: u.heroId, heroName: u.n, masterName: u.masterName,
-          role: u.role, r: u.r, lv: u.lv, dead: u.dead, retreated: u.retreated,
+          role: u.role, r: u.r, lv: u.lv, dead: u.dead, retreated: u.retreated, kills:s.kills,deaths:s.deaths||0,assists:s.assists,
           axes: { combat, tank, supp, obj, recon }, total
         };
       }).sort((a, b) => b.total - a.total);
@@ -2017,7 +2043,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
         guildNames: this.guildNames,
         score: { west: Math.round(this.score.west), east: Math.round(this.score.east) },
         durationSec: Math.round(this.rules.battleDurationSec - this.battleLeft),
-        casualtyPolicy: this.rules.casualtyPolicy,
+        casualtyPolicy: this.rules.casualtyPolicy, respawnEnabled:!!this.rules.respawnEnabled,
         rows, timeline: this.events.slice(-80)
       };
     }
