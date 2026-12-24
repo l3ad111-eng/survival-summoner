@@ -257,10 +257,21 @@
     // Recover only a known Tower catalogue name when a legacy snapshot lost the name.
     for(const [slot,it] of Object.entries(eq)){
       if(!it)continue;const v={...it};eq[slot]=v;
-      const T=v.tw&&G.TWEQ?.TIERS?.[v.tw];
-      if(!v.n&&T){if(slot==='w'){const sub=CORE.gunFamily7(v);v.n=T.w?.[v.wt==='gun'?'gun'+sub:v.wt]||null;}
-        else if(v.k==='a'||slot==='hd')v.n=T.a?.[v.at||({hd:'hat',pt:'pants',bt:'boots'})[slot]]||null;
-        else if(v.k==='c')v.n=T.c?.[v.ct]||null;}
+      // Tower IDs, not the save's display string, identify the equipped model.
+      // Old saves can contain replacement characters, star prefixes or changed names.
+      // Decode a legacy weapon variant only when it uniquely identifies an actual Tower tier.
+      const tw=G.TWEQ,decoded=slot==='w'&&Number.isInteger(v.wv)?tw?.decodeWv?.(v.wv):null;
+      const T=(v.tw&&tw?.TIERS?.[v.tw])||(!v.tw&&decoded?tw?.ZONES?.[decoded.zone]?.tiers?.[decoded.tier]:null);
+      if(T){
+        const kind=slot==='w'?(v.wt==='gun'?'gun'+CORE.gunFamily7(v):v.wt):v.k==='c'?v.ct:v.at||({hd:'hat',pt:'pants',bt:'boots'})[slot];
+        const name=slot==='w'?T.w?.[kind]:v.k==='c'?T.c?.[kind]:T.a?.[kind];
+        if(name){
+          v.tw=T.id;
+          // The native registration's exact name resolves the correct 8-direction rig.
+          const registered=slot==='w'?G.V2H?.DATA?.wi?.['tw_'+T.id+'_'+kind]?.name:slot==='a'?G.V2H?.DATA?.armor?.['tw_'+T.id+'_'+kind]?.n:null;
+          v.n=registered||name;
+        }
+      }
       // Legacy helmet records used k:hd. Native equipment model is a/hat.
       if(slot==='hd'&&v.k==='hd'){v.k='a';v.at='hat';}
     }
@@ -1934,7 +1945,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     return `<div class="gw-wrap">
       <div class="gw-banner">
         <div>
-          <b style="font-size:15px;color:#ffd166">⚔️ สงครามกิลด์ 20 vs 20 — Grand Battlefield</b>${dev?'<small style="margin-left:6px;color:#c6d5fa">UI r8</small>':''}
+          <b style="font-size:15px;color:#ffd166">⚔️ สงครามกิลด์ 20 vs 20 — Grand Battlefield</b>${dev?'<small style="margin-left:6px;color:#c6d5fa">UI r9</small>':''}
           <div style="font-size:11px;color:#b8c7e4">${st && st.season ? `ซีซัน: ${esc(st.season.title)} (${esc(st.season.phase)})` : 'พร้อมระบบจำลอง 40 ฮีโร่ · สภาพอากาศ 6 โซนตามพิกัดโลก · 25 คำสั่งมาสเตอร์'}</div>
         </div>
         <button class="btn s" onclick="window.GWAR.reload()">🔄 รีเฟรช</button>
@@ -1993,7 +2004,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
 
   // Export Public API (compatible with both window.GWAR.renderGuildTab() and window.GW)
   const GW_API = {
-    VERSION: '2.92.00-r8',
+    VERSION: '2.92.00-r9',
     renderView,
     renderGuildTab: renderView,
     reload: loadStatus,
