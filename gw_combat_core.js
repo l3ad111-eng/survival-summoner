@@ -1,0 +1,1818 @@
+/**
+ * =====================================================================
+ *  SURVIVAL SUMMONER — Isomorphic Guild War Combat, AI & World Core (v2.92.00)
+ *  Shared 1:1 between VPS Node.js Authoritative Server AND Browser Client.
+ *  Full Tower & Arena Parity:
+ *    - Exact B95 + DGST (KH=3.48, KA=0.64, Guard HP×1.6 / ATK×0.55)
+ *    - All 15 SRFX Weapon & Skill-Rune Passives (dbl, ls, psn, burn, stun, slow,
+ *      crit, exec, brk, spl, thorn, dodge, regen, shd, rage)
+ *    - AU22 Aura pulses, PEN (P.Pen/M.Pen), DGPRY Dodge/Parry+Counter, TWEQ metadata
+ *    - Exact Tower WX & WXEL Local World-Coordinate Weather (6 zones, zero double-stack)
+ *    - 60x40 Terrain- & Hazard-Aware A* Pathfinding, Wall LOS/Projectile Blocking,
+ *      Forest Stealth, SpatialGrid Separation & Server-Filtered Fog of War
+ *    - All 54 Traits + 24 Strategic Master Commands + Field-Level Delta Encoder
+ * =====================================================================
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.GW_CORE = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const num = x => (Number.isFinite(+x) ? +x : 0);
+  const rd = x => Math.round(x * 100) / 100;
+
+  // ---------- 1. Exact Survival Summoner B95, DGST, ASPD & SRK Constants ----------
+  const B95_BANDS = [
+    [5, 14, 2, 9], [9, 21, 6, 15], [16, 29, 14, 21], [23, 36, 19, 27], [30, 43, 25, 33],
+    [37, 50, 30, 39], [44, 57, 36, 45], [51, 64, 41, 51], [58, 71, 47, 57], [65, 78, 52, 63]
+  ];
+  const B95_GROWTH = [1.90, 1.95, 2.00, 2.05, 2.10, 2.15, 2.20, 2.25, 2.30, 2.35];
+  const STARM = [1, 1.15, 1.35, 1.6, 1.9];
+  const DGST = Object.freeze({ KA: 0.64, KH: 3.48, KM: 0.144 });
+
+  // Exact weapon ASPD & 4 Gun subtypes (tower.js L988)
+  const ASPD = Object.freeze({
+    fist: 0.55, dagger: 0.6, whip: 0.7, sword: 0.8, spear: 0.9, shield: 0.95,
+    bow: 1.0, tome: 1.0, scepter: 1.05, staff: 1.1, axe: 1.1, scythe: 1.15, hammer: 1.3
+  });
+  const GUNS = Object.freeze([0.7, 0.35, 0.5, 1.8]);
+  const RANGED_WP = new Set(['bow', 'gun', 'staff', 'tome', 'scepter']);
+  const AK_MAP = Object.freeze({
+    sword: 'sw', axe: 'slam', hammer: 'slam', spear: 'thr', dagger: 'thr', whip: 'sw',
+    scythe: 'sw', bow: 'bow', gun: 'gun', staff: 'cast', tome: 'cast', scepter: 'cast',
+    fist: 'jab', shield: 'jab'
+  });
+
+  // Exact 15 SRK Weapon & Skill-Rune Passive Tables (index.html L14402-14417)
+  const SRK = Object.freeze({
+    dbl:   { c: [4, 5, 6, 7, 9, 11, 13, 16, 20, 22, 25] },
+    ls:    { v: [2, 3, 4, 5, 7, 9, 12, 15, 20, 22, 25] },
+    psn:   { c: [12, 14, 16, 19, 22, 26, 30, 35, 40, 44, 48], v: [8, 10, 12, 15, 18, 22, 27, 33, 40, 45, 50] },
+    burn:  { c: [12, 14, 16, 19, 22, 26, 30, 35, 40, 44, 48], v: [12, 15, 18, 22, 27, 33, 40, 48, 60, 68, 75] },
+    stun:  { c: [5, 6, 7, 8, 10, 12, 14, 17, 20, 22, 24],     v: [1, 1, 1, 1, 1.5, 1.5, 2, 2, 2.5, 2.5, 2.5] },
+    slow:  { c: [12, 14, 17, 20, 23, 27, 31, 36, 42, 46, 50], v: [10, 12, 15, 18, 21, 25, 30, 35, 40, 44, 48] },
+    crit:  { c: [3, 4, 5, 6, 8, 10, 12, 15, 18, 20, 23],      v: [50, 55, 60, 70, 80, 90, 100, 120, 150, 165, 180] },
+    exec:  { v: [10, 13, 16, 20, 25, 30, 38, 48, 60, 68, 75] },
+    brk:   { c: [10, 12, 14, 17, 20, 23, 27, 32, 38, 42, 46], v: [5, 7, 9, 11, 14, 17, 20, 25, 30, 34, 38] },
+    spl:   { v: [10, 12, 15, 18, 22, 26, 30, 36, 45, 50, 55] },
+    thorn: { v: [5, 7, 9, 12, 15, 18, 22, 27, 33, 36, 40] },
+    dodge: { v: [2, 3, 4, 5, 6, 8, 10, 12, 15, 17, 20] },
+    regen: { v: [1, 1.2, 1.5, 1.8, 2.2, 2.6, 3, 3.6, 4.5, 5, 5.5] },
+    shd:   { v: [5, 7, 9, 12, 15, 18, 22, 27, 33, 38, 42] },
+    rage:  { v: [10, 13, 16, 20, 25, 30, 36, 44, 55, 62, 70] }
+  });
+
+  // Exact Tower Weather & Element Formulas (tower.js L1452, L1532, L1228, L1268, L1283, L1148, L9470)
+  const TOWER_WX = Object.freeze({
+    clear: { ic: '☀️', name: 'แจ่มใส',    desc: 'ท้องฟ้าโปร่ง · ไม่มีผลกระทบจากสภาพอากาศ', rangeMul: 1,    rangedMiss: 0,    moveMul: 1,    atkMul: 1,    stamMul: 1,   fearMul: 1,   visionMul: 1,    beastMul: 1,    el: {} },
+    rain:  { ic: '🌧', name: 'ฝนตกหนัก',  desc: 'อาวุธระยะไกล/เวท โอกาสยิงพลาด 18% · น้ำ/สายฟ้า +20% · ไฟ -25%', rangeMul: 1,    rangedMiss: 0.18, moveMul: 1,    atkMul: 1,    stamMul: 1,   fearMul: 1,   visionMul: 0.92, beastMul: 1,    el: { water: 1.2, thunder: 1.2, fire: 0.75 } },
+    fog:   { ic: '🌫', name: 'หมอกหนา',   desc: 'ระยะยิงไกลลด 25% (ยกเว้นมีสอดแนม) · มืด +15% · แสง -10% · ครึ่งสัตว์ตีแรง +12%', rangeMul: 0.75, rangedMiss: 0,    moveMul: 1,    atkMul: 1,    stamMul: 1,   fearMul: 1,   visionMul: 0.68, beastMul: 1.12, el: { dark: 1.15, light: 0.9 } },
+    storm: { ic: '⛈', name: 'พายุโหม',   desc: 'เคลื่อนที่ช้าลง 15% · พลังโจมตีลด 8% · ลม/สายฟ้า +25%', rangeMul: 1,    rangedMiss: 0.08, moveMul: 0.85, atkMul: 0.92, stamMul: 1,   fearMul: 1,   visionMul: 0.84, beastMul: 1,    el: { wind: 1.25, thunder: 1.25 } },
+    snow:  { ic: '❄️', name: 'หิมะตก',    desc: 'พลังงาน (Stamina) หมดเร็วขึ้น 50% · น้ำแข็ง +25% · ไฟ -15%', rangeMul: 1,    rangedMiss: 0,    moveMul: 0.95, atkMul: 1,    stamMul: 1.5, fearMul: 1,   visionMul: 0.90, beastMul: 1,    el: { ice: 1.25, fire: 0.85 } },
+    blood: { ic: '🌕', name: 'จันทร์เลือด', desc: 'โจมตีแรงขึ้น 20% · หวาดกลัวง่ายขึ้น 50% · มืด +25% · แสง -15%', rangeMul: 1,    rangedMiss: 0,    moveMul: 1,    atkMul: 1.2,  stamMul: 1,   fearMul: 1.5, visionMul: 0.95, beastMul: 1,    el: { dark: 1.25, light: 0.85 } }
+  });
+
+  const ELK = ['earth', 'water', 'wind', 'fire', 'dark', 'light', 'thunder', 'ice'];
+  const EL_ADV = { fire: 'wind', wind: 'earth', earth: 'water', water: 'fire' };
+  const EL_MAP = { ice: 'water', thunder: 'wind' };
+  const elemAdvMul = (a, b) => {
+    if (!a || !b) return 1;
+    const am = EL_MAP[a] || a, bm = EL_MAP[b] || b;
+    if (EL_ADV[am] === bm || (a === 'light' && b === 'dark') || (a === 'dark' && b === 'light')) return 1.15;
+    if (EL_ADV[bm] === am) return 0.88;
+    return 1;
+  };
+
+  // All 54 traits: combat multiplier (TR[k][6]) + Tower AI personality group (GRP)
+  const TR_CBT = {
+    loyal: 1, dil: 1, lazy: 1, thief: 1, greed: 1, aggr: 1.1, coward: 0.85, amb: 1, psycho: 1.1, sadist: 1.05,
+    jealous: 1, vengeful: 1.05, cold: 1.1, paranoid: 1, fanatic: 1, berserk: 1.3, cunning: 1, proud: 1.05,
+    liar: 1, traitor: 1, glutton: 1, kind: 0.95, calm: 1, cheerful: 1, genius: 1, brave: 1.2, pacifist: 0.9,
+    gloomy: 1, hero: 1.15, lucky: 1, noble: 1.05, gambler: 1, drunkard: 1, pious: 1, curious: 1, stoic: 1.05,
+    vain: 1, nihilist: 0.95, protective: 1.1, manipulator: 1, bloodthirst: 1.2, silent: 1, romantic: 1,
+    tactician: 1.15, scavenger: 1, trickster: 1, feral: 1.15, packbond: 1.05, playful: 1, contract: 1.05,
+    tempter: 1, chaotic: 1.1, repent: 1.05, diplomat: 1
+  };
+  const TRAIT_GRP = {
+    lazy: ['lazy', 'glutton', 'drunkard'],
+    loot: ['greed', 'thief', 'cunning', 'scavenger', 'gambler', 'trickster'],
+    care: ['kind', 'hero', 'noble', 'cheerful', 'pacifist', 'protective', 'pious', 'romantic', 'packbond', 'playful', 'diplomat', 'repent'],
+    wild: ['aggr', 'berserk', 'brave', 'amb', 'vengeful', 'bloodthirst', 'feral', 'chaotic'],
+    creep: ['psycho', 'sadist', 'cold', 'traitor', 'manipulator', 'jealous', 'liar', 'tempter'],
+    fear: ['coward', 'paranoid', 'gloomy', 'nihilist'],
+    lead: ['loyal', 'fanatic', 'dil', 'stoic', 'calm', 'tactician', 'genius', 'contract'],
+    proud: ['proud', 'vain'],
+    solo: ['silent', 'curious', 'lucky']
+  };
+  const traitGroup = tr => {
+    for (const k in TRAIT_GRP) if (TRAIT_GRP[k].includes(tr)) return k;
+    return 'solo';
+  };
+  const SMART_TRAITS = new Set(['tactician', 'genius', 'cunning', 'calm', 'cold', 'manipulator', 'diplomat', 'contract']);
+  const RALLY_TRAITS = new Set(['brave', 'hero', 'cheerful', 'noble', 'tactician', 'fanatic', 'pious']);
+  const FEARLESS_TRAITS = new Set(['berserk', 'bloodthirst', 'fanatic', 'hero', 'brave', 'stoic']);
+
+  // ---------- 2. All 24 Strategic Master Commands ----------
+  const COMMANDS = Object.freeze([
+    { id: 'attack',           cat: 'offense',  n: 'โจมตี',               ic: '⚔️', needTarget: null,  d: 'บุกโจมตีศัตรูที่ตรวจพบและกดดันแนวหน้า' },
+    { id: 'pressure',         cat: 'offense',  n: 'กดดันศัตรู',           ic: '🔥', needTarget: null,  d: 'เร่งบุกเป้าหมายบาดเจ็บและพื้นที่ของศัตรู' },
+    { id: 'lure',             cat: 'offense',  n: 'ล่อศัตรู',              ic: '🪝', needTarget: null,  d: 'ยิง/ยั่วแล้วถอยดึงศัตรูเข้าพื้นที่ได้เปรียบ' },
+    { id: 'cut_retreat',      cat: 'offense',  n: 'ปิดเส้นทางหนี',        ic: '🚧', needTarget: null,  d: 'อ้อมไปตัดหลังแนวศัตรูเพื่อดักผู้กำลังถอย' },
+    { id: 'defend',           cat: 'defense',  n: 'ตั้งรับ',                ic: '🛡️', needTarget: 'obj', d: 'รักษาแนวรับรอบจุดยุทธศาสตร์และต้านการบุก' },
+    { id: 'hold_pos',         cat: 'defense',  n: 'ยึดตำแหน่ง',            ic: '⚓', needTarget: null,  d: 'ตรึงกำลัง ณ ตำแหน่งปัจจุบัน ไม่ไล่ตามหลุดแนว' },
+    { id: 'guard_backline',   cat: 'defense',  n: 'ป้องกันแนวหลัง',        ic: '🧱', needTarget: null,  d: 'ยืนกันหน้าหน่วยฮีลและสายโจมตีระยะไกล' },
+    { id: 'guard_choke',      cat: 'defense',  n: 'ป้องกันเส้นทางสำคัญ',    ic: '🌉', needTarget: null,  d: 'ยึดสะพานหรือช่องเขาเพื่อคุมเส้นทางเดินทัพ' },
+    { id: 'hide',             cat: 'stealth',  n: 'ซ่อนตัว',               ic: '🌿', needTarget: null,  d: 'เข้าป่าทึบและพุ่มไม้เพื่อซ่อนตัวจากทัศนวิสัย' },
+    { id: 'ambush',           cat: 'stealth',  n: 'ดักซุ่มโจมตี',          ic: '🗡️', needTarget: null,  d: 'พรางตัวในป่า รอศัตรูเข้าใกล้แล้วจู่โจมแรงขึ้น' },
+    { id: 'observe',          cat: 'stealth',  n: 'รอและเฝ้าสังเกต',       ic: '👁️', needTarget: null,  d: 'เฝ้าดูการเคลื่อนไหวของศัตรูโดยไม่รีบปะทะ' },
+    { id: 'patrol',           cat: 'stealth',  n: 'ลาดตระเวน',            ic: '🧭', needTarget: null,  d: 'เดินตรวจตราเส้นทางรองและป่าเพื่อจับหน่วยซุ่ม' },
+    { id: 'scout_area',       cat: 'stealth',  n: 'ตรวจสอบพื้นที่',        ic: '🔭', needTarget: 'obj', d: 'มุ่งเปิดแผนที่และ Fog of War ในพื้นที่เป้าหมาย' },
+    { id: 'advance_cautious', cat: 'maneuver', n: 'เคลื่อนพลระมัดระวัง',   ic: '👣', needTarget: 'obj', d: 'เดินทัพหลบภัยคุกคามและใช้ที่กำบังเป็นหลัก' },
+    { id: 'flank_left',       cat: 'maneuver', n: 'โอบล้อมจากซ้าย',       ic: '↖️', needTarget: null,  d: 'อ้อมปีกเหนือผ่านป่าและหุบเขาตีตลบแนวหลัง' },
+    { id: 'flank_right',      cat: 'maneuver', n: 'โอบล้อมจากขวา',        ic: '↘️', needTarget: null,  d: 'อ้อมปีกใต้ผ่านหุบเขาและป่าตีตลบแนวหลัง' },
+    { id: 'split',            cat: 'maneuver', n: 'แยกหน่วย',              ic: '🔀', needTarget: null,  d: 'กระจายกำลังหลบสกิลวงกว้างและกดดันหลายจุด' },
+    { id: 'rally',            cat: 'support',  n: 'รวมพล',                 ic: '🚩', needTarget: null,  d: 'รวมตัวเข้ากับพันธมิตรและช่วยฟื้นขวัญกำลังใจ' },
+    { id: 'escort',           cat: 'support',  n: 'คุ้มกันพันธมิตร',       ic: '🤝', needTarget: 'ally',d: 'เดินประกบคุ้มกันเพื่อนร่วมรบที่เลือกไว้' },
+    { id: 'rescue_ally',      cat: 'support',  n: 'ช่วยเหลือผู้บาดเจ็บ',   ic: '💚', needTarget: 'ally',d: 'เร่งเข้าช่วยเพื่อนที่บาดเจ็บหรือกำลังถูกล้อม' },
+    { id: 'capture_obj',      cat: 'tactical', n: 'ยึดจุดยุทธศาสตร์',      ic: '🏰', needTarget: 'obj', d: 'เข้ายึดป้อมกลาง หอสังเกตการณ์ หรือจุดเสบียง' },
+    { id: 'weather_stance',   cat: 'tactical', n: 'ตั้งหลักตามสภาพอากาศ',  ic: '⛈️', needTarget: null,  d: 'เคลื่อนเข้าสู้ในโซนสภาพอากาศที่เสริมสายตัวเอง' },
+    { id: 'avoid_hazard',     cat: 'tactical', n: 'หลีกเลี่ยงพื้นที่เสียเปรียบ', ic: '⚠️', needTarget: null,  d: 'เลี่ยงโคลน สภาพอากาศเสียเปรียบ และวงล้อมศัตรู' },
+    { id: 'retreat',          cat: 'tactical', n: 'ถอนตัวและถอยทัพ',       ic: '🏃', needTarget: null,  d: 'ถอนกำลังกลับฐานอย่างปลอดภัยเพื่อรักษาชีวิต' }
+  ]);
+  const CMD_MAP = Object.freeze(Object.fromEntries(COMMANDS.map(c => [c.id, c])));
+  const VALID_COMMANDS = new Set(COMMANDS.map(c => c.id));
+
+  const CMD_SPEECH = {
+    lead:  { accepted: ['รับทราบคำสั่งมาสเตอร์!', 'จัดแนวทันที ตามแผน!', 'เพื่อกิลด์และมาสเตอร์!'], hesitant: ['รับทราบ... แต่สถานการณ์ตึงมือนัก', 'จะพยายามคุมแนวให้ได้'], partial: ['ข้าจะปรับตำแหน่งเล็กน้อยให้ปลอดภัยขึ้น'], refused: ['ขออภัยมาสเตอร์ แผนนั้นเสี่ยงเกินไปสำหรับแนวรบ'] },
+    wild:  { accepted: ['ฮ่าๆ ลุยเลย!', 'ได้เวลาละเลงเลือด!', 'ใครขวางข้าบดให้หมด!'], hesitant: ['ชิ... ก็ได้ จะลองทำตามดู', 'น่าเบื่อชะมัด แต่ยอมก็ได้'], partial: ['ข้าทำครึ่งเดียว ที่เหลือข้าขอซัดมันก่อน!'], refused: ['ไม่ถอยเว้ย! ศัตรูอยู่ตรงหน้าจะให้หนีได้ไง!', 'สั่งคนอื่นไป ข้าจะสู้ตรงนี้!'] },
+    care:  { accepted: ['ข้าจะปกป้องทุกคนเอง!', 'ไม่ต้องห่วง ข้าไปเดี๋ยวนี้!', 'จะดูแลเพื่อนร่วมรบให้ดีที่สุด'], hesitant: ['ขอข้าดูเพื่อนที่เจ็บก่อนนะ...', 'หวังว่าทุกคนจะปลอดภัย'], partial: ['ข้าไปช่วยเพื่อนตรงนี้ก่อนแล้วจะตามไป!'], refused: ['ข้าทิ้งเพื่อนที่กำลังจะล้มไม่ได้หรอกมาสเตอร์!'] },
+    fear:  { accepted: ['ร...รับทราบ ข้าจะระวังตัวเต็มที่!', 'ตกลง แต่ขออย่าให้ข้าอยู่หน้าสุดนะ...'], hesitant: ['มันอันตรายมากเลยนะมาสเตอร์...', 'มือข้าสั่นไปหมดแล้ว...'], partial: ['ข้าจะแอบดูอยู่ห่างๆ แทนแล้วกัน'], refused: ['ไม่เอา! ข้าไม่อยากตายตรงนั้น!', 'ศัตรูเยอะเกินไป ข้าขอถอยก่อน!'] },
+    creep: { accepted: ['หึ... น่าสนุกดีนี่', 'เหยื่ออยู่ทางนั้นสินะ ฮิๆ'], hesitant: ['ถ้าคุ้มค่า ข้าก็ทำให้ได้...'], partial: ['ข้าจะเลือกจังหวะลงมือของข้าเอง'], refused: ['คำสั่งน่าเบื่อ... ข้าล่าเหยื่อของข้าเองดีกว่า'] },
+    loot:  { accepted: ['จัดไป! จบศึกนี้ขอโบนัสด้วยนะ', 'ทางนั้นมีจุดเสบียงใช่ไหม ไปเลย!'], hesitant: ['เสี่ยงไปหน่อยนะ จะคุ้มเหรอ?'], partial: ['ขอแวะเก็บจังหวะได้เปรียบก่อนนะ'], refused: ['ไม่คุ้มเสี่ยง ข้าไม่เอาด้วยหรอก'] },
+    proud: { accepted: ['คำสั่งสมเหตุสมผล ข้าจะจัดการเอง', 'ดูฝีมือของข้าไว้ให้ดี'], hesitant: ['อย่ามาสั่งบ่อยนัก ข้ารู้ว่าต้องทำอะไร'], partial: ['ข้าจะทำในแบบที่สง่างามกว่านั้น'], refused: ['ระดับข้าไม่จำเป็นต้องทำตามคำสั่งต่ำชั้นแบบนั้น'] },
+    lazy:  { accepted: ['เฮ้อ... ก็ได้ ไปเดี๋ยวนี้แหละ', 'รีบๆ จบจะได้พักสักที'], hesitant: ['ไกลจัง... ต้องเดินไปตรงนั้นจริงๆ เหรอ'], partial: ['ขอเดินช้าๆ ออมแรงหน่อยนะ'], refused: ['เหนื่อยจะตายอยู่แล้ว ขอนั่งพักแนวหลังดีกว่า'] },
+    solo:  { accepted: ['...รับทราบ', '...เข้าใจแล้ว'], hesitant: ['...กำลังประเมินสถานการณ์'], partial: ['...ข้าจะปรับเส้นทางเอง'], refused: ['...ไม่เหมาะกับสถานการณ์นี้'] }
+  };
+
+  // ---------- 3. Deterministic PRNG & Hash ----------
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    const next=function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    next.state=()=>a>>>0;next.restore=v=>{a=v>>>0;};return next;
+  }
+  function fnv1a(s) {
+    s = String(s);
+    let x = 2166136261;
+    for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619);
+    return x >>> 0;
+  }
+  function b95Roll(x, n, a, b) {
+    x ^= Math.imul(n, 0x9e3779b9);
+    x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
+    x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
+    return a + Math.floor(((x ^ (x >>> 16)) >>> 0) / 4294967296 * (b - a + 1));
+  }
+
+  // ---------- 4. Authoritative Server-Side B95 + SRFX + Gear/Rune/Pet/Aura/GSK Validator ----------
+  const RUNE_RBON = [0.3, 0.6, 1.0, 1.6, 2.5, 4.0, 7.0, 11.0, 16.0, 22.0, 30.0];
+  const GSK_STEP = {
+    patk: ['stat', 'patk', 1.5], matk: ['stat', 'matk', 1.5], hp: ['stat', 'hp', 2.0],
+    pdef: ['stat', 'pdef', 1.5], mdef: ['stat', 'mdef', 1.5], all: ['all', '', 1.0],
+    aspd: ['res', 'aspd', 1.2], dodge: ['res', 'dodge', 1.0], parry: ['res', 'parry', 1.0],
+    hrec: ['res', 'hrec', 2.0], crit: ['res', 'crit', 1.0], cdmg: ['res', 'cdmg', 3.0],
+    pen: ['pen', 'pen', 1.5], cdr: ['res', 'cdr', 1.2],
+    poi: ['elres', 'poi', 2.0], fire: ['elres', 'fire', 2.0], cold: ['elres', 'cold', 2.0],
+    bld: ['elres', 'bld', 2.0], stun: ['elres', 'stun', 1.5], fear: ['elres', 'fear', 2.0]
+  };
+
+  function b95GearPct(value) {
+    const v = num(value);
+    return rd(v <= 30 ? v : 30 + (v - 30) * 0.50);
+  }
+  function b95WeaponValue(it) {
+    const up = 1 + num(it.ek ?? 0.05) * num(it.up);
+    return rd(b95GearPct(num(it.v) / up) * up);
+  }
+  function b95Flat(it, weaponPct) {
+    const o = { pa: 0, ma: 0, pd: 0, md: 0, hp: 0, atk: 0 };
+    if (!it) return o;
+    const g = clamp(it.g | 0, 0, 10);
+    const x = fnv1a('I/' + (it.roll95 ?? it.id ?? 0) + '/' + it.k + '/' + (it.tw || '') + '/' + (it.wt || it.at || it.ct || ''));
+    if (it.k === 'w') {
+      const rn = Array.isArray(it.rn) ? it.rn.reduce((s, i) => s + (RUNE_RBON[i | 0] || 0), 0) : 0;
+      o.atk = rd(b95Roll(x, 1, 8 + 4 * g, 10 + 5 * g) * (1 + (num(weaponPct) + num(it.weaponPct) + rn) / 100));
+    } else if (it.k === 'a') {
+      const mode = b95Roll(x, 1, 0, 2);
+      if (mode === 2) { o.pd = b95Roll(x, 2, 2 + g, 3 + g); o.md = b95Roll(x, 3, 2 + g, 3 + g); }
+      else o[mode ? 'md' : 'pd'] = b95Roll(x, 2, 4 + 2 * g, 7 + 2 * g);
+    } else if (it.k === 'c') {
+      const t = ({ ring: 'atk', ear: 'md', neck: 'hp', brace: 'pd', belt: 'hp' })[it.ct] || 'hp';
+      o[t] = b95Roll(x, 1, 2 + g, 4 + g) * (t === 'hp' ? 5 : 1);
+    }
+    return o;
+  }
+
+  function computeSRFX(weapon) {
+    const o = {};
+    if (!weapon) return o;
+    const list = [];
+    if (weapon.ws && SRK[weapon.ws.k]) list.push([weapon.ws.k, clamp(weapon.ws.g | 0, 0, 10)]);
+    if (Array.isArray(weapon.sr)) {
+      for (const s of weapon.sr) {
+        const parts = String(s).split('|');
+        if (SRK[parts[0]]) list.push([parts[0], clamp((+parts[1]) | 0, 0, 10)]);
+      }
+    }
+    for (const [k, g] of list) {
+      const T = SRK[k];
+      const x = o[k] || (o[k] = { c: 0, v: 0 });
+      if (T.c) x.c = Math.min(k === 'dodge' ? 40 : 75, x.c + T.c[g]);
+      if (T.v) x.v = k === 'stun' ? Math.max(x.v, T.v[g]) : (x.v + T.v[g]);
+    }
+    if (o.dodge) o.dodge.v = Math.min(40, o.dodge.v);
+    for (const k in o) { o[k].c = rd(o[k].c); o[k].v = rd(o[k].v); }
+    return o;
+  }
+
+  function computeAuthoritativeSnapshot(saveObj, heroId, guildDoc, uid) {
+    if (!saveObj || !Array.isArray(saveObj.h)) return null;
+    const h = saveObj.h.find(x => x && Number(x.id) === Number(heroId) && !x.dead);
+    if (!h) return null;
+
+    const r = clamp(h.r | 0, 0, 9);
+    const lv = clamp(h.lv | 0 || 1, 1, 100);
+    const star = clamp(h.star | 0 || 1, 1, 5);
+    const [a0, b0, c0, d0] = B95_BANDS[r];
+    const seedX = fnv1a('H/' + (h.birth95 ?? h.id ?? 0) + '/' + (h.m0 ?? h.m ?? 1));
+    const atk0 = b95Roll(seedX, 1, a0, b0);
+    const dual = !!h.dual;
+    const wp = h.wp || 'sword';
+    const mag = !dual && (h.cs === 'magic' || ['staff', 'scepter', 'tome'].includes(wp));
+    const origin = {
+      pa: dual ? Math.ceil(atk0 / 2) : mag ? 0 : atk0,
+      ma: dual ? Math.floor(atk0 / 2) : mag ? atk0 : 0,
+      pd: b95Roll(seedX, 2, c0, d0),
+      md: b95Roll(seedX, 3, c0, d0),
+      hp: b95Roll(seedX, 4, 58 + 28 * r, 77 + 31 * r)
+    };
+    const raw = { ...origin };
+    const pct = { pa: 0, ma: 0, pd: 0, md: 0, hp: 0 };
+    const lvPct = (lv - 1) * B95_GROWTH[r];
+    const aw = Array.isArray(h.awk) ? h.awk.length : (h.aw | 0);
+    let all = lvPct + 8 * clamp(aw, 0, 3) + 6 * Math.max(0, h.elx | 0) + num(h.perm95) + (STARM[star - 1] - 1) * 100;
+
+    // Guild level (+1%/lv) & personal Guild Skills (GSK)
+    const gLv = guildDoc ? clamp(guildDoc.lv | 0 || 1, 1, 10) : 0;
+    pct.pa += gLv; pct.ma += gLv;
+    const combatMods = { crit: 5, cdmg: 50, dodge: 0, parry: 0, aspd: 0, hrec: 0, cdr: 0, ppen: 0, mpen: 0, regen: 0 };
+    const elRes = { poi: 0, fire: 0, cold: 0, bld: 0, stun: 0, fear: 0 };
+    const mem = guildDoc && guildDoc.members && uid ? guildDoc.members[uid] : null;
+    if (mem && mem.sk && typeof mem.sk === 'object') {
+      for (const [k, def] of Object.entries(GSK_STEP)) {
+        const slv = clamp(mem.sk[k] | 0, 0, 5);
+        if (!slv) continue;
+        const val = rd(slv * def[2]);
+        if (def[0] === 'stat') {
+          const mapK = { patk: 'pa', matk: 'ma', hp: 'hp', pdef: 'pd', mdef: 'md' }[def[1]];
+          if (mapK) pct[mapK] += val;
+        } else if (def[0] === 'all') all += val;
+        else if (def[0] === 'res' && combatMods[def[1]] != null) combatMods[def[1]] += val;
+        else if (def[0] === 'elres' && elRes[def[1]] != null) elRes[def[1]] += val / 100;
+        else if (def[0] === 'pen') { combatMods.ppen += val / 100; combatMods.mpen += val / 100; }
+      }
+    }
+
+    // Validate all equipped gear across 10 slots from authoritative save.inv
+    const inv = Array.isArray(saveObj.inv) ? saveObj.inv : [];
+    const seen = new Set();
+    let weapon = null, armor = null, helm = null;
+    const gearSummary = [];
+    for (const [slot, iid] of Object.entries(h.eqp || {})) {
+      if (iid == null) continue;
+      const it = inv.find(x => x && x.id === iid);
+      if (!it || seen.has(it.id)) continue;
+      seen.add(it.id);
+      if (it.k === 'w') weapon = it;
+      else if (slot === 'a' || (it.k === 'a' && !armor)) armor = it;
+      else if (slot === 'h') helm = it;
+      const f = b95Flat(it, 0);
+      raw.pa += f.pa; raw.ma += f.ma; raw.pd += f.pd; raw.md += f.md; raw.hp += f.hp;
+      if (f.atk) {
+        if (dual) { raw.pa += Math.floor((f.atk + 1) / 2); raw.ma += f.atk - Math.floor((f.atk + 1) / 2); }
+        else raw[origin.ma ? 'ma' : 'pa'] += f.atk;
+      }
+      if (Array.isArray(it.r22)) {
+        for (const rn of it.r22) {
+          if (!rn || typeof rn !== 'object') continue;
+          const v = num(rn.v);
+          if (rn.t === 'patk') pct.pa += v;
+          else if (rn.t === 'matk') pct.ma += v;
+          else if (rn.t === 'pdef') pct.pd += v;
+          else if (rn.t === 'mdef') pct.md += v;
+          else if (rn.t === 'hp') pct.hp += v;
+          else if (rn.t === 'crit') combatMods.crit += v;
+          else if (rn.t === 'dodge') combatMods.dodge += v;
+          else if (rn.t === 'parry') combatMods.parry += v;
+        }
+      }
+      if (it.rp && it.rp.k) {
+        if (combatMods[it.rp.k] != null) combatMods[it.rp.k] += num(it.rp.v);
+        else if (elRes[it.rp.k] != null) elRes[it.rp.k] += num(it.rp.v) / 100;
+      }
+      gearSummary.push({ slot, id: it.id, roll: it.roll95 ?? it.id, k: it.k, wt: it.wt || null, wv: it.wv ?? 0, g: it.g | 0, up: it.up | 0, tw: it.tw || null });
+    }
+
+    // Weapon value, mastery & SRFX 15 passives
+    const srfx = computeSRFX(weapon);
+    if (srfx.dodge) combatMods.dodge += srfx.dodge.v;
+    if (srfx.regen) combatMods.regen += srfx.regen.v;
+    if (weapon) {
+      const wv = b95WeaponValue(weapon);
+      pct.pa += wv; pct.ma += wv;
+      if (weapon.wt === wp) { pct.pa += 2 * clamp(h.wg | 0, 0, 6); pct.ma += 2 * clamp(h.wg | 0, 0, 6); }
+    } else if (wp === 'fist') {
+      pct.pa += 2 * clamp(h.wg | 0, 0, 6); pct.ma += 2 * clamp(h.wg | 0, 0, 6);
+    }
+    if (h.sk === 'warrior' || h.sk === 'mage') {
+      const sb = 2 * (1 + clamp(h.sg | 0, 0, 6));
+      pct.pa += sb; pct.ma += sb;
+    }
+
+    // Pet companion bonus (authoritative from save.pets)
+    let petSnap = null;
+    if (h.pet != null && Array.isArray(saveObj.pets)) {
+      const pt = saveObj.pets.find(p => p && p.id === h.pet);
+      if (pt) {
+        const pg = clamp(pt.g | 0, 0, 9);
+        all += (pg + 1) * 1.6;
+        petSnap = { id: pt.id, k: pt.k, g: pg, n: pt.n || pt.k };
+      }
+    }
+
+    // Equipped Aura (authoritative from save.auras — AU22)
+    let auraSnap = null;
+    if (h.au != null && Array.isArray(saveObj.auras)) {
+      const au = saveObj.auras.find(a => a && a.id === h.au);
+      if (au) auraSnap = { id: au.id, t: au.t, g: clamp(au.g | 0, 0, 10), lv: clamp(au.lv | 0 || 1, 1, 20) };
+    }
+
+    // Trait & Combat Style role modifiers (exact index.html L1729, L1734)
+    const trMul = (TR_CBT[h.tr] || 1) - 1;
+    pct.pa += trMul * 100; pct.ma += trMul * 100;
+    const roleMod = ({ guard: [25, 30, 12], assassin: [-8, -5, 0], ranged: [-5, -5, 0], magic: [-8, -8, 20], support: [0, 6, 14] })[h.cs];
+    if (roleMod) { pct.hp += roleMod[0]; pct.pd += roleMod[1]; pct.md += roleMod[2]; }
+
+    const sum = (rv, pv) => Math.max(0, Math.round((rv * (100 + Math.max(-90, pv)) + 1e-8) / 100));
+    const st = {
+      bal: 95,
+      pa: sum(raw.pa, pct.pa + all),
+      ma: sum(raw.ma, pct.ma + all),
+      pd: sum(raw.pd, pct.pd + all),
+      md: sum(raw.md, pct.md + all),
+      hp: Math.max(1, sum(raw.hp, pct.hp + all)),
+      dual: dual ? 1 : 0,
+      mag: mag ? 1 : 0
+    };
+    st.tp = Math.max(1, Math.round(2.4 * (st.pa + st.ma) + st.hp * 0.25 / 1.15 + 0.30 * (st.pd + st.md)));
+
+    // Equipped skills (up to 5, matching Arena snapHero / pvpHero97)
+    const sks = (Array.isArray(h.sks) ? h.sks : []).filter(s => s && s.eq).slice(0, 5).map(s => ({
+      ck: s.ck || null, n: String(s.n || 'สกิล').slice(0, 28), t: s.t || 'single',
+      g: clamp(s.g | 0, 0, 10), lv: clamp(s.lv | 0 || 1, 1, 50),
+      h: clamp(s.h | 0 || 1, 1, 8), cd: clamp(num(s.cd) || 4, 2, 18),
+      d: clamp(num(s.d) || (120 + (s.g | 0) * 18), 60, 480)
+    }));
+
+    // Intra-account real relationships ONLY (never fabricated cross-account)
+    const rels = {};
+    if (saveObj.rel && typeof saveObj.rel === 'object') {
+      for (const [k, v] of Object.entries(saveObj.rel)) {
+        const parts = k.split('-').map(Number);
+        if (parts[0] === h.id || parts[1] === h.id) rels[parts[0] === h.id ? parts[1] : parts[0]] = v;
+      }
+    }
+
+    const eqWp = weapon ? weapon.wt : wp;
+    const gunSub = eqWp === 'gun' ? clamp((weapon ? weapon.wv : h.wv) | 0, 0, 3) : 0;
+    const aspd = eqWp === 'gun' ? GUNS[gunSub] : (ASPD[eqWp] || 0.8);
+
+    // Enforce exact DGPRY / PEN caps
+    combatMods.crit = clamp(combatMods.crit, 0, 75);
+    combatMods.dodge = clamp(combatMods.dodge, 0, 40);
+    combatMods.parry = clamp(combatMods.parry, 0, 45);
+    combatMods.ppen = clamp(combatMods.ppen, 0, 0.6);
+    combatMods.mpen = clamp(combatMods.mpen, 0, 0.6);
+    for (const rk in elRes) elRes[rk] = clamp(elRes[rk], 0, 0.75);
+
+    const snapshot = {
+      v: 3, // Arena-parity + Guild War full snapshot
+      id: h.id, n: String(h.n || 'ฮีโร่').slice(0, 20),
+      r, lv, star,
+      tr: TR_CBT[h.tr] ? h.tr : 'calm',
+      loy: clamp(num(h.loy ?? 65), 0, 100),
+      wp: eqWp, wt97: eqWp, baseWp: wp,
+      wv: weapon ? (weapon.wv | 0) : (h.wv | 0),
+      wgl: weapon ? (weapon.g | 0) : -1,
+      wtw: weapon ? (weapon.tw || null) : null,
+      arm: armor ? { g: armor.g | 0, at: armor.at || null, tw: armor.tw || null, n: armor.n || null } : null,
+      hlm: helm ? { g: helm.g | 0, tw: helm.tw || null } : null,
+      gunSub, aspd,
+      cs: h.cs || 'rush', sk: h.sk || 'none',
+      race: h.race || (h.look && h.look.race) || 'human',
+      elm: h.elm && ELK.includes(h.elm) ? h.elm : ELK[Math.abs((h.id | 0) * 2654435761 >>> 0) % 8],
+      look: h.look || null,
+      st, mods: combatMods, elRes, fx: srfx, sks, pet: petSnap, aura: auraSnap,
+      gearCount: gearSummary.length,
+      intraRels: rels,
+      trauma: Array.isArray(h.fx) ? h.fx.filter(e => e && /^tr_/.test(e.k)).map(e => e.k) : []
+    };
+
+    return {
+      snapshot,
+      heroPower: st.tp,
+      gearFingerprintData: gearSummary.sort((a, b) => a.id - b.id)
+    };
+  }
+
+  // ---------- 5. Grand Battlefield 20v20 Map (4800 x 3200), Terrain Grid, A* & LOS ----------
+  const MAP_W = 4800, MAP_H = 3200, NAV_CELL = 80;
+  const NAV_COLS = MAP_W / NAV_CELL; // 60
+  const NAV_ROWS = MAP_H / NAV_CELL; // 40
+
+  function createGrandBattlefieldMap(seed) {
+    const rng = mulberry32((seed >>> 0) ^ 0x9e3779b9);
+    const specials = ['fog', 'rain', 'storm', 'snow', 'blood'];
+    for (let i = specials.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [specials[i], specials[j]] = [specials[j], specials[i]];
+    }
+
+    const weatherZones = [
+      { id: 'wz_center',  name: 'ที่ราบกลางสมรภูมิ',     wx: 'clear',     x: 1680, y: 1020, w: 1440, h: 1160, blend: 160 },
+      { id: 'wz_nwoods',  name: 'ป่าซุ่มทิศเหนือ',       wx: specials[0], x: 960,  y: 120,  w: 1480, h: 960,  blend: 160 },
+      { id: 'wz_swoods',  name: 'ป่าหมอกทิศใต้',         wx: specials[1], x: 2360, y: 2120, w: 1480, h: 960,  blend: 160 },
+      { id: 'wz_river',   name: 'ลุ่มแม่น้ำสายหลัก',      wx: specials[2], x: 2080, y: 120,  w: 640,  h: 2960, blend: 140 },
+      { id: 'wz_nwridge', name: 'เนินผาตะวันตกเฉียงเหนือ', wx: specials[3], x: 240,  y: 140,  w: 1080, h: 1020, blend: 160 },
+      { id: 'wz_seridge', name: 'เนินผาตะวันออกเฉียงใต้',  wx: specials[4], x: 3480, y: 2040, w: 1080, h: 1020, blend: 160 }
+    ];
+
+    const bases = {
+      west: { x: 120, y: 1080, w: 460, h: 1040, cx: 350, cy: 1600 },
+      east: { x: 4220, y: 1080, w: 460, h: 1040, cx: 4450, cy: 1600 }
+    };
+    const forests = [
+      { id: 'for_n', x: 1080, y: 300, w: 940, h: 680 },
+      { id: 'for_s', x: 2780, y: 2220, w: 940, h: 680 },
+      { id: 'for_w', x: 1120, y: 2240, w: 620, h: 480 },
+      { id: 'for_e', x: 3060, y: 480,  w: 620, h: 480 }
+    ];
+    const highGrounds = [
+      { id: 'hg_nw', x: 600,  y: 440,  w: 560, h: 400 },
+      { id: 'hg_se', x: 3640, y: 2360, w: 560, h: 400 },
+      { id: 'hg_ne', x: 3200, y: 1120, w: 400, h: 280 },
+      { id: 'hg_sw', x: 1200, y: 1800, w: 400, h: 280 }
+    ];
+    const bridges = [
+      { id: 'br_north', x: 2290, y: 980,  w: 220, h: 150, cx: 2400, cy: 1055 },
+      { id: 'br_south', x: 2290, y: 2070, w: 220, h: 150, cx: 2400, cy: 2145 }
+    ];
+    const fords = [
+      { id: 'fd_mid', x: 2310, y: 1520, w: 180, h: 160 },
+      { id: 'fd_top', x: 2310, y: 340,  w: 180, h: 160 },
+      { id: 'fd_bot', x: 2310, y: 2700, w: 180, h: 160 }
+    ];
+    const walls = [
+      { x: 2180, y: 1380, w: 160, h: 40 },
+      { x: 2460, y: 1380, w: 160, h: 40 },
+      { x: 2180, y: 1780, w: 160, h: 40 },
+      { x: 2460, y: 1780, w: 160, h: 40 },
+      { x: 1640, y: 1480, w: 48,  h: 220 },
+      { x: 3112, y: 1500, w: 48,  h: 220 },
+      { x: 1440, y: 960,  w: 180, h: 40 },
+      { x: 3180, y: 2200, w: 180, h: 40 }
+    ];
+    const objectives = [
+      { id: 'obj_center', name: 'ป้อมโบราณกลางสนาม', type: 'citadel',    x: 2400, y: 1600, r: 155, owner: null, cap: 0, ptsPerSec: 4 },
+      { id: 'obj_nwatch', name: 'หอสังเกตการณ์เหนือ', type: 'watchtower', x: 2000, y: 720,  r: 120, owner: null, cap: 0, ptsPerSec: 2, visionR: 720 },
+      { id: 'obj_swatch', name: 'หอสังเกตการณ์ใต้',   type: 'watchtower', x: 2800, y: 2480, r: 120, owner: null, cap: 0, ptsPerSec: 2, visionR: 720 },
+      { id: 'obj_wsup',   name: 'จุดเสบียงตะวันตก',   type: 'supply',     x: 1380, y: 1940, r: 115, owner: null, cap: 0, ptsPerSec: 2 },
+      { id: 'obj_esup',   name: 'จุดเสบียงตะวันออก',  type: 'supply',     x: 3420, y: 1260, r: 115, owner: null, cap: 0, ptsPerSec: 2 }
+    ];
+
+    const nav = new Uint8Array(NAV_COLS * NAV_ROWS);
+    for (let j = 0; j < NAV_ROWS; j++) {
+      for (let i = 0; i < NAV_COLS; i++) {
+        const cx = (i + 0.5) * NAV_CELL, cy = (j + 0.5) * NAV_CELL;
+        let t = 0;
+        const riverX = 2400 + Math.sin(cy / 420) * 80;
+        if (Math.abs(cx - riverX) < 88) t = 4;
+        if (fords.some(f => cx >= f.x && cx <= f.x + f.w && cy >= f.y && cy <= f.y + f.h)) t = 4;
+        if (bridges.some(b => cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h)) t = 2;
+        if (t === 0 && forests.some(f => cx >= f.x && cx <= f.x + f.w && cy >= f.y && cy <= f.y + f.h)) t = 3;
+        if (t === 0 && highGrounds.some(h => cx >= h.x && cx <= h.x + h.w && cy >= h.y && cy <= h.y + h.h)) t = 5;
+        if (walls.some(w => cx >= w.x - 16 && cx <= w.x + w.w + 16 && cy >= w.y - 16 && cy <= w.y + w.h + 16)) t = 1;
+        if (i === 0 || j === 0 || i === NAV_COLS - 1 || j === NAV_ROWS - 1) t = 1;
+        nav[j * NAV_COLS + i] = t;
+      }
+    }
+
+    return { W: MAP_W, H: MAP_H, navCell: NAV_CELL, cols: NAV_COLS, rows: NAV_ROWS, nav, bases, forests, highGrounds, bridges, fords, walls, objectives, weatherZones };
+  }
+
+  function weatherAtPoint(zones, x, y) {
+    for (let i = zones.length - 1; i >= 1; i--) {
+      const z = zones[i];
+      if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) return z;
+    }
+    return zones[0];
+  }
+
+  function terrainAt(map, x, y) {
+    const i = clamp(Math.floor(x / map.navCell), 0, map.cols - 1);
+    const j = clamp(Math.floor(y / map.navCell), 0, map.rows - 1);
+    return map.nav[j * map.cols + i];
+  }
+
+  function segIntersectsRect(x0, y0, x1, y1, r) {
+    let t0 = 0, t1 = 1;
+    const dx = x1 - x0, dy = y1 - y0;
+    const checks = [[-dx, x0 - r.x], [dx, r.x + r.w - x0], [-dy, y0 - r.y], [dy, r.y + r.h - y0]];
+    for (let k = 0; k < 4; k++) {
+      const p = checks[k][0], q = checks[k][1];
+      if (p === 0) { if (q < 0) return false; }
+      else {
+        const t = q / p;
+        if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+        else { if (t < t0) return false; if (t < t1) t1 = t; }
+      }
+    }
+    return t0 <= t1;
+  }
+
+  function hasLOS(map, x0, y0, x1, y1) {
+    for (let i = 0; i < map.walls.length; i++) {
+      if (segIntersectsRect(x0, y0, x1, y1, map.walls[i])) return false;
+    }
+    return true;
+  }
+
+  function pointBlocked(map, x, y, pad) {
+    const p = pad || 14;
+    if (x < 80 || y < 80 || x > map.W - 80 || y > map.H - 80) return true;
+    for (let i = 0; i < map.walls.length; i++) {
+      const w = map.walls[i];
+      if (x >= w.x - p && x <= w.x + w.w + p && y >= w.y - p && y <= w.y + w.h + p) return true;
+    }
+    return false;
+  }
+
+  const TERRAIN_COST = [1.0, 999, 0.85, 1.12, 1.75, 1.05];
+  function findPath(map, sx, sy, tx, ty, opts) {
+    opts = opts || {};
+    const C = map.cols, R = map.rows, N = C * R;
+    const si = clamp(Math.floor(sx / map.navCell), 1, C - 2);
+    const sj = clamp(Math.floor(sy / map.navCell), 1, R - 2);
+    let ti = clamp(Math.floor(tx / map.navCell), 1, C - 2);
+    let tj = clamp(Math.floor(ty / map.navCell), 1, R - 2);
+    if (map.nav[tj * C + ti] === 1) {
+      let found = false;
+      for (let rad = 1; rad <= 4 && !found; rad++) {
+        for (let dj = -rad; dj <= rad && !found; dj++) {
+          for (let di = -rad; di <= rad && !found; di++) {
+            const ni = clamp(ti + di, 1, C - 2), nj = clamp(tj + dj, 1, R - 2);
+            if (map.nav[nj * C + ni] !== 1) { ti = ni; tj = nj; found = true; }
+          }
+        }
+      }
+      if (!found) return [{ x: tx, y: ty }];
+    }
+
+    const gScore = new Float32Array(N).fill(1e9);
+    const parent = new Int32Array(N).fill(-1);
+    const closed = new Uint8Array(N);
+    const start = sj * C + si, goal = tj * C + ti;
+    gScore[start] = 0;
+    const heap = [[Math.hypot(ti - si, tj - sj), start]];
+    const push = (f, idx) => {
+      heap.push([f, idx]);
+      let k = heap.length - 1;
+      while (k > 0) {
+        const p = (k - 1) >> 1;
+        if (heap[p][0] <= heap[k][0]) break;
+        const tmp = heap[p]; heap[p] = heap[k]; heap[k] = tmp; k = p;
+      }
+    };
+    const pop = () => {
+      const top = heap[0], end = heap.pop();
+      if (heap.length) {
+        heap[0] = end;
+        let k = 0;
+        for (;;) {
+          const l = 2 * k + 1, r = l + 1;
+          let m = k;
+          if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+          if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+          if (m === k) break;
+          const tmp = heap[m]; heap[m] = heap[k]; heap[k] = tmp; k = m;
+        }
+      }
+      return top;
+    };
+
+    let it = 0, bestNode = start, bestH = Math.hypot(ti - si, tj - sj);
+    while (heap.length && it++ < 700) {
+      const [, cur] = pop();
+      if (cur === goal) { bestNode = goal; break; }
+      if (closed[cur]) continue;
+      closed[cur] = 1;
+      const ci = cur % C, cj = (cur / C) | 0;
+      const hCur = Math.hypot(ti - ci, tj - cj);
+      if (hCur < bestH) { bestH = hCur; bestNode = cur; }
+
+      for (let dj = -1; dj <= 1; dj++) {
+        for (let di = -1; di <= 1; di++) {
+          if (!di && !dj) continue;
+          const ni = ci + di, nj = cj + dj;
+          if (ni <= 0 || nj <= 0 || ni >= C - 1 || nj >= R - 1) continue;
+          const nIdx = nj * C + ni;
+          const terr = map.nav[nIdx];
+          if (terr === 1 || closed[nIdx]) continue;
+          if (di && dj && (map.nav[cj * C + ni] === 1 || map.nav[nj * C + ci] === 1)) continue;
+
+          let stepCost = (di && dj ? 1.414 : 1.0) * TERRAIN_COST[terr];
+          if (opts.preferForest && terr === 3) stepCost *= 0.72;
+          if (opts.avoidMud && terr === 4) stepCost *= 2.1;
+          if (opts.avoidWx && opts.avoidWx.size) {
+            const wz = weatherAtPoint(map.weatherZones, (ni + 0.5) * map.navCell, (nj + 0.5) * map.navCell);
+            if (wz && opts.avoidWx.has(wz.wx)) stepCost *= 1.9;
+          }
+          const ng = gScore[cur] + stepCost;
+          if (ng < gScore[nIdx]) {
+            gScore[nIdx] = ng;
+            parent[nIdx] = cur;
+            push(ng + Math.hypot(ti - ni, tj - nj), nIdx);
+          }
+        }
+      }
+    }
+
+    const pts = [];
+    for (let n = bestNode; n !== -1 && n !== start; n = parent[n]) {
+      pts.push({ x: (n % C + 0.5) * map.navCell, y: (((n / C) | 0) + 0.5) * map.navCell });
+    }
+    pts.reverse();
+    if (bestNode === goal && !pointBlocked(map, tx, ty, 12)) pts.push({ x: tx, y: ty });
+    if (pts.length > 2) {
+      const smooth = [];
+      let curX = sx, curY = sy, k = 0;
+      while (k < pts.length) {
+        let far = k;
+        for (let q = pts.length - 1; q > k; q--) {
+          if (hasLOS(map, curX, curY, pts[q].x, pts[q].y)) { far = q; break; }
+        }
+        smooth.push(pts[far]);
+        curX = pts[far].x; curY = pts[far].y;
+        k = far + 1;
+      }
+      return smooth;
+    }
+    return pts.length ? pts : [{ x: tx, y: ty }];
+  }
+
+  // ---------- 6. Spatial Hash Grid (128x128) ----------
+  class SpatialGrid {
+    constructor(cs = 128) { this.cs = cs; this.buckets = new Map(); }
+    clear() { this.buckets.clear(); }
+    _k(cx, cy) { return (cx << 16) ^ cy; }
+    insert(u) {
+      const k = this._k(Math.floor(u.x / this.cs), Math.floor(u.y / this.cs));
+      let b = this.buckets.get(k);
+      if (!b) { b = []; this.buckets.set(k, b); }
+      b.push(u);
+    }
+    query(x, y, rad) {
+      const r = Math.ceil(rad / this.cs), r2 = rad * rad;
+      const cx0 = Math.floor(x / this.cs), cy0 = Math.floor(y / this.cs);
+      const out = [];
+      for (let cy = cy0 - r; cy <= cy0 + r; cy++) {
+        for (let cx = cx0 - r; cx <= cx0 + r; cx++) {
+          const b = this.buckets.get(this._k(cx, cy));
+          if (!b) continue;
+          for (let i = 0; i < b.length; i++) {
+            const u = b[i], dx = u.x - x, dy = u.y - y;
+            if (dx * dx + dy * dy <= r2) out.push(u);
+          }
+        }
+      }
+      return out;
+    }
+  }
+
+  // ---------- 7. Full Tower & Arena Parity Battlefield Simulation Engine (20 vs 20) ----------
+  class GrandBattlefieldSim {
+    constructor(opts) {
+      opts = opts || {};
+      this.matchId = opts.matchId || ('gwm_sim_' + Date.now().toString(36));
+      this.seasonId = opts.seasonId || 'sandbox';
+      this.rules = Object.assign({
+        prepDurationSec: 300,
+        battleDurationSec: 900,
+        scoreToWin: 3000,
+        simHz: 20,
+        aiHz: 4,
+        commandCooldownMs: 8000,
+        commandBurstLimit: 4,
+        casualtyPolicy: 'PENDING_DEV_APPROVAL'
+      }, opts.rules || {});
+      this.seed = (Number(opts.mapSeed) || 20261224) >>> 0;
+      this.rng = mulberry32(this.seed);
+      this.map = createGrandBattlefieldMap(this.seed);
+      if (Array.isArray(opts.weatherZones) && opts.weatherZones.length) {
+        this.map.weatherZones = opts.weatherZones;
+      }
+      this.grid = new SpatialGrid(128);
+      this.tick = 0;
+      this.time = 0;
+      this.phase = opts.startLive ? 'live' : 'prep';
+      this.prepLeft = this.phase === 'prep' ? this.rules.prepDurationSec : 0;
+      this.battleLeft = this.rules.battleDurationSec;
+      this.score = { west: 0, east: 0 };
+      this.guildNames = { west: opts.westName || 'ภาคีตะวันตก', east: opts.eastName || 'ภาคีตะวันออก' };
+      this.units = [];
+      this.projectiles = [];
+      this.vfxQueue = [];
+      this.events = [];
+      this.fow = { west: new Set(), east: new Set() };
+      this.lastDeltaSnap = { west: new Map(), east: new Map() };
+      this.deltaSeq = { west: 0, east: 0 };
+      this.onFinish = opts.onFinish || null;
+
+      this._spawnRoster('west', opts.westRoster || []);
+      this._spawnRoster('east', opts.eastRoster || []);
+      this._rebuildGridAndFoW();
+    }
+
+    _spawnRoster(side, roster) {
+      const base = this.map.bases[side];
+      const dir = side === 'west' ? 1 : -1;
+      const sectorY = { north: 1220, center: 1600, south: 1980 };
+      roster.slice(0, 20).forEach((entry, idx) => {
+        const snap = entry.snapshot_json || entry.snapshot || entry;
+        const st = snap.st || { pa: 100, ma: 0, pd: 60, md: 60, hp: 900, tp: 500 };
+        const mods = snap.mods || { crit: 5, cdmg: 50, dodge: 0, parry: 0, aspd: 0, hrec: 0, cdr: 0, ppen: 0, mpen: 0, regen: 0 };
+        const elRes = snap.elRes || { poi: 0, fire: 0, cold: 0, bld: 0, stun: 0, fear: 0 };
+        const fx = snap.fx || {};
+        const role = entry.squad_role || entry.role || (RANGED_WP.has(snap.wp) ? (snap.wp === 'scepter' ? 'support' : 'flank') : 'vanguard');
+        const sector = entry.deploy_sector || entry.sector || (idx % 3 === 0 ? 'north' : idx % 3 === 1 ? 'center' : 'south');
+        const col = idx % 4, row = Math.floor(idx / 4);
+        const sx = clamp(base.cx + dir * ((col - 1.5) * 64), base.x + 28, base.x + base.w - 28);
+        const sy = clamp((sectorY[sector] || 1600) + (row - 2) * 110 + (col % 2) * 32, base.y + 32, base.y + base.h - 32);
+
+        const wp = snap.wp || 'sword';
+        const isRanged = RANGED_WP.has(wp);
+        const isHealer = wp === 'scepter' || snap.cs === 'support';
+        const isGuard = wp === 'shield' || snap.cs === 'guard';
+        const isScout = role === 'scout' || wp === 'dagger' || snap.cs === 'assassin';
+
+        // Exact Tower/Arena DGST + Guard role scaling (tower.js L1135, L9369, L10519)
+        const hpM = isGuard ? 1.6 : 1.0;
+        const atkM = isGuard ? 0.55 : 1.0;
+        const maxHp = Math.max(120, Math.round(DGST.KH * (st.hp || 900) * hpM));
+        const baseAtk = Math.max(10, DGST.KA * ((st.pa || 0) + (st.ma || 0)) * atkM);
+        const pdU = DGST.KA * (st.pd || 40);
+        const mdU = DGST.KA * (st.md || 40);
+        const initShield = fx.shd && fx.shd.v ? Math.round(maxHp * (fx.shd.v / 100)) : 0;
+
+        const rng = wp === 'bow' ? 250 : wp === 'gun' ? (snap.gunSub === 3 ? 290 : 230) : (wp === 'staff' || wp === 'tome' || wp === 'scepter') ? 215 : (wp === 'spear' || wp === 'whip' || wp === 'scythe') ? 56 : 42;
+        const aspd = snap.aspd || (wp === 'gun' ? GUNS[clamp(snap.gunSub | 0, 0, 3)] : (ASPD[wp] || 0.8));
+
+        const sks = (Array.isArray(snap.sks) && snap.sks.length ? snap.sks : [{
+          ck: null, n: isHealer ? 'แสงฟื้นฟู' : isRanged ? 'ลูกไฟระเบิด' : 'ฟันหนัก',
+          t: isHealer ? 'heal' : isRanged ? 'aoe' : 'single', g: Math.min(8, snap.r | 0), lv: 1, h: 1, cd: 6, d: 150
+        }]).map(s => ({ ...s, cl: this.rng() * 2.5 }));
+
+        this.units.push({
+          id: `${side}_${idx}`,
+          uid: entry.uid || `${side}_u${idx}`,
+          side,
+          heroId: snap.id || (idx + 1),
+          n: snap.n || entry.hero_name || `ฮีโร่ ${idx + 1}`,
+          masterName: entry.master_name || entry.masterName || 'มาสเตอร์',
+          r: snap.r | 0, lv: snap.lv | 0 || 1, star: snap.star | 0 || 1,
+          tr: snap.tr || 'calm', g: traitGroup(snap.tr || 'calm'),
+          loy: clamp(num(snap.loy ?? 65), 0, 100),
+          wp, wt97: snap.wt97 || wp, wv: snap.wv | 0, wgl: snap.wgl ?? -1, wtw: snap.wtw || null,
+          arm: snap.arm || null, hlm: snap.hlm || null, ak: AK_MAP[wp] || 'sw',
+          cs: snap.cs || 'rush', race: snap.race || 'human', elm: snap.elm || 'fire',
+          look: snap.look || null, aura: snap.aura || null, pet: snap.pet || null,
+          intraRels: snap.intraRels || {},
+          role, sector,
+          x: sx, y: sy, homeX: sx, homeY: sy, dir, mv: 0,
+          hp: maxHp, mx: maxHp, shield: initShield,
+          atk: baseAtk, pa: st.pa || 0, ma: st.ma || 0, shM: (st.pa + st.ma) > 0 ? (st.ma || 0) / (st.pa + st.ma) : 0,
+          pdU, mdU, mods, elRes, fx,
+          st: 100, mp: isRanged || isHealer ? 100 : 0, mag: !!(st.mag || isHealer || wp === 'staff' || wp === 'tome'),
+          aspd, rng, isRanged, isHealer, isGuard, isScout,
+          cd: this.rng() * 0.6, at: 0, ad: 0.45, hit: 0,
+          auraCd: 8 + this.rng() * 4, sks,
+          bld: 0, slw: 0, para: 0, poi: 0, burn: 0, wk: 0, mk: 0, fear: 0, bf: 0, gd: 0, asb: 0,
+          morale: 85, rout: false,
+          wx: 'clear', wxZoneId: 'wz_center', terr: 0, inForest: false, onHighGround: false,
+          stealthed: false, lastActTime: -10,
+          dead: false, retreated: false,
+          cmd: null, cmdState: 'idle', cmdReason: '', intent: 'advance', speech: '', speechUntil: 0,
+          targetId: null, tx: sx, ty: sy, path: null, pi: 0, pathUntil: 0,
+          patrolIdx: idx % 4,
+          stats: { dmg: 0, tank: 0, heal: 0, kills: 0, assists: 0, objSec: 0, recon: 0, cmdFollow: 0, rescues: 0 }
+        });
+      });
+    }
+
+    // Allow master to adjust starting position strictly inside friendly base during Prep phase
+    setPrepDeploy(uid, side, x, y) {
+      if (this.phase !== 'prep') return { ok: false, error: 'not_in_prep' };
+      const u = this.units.find(a => a.uid === uid && a.side === side && !a.dead);
+      if (!u) return { ok: false, error: 'hero_not_found' };
+      const b = this.map.bases[side];
+      const nx = clamp(num(x), b.x + 28, b.x + b.w - 28);
+      const ny = clamp(num(y), b.y + 28, b.y + b.h - 28);
+      u.x = u.homeX = u.tx = nx;
+      u.y = u.homeY = u.ty = ny;
+      return { ok: true, x: Math.round(nx), y: Math.round(ny) };
+    }
+
+    exportCheckpoint() {
+      return structuredClone({version:2,tick:this.tick,time:this.time,phase:this.phase,rngState:this.rng.state(),prepLeft:this.prepLeft,battleLeft:this.battleLeft,score:this.score,objectives:this.map.objectives.map(o=>({id:o.id,owner:o.owner,cap:o.cap})),units:this.units,projectiles:this.projectiles,events:this.events});
+    }
+    restoreCheckpoint(cp) {
+      if(!cp||cp.version!==2||!Array.isArray(cp.units)||cp.units.length!==this.units.length||!Number.isInteger(cp.rngState)||!['prep','live','finished'].includes(cp.phase))return false;
+      const keys=new Set(this.units.map(u=>u.id));if(cp.units.some(u=>!u||!keys.delete(u.id))||keys.size)return false;
+      this.tick=cp.tick;this.time=cp.time;this.phase=cp.phase;this.prepLeft=cp.prepLeft;this.battleLeft=cp.battleLeft;this.score=structuredClone(cp.score);this.rng.restore(cp.rngState);
+      for(const co of cp.objectives||[]){const o=this.map.objectives.find(x=>x.id===co.id);if(o){o.owner=co.owner;o.cap=co.cap;}}
+      this.units=structuredClone(cp.units);this.projectiles=structuredClone(cp.projectiles||[]);this.events=structuredClone(cp.events||[]);this.lastDeltaSnap={west:new Map(),east:new Map()};this.deltaSeq={west:0,east:0};this._rebuildGridAndFoW();return true;
+    }
+
+    issueCommand(uid, side, cmdId, target) {
+      if (!VALID_COMMANDS.has(cmdId)) return { ok: false, error: 'invalid_command' };
+      const u = this.units.find(x => x.uid === uid && x.side === side && !x.dead && !x.retreated);
+      if (!u) return { ok: false, error: 'hero_unavailable' };
+      if (this.phase === 'finished') return { ok: false, error: 'match_finished' };
+
+      const hpPct = u.hp / u.mx;
+      const nearbyEnemies = this.grid.query(u.x, u.y, 260).filter(e => e.side !== u.side && !e.dead && !e.retreated && this.fow[u.side].has(e.id)).length;
+      const nearbyAllies = this.grid.query(u.x, u.y, 260).filter(a => a.side === u.side && !a.dead && !a.retreated && a !== u).length;
+
+      let obey = 0.42 + (u.loy / 100) * 0.34 + (u.morale / 100) * 0.16;
+      let reason = 'ประเมินคำสั่งเหมาะสมกับสถานการณ์';
+      if (['loyal', 'fanatic', 'dil', 'stoic', 'contract'].includes(u.tr)) obey += 0.24;
+      if (['traitor', 'psycho', 'chaotic', 'manipulator'].includes(u.tr)) { obey -= 0.28; reason = 'นิสัยไม่ชอบรับคำสั่งตรงๆ'; }
+      if (['coward', 'paranoid'].includes(u.tr) && ['attack', 'pressure', 'lure', 'cut_retreat', 'ambush'].includes(cmdId) && (hpPct < 0.55 || nearbyEnemies > nearbyAllies + 1)) {
+        obey -= 0.42; reason = 'หวาดกลัวเพราะเสียเปรียบและเลือดน้อย';
+      }
+      if (['berserk', 'bloodthirst', 'aggr', 'feral'].includes(u.tr) && ['retreat', 'hide', 'observe', 'avoid_hazard'].includes(cmdId)) {
+        obey -= 0.46; reason = 'เลือดร้อนคลั่งศึก ไม่ยอมถอยหรือซ่อนตัว';
+      }
+      if (['hero', 'protective', 'kind', 'romantic'].includes(u.tr) && ['rescue_ally', 'escort', 'guard_backline', 'rally'].includes(cmdId)) {
+        obey += 0.22; reason = 'ตรงกับนิสัยรักพวกพ้องและปกป้องเพื่อน';
+      }
+      if (SMART_TRAITS.has(u.tr) && ['weather_stance', 'avoid_hazard', 'flank_left', 'flank_right', 'ambush', 'lure', 'capture_obj', 'guard_choke'].includes(cmdId)) {
+        obey += 0.18; reason = 'เห็นพ้องกับแผนยุทธศาสตร์';
+      }
+      if (u.rout && cmdId !== 'retreat' && cmdId !== 'rally') {
+        obey -= 0.35; reason = 'ขวัญกำลังใจตกต่ำจนเสียสมาธิ';
+      }
+      obey = clamp(obey, 0.08, 0.97);
+
+      const roll = this.rng();
+      const outcome = roll < obey * 0.78 ? 'accepted' : roll < obey ? 'hesitant' : roll < obey + 0.14 ? 'partial' : 'refused';
+      const lines = (CMD_SPEECH[u.g] || CMD_SPEECH.solo)[outcome];
+      const speech = lines[Math.floor(this.rng() * lines.length)];
+
+      if (outcome !== 'refused') {
+        u.cmd = {
+          id: cmdId, target: target || null,
+          anchorX: u.x, anchorY: u.y,
+          untilTick: this.tick + this.rules.simHz * 24,
+          strength: outcome === 'accepted' ? 1.0 : outcome === 'hesitant' ? 0.8 : 0.6
+        };
+        u.cmdState = outcome;
+        u.cmdReason = reason;
+        u.path = null;
+        u.stats.cmdFollow += outcome === 'accepted' ? 1 : 0.5;
+        this._thinkUnit(u, true);
+      } else {
+        u.cmdState = 'refused';
+        u.cmdReason = reason;
+      }
+      u.speech = speech;
+      u.speechUntil = this.time + 3.6;
+
+      const ev = { tick: this.tick, t: rd(this.time), type: 'command', uid, side, heroId: u.id, hero: u.n, cmdId, cmdName: CMD_MAP[cmdId].n, outcome, reason, speech };
+      this.events.push(ev);
+      if (this.events.length > 160) this.events.shift();
+      return { ok: true, outcome, reason, speech, cmdId, simTick: this.tick };
+    }
+
+    step(dt) {
+      if (this.phase === 'finished') return;
+      this.tick++;
+      this.time += dt;
+      this.vfxQueue.length = 0;
+
+      if (this.phase === 'prep') {
+        this.prepLeft = Math.max(0, this.prepLeft - dt);
+        if (this.prepLeft <= 0) {
+          this.phase = 'live';
+          this.events.push({ tick: this.tick, t: rd(this.time), type: 'milestone', text: '🎺 หมดเวลาเตรียมทัพ — สงครามกิลด์ 20 vs 20 เริ่มต้นขึ้นแล้ว!' });
+        }
+        return;
+      }
+
+      this.battleLeft = Math.max(0, this.battleLeft - dt);
+      this._rebuildGridAndFoW();
+
+      // Staggered 4 Hz Tactical AI (update 1/5th of units per 20Hz tick; capped A* budget = 4/tick)
+      let astarBudget = 4;
+      const bucket = this.tick % 5;
+      for (let i = bucket; i < this.units.length; i += 5) {
+        const u = this.units[i];
+        if (!u.dead && !u.retreated) {
+          if (this._thinkUnit(u, astarBudget > 0)) astarBudget--;
+        }
+      }
+
+      for (let i = 0; i < this.units.length; i++) {
+        const u = this.units[i];
+        if (!u.dead && !u.retreated) this._stepUnit(u, dt);
+      }
+      // Soft unit-to-unit separation via SpatialGrid (prevents 40-hero stacking)
+      if (this.tick % 2 === 0) this._separateUnits();
+      this._stepProjectiles(dt);
+      this._stepObjectives(dt);
+
+      const wAlive = this.units.filter(u => u.side === 'west' && !u.dead && !u.retreated).length;
+      const eAlive = this.units.filter(u => u.side === 'east' && !u.dead && !u.retreated).length;
+      if (this.score.west >= this.rules.scoreToWin || this.score.east >= this.rules.scoreToWin) {
+        this._finish(this.score.west >= this.score.east ? 'west' : 'east', 'score_limit');
+      } else if (wAlive === 0 || eAlive === 0) {
+        this._finish(wAlive > eAlive ? 'west' : eAlive > wAlive ? 'east' : 'draw', 'elimination');
+      } else if (this.battleLeft <= 0) {
+        const w = this.score.west > this.score.east ? 'west' : this.score.east > this.score.west ? 'east' : 'draw';
+        this._finish(w, 'time_score');
+      }
+    }
+
+    _separateUnits() {
+      const minSep = 26;
+      for (let i = 0; i < this.units.length; i++) {
+        const a = this.units[i];
+        if (a.dead || a.retreated) continue;
+        const near = this.grid.query(a.x, a.y, minSep);
+        for (let j = 0; j < near.length; j++) {
+          const b = near[j];
+          if (b === a || b.dead || b.retreated) continue;
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 0.1 && d < minSep) {
+            const push = (minSep - d) * 0.25;
+            const nx = a.x + (dx / d) * push, ny = a.y + (dy / d) * push;
+            if (!pointBlocked(this.map, nx, ny, 14)) { a.x = nx; a.y = ny; }
+          }
+        }
+      }
+    }
+
+    _rebuildGridAndFoW() {
+      this.grid.clear();
+      for (let i = 0; i < this.units.length; i++) {
+        const u = this.units[i];
+        if (u.dead || u.retreated) continue;
+        // Single active Local Zone Weather per unit (zero double-stacking!)
+        const wz = weatherAtPoint(this.map.weatherZones, u.x, u.y);
+        u.wx = wz ? wz.wx : 'clear';
+        u.wxZoneId = wz ? wz.id : 'wz_center';
+        u.terr = terrainAt(this.map, u.x, u.y);
+        u.inForest = (u.terr === 3);
+        u.onHighGround = (u.terr === 5);
+        u.stealthed = u.inForest && (this.time - u.lastActTime >= 3.0);
+        this.grid.insert(u);
+      }
+
+      this.fow.west.clear();
+      this.fow.east.clear();
+      for (const side of ['west', 'east']) {
+        const opp = side === 'west' ? 'east' : 'west';
+        const detectors = [];
+        for (let i = 0; i < this.units.length; i++) {
+          const u = this.units[i];
+          if (u.side !== side || u.dead || u.retreated) continue;
+          const w = TOWER_WX[u.wx] || TOWER_WX.clear;
+          const cmdVis = u.cmd && (u.cmd.id === 'observe' || u.cmd.id === 'scout_area' || u.cmd.id === 'patrol') ? 1.18 : 1.0;
+          const r = (u.isScout ? 470 : 350) * w.visionMul * (u.onHighGround ? 1.28 : 1.0) * cmdVis;
+          detectors.push({ x: u.x, y: u.y, r, u });
+        }
+        for (let i = 0; i < this.map.objectives.length; i++) {
+          const o = this.map.objectives[i];
+          if (o.type === 'watchtower' && o.owner === side) detectors.push({ x: o.x, y: o.y, r: o.visionR || 720, u: null });
+        }
+        for (let i = 0; i < this.units.length; i++) {
+          const e = this.units[i];
+          if (e.side !== opp || e.dead || e.retreated) continue;
+          const stealthMul = e.stealthed ? (e.cmd && (e.cmd.id === 'hide' || e.cmd.id === 'ambush') ? 0.38 : 0.50) : 1.0;
+          for (let j = 0; j < detectors.length; j++) {
+            const d = detectors[j];
+            const effR = d.r * stealthMul;
+            const dx = e.x - d.x, dy = e.y - d.y;
+            if (dx * dx + dy * dy <= effR * effR && hasLOS(this.map, d.x, d.y, e.x, e.y)) {
+              this.fow[side].add(e.id);
+              if (d.u) d.u.stats.recon += 0.03;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    _bestWeatherZoneFor(u) {
+      let best = this.map.weatherZones[0], bestVal = -999;
+      for (const z of this.map.weatherZones) {
+        const w = TOWER_WX[z.wx] || TOWER_WX.clear;
+        let sc = ((w.el && w.el[u.elm]) || 1) * 100 - 100;
+        if (u.race === 'beast' && z.wx === 'fog') sc += 18;
+        if (u.isRanged && w.rangedMiss > 0) sc -= 28;
+        if (u.isRanged && w.rangeMul < 1 && !u.isScout) sc -= 20;
+        if (z.wx === 'blood' && FEARLESS_TRAITS.has(u.tr)) sc += 20;
+        if (z.wx === 'blood' && u.g === 'fear') sc -= 35;
+        if (sc > bestVal) { bestVal = sc; best = z; }
+      }
+      return best;
+    }
+
+    _unfavorableWeathersFor(u) {
+      const bad = new Set();
+      for (const [k, w] of Object.entries(TOWER_WX)) {
+        let sc = ((w.el && w.el[u.elm]) || 1) - 1;
+        if (u.isRanged && (w.rangedMiss > 0.1 || w.rangeMul < 1)) sc -= 0.25;
+        if (k === 'blood' && u.g === 'fear') sc -= 0.35;
+        if (k === 'storm') sc -= 0.12;
+        if (sc < -0.15) bad.add(k);
+      }
+      return bad;
+    }
+
+    _setDest(u, tx, ty, allowPath, pathOpts) {
+      u.tx = clamp(tx, 100, this.map.W - 100);
+      u.ty = clamp(ty, 100, this.map.H - 100);
+      if (allowPath && (!u.path || this.time >= u.pathUntil || Math.hypot(u.tx - (u._ptx || 0), u.ty - (u._pty || 0)) > 96)) {
+        u.path = findPath(this.map, u.x, u.y, u.tx, u.ty, pathOpts);
+        u.pi = 0;
+        u._ptx = u.tx; u._pty = u.ty;
+        u.pathUntil = this.time + 2.4;
+        return true;
+      }
+      return false;
+    }
+
+    _thinkUnit(u, allowPath) {
+      if (u.cmd && this.tick > u.cmd.untilTick) { u.cmd = null; u.cmdState = 'idle'; }
+      const base = this.map.bases[u.side];
+      const oppBase = this.map.bases[u.side === 'west' ? 'east' : 'west'];
+      const visEnemies = this.units.filter(e => e.side !== u.side && !e.dead && !e.retreated && this.fow[u.side].has(e.id));
+      const allies = this.units.filter(a => a.side === u.side && !a.dead && !a.retreated && a !== u);
+
+      const nearAllies = this.grid.query(u.x, u.y, 260).filter(a => a.side === u.side && !a.dead && !a.retreated && a !== u);
+      const nearEnemies = this.grid.query(u.x, u.y, 260).filter(e => e.side !== u.side && !e.dead && !e.retreated && this.fow[u.side].has(e.id));
+      const rallyAlly = nearAllies.some(a => RALLY_TRAITS.has(a.tr) && a.morale > 60);
+      if (rallyAlly) u.morale = Math.min(100, u.morale + 1.8);
+      if (nearEnemies.length >= nearAllies.length + 2) {
+        const fearM = ((TOWER_WX[u.wx] || TOWER_WX.clear).fearMul || 1) * (1 - (u.elRes.fear || 0));
+        u.morale = Math.max(0, u.morale - (u.g === 'fear' ? 4.5 : FEARLESS_TRAITS.has(u.tr) ? 0.8 : 2.2) * fearM);
+      } else {
+        u.morale = Math.min(100, u.morale + 0.8);
+      }
+      u.rout = u.morale < (u.g === 'fear' ? 40 : 22) && !FEARLESS_TRAITS.has(u.tr);
+
+      const pickEnemy = (biasFn) => {
+        let best = null, bestSc = -1e9;
+        for (const e of visEnemies) {
+          const d = Math.hypot(e.x - u.x, e.y - u.y);
+          const sc = -d + (biasFn ? biasFn(e, d) : 0);
+          if (sc > bestSc) { bestSc = sc; best = e; }
+        }
+        return best;
+      };
+      const nearestForest = () => this.map.forests.slice().sort((a, b) =>
+        Math.hypot(a.x + a.w / 2 - u.x, a.y + a.h / 2 - u.y) - Math.hypot(b.x + b.w / 2 - u.x, b.y + b.h / 2 - u.y)
+      )[0];
+      const nearestBridge = () => this.map.bridges.slice().sort((a, b) =>
+        Math.hypot(a.cx - u.x, a.cy - u.y) - Math.hypot(b.cx - u.x, b.cy - u.y)
+      )[0];
+
+      if (u.rout) {
+        u.intent = 'rout'; u.targetId = null;
+        return this._setDest(u, base.cx, base.cy, allowPath, { avoidMud: true });
+      }
+
+      // ALL 24 MASTER COMMANDS — Distinct Real Behavioral Handlers
+      const c = u.cmd;
+      if (c) {
+        const cid = c.id;
+        if (cid === 'retreat') {
+          u.intent = 'retreat'; u.targetId = null;
+          return this._setDest(u, base.cx, base.cy, allowPath, { avoidMud: true, avoidWx: this._unfavorableWeathersFor(u) });
+        }
+        if (cid === 'hold_pos') {
+          u.intent = 'hold_pos';
+          const inRng = pickEnemy((e, d) => d <= u.rng * 1.15 && hasLOS(this.map, u.x, u.y, e.x, e.y) ? 500 : -5000);
+          u.targetId = inRng && Math.hypot(inRng.x - u.x, inRng.y - u.y) <= u.rng * 1.15 ? inRng.id : null;
+          return this._setDest(u, c.anchorX, c.anchorY, allowPath);
+        }
+        if (cid === 'hide') {
+          u.intent = 'hide'; u.targetId = null;
+          const f = nearestForest();
+          return this._setDest(u, f.x + f.w * 0.5, f.y + f.h * 0.5, allowPath, { preferForest: true });
+        }
+        if (cid === 'ambush') {
+          u.intent = 'ambush';
+          const f = nearestForest();
+          const closeE = pickEnemy((e, d) => d < (u.isRanged ? u.rng : 150) ? 800 : -4000);
+          if (u.inForest && closeE && Math.hypot(closeE.x - u.x, closeE.y - u.y) <= (u.isRanged ? u.rng : 150)) {
+            u.targetId = closeE.id; u.ambushReady = true;
+            return this._setDest(u, closeE.x, closeE.y, allowPath);
+          }
+          u.targetId = null;
+          return this._setDest(u, f.x + f.w * 0.5, f.y + f.h * 0.5, allowPath, { preferForest: true });
+        }
+        if (cid === 'observe') {
+          u.intent = 'observe'; u.targetId = null;
+          const e = pickEnemy();
+          if (e) {
+            const ang = Math.atan2(u.y - e.y, u.x - e.x);
+            return this._setDest(u, e.x + Math.cos(ang) * 330, e.y + Math.sin(ang) * 330, allowPath, { preferForest: true });
+          }
+          const wt = this.map.objectives.find(o => o.type === 'watchtower') || this.map.objectives[0];
+          return this._setDest(u, wt.x, wt.y, allowPath);
+        }
+        if (cid === 'patrol') {
+          u.intent = 'patrol';
+          const pts = [{ x: 2000, y: 720 }, { x: 2400, y: 1055 }, { x: 2800, y: 2480 }, { x: 2400, y: 2145 }];
+          const wp = pts[u.patrolIdx % pts.length];
+          if (Math.hypot(wp.x - u.x, wp.y - u.y) < 120) u.patrolIdx = (u.patrolIdx + 1) % pts.length;
+          const closeE = pickEnemy((e, d) => d < 280 ? 400 : -2000);
+          u.targetId = closeE && Math.hypot(closeE.x - u.x, closeE.y - u.y) < 280 ? closeE.id : null;
+          return this._setDest(u, u.targetId ? closeE.x : wp.x, u.targetId ? closeE.y : wp.y, allowPath);
+        }
+        if (cid === 'scout_area') {
+          u.intent = 'scout_area'; u.targetId = null;
+          const obj = (c.target && c.target.objId && this.map.objectives.find(o => o.id === c.target.objId))
+            || this.map.objectives.find(o => o.owner !== u.side) || this.map.objectives[0];
+          if (nearEnemies.length >= 2) return this._setDest(u, base.cx, u.y, allowPath, { preferForest: true });
+          return this._setDest(u, obj.x, obj.y, allowPath, { preferForest: true, avoidMud: true });
+        }
+        if (cid === 'advance_cautious') {
+          u.intent = 'advance_cautious';
+          const obj = (c.target && c.target.objId && this.map.objectives.find(o => o.id === c.target.objId)) || this.map.objectives[0];
+          const e = pickEnemy((en, d) => d < 260 ? 300 : -1500);
+          u.targetId = e && Math.hypot(e.x - u.x, e.y - u.y) < 260 ? e.id : null;
+          return this._setDest(u, u.targetId ? e.x : obj.x, u.targetId ? e.y : obj.y, allowPath, { preferForest: true, avoidMud: true, avoidWx: this._unfavorableWeathersFor(u) });
+        }
+        if (cid === 'flank_left' || cid === 'flank_right') {
+          u.intent = cid;
+          const laneY = cid === 'flank_left' ? 480 : 2720;
+          const crossed = u.side === 'west' ? u.x > 2500 : u.x < 2300;
+          const backE = pickEnemy(e => (e.isHealer ? 450 : e.isRanged ? 320 : 0));
+          if (crossed && backE) {
+            u.targetId = backE.id;
+            return this._setDest(u, backE.x, backE.y, allowPath, { preferForest: true });
+          }
+          u.targetId = null;
+          return this._setDest(u, u.side === 'west' ? 2850 : 1950, laneY, allowPath, { preferForest: true });
+        }
+        if (cid === 'lure') {
+          u.intent = 'lure';
+          const e = pickEnemy();
+          if (e) {
+            u.targetId = e.id;
+            const d = Math.hypot(e.x - u.x, e.y - u.y);
+            if (d < Math.max(180, u.rng * 0.85)) {
+              const fav = this._bestWeatherZoneFor(u);
+              return this._setDest(u, fav.x + fav.w * 0.5, fav.y + fav.h * 0.5, allowPath);
+            }
+            return this._setDest(u, e.x, e.y, allowPath);
+          }
+          const fav = this._bestWeatherZoneFor(u);
+          return this._setDest(u, fav.x + fav.w * 0.5, fav.y + fav.h * 0.5, allowPath);
+        }
+        if (cid === 'cut_retreat') {
+          u.intent = 'cut_retreat';
+          const lowE = pickEnemy(e => (e.hp / e.mx < 0.45 ? 550 : 0) + (e.intent === 'retreat' || e.intent === 'rout' ? 600 : 0));
+          if (lowE) { u.targetId = lowE.id; return this._setDest(u, lowE.x, lowE.y, allowPath); }
+          return this._setDest(u, (oppBase.cx + 2400) * 0.5, 1600, allowPath);
+        }
+        if (cid === 'escort') {
+          u.intent = 'escort';
+          const vip = (c.target && c.target.allyId && allies.find(a => a.id === c.target.allyId))
+            || allies.find(a => a.isHealer || a.isRanged) || allies[0];
+          if (vip) {
+            const threat = pickEnemy(e => Math.hypot(e.x - vip.x, e.y - vip.y) < 220 ? 500 : -1000);
+            u.targetId = threat && Math.hypot(threat.x - vip.x, threat.y - vip.y) < 220 ? threat.id : null;
+            return this._setDest(u, vip.x + (u.side === 'west' ? 42 : -42), vip.y, allowPath);
+          }
+        }
+        if (cid === 'rescue_ally') {
+          u.intent = 'rescue_ally';
+          const hurt = allies.slice().sort((a, b) => (a.hp / a.mx) - (b.hp / b.mx))[0];
+          if (hurt) {
+            const threat = pickEnemy(e => Math.hypot(e.x - hurt.x, e.y - hurt.y) < 200 ? 600 : -800);
+            u.targetId = threat && Math.hypot(threat.x - hurt.x, threat.y - hurt.y) < 200 ? threat.id : null;
+            if (Math.hypot(hurt.x - u.x, hurt.y - u.y) < 120) u.stats.rescues += 0.1;
+            return this._setDest(u, hurt.x, hurt.y, allowPath);
+          }
+        }
+        if (cid === 'rally') {
+          u.intent = 'rally';
+          const cx = allies.length ? allies.reduce((s, a) => s + a.x, 0) / allies.length : base.cx;
+          const cy = allies.length ? allies.reduce((s, a) => s + a.y, 0) / allies.length : base.cy;
+          u.morale = Math.min(100, u.morale + 1.5);
+          const closeE = pickEnemy((e, d) => d < 240 ? 300 : -2000);
+          u.targetId = closeE && Math.hypot(closeE.x - u.x, closeE.y - u.y) < 240 ? closeE.id : null;
+          return this._setDest(u, cx, cy, allowPath);
+        }
+        if (cid === 'split') {
+          u.intent = 'split';
+          const pushX = nearAllies.reduce((s, a) => s + (u.x - a.x), 0) || (u.side === 'west' ? 1 : -1);
+          const pushY = nearAllies.reduce((s, a) => s + (u.y - a.y), 0) || (u.sector === 'north' ? -1 : 1);
+          const m = Math.hypot(pushX, pushY) || 1;
+          const e = pickEnemy();
+          u.targetId = e ? e.id : null;
+          return this._setDest(u, u.x + (pushX / m) * 260, u.y + (pushY / m) * 260, allowPath);
+        }
+        if (cid === 'guard_backline') {
+          u.intent = 'guard_backline';
+          const back = allies.filter(a => a.isHealer || a.isRanged);
+          const bx = back.length ? back.reduce((s, a) => s + a.x, 0) / back.length : base.cx;
+          const by = back.length ? back.reduce((s, a) => s + a.y, 0) / back.length : base.cy;
+          const threat = pickEnemy(e => Math.hypot(e.x - bx, e.y - by) < 280 ? 500 : -1000);
+          u.targetId = threat && Math.hypot(threat.x - bx, threat.y - by) < 280 ? threat.id : null;
+          return this._setDest(u, bx + (u.side === 'west' ? 90 : -90), by, allowPath);
+        }
+        if (cid === 'guard_choke') {
+          u.intent = 'guard_choke';
+          const br = nearestBridge();
+          const e = pickEnemy(en => Math.hypot(en.x - br.cx, en.y - br.cy) < 280 ? 450 : -1000);
+          u.targetId = e && Math.hypot(e.x - br.cx, e.y - br.cy) < 280 ? e.id : null;
+          return this._setDest(u, br.cx + (u.side === 'west' ? -40 : 40), br.cy, allowPath);
+        }
+        if (cid === 'weather_stance') {
+          u.intent = 'weather_stance';
+          const z = this._bestWeatherZoneFor(u);
+          const e = pickEnemy(en => en.wxZoneId === z.id ? 400 : 0);
+          u.targetId = e && Math.hypot(e.x - u.x, e.y - u.y) < 380 ? e.id : null;
+          return this._setDest(u, z.x + z.w * 0.5, z.y + z.h * 0.5, allowPath);
+        }
+        if (cid === 'avoid_hazard') {
+          u.intent = 'avoid_hazard';
+          const z = this._bestWeatherZoneFor(u);
+          const e = pickEnemy((en, d) => d < u.rng + 80 ? 200 : -1500);
+          u.targetId = e && Math.hypot(e.x - u.x, e.y - u.y) < u.rng + 80 ? e.id : null;
+          return this._setDest(u, z.x + z.w * 0.5, z.y + z.h * 0.5, allowPath, { avoidMud: true, avoidWx: this._unfavorableWeathersFor(u) });
+        }
+        if (cid === 'capture_obj') {
+          u.intent = 'capture_obj';
+          const obj = (c.target && c.target.objId && this.map.objectives.find(o => o.id === c.target.objId))
+            || this.map.objectives.find(o => o.owner !== u.side) || this.map.objectives[0];
+          const e = pickEnemy(en => Math.hypot(en.x - obj.x, en.y - obj.y) < 240 ? 400 : -800);
+          u.targetId = e && Math.hypot(e.x - obj.x, e.y - obj.y) < 240 ? e.id : null;
+          return this._setDest(u, obj.x, obj.y, allowPath, { avoidMud: true });
+        }
+        if (cid === 'defend') {
+          u.intent = 'defend';
+          const obj = (c.target && c.target.objId && this.map.objectives.find(o => o.id === c.target.objId))
+            || this.map.objectives.find(o => o.owner === u.side) || this.map.objectives[0];
+          const e = pickEnemy(en => Math.hypot(en.x - obj.x, en.y - obj.y) < 300 ? 450 : -1500);
+          u.targetId = e && Math.hypot(e.x - obj.x, e.y - obj.y) < 300 ? e.id : null;
+          return this._setDest(u, obj.x + (u.side === 'west' ? -45 : 45), obj.y, allowPath);
+        }
+        if (cid === 'attack' || cid === 'pressure') {
+          u.intent = cid;
+          const e = pickEnemy(en => (cid === 'pressure' && en.hp / en.mx < 0.45 ? 360 : 0));
+          if (e) { u.targetId = e.id; return this._setDest(u, e.x, e.y, allowPath); }
+          const obj = this.map.objectives.find(o => o.owner !== u.side) || this.map.objectives[0];
+          return this._setDest(u, obj.x, obj.y, allowPath);
+        }
+      }
+
+      // Autonomous Trait-Driven Tactical AI
+      if (u.g === 'care' || u.isHealer) {
+        const hurt = allies.filter(a => a.hp / a.mx < 0.48).sort((a, b) => (a.hp / a.mx) - (b.hp / b.mx))[0];
+        if (hurt && Math.hypot(hurt.x - u.x, hurt.y - u.y) < 620) {
+          u.intent = 'support_ally';
+          const threat = pickEnemy(e => Math.hypot(e.x - hurt.x, e.y - hurt.y) < 200 ? 500 : -1000);
+          u.targetId = threat && Math.hypot(threat.x - hurt.x, threat.y - hurt.y) < 200 ? threat.id : null;
+          return this._setDest(u, hurt.x + (u.side === 'west' ? -40 : 40), hurt.y, allowPath);
+        }
+      }
+      const badWx = SMART_TRAITS.has(u.tr) ? this._unfavorableWeathersFor(u) : null;
+      if (u.isRanged && !u.onHighGround && !visEnemies.length) {
+        const hg = this.map.highGrounds.slice().sort((a, b) =>
+          Math.hypot(a.x + a.w / 2 - u.x, a.y + a.h / 2 - u.y) - Math.hypot(b.x + b.w / 2 - u.x, b.y + b.h / 2 - u.y)
+        )[0];
+        if (hg && Math.hypot(hg.x + hg.w / 2 - u.x, hg.y + hg.h / 2 - u.y) < 550) {
+          u.intent = 'take_highground';
+          return this._setDest(u, hg.x + hg.w / 2, hg.y + hg.h / 2, allowPath, { avoidWx: badWx });
+        }
+      }
+      if ((u.role === 'flank' || u.role === 'scout' || u.cs === 'assassin') && !visEnemies.length) {
+        const f = this.map.forests[u.sector === 'north' ? 0 : 1];
+        u.intent = 'flank_stealth';
+        return this._setDest(u, f.x + f.w * 0.5, f.y + f.h * 0.5, allowPath, { preferForest: true, avoidWx: badWx });
+      }
+      const enemy = pickEnemy(e => {
+        let b = 0;
+        if (u.role === 'flank' && (e.isHealer || e.isRanged)) b += 260;
+        if (SMART_TRAITS.has(u.tr) && e.hp / e.mx < 0.35) b += 220;
+        if (u.g === 'wild' && e.mx > u.mx) b += 150;
+        if (hasLOS(this.map, u.x, u.y, e.x, e.y)) b += 90;
+        return b;
+      });
+      if (enemy) {
+        u.targetId = enemy.id;
+        u.intent = u.g === 'fear' && u.hp / u.mx < 0.4 ? 'kite_back' : 'combat';
+        if (u.intent === 'kite_back') return this._setDest(u, base.cx, base.cy, allowPath, { avoidMud: true });
+        return this._setDest(u, enemy.x, enemy.y, allowPath, { avoidWx: badWx });
+      }
+      const sectorPref = u.sector === 'north' ? 'obj_nwatch' : u.sector === 'south' ? 'obj_swatch' : 'obj_center';
+      const obj = this.map.objectives.find(o => o.id === sectorPref && o.owner !== u.side)
+        || this.map.objectives.find(o => o.owner !== u.side)
+        || this.map.objectives[0];
+      u.intent = 'advance_obj'; u.targetId = null;
+      return this._setDest(u, obj.x + (this.rng() - 0.5) * 140, obj.y + (this.rng() - 0.5) * 140, allowPath, { avoidMud: true, avoidWx: badWx });
+    }
+
+    _applyDamage(att, tg, rawV, isMagic, isSkill, isCrit, skName, noDbl) {
+      if (!tg || tg.dead || tg.retreated) return 0;
+      const fx = att.fx || {};
+      if (fx.rage && fx.rage.v && att.hp < att.mx * 0.3) rawV *= 1 + (fx.rage.v / 100);
+      if (fx.exec && fx.exec.v && tg.hp < tg.mx * 0.3) rawV *= 1 + (fx.exec.v / 100);
+      if (tg.mk > this.time) rawV *= 1.2;
+
+      // Dodge check (Tower RES + SRFX dodge)
+      const dodgeP = clamp((tg.mods.dodge || 0) / 100, 0, 0.40);
+      if (dodgeP > 0 && this.rng() < dodgeP) {
+        this.vfxQueue.push({ k: 'fct', x: tg.x, y: tg.y - 28, txt: 'หลบ!', col: '#bfe4ff', kind: 'miss' });
+        return 0;
+      }
+      // Parry + Counter check (Tower DGPRY)
+      const parryP = clamp((tg.mods.parry || 0) / 100, 0, 0.45);
+      if (!isMagic && parryP > 0 && this.rng() < parryP) {
+        rawV *= 0.45;
+        this.vfxQueue.push({ k: 'fct', x: tg.x, y: tg.y - 28, txt: 'ปัดป้อง!', col: '#ffe29c', kind: 'shield' });
+        if (att && !att.dead && Math.hypot(att.x - tg.x, att.y - tg.y) <= 68) {
+          const counterD = Math.max(6, Math.round(tg.atk * 0.55));
+          att.hp = Math.max(1, att.hp - counterD);
+          tg.stats.dmg += counterD;
+        }
+      }
+
+      // Defense mitigation (exact Tower dsInc + ppen/mpen)
+      const pen = isMagic ? (att.mods.mpen || 0) : (att.mods.ppen || 0);
+      const rawDef = (isMagic ? tg.mdU : tg.pdU) * (1 - pen) * (tg.gd > 0 ? 1.35 : 1) * (tg.wk > 0 ? 0.8 : 1);
+      const mit = Math.max(0.2, Math.min(2.0, 2 / (1 + Math.max(0, rawDef) / Math.max(1e-6, rawV))));
+      let dmg = Math.max(5, Math.round(rawV * mit));
+
+      if (tg.shield > 0) {
+        const ab = Math.min(tg.shield, dmg);
+        tg.shield -= ab; dmg -= ab;
+        if (ab > 0) this.vfxQueue.push({ k: 'fct', x: tg.x, y: tg.y - 22, txt: `🛡️-${Math.round(ab)}`, col: '#9ad0ff', kind: 'shield' });
+      }
+      if (dmg <= 0) return 0;
+
+      tg.hp = Math.max(0, tg.hp - dmg);
+      tg.hit = 0.24;
+      att.stats.dmg += dmg;
+      tg.stats.tank += dmg;
+      this.vfxQueue.push({
+        k: 'fct', x: tg.x, y: tg.y - 26, txt: (isCrit ? '💥' : '') + Math.round(dmg),
+        col: isCrit ? '#ffd84a' : isSkill ? '#ff9a5a' : '#ffffff', crit: !!isCrit, sk: !!isSkill, kind: isCrit ? 'crit' : 'dmg'
+      });
+      this.vfxQueue.push({ k: 'hit', x: tg.x, y: tg.y - 14, dir: att.dir, wt: att.wp, ak: att.ak, big: !!(isCrit || isSkill) });
+
+      // Exact Arena/Tower SRFX On-Hit Passives (ls, thorn, psn, burn, stun, slow, brk, spl, dbl)
+      if (fx.ls && fx.ls.v && !att.dead) {
+        const lh = Math.round(dmg * (fx.ls.v / 100));
+        if (lh > 0) { att.hp = Math.min(att.mx, att.hp + lh); att.stats.heal += lh; }
+      }
+      const tfx = tg.fx || {};
+      if (tfx.thorn && tfx.thorn.v && !att.dead) {
+        const refl = Math.max(1, Math.round(dmg * (tfx.thorn.v / 100)));
+        att.hp = Math.max(1, att.hp - refl); tg.stats.dmg += refl;
+      }
+      if (!tg.dead) {
+        if (fx.psn && fx.psn.c && this.rng() * 100 < fx.psn.c * (1 - (tg.elRes.poi || 0))) tg.poi = Math.max(tg.poi, 3);
+        if (fx.burn && fx.burn.c && this.rng() * 100 < fx.burn.c * (1 - (tg.elRes.fire || 0))) tg.burn = Math.max(tg.burn, 2.5);
+        if (fx.stun && fx.stun.c && this.rng() * 100 < fx.stun.c * (1 - (tg.elRes.stun || 0))) tg.para = Math.max(tg.para, Math.min(2, fx.stun.v || 1));
+        if (fx.slow && fx.slow.c && this.rng() * 100 < fx.slow.c * (1 - (tg.elRes.cold || 0))) tg.slw = Math.max(tg.slw, 3);
+        if (fx.brk && fx.brk.c && this.rng() * 100 < fx.brk.c) tg.mk = Math.max(tg.mk, this.time + 3);
+      }
+      if (!noDbl && fx.spl && fx.spl.v) {
+        const o2 = this.grid.query(tg.x, tg.y, 84).find(o => o !== tg && o.side === tg.side && !o.dead && !o.retreated);
+        if (o2) this._applyDamage(att, o2, rawV * (fx.spl.v / 100), isMagic, isSkill, false, skName, true);
+      }
+      if (!noDbl && fx.dbl && fx.dbl.c && !tg.dead && this.rng() * 100 < fx.dbl.c) {
+        this._applyDamage(att, tg, rawV * 0.85, isMagic, isSkill, false, skName, true);
+      }
+
+      if (tg.hp <= 0) {
+        tg.dead = true;
+        att.stats.kills++;
+        this.score[att.side] += 40;
+        att.morale = Math.min(100, att.morale + 10);
+        const near = this.grid.query(tg.x, tg.y, 340);
+        for (let i = 0; i < near.length; i++) {
+          const a = near[i];
+          if (a.side === tg.side && !a.dead && !a.retreated) {
+            const w = TOWER_WX[a.wx] || TOWER_WX.clear;
+            const loss = (a.g === 'fear' ? 16 : FEARLESS_TRAITS.has(a.tr) ? 4 : 10) * w.fearMul * (1 - (a.elRes.fear || 0));
+            a.morale = Math.max(0, a.morale - loss);
+          } else if (a.side === att.side && a !== att && !a.dead) {
+            a.stats.assists++;
+            a.morale = Math.min(100, a.morale + 4);
+          }
+        }
+        this.vfxQueue.push({ k: 'ko', x: tg.x, y: tg.y, id: tg.id });
+        this.events.push({ tick: this.tick, t: rd(this.time), type: 'ko', killer: att.n, victim: tg.n, side: att.side, sk: skName || null });
+        if (this.events.length > 160) this.events.shift();
+      }
+      return dmg;
+    }
+
+    _tryCastSkill(u, tg, allies, visEnemies) {
+      for (let i = 0; i < u.sks.length; i++) {
+        const s = u.sks[i];
+        if (s.cl > 0) continue;
+        const cost = u.mag ? 14 : 8;
+        if (u.mag ? u.mp < cost : u.st < cost) continue;
+
+        const w = TOWER_WX[u.wx] || TOWER_WX.clear;
+        const elM = ((w.el && w.el[u.elm]) || 1) * (tg ? elemAdvMul(u.elm, tg.elm) : 1);
+        const mor = (0.75 + (u.morale / 100) * 0.35) * w.atkMul * (u.bf > 0 ? 1.18 : 1) * (u.wk > 0 ? 0.85 : 1);
+        const P = u.atk * (s.d / 100) * 0.8 * mor * elM;
+        let zk = 'hit', tx = u.x, ty = u.y;
+
+        if (s.t === 'heal') {
+          const hurt = allies.filter(a => a.hp < a.mx * 0.78 && Math.hypot(a.x - u.x, a.y - u.y) < 220);
+          if (!hurt.length) continue;
+          hurt.slice(0, 4).forEach(o => {
+            const v = Math.round(u.atk * (1.8 + s.g * 0.22) * (1 + (o.mods.hrec || 0) / 100));
+            const actual = Math.min(v, o.mx - o.hp);
+            o.hp += actual; o.bld = 0; o.poi = 0;
+            u.stats.heal += actual;
+            this.vfxQueue.push({ k: 'fct', x: o.x, y: o.y - 26, txt: '+' + actual, col: '#7dff9a', kind: 'heal' });
+          });
+          zk = 'heal';
+        } else if (s.t === 'buff' || s.t === 'guard' || s.t === 'sbuff') {
+          const near = allies.filter(a => Math.hypot(a.x - u.x, a.y - u.y) < 210);
+          near.forEach(o => {
+            if (s.t === 'guard') { o.gd = 5; o.shield = Math.max(o.shield, Math.round(o.mx * 0.14)); }
+            else o.bf = 6;
+          });
+          u.stats.heal += Math.round(near.length * u.atk * 0.5);
+          zk = s.t === 'guard' ? 'shield' : 'aura';
+        } else {
+          if (!tg) continue;
+          const d = Math.hypot(tg.x - u.x, tg.y - u.y);
+          const effRng = u.rng * (u.isRanged && !u.isScout ? w.rangeMul : 1) + 24;
+          if (d > effRng || !hasLOS(this.map, u.x, u.y, tg.x, tg.y)) continue;
+          u.dir = tg.x >= u.x ? 1 : -1;
+          tx = tg.x; ty = tg.y;
+          const isM = u.mag || u.shM >= 0.5;
+          if (s.t === 'aoe') {
+            zk = 'boom';
+            visEnemies.filter(e => Math.hypot(e.x - tg.x, e.y - tg.y) < 92).forEach(e => this._applyDamage(u, e, P * 0.72, isM, true, false, s.n));
+          } else if (s.t === 'dot') {
+            zk = 'boom';
+            visEnemies.filter(e => Math.hypot(e.x - tg.x, e.y - tg.y) < 72).forEach(e => { e.poi = 4.5; this._applyDamage(u, e, P * 0.5, isM, true, false, s.n); });
+          } else if (s.t === 'exec') {
+            zk = 'hit';
+            this._applyDamage(u, tg, P * (tg.hp < tg.mx * 0.3 ? 1.85 : 1.0), isM, true, tg.hp < tg.mx * 0.3, s.n);
+          } else if (s.t === 'multi' || s.t === 'burst') {
+            zk = 'hit';
+            const hits = clamp(s.h | 0 || 2, 2, 5);
+            for (let k = 0; k < hits; k++) this._applyDamage(u, tg, P * (0.95 / hits), isM, true, false, s.n);
+          } else {
+            this._applyDamage(u, tg, P, isM, true, false, s.n);
+          }
+          if (!tg.dead) {
+            if (u.elm === 'fire') tg.burn = Math.max(tg.burn, 3);
+            else if (u.elm === 'ice' || u.elm === 'water') tg.slw = Math.max(tg.slw, u.elm === 'ice' ? 3 : 2);
+            else if (u.elm === 'thunder' && this.rng() < 0.15) tg.para = Math.max(tg.para, 1.0);
+            else if (u.elm === 'dark') tg.wk = Math.max(tg.wk, 4);
+          }
+        }
+
+        const cdr = clamp(u.mods.cdr || 0, 0, 45) / 100;
+        s.cl = Math.max(2.5, s.cd * 2.2 * (1 - cdr));
+        u.at = u.ad = 0.55; u.cd = 0.6; u.lastActTime = this.time; u.stealthed = false;
+        if (u.mag) u.mp = Math.max(0, u.mp - cost);
+        else u.st = Math.max(0, u.st - cost);
+        this.vfxQueue.push({ k: 'zfx', uid: u.id, wp: u.wp, ck: s.ck, sn: s.n, sg: s.g, zk, x: u.x, y: u.y, tx, ty, el: u.elm });
+        this.vfxQueue.push({ k: 'fct', x: u.x, y: u.y - 42, txt: s.n, col: '#ffd34a', sk: true, kind: 'sk' });
+        return true;
+      }
+      return false;
+    }
+
+    _stepUnit(u, dt) {
+      const w = TOWER_WX[u.wx] || TOWER_WX.clear;
+      u.cd = Math.max(0, u.cd - dt * (u.slw > 0 ? 0.6 : 1));
+      u.at = Math.max(0, u.at - dt);
+      u.hit = Math.max(0, u.hit - dt);
+      u.bf = Math.max(0, u.bf - dt);
+      u.gd = Math.max(0, u.gd - dt);
+      u.slw = Math.max(0, u.slw - dt);
+      u.para = Math.max(0, u.para - dt);
+      u.wk = Math.max(0, u.wk - dt);
+      u.auraCd = Math.max(0, u.auraCd - dt);
+      for (let i = 0; i < u.sks.length; i++) u.sks[i].cl = Math.max(0, u.sks[i].cl - dt);
+
+      if (u.bld > 0) { u.bld = Math.max(0, u.bld - dt); u.hp = Math.max(1, u.hp - u.mx * 0.015 * dt); }
+      if (u.poi > 0) { u.poi = Math.max(0, u.poi - dt); u.hp = Math.max(1, u.hp - u.mx * 0.018 * dt); }
+      if (u.burn > 0) { u.burn = Math.max(0, u.burn - dt); u.hp = Math.max(1, u.hp - u.mx * 0.02 * dt); }
+      if (u.mods.regen > 0) u.hp = Math.min(u.mx, u.hp + u.mx * (u.mods.regen / 100) * dt / 10);
+      if (u.mag) u.mp = Math.min(100, u.mp + dt * (u.isHealer ? 3.2 : 1.8));
+      else if (!u.mv) u.st = Math.min(100, u.st + dt * 2.5);
+
+      // AU22 Aura battlefield pulse
+      if (u.aura && u.auraCd <= 0) {
+        u.auraCd = 16;
+        const allies = this.grid.query(u.x, u.y, 200).filter(a => a.side === u.side && !a.dead && !a.retreated);
+        allies.forEach(a => { a.bf = Math.max(a.bf, 5); a.shield = Math.max(a.shield, Math.round(a.mx * (0.04 + (u.aura.g | 0) * 0.008))); });
+        u.stats.heal += Math.round(allies.length * 40);
+        this.vfxQueue.push({ k: 'zfx', uid: u.id, wp: u.wp, ck: null, sn: 'ออร่า', sg: u.aura.g | 0, zk: 'aura', x: u.x, y: u.y, tx: u.x, ty: u.y, el: u.elm });
+      }
+
+      if (u.para > 0) { u.mv = 0; return; }
+
+      const base = this.map.bases[u.side];
+      if ((u.intent === 'retreat' || u.intent === 'rout') && u.x >= base.x && u.x <= base.x + base.w && u.y >= base.y && u.y <= base.y + base.h) {
+        if (u.cmd && u.cmd.id === 'retreat') {
+          u.retreated = true; u.mv = 0;
+          this.events.push({ tick: this.tick, t: rd(this.time), type: 'retreat', hero: u.n, side: u.side });
+          return;
+        }
+        u.morale = Math.min(100, u.morale + 14 * dt);
+        if (u.morale >= 55) u.rout = false;
+      }
+
+      const allies = this.grid.query(u.x, u.y, 260).filter(a => a.side === u.side && !a.dead && !a.retreated);
+      const visEnemies = this.grid.query(u.x, u.y, 340).filter(e => e.side !== u.side && !e.dead && !e.retreated && this.fow[u.side].has(e.id));
+      const tg = u.targetId ? this.units.find(x => x.id === u.targetId && !x.dead && !x.retreated && this.fow[u.side].has(x.id)) : null;
+
+      if (u.cd <= 0 && u.intent !== 'hide' && u.intent !== 'retreat' && u.intent !== 'rout') {
+        if (this._tryCastSkill(u, tg, allies, visEnemies)) { u.mv = 0; return; }
+      }
+
+      if (tg && u.intent !== 'hide' && u.intent !== 'observe' && u.intent !== 'retreat' && u.intent !== 'rout') {
+        const effRng = u.rng * (u.isRanged && !u.isScout ? w.rangeMul : 1) * (u.isRanged && u.onHighGround ? 1.22 : 1);
+        const d = Math.hypot(tg.x - u.x, tg.y - u.y);
+        if (d <= effRng && hasLOS(this.map, u.x, u.y, tg.x, tg.y)) {
+          u.mv = 0;
+          if (u.cd <= 0) {
+            const aspdBonus = 1 + (u.mods.aspd || 0) / 100 + (u.asb > 0 ? 0.2 : 0);
+            u.cd = (u.aspd / aspdBonus) * (0.94 + this.rng() * 0.12);
+            u.at = u.ad = Math.min(0.45, u.aspd * 0.65);
+            u.dir = tg.x >= u.x ? 1 : -1;
+            u.lastActTime = this.time;
+            const ambushBonus = u.ambushReady || u.stealthed ? 1.30 : 1.0;
+            u.stealthed = false; u.ambushReady = false;
+
+            const srCrit = (u.fx && u.fx.crit && u.fx.crit.c) ? u.fx.crit.c / 100 : 0;
+            const critP = clamp((u.mods.crit || 5) / 100 + srCrit + (u.tr === 'lucky' ? 0.1 : SMART_TRAITS.has(u.tr) ? 0.06 : 0), 0, 0.85);
+            const isCrit = this.rng() < critP;
+            const srCdmg = (u.fx && u.fx.crit && u.fx.crit.v) ? u.fx.crit.v : 0;
+            const critMul = isCrit ? (1 + ((u.mods.cdmg || 50) + srCdmg) / 100 + 0.5) : 1.0;
+            const elM = ((w.el && w.el[u.elm]) || 1) * elemAdvMul(u.elm, tg.elm);
+            const beastM = u.race === 'beast' && u.wx === 'fog' ? w.beastMul : 1.0;
+            const hgM = u.isRanged && u.onHighGround && !tg.onHighGround ? 1.12 : 1.0;
+            const mor = (0.75 + (u.morale / 100) * 0.35) * w.atkMul * (u.bf > 0 ? 1.18 : 1) * (u.st < 25 ? 0.7 : 1);
+            const rawV = u.atk * (u.aspd / 0.8) * (u.isHealer ? 0.65 : 1) * critMul * elM * beastM * hgM * ambushBonus * mor * (0.9 + this.rng() * 0.2);
+
+            if (u.isRanged) {
+              this.projectiles.push({
+                attId: u.id, tgId: tg.id, side: u.side,
+                x: u.x, y: u.y - 12, vx: (tg.x - u.x) / Math.max(1, d) * 440, vy: (tg.y - u.y) / Math.max(1, d) * 440,
+                life: 0.9, rawV, isMag: u.mag || u.shM >= 0.5, isCrit, missP: w.rangedMiss,
+                kind: u.ak, col: u.mag ? (u.isHealer ? '#9fe8ff' : '#c49cff') : '#ffe6a8'
+              });
+              this.vfxQueue.push({ k: 'shot', x: u.x, y: u.y - 12, tx: tg.x, ty: tg.y - 12, ak: u.ak, col: u.mag ? '#c49cff' : '#ffe6a8' });
+            } else {
+              this._applyDamage(u, tg, rawV, u.mag || u.shM >= 0.5, false, isCrit, null);
+              if (!tg.dead && this.rng() < 0.12 && (u.wp === 'dagger' || u.wp === 'scythe' || u.wp === 'axe')) tg.bld = 4;
+            }
+          }
+          return;
+        }
+      }
+
+      let gx = u.tx, gy = u.ty;
+      if (u.path && u.pi < u.path.length) {
+        while (u.pi < u.path.length && Math.hypot(u.path[u.pi].x - u.x, u.path[u.pi].y - u.y) < 18) u.pi++;
+        if (u.pi < u.path.length) { gx = u.path[u.pi].x; gy = u.path[u.pi].y; }
+      }
+      const dx = gx - u.x, dy = gy - u.y, dg = Math.hypot(dx, dy);
+      if (dg > 8) {
+        const terrMul = u.terr === 4 ? 0.58 : u.terr === 2 ? 1.12 : u.terr === 3 ? 0.90 : 1.0;
+        const spd = 88 * w.moveMul * terrMul * (u.slw > 0 ? 0.6 : 1) * (u.st < 25 ? 0.65 : 1) * (u.isScout ? 1.14 : u.isGuard ? 0.9 : 1);
+        const step = Math.min(dg, spd * dt);
+        let nx = u.x + (dx / dg) * step, ny = u.y + (dy / dg) * step;
+        if (pointBlocked(this.map, nx, ny, 14)) {
+          if (!pointBlocked(this.map, nx, u.y, 14)) ny = u.y;
+          else if (!pointBlocked(this.map, u.x, ny, 14)) nx = u.x;
+          else { u.mv = 0; u.path = null; return; }
+        }
+        u.x = nx; u.y = ny; u.dir = dx >= 0 ? 1 : -1; u.mv = 1;
+        u.st = Math.max(0, u.st - dt * 0.4 * w.stamMul);
+      } else {
+        u.mv = 0;
+      }
+    }
+
+    _stepProjectiles(dt) {
+      for (let i = this.projectiles.length - 1; i >= 0; i--) {
+        const p = this.projectiles[i];
+        p.life -= dt;
+        const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
+        if (p.life <= 0 || !hasLOS(this.map, p.x, p.y, nx, ny)) {
+          this.projectiles.splice(i, 1);
+          continue;
+        }
+        p.x = nx; p.y = ny;
+        const tg = this.units.find(x => x.id === p.tgId && !x.dead && !x.retreated);
+        if (!tg) { this.projectiles.splice(i, 1); continue; }
+        if (Math.hypot(tg.x - p.x, (tg.y - 10) - p.y) <= 22) {
+          const att = this.units.find(x => x.id === p.attId);
+          if (p.missP > 0 && this.rng() < p.missP) {
+            this.vfxQueue.push({ k: 'fct', x: tg.x, y: tg.y - 24, txt: 'พลาด', col: '#9ab0c8', kind: 'miss' });
+          } else if (att) {
+            this._applyDamage(att, tg, p.rawV, p.isMag, false, p.isCrit, null);
+          }
+          this.projectiles.splice(i, 1);
+        }
+      }
+    }
+
+    _stepObjectives(dt) {
+      for (let i = 0; i < this.map.objectives.length; i++) {
+        const o = this.map.objectives[i];
+        let wCnt = 0, eCnt = 0;
+        const near = this.grid.query(o.x, o.y, o.r);
+        for (let j = 0; j < near.length; j++) {
+          const u = near[j];
+          if (u.dead || u.retreated) continue;
+          if (u.side === 'west') { wCnt++; u.stats.objSec += dt; }
+          else { eCnt++; u.stats.objSec += dt; }
+          if (o.type === 'supply' && o.owner === u.side) {
+            u.st = Math.min(100, u.st + 6 * dt);
+            u.morale = Math.min(100, u.morale + 2.5 * dt);
+          }
+        }
+        if (wCnt > eCnt) o.cap = Math.min(100, o.cap + (wCnt - eCnt) * 7.5 * dt);
+        else if (eCnt > wCnt) o.cap = Math.max(-100, o.cap - (eCnt - wCnt) * 7.5 * dt);
+
+        const prev = o.owner;
+        if (o.cap >= 100) o.owner = 'west';
+        else if (o.cap <= -100) o.owner = 'east';
+        if (o.owner && o.owner !== prev) {
+          this.events.push({ tick: this.tick, t: rd(this.time), type: 'capture', objId: o.id, name: o.name, owner: o.owner });
+          for (const u of this.units) {
+            if (!u.dead && !u.retreated) u.morale = clamp(u.morale + (u.side === o.owner ? 6 : -5), 0, 100);
+          }
+        }
+        if (o.owner) this.score[o.owner] += o.ptsPerSec * dt;
+      }
+    }
+
+    encodeSideDelta(side, forceFull) {
+      const seq = ++this.deltaSeq[side];
+      const full = !!forceFull || (seq % 30 === 1);
+      const cache = this.lastDeltaSnap[side];
+      if (full) cache.clear();
+
+      const visible = this.units.filter(u => u.side === side || this.fow[side].has(u.id));
+      const visIds = new Set(visible.map(u => u.id));
+      const removed = [];
+      if (!full) {
+        for (const oldId of cache.keys()) {
+          if (!visIds.has(oldId)) { removed.push(oldId); cache.delete(oldId); }
+        }
+      }
+
+      const changedUnits = [];
+      for (let i = 0; i < visible.length; i++) {
+        const u = visible[i];
+        const mine = (u.side === side);
+        const cur = {
+          id: u.id, x: Math.round(u.x), y: Math.round(u.y), d: u.dir, mv: u.mv,
+          hp: Math.round(u.hp), mx: u.mx, sh: Math.round(u.shield),
+          mo: Math.round(u.morale), wx: u.wx, st: u.stealthed ? 1 : 0,
+          ko: u.dead ? 1 : 0, rt: u.retreated ? 1 : 0, at: u.at > 0 ? 1 : 0, ht: u.hit > 0 ? 1 : 0,
+          in: mine ? u.intent : '', cs: mine ? u.cmdState : ''
+        };
+        const prev = cache.get(u.id);
+        if (full || !prev) {
+          changedUnits.push(Object.assign({
+            uid: u.uid, s: u.side, n: u.n, r: u.r, lv: u.lv, wp: u.wp, wv: u.wv, wgl: u.wgl, ak: u.ak,
+            look: u.look, arm: u.arm, hlm: u.hlm, au: u.aura
+          }, cur));
+          cache.set(u.id, cur);
+        } else {
+          const patch = { id: u.id };
+          let dirty = false;
+          if (Math.abs(cur.x - prev.x) > 2 || Math.abs(cur.y - prev.y) > 2) { patch.x = cur.x; patch.y = cur.y; dirty = true; }
+          for (const k of ['d', 'mv', 'hp', 'sh', 'mo', 'wx', 'st', 'ko', 'rt', 'at', 'ht', 'in', 'cs']) {
+            if (cur[k] !== prev[k]) { patch[k] = cur[k]; dirty = true; }
+          }
+          if (dirty) { changedUnits.push(patch); cache.set(u.id, cur); }
+        }
+      }
+
+      // Filter VFX strictly to coordinates visible to `side` (no FoW leak via VFX!)
+      const visFx = [];
+      for (let i = 0; i < this.vfxQueue.length && visFx.length < 28; i++) {
+        const fx = this.vfxQueue[i];
+        const sees=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&this.grid.query(x,y,440).some(a=>a.side===side&&!a.dead&&!a.retreated&&Math.hypot(a.x-x,a.y-y)<=440&&hasLOS(this.map,a.x,a.y,x,y));
+        if(sees(fx.x,fx.y)&&(!Number.isFinite(fx.tx)||sees(fx.tx,fx.ty)))visFx.push(fx);
+      }
+
+      return {
+        type: full ? 'gw_keyframe' : 'gw_delta',
+        seq, tick: this.tick, phase: this.phase,
+        prepLeft: Math.ceil(this.prepLeft), battleLeft: Math.ceil(this.battleLeft),
+        score: { west: Math.round(this.score.west), east: Math.round(this.score.east) },
+        objectives: this.map.objectives.map(o => ({ id: o.id, o: o.owner, c: Math.round(o.cap) })),
+        u: changedUnits,
+        rm: removed,
+        fx: visFx
+      };
+    }
+
+    buildReport(winnerSide, winReason) {
+      const rows = this.units.map(u => {
+        const s = u.stats;
+        const combat = Math.round(s.dmg / 40 + s.kills * 120 + s.assists * 50);
+        const tank   = Math.round(s.tank / 35);
+        const supp   = Math.round(s.heal / 25 + s.rescues * 40);
+        const obj    = Math.round(s.objSec * 8);
+        const recon  = Math.round(s.recon * 14 + s.cmdFollow * 25);
+        const total  = combat + tank + supp + obj + recon + (u.dead ? 0 : 100);
+        return {
+          uid: u.uid, side: u.side, heroId: u.heroId, heroName: u.n, masterName: u.masterName,
+          role: u.role, r: u.r, lv: u.lv, dead: u.dead, retreated: u.retreated,
+          axes: { combat, tank, supp, obj, recon }, total
+        };
+      }).sort((a, b) => b.total - a.total);
+      const avg = rows.reduce((a, r) => a + r.total, 0) / Math.max(1, rows.length);
+      rows.forEach(r => {
+        const ratio = r.total / Math.max(1, avg);
+        r.tier = ratio >= 1.35 ? 'S' : ratio >= 1.0 ? 'A' : ratio >= 0.7 ? 'B' : 'C';
+      });
+      return {
+        matchId: this.matchId, seasonId: this.seasonId,
+        winnerSide, winReason,
+        guildNames: this.guildNames,
+        score: { west: Math.round(this.score.west), east: Math.round(this.score.east) },
+        durationSec: Math.round(this.rules.battleDurationSec - this.battleLeft),
+        casualtyPolicy: this.rules.casualtyPolicy,
+        rows, timeline: this.events.slice(-80)
+      };
+    }
+
+    _finish(winnerSide, winReason) {
+      if (this.phase === 'finished') return;
+      this.phase = 'finished';
+      const report = this.buildReport(winnerSide, winReason);
+      if (typeof this.onFinish === 'function') this.onFinish(report);
+      return report;
+    }
+  }
+
+  return {
+    VERSION: '2.92.00',
+    B95_BANDS, B95_GROWTH, STARM, DGST, ASPD, GUNS, SRK,
+    TOWER_WX, ELK, elemAdvMul, TR_CBT, TRAIT_GRP, traitGroup,
+    COMMANDS, CMD_MAP, VALID_COMMANDS, CMD_SPEECH,
+    computeSRFX, computeAuthoritativeSnapshot,
+    createGrandBattlefieldMap, weatherAtPoint, terrainAt, hasLOS, pointBlocked, findPath,
+    SpatialGrid, GrandBattlefieldSim
+  };
+});
