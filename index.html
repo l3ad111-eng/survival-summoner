@@ -44558,7 +44558,7 @@ const NM=AF.nem={chance:.25,
   if(t==='sto'){c.strokeStyle=hi;c.lineWidth=Math.max(1,s*.9);for(let i=0;i<2;i++){const an=T*(4+i)+i*3+sd*5,yy=y-(8+i*12)*s;c.globalAlpha=.45;c.beginPath();c.ellipse(x,yy,(10-i*1.5)*s,3*s,0,an,an+1.6);c.stroke()}return}
   if(t==='sha'){const dr=D0||1;for(let i=0;i<4;i++){const p=k(T*.55+i/4+sd);dot(c,i%2?'#5a5a7a':col,x-dr*p*14*s,y-(6+i*6)*s-p*4*s,(1.8-p)*s,(1-p)*.55)}
    c.globalAlpha=.1+.06*Math.sin(T*9+sd*3);c.fillStyle='#2a2440';c.beginPath();c.ellipse(x-dr*3*s,y-13*s,8*s,16*s,0,0,7);c.fill();return}}
- function drawFx(c,u,nw,L,s,dir,post){const f=fxOf(u.h);if(!f)return;const t=f.t,col=AU[t].c,T=nw/1000,sd=((u.h.id*0.6180339)%1),pu=.5+.5*Math.sin(T*2.6+sd*6),x=u.x,y=u.y;
+ function drawFx(c,u,nw,L,s,dir,post,gwActive){const f=gwActive||fxOf(u.h);if(!f)return;const t=f.t,col=AU[t].c,T=nw/1000,sd=((u.h.id*0.6180339)%1),pu=.5+.5*Math.sin(T*2.6+sd*6),x=u.x,y=u.y;
   c.save();try{
    if(L===0){blob(c,col,x,y+1*s,14*s,5*s,.42+.12*pu);if(t!=='aeg'&&t!=='und')blob(c,col,x,y-14*s,12*s,20*s,(post?.11:.2)+.06*pu);motif(c,t,col,x,y,s,T,0,sd,dir)}
    else{motif(c,t,col,x,y,s,T,1,sd,dir);
@@ -44566,6 +44566,7 @@ const NM=AF.nem={chance:.25,
     const e=(now()-(f.a.t0||0))/800;if(e>=0&&e<1){c.globalAlpha=(1-e)*.6;c.strokeStyle=mix(col,'#ffffff',.5);c.lineWidth=Math.max(1,s*1.2);c.beginPath();c.ellipse(x,y+1*s,(6+e*20)*s,(2.4+e*7)*s,0,0,7);c.stroke();
      blob(c,col,x,y-18*s,(7+e*4)*s,26*s,(1-e)*.3)}}
   }catch(e){}c.restore()}
+ G.AU22GWFX=function(c,a,nw,L,s,t,age){try{if(!AU[t]||!a?.h||a.dead)return;drawFx(c,a,nw,L,s||1,a.dir||1,0,{t,a:{t0:now()-Math.max(0,age)*1000}})}catch(e){}};
  G.AU22FX=function(c,a,nw,L,s){try{if(!c||!a||!a.h||a.dead||a.hid||a.ko)return;drawFx(c,a,nw,L,s||1,a.dir||1,0)}catch(e){}};
  try{const _db=drawBattle;drawBattle=function(t){const r=_db.apply(this,arguments);try{const b=typeof B!=='undefined'?B:null,e=$('btc');if(!b||!e||!b.hs)return r;const A=D().act;let any=0;for(const k in A)if(A[k]&&A[k].u>now()){any=1;break}if(!any)return r;
    const c=e.getContext('2d');c.save();c.setTransform(2,0,0,2,0,0);const s=1.55*((G.BTV&&BTV.m)||1),nw=performance.now();
@@ -59881,8 +59882,8 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
 </script>
 <script src="htalent.js?v=29095"></script>
 <script src="mwave.js?v=29110"></script>
-<script src="gw_combat_core.js?v=29200-r7"></script>
-<script src="gwar.js?v=29200-r7"></script>
+<script src="gw_combat_core.js?v=29200-r8"></script>
+<script src="gwar.js?v=29200-r8"></script>
 <style id="grimoire72-css">
 /* =====================================================================
  *  GRIMOIRE72 · ยูนิฟายธีมทั้งเกม (Obsidian Enamel · Aged Brass · Garnet)
