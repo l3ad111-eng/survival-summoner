@@ -18,7 +18,7 @@
 
   const {
     TOWER_WX, COMMANDS, CMD_MAP, computeAuthoritativeSnapshot,
-    createGrandBattlefieldMap, weatherAtPoint, GrandBattlefieldSim,riverCenter6,riverHalf6,crossContains6,forestContains6,worldArea6,weatherEffects6
+    createGrandBattlefieldMap, weatherAtPoint, GrandBattlefieldSim,riverCenter6,riverHalf6,crossContains6,forestContains6,worldArea6,weatherEffects6,demoSkills7,statusList7,unpackStatus7,statusLabels7
   } = CORE;
 
   const ROLE_LABEL = { vanguard: '🛡️ แนวหน้า', flank: '🗡️ โอบล้อม', ranged: '🏹 ระยะไกล', support: '💚 สนับสนุน', scout: '👁️ สอดแนม', reserve: '📦 สำรอง' };
@@ -206,16 +206,28 @@
       .gw-fs .gw-cmd-btn:disabled,.gw-fs .gw-recover-btn:disabled{opacity:.45}
       .gw-wrap .gw-report-axes span{background:#2b1f2b;color:#e9d7bb;border:1px solid #5b4746;border-radius:4px}
       .gw-fs .gw-topbar small{font-size:10px;color:#ecd7bd}
-      .gw-area6{position:absolute;top:33%;left:50%;transform:translateX(-50%);width:min(310px,90%);padding:10px 14px;z-index:8;pointer-events:none;border:1px solid #c5a16a;border-radius:7px;background:linear-gradient(160deg,#261b29f7,#0f0c16f7);box-shadow:0 4px 18px #000b;color:#f1e3cf;text-align:center;font:11px/1.45 var(--fb,Sarabun,sans-serif)}
-      .gw-area6 strong{display:block;color:#ffdfa2;font:700 14px/1.4 var(--fh,Sarabun,sans-serif)}
-      .gw-area6 .gw-weather-line{display:block;color:#c5dbf6;font-weight:700;margin:4px 0 2px}
-      .gw-area6 .gw-weather-effects{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
-      .gw-area6 .gw-weather-effects span{padding:2px 5px;background:#322636;border:1px solid #756452;border-radius:3px;font-size:10px}
-      .gw-area6[hidden]{display:none!important}
+      .gw-area6{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:center;gap:8px;min-width:0;height:21px;min-height:21px;max-height:21px;border-top:1px solid #544156;color:#e4d6c5;font:600 10px/19px var(--fb,Sarabun,sans-serif);padding:0 2px;pointer-events:none}
+      .gw-area6 span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .gw-area6 span:first-child{color:#f2d49d}.gw-area6 span:last-child{text-align:right;color:#c5dbf6}
+      .gw-area6.gw-enter span:first-child{color:#fff0b7;animation:gw-region-fade 1.6s ease-out}
+      @keyframes gw-region-fade{from{color:#fff4bd;text-shadow:0 0 5px #f0c57788}to{color:#f2d49d;text-shadow:none}}
       .gw-area-current{font-size:10px;margin-top:4px;padding-top:4px;border-top:1px solid #594638;color:#e2c793;text-align:left}
       .gw-area-current summary{cursor:pointer;color:#d5e3fb}
       .gw-area-current small{display:block;color:#f0d9b5;line-height:1.35;padding:3px 0}
-      @media(max-width:450px){.gw-fs .gw-hud-tr{max-width:58%}.gw-fs .gw-pill{width:192px;max-width:100%}.gw-fs .gw-cmd-btn{min-height:36px}}
+      .gw-fs .gw-topbar{gap:3px;padding:4px 7px 3px;flex:none;border-bottom-color:#ad8c61!important}
+      .gw-fs .gw-scoreline{gap:6px}.gw-fs .gw-scoreline b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.1}.gw-fs .gw-scoreline small{font-size:9px}
+      .gw-fs .gw-timer{font-size:14px;font-variant-numeric:tabular-nums;padding:3px 9px;line-height:1.2}
+      .gw-fs #gw-topbar-actions>div{gap:3px!important;scrollbar-width:none}.gw-fs #gw-topbar-actions>div::-webkit-scrollbar{display:none}
+      .gw-fs #gw-topbar-actions button{touch-action:manipulation;min-height:34px;flex:1 0 auto;font-size:11px!important;padding:5px 6px!important}
+      .gw-fs .gw-hud-tr{width:min(52%,213px);max-width:52%;gap:3px}.gw-fs .gw-hud-tr .gw-pill{width:100%;max-width:100%;padding:6px;box-sizing:border-box;box-shadow:0 2px 6px #08060b78}
+      .gw-fs .gw-resource{grid-template-columns:22px minmax(20px,1fr) 60px;gap:3px;margin:3px 0}.gw-fs .gw-resource i{height:7px}.gw-fs .gw-resource em{border-radius:1px}
+      .gw-fs .gw-feed{width:min(40%,176px);max-width:40%;gap:2px}.gw-fs .gw-feed-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 5px;font-size:10px;box-shadow:0 1px 3px #08060b55}
+      .gw-fs .gw-cmd-dock{padding:6px;max-height:53vh;overflow:auto;touch-action:pan-y;scrollbar-width:thin}
+      .gw-fs .gw-cmd-cats{gap:4px;margin-top:5px;scrollbar-width:none}.gw-fs .gw-cmd-cat,.gw-fs .gw-cmd-btn{touch-action:manipulation}
+      .gw-fs .gw-cmd-dock select{min-height:32px;min-width:0;color:#eadac6;background:#211827;border-color:#715b4b;font-family:inherit}
+      .gw-fs .gw-cmd-dock .gw-recover-btn{border-radius:5px;padding:6px 9px;touch-action:manipulation}
+      .gw-fs .gw-cmd-dock button:focus-visible,.gw-fs #gw-topbar-actions button:focus-visible{outline:2px solid #ffdc95;outline-offset:1px}
+      @media(max-width:450px){.gw-fs .gw-hud-tr{max-width:52%}.gw-fs .gw-pill{width:100%;max-width:100%}.gw-fs .gw-cmd-btn{min-height:36px}}
       
       
     `;
@@ -273,7 +285,7 @@
     const B = (ec && ec[1] && String(ec[1])[0] === '#') ? ec[1] : '#ffffff';
     const life = (cue.sg | 0) >= 8 ? 1.15 : 0.85;
     ST.zfx.push({
-      Z: { k: 'Z', zk: cue.zk || 'hit', fk, A, B, sg: cue.sg || 3, sd: Math.random() * 1000, life, t: 0, sx: cue.x, sy: cue.y, x: cue.tx || cue.x, y: cue.ty || cue.y, tx: cue.tx || cue.x, ty: cue.ty || cue.y },
+      Z: { k: 'Z', zk: cue.zk || 'hit', fk, A, B, sg: cue.sg || 3, range:cue.range||0, sd: Math.random() * 1000, life, t: 0, sx: cue.x, sy: cue.y, x: cue.tx || cue.x, y: cue.ty || cue.y, tx: cue.tx || cue.x, ty: cue.ty || cue.y },
       life, mx: life
     });
     if (ST.zfx.length > 48) ST.zfx.shift();
@@ -400,7 +412,7 @@
   // ---------- 4. Live Match WebSocket + Automatic Exponential Reconnect ----------
   async function joinLiveMatch(matchId) {
     if (!matchId) return toast('ไม่พบรหัสแมตช์');
-    ST.mode = 'live'; ST.fxSeen=new Set();ST.cam.life=null; ST.renderUnits=[];ST.lastReport=null; ST.myUid=getNet().uid; ST.liveVisual.clear(); ST.heroCache.clear(); ST.cam.z=1.35; ST.cam.follow=true;
+    ST.mode = 'live'; ST._npcNotice7=null;ST._npcNoticeUntil7=0;ST._npcViews7=new Map(); ST.fxSeen=new Set();ST.cam.life=null; ST.renderUnits=[];ST.lastReport=null; ST.myUid=getNet().uid; ST.liveVisual.clear(); ST.heroCache.clear(); ST.cam.z=1.35; ST.cam.follow=true;
     ST.sim = null;
     ST.liveUnits.clear();
     ST.zfx.length = 0; ST.slashFx.length = 0; ST.fcts.length = 0;
@@ -518,10 +530,10 @@
         h: [{
           id: 500 + i, n: (side === 'west' ? 'อัศวิน' : 'ทมิฬ') + (i + 1),
           r: 4 + (i % 5), lv: 50 + (i % 35), star: 1 + (i % 5), tr: trs[i % trs.length], loy: 75,
-          wp, look:{sk:['#d8af8c','#b88764','#e7c09c','#9f6c51'][i%4],hc:['#26232d','#674132','#be9a71','#362f38'][i%4],ec:'#d9dfed',ot:'tunic',cl:side==='west'?['#3c4c60','#7b92a0']:['#602d38','#93626a'],hs:'short',ac:'none'}, cs: css[i % css.length], wv: wp === 'gun' ? (i % 4) : 12, elm: CORE.ELK[i % 8],
-          eqp: { w: 1, a: 2 }, sks: [{ ck: null, n: wp === 'scepter' ? 'แสงฟื้นฟู' : 'คลื่นสังหาร', t: wp === 'scepter' ? 'heal' : 'aoe', g: 5, lv: 8, cd: 5, d: 170, eq: 1 }]
+          wp, look:{sk:['#d8af8c','#b88764','#e7c09c','#9f6c51'][i%4],hc:['#26232d','#674132','#be9a71','#362f38'][i%4],ec:'#d9dfed',ot:'tunic',cl:side==='west'?['#3c4c60','#7b92a0']:['#602d38','#93626a'],hs:'short',ac:'none'}, cs: css[i % css.length], ht:i%5===0?[35]:i%7===0?[36]:[], race:i%6===0?'beast':'human', wv: wp === 'gun' ? (i % 4) : 12, elm: CORE.ELK[i % 8],
+          eqp: { w: 1, a: 2 }, sks: demoSkills7(wp,i%4,i)
         }],
-        inv: [
+        time:720,inv: [
           { id: 1, k: 'w', wt: wp, wv: wp === 'gun' ? (i % 4) : 12, g: 5, up: 4, v: 22, ws: { k: 'crit', g: 4 }, sr: ['ls|3', 'shd|4'] },
           { id: 2, k: 'a', at: 'heavy', g: 5, up: 3, r22: [{ t: 'hp', v: 10 }] }
         ]
@@ -542,7 +554,7 @@
     for (let i = 1; i < 20; i++) westRoster.push({ uid: 'w_bot_' + i, snapshot: makeBotSnap(i, 'west'), master_name: 'พันธมิตร ' + i });
     for (let i = 0; i < 20; i++) eastRoster.push({ uid: 'e_bot_' + i, snapshot: makeBotSnap(i, 'east'), master_name: 'ศัตรู ' + (i + 1) });
 
-    ST.mode = 'sandbox'; ST.fxSeen=new Set();ST.cam.life=null;ST.renderUnits=[];ST.liveVisual.clear();ST.cmdOpen=!!startLive; ST.cam.z=1.35; ST.cam.follow=true; ST.simAccum=0; ST.lastReport=null;
+    ST.mode = 'sandbox'; ST._npcNotice7=null;ST._npcNoticeUntil7=0;ST._npcViews7=new Map(); ST.fxSeen=new Set();ST.cam.life=null;ST.renderUnits=[];ST.liveVisual.clear();ST.cmdOpen=!!startLive; ST.cam.z=1.35; ST.cam.follow=true; ST.simAccum=0; ST.lastReport=null;
     ST.connState = 'connected';
     ST.zfx.length = 0; ST.slashFx.length = 0; ST.fcts.length = 0; ST.heroCache.clear();
     ST.sim = new GrandBattlefieldSim({
@@ -615,7 +627,6 @@
         <canvas class="gw-canvas" id="gw-canvas"></canvas>
         <div class="gw-feed" id="gw-feed"></div>
         <div class="gw-alert" id="gw-alert" style="display:none"></div>
-        <div id="gw-area6" class="gw-area6" hidden></div>
         <div class="gw-hud-tr" id="gw-hud-tr"></div>
         <div class="gw-hud-bl" id="gw-hud-bl"></div>
       </div>
@@ -734,15 +745,21 @@
 
   function updateWorldArea6(u,now){
     const el=document.getElementById('gw-area6'),map=getActiveMap();if(!el||!map)return;
-    if(!u||u.dead){el.hidden=true;ST.areaCandidate=null;return;}
+    if(!u||u.dead){ST.areaCandidate=null;ST.areaCurrent=null;if(el.dataset.region!=='none'){el.dataset.region='none';el.children[0].textContent='📍 รอฮีโร่กลับเข้าสนาม';el.children[1].textContent='—';}return;}
     const area=worldArea6(map,u.x,u.y,u.wx),key=area.id+'|'+area.wx;
     if(ST.areaCandidate?.key!==key)ST.areaCandidate={key,since:now,area};
     else if(ST.areaCurrent?.key!==key&&now-ST.areaCandidate.since>=620){
       ST.areaCurrent={key,area};ST.areaUntil=now+3800;
-      const w=TOWER_WX[area.wx]||TOWER_WX.clear;
-      el.innerHTML=`<strong>เข้าสู่ ${esc(area.name)}</strong><div>${esc(area.terrain)}</div><span class="gw-weather-line">${esc(w.ic)} ${esc(w.name)}</span><div class="gw-weather-effects">${weatherEffects6(area.wx).map(x=>'<span>'+esc(x)+'</span>').join('')}</div>`;
+      const w=TOWER_WX[area.wx]||TOWER_WX.clear,effects=weatherEffects6(area.wx);
+      el.children[0].textContent='📍 เข้าสู่ '+area.name;
+      el.children[1].textContent=w.ic+' '+w.name+(effects.length&&area.wx!=='clear'?' · '+(effects.find(e=>e.startsWith('ความเร็ว'))||effects[0]):'');
+      el.children[0].title=area.name+' · '+area.terrain;
+      el.children[1].title=w.name+' · '+effects.join(' · ');
+      el.dataset.region=key;el.classList.remove('gw-enter');void el.offsetWidth;el.classList.add('gw-enter');
+    }else if(ST.areaCurrent&&now>=ST.areaUntil&&el.classList.contains('gw-enter')){
+      el.children[0].textContent='📍 '+ST.areaCurrent.area.name;el.classList.remove('gw-enter');
     }
-    el.hidden=now>=ST.areaUntil;
+    if(ST.areaCurrent?.area?.wx==='clear')el.children[1].textContent=(matchLight7().alpha>.30?'🌙':'☀️')+' '+TOWER_WX.clear.name;
   }
   let uiRefreshTick = 0;
   function loop(now) {
@@ -906,7 +923,11 @@ const TX={};
 function tex(key,N,fn){if(TX[key])return TX[key];const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N),d=im.data;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const r=fn(i,j);if(!r)continue;const k=(j*N+i)*4;d[k]=r[0];d[k+1]=r[1];d[k+2]=r[2];d[k+3]=r[3]}x.putImageData(im,0,0);return TX[key]=c}
 // หมอก: ความหนาจากนอยส์ → ดิทเธอร์ 3 ระดับ (ขอบนุ่มแบบพิกเซล ไม่ใช่ไล่สีเบลอ)
-const fogT=s=>tex('fog'+s,192,(x,y)=>{const n=fbm(x/32,y/32,s,6),d=Math.max(0,(n-.44)*2.8),lv=d*16;if(lv<=bay(x,y))return null;return d>.75?[226,229,236,210]:d>.42?[196,200,210,170]:[160,165,178,120]});
+const fogT=s=>tex('fog'+s,192,(x,y)=>{const n=fbm(x/32,y/32,s,6),d=Math.max(0,Math.min(1,(n-.44)*2.8));if(d<.025)return null;
+  // Preserve Tower's world-anchored cloud noise; direct alpha avoids an enlarged
+  // Bayer checkerboard across characters, bridges and terrain at phone zoom.
+  const a=Math.round(d*(102+50*d)),j=Math.round(d*45);
+  return [168+j,174+j,188+j,a]});
 // ---------- สถานะ (ชุดเดียวทั้งจอ) ----------
 const S={k:'',io:-1,W:0,H:0,p:[],sp:[],fl:0,nb:3,bolt:null,dbl:0,hit:null};
 let oc=null,g=null,lt=0,mask6=null,maskKey6='';
@@ -981,7 +1002,7 @@ return function(c,vx,vy,vw,vh,now,R,inf){
    }
    g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(mask6,0,0);g.globalCompositeOperation='source-over';
  }
- const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(oc,0,0,W,H,vx,vy,vw,vh);c.imageSmoothingEnabled=sm;return true};
+ const sm=c.imageSmoothingEnabled,al=c.globalAlpha;c.imageSmoothingEnabled=false;c.globalAlpha=al*(k==='fog'?.72:k==='storm'?.78:.9);c.drawImage(oc,0,0,W,H,vx,vy,vw,vh);c.globalAlpha=al;c.imageSmoothingEnabled=sm;return true};
 
   }
 function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
@@ -1042,7 +1063,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     const key=id+'|'+r.join(',');if(materialCache6.has(key))return materialCache6.get(key);
     try{
       const [sx,sy,w,h]=r,cv=document.createElement('canvas');cv.width=w;cv.height=h;const cc=cv.getContext('2d',{willReadFrequently:true});cc.drawImage(im,sx,sy,w,h,0,0,w,h);
-      const src=cc.getImageData(0,0,w,h),out=document.createElement('canvas');out.width=w*2;out.height=h*2;const ctx=out.getContext('2d'),dst=ctx.createImageData(w*2,h*2);
+      const src=cc.getImageData(0,0,w,h);cleanAtlas7(src.data,w,h,id);const out=document.createElement('canvas');out.width=w*2;out.height=h*2;const ctx=out.getContext('2d'),dst=ctx.createImageData(w*2,h*2);
       const at=(x,y)=>((Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x)))*4),eq=(a,b)=>src.data[a+3]===src.data[b+3]&&(!src.data[a+3]||(src.data[a]===src.data[b]&&src.data[a+1]===src.data[b+1]&&src.data[a+2]===src.data[b+2]));
       const tree=/^(oak_|pine_|willow|sapling|deadwood)/.test(id);
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -1062,26 +1083,128 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       }ctx.putImageData(dst,0,0);materialCache6.set(key,out);return out;
     }catch(e){materialCache6.set(key,null);return null;}
   }
+  // Light emitters authored in atlas-local pixels, never from a percentage of
+  // a prop's height. The flames/lantern already exist in the source artwork.
+  const propLights7={
+    brazier:{x:6,y:5.5,r:13,alpha:.17,kind:'open'},
+    campfire:{x:9.5,y:12.5,r:17,alpha:.18,kind:'open'},
+    lamp:{x:9,y:9,r:10,alpha:.13,kind:'glass'},
+    tw_candle:{x:4,y:2,r:6,alpha:.10,kind:'glass'}
+  };
+  const litPropCache7=new Map(),propContactCache7=new Map();
+  function cleanAtlas7(d,w,h,id){
+    const remove=(x,y)=>{const i=(y*w+x)*4;d[i]=d[i+1]=d[i+2]=d[i+3]=0;};
+    if(id==='tw_tent')for(let y=0;y<4;y++)remove(39,y);
+    if(id==='tw_flag')for(let y=0;y<h;y++)for(let x=19;x<w;x++)remove(x,y);
+    if(id==='tw_wagon'){for(let y=0;y<h;y++){for(let x=0;x<3;x++)remove(x,y);for(let x=31;x<w;x++)remove(x,y);}for(let x=0;x<w;x++)for(let y=26;y<h;y++)remove(x,y);}
+    if(id==='tw_palisade'){remove(55,11);remove(52,20);}
+  }
+  function litProp7(im,r,id,phase){
+    const k=id+'|'+r.join(',')+'|'+phase;
+    if(litPropCache7.has(k))return litPropCache7.get(k);
+    try{
+      const cv=document.createElement('canvas');cv.width=r[2];cv.height=r[3];
+      const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(im,...r,0,0,r[2],r[3]);
+      const d=c.getImageData(0,0,cv.width,cv.height),gain=[.94,1,1.07,1.11][phase];
+      for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){
+        const i=(y*cv.width+x)*4,R=d.data[i],G=d.data[i+1],B=d.data[i+2];
+        // Exact palette/position masks on original atlas; no additional flame or alpha change.
+        const fire=d.data[i+3]===255&&((id==='brazier'&&y<9&&R>=169&&((R>G*1.1&&R>B*1.15)||(R===255&&G===245&&B===228)))||(id==='campfire'&&y<18&&R>=169&&((R>G*1.1&&R>B*1.15)||(R===255&&G===245&&B===228)))||(id==='lamp'&&x>=8&&y>=7&&y<=10&&R>=193&&G>=133&&B<=134));
+        if(fire){d.data[i]=Math.min(255,Math.round(R*gain));d.data[i+1]=Math.min(255,Math.round(G*gain));d.data[i+2]=Math.min(255,Math.round(B*gain));}
+      }
+      c.putImageData(d,0,0);litPropCache7.set(k,cv);return cv;
+    }catch(e){litPropCache7.set(k,null);return null;}
+  }
+  function propContact7(im,r,id){
+    const k=id+'|'+r.join(',');if(propContactCache7.has(k))return propContactCache7.get(k);
+    try{const c=document.createElement('canvas');c.width=r[2];c.height=r[3];const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,...r,0,0,r[2],r[3]);const d=ctx.getImageData(0,0,...[r[2],r[3]]).data,w=r[2],h=r[3];cleanAtlas7(d,w,h,id);let last=h-1,x1=w,x2=-1;
+      for(;last>=0;last--){let found=false;for(let x=0;x<w;x++)if(d[(last*w+x)*4+3]>127){found=true;break;}if(found)break;}
+      for(let y=Math.max(0,last-2);y<=last;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>127){x1=Math.min(x1,x);x2=Math.max(x2,x);}
+      const info=x2>=x1?{x:(x1+x2+1)/2,y:last+.5,w:x2-x1+1}:{x:w/2,y:h,w:w*.45};propContactCache7.set(k,info);return info;
+    }catch(e){return {x:r[2]/2,y:r[3],w:r[2]*.45};}
+  }
+  function lightProp7(c,id,left,top,sc,now,seed){
+    const a=propLights7[id];if(!a)return;
+    const x=left+a.x*sc,y=top+a.y*sc,r=a.r*sc;
+    const pulse=.87+.10*Math.sin(now/143+seed)+.03*Math.sin(now/51+seed*2),g=c.createRadialGradient(x,y,0,x,y,r);
+    // Soft light BEHIND the prop: no painted ellipse or artificial flame on an unrelated surface.
+    g.addColorStop(0,'rgba(247,172,77,'+(a.alpha*pulse)+')');g.addColorStop(.50,'rgba(241,134,52,'+(a.alpha*pulse*.35)+')');g.addColorStop(1,'rgba(241,134,52,0)');
+    c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
+  }
   function propDraw5(c,p,now,own){
-    if(p.src==='tower'){const im=towerSprite6(p.id);if(im){const w=im.width*p.sc,h=im.height*p.sc;c.save();c.fillStyle='#10171355';c.beginPath();c.ellipse(p.x+2,p.y+1,w*.4,Math.max(2,w*.14),0,0,6.283);c.fill();c.drawImage(im,p.x-w/2,p.y-h,w,h);c.restore();}return;}
     if(p.id==='reeds'){c.save();c.translate(p.x,p.y);c.scale(p.sc,p.sc);for(let i=0;i<11;i++){const x=(rand4(p.x,i,1)-.5)*17,h=4+rand4(p.y,i,2)*9,bend=(rand4(i,p.x,3)-.5)*5;c.strokeStyle=['#3c5b43','#687c54','#8c9665'][i%3];c.lineWidth=.7;c.beginPath();c.moveTo(x,1);c.quadraticCurveTo(x-1,-h*.55,x+bend,-h);c.stroke();if(i%3===0){c.fillStyle='#84724c';c.fillRect(x+bend-1,-h,1.8,2.4);}else if(h>9){c.strokeStyle='#596e46';c.beginPath();c.moveTo(x,-h*.42);c.lineTo(x+bend+3,-h*.64);c.stroke();}}c.restore();return;}
-    const im=ART4.img[p.src],r=(p.src==='props'?propR4:forestR4)[p.id];if(!im||!im.complete||!im.naturalWidth||!r)return;
-    const w=r[2]*p.sc,h=r[3]*p.sc,tree=/^(oak_|pine_|willow|sapling|deadwood)/.test(p.id);c.save();
-    const fades=tree&&own&&!own.dead&&own.y<p.y&&own.y>p.y-h+12&&Math.abs(own.x-p.x)<w*.49;
-    c.globalAlpha=tree?.26:.24;c.fillStyle='#101a17';c.beginPath();c.ellipse(p.x+(tree?h*.20:3),p.y+2+(tree?h*.075:0),w*(tree?.45:.38),Math.max(3,w*(tree?.18:.12)),tree?-.15:0,0,6.283);c.fill();c.globalAlpha=1;
-    if(tree){c.fillStyle='#423d2e';for(let i=0;i<4;i++){const a=.7+i*1.5,rr=3+p.sc*3;c.beginPath();c.moveTo(p.x-3,p.y-2);c.lineTo(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr*.55);c.lineTo(p.x+3,p.y-2);c.fill();}}
-    // Atlas is the original Tower/lobby art. Flame layer is the current Tower function.
-    const isFire=['brazier','campfire','lamp'].includes(p.id);
-    if(isFire){
-      const x=p.x,y=p.y-h*(p.id==='campfire'?.36:p.id==='lamp'?.78:.64),g=c.createRadialGradient(x,y,0,x,y,32*p.sc);
-      g.addColorStop(0,'rgba(255,177,65,.29)');g.addColorStop(.5,'rgba(255,132,34,.10)');g.addColorStop(1,'rgba(255,132,34,0)');c.fillStyle=g;c.fillRect(x-32*p.sc,y-32*p.sc,64*p.sc,64*p.sc);
+    const tower=p.src==='tower',im=tower?towerSprite6(p.id):ART4.img[p.src],r=tower?(im?[0,0,im.width,im.height]:null):(p.src==='props'?propR4:forestR4)[p.id];
+    if(!im||(!tower&&(!im.complete||!im.naturalWidth))||!r)return;
+    const w=r[2]*p.sc,h=r[3]*p.sc,tree=/^(oak_|pine_|willow|sapling|deadwood)/.test(p.id),
+      flip=!!(p.flip&&p.src==='forest'),left=Math.round(p.x-w/2),top=Math.round(p.y-h),
+      fades=tree&&own&&!own.dead&&own.y<p.y&&own.y>p.y-h+12&&Math.abs(own.x-p.x)<w*.49;
+    c.save();
+    // Anchor contact shadows at the opaque foot pixels. Ground cover never receives a giant solid ellipse.
+    if(!/^(grass|flowers|mushrooms|tw_leaf|tw_mush|tw_nest)$/.test(p.id)){
+      const contact=propContact7(im,r,p.id),cx=left+(flip?r[2]-contact.x:contact.x)*p.sc,cy=top+contact.y*p.sc,rx=Math.max(1,contact.w*p.sc*.60),ry=Math.max(1,Math.min(rx*.30,h*.07));
+      c.fillStyle='rgba(10,15,13,.23)';c.beginPath();c.ellipse(cx,cy+1,rx,ry,0,0,6.283);c.fill();
     }
-    if(fades)c.globalAlpha=.43;const tile=detailedProp6(im,r,p.id),draw=(x,y)=>tile?c.drawImage(tile,x,y,w,h):c.drawImage(im,...r,x,y,w,h);
-    if(p.flip&&p.src==='forest'){c.save();c.translate(p.x,p.y);c.scale(-1,1);draw(-w/2,-h);c.restore();}else draw(Math.round(p.x-w/2),Math.round(p.y-h));
-    if(isFire)gwFire5(c,p.x,p.y-h*(p.id==='campfire'?.36:p.id==='lamp'?.78:.64),p.sc*.64,now,(p.x+p.y)%29,true);
-    if(p.id==='tw_flag'||p.id==='banner'){c.globalAlpha=.15+Math.sin(now/370+p.x)*.07;c.fillStyle='#fff0c0';c.fillRect(p.x-w*.28,p.y-h*.84,Math.max(2,w*.08),h*.20);c.globalAlpha=1;}
+    if(propLights7[p.id])lightProp7(c,p.id,left,top,p.sc,now,(p.x+p.y)%29);
+    // The cached flame varies only existing luminous pixels. No second silhouette, smoke
+    // over the lantern, fake tree roots, or rectangular gloss on hanging fabric.
+    const phase=Math.floor((Math.sin(now/108+p.x*.013)+1)*1.99),
+      tile=propLights7[p.id]&&!tower?litProp7(im,r,p.id,phase):tower?im:detailedProp6(im,r,p.id);
+    if(fades)c.globalAlpha=.43;
+    const draw=(x,y)=>tile?c.drawImage(tile,x,y,w,h):c.drawImage(im,...r,x,y,w,h);
+    if(flip){c.translate(left+w,top);c.scale(-1,1);draw(0,0);}else draw(left,top);
     c.restore();
   }
+  // r7 uses the real Tower monster rig (DG._md), never a hero stand-in.
+  function npcVisual7(now,dt){
+    const src=ST.mode==='sandbox'&&ST.sim?ST.sim._npcWire(ST.mySide):(ST.liveMeta?.npcs||[]);
+    ST._npcViews7??=new Map();const seen=new Set(),out=[];
+    for(const n of src){
+      seen.add(n.id);let v=ST._npcViews7.get(n.id);
+      if(!v||n.dead||Math.hypot(v.x-n.x,v.y-n.y)>100){v={x:n.x,y:n.y,dir:n.dir===1?0:Math.PI};ST._npcViews7.set(n.id,v);}
+      else{const a=1-Math.exp(-Math.max(.001,dt||.016)*18),ox=v.x,oy=v.y;v.x+=(n.x-v.x)*a;v.y+=(n.y-v.y)*a;const dx=v.x-ox,dy=v.y-oy,d=Math.hypot(dx,dy);if(d>.025){v.dir=Math.atan2(dy,dx);const r=dy/d;v.view=r>.92?2:r>.38?1:r<-.92?4:r<-.38?3:0;}}
+      out.push({...n,x:v.x,y:v.y,angle:n.mv?v.dir:(n.dir===1?0:Math.PI),view:v.view||0});
+    }
+    for(const id of ST._npcViews7.keys())if(!seen.has(id))ST._npcViews7.delete(id);
+    return out;
+  }
+  const npcCol7={fire:'#ff9a50',ice:'#b8e1ff',poison:'#88e878',dark:'#bc78ff',thunder:'#ffe765',blood:'#ff6477',earth:'#bc9b68',holy:'#ffe9a0',water:'#64c8ff',wind:'#aceddc',bone:'#e0d8ba',arcane:'#fa9bea',web:'#e3e3f0',gold:'#ffd670',ink:'#9780e5',time:'#ffe3a9',mirror:'#c8e0ff',nature:'#99db65'};
+  function npcShape7(c,cast,active){
+    if(!cast||!cast.p)return;
+    const p=cast.p,P=cast.shape||{},kind=cast.kind,a=p.a||0,color=npcCol7[cast.el]||'#c58bff';
+    c.save();c.lineWidth=active?3:1.5;c.strokeStyle=color;c.fillStyle=color;
+    function shape(path){c.beginPath();path();c.globalAlpha=active?.18:.10;c.fill();c.globalAlpha=active?.75:.55;c.stroke();}
+    function circle(x,y,r){if(Number.isFinite(x)&&Number.isFinite(y)&&r>0)shape(()=>c.arc(x,y,r,0,Math.PI*2));}
+    function line(a,len,w){if(!(len>0))return;c.save();c.translate(p.x,p.y);c.rotate(a);shape(()=>c.rect(0,-w/2,len,w));c.restore();}
+    if(kind==='zones'){for(const z of p.z||[])circle(z.x,z.y,P.r||20);}
+    else if(kind==='wave'){shape(()=>{c.arc(p.x,p.y,P.r1||140,0,Math.PI*2);c.moveTo(p.x+(P.r0||30),p.y);c.arc(p.x,p.y,P.r0||30,0,Math.PI*2,true);});}
+    else if(kind==='cone'){shape(()=>{c.moveTo(p.x,p.y);c.arc(p.x,p.y,P.len||120,a-(P.ang||1)/2,a+(P.ang||1)/2);c.closePath();});}
+    else if(kind==='line'||kind==='charge')line(a,p.l||P.len||120,P.w||20);
+    else if(kind==='cross'){for(let i=0;i<(P.n||4);i++)line(a+i*Math.PI*2/(P.n||4),P.len||140,P.w||18);}
+    else if(kind==='leap'||kind==='drain')circle(p.tx,p.ty,P.r||32);
+    else circle(p.x,p.y,P.r||60);
+    c.restore();
+  }
+  function npcDraw7(c,n,now){
+    if(!G.DG||typeof G.DG._md!=='function')return;
+    const mw=G.DG._mw?.(),sp=mw?.SP?.[n.k],sx=mw?.SPX?.[n.k];if(!sp)return;
+    const m={k:n.k,n:n.n,sh:G.BXS_ON&&G.PXE?.SPEC?.['bx_'+n.k]?'bx_'+n.k:sp[1],col:sp[2],x:n.x,y:n.y,mx:n.mx,hp:n.hp,dead:n.dead?1:0,f:n.dead?n.age:now/1000,dir:n.dir||1,hit:n.hit||0,mv:n.mv?1:0,lunge:n.lunge||0,big:!!sx?.big,ox:0,oy:0,sw:0,_mw:true,_rt:now/1000,_bmv:n.mv?now:0,_mv:n.mv?now:0,_v:n.view||0,_bdir:n.angle??(n.dir===1?0:Math.PI),bcast:n.cast?Math.max(.001,.35*n.cast.left/n.cast.total):null,alreadyBoss:!!n.boss,bjz:n.bjz||0,bsk:n.boss&&G.BSKD?((n.floor%10===0)?2:1):0,bs:{en:n.hp<n.mx*.25},dk:'cut'};
+    // Tower BSKD.post draws a second name/HP bar. Keep native pre/body aura and animation,
+    // but suppress only that HUD pass within the synchronous GW draw.
+    const bs=G.BSKD,post=m.bsk&&bs?.post;
+    if(post)bs.post=()=>{};
+    c.save();try{G.DG._md(c,m,now)}catch(err){if(!ST._npcRenderErr7){ST._npcRenderErr7=true;console.warn('[GW] Tower NPC renderer',err);}}finally{if(post)bs.post=post;c.restore();}
+    n.height7=G.DG.visualHeight?.(m)||(n.boss?50:28);
+  }
+  function npcLabel7(c,n,z){
+    if(n.dead||!n.height7)return;const w=n.boss?62:36,m=Math.min(1.25,1.15/z);
+    c.save();c.translate(n.x,n.y-n.height7-12);c.scale(m,m);
+    c.font=n.boss?'bold 11px sans-serif':'9px sans-serif';c.textAlign='center';c.fillStyle='#fff0ba';c.strokeStyle='#171116';c.lineWidth=2;
+    const label=n.boss?n.n+' · ชั้น '+n.floor:n.n;c.strokeText(label,0,-5);c.fillText(label,0,-5);
+    c.fillStyle='#201624';c.fillRect(-w/2-1,-1,w+2,7);c.fillStyle=n.boss?'#e9a84d':'#b27ce8';c.fillRect(-w/2,0,w*Math.max(0,n.hp/n.mx),5);
+    if(n.cast){c.fillStyle='#efd0ff';c.strokeText(n.cast.n,0,-18);c.fillText(n.cast.n,0,-18);c.fillStyle='#322638';c.fillRect(-w/2,7,w,2);c.fillStyle='#cf95ff';c.fillRect(-w/2,7,w*(1-Math.max(0,Math.min(1,n.cast.left/n.cast.total))),2);}
+    c.restore();
+  }
+
   function smoothUnits5(now,dt){
     const units=getVisibleUnits(),keys=new Set(units.map(u=>u.id));for(const id of ST.liveVisual.keys())if(!keys.has(id))ST.liveVisual.delete(id);
     return units.map(u=>{
@@ -1120,6 +1243,128 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     const range=['gun','bow','staff','tome','scepter'].includes(wt);
     if(!range){const r=f.big?21:15,span=2.5*Math.min(1,p*1.8),th=Math.max(.6,3.4*fade);c.fillStyle=f.col||'#fff0cd';c.beginPath();c.arc(0,0,r,-1.25,-1.25+span);c.arc(-th*.8,0,r-th,-1.25+span,-1.25,true);c.closePath();c.fill();c.globalAlpha*=.6;c.strokeStyle='#fff';c.lineWidth=.8;c.beginPath();c.arc(0,0,r+.5,-1.25,-1.25+span);c.stroke();}
     for(let i=0;i<(f.big?10:5);i++){const a=i*2.399+f.x,r=(5+p*20)*(i%3/3+.55);c.globalAlpha=fade;c.fillStyle=i%2?'#fff3c3':range?'#9fc6e9':'#e8aa66';c.fillRect(Math.cos(a)*r,Math.sin(a)*r*.66,1.4,1.4);}
+    c.restore();
+  }
+
+  function activeStatuses7(u){return ST.mode==='sandbox'?statusList7(u,ST.sim?.time||0):unpackStatus7(u.bs7);}
+  function bagCount7(u){return ST.mode==='sandbox'?(u.bag||{}):Object.fromEntries(String(u.bag7||'0/0/0').split('/').map((n,i)=>[['hp','mp','food'][i],Number(n)||0]));}
+  const statusNative7=new Set(['atk','def','spd','hot','shd','ward','prt','crit','ls','rage','awk','poi','bld','slw','para','ddown','stun']);
+  const statusAlt7={burn:['#ff9d56','rage',1],weak:['#f3919d','atk',1],mark:['#f5b87b','crit',1],fear:['#ca91ef','para',1],hide:['#a1d5b5','shd'],safe:['#ffdc92','ward'],taunt:['#efb4a8','rage',1],cover:['#9ecefe','def'],recover:['#7ce3b3','hot'],drink:['#7dc5fb','ls'],food:['#d6bd6f','hot'],cast:['#b1a0ff','awk'],dot:['#cf82b0','bld',1],nightup:['#e2c2ff','awk'],nightdown:['#9babc8','slw',1]};
+   function statusGlyph7(c,k,x,y,col){c.fillStyle=col;c.strokeStyle=col;c.lineWidth=.8;
+  switch(k){
+   case'atk':c.beginPath();c.moveTo(x-1.8,y+1.8);c.lineTo(x+1.8,y-1.8);c.stroke();c.fillRect(x-1.6,y+.4,1.6,.7);c.fillRect(x-1.1,y-.3,.7,1.6);break;
+   case'def':c.beginPath();c.moveTo(x-1.8,y-1.6);c.lineTo(x+1.8,y-1.6);c.lineTo(x+1.6,y+.3);c.lineTo(x,y+2);c.lineTo(x-1.6,y+.3);c.closePath();c.fill();break;
+   case'spd':c.beginPath();c.moveTo(x-1.8,y-1.6);c.lineTo(x,y);c.lineTo(x-1.8,y+1.6);c.moveTo(x,y-1.6);c.lineTo(x+1.8,y);c.lineTo(x,y+1.6);c.stroke();break;
+   case'hot':c.fillRect(x-.5,y-1.8,1,3.6);c.fillRect(x-1.8,y-.5,3.6,1);break;
+   case'shd':c.beginPath();c.arc(x,y,1.8,0,7);c.stroke();c.fillRect(x-.8,y-1,.8,.8);break;
+   case'ward':c.beginPath();c.ellipse(x,y-1.2,1.8,.7,0,0,7);c.stroke();c.fillRect(x-.5,y-.3,1,2.1);break;
+   case'prt':c.beginPath();c.moveTo(x,y-1.9);c.lineTo(x+1.8,y);c.lineTo(x,y+1.9);c.lineTo(x-1.8,y);c.closePath();c.stroke();break;
+   case'crit':c.beginPath();c.arc(x,y,1.5,0,7);c.stroke();c.fillRect(x-.35,y-2.1,.7,1);c.fillRect(x-.35,y+1.1,.7,1);c.fillRect(x-2.1,y-.35,1,.7);c.fillRect(x+1.1,y-.35,1,.7);break;
+   case'ls':c.beginPath();c.moveTo(x,y-2);c.quadraticCurveTo(x+1.9,y+.6,x,y+1.8);c.quadraticCurveTo(x-1.9,y+.6,x,y-2);c.fill();break;
+   case'rage':c.beginPath();c.moveTo(x-1.6,y+1.8);c.quadraticCurveTo(x-2,y-.6,x-.4,y-2);c.quadraticCurveTo(x-.2,y-.4,x+.6,y-1.2);c.quadraticCurveTo(x+2,y+.4,x+1.4,y+1.8);c.closePath();c.fill();break;
+   case'poi':c.beginPath();c.moveTo(x,y-2);c.quadraticCurveTo(x+1.9,y+.6,x,y+1.8);c.quadraticCurveTo(x-1.9,y+.6,x,y-2);c.fill();c.fillStyle='#120c1c';c.fillRect(x-.6,y+.1,.5,.5);c.fillRect(x+.2,y+.1,.5,.5);break;
+   case'bld':c.beginPath();c.moveTo(x,y-2);c.quadraticCurveTo(x+1.9,y+.6,x,y+1.8);c.quadraticCurveTo(x-1.9,y+.6,x,y-2);c.fill();break;
+   case'slw':c.beginPath();c.moveTo(x-1.8,y-1.8);c.lineTo(x,y);c.lineTo(x+1.8,y-1.8);c.moveTo(x-1.8,y);c.lineTo(x,y+1.8);c.lineTo(x+1.8,y);c.stroke();break;
+   case'para':c.beginPath();c.moveTo(x+.6,y-2);c.lineTo(x-1.2,y+.2);c.lineTo(x+.4,y+.2);c.lineTo(x-.6,y+2);c.lineTo(x+1.4,y-.4);c.lineTo(x-.2,y-.4);c.closePath();c.fill();break;
+   case'ddown':c.beginPath();c.moveTo(x-1.8,y-1.6);c.lineTo(x+1.8,y-1.6);c.lineTo(x+1.6,y+.3);c.lineTo(x,y+2);c.lineTo(x-1.6,y+.3);c.closePath();c.stroke();c.beginPath();c.moveTo(x-1,y-.4);c.lineTo(x,y+.8);c.lineTo(x+1,y-.4);c.stroke();break;
+   case'stun':c.beginPath();c.arc(x,y,1.6,0,4.7);c.stroke();c.fillRect(x+1.2,y-.4,.8,.8);break;
+   case'awk':c.beginPath();for(let i=0;i<10;i++){const a=-1.5708+i*.628,r=i%2?.8:2;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath();c.fill();break}}
+
+  function statusIcon7(c,k,x,y,m,f){
+    if(statusNative7.has(k)&&typeof G.SFX13?.icon==='function'){G.SFX13.icon(c,k,x,y,m,f||null);return;}
+    const vals=statusAlt7[k]||({atk:['#f7d27f','atk'],def:['#80b4f7','def'],spd:['#80e9e0','spd'],hot:['#82edaa','hot'],shd:['#8acbff','shd'],ward:['#f8d58a','ward'],prt:['#f8d58a','prt'],crit:['#f5d573','crit'],ls:['#ed9db1','ls'],rage:['#ff776b','rage'],awk:['#fbd66f','awk'],poi:['#8fdf72','poi',1],bld:['#ff6873','bld',1],slw:['#7ca8f9','slw',1],para:['#ffdf7a','para',1],ddown:['#fa927b','ddown',1],stun:['#ffe04a','stun',1]})[k];
+    if(!vals)return;const [col,g,deb]=vals;c.save();c.translate(x,y);c.scale(m,m);c.fillStyle=deb?'#3a0a12e6':'#120c1cdd';c.beginPath();c.arc(0,0,4.3,0,7);c.fill();c.strokeStyle=col;c.lineWidth=1.1;c.beginPath();c.arc(0,0,3.9,-Math.PI/2,-Math.PI/2+Math.PI*2*(f||1));c.stroke();statusGlyph7(c,g,0,0,col);c.restore();
+  }
+  function nameplate7(c,u,z){
+    const mine=u.uid===ST.myUid,friendly=u.side===ST.mySide,m=Math.min(1.25,1.15/z),bw=38,bx=-bw/2,by=0;
+    c.save();c.translate(u.x,u.y-44);c.scale(m,m);c.fillStyle='#0d0915e0';c.fillRect(bx-1,by-1,bw+2,15);
+    c.fillStyle=mine?'#ffd84a':friendly?'#52e088':'#ff546e';c.fillRect(bx,by,bw*Math.max(0,Math.min(1,u.hp/Math.max(1,u.mx))),5);
+    const mp=ST.mode==='sandbox'?u.mp:u.mana,sta=ST.mode==='sandbox'?u.st:u.sta;
+    c.fillStyle='#64aaff';c.fillRect(bx,by+6,bw*Math.max(0,Math.min(1,(mp||0)/100)),3);
+    c.fillStyle='#dfbf66';c.fillRect(bx,by+10,bw*Math.max(0,Math.min(1,(sta??100)/100)),3);
+    const shield=(u.shield||0)+(ST.mode==='sandbox'?(u.hshd||0):0);if(shield>0){c.fillStyle='#7ec8ff';c.fillRect(bx,by-3,bw*Math.min(1,shield/Math.max(1,u.mx)),2);}
+    c.font=mine?'bold 12px sans-serif':'11px sans-serif';c.textAlign='center';c.strokeStyle='#100d16';c.lineWidth=2.2;c.strokeText(u.n,0,by-5);c.fillStyle=mine?'#fff3a8':'#eef4ff';c.fillText(u.n,0,by-5);
+    const L=activeStatuses7(u);for(let i=0;i<L.length;i+=6){const row=L.slice(i,i+6);row.forEach(([k,f],j)=>statusIcon7(c,k,(j-(row.length-1)/2)*10,by-17-10*Math.floor(i/6),.95,f?f/10:null));}
+    c.restore();
+  }
+  // Tower illumination adapted to Guild War: authoritative match clock, shared
+  // phase, one screen-bounded darkness canvas, cached radial masks. Never
+  // inspect hidden simulation state or change the server's vision/combat rules.
+  function dayNight7(elapsed,phase){
+    if(phase==='prep')return {alpha:0,warm:.018,icon:'☀️',name:'กลางวัน'};
+    const t=((Math.max(0,elapsed||0)%420)+420)%420,smooth=x=>x*x*(3-2*x);
+    if(t<120)return {alpha:0,warm:.016,icon:'☀️',name:'กลางวัน'};
+    if(t<180){const x=smooth((t-120)/60);return {alpha:.66*x,warm:.075*Math.sin(x*Math.PI),icon:'🌇',name:'พลบค่ำ'};}
+    if(t<330)return {alpha:.66,warm:0,icon:'🌙',name:'กลางคืน'};
+    if(t<390){const x=smooth((t-330)/60);return {alpha:.66*(1-x),warm:.063*Math.sin(x*Math.PI),icon:'🌅',name:'รุ่งสาง'};}
+    return {alpha:0,warm:.016,icon:'☀️',name:'กลางวัน'};
+  }
+  function matchLight7(){
+    const sim=ST.mode==='sandbox'?ST.sim:null,pkt=ST.liveMeta,phase=sim?.phase||pkt?.phase||'prep';
+    // Legacy packets without elapsed intentionally use daylight, not a client-local
+    // guess (would differ between spectators or reconnects).
+    const elapsed=sim?Math.max(0,sim.rules.battleDurationSec-sim.battleLeft):Number.isFinite(pkt?.battleElapsed)?pkt.battleElapsed:Number.isFinite(pkt?.battleDurationSec)&&Number.isFinite(pkt?.battleLeft)?Math.max(0,pkt.battleDurationSec-pkt.battleLeft):0;
+    const state=dayNight7(elapsed,phase);
+    // Prefer authoritative factor, with identical pure cycle in sandbox.
+    const factor=phase==='prep'?0:sim?(CORE.nightFactor7?.(elapsed)??state.alpha/.66):Number.isFinite(pkt?.nightFactor)?pkt.nightFactor:state.alpha/.66;
+    return {...state,alpha:.66*Math.max(0,Math.min(1,factor))};
+  }
+  const lights7={dark:null,mask:null,amber:null,hero:null};
+  function lightMasks7(){
+    if(lights7.mask)return;
+    // Same 128x128 cached radial mask technique as Tower; wide central
+    // illumination, smooth decay, no per-frame gradient allocation.
+    for(const [key,stops] of Object.entries({
+      mask:[[0,'#000'],[.16,'rgba(0,0,0,.95)'],[.45,'rgba(0,0,0,.57)'],[.75,'rgba(0,0,0,.16)'],[1,'rgba(0,0,0,0)']],
+      amber:[[0,'rgba(255,173,79,.20)'],[.27,'rgba(251,151,53,.13)'],[.60,'rgba(247,112,40,.036)'],[1,'rgba(247,112,40,0)']],
+      hero:[[0,'rgba(235,210,165,.085)'],[.36,'rgba(235,210,165,.05)'],[1,'rgba(235,210,165,0)']]
+    })){
+      const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);for(const [n,col] of stops)g.addColorStop(n,col);c.fillStyle=g;c.fillRect(0,0,128,128);lights7[key]=cv;
+    }
+    lights7.dark=document.createElement('canvas');
+  }
+  function worldLights7(c,W,H,z,scene,visUnits,now){
+    const state=matchLight7();if(state.alpha<.005&&state.warm<.005)return;
+    c.save();c.imageSmoothingEnabled=true;
+    // Golden-hour ambient tint remains subtle; no second weather overlay.
+    if(state.warm>.005){c.fillStyle='rgba(255,165,88,'+state.warm+')';c.fillRect(0,0,W,H);}
+    if(state.alpha<.005){c.restore();return;}
+    lightMasks7();
+    const cv=lights7.dark,scale=Math.min(.75,720/Math.max(W,H)),lw=Math.max(1,Math.ceil(W*scale)),lh=Math.max(1,Math.ceil(H*scale));
+    if(cv.width!==lw||cv.height!==lh){cv.width=lw;cv.height=lh;}
+    const l=cv.getContext('2d'),sources=[];
+    const add=(x,y,r,a,kind,pulse=1)=>{
+      const X=W/2+(x-ST.cam.x)*z,Y=H/2+(y-ST.cam.y)*z,R=r*z*pulse;
+      if(X+R<0||X-R>W||Y+R<0||Y-R>H||!Number.isFinite(X+Y+R))return;
+      sources.push([X,Y,R,a,kind]);
+    };
+    // visUnits is the exact audience-filtered renderer list. Dead/retreated
+    // units and enemy stealth never emit a light, even via old interpolated state.
+    for(const u of visUnits){
+      if(u.dead||u.retreated||u.stealthed&&u.side!==ST.mySide)continue;
+      const mine=u.uid===ST.myUid;add(u.x,u.y-12,mine?90:72,mine?1:.82,'hero');
+    }
+    // All scenery lights come from existing visible prop placements with audited
+    // sprite-local anchors; never fabricate a floating flame/glow at the post.
+    for(const item of scene){
+      const p=item.p,a=p&&propLights7[p.id];if(!a)continue;
+      const r=p.src==='tower'?(p.id==='tw_candle'?[0,0,9,12]:null):propR4[p.id];
+      if(!r)continue;
+      const x=p.x+(a.x-r[2]/2)*p.sc,y=p.y+(a.y-r[3])*p.sc,
+        rad=CORE.lightRadius7?.(p)??Math.max(24,Math.min(115,a.r*p.sc*2.9)),pulse=1+.018*Math.sin(now/140+(p.x+p.y)*.013);
+      add(x,y,rad,a.kind==='open'?1:.91,'amber',pulse);
+    }
+    // Limit only scenery emitters (hero count is at most 40); prioritize by
+    // distance if a crowded scene would create unnecessary offscreen passes.
+    const heroes=sources.filter(s=>s[4]==='hero'),fires=sources.filter(s=>s[4]==='amber').sort((a,b)=>Math.hypot(a[0]-W/2,a[1]-H/2)-Math.hypot(b[0]-W/2,b[1]-H/2)).slice(0,32),draw=[...heroes,...fires];
+    l.setTransform(1,0,0,1,0,0);l.globalCompositeOperation='source-over';l.globalAlpha=1;l.clearRect(0,0,lw,lh);
+    l.setTransform(lw/W,0,0,lh/H,0,0);l.fillStyle='rgba(6,6,26,'+state.alpha+')';l.fillRect(0,0,W,H);
+    l.globalCompositeOperation='destination-out';for(const [x,y,r,a] of draw){l.globalAlpha=a;l.drawImage(lights7.mask,x-r,y-r,r*2,r*2);}
+    l.globalCompositeOperation='source-over';l.globalAlpha=1;c.drawImage(cv,0,0,W,H);
+    // Restrained warm local lights; color contribution follows the darkness.
+    // Use screen rather than an opaque orange disk (closer to Tower TLIGHT).
+    c.globalCompositeOperation='screen';c.globalAlpha=state.alpha/.66*.72;
+    for(const [x,y,r,a,kind] of draw)c.drawImage(lights7[kind],x-r,y-r,r*2,r*2);
     c.restore();
   }
 
@@ -1162,16 +1407,19 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       c.restore();
     }
 
+    for(const t of (ST.mode==='sandbox'?ST.sim?.traps7?.filter(t=>t.side===ST.mySide&&t.until>ST.sim.time):ST.liveMeta?.traps7)||[]){c.save();c.strokeStyle='#d3b679';c.setLineDash([2,3]);c.beginPath();c.arc(t.x,t.y,9,0,Math.PI*2);c.stroke();c.restore();}
     // 4. Units — REAL Tower/Arena heroDraw + AU22FX + Weapon Swing + HP/Shield/Morale + Speech
     const visUnits=(ST.renderUnits?.length?ST.renderUnits:getVisibleUnits()),ownVisual=visUnits.find(u=>u.uid===ST.myUid);
     const mw = G.DG && typeof G.DG._mw === 'function' ? G.DG._mw() : null;
-    const scene=[];
+    const scene=[];const npcs7=npcVisual7(now,dt);
+    for(const n of npcs7){if(n.x<vx0-200||n.x>vx1+200||n.y<vy0-200||n.y>vy1+200)continue;npcShape7(c,n.cast,false);npcShape7(c,n.skillFx,true);scene.push({y:n.y,npc:n});}
     for(const u of visUnits){if(u.x<vx0||u.x>vx1||u.y<vy0||u.y>vy1||u.retreated)continue;scene.push({y:u.y,u});}
     for(const p of visibleProps6(vx0-200,vy0-160,vx1+200,vy1+210))scene.push({y:p.y,p});
     for(const w of map.walls)if(w.x+w.w>=vx0&&w.x<=vx1&&w.y+w.h>=vy0&&w.y-25<=vy1)scene.push({y:w.y+w.h,w});
     scene.sort((a,b)=>a.y-b.y);
     for(const item of scene){
       if(item.p){propDraw5(c,item.p,now,ownVisual);continue;}if(item.w){wall5(c,item.w);continue;}
+      if(item.npc){npcDraw7(c,item.npc,now);continue;}
       const u=item.u;
       if(u.dead){const age=ST.mode==='sandbox'?Math.max(0,ST.sim.time-(u.koAt??ST.sim.time)):Math.max(0,(u.koAge||0)/10);if(age<=3.5){const rec=getVisualHero(u);c.save();c.globalAlpha=age<2.5?1:Math.max(0,3.5-age);try{if(typeof G.drawDeath==='function')G.drawDeath(c,u.koTy||'stab',rec.h,Math.min(6,age),u.x,u.y,1.35);else if(mw)mw.heroDraw(c,rec.ag,u.x,u.y,1.35,{pose:'sleep',kneel:true,name:''},u.wp,true,false,now);}catch(e){}c.restore();}continue;}
       const isMine = u.uid === ST.myUid;
@@ -1192,7 +1440,9 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       const ag = rec.ag;
       ag.x = u.x; ag.y = u.y; ag.dir = u.dir || 1; ag.mv = u.mv ? 1 : 0; ag.dead = u.dead ? 1 : 0;
       ag.at = u.at || 0; ag.ad = u.ad || 0.45; ag.hit = u.hit || 0;
-      const step=(u.mv&&!u.dead)?now/120+(Number(u.heroId)||Number(String(u.id).split('_').pop())||0)*.87:null;
+      const using=ST.mode==='sandbox'?u.use7?.kind:u.using7,casting=ST.mode==='sandbox'?u.cast7:u.casting7;
+      const pose=using?(using==='food'?'eat':'drink'):casting&&ag.at<=0?'pray':undefined;
+      const step=(u.mv&&!u.dead&&!pose)?now/120+(Number(u.heroId)||Number(String(u.id).split('_').pop())||0)*.87:null;
       const idleBob=!u.mv&&!u.dead&&ag.at<=0?Math.sin(now/260+(Number(String(u.id).split('_').pop())||0))*.35:0;
       if (typeof G.AU22FX === 'function' && u.aura && !u.dead) { try { G.AU22FX(c, ag, now, 0, 1); } catch (_) {} }
 
@@ -1203,7 +1453,15 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
           const e=pp<0?0:Math.sin(pp*Math.PI),D=u.dir||1;let ox=0,oy=idleBob;
           // Exactly the per-weapon Tower motion offsets, on the existing V2H rig.
           if(pp>=0){switch(ag.ak){case'sw':ox=D*e*5;break;case'slam':ox=D*e*4;oy=-Math.sin(Math.min(1,pp/.6)*Math.PI)*4;break;case'thr':ox=D*(pp<.3?-2*pp/.3:-2+14*Math.sin(Math.min(1,(pp-.3)/.7)*Math.PI));break;case'jab':ox=D*e*7;break;case'bow':ox=-D*e*2.5;break;case'gun':ox=-D*e*3;break;case'cast':oy=-e*2;break;}}
-          mw.heroDraw(c, ag, u.x + ox, u.y+oy, 1.35, { kneel: !!u.dead, pose:u.dead?'sleep':undefined, name: '', fs: 6, ar: rec.ar, glow:u.r>=5, dir:u.dir||1, step, sh:false }, u.wp || 'sword', !!u.dead, ag.hit>.1&&!u.dead, now);
+          // Reuse the game's native drink/eat rig, but not the lobby's magically appearing seat or ale mug.
+          // Scoped to this synchronous Guild War draw; never alter Lobby/Tower global props.
+          const props=G.PXPROP;
+          if(using&&props){G.PXPROP={...props,eat_b:()=>{},drink:(cc,X,Y,k,d,t,h,fi)=>{
+            const mouth=fi>=2&&fi<=4,xx=mouth?20:30,yy=mouth?24:43,col=using==='hp'?'#e75a66':'#65a9ef';
+            const rect=(sx,sy,w,h,col)=>{const a=X+(sx-20)*k*d;cc.fillStyle=col;cc.fillRect(d>0?a:a-w*k,Y+(sy+4-67.5)*k,w*k,h*k)};
+            rect(xx+1,yy-2,2,2,'#c5b49c');rect(xx,yy,4,5,'#433c53');rect(xx+.65,yy+1,2.7,3.3,col);rect(xx+.7,yy+.7,.7,2.5,'#f1e7de');rect(xx,yy+4.4,4,.6,'#b6b6ce');
+          }};}
+          try{mw.heroDraw(c, ag, u.x + ox, u.y+oy, 1.35, { kneel: !!u.dead, pose:u.dead?'sleep':pose, name: '', fs: 6, ar: rec.ar, glow:u.r>=5, dir:u.dir||1, step, sh:false }, using?null:u.wp || 'sword', !!u.dead, ag.hit>.1&&!u.dead, now);}finally{if(using&&props)G.PXPROP=props;}
           drewReal = true;
         } catch (_) {}
       }
@@ -1212,26 +1470,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
         c.beginPath(); c.arc(u.x, u.y - 12, 11, 0, Math.PI * 2); c.fill();
       }
 
-      // HP + Magic Shield + Nameplate
-      if (!u.dead) {
-        const bw=38,bx=u.x-bw/2,by=u.y-44;
-        c.fillStyle = 'rgba(0,0,0,.72)'; c.fillRect(bx, by, bw, 5);
-        c.fillStyle = isMine ? '#ffd84a' : isFriendly ? '#52e088' : '#ff546e';
-        c.fillRect(bx,by,bw*Math.max(0,Math.min(1,u.hp/Math.max(1,u.mx))),5);
-        const mp=ST.mode==='sandbox'?u.mp:u.mana,sta=ST.mode==='sandbox'?u.st:u.sta;
-        c.fillStyle='#15101b';c.fillRect(bx,by+6,bw,3);c.fillRect(bx,by+10,bw,3);
-        c.fillStyle='#64aaff';c.fillRect(bx,by+6,bw*Math.max(0,Math.min(1,(mp||0)/100)),3);
-        c.fillStyle='#dfbf66';c.fillRect(bx,by+10,bw*Math.max(0,Math.min(1,(sta??100)/100)),3);
-        if (u.shield > 0) {
-          c.fillStyle = '#7ec8ff';
-          c.fillRect(bx, by - 3, bw * Math.min(1, u.shield / Math.max(1, u.mx)), 2.5);
-        }
-        c.fillStyle = isMine ? '#fff3a8' : '#eef4ff';
-        c.font = isMine ? 'bold 12px sans-serif' : '11px sans-serif';
-        c.textAlign = 'center';
-        c.fillText(u.n, u.x, by - 6);
-
-      }
+      if(!u.dead&&typeof G._drawStatusFX==='function'){const L=activeStatuses7(u),has=k=>L.some(a=>a[0]===k);try{G._drawStatusFX(c,u.x,u.y,1.35,{stun:has('para')||has('stun'),poi:has('poi'),slw:has('slw')},now,u.heroId|0)}catch(_){}}
       c.restore();
     }
 
@@ -1244,7 +1483,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     }
     // bubbles are a distinct, limited overlay, so the speech can remain legible over a canopy.
     const speakers=visUnits.filter(u=>!u.dead&&!u.retreated&&u.x>=vx0&&u.x<=vx1&&u.y>=vy0&&u.y<=vy1&&(ST.mode==='sandbox'?u.speech&&ST.sim.time<u.speechUntil:u.spch)).sort((a,b)=>(b.uid===ST.myUid?1:0)-(a.uid===ST.myUid?1:0)||Math.hypot(a.x-ST.cam.x,a.y-ST.cam.y)-Math.hypot(b.x-ST.cam.x,b.y-ST.cam.y)).slice(0,3);
-    for(const u of speakers)bubble5(c,u.x,u.y-57,ST.mode==='sandbox'?u.speech:u.spch,10,u.side===ST.mySide);
+    for(const u of speakers)bubble5(c,u.x,u.y-68-10*Math.ceil(activeStatuses7(u).length/6),ST.mode==='sandbox'?u.speech:u.spch,10,u.side===ST.mySide);
     // 5. Projectiles & Real Tower/Arena VFX (SKX.drawZ + Weapon-specific combat + FCT)
     for (let i = ST.slashFx.length - 1; i >= 0; i--) {
       const f = ST.slashFx[i]; f.t += dt;
@@ -1268,7 +1507,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       const p = 1 - f.life / f.mx;
       c.save(); c.globalAlpha = 1 - p;
       c.strokeStyle = f.Z.A; c.lineWidth = 3.5;
-      c.beginPath(); c.arc(f.Z.x, f.Z.y - 10, 18 + p * 64, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.arc(f.Z.x, f.Z.y - 10, Math.min(82,Math.max(14,f.Z.range||64))*(.28+.72*p), 0, Math.PI * 2); c.stroke();
       c.restore();
     }
     for (let i = ST.fcts.length - 1; i >= 0; i--) {
@@ -1288,11 +1527,18 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     drawWeather5(c,map,now,vx0,vy0,vx1,vy1);
     c.restore();
 
+    // The world layer is dimmed once; HTML HUD and tactical minimap stay clear.
+    worldLights7(c,W,H,z,scene,visUnits,now);
+    // R7-post-light nameplates: status symbols remain readable without making the world brighter.
+    c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-ST.cam.x,-ST.cam.y);
+    for(const n of npcs7)if(n.x>=vx0-100&&n.x<=vx1+100&&n.y>=vy0-100&&n.y<=vy1+100)npcLabel7(c,n,z);
+    for(const u of visUnits)if(!u.dead&&!u.retreated&&u.x>=vx0&&u.x<=vx1&&u.y>=vy0&&u.y<=vy1)nameplate7(c,u,z);
+    c.restore();
     // 7. Screen-Space Tactical Minimap (Bottom-Right)
     const {w:mmW,h:mmH,x:mmX,y:mmY}=ST.minimap=minimapRect4(W,H,map);
     c.save();
-    c.fillStyle = 'rgba(10,14,24,.88)'; c.fillRect(mmX, mmY, mmW, mmH);
-    c.strokeStyle = 'rgba(255,209,102,.55)'; c.lineWidth = 1.5; c.strokeRect(mmX, mmY, mmW, mmH);
+    c.fillStyle='#100b16';c.fillRect(mmX-2,mmY-2,mmW+4,mmH+4);c.fillStyle='#211c25';c.fillRect(mmX,mmY,mmW,mmH);
+    c.strokeStyle='#aa895e';c.lineWidth=1;c.strokeRect(mmX-1,mmY-1,mmW+2,mmH+2);
     const sx = mmW / map.W, sy = mmH / map.H;
     c.save();c.translate(mmX,mmY);c.scale(sx,sy);for(const f of map.forests){c.fillStyle='#284235';c.beginPath();c.ellipse(f.x+f.w/2,f.y+f.h/2,f.w*.42,f.h*.4,0,0,6.283);c.fill();}riverPath6(c,map,0,map.H,0);c.fillStyle='#436a7d';c.fill();c.strokeStyle='#826d54';c.lineWidth=35;for(const b of [...map.bridges,...map.fords]){c.beginPath();c.moveTo(...b.a);c.lineTo(...b.b);c.stroke();}c.restore();
     for (let zi = 1; zi < map.weatherZones.length; zi++) {
@@ -1309,6 +1555,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       c.fillStyle = u.uid === ST.myUid ? '#ffd84a' : u.side === ST.mySide ? '#58b4ff' : '#ff526c';
       c.fillRect(mmX + u.x * sx - 1.5, mmY + u.y * sy - 1.5, u.uid === ST.myUid ? 4.5 : 3, u.uid === ST.myUid ? 4.5 : 3);
     }
+    for(const n of npcs7)if(!n.dead){c.fillStyle=n.boss?'#ffad49':'#c28beb';c.beginPath();c.arc(mmX+n.x*sx,mmY+n.y*sy,n.boss?4:2,0,Math.PI*2);c.fill();}
     // Camera viewport rect on minimap
     c.strokeStyle = '#fff'; c.lineWidth = 1;
     c.strokeRect(mmX + (ST.cam.x - (W / 2) / z) * sx, mmY + (ST.cam.y - (H / 2) / z) * sy, (W / z) * sx, (H / z) * sy);
@@ -1325,7 +1572,12 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     const fd = document.getElementById('gw-feed');
     if (!tb) return;
 
-    const score = ST.mode === 'sandbox' && ST.sim ? ST.sim.score : (ST.liveMeta && ST.liveMeta.score) || { west: 0, east: 0 };
+    const notice=ST.mode==='sandbox'?ST.sim?.npcNotice:ST.liveMeta?.npcNotice;
+     if(notice&&ST._npcNotice7!==notice.seq){ST._npcNotice7=notice.seq;
+       ST._npcNoticeUntil7=performance.now()+5000;
+       ST._npcNoticeText7=notice.type==='spawn'?('บอสหอคอยชั้น '+notice.floor+' ปรากฏตัว: '+notice.n):('ปราบ '+notice.n+' · '+(notice.side==='west'?'ตะวันตก':'ตะวันออก')+' +'+notice.points+' คะแนน');
+     }
+     const score = ST.mode === 'sandbox' && ST.sim ? ST.sim.score : (ST.liveMeta && ST.liveMeta.score) || { west: 0, east: 0 };
     const phase = ST.mode === 'sandbox' && ST.sim ? ST.sim.phase : (ST.liveMeta && ST.liveMeta.phase) || 'prep';
     const tl = phase === 'prep'
       ? (ST.mode === 'sandbox' && ST.sim ? ST.sim.prepLeft : (ST.liveMeta && ST.liveMeta.prepLeft) || 0)
@@ -1334,10 +1586,11 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     const connBadge = ST.mode === 'sandbox' ? '🧪 Sandbox' : ST.connState === 'connected' ? '🟢 สด' : '🟡 Reconnecting...';
 
     if(!document.getElementById('gw-topbar-score')){
-      tb.innerHTML='<div id="gw-topbar-score"></div><div id="gw-topbar-actions"></div>';
+      tb.innerHTML='<div id="gw-topbar-score"></div><div id="gw-topbar-actions"></div><div id="gw-area6" class="gw-area6" role="status"><span>📍 รอตำแหน่งฮีโร่</span><span>—</span></div>';
     }
     const scoreDock=document.getElementById('gw-topbar-score'),actionDock=document.getElementById('gw-topbar-actions');
-    const scoreHTML=`<div class="gw-scoreline"><div style="color:#8dc7ff"><small>ฝ่ายตะวันตก</small><br><b>${Math.round(score.west)}</b></div><div class="gw-timer">${phase==='prep'?'⏳ เตรียมทัพ':'⚔ ศึกสด'} ${mm}:${ss}<br><small style="font-size:9px">${connBadge}</small></div><div style="color:#ff94a5"><small>ฝ่ายตะวันออก</small><br><b>${Math.round(score.east)}</b></div></div>${phase==='prep'?'<div class="gw-prepnote">แตะภายในฐานฝ่ายคุณเพื่อเลือกจุดเกิด · เตรียมแผนก่อนเริ่มศึก</div>':''}`;
+    const day=matchLight7();
+    const scoreHTML=`<div class="gw-scoreline"><div style="color:#8dc7ff"><small>ฝ่ายตะวันตก</small><br><b>${Math.round(score.west)}</b></div><div class="gw-timer">${phase==='prep'?'⏳ เตรียมทัพ':'⚔ ศึกสด'} ${mm}:${ss}<br><small style="font-size:9px">${connBadge} · ${day.icon} ${day.name}</small></div><div style="color:#ff94a5"><small>ฝ่ายตะวันออก</small><br><b>${Math.round(score.east)}</b></div></div>${phase==='prep'?'<div class="gw-prepnote">แตะภายในฐานฝ่ายคุณเพื่อเลือกจุดเกิด · เตรียมแผนก่อนเริ่มศึก</div>':''}`;
     const actionHTML=`
       <div style="display:flex;gap:5px;flex-wrap:wrap">
         <button class="btn s" onclick="window.GWAR.zoom(1.18)">＋</button>
@@ -1354,12 +1607,14 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     const myU = getMyHeroUnit();
     const myWx = myU ? (TOWER_WX[myU.wx] || TOWER_WX.clear) : TOWER_WX.clear;
     const insp = ST.inspectedZone ? (TOWER_WX[ST.inspectedZone.wx] || TOWER_WX.clear) : null;
-    const area=ST.areaCurrent?.area;const detailOpen=tr?.querySelector?.('.gw-area-current details')?.open||false;
+    const bag=myU?bagCount7(myU):{},statOpen=tr?.querySelector?.('.gw-status7 details')?.open||false;const area=ST.areaCurrent?.area;const detailOpen=tr?.querySelector?.('.gw-area-current details')?.open||false;
     if (tr) {
       tr.innerHTML = `
         ${myU?`<div class="gw-pill"><b style="color:#ffe0a0">${esc(myU.n)}</b> · ขวัญ ${Math.round(myU.morale)}%
           ${resource5('HP',myU.hp,myU.mx,'#54bc79')}${resource5('MP',ST.mode==='sandbox'?myU.mp:myU.mana,100,'#68a6e8')}${resource5('STA',ST.mode==='sandbox'?myU.st:myU.sta,100,'#d9b44d')}
-          <b style="color:#ffe3a2">K/D/A ${myU.stats?.kills??myU.k??0}/${myU.stats?.deaths??myU.de??0}/${myU.stats?.assists??myU.ass??0}</b> · ${myWx.ic} ${myWx.name}<br>${myU.dead?'เกิดใหม่ใน '+(ST.mode==='sandbox'?Math.max(0,Math.ceil(myU.respawnAt-(ST.sim?.time||0))):myU.resp||0)+' วิ':myU.rec||myU.recovering?'กำลังฟื้นฟูที่ฐาน':phase==='prep'?'รอเริ่มศึก':esc(BATTLE_INTENT_TH[myU.intent]||'พร้อมรบ')}${area?`<div class="gw-area-current"><details ${detailOpen?'open':''}><summary>${esc(area.name)} · ผลอากาศ</summary><small>${esc(area.terrain)}</small><small>${esc(weatherEffects6(area.wx).join(' · '))}</small></details></div>`:''}</div>`:''}
+          <div class="gw-bag7" style="display:flex;gap:7px;font-size:10px;margin:3px 0;color:#e6d6b3"><span style="color:#9ee5ac">HP ×${bag.hp||0}</span><span style="color:#a7cfff">MP ×${bag.mp||0}</span><span>เสบียง ×${bag.food||0}</span></div>
+          <div class="gw-status7"><details ${statOpen?'open':''}><summary style="font-size:10px;color:#d6c4e2">สถานะ ${activeStatuses7(myU).length}${myU.nightInfo7?' · ผลเวลา':''}</summary><div style="font-size:10px;max-height:86px;overflow:auto;color:#d7d0e3">${activeStatuses7(myU).map(([k,f,t])=>esc(statusLabels7[k]||k)+(t?' '+t+' วิ':'')).join(' · ')||'ไม่มีสถานะ'}${myU.nightInfo7?'<br>'+esc(myU.nightInfo7):''}</div></details></div>
+          <b style="color:#ffe3a2">K/D/A ${myU.stats?.kills??myU.k??0}/${myU.stats?.deaths??myU.de??0}/${myU.stats?.assists??myU.ass??0}</b> · ${myU.wx==='clear'&&day.alpha>.30?'🌙':myWx.ic} ${myWx.name}<br>${myU.dead?'เกิดใหม่ใน '+(ST.mode==='sandbox'?Math.max(0,Math.ceil(myU.respawnAt-(ST.sim?.time||0))):myU.resp||0)+' วิ':myU.rec||myU.recovering?'กำลังฟื้นฟูที่ฐาน':phase==='prep'?'รอเริ่มศึก':esc(BATTLE_INTENT_TH[myU.intent]||'พร้อมรบ')}${area?`<div class="gw-area-current"><details ${detailOpen?'open':''}><summary>${esc(area.name)} · ผลอากาศ</summary><small>${esc(area.terrain)}</small><small>${esc(weatherEffects6(area.wx).join(' · '))}</small></details></div>`:''}</div>`:''}
         ${insp ? `<div class="gw-pill" style="max-width:235px;border-color:#ffd166"><b>${insp.ic} ${esc(ST.inspectedZone.name)}</b><br><span style="font-size:10px;color:#cfe0ff">${esc(weatherEffects6(ST.inspectedZone.wx).join(' · '))}</span></div>` : ''}
         ${ST.showPerf ? `<div class="gw-pill" style="border-color:#5ad07a">FPS: ${Math.round(ST.fpsSmooth)} · Units: ${getVisibleUnits().length}/40 · VFX: ${ST.zfx.length + ST.slashFx.length} · Rig: ${esc(G.V2H_LAST||'—')}</div>` : ''}
       `;
@@ -1372,7 +1627,9 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       const evs = ST.sim.events.filter(e=>['ko','capture','command','milestone','respawn'].includes(e.type)).slice(-3);
       fd.innerHTML = evs.map(e => `<div class="gw-feed-item">${esc(e.text || (e.type === 'ko' ? `💀 ${e.killer} โค่น ${e.victim}` : e.type === 'capture' ? `🚩 ยึด ${e.name}` : e.type === 'command' ? `📣 ${e.hero}: ${e.speech}` : e.type==='respawn'?`✦ ${e.hero} กลับเข้าสนาม`:''))}</div>`).join('');
     }
-  }
+    if(fd){const old=fd.querySelector('[data-gw-boss-notice]');if(old)old.remove();
+       if(ST._npcNoticeUntil7>performance.now()&&ST._npcNoticeText7){const line=document.createElement('div');line.className='gw-feed-item';line.dataset.gwBossNotice='1';line.title=ST._npcNoticeText7;line.textContent=ST._npcNoticeText7;fd.prepend(line);}}
+   }
 
   function updateCmdDockDom(force=true) {
     const bl = document.getElementById('gw-hud-bl');
@@ -1567,7 +1824,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     return `<div class="gw-wrap">
       <div class="gw-banner">
         <div>
-          <b style="font-size:15px;color:#ffd166">⚔️ สงครามกิลด์ 20 vs 20 — Grand Battlefield</b>${dev?'<small style="margin-left:6px;color:#c6d5fa">UI r6</small>':''}
+          <b style="font-size:15px;color:#ffd166">⚔️ สงครามกิลด์ 20 vs 20 — Grand Battlefield</b>${dev?'<small style="margin-left:6px;color:#c6d5fa">UI r7</small>':''}
           <div style="font-size:11px;color:#b8c7e4">${st && st.season ? `ซีซัน: ${esc(st.season.title)} (${esc(st.season.phase)})` : 'พร้อมระบบจำลอง 40 ฮีโร่ · สภาพอากาศ 6 โซนตามพิกัดโลก · 25 คำสั่งมาสเตอร์'}</div>
         </div>
         <button class="btn s" onclick="window.GWAR.reload()">🔄 รีเฟรช</button>
@@ -1626,7 +1883,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
 
   // Export Public API (compatible with both window.GWAR.renderGuildTab() and window.GW)
   const GW_API = {
-    VERSION: '2.92.00-r6',
+    VERSION: '2.92.00-r7',
     renderView,
     renderGuildTab: renderView,
     reload: loadStatus,
