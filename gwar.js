@@ -31,7 +31,7 @@
   const ST = {
     tab: 'reg',
     status: null,
-    loading: false,
+    loading: false, statusError: '',
     selHeroId: null,heroLimit:24,parity:null,
     selRole: 'vanguard',
     selSector: 'center',
@@ -88,9 +88,9 @@
   function toast(m){try{if(G.GW_BRIDGE)G.GW_BRIDGE.toast(m);else if(typeof G.toast==='function')G.toast(m);}catch(_){}}
   function rerenderGuildUI() {
     try {
-      if (typeof G.gUI === 'function' && document.getElementById('gldi')) G.gUI();
-      
-    } catch (_) {}
+      const root = document.querySelector('#gldi .gw-wrap');
+      if(root) root.outerHTML = renderView();
+    } catch (err) { console.error('[GW] rendering failed',err); toast('ไม่สามารถแสดงหน้าสงครามกิลด์ กรุณารีเฟรช'); }
   }
 
   function getApiBase() {
@@ -114,15 +114,20 @@
   }
 
   async function api(path, method, body) {
-    const base = getApiBase();
-    const tok = await getAuthToken();
-    const res = await fetch(base + path, {
-      method: method || 'GET',
-      headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}),
-      body: body ? JSON.stringify(body) : undefined
-    });
-    const data = await res.json().catch(() => ({ ok: false, error: 'bad_json' }));
-    return { status: res.status, data };
+    try{
+      const base = getApiBase();
+      const tok = await getAuthToken();
+      const res = await fetch(base + path, {
+        method: method || 'GET',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}),
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json().catch(() => ({ ok: false, error: 'bad_json' }));
+      return { status: res.status, data };
+    }catch(err){
+      console.error('[GW] API request failed',path,err);
+      return {status:0,data:{ok:false,error:'network_unavailable'}};
+    }
   }
 
   function injectStyles() {
@@ -134,6 +139,7 @@
       .gw-banner{background:linear-gradient(135deg,#241538,#121c33);border:1px solid rgba(255,209,102,.35);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
       .gw-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
       .gw-tab{flex:1;min-width:74px;padding:7px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(16,20,34,.85);color:#b9c7e6;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+      .gw-wrap button,.gw-fs button,.gw-hero-pick{touch-action:manipulation}
       .gw-tab.on{background:linear-gradient(135deg,#6b3fa0,#3a57b5);color:#fff;border-color:#ffd166}
       .gw-card{background:rgba(15,19,32,.9);border:1px solid rgba(255,255,255,.11);border-radius:10px;padding:10px;margin-bottom:8px}
       .gw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px}
@@ -257,11 +263,12 @@
 
   // ---------- 3. Status Refresh & Registration / Strategy / Claim Actions ----------
   async function loadStatus() {
+    if(ST.loading)return;
     ST.loading = true;
     try {
       const { data } = await api('/gw/status', 'GET');
       if (data && data.ok) {
-        ST.status = data;
+        ST.status = data; ST.statusError='';
         ST.myUid = getNet().uid || ST.myUid;
         if (data.myReg) {
           ST.selHeroId = data.myReg.hero_id;
@@ -269,8 +276,11 @@
           ST.selSector = data.myReg.deploy_sector;
         }
         if (data.match && data.match.summary) ST.lastReport = data.match.summary;
+      }else{
+        ST.statusError=String(data?.error||'status_unavailable');
+        if(ST.status)ST.status=null;
       }
-    } catch (_) {}
+    } catch (err) { ST.statusError='status_unavailable'; console.error('[GW] status failed',err); }
     ST.loading = false;
     rerenderGuildUI();
   }
@@ -292,7 +302,7 @@
   }
 
   async function unregisterHero() {
-    if (!ST.status || !ST.status.season) return;
+    if (!ST.status || !ST.status.season) return toast('ยังไม่มีซีซันสงครามกิลด์');
     const { data } = await api('/gw/unregister-hero', 'POST', { seasonId: ST.status.season.season_id });
     if (!data.ok) return toast('ถอนชื่อไม่สำเร็จ: ' + (data.error || 'unknown'));
     toast('ถอนชื่อฮีโร่ออกจากทัพแล้ว');
@@ -300,7 +310,7 @@
   }
 
   async function saveStrategy() {
-    if (!ST.status || !ST.status.season) return;
+    if (!ST.status || !ST.status.season) return toast('ยังไม่มีซีซันสงครามกิลด์');
     const intentEl = document.getElementById('gw-strat-intent');
     const notesEl = document.getElementById('gw-strat-notes');
     const assignments = [];
@@ -550,6 +560,7 @@
       </div>
     `;
     document.body.appendChild(root);
+    ST.cmdCooldownUntil=0;ST.lastCmdFeedback=null;ST.pointers.clear();ST.drag=null;ST.pinch=null;
     ST.canvas = document.getElementById('gw-canvas');
     ST.ctx = ST.canvas.getContext('2d');
     bindCanvasControls(ST.canvas);
@@ -564,7 +575,7 @@
     if (ST.ws) { try { ST.ws.close(); } catch (_) {} ST.ws = null; }
     ST.mode = 'idle';
     const root = document.getElementById('gw-fullscreen-root');
-    if (root) root.remove();
+    if (root) root.remove();ST.pointers.clear();ST.drag=null;ST.pinch=null;ST.canvas=null;ST.ctx=null;
   }
 
   function getActiveMap() { return ST.mode === 'sandbox' && ST.sim ? ST.sim.map : ST.liveMap; }
@@ -614,7 +625,7 @@
     };
 
     cv.addEventListener('pointerdown', (e) => {
-      cv.setPointerCapture(e.pointerId);
+      try{cv.setPointerCapture(e.pointerId);}catch(_){}
       ST.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (ST.pointers.size === 2) {
         const pts = Array.from(ST.pointers.values());
@@ -648,7 +659,7 @@
       if (ST.drag && ST.drag.id === e.pointerId) ST.drag = null;
     };
     cv.addEventListener('pointerup', endPtr);
-    cv.addEventListener('pointercancel', endPtr);
+    cv.addEventListener('pointercancel', e=>{ST.pointers.delete(e.pointerId);ST.drag=null;ST.pinch=null;});
     cv.addEventListener('wheel', (e) => {
       e.preventDefault();
       ST.cam.z = Math.max(0.32, Math.min(1.65, ST.cam.z * (e.deltaY < 0 ? 1.12 : 0.89)));
@@ -677,7 +688,7 @@
     }
 
     renderBattlefield(dt, now);
-    if (++uiRefreshTick % 12 === 0) { updateTopbarDom(); if (ST.cmdCooldownUntil && Date.now() <= ST.cmdCooldownUntil + 1200) updateCmdDockDom(); }
+    if (++uiRefreshTick % 12 === 0) { updateTopbarDom(); updateCmdDockDom(false); }
     ST.raf = requestAnimationFrame(loop);
   }
 
@@ -995,22 +1006,29 @@
     const mm = Math.floor(tl / 60), ss = String(Math.floor(tl % 60)).padStart(2, '0');
     const connBadge = ST.mode === 'sandbox' ? '🧪 Sandbox' : ST.connState === 'connected' ? '🟢 สด' : '🟡 Reconnecting...';
 
-    tb.innerHTML = `
+    if(!document.getElementById('gw-topbar-score')){
+      tb.innerHTML='<div id="gw-topbar-score"></div><div id="gw-topbar-actions"></div>';
+    }
+    const scoreDock=document.getElementById('gw-topbar-score'),actionDock=document.getElementById('gw-topbar-actions');
+    const scoreHTML = `
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <b style="color:#6cb4ff">西 ${Math.round(score.west)}</b>
         <span style="color:#ffd166;font-weight:800">${phase === 'prep' ? '⏳ เตรียมทัพ' : '⚔️ ศึกสด'} ${mm}:${ss}</span>
         <b style="color:#ff6c84">${Math.round(score.east)} 東</b>
         <span style="font-size:11px;opacity:.85">${connBadge}</span>
-      </div>
+      </div>`;
+    const actionHTML=`
       <div style="display:flex;gap:5px;flex-wrap:wrap">
-        <button class="btn s" onclick="GW.zoom(1.18)">＋</button>
-        <button class="btn s" onclick="GW.zoom(0.84)">－</button>
-        <button class="btn s" onclick="GW.toggleFollow()">${ST.cam.follow ? '🎯 ล็อกฮีโร่' : '🖐️ กล้องอิสระ'}</button>
-        <button class="btn s" onclick="GW.jumpCenter()">🏰 กลางสนาม</button>
-        ${isDev() ? `<button class="btn s" onclick="GW.togglePerf()">📊 Perf</button>` : ''}
-        <button class="btn s" style="background:#702235" onclick="GW.exitBattle()">✖ ออก</button>
+        <button class="btn s" onclick="window.GWAR.zoom(1.18)">＋</button>
+        <button class="btn s" onclick="window.GWAR.zoom(0.84)">－</button>
+        <button class="btn s" onclick="window.GWAR.toggleFollow()">${ST.cam.follow ? '🎯 ล็อกฮีโร่' : '🖐️ กล้องอิสระ'}</button>
+        <button class="btn s" onclick="window.GWAR.jumpCenter()">🏰 กลางสนาม</button>
+        ${isDev() ? `<button class="btn s" onclick="window.GWAR.togglePerf()">📊 Perf</button>` : ''}
+        <button class="btn s" style="background:#702235" onclick="window.GWAR.exitBattle()">✖ ออก</button>
       </div>
     `;
+    if(scoreDock.__gwHtml!==scoreHTML){scoreDock.innerHTML=scoreHTML;scoreDock.__gwHtml=scoreHTML;}
+    if(actionDock.__gwHtml!==actionHTML){actionDock.innerHTML=actionHTML;actionDock.__gwHtml=actionHTML;}
 
     const myU = getMyHeroUnit();
     const myWx = myU ? (TOWER_WX[myU.wx] || TOWER_WX.clear) : TOWER_WX.clear;
@@ -1032,22 +1050,23 @@
     }
   }
 
-  function updateCmdDockDom() {
+  function updateCmdDockDom(force=true) {
     const bl = document.getElementById('gw-hud-bl');
     if (!bl) return;
     const cdSec = Math.max(0, Math.ceil((ST.cmdCooldownUntil - Date.now()) / 1000));
+    if(!force&&(bl.__gwCd===cdSec||bl.contains(document.activeElement)))return;
     const cats = Object.keys(CAT_LABEL);
     const cmds = COMMANDS.filter(c => c.cat === ST.cmdCat);
     const fb = ST.lastCmdFeedback;
-    bl.innerHTML = `
+    const html = `
       <div class="gw-cmd-dock">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
           <b style="font-size:11.5px;color:#ffd166">📣 คำสั่งมาสเตอร์ (24 คำสั่ง) ${cdSec > 0 ? `· ⏳ ${cdSec}วิ` : '· พร้อมสั่ง'}</b>
-          <button class="btn s" style="padding:2px 7px;font-size:10px" onclick="GW.toggleCmdOpen()">${ST.cmdOpen ? 'ซ่อน' : 'เปิด'}</button>
+          <button class="btn s" style="padding:2px 7px;font-size:10px" onclick="window.GWAR.toggleCmdOpen()">${ST.cmdOpen ? 'ซ่อน' : 'เปิด'}</button>
         </div>
         ${fb ? `<div style="font-size:10.5px;color:#ffe6a0;margin-bottom:4px">ล่าสุด: <b>${esc(CMD_MAP[fb.cmdId]?.n || fb.cmdId)}</b> → "${esc(fb.speech)}" (${esc(fb.reason)})</div>` : ''}
         ${ST.cmdOpen ? `
-          <div class="gw-cmd-cats">${cats.map(k => `<button class="gw-cmd-cat ${ST.cmdCat === k ? 'on' : ''}" onclick="GW.setCmdCat('${k}')">${CAT_LABEL[k]}</button>`).join('')}</div>
+          <div class="gw-cmd-cats">${cats.map(k => `<button class="gw-cmd-cat ${ST.cmdCat === k ? 'on' : ''}" onclick="window.GWAR.setCmdCat('${k}')">${CAT_LABEL[k]}</button>`).join('')}</div>
           ${(() => {
             const needObj = cmds.some(c => c.needTarget === 'obj');
             const needAlly = cmds.some(c => c.needTarget === 'ally');
@@ -1055,17 +1074,23 @@
             const allies = getVisibleUnits().filter(u => u.side === ST.mySide && !u.dead && !u.retreated && u.uid !== ST.myUid);
             let selHtml = '';
             if (needObj && map) {
-              selHtml += `<div style="display:flex;gap:4px;align-items:center;margin-bottom:4px;font-size:10.5px"><span>🎯 เป้าหมายพื้นที่:</span><select class="inp" style="flex:1;padding:2px 5px;font-size:11px" onchange="GW.setCmdObj(this.value)">${map.objectives.map(o => `<option value="${o.id}" ${ST.cmdTargetObj === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>`;
+              selHtml += `<div style="display:flex;gap:4px;align-items:center;margin-bottom:4px;font-size:10.5px"><span>🎯 เป้าหมายพื้นที่:</span><select class="inp" style="flex:1;padding:2px 5px;font-size:11px" onchange="window.GWAR.setCmdObj(this.value)">${map.objectives.map(o => `<option value="${o.id}" ${ST.cmdTargetObj === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>`;
             }
             if (needAlly) {
-              selHtml += `<div style="display:flex;gap:4px;align-items:center;margin-bottom:4px;font-size:10.5px"><span>🤝 พันธมิตรเป้าหมาย:</span><select class="inp" style="flex:1;padding:2px 5px;font-size:11px" onchange="GW.setCmdAlly(this.value)"><option value="">อัตโนมัติ (เลือดน้อยสุด/แนวหลัง)</option>${allies.slice(0, 19).map(a => `<option value="${a.id}" ${ST.cmdTargetAlly === a.id ? 'selected' : ''}>${esc(a.n)} (${Math.round(100 * a.hp / Math.max(1, a.mx))}%)</option>`).join('')}</select></div>`;
+              selHtml += `<div style="display:flex;gap:4px;align-items:center;margin-bottom:4px;font-size:10.5px"><span>🤝 พันธมิตรเป้าหมาย:</span><select class="inp" style="flex:1;padding:2px 5px;font-size:11px" onchange="window.GWAR.setCmdAlly(this.value)"><option value="">อัตโนมัติ (เลือดน้อยสุด/แนวหลัง)</option>${allies.slice(0, 19).map(a => `<option value="${a.id}" ${ST.cmdTargetAlly === a.id ? 'selected' : ''}>${esc(a.n)} (${Math.round(100 * a.hp / Math.max(1, a.mx))}%)</option>`).join('')}</select></div>`;
             }
             return selHtml;
           })()}
-          <div class="gw-cmd-grid">${cmds.map(c => `<button class="gw-cmd-btn" ${cdSec > 0 ? 'disabled' : ''} title="${esc(c.d)}" onclick="GW.cmd('${c.id}')">${c.ic} ${esc(c.n)}</button>`).join('')}</div>
+          <div class="gw-cmd-grid">${cmds.map(c => `<button class="gw-cmd-btn" ${cdSec > 0 ? 'disabled' : ''} title="${esc(c.d)}" onclick="window.GWAR.cmd('${c.id}')">${c.ic} ${esc(c.n)}</button>`).join('')}</div>
         ` : ''}
       </div>
     `;
+    bl.__gwCd=cdSec;
+    if(bl.__gwHtml!==html){
+      const prev=bl.querySelector('.gw-cmd-cats')?.scrollLeft||0;
+      bl.innerHTML=html;bl.__gwHtml=html;
+      const next=bl.querySelector('.gw-cmd-cats');if(next)next.scrollLeft=prev;
+    }
   }
 
   // ---------- 8. Main Tab UI (Registration, Strategy, Waiting Room, Report & Claim, DEV Panel) ----------
@@ -1092,12 +1117,12 @@
           <b>1) เลือกฮีโร่ 1 ตัวประจำบัญชี (1 บัญชี = 1 ฮีโร่ · คำนวณสเตตัสบนเซิร์ฟเวอร์)</b>
           ${myReg ? `<div style="margin:6px 0;padding:8px;border-radius:8px;background:rgba(46,160,96,.18);border:1px solid #52d688;font-size:12px">
             ✅ ลงทะเบียนแล้ว: <b>${esc(myReg.hero_name)}</b> · พลังยืนยัน ${fmtN(myReg.hero_power)} · ${ROLE_LABEL[myReg.squad_role] || myReg.squad_role} · ${SECTOR_LABEL[myReg.deploy_sector] || myReg.deploy_sector}
-            <button class="btn s" style="margin-left:8px;background:#722436" onclick="GW.unregister()">ถอนชื่อ</button>
+            <button class="btn s" style="margin-left:8px;background:#722436" onclick="window.GWAR.unregister()">ถอนชื่อ</button>
           </div>` : ''}
           <div class="gw-grid" style="margin-top:6px">
             ${heroes.slice(0,ST.heroLimit).map(h => {
               const p=power.get(h.id)||0;
-              return `<div class="gw-hero-pick ${ST.selHeroId === h.id ? 'on' : ''}" onclick="GW.pickHero(${h.id})">
+              return `<div class="gw-hero-pick ${ST.selHeroId === h.id ? 'on' : ''}" data-hero-id="${esc(h.id)}" onclick="window.GWAR.pickHeroByKey(this.dataset.heroId)">
                 <div style="display:flex;justify-content:space-between;font-size:12px">
                   <b style="color:${GRADE_COL[h.r | 0] || '#fff'}">[${(['Common','Uncommon','R','SR','SSR','SSR+','UR','UR+','LR','LR+'][h.r|0]||'?')}] ${esc(h.n)}</b>
                   <span>Lv.${h.lv | 0}</span>
@@ -1106,15 +1131,15 @@
               </div>`;
             }).join('') || '<p class="lg">ยังไม่มีฮีโร่ที่พร้อมรบในบัญชี</p>'}
           </div>
-          ${heroes.length>ST.heroLimit?`<button class="btn s" onclick="GW.moreHeroes()">แสดงฮีโร่เพิ่ม (${heroes.length-ST.heroLimit} ตัว)</button>`:""}
+          ${heroes.length>ST.heroLimit?`<button class="btn s" onclick="window.GWAR.moreHeroes()">แสดงฮีโร่เพิ่ม (${heroes.length-ST.heroLimit} ตัว)</button>`:""}
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center">
-            <select class="inp" style="flex:1;min-width:130px" onchange="GW.setRole(this.value)">
+            <select class="inp" style="flex:1;min-width:130px" onchange="window.GWAR.setRole(this.value)">
               ${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${ST.selRole === k ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
-            <select class="inp" style="flex:1;min-width:130px" onchange="GW.setSector(this.value)">
+            <select class="inp" style="flex:1;min-width:130px" onchange="window.GWAR.setSector(this.value)">
               ${Object.entries(SECTOR_LABEL).map(([k, v]) => `<option value="${k}" ${ST.selSector === k ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
-            <button class="btn" onclick="GW.register()">⚔️ ยืนยันส่งฮีโร่ลงทัพ</button>
+            <button class="btn" onclick="window.GWAR.register()">⚔️ ยืนยันส่งฮีโร่ลงทัพ</button>
           </div>
         </div>
         <div class="gw-card">
@@ -1137,7 +1162,7 @@
               ${Object.entries(INTENT_LABEL).map(([k, v]) => `<option value="${k}" ${strat.intent === k ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
             <input id="gw-strat-notes" class="inp" style="flex:1;min-width:180px" maxlength="280" value="${esc(strat.notes || '')}" placeholder="บันทึกแผน เช่น โอบซ้ายเข้าป่าหมอกแล้วยึดป้อมกลาง" ${canEdit ? '' : 'disabled'} />
-            ${canEdit ? `<button class="btn" onclick="GW.saveStrategy()">💾 บันทึกแผน</button>` : ''}
+            ${canEdit ? `<button class="btn" onclick="window.GWAR.saveStrategy()">💾 บันทึกแผน</button>` : ''}
           </div>
           <table class="gw-table" style="margin-top:8px">
             <thead><tr><th>มาสเตอร์ / ฮีโร่</th><th>บทบาท</th><th>ปีกประจำการ</th></tr></thead>
@@ -1157,15 +1182,15 @@
             <b>${esc(m.guildWestName)}</b> ⚔️ <b>${esc(m.guildEastName)}</b> · สถานะ: <b>${esc(m.status)}</b><br>
             <small class="lg">คะแนนปัจจุบัน: ${m.scoreWest} : ${m.scoreEast} · ฝั่งของท่าน: ${m.side === 'west' ? 'ตะวันตก (น้ำเงิน)' : 'ตะวันออก (แดง)'}</small><br>
             <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-              ${m.status === 'prep' || m.status === 'live' ? `<button class="btn" onclick="GW.joinLive('${esc(m.matchId)}')">⚔️ เข้าสมรภูมิสด (Real-Time)</button>` : `<button class="btn" onclick="GW.setTab('report')">📜 ดูรายงานผล</button>`}
+              ${m.status === 'prep' || m.status === 'live' ? `<button class="btn" data-match-id="${esc(m.matchId)}" onclick="window.GWAR.joinLive(this.dataset.matchId)">⚔️ เข้าสมรภูมิสด (Real-Time)</button>` : `<button class="btn" onclick="window.GWAR.setTab('report')">📜 ดูรายงานผล</button>`}
             </div>
           </div>` : '<p class="lg" style="margin:6px 0">กิลด์ของท่านยังไม่มีแมตช์ที่จับคู่อยู่ในขณะนี้</p>'}
           <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)">
             <b>🧪 โหมดจำลองสมรภูมิ 20 vs 20 (Sandbox Test)</b>
             <p class="lg" style="margin:4px 0 8px">ทดสอบฮีโร่ 40 ตัวเต็มสนาม สภาพอากาศ 6 โซนตามพิกัดโลก Fog of War และคำสั่งมาสเตอร์ทั้ง 24 คำสั่งได้ทันทีโดยไม่กระทบเซฟจริง</p>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn" onclick="GW.sandbox(true)">🚀 เริ่มศึกจำลอง 20 vs 20 ทันที</button>
-              <button class="btn g" onclick="GW.sandbox(false)">⏳ ทดสอบช่วงเตรียมทัพ (วางจุดเกิด 20 วิ)</button>
+              <button class="btn" onclick="window.GWAR.sandbox(true)">🚀 เริ่มศึกจำลอง 20 vs 20 ทันที</button>
+              <button class="btn g" onclick="window.GWAR.sandbox(false)">⏳ ทดสอบช่วงเตรียมทัพ (วางจุดเกิด 20 วิ)</button>
             </div>
           </div>
         </div>`;
@@ -1179,7 +1204,7 @@
               <b>🏆 ผลสงคราม: ${esc(rep.guildNames.west)} (${rep.score.west}) vs ${esc(rep.guildNames.east)} (${rep.score.east})</b>
               <div class="lg">ฝ่ายชนะ: <b>${rep.winnerSide === 'west' ? esc(rep.guildNames.west) : rep.winnerSide === 'east' ? esc(rep.guildNames.east) : 'เสมอ'}</b> · ระยะเวลา ${rep.durationSec} วิ · นโยบายฮีโร่: ${esc(rep.casualtyPolicy)}</div>
             </div>
-            ${canClaim ? `<button class="btn" onclick="GW.claim('${esc(st.match.matchId)}')">🎁 รับรางวัลสงคราม</button>` : st && st.myClaim ? `<span style="color:#52e088;font-weight:700">✅ รับรางวัลแล้ว (Tier ${esc(st.myClaim.reward_tier)})</span>` : ''}
+            ${canClaim ? `<button class="btn" data-match-id="${esc(st.match.matchId)}" onclick="window.GWAR.claim(this.dataset.matchId)">🎁 รับรางวัลสงคราม</button>` : st && st.myClaim ? `<span style="color:#52e088;font-weight:700">✅ รับรางวัลแล้ว (Tier ${esc(st.myClaim.reward_tier)})</span>` : ''}
           </div>
           <table class="gw-table" style="margin-top:8px">
             <thead><tr><th>#</th><th>ฮีโร่ (มาสเตอร์)</th><th>รบ</th><th>แทงก์</th><th>ช่วย</th><th>จุดยึด</th><th>สอดแนม</th><th>รวม</th><th>Tier</th></tr></thead>
@@ -1198,10 +1223,10 @@
           <b>🔐 DEV / Admin Control Panel (Guild War Production Gate)</b>
           <p class="lg" style="margin:4px 0 8px">สถานะปัจจุบัน: Enabled=${!!cfg.gwEnabled} · DEV-Only=${!!cfg.gwDevOnly} · CasualtyApproved=${!!cfg.casualtyPolicyApproved} · RewardsApproved=${!!cfg.rewardsApproved}</p>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn s" onclick="GW.adminAction('create_season')">1. เปิดซีซันทดสอบ</button>
-            <button class="btn s" onclick="GW.adminAction('matchmake')">2. จับคู่กิลด์ & เปิดแมตช์</button>
-            <button class="btn s" onclick="GW.adminAction('approve_gates')">3. อนุมัติกติกาฮีโร่ + รางวัล</button>
-            <button class="btn s" style="background:#1e6b43" onclick="GW.adminAction('open_prod')">4. เปิด Production ให้ทุกคน</button><button class="btn s" onclick="GW.parityCheck()">ตรวจเทียบสเตตัสหอคอย</button>
+            <button class="btn s" onclick="window.GWAR.adminAction('create_season')">1. เปิดซีซันทดสอบ</button>
+            <button class="btn s" onclick="window.GWAR.adminAction('matchmake')">2. จับคู่กิลด์ & เปิดแมตช์</button>
+            <button class="btn s" onclick="window.GWAR.adminAction('approve_gates')">3. อนุมัติกติกาฮีโร่ + รางวัล</button>
+            <button class="btn s" style="background:#1e6b43" onclick="window.GWAR.adminAction('open_prod')">4. เปิด Production ให้ทุกคน</button><button class="btn s" onclick="window.GWAR.parityCheck()">ตรวจเทียบสเตตัสหอคอย</button>
           </div>
           ${ST.parity?`<div class="gw-card">${esc(ST.parity.name)}: ${ST.parity.rows.map(r=>`${esc(r.k)} หอคอย ${fmtN(r.tower)} / วอร์ ${fmtN(r.war)}`).join(' · ')}</div>`:''}
         </div>`;
@@ -1210,17 +1235,18 @@
     return `<div class="gw-wrap">
       <div class="gw-banner">
         <div>
-          <b style="font-size:15px;color:#ffd166">⚔️ สงครามกิลด์ 20 vs 20 — Grand Battlefield</b>
+          <b style="font-size:15px;color:#ffd166">⚔️ สงครามกิลด์ 20 vs 20 — Grand Battlefield</b>${dev?'<small style="margin-left:6px;color:#c6d5fa">UI r2</small>':''}
           <div style="font-size:11px;color:#b8c7e4">${st && st.season ? `ซีซัน: ${esc(st.season.title)} (${esc(st.season.phase)})` : 'พร้อมระบบจำลอง 40 ฮีโร่ · สภาพอากาศ 6 โซนตามพิกัดโลก · 24 คำสั่งมาสเตอร์'}</div>
         </div>
-        <button class="btn s" onclick="GW.reload()">🔄 รีเฟรช</button>
+        <button class="btn s" onclick="window.GWAR.reload()">🔄 รีเฟรช</button>
       </div>
+      ${ST.statusError?`<div class="gw-card" style="color:#ffb4b4">เชื่อมต่อสถานะสงครามกิลด์ไม่ได้ (${esc(ST.statusError)}) กรุณากดรีเฟรช</div>`:''}
       <div class="gw-tabs">
-        <button class="gw-tab ${ST.tab === 'reg' ? 'on' : ''}" onclick="GW.setTab('reg')">📋 ลงทะเบียน</button>
-        <button class="gw-tab ${ST.tab === 'strat' ? 'on' : ''}" onclick="GW.setTab('strat')">🗺️ กลยุทธ์</button>
-        <button class="gw-tab ${ST.tab === 'war' ? 'on' : ''}" onclick="GW.setTab('war')">⚔️ สมรภูมิ</button>
-        <button class="gw-tab ${ST.tab === 'report' ? 'on' : ''}" onclick="GW.setTab('report')">🏆 รายงานผล</button>
-        ${dev ? `<button class="gw-tab ${ST.tab === 'admin' ? 'on' : ''}" onclick="GW.setTab('admin')">🔐 DEV</button>` : ''}
+        <button class="gw-tab ${ST.tab === 'reg' ? 'on' : ''}" onclick="window.GWAR.setTab('reg')">📋 ลงทะเบียน</button>
+        <button class="gw-tab ${ST.tab === 'strat' ? 'on' : ''}" onclick="window.GWAR.setTab('strat')">🗺️ กลยุทธ์</button>
+        <button class="gw-tab ${ST.tab === 'war' ? 'on' : ''}" onclick="window.GWAR.setTab('war')">⚔️ สมรภูมิ</button>
+        <button class="gw-tab ${ST.tab === 'report' ? 'on' : ''}" onclick="window.GWAR.setTab('report')">🏆 รายงานผล</button>
+        ${dev ? `<button class="gw-tab ${ST.tab === 'admin' ? 'on' : ''}" onclick="window.GWAR.setTab('admin')">🔐 DEV</button>` : ''}
       </div>
       ${body}
     </div>`;
@@ -1250,12 +1276,12 @@
 
   // Export Public API (compatible with both window.GWAR.renderGuildTab() and window.GW)
   const GW_API = {
-    VERSION: '2.92.00',
+    VERSION: '2.92.00-r2',
     renderView,
     renderGuildTab: renderView,
     reload: loadStatus,
     setTab(t) { ST.tab = t; if (!ST.status && !ST.loading) loadStatus(); rerenderGuildUI(); },
-    pickHero(id) { ST.selHeroId = id; rerenderGuildUI(); },moreHeroes(){ST.heroLimit+=24;rerenderGuildUI();},
+    pickHero(id) { ST.selHeroId = id; rerenderGuildUI(); },pickHeroByKey(key){const hero=(getSave()?.h||[]).find(h=>h&&!h.dead&&String(h.id)===String(key));if(hero){ST.selHeroId=hero.id;rerenderGuildUI();}},moreHeroes(){ST.heroLimit+=24;rerenderGuildUI();},
     setRole(r) { ST.selRole = r; },
     setSector(s) { ST.selSector = s; },
     register: registerSelectedHero,
