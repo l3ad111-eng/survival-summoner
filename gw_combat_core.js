@@ -142,11 +142,13 @@
     { id: 'capture_obj',      cat: 'tactical', n: 'ยึดจุดยุทธศาสตร์',      ic: '🏰', needTarget: 'obj', d: 'เข้ายึดป้อมกลาง หอสังเกตการณ์ หรือจุดเสบียง' },
     { id: 'weather_stance',   cat: 'tactical', n: 'ตั้งหลักตามสภาพอากาศ',  ic: '⛈️', needTarget: null,  d: 'เคลื่อนเข้าสู้ในโซนสภาพอากาศที่เสริมสายตัวเอง' },
     { id: 'avoid_hazard',     cat: 'tactical', n: 'หลีกเลี่ยงพื้นที่เสียเปรียบ', ic: '⚠️', needTarget: null,  d: 'เลี่ยงโคลน สภาพอากาศเสียเปรียบ และวงล้อมศัตรู' },
+    { id:'recover_base',cat:'support',n:'กลับฐานฟื้นฟู',ic:'⛺',needTarget:null,d:'กลับฐานฝ่ายเราเพื่อฟื้น HP / Mana / Stamina แล้วกลับเข้าสู่สนามอัตโนมัติ' },
     { id: 'retreat',          cat: 'tactical', n: 'ถอนตัวและถอยทัพ',       ic: '🏃', needTarget: null,  d: 'ถอนกำลังกลับฐานอย่างปลอดภัยเพื่อรักษาชีวิต' }
   ]);
   const CMD_MAP = Object.freeze(Object.fromEntries(COMMANDS.map(c => [c.id, c])));
   const VALID_COMMANDS = new Set(COMMANDS.map(c => c.id));
 
+  const GW_DIALOG_R5={"low":{"lazy":["{X}! ถอยมาพักกับข้าเร็ว","{X} อย่าเพิ่งตายนะ ข้าขี้เกียจแบก","เฮ้ {X} เลือดเหลือนิดเดียวแล้ว!","{X} กินยาซะ เร็วเข้า","ถอยมา {X} ข้ายืนแทนให้... แป๊บเดียวนะ"],"loot":["{X}! ยาในกระเป๋ายังมีไม่ใช่เหรอ ใช้สิ!","{X} ถอยเร็ว! ข้ายังไม่ได้ทวงเงินเจ้าเลย","อย่าตายนะ {X} เจ้ายังติดหนี้ข้าอยู่!","{X} เลือดจะหมดแล้ว ระวังหน่อยสิ!","{X} ตายไปของในกระเป๋าเสียดายแย่ ถอยมา!"],"care":["{X}! ถอยมาข้างหลังข้า!","{X} อดทนไว้ ข้ากำลังไป!","ไม่นะ {X}! ใครก็ได้ช่วย {X} ที!","{X} อย่าฝืน! ถอยก่อน!","ข้าจะไม่ปล่อยให้ {X} เป็นอะไร!"],"wild":["{X}! ถอยไป ตัวนั้นข้าจัดการเอง!","ใครทำ {X}! ออกมาเจอข้า!","{X} อย่าเพิ่งล้ม ยังสนุกไม่พอ!","หลีกไป {X}! ให้ข้าลุยแทน!","{X} เลือดเหลือแค่นั้น ยังจะสู้อีก? ข้าชอบ!"],"creep":["{X} เลือดออกเยอะจัง... ฮิๆ","อุ๊ย {X} ใกล้ตายแล้ว","{X}... อย่าเพิ่งตายตอนข้าไม่ได้มองนะ","สีหน้า {X} ตอนนี้สวยดี","{X} ถ้าจะตาย ตายให้ข้าดูใกล้ๆ นะ ฮิๆ"],"fear":["{X}!? ไม่นะ อย่าตาย!","{X} ถอยมา! ข้า... ข้าจะคุ้มกัน... มั้ง","{X} เลือดเยอะมาก! ใครก็ได้ช่วยที!","ถ้า {X} ล้ม คนต่อไปก็คือข้า!","{X} หนีเถอะ! หนีมาด้วยกัน!"],"lead":["{X} ถอยไปแนวหลัง! นี่คำสั่ง!","คุ้มกัน {X}! ใครว่างไปช่วย!","{X} ใช้ยาเดี๋ยวนี้!","{X} พักก่อน ข้าจะยืนแทนตำแหน่งเจ้าเอง","อย่าเสียคนเพิ่ม! ช่วย {X}!"],"proud":["{X} อ่อนแอจริง ถอยไปซะ","ถอยไป {X} อย่ามาเกะกะข้า","เฮอะ {X} แค่นี้ก็จะตายแล้วหรือ","{X} ไปหลบหลังข้าซะ ข้าจะโชว์ให้ดู","ข้าไม่ช่วยหรอกนะ {X}... ก็ได้ ถอยมา"],"solo":["{X} ถอย","{X}... ข้าคุ้มกันเอง","อย่าฝืน {X}","{X} ใช้ยา","...{X} ระวังซ้าย"]},"down":{"lazy":["{X}!? ไม่... ตื่นสิ!","{X}... ทำไมต้องเป็นเจ้า","ไม่จริงน่า {X}...","ข้าน่าจะตื่นเร็วกว่านี้... {X}","{X} ล้มแล้ว! ทุกคนระวัง!"],"loot":["{X}!... ของของเจ้า ข้าจะเก็บรักษาไว้ให้","{X} ล้มแล้ว! ถอยเร็ว ไม่คุ้มที่จะตายตาม!","บ้าเอ๊ย {X}...","{X}... ข้ายังไม่ได้คืนเงินเจ้าเลย","ไม่นะ {X}! แล้วใครจะแบกของต่อ"],"care":["{X}!!! ไม่นะ!","{X}... ข้าขอโทษ ข้าช่วยไม่ทัน","ไม่! {X}! ลืมตาสิ!","{X}... ข้าจะปกป้องคนที่เหลือแทนเจ้า","ทุกคนอย่าแตกแถว! {X}..."],"wild":["{X}!! ใครทำ! ออกมา!","พวกแกฆ่า {X}! ตายไปให้หมด!","{X}... ข้าจะล้างแค้นให้เอง!","ไม่ให้อภัย! {X}!","ร้อยตัวแลกกับ {X} ยังไม่พอ!"],"creep":["{X} ไม่ขยับแล้ว... ฮิๆ","อ้าว {X} ตายแล้วหรือ","{X} หลับตาไม่สนิทเลยนะ","หนึ่งคนน้อยลง... {X}","น่าเสียดาย {X} ข้ายังไม่ได้เล่นด้วยเลย"],"fear":["{X}!? ไม่... ไม่นะ!","{X} ตายแล้ว! เราต้องหนี!","ขนาด {X} ยังตาย แล้วข้าล่ะ!","{X}... ข้าทำอะไรไม่ได้เลย","ไม่! ไม่! {X}!"],"lead":["{X} ล้ม! ปิดช่องว่างเดี๋ยวนี้!","{X}... ข้าจะรายงานมาสเตอร์ด้วยตัวเอง","อย่าเสียขวัญ! {X} ไม่ได้ตายเปล่า!","ปิดแนว! อย่าให้ใครตายตาม {X}!","{X}... ภารกิจนี้ข้าจะทำให้สำเร็จแทนเจ้า"],"proud":["{X}... ไม่น่าอ่อนแอขนาดนี้","เฮอะ {X} ข้าบอกแล้วให้อยู่ใกล้ข้า","{X} ล้มแล้ว... น่าเสียดาย เจ้าก็พอใช้ได้","บังอาจ! ใครทำ {X}!","{X}... ข้ายอมรับว่าเจ้าสู้ได้ไม่เลว"],"solo":["...{X}","{X}...","(ก้มหน้า) {X}","จะไม่ลืม {X}","...ไปสบายนะ {X}"]},"wx":{"rain":{"lazy":["ฝนตก... นอนฟังเสียงฝนดีกว่า","เปียกหมดแล้ว ไม่อยากขยับ"],"loot":["ฝนตก ของในกระเป๋าเปียกหมด!","ฝนชะดินแบบนี้ อาจเจอเหรียญฝังอยู่"],"care":["ทุกคนหลบฝนก่อน เดี๋ยวไม่สบาย","ผ้าห่มยังแห้งอยู่ ใครหนาวมาเอา"],"wild":["ฝนตกแล้วไง เลือดก็ล้างง่ายดี!","ฝนแบบนี้แหละ ข้าชอบ!"],"creep":["เสียงฝนกลบเสียงฝีเท้า... ฮิๆ","ฝนสีแดงคงสวยกว่านี้"],"fear":["ฝนตกหนักแบบนี้ มองไม่เห็นอะไรเลย","ฟ้าร้อง! ...แค่ฟ้าร้องใช่ไหม"],"lead":["ฝนตก คนยิงไกลระวังพลาดเป้า","รักษาไฟไว้อย่าให้ดับ"],"proud":["ฝนทำเสื้อข้าเสียทรงหมด","ทำไมข้าต้องมาเปียกกับพวกนี้"],"solo":["...ฝน","(ยืนนิ่งกลางฝน)"]},"fog":{"lazy":["หมอกหนาจัง ไม่มีใครเห็นข้าแอบนอน ดี","หมอกแบบนี้ นอนต่ออีกนิดได้"],"loot":["หมอกหนาแบบนี้ ใครหยิบอะไรก็ไม่มีใครเห็น","ซ่อนของในหมอกได้สบาย"],"care":["อย่าเดินห่างกันนะ หมอกหนามาก","จับมือกันไว้ เดี๋ยวหลง"],"wild":["ออกมาจากหมอกเลย! ข้ารออยู่!","หมอกแค่นี้ ข้าฟังเสียงก็รู้ตำแหน่ง"],"creep":["ในหมอก... ไม่มีใครเห็นข้าทำอะไร ฮิๆ","หมอกสวยดี เหมือนวิญญาณลอยอยู่"],"fear":["มีอะไรอยู่ในหมอกแน่ๆ!","ข้ามองไม่เห็นมือตัวเองเลย..."],"lead":["หมอกหนา ระวังการซุ่มโจมตี","ทุกคนอยู่ในระยะสายตากันไว้"],"proud":["หมอกบังรัศมีของข้าหมด","หมอกน่ารำคาญ"],"solo":["...ฟังเสียง","หมอก ระวัง"]},"storm":{"lazy":["พายุแบบนี้ไม่มีใครอยากออกไปไหนหรอก","ลมแรงจนนอนไม่หลับ"],"loot":["พายุพัดของปลิวหมดแล้ว!","เต็นท์จะปลิว ของข้าอยู่ข้างใน!"],"care":["ยึดเต็นท์ไว้! ระวังเด็กๆ ด้วย","อยู่ใกล้กันไว้ พายุแรงมาก"],"wild":["ฮ่าๆ! พายุ! ข้าชอบ!","ฟ้าผ่าแบบนี้ เหมือนเสียงกลองศึก!"],"creep":["ฟ้าแลบส่องหน้าพวกเจ้าดูน่ากลัวดี ฮิๆ","พายุพาเสียงกรีดร้องมาด้วย"],"fear":["ฟ้าผ่า! ฟ้าผ่า!","พายุแบบนี้ หอคอยจะพังไหม..."],"lead":["พายุแรง ทุกคนอย่าแยกกัน","เตรียมรับมือ พายุทำให้เราช้าลง"],"proud":["พายุก็หยุดข้าไม่ได้","ลมพัดผมข้ายุ่งหมด"],"solo":["...ลมแรง","(ดึงเสื้อคลุมไว้แน่น)"]},"snow":{"lazy":["หนาวจัง... ขอซุกผ้าห่มก่อน","หิมะตก ยิ่งไม่อยากลุก"],"loot":["หิมะกลบของที่ตกไว้หมดแล้ว","ข้าเจออะไรวาวๆ ใต้หิมะ"],"care":["ใครหนาวมานั่งใกล้ไฟ","ข้าแบ่งผ้าพันคอให้นะ"],"wild":["หนาวแค่นี้ วิ่งสักรอบก็หาย!","หิมะขาวๆ เปื้อนเลือดแล้วสวยกว่า!"],"creep":["หิมะเก็บรอยเท้าไว้ชัดดี... ฮิๆ","ศพในหิมะไม่เน่าเร็วนะ"],"fear":["มือข้าแข็งจนถืออาวุธไม่ได้","หนาว... หนาวมาก..."],"lead":["หิมะทำให้เหนื่อยเร็ว ประหยัดแรงไว้","ผลัดกันเข้ามาผิงไฟ"],"proud":["ข้าไม่เหมาะกับอากาศเย็นแบบนี้","หิมะเปื้อนรองเท้าข้า"],"solo":["...เย็น","(ปัดหิมะออกจากไหล่)"]},"blood":{"lazy":["จันทร์สีแดง... นอนไม่หลับเลยคืนนี้","ดวงจันทร์น่ากลัวจัง ขอนอนคลุมโปง"],"loot":["จันทร์เลือด มอนดุขึ้น ของดรอปก็น่าจะดีขึ้นด้วย","คืนแบบนี้ต้องมีของหายากแน่"],"care":["ไม่ต้องกลัว ข้าอยู่ตรงนี้","คืนนี้อยู่ใกล้กันไว้นะทุกคน"],"wild":["จันทร์เลือด! คืนแห่งการล่า!","ข้ารู้สึกเลือดเดือด!"],"creep":["จันทร์สวยที่สุดที่ข้าเคยเห็น... ฮิๆ","คืนนี้ใครจะตายบ้างนะ"],"fear":["ดวงจันทร์... เป็นสีเลือด!","คืนนี้เราตายแน่..."],"lead":["จันทร์เลือด มอนจะดุขึ้น ทุกคนระวัง","รักษาขวัญกำลังใจไว้!"],"proud":["ดวงจันทร์ยังต้องเป็นสีแดงเพื่อต้อนรับข้า","ข้าไม่กลัวลางร้ายหรอก"],"solo":["...จันทร์แดง","คืนนี้ยาว"]}},"win":{"lazy":["ชนะแบบไม่ต้องออกแรงเลย","ชนะแล้ว ขอนอนได้ยัง"],"loot":["ชนะ! จ่ายมาเลย!","ของเจ้าเป็นของข้าแล้ว!"],"care":["ฮ่าๆ ข้าชนะ สนุกดีนะ","ข้าโชคดีเฉยๆ"],"wild":["ฮ่า! ข้าชนะ! มาอีกตา!","ใครยังกล้าท้าข้าอีก!"],"creep":["ฮิๆ ข้าชนะ... เจ้าต้องให้ข้าเล่นด้วย","หน้าตอนแพ้ของเจ้าสวยดี"],"fear":["ข้าชนะ!? จริงเหรอ!?","ข...ข้าชนะ!"],"lead":["ดี ข้าชนะ ฝึกต่อนะ","เกมดี"],"proud":["ก็แน่ล่ะ","เจ้าคิดว่าจะชนะข้าได้หรือ"],"solo":["...ชนะ","(ยิ้มมุมปาก)"]},"lose":{"lazy":["แพ้ก็แพ้ ไปนอนละ","ข้าขี้เกียจออกแรง เลยแพ้"],"loot":["ไม่! เงินข้า!","ขอแก้มืออีกตา!"],"care":["ยินดีด้วยนะ","เจ้าเก่งจริงๆ"],"wild":["ไม่ยอม! อีกตา!","ข้าแค่ออมแรงไว้!"],"creep":["ฮิๆ... จำไว้นะ","ไม่เป็นไร... วันหลังข้าเอาคืน"],"fear":["ข้าบอกแล้วว่าไม่เก่ง...","อย่าเยาะเย้ยข้านะ"],"lead":["เจ้าเก่ง ยอมรับ","บทเรียนที่ดี"],"proud":["เจ้าโกง!","ข้าแค่ให้เจ้าชนะ"],"solo":["...แพ้","(พยักหน้ายอมรับ)"]},"thank":{"lazy":["ขอบใจ {X} ทีนี้ขอนอนได้ไหม","{X} เจ้านี่ใจดีจัง","สบายขึ้นเยอะ ขอบใจนะ {X}","{X} ฮีลอีกนิดสิ ข้ายังขี้เกียจขยับ"],"loot":["ขอบใจ {X} ฟรีใช่ไหม","{X} ประหยัดยาข้าไปขวดนึงเลย","ขอบใจ {X} ข้าจะนับเป็นหนี้... บางส่วน","ดีมาก {X} ไม่ต้องเสียเงินซื้อยาแล้ว"],"care":["ขอบคุณนะ {X}","{X} ขอบคุณมาก ข้าจะสู้ต่อ","ขอบคุณ {X} ระวังตัวด้วยนะ","{X} มือเจ้าอบอุ่นจัง ขอบคุณ"],"wild":["ฮ่า! ขอบใจ {X} ลุยต่อได้!","{X} พอแล้ว ข้าไปฆ่าต่อละ!","เต็มแล้ว! ขอบใจ {X}!","{X} ฮีลข้าบ่อยๆ ข้าจะฆ่าให้หมด!"],"creep":["ฮิๆ ขอบใจ {X} ข้าจะได้เล่นต่อ","{X} ใจดีจัง... อยากรู้ว่าเลือดเจ้าสีอะไร","ขอบใจ... {X}","{X} ซ่อมของเล่นให้ข้าแล้ว ฮิๆ"],"fear":["{X}! ขอบคุณ ขอบคุณ!","{X} เจ้าคือผู้ช่วยชีวิตข้า!","ขอบคุณ {X}... ข้านึกว่าจะตายแล้ว","อย่าไปไหนนะ {X} อยู่ใกล้ข้าไว้"],"lead":["ขอบใจ {X} กลับเข้าแนวได้","{X} ทำได้ดี ขอบใจ","ได้แรงคืนแล้ว ขอบใจ {X}","ขอบใจ {X} ดูแลคนอื่นต่อด้วย"],"proud":["ก็ควรอยู่แล้ว {X}","{X} ช้าไปหน่อยนะ","ฮึ... ใช้ได้ {X}","{X} ข้าไม่ได้ขอ... แต่ก็ดี"],"solo":["...ขอบใจ {X}","ขอบใจ","(พยักหน้าให้ {X})","ช่วยได้มาก {X}"]},"trait":{"loyal":["ข้าจะรับใช้มาสเตอร์จนลมหายใจสุดท้าย"],"psycho":["…รายต่อไปจะเป็นใครดีนะ ฮึๆ","เลือดสีแดงสวยดีนะ"],"sadist":["พวกอ่อนแอนี่น่ารำคาญจริง"],"coward":["อย่าสังเวยข้าเลยนะ…","ข้าแค่อยากกลับบ้าน"],"lazy":["ขอนอนอีกห้านาที…","งานอีกแล้วเหรอ"],"greed":["เหรียญพวกนั้นควรเป็นของข้า"],"amb":["สักวันข้าจะอยู่เหนือทุกคน"],"cheerful":["วันนี้ก็สู้ๆ นะทุกคน!"],"gloomy":["……"],"proud":["ระดับต่ำอย่าเข้ามาใกล้ข้า"],"kind":["ทุกคนต้องรอดไปด้วยกัน"],"jealous":["ทำไมเขาถึงได้ระดับสูงกว่าข้า…"],"paranoid":["มีคนจ้องข้าอยู่… ข้ารู้"],"fanatic":["มาสเตอร์คือทุกสิ่ง!"],"traitor":["รออีกนิดเดียว…"],"glutton":["หิวอีกแล้ว…"],"hero":["ข้าจะปกป้องทุกคนเอง"],"brave":["หอคอยชั้นต่อไป มาเลย!"],"thief":["ไม่มีใครเห็นใช่ไหม…"],"berserk":["อยากฟันอะไรสักอย่าง!"],"cold":["ทุกอย่างคือการคำนวณ"],"genius":["ข้าคิดวิธีทำงานให้เร็วขึ้นได้แล้ว"],"lucky":["ดวงข้ายังดีอยู่"],"calm":["ใจเย็นไว้ก่อน"],"pacifist":["ขออย่าให้มีใครต้องตายอีก"],"liar":["ข้าไม่ได้ทำนะ จริงๆ"],"cunning":["แผนการดำเนินไปด้วยดี"],"vengeful":["ข้าไม่เคยลืม…"],"dil":["งานยังไม่เสร็จ ต้องรีบ"],"aggr":["มองหน้าหาเรื่องเหรอ!"]}};
   const CMD_SPEECH = {
     lead:  { accepted: ['รับทราบคำสั่งมาสเตอร์!', 'จัดแนวทันที ตามแผน!', 'เพื่อกิลด์และมาสเตอร์!'], hesitant: ['รับทราบ... แต่สถานการณ์ตึงมือนัก', 'จะพยายามคุมแนวให้ได้'], partial: ['ข้าจะปรับตำแหน่งเล็กน้อยให้ปลอดภัยขึ้น'], refused: ['ขออภัยมาสเตอร์ แผนนั้นเสี่ยงเกินไปสำหรับแนวรบ'] },
     wild:  { accepted: ['ฮ่าๆ ลุยเลย!', 'ได้เวลาละเลงเลือด!', 'ใครขวางข้าบดให้หมด!'], hesitant: ['ชิ... ก็ได้ จะลองทำตามดู', 'น่าเบื่อชะมัด แต่ยอมก็ได้'], partial: ['ข้าทำครึ่งเดียว ที่เหลือข้าขอซัดมันก่อน!'], refused: ['ไม่ถอยเว้ย! ศัตรูอยู่ตรงหน้าจะให้หนีได้ไง!', 'สั่งคนอื่นไป ข้าจะสู้ตรงนี้!'] },
@@ -648,8 +650,9 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       wv: weapon ? (weapon.wv | 0) : (h.wv | 0),
       wgl: weapon ? (weapon.g | 0) : -1,
       wtw: weapon ? (weapon.tw || null) : null,
+      weaponVisual:weapon?{k:'w',wt:weapon.wt||eqWp,wv:weapon.wv|0,g:weapon.g|0,n:weapon.n||null,tw:weapon.tw||null,sub:weapon.sub??null}:null,
       arm: armor ? { g: armor.g | 0, at: armor.at || null, tw: armor.tw || null, n: armor.n || null } : null,
-      hlm: helm ? { g: helm.g | 0, tw: helm.tw || null } : null,
+      hlm: helm ? { k:'hd',g:helm.g|0,tw:helm.tw||null,n:helm.n||null } : null,
       gunSub, aspd,
       cs: h.cs || 'rush', sk: h.sk || 'none',
       race: h.race || (h.look && h.look.race) || 'human',
@@ -670,9 +673,104 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
   }
 
   // ---------- 5. Grand Battlefield 20v20 Map (4800 x 3200), Terrain Grid, A* & LOS ----------
-  const MAP_W = 4800, MAP_H = 3200, NAV_CELL = 80;
+  const MAP_W = 4800, MAP_H = 3200, NAV_CELL = 40;
   const NAV_COLS = MAP_W / NAV_CELL; // 60
   const NAV_ROWS = MAP_H / NAV_CELL; // 40
+
+  // One authoritative decorative layout used by both the server navmesh and renderer.
+  const navDirections=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
+  const gwPropHash=(x,y,n=0)=>{let z=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(n+1,1442695041);z=Math.imul(z^(z>>>13),1274126177);return ((z^(z>>>16))>>>0)/4294967296;};
+  function createMapProps(map,seed){
+    const P=[],solid=[],key=(seed>>>0)%997;const r=(x,y,i)=>gwPropHash(x,y,i+key);
+    const mainRoads=[[[350,1600],[850,1460],[1380,1940],[1890,1600],[2400,1600],[2950,1600],[3420,1260],[4000,1700],[4450,1600]],[[350,1600],[900,1020],[1450,1100],[2000,720],[2400,1055],[2980,950],[3420,1260],[4450,1600]],[[350,1600],[900,2180],[1380,1940],[2400,2145],[2800,2480],[3480,2320],[4450,1600]]];
+    const dseg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/Math.max(1,dx*dx+dy*dy),0,1);return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);};
+    const nearRoad=(x,y,d)=>mainRoads.some(line=>line.slice(1).some((b,i)=>dseg(x,y,line[i],b)<d));
+    const rectNear=(o,x,y,p)=>x>=o.x-p&&x<=o.x+o.w+p&&y>=o.y-p&&y<=o.y+o.h+p;
+    const baseOrObj=(x,y,p)=>Object.values(map.bases).some(b=>rectNear(b,x,y,p))||map.objectives.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+p);
+    const add=(id,x,y,sc=2,src='props',rad=0)=>{
+      const p={id,x:Math.round(x),y:Math.round(y),sc,src,rad},feet=propsFootprints(p);
+      // No solid objects stacked, on water, against a wall, or intruding into the center of a passage.
+      for(const f of feet){if(waterBlocked(map,f.x,f.y,Math.max(f.rx,f.ry)+4)||map.walls.some(w=>rectNear(w,f.x,f.y,Math.max(f.rx,f.ry)+3)))return;
+        if(solid.some(q=>Math.abs(q.x-f.x)<q.rx+f.rx+5&&Math.abs(q.y-f.y)<q.ry+f.ry+5))return;}
+      P.push(p);solid.push(...feet);
+    };
+    // Readable forests: dense canopies, small walkable trunks, wide roads and intentional glades.
+    for(const f of map.forests)for(let y=f.y+35;y<f.y+f.h-20;y+=80)for(let x=f.x+32;x<f.x+f.w-22;x+=84){
+      const xx=x+(r(x,y,1)-.5)*38,yy=y+(r(x,y,2)-.5)*38;
+      if(r(x,y,3)<.13||nearRoad(xx,yy,70)||baseOrObj(xx,yy,30)||map.walls.some(w=>rectNear(w,xx,yy,35)))continue;
+      add(['pine','oak','oak2','pine2'][Math.floor(r(x,y,4)*4)],xx,yy,1.8+r(x,y,5)*.8,'forest',9);
+      if(r(x,y,7)<.58)add('shrub',xx+24,yy+16,1.5,'forest',0);
+      if(r(x,y,8)<.25)add('stone',xx-25,yy+8,1.25,'forest',3);
+    }
+    // Plains have irregular groves/rocks on the shoulders, not random props blocking roads.
+    for(let y=145;y<map.H-100;y+=142)for(let x=130;x<map.W-100;x+=148){
+      const xx=x+(r(x,y,11)-.5)*66,yy=y+(r(x,y,12)-.5)*60,t=r(x,y,13);
+      if(baseOrObj(xx,yy,62)||map.forests.some(f=>rectNear(f,xx,yy,28))||map.walls.some(w=>rectNear(w,xx,yy,36))||Math.abs(xx-(2400+Math.sin(yy/420)*80))<150)continue;
+      if(nearRoad(xx,yy,60)){if(t<.58)add(t<.26?'grass':'shrub',xx,yy,1.3,'forest',0);continue;}
+      if(t<.12)add('pine',xx,yy,1.8,'forest',9);
+      else if(t<.24)add('oak2',xx,yy,1.85,'forest',10);
+      else if(t<.38)add('dead_tr2',xx,yy,1.65,'props',7);
+      else if(t<.57)add('stone',xx,yy,1.8,'forest',4);
+      else if(t<.83)add('shrub',xx,yy,1.7,'forest',0);
+      if(t<.70)add('grass',xx+18,yy+15,1.15,'forest',0);
+    }
+    for(const [side,b] of Object.entries(map.bases)){
+      const f=side==='west'?1:-1;
+      // All large props at the flanks of the spawn rectangle, not on the formation.
+      for(const yy of [b.y+55,b.y+b.h-55]){
+        add('tower_r',b.cx+f*160,yy,2.3,'props',19);add('tw_flag',b.cx-f*175,yy,2.2,'props',6);
+        add('tw_tent',b.cx-f*170,yy+45,2.25,'props',23);add('crate1',b.cx-f*95,yy+55,1.8,'props',11);
+        add('brazier',b.cx+f*198,yy+30,2.05,'props',9);
+      }
+      add('campfire',b.cx-f*180,b.cy,2.05,'props',15);add('rack',b.cx-f*180,b.cy+86,1.8,'props',13);
+      add('banner',b.cx+f*198,b.cy-118,2.4,'props',6);add('lamp',b.cx+f*198,b.cy+120,2.2,'props',8);
+      add('tw_wagon',b.cx-f*175,b.cy-200,2.1,'props',23);add('crate2',b.cx-f*112,b.cy-190,1.9,'props',10);
+      add('tw_palisade',b.cx-f*135,b.y+18,2.1,'props',18);
+    }
+    // Each capture site has a clear navigable central lane/cap zone.
+    for(const o of map.objectives){
+      const x=o.x,y=o.y;
+      if(o.type==='citadel'){add('gate',x,y-100,2.7,'props',24);add('statue',x-95,y-20,2.4,'props',15);add('statue',x+95,y-20,2.4,'props',15);add('brazier',x-85,y+65,2.1,'props',9);add('brazier',x+85,y+65,2.1,'props',9);}
+      else if(o.type==='watchtower'){add('tower_r',x,y-65,3.0,'props',24);add('tw_flag',x-60,y+40,2.1,'props',6);add('lamp',x+60,y+40,2,'props',7);}
+      else{add('tw_tent',x,y-70,2.6,'props',24);add('cart',x-55,y+30,2.15,'props',18);add('crate1',x+53,y+22,2.0,'props',10);add('crate2',x+72,y+42,1.8,'props',8);}
+    }
+    for(const h of map.highGrounds)for(let i=0;i<15;i++){const x=h.x+18+r(h.x,i,15)*(h.w-36),y=h.y+14+r(h.y,i,16)*(h.h-28);if(!nearRoad(x,y,55))add(i%4?'stone':'dead_tr2',x,y,1.5,i%4?'forest':'props',i%4?4:7);}
+    for(let y=105;y<map.H-70;y+=60){const cx=2400+Math.sin(y/420)*80;for(const d of [-1,1]){const x=cx+d*(110+r(y,d,21)*22);if(nearRoad(x,y,75)||baseOrObj(x,y,30)||waterBlocked(map,x,y,12)||[...map.bridges,...map.fords].some(b=>rectNear(b,x,y,20)))continue;add(r(y,d,20)>.55?'stone':'grass',x,y,1.2,'forest',0);}}
+    for(let x=30;x<map.W;x+=70){add(x%3?'pine':'oak',x,55,2.2,'forest',9);add(x%4?'oak2':'pine',x,map.H-25,2.1,'forest',9);}
+    for(let y=110;y<map.H-110;y+=100){add('oak',40,y,2.1,'forest',9);add('pine2',map.W-38,y,2.1,'forest',9);}
+    return P.sort((a,b)=>a.y-b.y||a.x-b.x);
+  }
+  function propsFootprints(p){
+    if(!p.rad)return[];
+    const dims={tw_tent:[16,7],tw_wagon:[13,6],cart:[11,6],tower_r:[8,6],statue:[7,5],rack:[7,4],tw_palisade:[23,4],campfire:[7,5],brazier:[4,4],crate1:[5,5],crate2:[4,4],dead_tr1:[4,5],dead_tr2:[4,4],lamp:[3,4],banner:[3,3],tw_flag:[3,3]};
+    // Gate posts only: its visible opening stays walkable.
+    if(p.id==='gate')return [-12,12].map(x=>({x:p.x+x*p.sc,y:p.y-4*p.sc,rx:5*p.sc,ry:5*p.sc,rect:true}));
+    const dim=dims[p.id];if(dim)return [{x:p.x,y:p.y-2*p.sc,rx:dim[0]*p.sc,ry:dim[1]*p.sc,rect:true}];
+    return [{x:p.x,y:p.y,rx:p.rad,ry:p.rad,rect:false}];
+  }
+  function waterBlocked(map,x,y,pad){
+    const center=2400+Math.sin(y/420)*80;
+    if(Math.abs(x-center)>86+pad)return false;
+    return ![...(map.bridges||[]),...(map.fords||[])].some(b=>y>=b.y+pad&&y<=b.y+b.h-pad&&x>=b.x&&x<=b.x+b.w);
+  }
+  function buildPropIndex(props){
+    const idx=new Map(),cell=128;
+    for(const p of props)for(const f of propsFootprints(p)){
+      for(let y=Math.floor((f.y-f.ry-18)/cell);y<=Math.floor((f.y+f.ry+18)/cell);y++)for(let x=Math.floor((f.x-f.rx-18)/cell);x<=Math.floor((f.x+f.rx+18)/cell);x++){const k=x+','+y,a=idx.get(k)||[];a.push(f);idx.set(k,a);}
+    }return idx;
+  }
+  function walkClear(map,x0,y0,x1,y1,pad=14){
+    if(pointBlocked(map,x0,y0,pad)||pointBlocked(map,x1,y1,pad))return false;
+    for(const w of map.walls)if(segIntersectsRect(x0,y0,x1,y1,{x:w.x-pad,y:w.y-pad,w:w.w+pad*2,h:w.h+pad*2}))return false;
+    const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/16));for(let i=1;i<n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;if(propBlocked(map,x,y,pad+2)||waterBlocked(map,x,y,pad))return false;}return true;
+  }
+  function propBlocked(map,x,y,pad){const a=map.propIndex?.get(Math.floor(x/128)+','+Math.floor(y/128));if(!a)return false;for(const q of a){const dx=Math.abs(q.x-x),dy=Math.abs(q.y-y),rx=q.rx+pad,ry=q.ry+pad;if(q.rect?dx<rx&&dy<ry:(dx/rx)**2+(dy/ry)**2<1)return true;}return false;}
+  function freePoint(map,x,y,b=null){
+    const fit=(x,y)=>!pointBlocked(map,x,y,14)&&(!b||x>=b.x+28&&x<=b.x+b.w-28&&y>=b.y+28&&y<=b.y+b.h-28);
+    if(fit(x,y))return {x,y};
+    for(let r=14;r<=180;r+=14)for(let i=0;i<16;i++){const a=i*Math.PI/8,nx=x+Math.cos(a)*r,ny=y+Math.sin(a)*r;if(fit(nx,ny))return {x:nx,y:ny};}
+    return null;
+  }
 
   function createGrandBattlefieldMap(seed) {
     const rng = mulberry32((seed >>> 0) ^ 0x9e3779b9);
@@ -712,15 +810,15 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       { id: 'br_south', x: 2290, y: 2070, w: 220, h: 150, cx: 2400, cy: 2145 }
     ];
     const fords = [
-      { id: 'fd_mid', x: 2310, y: 1520, w: 180, h: 160 },
+      { id: 'fd_mid', x: 2310, y: 1440, w: 180, h: 320, raised:true },
       { id: 'fd_top', x: 2310, y: 340,  w: 180, h: 160 },
       { id: 'fd_bot', x: 2310, y: 2700, w: 180, h: 160 }
     ];
     const walls = [
-      { x: 2180, y: 1380, w: 160, h: 40 },
-      { x: 2460, y: 1380, w: 160, h: 40 },
-      { x: 2180, y: 1780, w: 160, h: 40 },
-      { x: 2460, y: 1780, w: 160, h: 40 },
+      { x: 2120, y: 1380, w: 160, h: 40 },
+      { x: 2510, y: 1380, w: 160, h: 40 },
+      { x: 2050, y: 1780, w: 160, h: 40 },
+      { x: 2440, y: 1780, w: 160, h: 40 },
       { x: 1640, y: 1480, w: 48,  h: 220 },
       { x: 3112, y: 1500, w: 48,  h: 220 },
       { x: 1440, y: 960,  w: 180, h: 40 },
@@ -734,24 +832,34 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       { id: 'obj_esup',   name: 'จุดเสบียงตะวันออก',  type: 'supply',     x: 3420, y: 1260, r: 115, owner: null, cap: 0, ptsPerSec: 2 }
     ];
 
-    const nav = new Uint8Array(NAV_COLS * NAV_ROWS);
+    // Draw each crossing from bank to bank, including the river's actual meander.
+    for(const b of [...bridges,...fords]){let lo=Infinity,hi=-Infinity;for(let y=b.y;y<=b.y+b.h;y+=8){const cx=2400+Math.sin(y/420)*80;lo=Math.min(lo,cx);hi=Math.max(hi,cx);}b.x=Math.floor(lo-130);b.w=Math.ceil(hi+130)-b.x;b.cx=b.x+b.w/2;b.cy=b.y+b.h/2;}
+    const map={W:MAP_W,H:MAP_H,navCell:NAV_CELL,cols:NAV_COLS,rows:NAV_ROWS,bases,forests,highGrounds,bridges,fords,walls,objectives,weatherZones};
+    map.props=createMapProps(map,seed);map.propIndex=buildPropIndex(map.props);
+    const nav = new Uint8Array(NAV_COLS * NAV_ROWS);map.nav=nav;
     for (let j = 0; j < NAV_ROWS; j++) {
       for (let i = 0; i < NAV_COLS; i++) {
         const cx = (i + 0.5) * NAV_CELL, cy = (j + 0.5) * NAV_CELL;
         let t = 0;
         const riverX = 2400 + Math.sin(cy / 420) * 80;
         if (Math.abs(cx - riverX) < 88) t = 4;
-        if (fords.some(f => cx >= f.x && cx <= f.x + f.w && cy >= f.y && cy <= f.y + f.h)) t = 4;
+        const ford=fords.find(f=>cx>=f.x&&cx<=f.x+f.w&&cy>=f.y&&cy<=f.y+f.h);if(ford)t=ford.raised?2:4;
         if (bridges.some(b => cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h)) t = 2;
         if (t === 0 && forests.some(f => cx >= f.x && cx <= f.x + f.w && cy >= f.y && cy <= f.y + f.h)) t = 3;
         if (t === 0 && highGrounds.some(h => cx >= h.x && cx <= h.x + h.w && cy >= h.y && cy <= h.y + h.h)) t = 5;
-        if (walls.some(w => cx >= w.x - 16 && cx <= w.x + w.w + 16 && cy >= w.y - 16 && cy <= w.y + w.h + 16)) t = 1;
+        if (pointBlocked(map,cx,cy,14)) t=1;
         if (i === 0 || j === 0 || i === NAV_COLS - 1 || j === NAV_ROWS - 1) t = 1;
         nav[j * NAV_COLS + i] = t;
       }
     }
 
-    return { W: MAP_W, H: MAP_H, navCell: NAV_CELL, cols: NAV_COLS, rows: NAV_ROWS, nav, bases, forests, highGrounds, bridges, fords, walls, objectives, weatherZones };
+    map.navMask=new Uint8Array(nav.length);
+    for(let j=1;j<NAV_ROWS-1;j++)for(let i=1;i<NAV_COLS-1;i++){
+      const a=j*NAV_COLS+i;if(nav[a]===1)continue;
+      for(let k=0;k<navDirections.length;k++){const [dx,dy]=navDirections[k],ni=i+dx,nj=j+dy,b=nj*NAV_COLS+ni;if(b<=a||nav[b]===1)continue;
+        if(walkClear(map,(i+.5)*NAV_CELL,(j+.5)*NAV_CELL,(ni+.5)*NAV_CELL,(nj+.5)*NAV_CELL)){map.navMask[a]|=1<<k;map.navMask[b]|=1<<(7-k);}
+      }
+    }return map;
   }
 
   function weatherAtPoint(zones, x, y) {
@@ -798,30 +906,22 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       const w = map.walls[i];
       if (x >= w.x - p && x <= w.x + w.w + p && y >= w.y - p && y <= w.y + w.h + p) return true;
     }
-    return false;
+    return propBlocked(map,x,y,p)||waterBlocked(map,x,y,p);
   }
 
   const TERRAIN_COST = [1.0, 999, 0.85, 1.12, 1.75, 1.05];
   function findPath(map, sx, sy, tx, ty, opts) {
     opts = opts || {};
     const C = map.cols, R = map.rows, N = C * R;
-    const si = clamp(Math.floor(sx / map.navCell), 1, C - 2);
-    const sj = clamp(Math.floor(sy / map.navCell), 1, R - 2);
-    let ti = clamp(Math.floor(tx / map.navCell), 1, C - 2);
-    let tj = clamp(Math.floor(ty / map.navCell), 1, R - 2);
-    if (map.nav[tj * C + ti] === 1) {
-      let found = false;
-      for (let rad = 1; rad <= 4 && !found; rad++) {
-        for (let dj = -rad; dj <= rad && !found; dj++) {
-          for (let di = -rad; di <= rad && !found; di++) {
-            const ni = clamp(ti + di, 1, C - 2), nj = clamp(tj + dj, 1, R - 2);
-            if (map.nav[nj * C + ni] !== 1) { ti = ni; tj = nj; found = true; }
-          }
-        }
-      }
-      if (!found) return [{ x: tx, y: ty }];
-    }
-
+    const startPoint=freePoint(map,sx,sy),end=freePoint(map,tx,ty);
+    if(!startPoint||!end)return [];
+    tx=end.x;ty=end.y;
+    const resolve=(x,y,from)=>{const i=clamp(Math.floor(x/map.navCell),1,C-2),j=clamp(Math.floor(y/map.navCell),1,R-2);let best=null,bestD=Infinity;
+      for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){const ni=i+di,nj=j+dj;if(ni<1||nj<1||ni>=C-1||nj>=R-1||map.nav[nj*C+ni]===1)continue;const xx=(ni+.5)*map.navCell,yy=(nj+.5)*map.navCell,d=Math.hypot(xx-x,yy-y);if(d<bestD&&(!from||walkClear(map,x,y,xx,yy))){bestD=d;best=[ni,nj];}}
+      return best;};
+    if(walkClear(map,sx,sy,tx,ty)&&!opts.avoidMud&&!opts.preferForest&&!opts.avoidWx?.size)return [{x:tx,y:ty}];
+    const si0=resolve(startPoint.x,startPoint.y,true),ti0=resolve(tx,ty,true);if(!si0||!ti0)return [];
+    const [si,sj]=si0,[ti,tj]=ti0;
     const gScore = new Float32Array(N).fill(1e9);
     const parent = new Int32Array(N).fill(-1);
     const closed = new Uint8Array(N);
@@ -855,7 +955,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     };
 
     let it = 0, bestNode = start, bestH = Math.hypot(ti - si, tj - sj);
-    while (heap.length && it++ < 700) {
+    while (heap.length && it++ < 4200) {
       const [, cur] = pop();
       if (cur === goal) { bestNode = goal; break; }
       if (closed[cur]) continue;
@@ -864,15 +964,14 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       const hCur = Math.hypot(ti - ci, tj - cj);
       if (hCur < bestH) { bestH = hCur; bestNode = cur; }
 
-      for (let dj = -1; dj <= 1; dj++) {
-        for (let di = -1; di <= 1; di++) {
-          if (!di && !dj) continue;
+      for (let k=0;k<navDirections.length;k++) {
+          if(!(map.navMask[cur]&(1<<k)))continue;
+          const [di,dj]=navDirections[k];
           const ni = ci + di, nj = cj + dj;
           if (ni <= 0 || nj <= 0 || ni >= C - 1 || nj >= R - 1) continue;
           const nIdx = nj * C + ni;
           const terr = map.nav[nIdx];
           if (terr === 1 || closed[nIdx]) continue;
-          if (di && dj && (map.nav[cj * C + ni] === 1 || map.nav[nj * C + ci] === 1)) continue;
 
           let stepCost = (di && dj ? 1.414 : 1.0) * TERRAIN_COST[terr];
           if (opts.preferForest && terr === 3) stepCost *= 0.72;
@@ -887,7 +986,6 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
             parent[nIdx] = cur;
             push(ng + Math.hypot(ti - ni, tj - nj), nIdx);
           }
-        }
       }
     }
 
@@ -896,22 +994,16 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       pts.push({ x: (n % C + 0.5) * map.navCell, y: (((n / C) | 0) + 0.5) * map.navCell });
     }
     pts.reverse();
-    if (bestNode === goal && !pointBlocked(map, tx, ty, 12)) pts.push({ x: tx, y: ty });
-    if (pts.length > 2) {
-      const smooth = [];
-      let curX = sx, curY = sy, k = 0;
-      while (k < pts.length) {
-        let far = k;
-        for (let q = pts.length - 1; q > k; q--) {
-          if (hasLOS(map, curX, curY, pts[q].x, pts[q].y)) { far = q; break; }
-        }
-        smooth.push(pts[far]);
-        curX = pts[far].x; curY = pts[far].y;
-        k = far + 1;
-      }
-      return smooth;
-    }
-    return pts.length ? pts : [{ x: tx, y: ty }];
+    const first={x:(si+.5)*map.navCell,y:(sj+.5)*map.navCell};
+    if(Math.hypot(first.x-sx,first.y-sy)>3)pts.unshift(first);
+    if(bestNode===goal&&walkClear(map,pts.at(-1)?.x??sx,pts.at(-1)?.y??sy,tx,ty))pts.push({x:tx,y:ty});
+    // shortcut only if the entire path has body-radius clearance. Never walk directly
+    // into an unreachable target when A* hits its search budget.
+    const smooth=[];let x=sx,y=sy,k=0;
+    while(k<pts.length){let far=-1;
+      for(let q=Math.min(pts.length-1,k+24);q>=k;q--)if(walkClear(map,x,y,pts[q].x,pts[q].y)){far=q;break;}
+      if(far<k)break;smooth.push(pts[far]);x=pts[far].x;y=pts[far].y;k=far+1;
+    }return smooth;
   }
 
   // ---------- 6. Spatial Hash Grid (128x128) ----------
@@ -978,8 +1070,8 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       this.guildNames = { west: opts.westName || 'ภาคีตะวันตก', east: opts.eastName || 'ภาคีตะวันออก' };
       this.units = [];
       this.projectiles = [];
-      this.vfxQueue = [];
-      this.events = [];
+      this.vfxQueue = [];this.prevVfx=[];
+      this.events = [];this.dialogueSide={west:0,east:0};
       this.fow = { west: new Set(), east: new Set() };
       this.lastDeltaSnap = { west: new Map(), east: new Map() };
       this.deltaSeq = { west: 0, east: 0 };
@@ -1003,8 +1095,8 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
         const role = entry.squad_role || entry.role || (RANGED_WP.has(snap.wp) ? (snap.wp === 'scepter' ? 'support' : 'flank') : 'vanguard');
         const sector = entry.deploy_sector || entry.sector || (idx % 3 === 0 ? 'north' : idx % 3 === 1 ? 'center' : 'south');
         const col = idx % 4, row = Math.floor(idx / 4);
-        const sx = clamp(base.cx + dir * ((col - 1.5) * 64), base.x + 28, base.x + base.w - 28);
-        const sy = clamp((sectorY[sector] || 1600) + (row - 2) * 110 + (col % 2) * 32, base.y + 32, base.y + base.h - 32);
+        let sx=clamp(base.cx+dir*((col-1.5)*64),base.x+28,base.x+base.w-28),sy=clamp((sectorY[sector]||1600)+(row-2)*110+(col%2)*32,base.y+32,base.y+base.h-32);
+        const fp=freePoint(this.map,sx,sy,base)||{x:base.cx,y:base.cy};sx=fp.x;sy=fp.y;
 
         const wp = snap.wp || 'sword';
         const isRanged = RANGED_WP.has(wp);
@@ -1040,7 +1132,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
           tr: snap.tr || 'calm', g: traitGroup(snap.tr || 'calm'),
           loy: clamp(num(snap.loy ?? 65), 0, 100),
           wp, wt97: snap.wt97 || wp, wv: snap.wv | 0, wgl: snap.wgl ?? -1, wtw: snap.wtw || null,
-          arm: snap.arm || null, hlm: snap.hlm || null, ak: AK_MAP[wp] || 'sw',
+          weaponVisual:snap.weaponVisual||null,arm: snap.arm || null, hlm: snap.hlm || null, ak: AK_MAP[wp] || 'sw',
           cs: snap.cs || 'rush', race: snap.race || 'human', elm: snap.elm || 'fire',
           look: snap.look || null, aura: snap.aura || null, pet: snap.pet || null,
           intraRels: snap.intraRels || {},
@@ -1049,7 +1141,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
           hp: maxHp, mx: maxHp, shield: initShield,
           atk: baseAtk, pa: st.pa || 0, ma: st.ma || 0, shM: (st.pa + st.ma) > 0 ? (st.ma || 0) / (st.pa + st.ma) : 0,
           pdU, mdU, mods, elRes, fx,
-          st: 100, mp: isRanged || isHealer ? 100 : 0, mag: !!(st.mag || isHealer || wp === 'staff' || wp === 'tome'),
+          st: 100, mp:(st.mag||isHealer||wp==='staff'||wp==='tome')?100:0, mag: !!(st.mag || isHealer || wp === 'staff' || wp === 'tome'),
           aspd, rng, isRanged, isHealer, isGuard, isScout,
           cd: this.rng() * 0.6, at: 0, ad: 0.45, hit: 0,
           auraCd: 8 + this.rng() * 4, sks,
@@ -1057,7 +1149,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
           morale: 85, rout: false,
           wx: 'clear', wxZoneId: 'wz_center', terr: 0, inForest: false, onHighGround: false,
           stealthed: false, lastActTime: -10,
-          dead: false, retreated: false, respawnAt:0, protectedUntil:0, life:0, damageBy:{}, supportBy:{}, initialShield:initShield,
+          dead:false,retreated:false,koAt:0,koSeen:{},koTy:'stab',respawnAt:0,recovering:false, speechNext:0, speechType:'',lastTalkWx:'', protectedUntil:0, life:0, damageBy:{}, supportBy:{}, initialShield:initShield,
           cmd: null, cmdState: 'idle', cmdReason: '', intent: 'advance', speech: '', speechUntil: 0,
           targetId: null, tx: sx, ty: sy, path: null, pi: 0, pathUntil: 0,
           patrolIdx: idx % 4,
@@ -1072,8 +1164,8 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       const u = this.units.find(a => a.uid === uid && a.side === side && !a.dead);
       if (!u) return { ok: false, error: 'hero_not_found' };
       const b = this.map.bases[side];
-      const nx = clamp(num(x), b.x + 28, b.x + b.w - 28);
-      const ny = clamp(num(y), b.y + 28, b.y + b.h - 28);
+      const fp=freePoint(this.map,clamp(num(x),b.x+28,b.x+b.w-28),clamp(num(y),b.y+28,b.y+b.h-28),b);
+      if(!fp)return {ok:false,error:'blocked_spawn'};const nx=fp.x,ny=fp.y;
       u.x = u.homeX = u.tx = nx;
       u.y = u.homeY = u.ty = ny;
       this._rebuildGridAndFoW();
@@ -1081,12 +1173,12 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     }
 
     exportCheckpoint() {
-      return structuredClone({version:2,tick:this.tick,time:this.time,phase:this.phase,rngState:this.rng.state(),prepLeft:this.prepLeft,battleLeft:this.battleLeft,score:this.score,objectives:this.map.objectives.map(o=>({id:o.id,owner:o.owner,cap:o.cap})),units:this.units,projectiles:this.projectiles,events:this.events});
+      return structuredClone({version:2,tick:this.tick,time:this.time,phase:this.phase,dialogueSide:this.dialogueSide,rngState:this.rng.state(),prepLeft:this.prepLeft,battleLeft:this.battleLeft,score:this.score,objectives:this.map.objectives.map(o=>({id:o.id,owner:o.owner,cap:o.cap})),units:this.units,projectiles:this.projectiles,events:this.events});
     }
     restoreCheckpoint(cp) {
       if(!cp||cp.version!==2||!Array.isArray(cp.units)||cp.units.length!==this.units.length||!Number.isInteger(cp.rngState)||!['prep','live','finished'].includes(cp.phase))return false;
       const keys=new Set(this.units.map(u=>u.id));if(cp.units.some(u=>!u||!keys.delete(u.id))||keys.size)return false;
-      this.tick=cp.tick;this.time=cp.time;this.phase=cp.phase;this.prepLeft=cp.prepLeft;this.battleLeft=cp.battleLeft;this.score=structuredClone(cp.score);this.rng.restore(cp.rngState);
+      this.tick=cp.tick;this.time=cp.time;this.phase=cp.phase;this.dialogueSide=cp.dialogueSide||{west:0,east:0};this.prepLeft=cp.prepLeft;this.battleLeft=cp.battleLeft;this.score=structuredClone(cp.score);this.rng.restore(cp.rngState);
       for(const co of cp.objectives||[]){const o=this.map.objectives.find(x=>x.id===co.id);if(o){o.owner=co.owner;o.cap=co.cap;}}
       this.units=structuredClone(cp.units);for(const u of this.units){u.stats.deaths??=u.dead?1:0;u.life??=0;u.damageBy??={};u.supportBy??={};u.initialShield??=0;u.protectedUntil??=0;u.respawnAt??=u.dead?this.time+this.rules.respawnSec:0;}this.projectiles=structuredClone(cp.projectiles||[]);this.events=structuredClone(cp.events||[]);this.lastDeltaSnap={west:new Map(),east:new Map()};this.deltaSeq={west:0,east:0};this._rebuildGridAndFoW();return true;
     }
@@ -1117,21 +1209,23 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       if (SMART_TRAITS.has(u.tr) && ['weather_stance', 'avoid_hazard', 'flank_left', 'flank_right', 'ambush', 'lure', 'capture_obj', 'guard_choke'].includes(cmdId)) {
         obey += 0.18; reason = 'เห็นพ้องกับแผนยุทธศาสตร์';
       }
-      if (u.rout && cmdId !== 'retreat' && cmdId !== 'rally') {
+      if(u.rout&&cmdId!=='retreat'&&cmdId!=='recover_base'&&cmdId!=='rally') {
         obey -= 0.35; reason = 'ขวัญกำลังใจตกต่ำจนเสียสมาธิ';
       }
+      if(cmdId==='recover_base'&&(hpPct<.45||u.st<35||u.mag&&u.mp<35)){obey+=.12;reason='พลังใกล้หมด ต้องกลับไปฟื้นฟู';}
       obey = clamp(obey, 0.08, 0.97);
 
       const roll = this.rng();
       const outcome = roll < obey * 0.78 ? 'accepted' : roll < obey ? 'hesitant' : roll < obey + 0.14 ? 'partial' : 'refused';
       const lines = (CMD_SPEECH[u.g] || CMD_SPEECH.solo)[outcome];
-      const speech = lines[Math.floor(this.rng() * lines.length)];
+      let speech=lines[Math.floor(this.rng()*lines.length)];
+      if(cmdId==='recover_base'&&outcome!=='refused')speech=({lead:'กลับฐานฟื้นพลัง แล้วข้าจะกลับเข้าประจำแนว',fear:'ข้าจะกลับไปพักก่อน... ขอบคุณมาสเตอร์',wild:'ข้าจะกลับมาให้มันรู้จักข้า!',care:'ขอกลับไปฟื้นพลัง จะได้ช่วยทุกคนต่อ',proud:'พักนิดเดียว เดี๋ยวข้ากลับมา',lazy:'ได้พักเสียที...',loot:'รักษาพลังไว้ก่อน คุ้มกว่า',creep:'ฮิๆ พักก่อน แล้วค่อยกลับไป',solo:'กลับฐานก่อน'})[u.g]||'ข้าจะกลับฐานฟื้นพลัง';
 
       if (outcome !== 'refused') {
         u.cmd = {
           id: cmdId, target: target || null,
           anchorX: u.x, anchorY: u.y,
-          untilTick: this.tick + this.rules.simHz * 24,
+          untilTick:this.tick+this.rules.simHz*(cmdId==='recover_base'?180:24),
           strength: outcome === 'accepted' ? 1.0 : outcome === 'hesitant' ? 0.8 : 0.6
         };
         u.cmdState = outcome;
@@ -1143,8 +1237,8 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
         u.cmdState = 'refused';
         u.cmdReason = reason;
       }
-      u.speech = speech;
-      u.speechUntil = this.time + 3.6;
+      if(outcome!=='refused'&&cmdId!=='recover_base')u.recovering=false;
+      u.speech=speech;u.speechType='command';u.speechUntil=this.time+3.6;u.speechNext=this.time+10;
 
       const ev = { tick: this.tick, t: rd(this.time), type: 'command', uid, side, heroId: u.id, hero: u.n, cmdId, cmdName: CMD_MAP[cmdId].n, outcome, reason, speech };
       this.events.push(ev);
@@ -1156,7 +1250,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       if (this.phase === 'finished') return;
       this.tick++;
       this.time += dt;
-      this.vfxQueue.length = 0;
+      this.prevVfx=this.vfxQueue.map((v,i)=>({...v,fxId:(this.tick-1)+'/'+i}));this.vfxQueue.length=0;
 
       if (this.phase === 'prep') {
         this.prepLeft = Math.max(0, this.prepLeft - dt);
@@ -1189,6 +1283,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       if (this.tick % 2 === 0) this._separateUnits();
       this._stepProjectiles(dt);
       this._stepObjectives(dt);
+      if(this.tick%20===0)this._ambientSpeech();
 
       const wAlive = this.units.filter(u => u.side === 'west' && !u.dead && !u.retreated).length;
       const eAlive = this.units.filter(u => u.side === 'east' && !u.dead && !u.retreated).length;
@@ -1203,21 +1298,15 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     }
 
     _separateUnits() {
-      const minSep = 26;
-      for (let i = 0; i < this.units.length; i++) {
-        const a = this.units[i];
-        if (a.dead || a.retreated) continue;
-        const near = this.grid.query(a.x, a.y, minSep);
-        for (let j = 0; j < near.length; j++) {
-          const b = near[j];
-          if (b === a || b.dead || b.retreated) continue;
-          const dx = a.x - b.x, dy = a.y - b.y;
-          const d = Math.hypot(dx, dy);
-          if (d > 0.1 && d < minSep) {
-            const push = (minSep - d) * 0.25;
-            const nx = a.x + (dx / d) * push, ny = a.y + (dy / d) * push;
-            if (!pointBlocked(this.map, nx, ny, 14)) { a.x = nx; a.y = ny; }
-          }
+      const minSep=26;
+      for(let i=0;i<this.units.length;i++){const a=this.units[i];if(a.dead||a.retreated)continue;
+        for(const b of this.grid.query(a.x,a.y,minSep)){if(b===a||b.dead||b.retreated||a.id>=b.id)continue;
+          let dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+          if(d<.01){const ang=(fnv1a(a.id+'/'+b.id)%6283)/1000;dx=Math.cos(ang);dy=Math.sin(ang);d=1;}
+          if(d>=minSep)continue;
+          const push=Math.min(1.8,(minSep-d)*.10),px=dx/d*push,py=dy/d*push;
+          if(walkClear(this.map,a.x,a.y,a.x+px,a.y+py)){a.x+=px;a.y+=py;}
+          if(walkClear(this.map,b.x,b.y,b.x-px,b.y-py)){b.x-=px;b.y-=py;}
         }
       }
     }
@@ -1301,13 +1390,14 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     }
 
     _setDest(u, tx, ty, allowPath, pathOpts) {
-      u.tx = clamp(tx, 100, this.map.W - 100);
-      u.ty = clamp(ty, 100, this.map.H - 100);
-      if (allowPath && (!u.path || this.time >= u.pathUntil || Math.hypot(u.tx - (u._ptx || 0), u.ty - (u._pty || 0)) > 96)) {
+      const dest=freePoint(this.map,clamp(tx,100,this.map.W-100),clamp(ty,100,this.map.H-100));
+      if(!dest){u.mv=0;return false;}u.tx=dest.x;u.ty=dest.y;
+      const moved=Math.hypot(u.tx-(u._ptx??u.tx),u.ty-(u._pty??u.ty))>100;
+      if (allowPath && ((!u.path&&this.time>=(u.repathAt||0)) || this.time>=u.pathUntil || moved)) {
         u.path = findPath(this.map, u.x, u.y, u.tx, u.ty, pathOpts);
         u.pi = 0;
         u._ptx = u.tx; u._pty = u.ty;
-        u.pathUntil = this.time + 2.4;
+        u.pathUntil=this.time+(u.path.length?4.0:0.65);u.repathAt=this.time+0.25;
         return true;
       }
       return false;
@@ -1317,6 +1407,9 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       if (u.cmd && this.tick > u.cmd.untilTick) { u.cmd = null; u.cmdState = 'idle'; }
       const base = this.map.bases[u.side];
       const oppBase = this.map.bases[u.side === 'west' ? 'east' : 'west'];
+      if(u.cmd?.id==='recover_base'){
+        u.intent=u.recovering?'recovering':'recover_base';u.targetId=null;
+        return this._setDest(u,base.cx,base.cy,allowPath,{avoidMud:true});}
       const visEnemies = this.units.filter(e => e.side !== u.side && !e.dead && !e.retreated && this.fow[u.side].has(e.id));
       const allies = this.units.filter(a => a.side === u.side && !a.dead && !a.retreated && a !== u);
 
@@ -1586,12 +1679,33 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
         || this.map.objectives.find(o => o.owner !== u.side)
         || this.map.objectives[0];
       u.intent = 'advance_obj'; u.targetId = null;
-      return this._setDest(u, obj.x + (this.rng() - 0.5) * 140, obj.y + (this.rng() - 0.5) * 140, allowPath, { avoidMud: true, avoidWx: badWx });
+      const off=(fnv1a(u.id+'/'+obj.id)%6283)/1000;
+      return this._setDest(u,obj.x+Math.cos(off)*82,obj.y+Math.sin(off)*82,allowPath,{avoidMud:true,avoidWx:badWx});
     }
 
+    _say(u,kind,other=null){
+      if(!u||u.dead||u.retreated||this.time<(u.speechNext||0)||this.time<(u.speechUntil||0)||this.time<(this.dialogueSide[u.side]||0))return;
+      const d=GW_DIALOG_R5,g=u.g||'lead',pool=kind==='wx'?d.wx[u.wx]?.[g]:kind==='trait'?d.trait[u.tr]:d[kind]?.[g];
+      if(!pool?.length)return;
+      const h=fnv1a(this.matchId+'/'+u.id+'/'+kind+'/'+Math.floor(this.time));
+      let text=pool[h%pool.length].replace(/\{X\}/g,other?.n||'เพื่อน').replace(/อย่าตาย/g,'อย่าล้ม').replace(/ตายแล้ว/g,'ล้มแล้ว');
+      u.speech=text.slice(0,105);u.speechType=kind;u.speechUntil=this.time+4;u.speechNext=this.time+14+h%12;this.dialogueSide[u.side]=this.time+2.2;
+    }
+    _ambientSpeech(){
+      for(const side of ['west','east']){
+        if(this.time<(this.dialogueSide[side]||0))continue;
+        const us=this.units.filter(u=>u.side===side&&!u.dead&&!u.retreated&&this.time>=(u.speechNext||0));
+        if(!us.length)continue;
+        const n=fnv1a(this.matchId+'/'+side+'/'+Math.floor(this.time)),u=us[n%us.length];
+        const hurt=this.grid.query(u.x,u.y,220).find(a=>a!==u&&a.side===side&&!a.dead&&a.hp/a.mx<.3);
+        if(hurt){this._say(u,'low',hurt);continue;}
+        if(u.wx!=='clear'&&u.lastTalkWx!==u.wx){u.lastTalkWx=u.wx;this._say(u,'wx');continue;}
+        if(n%6===0)this._say(u,'trait');
+      }
+    }
     _respawnUnit(u) {
       const b=this.map.bases[u.side];
-      u.dead=false;u.respawnAt=0;u.life=(u.life||0)+1;
+      u.dead=false;u.koAt=0;u.koSeen={};u.respawnAt=0;u.recovering=false;u.speech='';u.speechUntil=0;u.life=(u.life||0)+1;
       u.x=u.tx=clamp(u.homeX,b.x+28,b.x+b.w-28);u.y=u.ty=clamp(u.homeY,b.y+28,b.y+b.h-28);
       u.hp=u.mx;u.shield=u.initialShield||0;u.st=100;u.mp=u.mag?100:0;u.morale=85;
       u.damageBy={};u.supportBy={};u.protectedUntil=this.time+this.rules.spawnProtectionSec;
@@ -1677,7 +1791,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       }
 
       if (tg.hp <= 0 && !tg.dead) {
-        tg.dead = true; tg.mv=0; tg.at=0; tg.stats.deaths++;
+        tg.dead=true;tg.mv=0;tg.at=0;tg.stats.deaths++;tg.koAt=this.time;const kt=att.wp==='axe'||att.wp==='scythe'?['arm','halve']:att.wp==='hammer'||att.wp==='fist'?['crush','stab']:['gun','bow','spear','dagger'].includes(att.wp)?['stab','arm']:att.wp==='staff'||att.wp==='tome'?['burn','void','freeze']:['stab','arm','halve','behead'];tg.koTy=kt[fnv1a(tg.id+'/'+tg.stats.deaths)%kt.length];tg.koSeen={west:tg.side==='west'||this.fow.west.has(tg.id),east:tg.side==='east'||this.fow.east.has(tg.id)};
         tg.respawnAt=this.rules.respawnEnabled?this.time+this.rules.respawnSec:0;
         // Credit only recent hostile damage (not everyone merely standing nearby).
         const helpers=new Set(Object.keys(tg.damageBy||{}).filter(id=>this.time-tg.damageBy[id]<=12));
@@ -1694,6 +1808,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
             const w = TOWER_WX[a.wx] || TOWER_WX.clear;
             const loss = (a.g === 'fear' ? 16 : FEARLESS_TRAITS.has(a.tr) ? 4 : 10) * w.fearMul * (1 - (a.elRes.fear || 0));
             a.morale = Math.max(0, a.morale - loss);
+            if(a!==tg)this._say(a,'down',tg);
           } else if (a.side === att.side && a !== att && !a.dead) {
             a.morale = Math.min(100, a.morale + 4);
           }
@@ -1813,6 +1928,12 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       if (u.para > 0) { u.mv = 0; return; }
 
       const base = this.map.bases[u.side];
+      if(u.cmd?.id==='recover_base'&&u.x>=base.x+16&&u.x<=base.x+base.w-16&&u.y>=base.y+16&&u.y<=base.y+base.h-16&&Math.hypot(u.x-base.cx,u.y-base.cy)<145){
+        u.recovering=true;u.intent='recovering';u.mv=0;u.at=0;u.targetId=null;
+        u.hp=Math.min(u.mx,u.hp+u.mx*.085*dt);u.st=Math.min(100,u.st+12*dt);if(u.mag)u.mp=Math.min(100,u.mp+12*dt);u.morale=Math.min(100,u.morale+10*dt);
+        if(u.hp>=u.mx-.01&&u.st>=99.9&&(!u.mag||u.mp>=99.9)){u.cmd=null;u.cmdState='idle';u.recovering=false;u.intent='advance';u.path=null;u.pathUntil=0;u.rout=false;u.speech='ฟื้นพลังพร้อมแล้ว ข้าจะกลับสู่สนาม!';u.speechType='recovery';u.speechUntil=this.time+4;u.speechNext=this.time+12;}
+        return;
+      }
       if ((u.intent === 'retreat' || u.intent === 'rout') && u.x >= base.x && u.x <= base.x + base.w && u.y >= base.y && u.y <= base.y + base.h) {
         if (u.cmd && u.cmd.id === 'retreat') {
           u.retreated = true; u.mv = 0;
@@ -1827,11 +1948,11 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       const visEnemies = this.grid.query(u.x, u.y, 340).filter(e => e.side !== u.side && !e.dead && !e.retreated && this.fow[u.side].has(e.id));
       const tg = u.targetId ? this.units.find(x => x.id === u.targetId && !x.dead && !x.retreated && this.fow[u.side].has(x.id)) : null;
 
-      if (u.cd <= 0 && u.intent !== 'hide' && u.intent !== 'retreat' && u.intent !== 'rout') {
+      if (u.cd <= 0 && u.intent !== 'hide' && u.intent!=='recover_base'&&u.intent!=='recovering'&&u.intent !== 'retreat' && u.intent !== 'rout') {
         if (this._tryCastSkill(u, tg, allies, visEnemies)) { u.mv = 0; return; }
       }
 
-      if (tg && u.intent !== 'hide' && u.intent !== 'observe' && u.intent !== 'retreat' && u.intent !== 'rout') {
+      if (tg && u.intent !== 'hide' && u.intent !== 'observe' && u.intent!=='recover_base'&&u.intent!=='recovering'&&u.intent !== 'retreat' && u.intent !== 'rout') {
         const effRng = u.rng * (u.isRanged && !u.isScout ? w.rangeMul : 1) * (u.isRanged && u.onHighGround ? 1.22 : 1);
         const d = Math.hypot(tg.x - u.x, tg.y - u.y);
         if (d <= effRng && hasLOS(this.map, u.x, u.y, tg.x, tg.y)) {
@@ -1875,21 +1996,22 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
 
       let gx = u.tx, gy = u.ty;
       if (u.path && u.pi < u.path.length) {
-        while (u.pi < u.path.length && Math.hypot(u.path[u.pi].x - u.x, u.path[u.pi].y - u.y) < 18) u.pi++;
-        if (u.pi < u.path.length) { gx = u.path[u.pi].x; gy = u.path[u.pi].y; }
+        while(u.pi<u.path.length&&Math.hypot(u.path[u.pi].x-u.x,u.path[u.pi].y-u.y)<5&&
+          (u.pi===u.path.length-1||walkClear(this.map,u.x,u.y,u.path[u.pi+1].x,u.path[u.pi+1].y)))u.pi++;
+        if(u.pi<u.path.length){gx=u.path[u.pi].x;gy=u.path[u.pi].y;}else if(!walkClear(this.map,u.x,u.y,gx,gy)){u.path=null;u.pathUntil=0;u.mv=0;return;}
       }
+      if(!u.path?.length&&!walkClear(this.map,u.x,u.y,gx,gy)){u.mv=0;return;}
       const dx = gx - u.x, dy = gy - u.y, dg = Math.hypot(dx, dy);
       if (dg > 8) {
         const terrMul = u.terr === 4 ? 0.58 : u.terr === 2 ? 1.12 : u.terr === 3 ? 0.90 : 1.0;
         const spd = this.rules.moveSpeed * w.moveMul * terrMul * (u.slw > 0 ? 0.6 : 1) * (u.st < 25 ? 0.65 : 1) * (u.isScout ? 1.14 : u.isGuard ? 0.9 : 1);
         const step = Math.min(dg, spd * dt);
         let nx = u.x + (dx / dg) * step, ny = u.y + (dy / dg) * step;
-        if (pointBlocked(this.map, nx, ny, 14)) {
-          if (!pointBlocked(this.map, nx, u.y, 14)) ny = u.y;
-          else if (!pointBlocked(this.map, u.x, ny, 14)) nx = u.x;
-          else { u.mv = 0; u.path = null; return; }
+        if(!walkClear(this.map,u.x,u.y,nx,ny)){
+          // A blocked movement invalidates the route instead of sliding repeatedly through a wall.
+          u.mv=0;u.path=null;u.pathUntil=0;return;
         }
-        u.x = nx; u.y = ny; u.dir = dx >= 0 ? 1 : -1; u.mv = 1;
+        if(Math.abs(nx-u.x)>.13)u.dir=nx>=u.x?1:-1;u.mv=1;u.x=nx;u.y=ny;
         u.st = Math.max(0, u.st - dt * 0.4 * w.stamMul);
       } else {
         u.mv = 0;
@@ -1957,7 +2079,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       const cache = this.lastDeltaSnap[side];
       if (full) cache.clear();
 
-      const visible = this.units.filter(u => u.side === side || this.fow[side].has(u.id));
+      const visible=this.units.filter(u=>u.side===side||this.fow[side].has(u.id)||(u.dead&&u.koSeen?.[side]&&this.time-u.koAt<=3.5));
       const visIds = new Set(visible.map(u => u.id));
       const removed = [];
       if (!full) {
@@ -1975,32 +2097,35 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
           hp: Math.round(u.hp), mx: u.mx, sh: Math.round(u.shield),
           mo: Math.round(u.morale), wx: u.wx, st: u.stealthed ? 1 : 0,
           ko: u.dead ? 1 : 0, rt: u.retreated ? 1 : 0, at: u.at > 0 ? 1 : 0, ht: u.hit > 0 ? 1 : 0,
-          ap:Math.round(u.at*100), ad:Math.round(u.ad*100), htMs:Math.round(u.hit*100), life:u.life||0, resp:mine&&u.dead?Math.max(0,Math.ceil(u.respawnAt-this.time)):0, prot:u.protectedUntil>this.time?1:0,
-          k:mine?u.stats.kills:0, de:mine?u.stats.deaths:0, ass:mine?u.stats.assists:0,
+          ap:Math.round(u.at*100), ad:Math.round(u.ad*100), htMs:Math.round(u.hit*100), life:u.life||0, koTy:u.dead?u.koTy||'stab':'',koAge:u.dead?Math.min(40,Math.round((this.time-(u.koAt??this.time))*10)):0, resp:mine&&u.dead?Math.max(0,Math.ceil(u.respawnAt-this.time)):0, prot:u.protectedUntil>this.time?1:0,
+          k:mine?u.stats.kills:0,de:mine?u.stats.deaths:0,ass:mine?u.stats.assists:0,
+          mana:Math.round(u.mp),sta:Math.round(u.st),mg:u.mag?1:0,rec:u.recovering?1:0,
+          spch:!u.dead&&u.speechUntil>this.time?u.speech:'',spk:!u.dead&&u.speechUntil>this.time?(u.speechType||''): '',
           in: mine ? u.intent : '', cs: mine ? u.cmdState : ''
         };
         const prev = cache.get(u.id);
         if (full || !prev) {
           changedUnits.push(Object.assign({
-            uid: u.uid, s: u.side, n: u.n, r: u.r, lv: u.lv, wp: u.wp, wv: u.wv, wgl: u.wgl, ak: u.ak,
-            look: u.look, arm: u.arm, hlm: u.hlm, au: u.aura, star:u.star, tr:u.tr, wt97:u.wt97
+            uid: u.uid,s:u.side,heroId:u.heroId,n:u.n,r:u.r,lv:u.lv, wp: u.wp, wv: u.wv, wgl: u.wgl, ak: u.ak,
+            look:u.look,weaponVisual:u.weaponVisual,wtw:u.wtw,arm:u.arm,hlm:u.hlm,au:u.aura,star:u.star,tr:u.tr,wt97:u.wt97
           }, cur));
           cache.set(u.id, cur);
         } else {
           const patch = { id: u.id };
           let dirty = false;
           if (Math.abs(cur.x - prev.x) > 2 || Math.abs(cur.y - prev.y) > 2) { patch.x = cur.x; patch.y = cur.y; dirty = true; }
-          for (const k of ['d', 'mv', 'hp', 'sh', 'mo', 'wx', 'st', 'ko', 'rt', 'at', 'ht', 'ap', 'ad', 'htMs', 'life', 'resp', 'prot', 'k', 'de', 'ass', 'in', 'cs']) {
+          for (const k of ['d', 'mv', 'hp', 'sh', 'mo', 'wx', 'st', 'ko', 'rt', 'at', 'ht', 'ap', 'ad', 'htMs', 'life','koTy','koAge', 'resp', 'prot', 'k', 'de', 'ass','mana','sta','mg','rec','spch','spk','in', 'cs']) {
             if (cur[k] !== prev[k]) { patch[k] = cur[k]; dirty = true; }
           }
-          if (dirty) { changedUnits.push(patch); cache.set(u.id, cur); }
+          if (dirty) { changedUnits.push(patch); cache.set(u.id, {...cur,x:patch.x??prev.x,y:patch.y??prev.y}); }
         }
       }
 
       // Filter VFX strictly to coordinates visible to `side` (no FoW leak via VFX!)
       const visFx = [];
-      for (let i = 0; i < this.vfxQueue.length && visFx.length < 28; i++) {
-        const fx = this.vfxQueue[i];
+      const recent=[...(this.prevVfx||[]),...this.vfxQueue.map((v,i)=>({...v,fxId:this.tick+'/'+i}))];
+      for (let i=0;i<recent.length&&visFx.length<40;i++){
+        const fx=recent[i];
         const sees=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&this.grid.query(x,y,440).some(a=>a.side===side&&!a.dead&&!a.retreated&&Math.hypot(a.x-x,a.y-y)<=440&&hasLOS(this.map,a.x,a.y,x,y));
         if(sees(fx.x,fx.y)&&(!Number.isFinite(fx.tx)||sees(fx.tx,fx.ty)))visFx.push(fx);
       }
@@ -2063,7 +2188,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     TOWER_WX, ELK, elemAdvMul, TR_CBT, TRAIT_GRP, traitGroup,
     COMMANDS, CMD_MAP, VALID_COMMANDS, CMD_SPEECH,
     computeSRFX, computeAuthoritativeSnapshot,
-    createGrandBattlefieldMap, weatherAtPoint, terrainAt, hasLOS, pointBlocked, findPath,
+    createGrandBattlefieldMap, weatherAtPoint, terrainAt, hasLOS, pointBlocked, walkClear,findPath,
     SpatialGrid, GrandBattlefieldSim
   };
 });
