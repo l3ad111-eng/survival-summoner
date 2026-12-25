@@ -405,20 +405,29 @@
   }
 
   // ---------- 3. Status Refresh & Registration / Strategy / Claim Actions ----------
+  function gwNow10(){return Date.now()+(ST.serverOffset10||0);}
+  function regOpen10(st){const t=gwNow10(),s=st?.season;return !!(s&&s.phase==='registration'&&(!s.reg_open_at||+new Date(s.reg_open_at)<=t)&&(!s.reg_close_at||t<+new Date(s.reg_close_at)));}
+  function thaiTime10(v){if(!v)return '—';try{return new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(v))+' น.';}catch(_){return '—'}}
+  function scheduleCard10(st){
+    const s=st?.season;if(!s?.war_start_at)return '';
+    const t=gwNow10(),open=+new Date(s.reg_open_at),close=+new Date(s.reg_close_at),war=+new Date(s.war_start_at),prep=war-1000*Number(st?.config?.rules?.prepDurationSec??300);
+    const state=t<open?'ยังไม่เปิดรับสมัคร':t<close&&regOpen10(st)?'เปิดรับสมัครวันนี้':t<prep?'ปิดรับสมัคร · รอวันแข่งขัน':t<war?'ช่วงเตรียมทัพ':t<+new Date(s.war_end_at)?'ช่วงแข่งขัน':'จบรอบการแข่งขัน';
+    return `<div class="gw-card" style="border-color:#bba16e;padding:10px"><b style="color:#ffd98a">ทุกจันทร์สมัคร · ทุกเสาร์ 20:00</b><div style="font-size:12px;line-height:1.6">สถานะ: <b>${esc(state)}</b><br>เปิดสมัคร: ${esc(thaiTime10(s.reg_open_at))}<br>ปิดสมัคร: ${esc(thaiTime10(s.reg_close_at))}<br>เตรียมทัพ: ${esc(thaiTime10(prep))}<br>เริ่มวอร์: ${esc(thaiTime10(s.war_start_at))} (เวลาไทย)</div></div>`;
+  }
   async function loadStatus() {
     if(ST.loading)return;
     ST.loading = true;
     try {
       const { data } = await api('/gw/status', 'GET');
       if (data && data.ok) {
-        ST.status = data; ST.statusError='';
+        ST.status = data; ST.statusError=''; ST.serverOffset10=Number.isFinite(data.serverNow)?data.serverNow-Date.now():0;
         ST.myUid = getNet().uid || ST.myUid;
         if (data.myReg) {
           ST.selHeroId = data.myReg.hero_id;
           ST.selRole = data.myReg.squad_role;
           ST.selSector = data.myReg.deploy_sector;
         }
-        if (data.match && data.match.summary) ST.lastReport = data.match.summary;
+        if(data.rewardMatch?.summary)ST.lastReport=data.rewardMatch.summary;else if(data.match?.summary) ST.lastReport = data.match.summary;
       }else{
         ST.statusError=String(data?.error||'status_unavailable');
         if(ST.status)ST.status=null;
@@ -430,7 +439,7 @@
 
   async function registerSelectedHero() {
     const st = ST.status;
-    if (!st || !st.season) return toast('ยังไม่มีซีซันสงครามกิลด์ที่เปิดรับสมัคร');
+    if (!st || !st.season||!regOpen10(st)) return toast('ลงทะเบียนได้เฉพาะช่วงเปิดรับสมัคร');
     if (!ST.selHeroId) return toast('กรุณาเลือกฮีโร่ 1 ตัวก่อนลงทะเบียน');
     if (typeof G.cloudSave === 'function') { try { await G.cloudSave(false); } catch (_) {} }
     const { data } = await api('/gw/register-hero', 'POST', {
@@ -445,7 +454,7 @@
   }
 
   async function unregisterHero() {
-    if (!ST.status || !ST.status.season) return toast('ยังไม่มีซีซันสงครามกิลด์');
+    if (!regOpen10(ST.status)) return toast('แก้ไขรายชื่อหรือแผนได้เฉพาะช่วงเปิดรับสมัคร');
     const { data } = await api('/gw/unregister-hero', 'POST', { seasonId: ST.status.season.season_id });
     if (!data.ok) return toast('ถอนชื่อไม่สำเร็จ: ' + (data.error || 'unknown'));
     toast('ถอนชื่อฮีโร่ออกจากทัพแล้ว');
@@ -453,7 +462,7 @@
   }
 
   async function saveStrategy() {
-    if (!ST.status || !ST.status.season) return toast('ยังไม่มีซีซันสงครามกิลด์');
+    if (!regOpen10(ST.status)) return toast('แก้ไขรายชื่อหรือแผนได้เฉพาะช่วงเปิดรับสมัคร');
     const intentEl = document.getElementById('gw-strat-intent');
     const notesEl = document.getElementById('gw-strat-notes');
     const assignments = [];
@@ -1802,6 +1811,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     if (!ST.initFetched && !ST.loading) { ST.initFetched = true; setTimeout(loadStatus, 0); }
     const st = ST.status;
     const dev = isDev();
+    const canReg=regOpen10(st)&&!!st?.guild;
     const locked = !dev&&(!st||!st.config||!st.config.gwEnabled||st.config.gwDevOnly);
     const heroes=(Array.isArray(getSave()?.h)?getSave().h:[]).filter(h=>h&&!h.dead); const power=new Map();if(ST.tab==='reg'&&!locked){for(const h of heroes){try{power.set(h.id,Math.round(G.GW_BRIDGE?.heroPower(h)||0));}catch(e){power.set(h.id,0);}}heroes.sort((a,b)=>power.get(b.id)-power.get(a.id));}
 
@@ -1818,9 +1828,10 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       body = `
         <div class="gw-card">
           <b>1) เลือกฮีโร่ 1 ตัวประจำบัญชี (1 บัญชี = 1 ฮีโร่ · คำนวณสเตตัสบนเซิร์ฟเวอร์)</b>
+          ${!canReg?`<p class="lg" style="color:#ffd7a2">${!st?.guild?'ต้องเป็นสมาชิกกิลด์ก่อนลงทะเบียน':'ยังไม่อยู่ในช่วงสมัคร หรือทัพถูกล็อกแล้ว'} · สมัครได้เฉพาะวันจันทร์</p>`:''}
           ${myReg ? `<div style="margin:6px 0;padding:8px;border-radius:8px;background:rgba(46,160,96,.18);border:1px solid #52d688;font-size:12px">
             ✅ ลงทะเบียนแล้ว: <b>${esc(myReg.hero_name)}</b> · พลังยืนยัน ${fmtN(myReg.hero_power)} · ${ROLE_LABEL[myReg.squad_role] || myReg.squad_role} · ${SECTOR_LABEL[myReg.deploy_sector] || myReg.deploy_sector}
-            <button class="btn s" style="margin-left:8px;background:#722436" onclick="window.GWAR.unregister()">ถอนชื่อ</button>
+            <button class="btn s" style="margin-left:8px;background:#722436" ${canReg?"":"disabled"} onclick="window.GWAR.unregister()">ถอนชื่อ</button>
           </div>` : ''}
           <div class="gw-grid" style="margin-top:6px">
             ${heroes.slice(0,ST.heroLimit).map(h => {
@@ -1842,7 +1853,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
             <select class="inp" style="flex:1;min-width:130px" onchange="window.GWAR.setSector(this.value)">
               ${Object.entries(SECTOR_LABEL).map(([k, v]) => `<option value="${k}" ${ST.selSector === k ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
-            <button class="btn" onclick="window.GWAR.register()">⚔️ ยืนยันส่งฮีโร่ลงทัพ</button>
+            <button class="btn" ${canReg?"":"disabled"} onclick="window.GWAR.register()">⚔️ ยืนยันส่งฮีโร่ลงทัพ</button>
           </div>
         </div>
         <div class="gw-card">
@@ -1856,7 +1867,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       const ge = st && st.guildEntry;
       const strat = (ge && ge.strategy_json) || { intent: 'balanced', notes: '' };
       const roster = (st && st.roster) || [];
-      const canEdit = dev || (st && st.guild && (st.guild.role === 'leader' || st.guild.role === 'vice'));
+      const canEdit = canReg&&(dev || (st && st.guild && (st.guild.role === 'leader' || st.guild.role === 'vice')));
       body = `
         <div class="gw-card">
           <b>แผนยุทธศาสตร์ก่อนเปิดศึก (หัวหน้ากิลด์ / รองหัวหน้ากิลด์)</b>
@@ -1885,23 +1896,26 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
             <b>${esc(m.guildWestName)}</b> ⚔️ <b>${esc(m.guildEastName)}</b> · สถานะ: <b>${esc(m.status)}</b><br>
             <small class="lg">คะแนนปัจจุบัน: ${m.scoreWest} : ${m.scoreEast} · ฝั่งของท่าน: ${m.side === 'west' ? 'ตะวันตก (น้ำเงิน)' : 'ตะวันออก (แดง)'}</small><br>
             <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-              ${m.status === 'prep' || m.status === 'live' ? `<button class="btn" data-match-id="${esc(m.matchId)}" onclick="window.GWAR.joinLive(this.dataset.matchId)">⚔️ เข้าสมรภูมิสด (Real-Time)</button>` : `<button class="btn" onclick="window.GWAR.setTab('report')">📜 ดูรายงานผล</button>`}
+              ${['finished','aborted'].includes(m.status)?`<button class="btn" onclick="window.GWAR.setTab('report')">📜 ดูรายงานผล</button>`:!dev&&!m.isParticipant?`<span class="lg">ท่านไม่ได้อยู่ในรายชื่อผู้ร่วมแมตช์นี้</span>`:(m.status==='prep'||m.status==='live'||m.status==='scheduled'&&m.prepStartAt&&gwNow10()>=+new Date(m.prepStartAt))?`<button class="btn" data-match-id="${esc(m.matchId)}" onclick="window.GWAR.joinLive(this.dataset.matchId)">⚔️ เข้าสมรภูมิสด (Real-Time)</button>`:`<span class="lg">จับคู่แล้ว · เข้าเตรียมทัพได้ ${esc(thaiTime10(m.prepStartAt))} กรุณากดรีเฟรชเมื่อถึงเวลา</span>`}
             </div>
           </div>` : '<p class="lg" style="margin:6px 0">กิลด์ของท่านยังไม่มีแมตช์ที่จับคู่อยู่ในขณะนี้</p>'}
-          <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)">
+          ${dev?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)">
             <b>🧪 โหมดจำลองสมรภูมิ 20 vs 20 (Sandbox Test)</b>
-            <p class="lg" style="margin:4px 0 8px">ทดสอบฮีโร่ 40 ตัวเต็มสนาม สภาพอากาศ 6 โซนตามพิกัดโลก Fog of War และคำสั่งมาสเตอร์ทั้ง 25 คำสั่งได้ทันทีโดยไม่กระทบเซฟจริง</p>
+            <p class="lg" style="margin:4px 0 8px">ทดสอบฮีโร่ 40 ตัวเต็มสนาม สภาพอากาศ 6 โซนตามพิกัดโลก Fog of War และคำสั่งมาสเตอร์ทั้ง 26 คำสั่งได้ทันทีโดยไม่กระทบเซฟจริง</p>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <div class="gw-preview-options"><label>เตรียมทัพ <select onchange="window.GWAR.setPrepTime(this.value)"><option value="20" ${ST.sandboxPrep===20?'selected':''}>20 วิ (เร็ว)</option><option value="60" ${ST.sandboxPrep===60?'selected':''}>1 นาที</option><option value="180" ${ST.sandboxPrep===180?'selected':''}>3 นาที</option><option value="300" ${ST.sandboxPrep===300?'selected':''}>5 นาที</option></select></label>
               <label>เวลาศึก <select onchange="window.GWAR.setBattleTime(this.value)"><option value="180" ${ST.sandboxBattle===180?'selected':''}>3 นาที (เร็ว)</option><option value="360" ${ST.sandboxBattle===360?'selected':''}>6 นาที</option><option value="720" ${ST.sandboxBattle===720?'selected':''}>12 นาที</option><option value="900" ${ST.sandboxBattle===900?'selected':''}>15 นาที</option></select></label></div>
               <button class="btn" onclick="window.GWAR.sandbox(true)">🚀 เริ่มศึกจำลอง 20 vs 20 ทันที</button>
               <button class="btn g" onclick="window.GWAR.sandbox(false)">⏳ ทดสอบช่วงเตรียมทัพ (วางจุดเกิด ${ST.sandboxPrep} วิ)</button>
             </div>
-          </div>
+          </div>`:''}
         </div>`;
     } else if (ST.tab === 'report') {
-      const rep = ST.lastReport || (st && st.match && st.match.summary);
-      const canClaim=rep&&!String(rep.matchId).startsWith('sandbox_')&&st&&st.match&&st.match.status==='finished'&&rep.matchId===st.match.matchId&&st.config?.rewardsApproved&&!st.myClaim;
+      const reward=st?.rewardMatch;
+      const rep = String(ST.lastReport?.matchId||'').startsWith('sandbox_')?ST.lastReport:reward?.summary||ST.lastReport||st?.match?.summary;
+      const real=rep&&!String(rep.matchId).startsWith('sandbox_');
+      const thisReward=real&&reward?.matchId===rep.matchId?reward:null;
+      const canClaim=!!(thisReward&&!thisReward.claimed&&st.config?.rewardsApproved);
       body = rep ? `
         <div class="gw-card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
@@ -1909,7 +1923,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
               <b>🏆 ผลสงคราม: ${esc(rep.guildNames.west)} (${rep.score.west}) vs ${esc(rep.guildNames.east)} (${rep.score.east})</b>
               <div class="lg">ฝ่ายชนะ: <b>${rep.winnerSide === 'west' ? esc(rep.guildNames.west) : rep.winnerSide === 'east' ? esc(rep.guildNames.east) : 'เสมอ'}</b> · ระยะเวลา ${Math.floor(rep.durationSec/60)} นาที ${rep.durationSec%60} วิ · ${rep.respawnEnabled?'ล้มแล้วเกิดใหม่ (ไม่ตายจริง)':'KO ไม่ตายจริง'}</div>
             </div>
-            ${canClaim ? `<button class="btn" data-match-id="${esc(st.match.matchId)}" onclick="window.GWAR.claim(this.dataset.matchId)">🎁 รับรางวัลสงคราม</button>` : st && st.myClaim ? `<span style="color:#52e088;font-weight:700">✅ รับรางวัลแล้ว (Tier ${esc(st.myClaim.reward_tier)})</span>` : ''}
+            ${canClaim ? `<button class="btn" data-match-id="${esc(thisReward.matchId)}" onclick="window.GWAR.claim(this.dataset.matchId)">🎁 รับรางวัลสงคราม (Tier ${esc(thisReward.tier||'C')})</button>` : thisReward?.claimed ? `<span style="color:#52e088;font-weight:700">✅ รับรางวัลแล้ว (Tier ${esc(thisReward.tier||'C')})</span>` : ''}
           </div>
           <div class="gw-report-scroll"><table class="gw-table" style="margin-top:8px">
             <thead><tr><th>#</th><th>ฮีโร่ (มาสเตอร์)</th><th>K/D/A</th><th>รบ</th><th>แทงก์</th><th>ช่วย</th><th>จุดยึด</th><th>สอดแนม</th><th>รวม</th><th>Tier</th></tr></thead>
@@ -1945,8 +1959,8 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     return `<div class="gw-wrap">
       <div class="gw-banner">
         <div>
-          <b style="font-size:15px;color:#ffd166">⚔️ สงครามกิลด์ 20 vs 20 — Grand Battlefield</b>${dev?'<small style="margin-left:6px;color:#c6d5fa">UI r9</small>':''}
-          <div style="font-size:11px;color:#b8c7e4">${st && st.season ? `ซีซัน: ${esc(st.season.title)} (${esc(st.season.phase)})` : 'พร้อมระบบจำลอง 40 ฮีโร่ · สภาพอากาศ 6 โซนตามพิกัดโลก · 25 คำสั่งมาสเตอร์'}</div>
+          <b style="font-size:15px;color:#ffd166">⚔️ สงครามกิลด์ 20 vs 20 — Grand Battlefield</b>${dev?'<small style="margin-left:6px;color:#c6d5fa">UI r10</small>':''}
+          <div style="font-size:11px;color:#b8c7e4">${st && st.season ? `ซีซัน: ${esc(st.season.title)} (${esc(st.season.phase)})` : 'พร้อมระบบจำลอง 40 ฮีโร่ · สภาพอากาศ 6 โซนตามพิกัดโลก · 26 คำสั่งมาสเตอร์'}</div>
         </div>
         <button class="btn s" onclick="window.GWAR.reload()">🔄 รีเฟรช</button>
       </div>
@@ -1958,6 +1972,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
         <button class="gw-tab ${ST.tab === 'report' ? 'on' : ''}" onclick="window.GWAR.setTab('report')">🏆 รายงานผล</button>
         ${dev ? `<button class="gw-tab ${ST.tab === 'admin' ? 'on' : ''}" onclick="window.GWAR.setTab('admin')">🔐 DEV</button>` : ''}
       </div>
+      ${!locked?scheduleCard10(st):''}
       ${body}
     </div>`;
   }
@@ -1984,7 +1999,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
   async function adminAction(act) {
     if (!isDev()) return toast('เฉพาะ DEV เท่านั้น');
     if (act === 'create_season') {
-      const scheduled=prompt('กำหนดเวลาเริ่มวอร์ (ตัวอย่าง 2026-12-27T20:00:00+07:00) หรือเว้นว่างสำหรับ DEV test เท่านั้น','');if(scheduled===null)return;
+      const scheduled=prompt('กำหนดเวลาเริ่มวอร์ (ตัวอย่าง 2027-01-02T20:00:00+07:00) หรือเว้นว่างสำหรับ DEV test เท่านั้น','');if(scheduled===null)return;
       const sid='s_'+Date.now().toString(36);
       const { data }=await api('/gw/admin/season','POST',{seasonId:sid,title:'สงครามกิลด์ '+sid,warStartAt:scheduled||null});
       toast(data.ok ? '✅ เปิดซีซัน ' + sid + ' แล้ว' : 'ผิดพลาด: ' + data.error);
@@ -2004,7 +2019,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
 
   // Export Public API (compatible with both window.GWAR.renderGuildTab() and window.GW)
   const GW_API = {
-    VERSION: '2.92.00-r9',
+    VERSION: '2.92.00-r10',
     renderView,
     renderGuildTab: renderView,
     reload: loadStatus,
