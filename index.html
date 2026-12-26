@@ -138,7 +138,110 @@ function ellipsis(t){const a=graphemes(t);a.pop();return a.join('')+'…'}
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis});
 });
 
-</script><meta name="game-ver" content="2.92.03"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29203")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><script src="twimg.js?v=fa27f77045c7"></script>
+</script><meta name="game-ver" content="2.92.04"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29204")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+.lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
+.lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
+.lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
+.lv-gate-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.lv-gate-title{font-size:10px;font-weight:700;letter-spacing:.07em;color:#c3a9d4;line-height:1.3}
+.lv-gate-lv{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-variant-numeric:tabular-nums;line-height:1.05;margin-top:3px}
+.lv-gate-lv strong{font:700 26px var(--fh,sans-serif);color:#f5ddb3}
+.lv-gate-lv span{font-size:12px;color:var(--lvg-muted);white-space:nowrap}
+.lv-gate-badge{font-size:11px;font-weight:700;line-height:1.5;text-align:right;border:1px solid #655177;border-radius:5px;background:#1e1730;color:#d5bfeb;padding:4px 6px;max-width:55%;overflow-wrap:anywhere}
+.lv-gate-badge.ready{border-color:#bb9460;background:#4a3121;color:#ffe2a5}
+.lv-gate-badge.max{border-color:#8c7550;color:#f8db9a;background:#332719}
+.lv-gate-exp{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--lvg-muted);font-variant-numeric:tabular-nums}
+.lv-gate-exp b{font-weight:700;color:#e3def3;overflow-wrap:anywhere}
+.lv-gate-meter{height:7px;overflow:hidden;border:1px solid #5b4d75;border-radius:4px;background:#100c17;margin-top:5px}
+.lv-gate-meter i{display:block;height:100%;background:linear-gradient(90deg,#5161b1,#a6d9ff);box-shadow:0 0 5px #91ccff80;border-radius:3px}
+.lv-gate-meter.ready i{background:linear-gradient(90deg,#ad703d,#ffdc9b)}
+.lv-gate-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 0 8px}
+.lv-gate-step{position:relative;display:grid;place-items:center;gap:1px;min-width:0;min-height:37px;padding:4px 2px;border:1px solid #4c4059;border-radius:5px;background:#1c1625;color:#a695b3;font-size:10px;line-height:1.15;text-align:center}
+.lv-gate-step b{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lv-gate-step.done{background:#242833;border-color:#556c73;color:#a6d3ce}
+.lv-gate-step.active{border-color:#d1ad72;background:linear-gradient(180deg,#4b3527,#292030);color:#ffe2aa;box-shadow:inset 0 0 6px #b58b4d26}
+.lv-gate-step.next{border-color:#8c6d9f;color:#cfb9e1}
+.lv-gate-step small{font-size:9px;white-space:nowrap}
+.lv-gate-next{border-top:1px solid #4d4059;padding-top:9px;margin-top:3px;display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,auto);gap:8px;align-items:center}
+.lv-gate-next-label{font-size:11px;color:#c5b4cf;line-height:1.4}
+.lv-gate-price{display:block;color:#f9db9c;font-size:16px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:2px 0}
+.lv-gate-price small{font-size:10px;color:#d5ba89;font-weight:600}
+.lv-gate-help{display:block;font-size:10px;line-height:1.45;color:#b9a9c4;overflow-wrap:anywhere}
+.lv-gate-help.warn{color:#e5b1a9}
+.lv-gate-btn{appearance:none;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 11px;text-align:center;border:1px solid #c79f65;border-radius:7px;color:#fff0cb;background:linear-gradient(180deg,#694632,#37251e);font:700 12px var(--fh,sans-serif);line-height:1.35;touch-action:manipulation;cursor:pointer;overflow-wrap:anywhere}
+.lv-gate-btn:not(:disabled):active{transform:translateY(1px);background:#543725}
+.lv-gate-btn:focus-visible{outline:2px solid #f5d89a;outline-offset:2px}
+.lv-gate-btn:disabled{cursor:default;opacity:.72;color:#a69ca9;border-color:#605569;background:#2b2533;box-shadow:none}
+.lv-gate-legacy-xp{margin:0 0 7px;color:#e9c897;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.lv-gate-readonly{margin:8px 0 0;border-top:1px solid #4d4059;padding-top:7px;color:#cfb6a3;font-size:11px;line-height:1.5}
+.lv-gate-dialog{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;min-width:0;color:#f1e6d4;padding:3px 1px 2px}
+.lv-gate-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.lv-gate-dialog-title{font:700 20px var(--fh,sans-serif);color:#f6dba8;line-height:1.25;overflow-wrap:anywhere}
+.lv-gate-dialog-name{font-size:12px;color:#d7c5db;margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+.lv-gate-dialog-close{appearance:none;color:#decae7;background:#261e33;border:1px solid #685676;border-radius:6px;min-width:44px;min-height:44px;font-size:20px;flex-shrink:0;cursor:pointer}
+.lv-gate-transition{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center;gap:6px;padding:12px 6px;background:linear-gradient(125deg,#221829,#30232f);border:1px solid #66506f;border-radius:8px;text-align:center}
+.lv-gate-transition div{min-width:0;display:grid;gap:4px}
+.lv-gate-transition small{color:#c4b2ce;font-size:11px;line-height:1.4}
+.lv-gate-transition strong{font:700 28px var(--fh,sans-serif);line-height:1.1;color:#e8d9f0}
+.lv-gate-transition .next strong{color:#ffdfa2}
+.lv-gate-transition .arrow{font-size:19px;color:#d1b37c}
+.lv-gate-ledger{margin:12px 0;border:1px solid #5a4864;padding:4px 10px;border-radius:8px;background:#1a1323}
+.lv-gate-ledger .rowline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid #4d3d55;font-size:13px;color:#d3c2db;line-height:1.4}
+.lv-gate-ledger .rowline:last-child{border:0;color:#f2dfad}
+.lv-gate-ledger .rowline b{color:#f5d99f;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lv-gate-dialog-note{margin:10px 0 14px;padding:9px 10px;border-left:2px solid #b4956b;background:#2d202b;color:#dacee0;font-size:12px;line-height:1.65}
+.lv-gate-dialog-note strong{color:#f4dba6}
+.lv-gate-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
+.lv-gate-actions .cancel{border-color:#655574;color:#d8c5e5;background:#2b2135}
+@media(max-width:350px){.lv-gate{padding:9px 8px}.lv-gate-step{min-height:34px}.lv-gate-step small{font-size:9px}.lv-gate-track{gap:3px}.lv-gate-next{grid-template-columns:1fr}.lv-gate-next .lv-gate-btn{width:100%}.lv-gate-lv strong{font-size:23px}.lv-gate-dialog-title{font-size:18px}.lv-gate-dialog-note{font-size:11px}}
+
+/* One-shot confirmation effect. No permanent animation or continuous rendering. */
+@keyframes lv-gate-unlock-flare{0%{box-shadow:inset 0 0 0 2px #17101e,0 0 0 rgba(237,188,102,0)}32%{box-shadow:inset 0 0 16px 1px rgba(232,181,93,.28),0 0 13px rgba(237,188,102,.24)}100%{box-shadow:inset 0 0 0 2px #17101e,0 0 0 rgba(237,188,102,0)}}
+.lv-gate-celebrate{animation:lv-gate-unlock-flare .72s ease-out 1}
+@media(prefers-reduced-motion:reduce){.lv-gate-celebrate{animation:none}.lv-gate-btn:not(:disabled):active{transform:none}}
+
+/* Ascension. Segments are decoration, fill remains the original XP width. */
+.lv-gate,.lv-gate-dialog{--lvg-gold:#ffe1a6;--lvg-muted:#c8bed6;--lvg-line:#6c5978;box-sizing:border-box;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%;padding:12px;background:linear-gradient(140deg,#292139,#141222 75%);border:1px solid var(--lvg-line);border-radius:3px;box-shadow:inset 0 0 0 3px #120e1b}
+.lv-gate *,.lv-gate-dialog *{min-width:0}
+.lv-key{display:inline-block;flex:none;width:24px;height:26px;vertical-align:middle;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26' shape-rendering='crispEdges'%3E%3Cpath fill='%23764031' stroke='%23140f20' d='M2 10h4V4h3V1h7v3h2v6h4v13h-5v2H7v-2H2Z'/%3E%3Cpath fill='%23f4be60' d='M7 11V5h2V3h6v2h2v6h-2V6H9v5zM3 11h18v10h-4v2H7v-2H3z'/%3E%3Cpath fill='%23ffeca9' d='M3 11h18v2H3zm6-8h6v2H9z'/%3E%3Cpath fill='%23512a38' d='M10 14h4v3h-1v3h-2v-3h-1z'/%3E%3C/svg%3E")}
+.lv-gate-title{display:flex;gap:5px;align-items:center;font-size:13px;letter-spacing:0;color:#ffe1a6}
+.lv-gate-title .lv-key{width:17px;height:18px}
+.lv-gate-top{gap:5px}
+.lv-gate-lv strong{font:bold 25px/1.3 Georgia,serif;color:#fff1cd}
+.lv-gate-badge{font-size:12px;max-width:44%;text-align:center;border-radius:2px}
+.lv-gate-exp{font-size:13px;flex-wrap:wrap;gap:3px}
+.lv-gate-meter{height:11px;border-radius:1px;position:relative;border-color:#61556d}
+.lv-gate-meter i{border-radius:0;background:linear-gradient(#bbfcff 12%,#68cded 13%,#477fda 73%,#294880 74%)}
+.lv-gate-meter.ready i{background:linear-gradient(#fff1b9 12%,#ffc962 13%,#d48e41 73%,#a75835 74%)}
+.lv-gate-meter:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#0d0a1c66 calc(10% - 2px) 10%)}
+.lv-gate-track{margin:13px 0 10px;gap:4px}
+.lv-gate-step{padding:6px 1px;background:#131020;color:#c6b9d6;border-radius:2px;gap:3px}
+.lv-gate-step b{font-size:15px}
+.lv-gate-step small{font-size:11px;line-height:1.4;white-space:normal}
+.lv-gate-step.active{box-shadow:inset 0 -3px #efbd6d,0 0 9px #fbcd581e}
+.lv-gate-step.active:before{content:"";position:absolute;top:-4px;width:6px;height:6px;transform:rotate(45deg);background:#ffdc8d;border:1px solid #83532e}
+.lv-gate-next-label,.lv-gate-help,.lv-gate-readonly,.lv-gate-legacy-xp{font-size:13px;line-height:1.5}
+.lv-gate-next .lv-gate-price{color:var(--lvg-gold);font-size:18px}
+.lv-gate-btn{border-radius:3px;white-space:normal;line-height:1.45;min-height:46px;cursor:pointer}
+.lv-gate-btn:enabled:not(.cancel){background:linear-gradient(#9d4b4c,#692438 55%,#4a1c36);color:#fff1cf;box-shadow:inset 0 2px #ffdf9355,inset 0 -3px #210f22,0 0 12px #d2842926}
+.lv-gate-dialog-head{display:flex;align-items:center;gap:9px;background:linear-gradient(95deg,#1c1329 15%,#1c1329a0 85%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60' preserveAspectRatio='xMaxYMid slice' shape-rendering='crispEdges'%3E%3Cdefs%3E%3CradialGradient id='n'%3E%3Cstop stop-color='%23d89dad'/%3E%3Cstop offset='.38' stop-color='%23824672'/%3E%3Cstop offset='1' stop-color='%2325223e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath fill='%231d1b34' d='M0 0h180v60H0z'/%3E%3Cellipse cx='122' cy='24' rx='83' ry='62' fill='url(%23n)'/%3E%3Cpath fill='%23f9dfae' d='M119 6h10v2h4v3h2v4h2v8h-2v4h-3v3h-4v1h-9v-1h-4v-3h-3v-5h-1v-7h2v-4h2V8h4z'/%3E%3Cpath fill='%23f5bb90' d='M111 19h11v2h-8v2h8v3h9v2h-15v-3h-4z'/%3E%3Cpath fill='%23e49796' d='M89 18h16v-2h8v2h5v1H89zm39 4h13v-2h8v3h-21z'/%3E%3Cpath fill='%23573956' d='M52 40l36-18 23 14 13-7 12 5 31-23 13 8v41H52z'/%3E%3Cpath fill='%23352643' d='M18 48l47-28 42 20 10-4 12 8 32-19 19 8v27H18z'/%3E%3Cg transform='translate(74 23)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(92 12)'%3E%3Cpath fill='%23161327' d='M0 0l-4 14h1v45h7V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l4 13H0z'/%3E%3Cpath fill='%230e1021' d='M-4 15h9v2h-9z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(101 27)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(113 32)'%3E%3Cpath fill='%23161327' d='M0 0l-2 14h1v45h3V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l2 13H0z'/%3E%3Cpath fill='%230e1021' d='M-2 15h5v2h-5z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(132 26)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(142 17)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(152 5)'%3E%3Cpath fill='%23161327' d='M0 0l-5 14h1v45h9V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l5 13H0z'/%3E%3Cpath fill='%230e1021' d='M-5 15h11v2h-11z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(166 13)'%3E%3Cpath fill='%23161327' d='M0 0l-4 14h1v45h7V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l4 13H0z'/%3E%3Cpath fill='%230e1021' d='M-4 15h9v2h-9z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(175 1)'%3E%3Cpath fill='%23161327' d='M0 0l-5 14h1v45h9V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l5 13H0z'/%3E%3Cpath fill='%230e1021' d='M-5 15h11v2h-11z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cpath fill='%23100e1c' d='M0 45h87v-4h12v4h10v4h15v-3h14v-5h14v-4h28v23H0z'/%3E%3Cpath fill='%23ac7083' d='M110 51h28v1h-28zm4 4h19v1h-19zm5 3h13v1h-13z'/%3E%3Cpath fill='%23ffe7aa' d='M85 7h1v1h-1zm79 3h1v1h-1zm-60 1h3v1h-3zm1-1h1v3h-1zm39-5h1v1h-1zm-65 9h1v1h-1zm-11 2h1v1h-1z'/%3E%3C/svg%3E") center/cover;margin:-8px -8px 12px;padding:14px 8px;border-bottom:1px solid #886752}
+.lv-gate-dialog-head>div{flex:1}
+.lv-gate-dialog-head .lv-key{width:32px;height:35px}
+.lv-gate-dialog-name{color:#f2e4dc;font-size:13px}
+.lv-gate-dialog-close{flex:none;min-width:44px;min-height:44px}
+.lv-gate-transition{border-radius:3px;text-align:center;background:linear-gradient(90deg,#141122,#241935 50%,#463028);box-shadow:inset 0 0 0 2px #110e1e}
+.lv-gate-transition small{font-size:12px;color:#e3d3ee}
+.lv-gate-transition strong{font:bold 32px/1.25 Georgia,serif}
+.lv-gate-transition .next strong{text-shadow:0 0 12px #ffd97855}
+.lv-gate-ledger .rowline{font-size:14px;padding:7px 3px}
+.lv-gate-dialog-note{font-size:13px;line-height:1.55;border-radius:2px}
+.lv-gate-dialog{max-height:85vh;max-height:85dvh;overflow-y:auto}
+.lv-gate-actions{margin-bottom:0}
+:is(.lv-gate,.lv-gate-dialog) button:focus-visible{outline:2px solid #ffdf99;outline-offset:2px}
+@media(max-width:360px){.lv-gate,.lv-gate-dialog{padding:10px}.lv-gate-step small{font-size:10px}.lv-gate-dialog-head{gap:5px}.lv-gate-dialog-head .lv-key{width:23px}.lv-gate-actions{grid-template-columns:1fr 1.6fr}.lv-gate-actions button{font-size:13px;padding:7px 4px}}
+@media(prefers-reduced-motion:no-preference){.lv-gate-dialog .next strong{animation:lvg-reveal .34s ease-out}@keyframes lvg-reveal{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){:is(.lv-gate,.lv-gate-dialog) *{transition:none!important;animation:none!important}}
+</style><script src="twimg.js?v=fa27f77045c7"></script>
 <script>window.TWI=window.TWI||{}</script>
 <script>(function(){var off=false;try{var q=new URLSearchParams(location.search).get('errbox');if(q==='0')localStorage.setItem('errbox_off','1');if(q==='1')localStorage.removeItem('errbox_off');off=localStorage.getItem('errbox_off')==='1'}catch(e){}if(off)return;var n=0;function show(m){try{if(n++>2)return;var d=document.getElementById('errbox13');if(!d){d=document.createElement('div');d.id='errbox13';d.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;background:#2a0a10;color:#ffd0d0;font:12px/1.4 monospace;padding:8px 10px;border:1px solid #ff6a6a;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent+=(d.textContent?'\n':'')+'⚠️ '+String(m).slice(0,400)+(window.GAME_VER?' · v'+window.GAME_VER:'')}catch(e){}}window.addEventListener('error',function(e){if(performance.now()>45000)return;var m=(e&&e.message)||'error';if(e&&e.filename)m+=' @'+(e.lineno||0)+':'+(e.colno||0);if(e&&e.error&&e.error.stack)m+='\n'+String(e.error.stack).split('\n').slice(0,3).join('\n');if(/Script error|ResizeObserver/i.test(m))return;show(m)});setTimeout(function(){try{if(window.__INJERR)show('inject: '+window.__INJERR.join(' | '))}catch(e){}},4000)})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a080b"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAIS0lEQVR4nFWWa4xdVRXH//+1z+vec+dOZ6ad6WOGoYK1tBSaNi0CVUAMBBAQMEogigqJIsEYlE9+QBM/Ek1M4JMJRqIREI1RRCxqIFChNPTFsy3QlpZ22pk7d+7zvPZefjh3xnp2crJPztl7rf9aZ639YyWMicEYXKCqkgQAgMBgrhBDKp1zSpTfONXyM4VCAUBVFbp0FygG+5fvVMuVBIUE4FEMICDJTjtLswIiBHwKAcGSHwSh0P/5CgpFRKR8FooRI5TSX0MK4FMyoKWaqxZ5ceNN66am6kWa56otdTloSJ8iKJdRKOWm5Z4APKCckktBAQxFwC7UObvJC9cYs96PNtJ8+ZtXHXj2rXdmDx8JcTjLjhb5OzYLxISkVZXFiKkOdCiUtUp9yVqp15Ap4KtuFn97tXapF/gi+7L+wSRFUaiyFscXethoorrv/7vTfCHtHSqyQIyn6oiBjXKoMo6GlhRgMSYT0DvC4cur3uFu9ud+5+LJyRcbjSNJUqPxguzmrZue233IK9JtfnhLZWjM+G/myTOd5ikiWLRRZpjg/ynwKSlwHvC9eNlEGCZ3X/Hkrn3/eu3weFRdw6CibEil8KNpe2Y2l/dtf8voaOyQtprfGRk/m/Yf7zSPn2tDVaGDHCz5vkrx4NBIN7F/XZv+9Ns3n9Ai2nd0wkSHjJ80Ol+589HZIn3p6R+cP77yUhfOdXq78qRFzDRO3xfUH4hHftFtnCYDVZAOIOgJhYChAKC6O+JlPvik6+zfnXv3/Ch+r1eT+m7h2Z5s3nLP5Z+/deZouuu8Fw80d1cNJuA9GI/8YWH+YJY/N5rcmcd31kZ/2WmAhGqZZFmsI+2q7vDCbUH10dbc+043D4UXvKvvSfA3ZxtJMFyZuP/uR0LfJ7zbtv0kMiOFiw86uytzD1103r23XTS8fuhXaevKqHZNEPVUBYPCk8WUM1b9an3skNqxkdFVqncE8auB25O5cYTD4cS37vpZtRJkmVPYKKhfv+2RyIytMPFLrYVd0+FDt2/dtfOT/Zl9vjN3U6U+BDiirFMh4JF91S1BuNLzf9OaC0VuqAz90+av9LrDUlgbffEL91592efSVIxImvW6SePC1Vesm/5SJ81W1Wu/feHw/d999oaRZYHwT732ELnVD3sKUQjpCWihPrAlrO7vLJxWO9eY21EbOVtkK8U4ZybHt3H+00//+jVQALz90c52MmPEy22+LJxK7YdTQTgn2EozCl47ef7ZTndTEL2apySh6jkoIT7cRi98PukkLtggzi/y9bb4mFKIzM4dfK3/u/OHd+S270sE62d51zfVZvpxHUUMz9fueIGaL5PgzsZs2+Gm6pCvTbcYIhIg2C2KZXHl4a9dNB4FL6u+DTjKGUUULk+KU85kYVjxgoCEiGdR0HVTUztN6TB4G/qGyHIvONbvOiJTtRx0QRk0WSD2/dlO9/EXDta98GNbzAKqWqWxaq2b76RnBJ6qA5SUzHZ9RtTeWmUPXKB8VGSe8eBIwBAR4EoDZQV4IrHnO8X8nPWsA+EDM0SBgcwTrZetWgIAndo0nzNSGNZOkgkcoQR9keWjxkF9ZV2pAAGx6gCk1s5liZDWaMPZaeMVAh8sNFPXWy6xtXm/mCcNwdym1MJQUtfKNRVYC06K1yn6919/8Xgtblk7w7IUIAQV8IiKiABTlVpS5FPGa7ezLLcUUdfwtAekzf6HhgHA1C5EpqJgrjkBoZ+ru8APksw9+tS7891+zTPeYucXhRowAfan/R1h5brRsffgqlnx9Vs3TE7V0jSJYBuuS+SN5AOnVqHO9h0yT7WqPQuX2GzEeCspB1wRSLrZeO/kaY7FJBMEXAa8lacrjLfzxPGG06bLfnzX9ul1y/s5RLvKKDbDYXbsbPJBZttOFyKadnGStmnzItd0ypmZItswOraa5pJ4eG/Wz0CqghAHdYoK+GaetlRvrcQ53N/b6RP3/bHxyikT2kTZzw/BdftkNz2Zu54RT/ITkWtEhd26feqxh+++puL/I+kUqt+oL58p8j1ZEpOOUIUAsFCfXIA+12vdODS2yTNX37DqeS+/sRLfFsWjtr+gOpMfsmJOtf5zqr3b6sIxt5Co1Jn+8JotW6+86o1JOe50ttlYJ+bp1lyPJOAUCuVQZVhIIQXM1H2/NrpW5Pd+95VmfgHk+jA6S75Z5E2YwlmBKEAFxYyIbgGMS5sb63/ZNXNJLXiguuyIKx7rNn2KU3VQAKxXl5V/tyFycEL1odpokrsnkoUcZD/dJEE9inb3umpChQNpAqNJvj0Kuv10r+afmhqaTYvrsmh16P+8PX+a8FWVUIVTx6HKcHmiETREBq4Fr/SiWLzPjo2tun1d80Qrne2v2LS8dazpZyz62dwH86u2r2k1k6HPjPkLaed4+6MDp15NGmesfUOcryixzKojKAotu4VCncKHngD2JN1mlrd9h4udP83pbcNH5mdf33di8pbRYy7pGBevD1esq0QbXD4NN8FWns84C0UElr6XOKdQTxfZj6SDihJ0FeMV1s3nvb1PHTy6p33ZtSuGI64e5+svvdvvJ+1mttD/pDOff/JM7/De1so11ZbLPQePtOp08SwbgEUcDZ3LpgAMuMFixHix5yXOVSFt2ryKwJF9eB6DArMVF+QIc0ZGMl+9BCeLlORBGeS29Ns6y2pYG+TgHDoyYBmxUpooxNHBiRGnCpJWQVgqSDiFwAMd1J7Dws65Abaoqogs4RhJCxVSFrlWCBUViqoKqVD6LIuIoBoAKHSJt125J0koPKeOpHW2VACiPCDsIsETKKACDmiQS1SoCghgoRhwHJwbMN2Sjv8C4yHUda2S7LIAAAAASUVORK5CYII="><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Summoner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="application-name" content="Summoner"><title>Survival Summoner: Pick Up!</title><script src="config.js"></script><script src="sb-shim.js?v=29201-online1"></script><script>/* PWR_OPT: พักลูป UI/เสียง (<=10วิ) และ AudioContext อัตโนมัติเมื่อพับจอ ลดอาการมือถือร้อน/แบตไหล/กระตุกบน iOS Safari · ปิด ?pwropt=0 */(function(){try{if(new URLSearchParams(location.search).get("pwropt")==="0")return}catch(e){}var _si=window.setInterval;window.setInterval=function(fn,ms){var args=Array.prototype.slice.call(arguments,2),d=+ms||0;if(typeof fn==="function"&&d>0&&d<=10000){return _si.call(window,function(){if(document.visibilityState==="hidden")return;return fn.apply(this,args)},ms)}return _si.apply(window,arguments)};document.addEventListener("visibilitychange",function(){try{var h=document.visibilityState==="hidden",acs=[window.AC,window.AU&&window.AU.ac];for(var i=0;i<acs.length;i++){var a=acs[i];if(!a||typeof a.suspend!=="function")continue;if(h&&a.state==="running")a.suspend().catch(function(){});else if(!h&&a.state==="suspended")a.resume().catch(function(){})}}catch(e){}})})();</script><script>
 window.IS_STAFF_UID=function(u){return !!u&&((!!window.GAME_OWNER_UID&&u===window.GAME_OWNER_UID)||(Array.isArray(window.GAME_ADMIN_UIDS)&&window.GAME_ADMIN_UIDS.includes(u)))};
@@ -1158,6 +1261,98 @@ A.fringe=(c,cv,key,cam,W,H,CY)=>{
 })(window.SSE62);
 
 </script>
+<style id="altar29204-css">
+/* Altar 2.92.04 — scoped, original ritual rules untouched. */
+.altar-ui{--alt-ink:#f2e6d0;--alt-muted:#afa1bf;--alt-gold:#d7b271;--alt-frame:#5f4b67;grid-column:1/-1;width:100%;min-width:0;color:var(--alt-ink);font-size:13px;line-height:1.5;isolation:isolate}
+.altar-ui *{box-sizing:border-box;min-width:0}.altar-ui .alt-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.altar-ui .alt-tab{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;font:700 12px/1.3 var(--fb,inherit);background:linear-gradient(180deg,#21192d,#12101c)!important;border:1px solid #51415d!important;border-radius:5px!important;clip-path:none!important;color:#d2c6e1;padding:6px 3px!important}
+.altar-ui .alt-tab svg{width:22px;height:22px;color:var(--ritual)}.altar-ui .alt-tab.is-active{background:linear-gradient(180deg,#39243f,#1c1428)!important;border-color:var(--ritual)!important;color:#fff2d9;box-shadow:inset 0 -2px var(--ritual),0 2px 12px #0008!important}.altar-ui .alt-tab small{color:var(--ritual)}
+.altar-ui .alt-screen{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.altar-ui .alt-header{position:relative;display:flex;align-items:center;gap:14px;padding:17px 14px;overflow:hidden;border:1px solid var(--alt-frame);border-top:2px solid var(--ritual);border-radius:6px;background:radial-gradient(ellipse at 10% 45%,#4b274b88,transparent 53%),linear-gradient(120deg,#26172b,#160f20 72%);box-shadow:inset 0 0 0 3px #15101b,inset 0 0 26px #0006}
+.altar-ui .alt-header:after{content:"";width:130px;height:130px;position:absolute;right:-65px;top:-60px;border:1px solid var(--ritual);transform:rotate(45deg);opacity:.14;box-shadow:0 0 0 9px #594663,0 0 0 16px #32263b;pointer-events:none}
+.altar-ui .alt-seal{flex:0 0 54px;display:grid;place-items:center;width:54px;height:54px;border:1px solid var(--ritual);transform:rotate(45deg);box-shadow:inset 0 0 0 4px #1c1325,0 0 20px #0006;background:radial-gradient(circle,#46304b,#18111e);color:var(--ritual);border-radius:5px}
+.altar-ui .alt-seal svg{width:27px;height:27px;transform:rotate(-45deg);filter:drop-shadow(0 0 4px var(--ritual))}
+.altar-ui .alt-header-copy{flex:1}.altar-ui .alt-header-copy>small,.altar-ui .alt-kicker{font-size:10px;letter-spacing:.07em;color:var(--ritual);font-weight:700}.altar-ui h2,.altar-ui h3,.altar-ui p{margin:0}.altar-ui h2{font-size:23px;color:#f4d69d;font-weight:800;line-height:1.3;margin:1px 0 3px}.altar-ui .alt-header p{font-size:12px;color:#d6c8dd;line-height:1.5}
+body .altar-ui .alt-panel.card{width:100%;margin:0!important;padding:12px!important;border:1px solid #614b66!important;border-radius:6px!important;background:linear-gradient(160deg,#221a2b,#150f1d 80%)!important;box-shadow:inset 0 0 0 3px #15101c,inset 0 1px #ca9cc22a,0 3px 12px #0005!important;clip-path:none!important;overflow:visible}
+.altar-ui .alt-step{display:flex;align-items:center;gap:10px;margin-bottom:11px;border-bottom:1px solid #72566c55;padding-bottom:8px}
+.altar-ui .alt-step-no{width:29px;height:29px;flex:none;display:grid;place-items:center;transform:rotate(-2deg);border:1px solid #8a6c69;background:linear-gradient(140deg,#392535,#221726);border-radius:4px;color:#e8c897;font-weight:800;letter-spacing:.02em}
+.altar-ui .alt-step h3{font-size:15px;font-weight:800;line-height:1.4;color:#eed1a0}.altar-ui .alt-step p{font-size:11px;color:var(--alt-muted)}
+.altar-ui .alt-select-label{display:grid;gap:5px;margin:0 0 10px}.altar-ui .alt-select-label>span{font-weight:700;color:#d4c0df;font-size:12px}.altar-ui select{width:100%!important;max-width:100%!important;padding:10px!important;min-height:43px;background:#130f1b!important;color:#f5e9d3!important;white-space:normal;border:1px solid #785c7f!important;border-radius:5px!important;font-size:13px}
+.altar-ui .alt-empty{border:1px dashed #66516a;border-radius:5px;padding:12px 8px;text-align:center;color:#b6a7c1;background:#100d18a0;font-size:12px}
+.altar-ui .alt-current{display:flex;align-items:center;gap:10px;border:1px solid var(--grade);border-left:3px solid var(--grade);background:linear-gradient(120deg,#36253c,#17111f);border-radius:5px;padding:8px;margin:8px 0 10px}
+.altar-ui .alt-portrait{position:relative;display:grid;place-items:center;width:66px;height:82px;flex:none;overflow:hidden;border:1px solid var(--grade);border-radius:4px;background:radial-gradient(ellipse at bottom,#6b426255,transparent 64%),#130f1b;box-shadow:inset 0 0 10px #0008}.altar-ui .alt-portrait canvas{display:block;width:62px;height:70px;object-fit:contain;image-rendering:pixelated}.altar-ui .alt-portrait>span{position:absolute;bottom:0;background:#100c17cb;padding:0 3px}.altar-ui .alt-current-copy{flex:1;overflow-wrap:anywhere}.altar-ui .alt-current-copy>strong{display:block;color:#fff0d9;font-size:17px;line-height:1.35;font-weight:800}.altar-ui .alt-current-copy>small{font-size:11px;color:#c0afc9}
+.altar-ui .alt-meta{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap;font-size:11px;color:#d4c5df;margin:3px 0}
+.altar-ui .alt-grade{display:inline-flex;align-items:center;line-height:1.3;padding:2px 6px;font-size:11px;font-weight:800;color:var(--grade);border:1px solid currentColor;border-radius:3px;background:#15101b}
+.altar-ui .alt-pill{padding:1px 5px;border-radius:3px;border:1px solid #66516d;color:#c8b8d4;background:#22182c;font-size:10px}.altar-ui .alt-locked{color:#f3c890;border-color:#896e42}.altar-ui .alt-stars{color:#eac36c;white-space:nowrap;letter-spacing:-.08em;font-size:12px}
+.altar-ui .alt-transition{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);align-items:center;gap:4px;margin:5px 0 11px}.altar-ui .alt-transition>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;border:1px solid #6c5270;border-radius:5px;background:#17111e;padding:9px 4px;min-height:65px;text-align:center}.altar-ui .alt-transition>div:last-of-type{border-color:var(--ritual);background:linear-gradient(150deg,#38263b,#1a1324)}.altar-ui .alt-transition>div>small:first-child{width:100%;font-size:11px;color:#b8a7c6}.altar-ui .alt-transition>div>small{font-size:11px;color:#b8a7c6}.altar-ui .alt-transition>div>b{font-size:15px;color:#f6dab3;line-height:1.25}.altar-ui .alt-transition>span{text-align:center;font-weight:900;font-size:26px;color:var(--ritual)}
+.altar-ui .alt-metrics{display:flex;gap:6px;margin:10px 0 6px;flex-wrap:wrap}.altar-ui .alt-metric{flex:1 1 76px;background:#140f1b;border:1px solid #54435d;border-radius:5px;text-align:center;padding:8px 3px;overflow-wrap:anywhere}.altar-ui .alt-metric small{display:block;font-size:10px;color:#bba8c8;line-height:1.3}.altar-ui .alt-metric b{font-size:16px;color:#f2d29f;line-height:1.35;display:block;margin-top:2px;font-variant-numeric:tabular-nums}.altar-ui .alt-metric.good b{color:#91e5d2}.altar-ui .alt-metric.danger b{color:#ff9b97}
+.altar-ui .alt-prob{padding:9px;border:1px solid #6c5167;border-radius:5px;background:#1b1422;margin:8px 0}.altar-ui .alt-prob>div:first-child,.altar-ui .alt-risk{display:flex;justify-content:space-between;align-items:center;color:#dbc9de;font-size:12px}.altar-ui .alt-prob strong{font-size:23px;color:#98e3ba;font-weight:900;line-height:1.1}.altar-ui .alt-risk{font-size:11px;color:#f2a7a8;margin-top:3px}.altar-ui .alt-track{height:9px;border-radius:3px;overflow:hidden;background:linear-gradient(90deg,#7b283d,#aa4559);box-shadow:inset 0 1px 3px #0008;margin:6px 0}.altar-ui .alt-track i{display:block;height:100%;background:linear-gradient(90deg,#4d9d86,#9beac1);box-shadow:0 0 9px #91e3c377}
+.altar-ui .alt-notice{display:flex;gap:7px;align-items:flex-start;border:1px solid #92525d;border-left:3px solid #e37d86;border-radius:4px;background:#351b2aaa;padding:8px;margin:8px 0;color:#f6b7bd}.altar-ui .alt-notice>span{flex:none;width:18px;height:18px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px}.altar-ui .alt-notice p{font-size:12px;line-height:1.5;overflow-wrap:anywhere}.altar-ui .alt-notice.good{border-color:#4b796f;border-left-color:#8ccfbc;color:#b0decf;background:#182e2d88}
+.altar-ui .alt-list{display:grid;gap:6px;max-height:340px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:1px 2px 2px 0;scrollbar-width:thin;scrollbar-color:#6f536f #1a1224}
+.altar-ui .alt-donor{position:relative;display:flex;align-items:center;gap:8px;min-height:67px;padding:8px 6px;border:1px solid #52405a;border-left:3px solid var(--grade);border-radius:5px;background:linear-gradient(110deg,#24192c,#17101f);cursor:pointer;overflow:hidden}
+.altar-ui .alt-donor.is-picked{border-color:var(--ritual);background:linear-gradient(115deg,#493043,#261b32);box-shadow:inset 0 0 0 1px var(--ritual)}.altar-ui .alt-donor.is-disabled{opacity:.58;cursor:not-allowed}
+.altar-ui .alt-donor input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.altar-ui .alt-checkbox{width:20px;height:20px;flex:none;border:1px solid #937e9c;border-radius:4px;background:#15101e;display:grid;place-items:center}.altar-ui .alt-donor input:checked+.alt-checkbox{background:var(--ritual);color:#16101e;border-color:var(--ritual)}.altar-ui .alt-donor input:checked+.alt-checkbox:after{content:"✓";font-weight:900;font-size:15px}.altar-ui .alt-donor input:focus-visible+.alt-checkbox{outline:3px solid #f1d8a2;outline-offset:2px}
+.altar-ui .alt-donor-main{flex:1;overflow-wrap:anywhere}.altar-ui .alt-donor-main strong{font-size:13px;line-height:1.4;font-weight:750;display:block;color:#f2e6d0}.altar-ui .alt-donor-main>small{display:block;font-size:10px;color:#a99bb8}.altar-ui .alt-donor-main>small.alt-team{color:#ffbd86}.altar-ui .alt-donor-value{max-width:37%;text-align:right;flex:none;overflow-wrap:anywhere}.altar-ui .alt-donor-value>b{display:block;font-size:14px;color:#8ed4ef;font-variant-numeric:tabular-nums;line-height:1.2}.altar-ui .alt-donor-value>small{display:block;font-size:10px;color:#bcafca}
+.altar-ui .alt-tools{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 9px}.altar-ui .alt-tools .btn{flex:1 1 auto;min-height:39px;font-size:11px;padding:6px;white-space:normal;line-height:1.35}
+.altar-ui .alt-cta,.altar-ui .alt-scroll,.altar-ui .alt-cancel{width:100%;min-height:44px;white-space:normal;line-height:1.35;font-size:13px;font-weight:800;border-radius:5px!important;clip-path:none!important;margin-top:10px;padding:9px 6px}
+.altar-ui .alt-cta{background:linear-gradient(180deg,#65404c,#321b2c)!important;border:1px solid var(--ritual)!important;box-shadow:inset 0 0 0 2px #1b1220!important;color:#fae4cc!important}.altar-ui .alt-cta.is-armed{background:linear-gradient(180deg,#9c374b,#56213a)!important;border-color:#ff9097!important}.altar-ui .alt-cta:disabled{opacity:.45;filter:saturate(.45)}.altar-ui .alt-scroll{background:linear-gradient(180deg,#456256,#1d302d)!important;border-color:#9ad8bb!important;color:#d9f9ea!important}
+.altar-ui .alt-rules{border-radius:5px;border:1px solid #5d4867;background:#160f1f;overflow:hidden}.altar-ui .alt-rules summary{padding:10px;color:#ddc2e1;cursor:pointer;font-weight:650}.altar-ui .alt-rules p{font-size:11px;color:#b8a7c2;margin:8px}.altar-ui .alt-grade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:5px;padding:0 8px}.altar-ui .alt-grade-grid>div{padding:4px;border:1px solid #5a4262;border-radius:4px;text-align:center;background:#24192d}.altar-ui .alt-grade-grid b{display:block;color:var(--grade,#f0cd83);font-size:11px}.altar-ui .alt-grade-grid span{font-size:11px;color:#d9cbe2}.altar-ui .alt-star-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.altar-ui .alt-cap{font-size:12px;color:#a7d4e8;text-align:center;padding:6px}
+.altar-ui .alt-gravecard{border:1px solid #655174;border-left:3px solid var(--grade);background:linear-gradient(130deg,#2b2336,#171320);padding:9px;border-radius:5px;margin-top:8px}.altar-ui .alt-gravehead{display:flex;align-items:center;gap:8px}.altar-ui .alt-gravehead>div:nth-child(2){flex:1;overflow-wrap:anywhere}.altar-ui .alt-gravehead strong{font-size:14px;color:#f0dfc9}.altar-ui .alt-gravehead>small{font-size:10px;flex:0 1 74px;text-align:right;color:#b8a8c6;overflow-wrap:anywhere}.altar-ui .alt-tomb{display:grid;place-items:center;flex:none;width:40px;height:48px;background:linear-gradient(150deg,#483758,#20182d);border:1px solid #8972a4;border-radius:15px 15px 3px 3px;color:#cdb9ee}.altar-ui .alt-tomb svg{width:24px;height:24px}.altar-ui .alt-current .alt-tomb{width:64px;height:76px}.altar-ui .alt-current .alt-tomb svg{width:36px;height:36px}.altar-ui .alt-graveinfo{font-size:11px;color:#cec1d9;margin-top:6px}.altar-ui .alt-gravecard .epi{margin:8px 0;padding:8px;border-color:#6c567b;background:#14101c}
+@media(min-width:780px){.altar-ui .alt-screen{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.altar-ui .alt-header{grid-column:1/-1}.altar-ui .alt-screen .alt-panel:last-child{grid-column:1/-1}.altar-ui .alt-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:430px}.altar-ui .alt-header-copy h2{font-size:26px}}
+@media(max-width:350px){.altar-ui .alt-tabs{gap:4px}.altar-ui .alt-tab{font-size:10.5px;min-height:60px}.altar-ui .alt-tab svg{width:20px;height:20px}.altar-ui .alt-header{gap:11px;padding:13px 10px}.altar-ui .alt-seal{width:43px;height:43px;flex-basis:43px}.altar-ui .alt-seal svg{width:23px;height:23px}.altar-ui .alt-header h2{font-size:20px}.altar-ui .alt-donor{gap:5px;padding:7px 4px}.altar-ui .alt-meta{gap:3px}.altar-ui .alt-donor-value>b{font-size:12px}.altar-ui .alt-metric b{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.altar-ui .alt-tab,.altar-ui .alt-cta,.altar-ui .alt-scroll,.altar-ui .alt-donor{transition:filter .15s ease,background-color .15s ease}.altar-ui button:not(:disabled):active,.altar-ui .alt-donor:not(.is-disabled):active{filter:brightness(1.16)}}
+@media(prefers-reduced-motion:reduce){.altar-ui *{animation:none!important;transition:none!important}}
+.altar-ui .alt-portrait-fallback{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:34px;height:42px;color:var(--grade);opacity:.65;pointer-events:none}
+.altar-ui canvas[data-hv-key]+.alt-portrait-fallback{display:none}
+
+/* Ritual panels • tokens are local to the altar */
+.altar-ui{--alt-ink:#fff1d5;--alt-muted:#cfc4d9;--alt-frame:#635473;--alt-gold:#f5d59f;line-height:1.55}
+.altar-ui .alt-tabs{gap:4px;margin:0 0 7px}
+.altar-ui .alt-tabs .alt-tab{min-height:68px;font:700 12px/1.4 var(--fb,sans-serif);color:#cfc4d9;border-radius:2px!important;background:linear-gradient(#292239,#161321)!important;box-shadow:inset 0 2px #4b3a51}
+.altar-ui .alt-tab svg{width:27px;height:27px}
+.altar-ui .alt-tabs .alt-tab.is-active{background:radial-gradient(ellipse at top,color-mix(in srgb,var(--ritual) 33%,#21172a),#201628)!important;box-shadow:inset 0 -3px var(--ritual),inset 0 1px #fff4!important;color:#fff6de}
+.altar-ui .alt-header{isolation:isolate;padding:12px 10px 12px 14px;gap:3px;min-height:111px;border-radius:2px;border-color:var(--ritual);background:linear-gradient(95deg,#161120 24%,#1b1326ec 47%,#180e2822 94%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60' preserveAspectRatio='xMaxYMid slice' shape-rendering='crispEdges'%3E%3Cdefs%3E%3CradialGradient id='n'%3E%3Cstop stop-color='%23d89dad'/%3E%3Cstop offset='.38' stop-color='%23824672'/%3E%3Cstop offset='1' stop-color='%2325223e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath fill='%231d1b34' d='M0 0h180v60H0z'/%3E%3Cellipse cx='122' cy='24' rx='83' ry='62' fill='url(%23n)'/%3E%3Cpath fill='%23f9dfae' d='M119 6h10v2h4v3h2v4h2v8h-2v4h-3v3h-4v1h-9v-1h-4v-3h-3v-5h-1v-7h2v-4h2V8h4z'/%3E%3Cpath fill='%23f5bb90' d='M111 19h11v2h-8v2h8v3h9v2h-15v-3h-4z'/%3E%3Cpath fill='%23e49796' d='M89 18h16v-2h8v2h5v1H89zm39 4h13v-2h8v3h-21z'/%3E%3Cpath fill='%23573956' d='M52 40l36-18 23 14 13-7 12 5 31-23 13 8v41H52z'/%3E%3Cpath fill='%23352643' d='M18 48l47-28 42 20 10-4 12 8 32-19 19 8v27H18z'/%3E%3Cg transform='translate(74 23)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(92 12)'%3E%3Cpath fill='%23161327' d='M0 0l-4 14h1v45h7V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l4 13H0z'/%3E%3Cpath fill='%230e1021' d='M-4 15h9v2h-9z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(101 27)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(113 32)'%3E%3Cpath fill='%23161327' d='M0 0l-2 14h1v45h3V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l2 13H0z'/%3E%3Cpath fill='%230e1021' d='M-2 15h5v2h-5z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(132 26)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(142 17)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(152 5)'%3E%3Cpath fill='%23161327' d='M0 0l-5 14h1v45h9V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l5 13H0z'/%3E%3Cpath fill='%230e1021' d='M-5 15h11v2h-11z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(166 13)'%3E%3Cpath fill='%23161327' d='M0 0l-4 14h1v45h7V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l4 13H0z'/%3E%3Cpath fill='%230e1021' d='M-4 15h9v2h-9z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(175 1)'%3E%3Cpath fill='%23161327' d='M0 0l-5 14h1v45h9V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l5 13H0z'/%3E%3Cpath fill='%230e1021' d='M-5 15h11v2h-11z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cpath fill='%23100e1c' d='M0 45h87v-4h12v4h10v4h15v-3h14v-5h14v-4h28v23H0z'/%3E%3Cpath fill='%23ac7083' d='M110 51h28v1h-28zm4 4h19v1h-19zm5 3h13v1h-13z'/%3E%3Cpath fill='%23ffe7aa' d='M85 7h1v1h-1zm79 3h1v1h-1zm-60 1h3v1h-3zm1-1h1v3h-1zm39-5h1v1h-1zm-65 9h1v1h-1zm-11 2h1v1h-1z'/%3E%3C/svg%3E") center/cover;box-shadow:inset 0 0 0 3px #120d20}
+.altar-ui .alt-header:after{inset:3px;transform:none;width:auto;height:auto;border:0;opacity:1;pointer-events:none;background:linear-gradient(var(--ritual) 0 0) top left/12px 2px,linear-gradient(var(--ritual) 0 0) top left/2px 12px,linear-gradient(var(--ritual) 0 0) bottom right/12px 2px,linear-gradient(var(--ritual) 0 0) bottom right/2px 12px;background-repeat:no-repeat}
+.altar-ui .alt-header-copy>small{letter-spacing:.035em;font-size:11px}
+.altar-ui .alt-header-copy h2{margin:2px 0;font-size:23px;color:#fff1cc;text-shadow:0 2px #120c1e}
+.altar-ui .alt-header p{margin:0;max-width:34ch;line-height:1.4;color:#e6d9ee;text-shadow:0 1px #140f1e}
+.altar-ui .alt-header .alt-seal{order:1;position:relative;flex:0 0 34%;max-width:132px;width:auto;height:99px;margin:-9px -4px -10px 0;border:none;transform:none;box-shadow:none;color:var(--ritual);background:radial-gradient(ellipse closest-side,#100d20 22%,transparent)}
+.altar-ui .alt-seal .alt-ward,.altar-ui .alt-seal .alt-glyph{position:absolute;transform:none;filter:none;inset:auto;width:100%;height:100%}
+.altar-ui .alt-seal .alt-glyph{height:54%;width:52%;top:12%;filter:drop-shadow(0 0 5px var(--ritual))}
+.altar-ui .alt-screen{gap:9px}
+body .altar-ui .alt-screen .alt-panel.card{background:linear-gradient(145deg,#251e34 0,#161321 70%)!important;border-color:#594962!important;border-radius:3px!important;box-shadow:inset 0 2px #ffffff0a,0 2px #090812!important;padding:11px!important}
+.altar-ui .alt-step{gap:10px;margin-bottom:9px;padding-bottom:7px;align-items:flex-start}
+.altar-ui .alt-step-no{width:32px;height:32px;transform:none;border-radius:2px;background:#141020;border-color:var(--ritual);color:var(--ritual);box-shadow:inset 0 0 0 3px #2c2036;font:bold 14px/1 Georgia,serif}
+.altar-ui .alt-step h3{color:#ffe5ae;font-size:16px}
+.altar-ui .alt-step p,.altar-ui .alt-select-label>span,.altar-ui .alt-metric small,.altar-ui .alt-transition small{font-size:12px}
+.altar-ui .alt-select-label select,.altar-ui .alt-tools select{max-width:100%;min-height:43px;color:#fff1d2;background-color:#100f1e;border:1px solid #796582;border-radius:3px;font-size:14px}
+.altar-ui .alt-current{background:linear-gradient(110deg,#33253b,#151120 65%);border-radius:3px;gap:11px;padding:9px}
+.altar-ui .alt-current-copy strong{font-size:17px;line-height:1.35}
+.altar-ui .alt-current-copy small,.altar-ui .alt-meta{font-size:12px}
+.altar-ui .alt-current .alt-portrait{border-radius:2px;background:radial-gradient(ellipse at bottom,#503352,#1c152c 70%);box-shadow:inset 0 0 0 3px #120e1c}
+.altar-ui :is(small,.alt-pill,.alt-cta) .alt-glyph{height:1.35em;width:1.35em;vertical-align:-.32em;margin-right:3px}
+.altar-ui .alt-transition{background:#120f1c;border-radius:3px}
+.altar-ui .alt-transition>div{overflow-wrap:anywhere}
+.altar-ui .alt-transition>div:last-child{color:var(--ritual)}
+.altar-ui .alt-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,78px),1fr));font-variant-numeric:tabular-nums}
+.altar-ui .alt-metric{padding:8px 4px;border-radius:2px;background:#110f1b}
+.altar-ui .alt-track{height:11px;border-radius:2px}
+.altar-ui .alt-track i{border-radius:0;background:repeating-linear-gradient(90deg,transparent 0 15px,#160f2840 15px 17px),linear-gradient(#daffed 10%,#69d6ba 18% 70%,#388183 71%)}
+.altar-ui .alt-notice{border-radius:2px;background:#381926;color:#ffd2ca}
+.altar-ui .alt-notice p{font-size:13px;line-height:1.55}
+.altar-ui .alt-rules summary{padding:10px;min-height:42px;color:#ffe0aa;cursor:pointer}
+.altar-ui .alt-donor,.altar-ui .alt-gravecard{border-radius:3px;box-shadow:inset 3px 0 var(--grade);padding-left:10px}
+.altar-ui .alt-donor.is-picked{background:#30273b;border-color:var(--ritual);box-shadow:inset 3px 0 var(--ritual),inset 0 0 18px #bb87cd12}
+.altar-ui .alt-gravehead{flex-wrap:wrap}
+.altar-ui .alt-gravehead>div:nth-child(2){flex:1 1 120px}
+.altar-ui button.btn{min-height:40px;white-space:normal;overflow-wrap:anywhere}
+.altar-ui button.alt-cta,.altar-ui button.alt-scroll{min-height:48px;border-radius:3px!important;line-height:1.45}
+.altar-ui button.alt-cta:not(.is-armed):enabled{background:linear-gradient(180deg,#ffffff1c,transparent 52%,#120e2344),color-mix(in srgb,var(--ritual) 38%,#170f24)!important;color:white;text-shadow:0 1px 2px #0d0919}
+.altar-ui :focus-visible,.altar-ui .alt-donor:focus-within{outline:2px solid #ffe9a4;outline-offset:-3px}
+@media(max-width:350px){.altar-ui .alt-tabs .alt-tab{font-size:11px;min-height:62px}.altar-ui .alt-header .alt-seal{flex-basis:30%}.altar-ui .alt-header-copy h2{font-size:20px}.altar-ui .alt-header-copy>small{letter-spacing:0}.altar-ui .alt-screen .alt-current{padding:7px}.altar-ui .alt-donor{gap:7px}.altar-ui .alt-meta{gap:4px}}
+
+</style>
 </head><body>
 <style>[hidden]{display:none!important}
 #gov{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 30%,#2a0a12,#06040a 75%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#gov .gob{max-width:420px;width:100%;text-align:center}#gov .card .row{padding:3px 0}
@@ -2045,7 +2240,7 @@ const iDesc=it=>B95.itemText(it)+(window.AX60.text(it)?'<span style="color:#9ae8
 const sTag=s=>`<span class="tag" style="background:${SGC[s.g]}">${SG[s.g]}</span>`,gT=h=>`<span class="tag" style="background:${GC[h.sg]}">${GR[h.sg]}</span>`,tagH=h=>`<span class="tag" style="background:${RC[h.r]}">${R[h.r]}</span> ${window.starTx?starTx(h):""} <span class="tag" style="background:#2e2440">Lv.${h.lv||1}</span>${window.ELB?ELB(h):""}`;
 function heroSkills(h){const n=[Math.random()<.5?0:1,1,1+(Math.random()<.5),2,2+(Math.random()<.5),3,3,3,4,4][h.r]||3;h.sks=[];for(let i=0;i<n;i++){const s=B95.skill(h.wp,h.cs);s.eq=i<3;h.sks.push(s)}}
 function mk(r){const _F=window.MKFORCE||{},sk=_F.sk&&SN[_F.sk]?_F.sk:wkey(SKW),wp=_F.wp&&WT[_F.wp]?_F.wp:sk==='healer'&&window.HLR2&&HLR2.on&&Math.random()<.6?'scepter':sk==='mage'||sk==='healer'?(Math.random()<.8?'staff':rnd(WTK)):sk==='scout'?(Math.random()<.7?'bow':rnd(WTK)):rnd(WTK);
-const h={id:S.id++,lv:1,xp:0,n:rnd(NM),r,o:r,tr:rnd(Object.keys(TR)),sk,sg:_F.sg!=null?_F.sg:rollG(r),m:.8+Math.random()*.4,loy:60,job:null,bx:false,pc:0,wp,wg:_F.wg!=null?_F.wg:rollG(r),cs:sk==='healer'?'support':sk==='mage'?'magic':rnd(CSK),sks:[],eqp:{w:null,a:null,c:null},st:{tw:0,wk:0,tr:0,kl:0,rb:0,mon:0,wed:0,stl:0},tt:[],ti:null,bt:S.time,look:genLook(),wv:Math.random()*3|0};heroSkills(h);return h}
+const h={id:S.id++,lv:1,xp:0,lvCap20:20,n:rnd(NM),r,o:r,tr:rnd(Object.keys(TR)),sk,sg:_F.sg!=null?_F.sg:rollG(r),m:.8+Math.random()*.4,loy:60,job:null,bx:false,pc:0,wp,wg:_F.wg!=null?_F.wg:rollG(r),cs:sk==='healer'?'support':sk==='mage'?'magic':rnd(CSK),sks:[],eqp:{w:null,a:null,c:null},st:{tw:0,wk:0,tr:0,kl:0,rb:0,mon:0,wed:0,stl:0},tt:[],ti:null,bt:S.time,look:genLook(),wv:Math.random()*3|0};heroSkills(h);return h}
 const act=()=>S.h.filter(h=>!h.bx&&!h.hub),box=()=>S.h.filter(h=>h.bx),cap=()=>5+Math.min(20,S.b.lobby)*3+Math.min(20,S.b.deco),bcap=()=>10+5*S.b.inn+3*Math.max(0,S.b.lobby-20)+2*Math.max(0,(S.b.deco||0)-20)+(window.LBX?LBX():0),canBox=()=>box().length<bcap();
 const itemOf=id=>id==null?null:(typeof id==='object'?id:S.inv.find(i=>i.id===id)),gear=(h,s)=>itemOf(h.eqp&&h.eqp[s]);
 window.BAL2=(()=>{let off=false;try{const q=new URLSearchParams(location.search).get('bal');if(q==='0')localStorage.setItem('bal_off','1');if(q==='1')localStorage.removeItem('bal_off');off=localStorage.getItem('bal_off')==='1'}catch(e){}return{on:!off,ek:off?.1:.05,rk:off?1:.5,ar:off?.4:.2}})();
@@ -2093,7 +2288,7 @@ if(r>=.45&&r<.8&&h.wg<6&&Math.random()<.75){h.wg++;log(`${WT[h.wp][1]} ${h.n} �
 return '+'+txp+' EXP'}
 // ================= สถานะเกม =================
 function newState(){return{gems:0,gold:0,food:0,water:0,ore:0,mat:0,ess:0,crys:0,fame:0,aw:0,al:0,slot:0,fled:[],thr:{inv:0,raid:0},tteam:[],dteam:[],ateam:[],wteam:[],b:{lobby:1,inn:1,store:1,restaurant:0,smith:0,train:0,mine:0,infirmary:0,altar:0,deco:0},h:[],id:1,iid:1,sid:1,inv:[],pot:{},ms:{},rec:[],grave:[],dead:0,seen:0,tower:0,time:START_T,gs:{pulls:0,sac:0,craft:0,rev:0,ld:START_T},mtu:['novice'],mt:'novice',log:['คุณคือ “มาสเตอร์” ผู้เรียกฮีโร่จากต่างโลก ฮีโร่ทุกคนรู้ดีว่าถ้าไร้ประโยชน์ ก็จะถูกจับสังเวย…','🗼 อาคารอื่นต้องปีนหอคอยเพื่อหาแร่ ไม้ ชิ้นส่วนมอนสเตอร์ และอุปกรณ์','🍞 ล็อบบี้แจกปันส่วนเสบียงพื้นฐานเล็กน้อยทุกวัน แต่ไม่พอเลี้ยงคนหมู่มาก'],t:Date.now()}}
-function migrate(){if(S.time==null)S.time=360;[...(S.h||[]),...(S.grave||[])].forEach(h=>{if(h.lv==null){h.lv=1;h.xp=0}if(h.sk==='miner')h.sk='mine';if(!h.tr||!Array.isArray(TR[h.tr])){const _ks=Object.keys(TR).filter(k=>Array.isArray(TR[k]));h.tr=_ks.length?rnd(_ks):'calm'}});if(S.crys==null)S.crys=0;S.thr=S.thr||{inv:0,raid:0};S.fled=S.fled||[];S.fled.forEach(x=>{if(x&&x.h&&(!x.h.tr||!Array.isArray(TR[x.h.tr]))){const _ks=Object.keys(TR).filter(k=>Array.isArray(TR[k]));x.h.tr=_ks.length?rnd(_ks):'calm'}});S.aw=S.aw||0;S.al=S.al||0;if(S.fame==null)S.fame=0;S.ateam=S.ateam||[];S.wteam=S.wteam||[];if(S.seen==null)S.seen=S.dead;S.iid=S.iid||1;S.sid=S.sid||1;skFix();S.inv=S.inv||[];S.pot=S.pot||{};S.ms=S.ms||{};S.rec=S.rec||[];if(S.b.train==null)S.b.train=0;['mine','infirmary','altar'].forEach(k=>{if(S.b[k]==null)S.b[k]=0});S.gs=S.gs||{pulls:0,sac:0,craft:0,ld:S.time};S.mtu=S.mtu||['novice'];S.mt=S.mt||'novice';
+function migrate(){if(S.time==null)S.time=360;[...(S.h||[]),...(S.grave||[])].forEach(h=>{if(h.lv==null){h.lv=1;h.xp=0}heroLvInit(h);if(h.sk==='miner')h.sk='mine';if(!h.tr||!Array.isArray(TR[h.tr])){const _ks=Object.keys(TR).filter(k=>Array.isArray(TR[k]));h.tr=_ks.length?rnd(_ks):'calm'}});if(S.crys==null)S.crys=0;S.thr=S.thr||{inv:0,raid:0};S.fled=S.fled||[];S.fled.forEach(x=>{if(x&&x.h)heroLvInit(x.h);if(x&&x.h&&(!x.h.tr||!Array.isArray(TR[x.h.tr]))){const _ks=Object.keys(TR).filter(k=>Array.isArray(TR[k]));x.h.tr=_ks.length?rnd(_ks):'calm'}});S.aw=S.aw||0;S.al=S.al||0;if(S.fame==null)S.fame=0;S.ateam=S.ateam||[];S.wteam=S.wteam||[];if(S.seen==null)S.seen=S.dead;S.iid=S.iid||1;S.sid=S.sid||1;skFix();S.inv=S.inv||[];S.pot=S.pot||{};S.ms=S.ms||{};S.rec=S.rec||[];if(S.b.train==null)S.b.train=0;['mine','infirmary','altar'].forEach(k=>{if(S.b[k]==null)S.b[k]=0});S.gs=S.gs||{pulls:0,sac:0,craft:0,ld:S.time};S.mtu=S.mtu||['novice'];S.mt=S.mt||'novice';
 S.h.forEach(h=>{if(h.sg==null)h.sg=rollG(0);if(h.bx==null)h.bx=false;h.pc=h.pc||0;if(!SN[h.sk])h.sk='none';if(!h.wp){h.wp=rnd(WTK);h.wg=rollG(h.r);h.cs=rnd(CSK);heroSkills(h)}h.eqp=h.eqp||{w:null,a:null,c:null};h.sks=h.sks||[];h.st=h.st||{tw:0,wk:0,tr:0,kl:0,rb:0,mon:0,wed:0,stl:0};h.tt=h.tt||[];if(h.ti===undefined)h.ti=null;if(h.bt==null)h.bt=S.time});
 if(!S.wx||!WX[S.wx]){S.wx='clear';S.wxU=S.time+240;S.wxN=pickWx()}
 S.grave=S.grave||[];S.ess=S.ess||0;S.tteam=S.tteam||[];S.dteam=S.dteam||[];S.h.forEach(h=>{h.fx=h.fx||[]});S.gs.rev=S.gs.rev||0;S.h.forEach(h=>{if(h.wv==null)h.wv=Math.random()*3|0;if(!h.look)h.look=genLook();if(!h.look.ey){h.look.ey=rnd(EYT);h.look.mo=rnd(MOU);h.look.mk=rnd(MRK)}});S.grave.forEach(h=>{if(!h.look)h.look=genLook()})}
@@ -2283,7 +2478,7 @@ return{ti:'🙏 ขอโอกาสพิสูจน์ตัวเอง',tx
 ['ส่งเข้าคลังฮีโร่',()=>{toBox(h);return `${h.n} ถูกส่งไปพักในคลัง`},null,canBox],
 ['ให้ไปลุยหอคอยคนเดียว',()=>{if(fg(h)>=en(Math.max(1,TWQ()))*.4){L(h,15);gainXp(h,XPd());return `${h.n} รอดกลับมาพร้อม ${gain({gold:40,mat:2})}`}kill(h);return `${h.n} ไม่ได้กลับมาจากหอคอย`}],
 ['ให้รับใช้ฮีโร่คนอื่น',()=>{L(h,-10);spread(2,h);return `${h.n} กลายเป็นคนรับใช้ ทุกคนสบายขึ้น`}],
-[`เป็นเครื่องสังเวยให้ฮีโร่อื่น ☠️ (สุ่มผู้รับ 1 ตน · ผู้รับได้ EXP 25–400 ตามความภักดี · ผู้รับเสี่ยงตาย 5–25%)`,()=>{const pc=Math.round(2+18*h.r/7);kill(h);spread(-4);const P=act().filter(x=>x!==h),t=P.length?rnd(P):null;let x='';if(t){const dr=t.r>h.r?Math.max(5,25-20*(t.r-h.r)/7):25;if(Math.random()*100<dr){kill(t);x=` · พิธีกรรมย้อนกลับ! ${t.n} รับพลังไม่ไหวและเสียชีวิตตามไปด้วย (โอกาส ${Math.round(dr)}%)`}else{const xp=evXP(t);gainXp(t,xp);x=` · พลังไหลเข้าสู่ ${t.n} ได้ ${xp} EXP`}}else x=' แต่ไม่มีใครรับพลัง';return `${h.n} ถูกสังเวย${x}`}]]}}},
+[`เป็นเครื่องสังเวยให้ฮีโร่อื่น ☠️ (สุ่มผู้รับ 1 ตน · ผู้รับได้ EXP 25–400 ตามความภักดี · ผู้รับเสี่ยงตาย 5–25%)`,()=>{const P=act().filter(x=>x!==h&&heroLvLevel(x)<heroLvCap(x));if(!P.length)return 'ไม่มีฮีโร่ที่รับ EXP ได้ จึงไม่ได้ทำพิธีบูชายัญ';const pc=Math.round(2+18*h.r/7),t=rnd(P);kill(h);spread(-4);let x='';if(t){const dr=t.r>h.r?Math.max(5,25-20*(t.r-h.r)/7):25;if(Math.random()*100<dr){kill(t);x=` · พิธีกรรมย้อนกลับ! ${t.n} รับพลังไม่ไหวและเสียชีวิตตามไปด้วย (โอกาส ${Math.round(dr)}%)`}else{const xp=evXP(t);gainXp(t,xp);x=` · พลังไหลเข้าสู่ ${t.n} ได้ ${xp} EXP`}}else x=' แต่ไม่มีใครรับพลัง';return `${h.n} ถูกสังเวย${x}`}]]}}},
 {k:'class',w:A=>A.some(h=>h.r>=3)&&A.some(h=>h.r<=1)?1:0,f:A=>{const hi=A.filter(h=>h.r>=3),lo=A.filter(h=>h.r<=1),a=rnd(hi);
 return{ti:'👑 แบ่งชนชั้น',tx:`${nm(a)} เรียกร้องให้ฮีโร่ระดับต่ำต้องรับใช้ฮีโร่ระดับสูง`,hs:[a],ch:[
 ['อนุญาต',()=>{hi.forEach(h=>L(h,10));lo.forEach(h=>L(h,-12));return 'ระดับสูงพอใจ ระดับต่ำเริ่มแค้น'}],['ทุกคนเท่าเทียมกัน',()=>{lo.forEach(h=>L(h,10));hi.forEach(h=>L(h,-8));return 'ระดับต่ำซาบซึ้ง ระดับสูงไม่พอใจ'}],
@@ -2343,7 +2538,7 @@ const it=addItem(genItem(k,Math.floor(lv/2)+Math.floor(sm/2)+Math.round(window.H
 function sacCalc(){const t=S.h.find(h=>h.id===sel.t);if(!t||t.r>=R.length-1)return null;const f=S.h.filter(h=>sel.f.includes(h.id)&&h!==t),v=f.reduce((s,h)=>s+2**h.r*(1+((h.lv||1)-1)/99),0),nx=t.r+1,mul=nx>=6?.25+.75*Math.min(1,t.o/6):1;return{t,f,nx,ready:(t.lv||1)>=LVMAX&&(t.star||1)>=5,p:Math.min(.95,Math.max(.03,(.85-.09*t.r)*mul+Math.min(.4,v/(3*2**(t.r+1)))+.03*(S.b.altar||0)+mtb('sac')/100)),d:t.r>=3?.25+.08*(t.r-3):0}}
 function tg(id){sel.f=sel.f.includes(id)?sel.f.filter(x=>x!==id):[...sel.f,id];refresh()}
 function doSac(){const c=sacCalc();if(!c||!c.f.length||!c.ready)return;if((window.w3Busy&&w3Busy(c.t))||c.f.some(h=>window.w3Busy&&w3Busy(h)))return toast('🌀 มีฮีโร่กำลังทำงานในมิติวาร์ป ใช้สังเวยไม่ได้');if(!sacArm){sacArm=1;refresh();return}sacArm=0;const t=c.t;c.f.forEach(freeGear);S.gs.sac+=c.f.length;S.h=S.h.filter(h=>!c.f.includes(h));sel.f=[];let m;
-if(Math.random()<c.p){t.r=c.nx;t.lv=1;t.xp=0;t.star=1;t.spb=0;try{PMFIX()}catch(e){}L(t,10);t.st.rb++;m=`✨ พิธีเกิดใหม่สำเร็จ! ${t.n} กลายเป็น [${R[t.r]}] Lv.1 ใช้ค่ากำเนิดของเกรดใหม่ พลังรวมอาจลดลงชั่วคราว (ดาวรีเซ็ตเป็น 1★)`}else{kill(t,'rebirth');sel.t=0;m=`💀 พิธีเกิดใหม่ล้มเหลว… ${t.n} สูญเสียสติจนคลั่งและตายถาวร`}chkTitles();log(m);toast(m);save();refresh()}
+if(Math.random()<c.p){t.r=c.nx;t.lv=1;t.xp=0;t.lvCap20=20;t.star=1;t.spb=0;try{PMFIX()}catch(e){}L(t,10);t.st.rb++;m=`✨ พิธีเกิดใหม่สำเร็จ! ${t.n} กลายเป็น [${R[t.r]}] Lv.1 ใช้ค่ากำเนิดของเกรดใหม่ พลังรวมอาจลดลงชั่วคราว (ดาวรีเซ็ตเป็น 1★)`}else{kill(t,'rebirth');sel.t=0;m=`💀 พิธีเกิดใหม่ล้มเหลว… ${t.n} สูญเสียสติจนคลั่งและตายถาวร`}chkTitles();log(m);toast(m);save();refresh()}
 const team=()=>pickTeam(S.tteam),en=f=>Math.round(enT(f)/(1+.25*twTier(f)));
 function tMods(tm){let buff=1,heal=1;for(const h of tm){if(h.cs==='support')buff+=.05;for(const s of h.sks)if(s.eq){if(s.t==='buff')buff+=.03*(s.g+1);if(s.t==='heal')heal*=1-.06*(s.g+1)}}return{buff,heal:Math.max(.15,heal)}}
 const tPow=tm=>window.TBS&&TBS.on&&TBS.pow?TBS.pow(tm):tm.reduce((s,h)=>s+tpw(h),0)*(W().tw||1)*tMods(tm).buff;
@@ -2389,11 +2584,65 @@ if(isub==='book'){const I=S.inv.filter(i=>i.k==='b').sort((a,b)=>b.sk.g-a.sk.g);
 return o+(window.bkBoxHTML?bkBoxHTML():'')+`<div class="card lg">คัมภีร์ให้ฮีโร่เรียนรู้สกิลทันที (สูงสุด 6 สกิลต่อคน ใส่ได้ 5) · <b>เรียนได้เฉพาะสกิลสายเดียวกับความถนัดอาวุธ</b> · สกิลจะทำงานเมื่อถืออาวุธชนิดนั้นอยู่ (สายปืนต้องตรงชนิดปืน) · เกรดสูงกว่าแรงกว่าเสมอ · ได้จากหอคอยทุก 10 ชั้นและเหตุการณ์<div style="margin-top:6px"><button class="btn g s" onclick="SKDEX()">📖 สารานุกรมสกิลทุกสาย (${(()=>{try{return Object.values(SK170.BYP).reduce((a,L)=>a+L.length,0)}catch(e){return'ทุก'}})()} สกิล)</button></div></div>`+(I.map(b=>{const s=b.sk;return`<div class="card"><div class="row"><span>📕 <b>${s.n}</b> ${sTag(s)}${window.SKREQ?SKREQ(null,s):''}</span><small class="lg">${window.SKLBL?SKLBL(null,s):(s.wt==='any'?'ทุกอาวุธ':WT[s.wt][1]+' '+WT[s.wt][0])}</small></div><div class="lg">${sDesc(s)}</div><div class="row" style="margin-top:6px"><select onchange="if(this.value)learn(${b.id},+this.value)"><option value="">ให้ฮีโร่เรียนรู้…</option>${heroOpts(h=>h.sks.length<6&&(!window.SKCAN||SKCAN(h,s)),h=>window.SKOK&&s.ck&&!SKOK(h,{...s})?(window.SKHELD?' ✗ ถือ '+SKHELD(h)+' อยู่':' (ยังไม่ได้ถืออาวุธชนิดนี้)'):' ★ตรงสาย ใช้ได้เลย')}</select><button class="btn g s" onclick="bkSell(${b.id})">ขาย (+${fmtN(bkSellP(b))}🪙)</button><button class="btn g s" onclick="bkDis(${b.id})">ย่อย (+${bkFragN(b)}🧩)</button></div></div>`}).join('')||'<div class="card lg">ยังไม่มีคัมภีร์สกิล</div>')}
 if(isub==='pot')return o+Object.keys(POT).filter(k=>!(window.CHK&&CHK(k))||S.pot[k]>0).map(k=>`<div class="card"><div class="row"><span>${POT[k][0]} <b>${POT[k][1]}</b> ×${S.pot[k]||0}</span></div><div class="lg">${POT[k][2]}</div>${window.CHK&&CHK(k)?`<div class="row" style="gap:6px;margin-top:6px"><button class="btn s" onclick="chOpen('${k}')">เปิด 1 หีบ</button>${S.pot[k]>1?`<button class="btn g s" onclick="chOpen('${k}',1)">เปิดทั้งหมด ×${S.pot[k]}</button>`:''}</div>`:''}${!(window.CHK&&CHK(k))&&k!=='ticket'&&k!=='wticket'&&k!=='revive'&&S.pot[k]>0?`<select style="margin-top:6px" onchange="if(this.value){const v=+this.value;this.value='';usePot('${k}',v)}"><option value="">ใช้กับฮีโร่…</option>${heroOpts(()=>true)}</select>`:''}</div>`).join('')+`<div class="card lg">ได้จากหอคอย (ทุก 25 ชั้นแน่นอน) ดรอปจากมอนสเตอร์ ของขวัญจากฮีโร่ และซื้อจากพ่อค้าเร่หรือตลาดมืด</div>`;
 return vForge(o)+oreConvCard()}
-function vSacR(){const H=[...S.h].sort((a,b)=>b.r-a.r||(b.lv||1)-(a.lv||1)),T=H.filter(h=>h.r<R.length-1&&(h.lv||1)>=LVMAX&&(h.star||1)>=5),bx=h=>h.bx?'📦 ':'';if(sel.t&&!T.some(h=>h.id===sel.t)){sel.t=0;sacArm=0}const c=sacCalc();
-return`<div class="card"><b>🩸 พิธีเกิดใหม่</b><p class="lg">ฮีโร่ที่ถึง <b>Lv.${LVMAX}</b> และ <b>5★</b> (ผสานฮีโร่) เท่านั้นที่ประกอบพิธีได้ · สำเร็จแล้วดาวรีเซ็ตเป็น 1★ เลือกเครื่องสังเวย (ตายถาวรเสมอ อุปกรณ์จะกลับเข้าคลัง) ใช้ฮีโร่จากคลัง 📦 ได้ · สำเร็จ: ขึ้นเกรดและกลับเป็น Lv.1 พลังอาจลดลงจนกว่าจะฝึกใหม่ · <b style="color:var(--bad)">ล้มเหลว: สูญเสียสติจนคลั่งและตายถาวร</b></p><select onchange="sel.t=+this.value;sel.f=sel.f.filter(x=>x!==sel.t);sacArm=0;refresh()"><option value="0">${T.length?'— เลือกเป้าหมาย —':`— ยังไม่มีฮีโร่ Lv.${LVMAX} 5★ ที่พร้อม —`}</option>${T.map(h=>`<option value="${h.id}" ${h.id===sel.t?'selected':''}>${bx(h)}${h.n} [${R[h.r]}] Lv.${h.lv||1} ✦ พร้อม · ${h.star||1}★ · ${SN[h.sk]} ${GR[h.sg]}</option>`).join('')}</select>
-${c?`<div style="margin:8px 0">${xpBar(c.t)}</div><p>${R[c.t.r]} Lv.${c.t.lv||1} → <b style="color:${RC[c.nx]}">${R[c.nx]} Lv.1</b><br>${c.ready?`โอกาสสำเร็จ <b>${(c.p*100).toFixed(0)}%</b> · ล้มเหลว <b style="color:var(--bad)">${(100-c.p*100).toFixed(0)}% คลั่งและตาย</b>`:`<span style="color:var(--bad)">ยังไม่พร้อม — ต้องถึง Lv.${LVMAX} และ 5★ ก่อน (ตอนนี้ Lv.${c.t.lv||1} · ${c.t.star||1}★)</span>`}</p>`:''}
-<div style="max-height:300px;overflow:auto">${H.filter(h=>h.id!==sel.t).map(h=>`<label class="row" style="padding:4px 0"><span><input type="checkbox" ${sel.f.includes(h.id)?'checked':''} ${h.lk?'disabled':''} onchange="sacArm=0;tg(${h.id})"> ${HTAG(h)}${h.n} <span style="color:${RC[h.r]}">${R[h.r]}</span> <small class="lg">Lv.${h.lv||1}</small> <small style="color:${GC[h.sg]}">${SN[h.sk]} ${GR[h.sg]}</small></span></label>`).join('')}</div>
-<button class="btn r" style="width:100%;margin-top:8px" onclick="doSac()" ${c&&c.f.length&&c.ready?'':'disabled'}>${sacArm&&c&&c.ready?'⚠️ ยืนยัน — ล้มเหลวแล้วฮีโร่จะตายถาวร':'ประกอบพิธีเกิดใหม่ ☠️'}</button></div>`}
+const ALT29204=(()=>{
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+ const ink={sac:'#e57a88',feed:'#8ed4ef',merge:'#f0cd83',grave:'#b7a3df'};
+ const title={sac:'พิธีเกิดใหม่',feed:'บูชายัญ EXP',merge:'ผสานดาว',grave:'สุสาน'};
+ // Pixel reliquaries. Single static SVG for each ritual, including the small tab version.
+ const relic={
+ sac:['#791e40','#e94161','#ff9293','M6 8h20v6h-2v4h-4v2h-2v5h5v3H9v-3h5v-5h-2v-2H8v-4H6z','M8 11h16v3h-2v3h-4v2h-4v-2h-4v-3H8zM15 1h2v3h2v4h-6V4h2z','M6 8h20v2H6zm3 17h14v2H9zm3-13h2v4h-2zm3-7h2v2h-2z'],
+ feed:['#224f97','#4ab9f4','#b5f8ff','M15 2h4v5h3v5h3V9h2v12h-2v4h-4v3H11v-2H7v-4H5v-8h3v-4h2v5h2V9h3z','M15 8h2v4h3v5h3v5h-3v4h-9v-3H9v-6h3v2h2v-6h1z','M16 16h2v4h2v4h-2v2h-4v-2h-2v-3h3v-3h1z'],
+ merge:['#88481f','#f4a540','#fff09d','M14 1h4v5h2v4h5v2h6v3h-5v3h-4v4h2v7h-4v-2h-4v-2h-3v2H9v2H6v-6h2v-5H5v-3H1v-3h6v-2h5V6h2z','M15 4h2v5h2v4h8v2h-6v3h-3v3h-4v2h-3v2H9v-5h3v-3H9v-2H5v-2h8V9h2z','M15 5h2v8h5v2h-4v2h-2v4h-2v-6H9v-2h6z'],
+ grave:['#41386b','#9482d0','#dfcbff','M5 27h3V9h2V5h3V3h6v2h3v4h2v18h3v3H5z','M10 25V9h2V7h3V5h3v2h3v3h1v15zM6 27h20v2H6z','M15 8h2v4h4v2h-4v8h-2v-8h-4v-2h4zM9 27h7v1H9z'],
+ lock:['#79411d','#dba755','#ffe4a1','M7 14h3V7h3V4h6v3h3v7h3v13H7zM13 14h6V8h-6z','M8 15h16v10H8z','M8 15h16v2H8zM11 8h2v6h-2zM14 18h4v3h-1v2h-2v-2h-1z'],
+ weapon:['#5e5079','#b2abda','#ffefb0','M3 26h3v-4h3v-4H6v-3h5L23 3h6v6L17 21v5h-3v-3h-4v3H7v3H3z','M11 17L24 4h4v4L15 21z','M11 17L24 4h3L13 18zM6 15h3l8 8v3z'],
+ risk:['#843449','#f2646a','#ffe6b0','M4 6h4V3h16v3h4v14h-5v7H9v-7H4z','M6 8h3V5h14v3h3v10h-5v7H11v-7H6z','M9 10h5v5H9zm9 0h5v5h-5zm-3 7h2v3h-2z']
+ };
+ function icon(k){
+  const [d,m,l,a,b,c]=relic[k]||relic.merge;
+  return '<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true" class="alt-glyph"><path fill-rule="evenodd" stroke="#100c1d" stroke-width="2" fill="'+d+'" d="'+a+'"/><path fill="'+m+'" d="'+b+'"/><path fill="'+l+'" d="'+c+'"/></svg>'
+ }
+ const ward='<svg class="alt-ward" aria-hidden="true" viewBox="0 0 108 96" shape-rendering="crispEdges"><path stroke="currentColor" fill="none" opacity=".6" d="M54 3 90 39 54 75 18 39ZM54 10 83 39 54 68 25 39Z"/><path fill="#121020" d="M7 96V84h10v-7h16V65h-4v-5h50v5h-4v12h17v7h10v12z"/><path fill="#725275" d="M30 61h48v3H30zm6 6h36v3H36zM19 78h70v3H19zM8 85h93v3H8z"/><path fill="currentColor" d="M33 60h42v2H33zm18 7h6v4h-6zm-15 11h36v1H36zm5 7h25v1H41zM10 38h6v2h-6zm2-2h2v6h-2zm79-15h6v2h-6zm2-2h2v6h-2z"/><path fill="#d3ac78" d="M20 66h4v10h-4zm64 0h4v10h-4z"/><path fill="#ffdf95" d="M20 61h4v4h-4zm1-3h2v4h-2zm63 3h4v4h-4zm1-3h2v4h-2z"/></svg>';
+ const level=h=>h.lv||1, star=h=>h.star||1;
+ const badge=h=>'<span class="alt-grade" style="--grade:'+esc(RC[h.r]||'#d5c6ad')+'">'+esc(R[h.r])+'</span>';
+ const stars=h=>'<span class="alt-stars" aria-label="'+star(h)+' ดาว">'+('★'.repeat(Math.max(1,Math.min(5,star(h)))))+'</span>';
+ const lock=h=>h.lk?'<span class="alt-pill alt-locked">' + icon('lock') + 'ล็อก</span>':'';
+ const where=h=>'<span class="alt-pill">'+(h.bx?'คลังฮีโร่':'ประจำการ')+'</span>';
+ const status=h=>typeof HTAG==='function'?HTAG(h).replace(/🔒/g,icon('lock')).replace(/📦/g,icon('grave')).replace(/🏰/g,icon('merge')):where(h)+lock(h);
+ const weapon=h=>icon(h.wp==='staff'?'feed':'weapon')+' '+esc((WT[h.wp]||[])[0]||'');
+ const tabs=()=>'<div class="seg alt-tabs" aria-label="พิธีทั้งหมด">'+['sac','feed','merge','grave'].map(k=>'<button type="button" class="btn alt-tab '+(ssub===k?'is-active':'g')+'" style="--ritual:'+ink[k]+'" aria-pressed="'+(ssub===k)+'" onclick="ssub=\''+k+'\';'+(k==='feed'?'feedArm=0;':k==='merge'?'MG.arm=0;':'')+'refresh()">'+icon(k)+'<span>'+title[k]+(k==='grave'?' <small>'+S.grave.length+'</small>':'')+'</span></button>').join('')+'</div>';
+ function header(k,eyebrow,desc){return '<header class="alt-header" style="--ritual:'+ink[k]+'"><div class="alt-seal">'+ward+icon(k)+'</div><div class="alt-header-copy"><small>'+esc(eyebrow)+'</small><h2>'+title[k]+'</h2><p>'+esc(desc)+'</p></div></header>'}
+ function step(n,heading,sub){return '<div class="alt-step"><span class="alt-step-no">'+n+'</span><div><h3>'+esc(heading)+'</h3>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div></div>'}
+ function section(arr){return '<section class="card alt-panel">'+arr.join('')+'</section>'}
+ function target(h,extra='',dead=false){if(!h)return '';return '<div class="alt-current" style="--grade:'+esc(RC[h.r]||'#d5c6ad')+'">'+(dead?'<div class="alt-portrait alt-tomb">'+icon('grave')+'</div>':'<div class="alt-portrait"><canvas class="hv-cv" data-hid="'+Number(h.id)+'" width="90" height="108"></canvas><svg class="alt-portrait-fallback" aria-hidden="true" viewBox="0 0 36 44" fill="none" stroke="currentColor"><path d="M18 3 30 8v14c0 8-7 15-12 19C12 37 6 30 6 22V8Z"/><path d="M18 10v20m-7-7h14m-9-13 2-3 2 3"/><circle cx="18" cy="22" r="11" opacity=".35"/></svg><span>'+stars(h)+'</span></div>')+'<div class="alt-current-copy"><div class="alt-kicker">'+(dead?'ผู้ล่วงลับ':'ฮีโร่เป้าหมาย')+'</div><strong>'+esc(h.n)+'</strong><div class="alt-meta">'+badge(h)+(dead?stars(h):'')+'<span>Lv.'+level(h)+'</span>'+(dead?'':status(h))+'</div><small>'+weapon(h)+'</small>'+extra+'</div></div>'}
+ function transition(a,b,l1,l2){return '<div class="alt-transition"><div><small>'+esc(l1)+'</small>'+a+'</div><span aria-hidden="true">›</span><div><small>'+esc(l2)+'</small>'+b+'</div></div>'}
+ function metric(v,l,tone=''){return '<div class="alt-metric '+tone+'"><small>'+esc(l)+'</small><b>'+esc(v)+'</b></div>'}
+ function progress(p){const n=Math.max(0,Math.min(100,Number(p)||0));return '<div class="alt-prob"><div><span>โอกาสสำเร็จ</span><strong>'+Math.round(n)+'%</strong></div><div class="alt-track" role="meter" aria-label="โอกาสสำเร็จ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(n)+'"><i style="width:'+n+'%"></i></div><div class="alt-risk"><span>ล้มเหลว</span><b>'+Math.round(100-n)+'%</b></div></div>'}
+ function notice(text,tone='risk'){return '<div class="alt-notice '+tone+'"><span aria-hidden="true">'+(tone==='good'?'✦':'!')+'</span><p>'+esc(text)+'</p></div>'}
+ function row(h,checked,disabled,on,right='',extra=''){return '<label class="alt-donor '+(checked?'is-picked ':'')+(disabled?'is-disabled':'')+'" style="--grade:'+esc(RC[h.r]||'#b5a792')+'"><input type="checkbox" '+(checked?'checked ':'')+(disabled?'disabled ':'')+'onchange="'+on+'"><span class="alt-checkbox" aria-hidden="true"></span><div class="alt-donor-main"><strong>'+esc(h.n)+'</strong><div class="alt-meta">'+badge(h)+stars(h)+'<span>Lv.'+level(h)+'</span>'+status(h)+'</div>'+extra+'</div>'+(right?'<div class="alt-donor-value">'+right+'</div>':'')+'</label>'}
+ function list(rows,empty='ไม่มีฮีโร่ที่ตรงเงื่อนไข'){return '<div class="alt-list">'+(rows||'<div class="alt-empty">'+esc(empty)+'</div>')+'</div>'}
+ function cta(label,fn,disabled,armed=false){return '<button type="button" class="btn alt-cta '+(armed?'r is-armed':'')+'" onclick="'+fn+'" '+(disabled?'disabled':'')+'>'+(/☠/.test(label)?icon('risk'):'')+esc(label.replace(/☠️?/g,'').trim())+'</button>'}
+ function select(hs,id,change,label,extra=()=>'',empty=''){return '<label class="alt-select-label"><span>'+esc(label)+'</span><select onchange="'+change+'"><option value="0">'+esc(!hs.length&&empty?empty:'— เลือกฮีโร่ —')+'</option>'+hs.map(h=>'<option value="'+Number(h.id)+'" '+(h.id===id?'selected':'')+'>'+esc((h.bx?'[คลัง] ':'')+h.n+' ['+R[h.r]+'] Lv.'+level(h)+' · '+star(h)+'★'+extra(h))+'</option>').join('')+'</select></label>'}
+ function wrap(k,body){return '<div class="alt-screen alt-'+k+'" style="--ritual:'+ink[k]+'">'+body+'</div>'}
+ let last=null,queued=false;
+ function draw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{const p=$('pn'),w=p?.querySelector('.altar-ui');if(!w){last=null;return}if(window.HV63)window.HV63.draw(p);const mode=ssub,m=mode==='sac'?sel:mode==='feed'?fsel:mode==='merge'?window.MG:rsel,armed=mode==='sac'?sacArm:mode==='feed'?feedArm:mode==='merge'?m.arm:0;
+ const state={mode,id:mode==='grave'?m.g:m.t,f:m.f.slice().join(','),armed:!!armed};const before=last;last=state;if(!before||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const flash=(el,kind)=>{if(el&&typeof el.animate==='function'){const frames=kind==='panel'?[{opacity:.82,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}]:kind==='confirm'?[{filter:'brightness(1.22)'},{filter:'brightness(1)'}]:[{boxShadow:'inset 0 0 0 2px var(--ritual)'},{boxShadow:''}];el.animate(frames,{duration:kind==='panel'?180:230,easing:'ease-out'});}};
+ if(before.mode!==mode)flash(w.querySelector('.alt-seal .alt-glyph'),'panel');else if(before.id!==state.id)flash(w.querySelector('.alt-current'),'panel');else if(before.armed!==state.armed&&state.armed)flash(w.querySelector('.alt-cta'),'confirm');else if(before.f!==state.f){const list=w.querySelectorAll('.alt-donor.is-picked');if(list.length)flash(list[list.length-1],'select');}
+ }catch(e){}})}
+ return{esc,ink,title,icon,badge,stars,weapon,where,lock,tabs,header,step,section,target,transition,metric,progress,notice,row,list,cta,select,wrap,draw};
+})();
+
+function vSacR(){
+ const A=ALT29204,H=[...S.h].sort((a,b)=>b.r-a.r||(b.lv||1)-(a.lv||1)),T=H.filter(h=>h.r<R.length-1&&(h.lv||1)>=LVMAX&&(h.star||1)>=5);
+ if(sel.t&&!T.some(h=>h.id===sel.t)){sel.t=0;sacArm=0}
+ const c=sacCalc(),f=c?c.f:[],p=c?c.p*100:0;
+ let top=A.header('sac','RITE I · วิหารแห่งการเกิดใหม่','ยกระดับเกรดของฮีโร่ด้วยการสังเวยวิญญาณ');
+ top+=A.section([A.step('01','เลือกผู้ประกอบพิธี','ต้อง Lv.'+LVMAX+' และ 5★ · เกรดไม่ถึงสูงสุด'),A.select(T,sel.t,'sel.t=+this.value;sel.f=sel.f.filter(x=>x!==sel.t);sacArm=0;refresh()','ฮีโร่ที่จะเกิดใหม่',()=>'', 'ยังไม่มีฮีโร่ที่พร้อม'),c?A.target(c.t):'<div class="alt-empty">เลือกฮีโร่ที่ผ่านเงื่อนไขเพื่อดูผลพิธี</div>']);
+ if(c)top+=A.section([A.step('02','ผลการเกิดใหม่','หากพิธีสำเร็จ'),A.transition(A.badge(c.t)+'<b>Lv.'+(c.t.lv||1)+' · '+(c.t.star||1)+'★</b>','<span class="alt-grade" style="--grade:'+A.esc(RC[c.nx])+'">'+A.esc(R[c.nx])+'</span><b>Lv.1 · 1★</b>','ก่อนพิธี','หลังสำเร็จ'),xpBar(c.t),A.progress(p),A.notice('ล้มเหลว: ฮีโร่เป้าหมายคลั่งและตายถาวร • สำเร็จแล้วเลเวลและดาวรีเซ็ต พลังอาจลดลงจนกว่าจะฝึกใหม่'),'<div class="alt-metrics">'+A.metric(f.length,'เครื่องสังเวย','danger')+A.metric((S.b.altar||0),'ระดับแท่นบูชา')+'</div>']);
+ top+=A.section([A.step(c?'03':'02','เครื่องสังเวย','เลือกฮีโร่ที่ยอมสละ • เลือกได้หลายตน'),A.notice('เครื่องสังเวยหายถาวรทุกผลลัพธ์ อุปกรณ์กลับเข้าคลัง'),A.list(H.filter(h=>h.id!==sel.t).map(h=>A.row(h,sel.f.includes(h.id),!!h.lk,'sacArm=0;tg('+Number(h.id)+')','', '<small>'+A.weapon(h)+' · '+A.esc(SN[h.sk])+' '+A.esc(GR[h.sg])+'</small>')).join('')),A.cta(sacArm&&c&&c.ready?'ยืนยันพิธี • หากล้มเหลวจะตายถาวร':'ประกอบพิธีเกิดใหม่ ☠️','doSac()',!(c&&f.length&&c.ready),!!sacArm)]);
+ return A.wrap('sac',top)
+}
 function vTower(){if(TWM.on&&TWM.tab)return TWM.tab();const tm=team(),p=Math.round(tPow(tm)),f=TWQ()+1,e=en(f)*(1+.25*twTier(f)),tw=W().tw||1,md=tMods(tm),th=thFor(f),inT=(f-1)%25+1,nm=Math.ceil(f/10)*10,nb=Math.ceil(f/25)*25;
 return`<div class="card"><div class="row"><span class="eyebrow" style="font:600 11px var(--fd);letter-spacing:2px;color:var(--ac2)">เขต ${twIdx(f)+1}/${TOWERS.length}</span><span class="lg">ชั้นสูงสุด ${TWQ()}/${window.PROG?PROG.TMAX:1000}</span></div><b style="font:700 20px var(--fh);display:block">🗼 ${twName(f)}</b><p class="lg" style="font-style:italic">“${th[7][0]}”</p>
 <div class="bar"><i style="width:${inT/25*100}%;background:linear-gradient(90deg,#5d3fae,var(--ac2))"></i></div><p class="lg">ชั้นที่ ${inT}/25 ของหอคอยนี้ · มินิบอสชั้น ${nm}: <b>${(nm%25?th[5]:th[6])[0]}</b> · บอสชั้น ${nb}: <b>${th[6][0]}</b></p>
@@ -2406,7 +2655,7 @@ const slot=(k,lab)=>{const g=gear(h,k),opts=S.inv.filter(i=>(window.ISK?ISK(i):i
 d.innerHTML=`<div class="card"><div class="row hv-dmhead"><div class="hv-dmpor hv-r${Math.max(0,Math.min(9,h.r|0))}">${(h.r|0)>=1?'<i class="hv-cr tl"></i><i class="hv-cr tr"></i><i class="hv-cr bl"></i><i class="hv-cr br"></i>':''}<canvas class="hv-cv" data-hid="${h.id}" width="148" height="152"></canvas></div><div class="hv-dmmeta"><div class="hv-dmrow1"><b class="hv-dmnm">${h.n}</b><span class="hv-dmact"><button class="btn ${h.lk?'':'g'} s" onclick="HLOCK(${h.id})">${h.lk?'🔒 ล็อกอยู่':'🔓 ล็อก'}</button> <button class="btn g s" onclick="dId=0;refresh()">✕</button></span></div><div class="hv-dmtags">${tagH(h)}${tiTx(h)}${window.HTAL?HTAL.badge(h):''}</div></div></div>
 <div class="lg">${KT[h.tr]?'😈 ':''}<b>${TN[h.tr]}</b> — ${T(h)[1]} · กำเนิด ${R[h.o]} · ${h.bx?'📦 อยู่ในคลัง':'🏰 ประจำการ'} · ภักดี ${h.loy|0}${thW(h)}</div>
 <div class="row" style="margin-top:6px"><span>⚔️ พลังต่อสู้ <b>${tpw(h)}</b> <small class="lg">(พื้นฐาน ${pw(h)})</small></span><span style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${h.hub?'<span class="chip">🛸 อยู่ในลอบบี้รวม</span>':h.bx?`<button class="btn s" ${act().length<cap()?'':'disabled'} onclick="mvAct(${h.id})">🏰 ส่งเข้าล็อบบี้</button>`:`<button class="btn s" onclick="follow(${h.id},'follow')">🎯 ติดตาม</button><button class="btn s" onclick="follow(${h.id},'2d')">🎬 2D</button><button class="btn g s" ${canBox()?'':'disabled'} onclick="mvBox(${h.id})">📦 เก็บเข้าคลัง</button>`}</span></div>
-${window.HTAL?HTAL.dmBox(h):''}${xpBar(h)}${window.FAM&&FAM.pregBanner?FAM.pregBanner(h):''}${relTx(h)}${window.BONDTX?BONDTX(h):''}<div class="sec">ความสามารถ</div><div class="lg">งาน: ${skTx(h)} — ${SD[h.sk]}</div><div class="lg">${WT[h.wp][1]} ถนัด${WT[h.wp][0]} <span class="tag" style="background:${GC[h.wg]}">${GR[h.wg]}</span> — ใช้${WT[h.wp][0]}ได้โบนัส ×${(.6+.15*h.wg).toFixed(2)} <button class="btn g s" onclick="WPCHG(${h.id})">เปลี่ยนสาย</button></div><div class="lg">สไตล์: <b>${CS[h.cs][0]}</b> — ${CS[h.cs][1]}</div><div class="lg">การแต่งกาย: ${lookTx(h)}</div>${(h.fx||[]).length?`<div class="sec">สถานะ</div><div>${stsChips(h)}</div><p class="lg">${h.fx.filter(e=>STS[e.k]).map(e=>STS[e.k][1]+': '+STS[e.k][4]).join(' · ')}</p>`:''}
+${window.HTAL?HTAL.dmBox(h):''}${xpBar(h,true)}${window.FAM&&FAM.pregBanner?FAM.pregBanner(h):''}${relTx(h)}${window.BONDTX?BONDTX(h):''}<div class="sec">ความสามารถ</div><div class="lg">งาน: ${skTx(h)} — ${SD[h.sk]}</div><div class="lg">${WT[h.wp][1]} ถนัด${WT[h.wp][0]} <span class="tag" style="background:${GC[h.wg]}">${GR[h.wg]}</span> — ใช้${WT[h.wp][0]}ได้โบนัส ×${(.6+.15*h.wg).toFixed(2)} <button class="btn g s" onclick="WPCHG(${h.id})">เปลี่ยนสาย</button></div><div class="lg">สไตล์: <b>${CS[h.cs][0]}</b> — ${CS[h.cs][1]}</div><div class="lg">การแต่งกาย: ${lookTx(h)}</div>${(h.fx||[]).length?`<div class="sec">สถานะ</div><div>${stsChips(h)}</div><p class="lg">${h.fx.filter(e=>STS[e.k]).map(e=>STS[e.k][1]+': '+STS[e.k][4]).join(' · ')}</p>`:''}
 ${x?`<div class="lg">${x.train?'🥋 กำลังฝึกที่โรงฝึก':x.heal?'🏥 ดูแลขวัญกำลังใจที่โบสถ์':`${BL[h.job][1]} ทำงานที่${BL[h.job][0]} ${x.fit?'★':'✗'}`}</div>`:''}
 <div class="sec">🏷️ ฉายา (${h.tt.length}/${Object.keys(HT).length})</div><select style="width:100%" onchange="setHT(${h.id},this.value)"><option value="">— ไม่ใช้ฉายา —</option>${h.tt.filter(k=>HT[k]).map(k=>`<option value="${k}" ${h.ti===k?'selected':''} style="color:${window.TTLC?TTLC(HT[k]):''}">${window.TTLC&&HT[k][4]!=null?'['+['F','E','D','C','B','A','S','SS','SSS','SSS+','EX'][HT[k][4]]+']':''}「${HT[k][0]}」 ${btx(HT[k][3])}</option>`).join('')}</select><p class="lg">ฉายาที่ใช้อยู่: ${h.ti&&HT[h.ti]?(window.TTLG?TTLG(HT[h.ti])+TTLN(HT[h.ti])+' ':'')+btx(HT[h.ti][3]):'—'} · ฉายามาสเตอร์: ${btx((MT[S.mt]||MT.novice)[3])}</p><details><summary class="lg">ดูเงื่อนไขฉายาทั้งหมด</summary>${(window.TTLSORT?TTLSORT(HT):Object.keys(HT)).map(k=>`<div class="lg" style="margin:5px 0">${h.tt.includes(k)?'✅':'🔒'} ${window.TTLG?TTLG(HT[k])+TTLN(HT[k]):'<b>「'+HT[k][0]+'」</b>'} — ${HT[k][1]}<br><small>${btx(HT[k][3])}</small></div>`).join('')}</details>
 <div class="sec">อุปกรณ์</div>${slot('w','🗡️ อาวุธ')}${slot('a','🛡️ เกราะ')}${window.G21S?['hd','pt','bt'].map(k=>slot(k,G21N[k])).join(''):''}${window.G5S?G5S.map(k=>slot(k,G5N[k])).join(''):slot('c','💍 เครื่องประดับ')}${window.G21S?slot('bl',G21N.bl):''}
@@ -2884,9 +3133,14 @@ function revive(sc){const gi=S.grave.findIndex(x=>x.id===rsel.g);if(gi<0)return;
 const inBox=box().filter(h=>!F.includes(h)).length<bcap(),inAct=act().filter(h=>!F.includes(h)).length<cap();if(!inBox&&!inAct)return toast('ไม่มีที่ว่างทั้งในคลังฮีโร่และล็อบบี้');
 F.forEach(freeGear);S.h=S.h.filter(h=>!F.includes(h));S.gs.sac+=F.length;S.gs.rev=(S.gs.rev||0)+1;S.grave.splice(gi,1);delete g.dt;g.loy=40;g.st.rv=(g.st.rv||0)+1;g.bx=inBox;g.job=null;S.h.push(g);rsel={g:0,f:[]};
 const m=`⚰️ ${g.n} [${R[g.r]}] ฟื้นคืนชีพ! ${sc?'ด้วยคัมภีร์คืนชีพ':'บูชายัญ '+F.map(x=>x.n).join(', ')}`;log(m);toast(m);chkTitles();save();refresh()}
-function vGrave(){const G=S.grave,g=G.find(x=>x.id===rsel.g);let o=`<div class="card"><b>⚰️ สุสานฮีโร่</b><p class="lg">ฮีโร่ที่ตายจะมาอยู่ที่นี่ ชุบชีวิตได้ด้วยการบูชายัญ<b>ฮีโร่ระดับเดียวกัน 1 ตน</b> ต่อครั้ง · <b>โอกาสสำเร็จ 20%</b> (ล้มเหลว = เครื่องสังเวยตายไปเปล่า ๆ) · ⚱️ คัมภีร์คืนชีพสำเร็จแน่นอน (หายากมาก ขายเฉพาะตลาดมืด) · ฮีโร่ที่หนีไปจะไม่อยู่ในสุสาน · ฟื้นแล้วความภักดีเริ่มที่ 40</p></div>`;
-if(g){const n=revN(g);o+=`<div class="card ev"><div class="row"><span>🪦 <b>${g.n}</b> ${tagH(g)}</span><button class="btn g s" onclick="rsel={g:0,f:[]};refresh()">ยกเลิก</button></div><p class="lg">เลือกเครื่องสังเวยระดับ <b style="color:${RC[g.r]}">${R[g.r]}</b> 1 ตน · โอกาสสำเร็จ <b>20%</b> · เลือกแล้ว ${rsel.f.length}/1</p><div style="max-height:280px;overflow:auto">${[...S.h].filter(h=>h.r===g.r).sort((a,b)=>(a.lv||1)-(b.lv||1)).map(h=>`<label class="row" style="padding:4px 0"><span><input type="checkbox" ${rsel.f.includes(h.id)?'checked':''} ${h.lk?'disabled':''} onchange="rtg(${h.id})"> ${HTAG(h)}${h.n} <span style="color:${RC[h.r]}">${R[h.r]}</span></span></label>`).join('')||'<p class="lg">ไม่มีฮีโร่ให้บูชายัญ</p>'}</div><button class="btn r" style="width:100%;margin-top:8px" ${rsel.f.length>=n?'':'disabled'} onclick="revive()">ประกอบพิธีชุบชีวิต ⚰️ (สำเร็จ 20%)</button>${S.pot.revive>0?`<button class="btn" style="width:100%;margin-top:6px" onclick="revive(1)">⚱️ ใช้คัมภีร์คืนชีพ (มี ${S.pot.revive}) ไม่ต้องบูชายัญ</button>`:''}</div>`}
-return o+(G.map(x=>`<div class="card" style="border-left:4px solid ${RC[x.r]}"><div class="row"><span>🪦 <b>${x.n}</b> ${tagH(x)}${tiTx(x)}</span><small class="lg">${dateOf(x.dt||0)}</small></div><div class="lg">${TN[x.tr]} · ${SN[x.sk]} ${GR[x.sg]} · สกิล ${x.sks.length}</div><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn s" onclick="rsel={g:${x.id},f:[]};refresh();scrollTo(0,0)">ชุบชีวิต (ระดับ ${R[x.r]} 1 ตน · 20%)</button></div></div>`).join('')||'<div class="card lg">สุสานว่างเปล่า ยังไม่มีใครตาย</div>')}
+function vGrave(){
+ const A=ALT29204,G=S.grave,g=G.find(x=>x.id===rsel.g);
+ let o=A.header('grave','RITE IV · สถานที่พักพิงแห่งวิญญาณ','ระลึกถึงผู้ล่วงลับและประกอบพิธีฟื้นคืนชีพ');
+ o+=A.section(['<div class="alt-metrics">'+A.metric(G.length,'ผู้ล่วงลับ')+A.metric(Math.round(REV_P*100)+'%','โอกาสชุบชีพ')+A.metric(S.pot.revive||0,'คัมภีร์คืนชีพ','good')+'</div>',A.notice('ชุบชีพด้วยฮีโร่เกรดเดียวกัน 1 ตน หรือคัมภีร์คืนชีพที่สำเร็จแน่นอน • เมื่อฟื้นคืนชีพ ความภักดีเริ่มที่ 40','good')]);
+ if(g){const n=revN(g);o+=A.section([A.step('01','ผู้ที่จะฟื้นคืนชีพ','เลือกวิธีคืนชีวิต'),A.target(g,'',true),'<button class="btn g alt-cancel" onclick="rsel={g:0,f:[]};refresh()">ยกเลิกการเลือก</button>',A.progress(REV_P*100),A.notice('ล้มเหลว: เครื่องสังเวยเสียชีวิตไปโดยไม่เกิดผล • คัมภีร์คืนชีพไม่ต้องใช้เครื่องสังเวย'),A.step('02','เลือกเครื่องสังเวย','เกรด '+R[g.r]+' · เลือกแล้ว '+rsel.f.length+'/'+n),A.list([...S.h].filter(h=>h.r===g.r).sort((a,b)=>(a.lv||1)-(b.lv||1)).map(h=>A.row(h,rsel.f.includes(h.id),!!h.lk,'rtg('+Number(h.id)+')')).join(''),'ไม่มีฮีโร่เกรดเดียวกันให้บูชายัญ'),A.cta('ประกอบพิธีชุบชีพ · '+Math.round(REV_P*100)+'%','revive()',rsel.f.length<n),S.pot.revive>0?'<button class="btn alt-scroll" onclick="revive(1)">⚱ ใช้คัมภีร์คืนชีพ (มี '+S.pot.revive+') · สำเร็จ 100%</button>':''])}
+ o+=A.section([A.step(g?'03':'01','อนุสรณ์แห่งวิญญาณ','ฮีโร่ที่หนีไปไม่อยู่ในสุสาน'),G.map(x=>'<article class="alt-gravecard" style="--grade:'+A.esc(RC[x.r])+'"><div class="alt-gravehead"><div class="alt-tomb">'+A.icon('grave')+'</div><div><strong>'+A.esc(x.n)+'</strong><div class="alt-meta">'+A.badge(x)+A.stars(x)+'<span>Lv.'+(x.lv||1)+'</span></div></div><small>'+A.esc(dateOf(x.dt||0))+'</small></div><div class="alt-graveinfo">'+A.esc(TN[x.tr])+' · '+A.esc(SN[x.sk])+' '+A.esc(GR[x.sg])+' · สกิล '+x.sks.length+' '+tiTx(x)+'</div><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn s" onclick="rsel={g:'+Number(x.id)+',f:[]};refresh();scrollTo(0,0)">ชุบชีวิต ('+A.esc(R[x.r])+' · '+Math.round(REV_P*100)+'%)</button></div></article>').join('')||'<div class="alt-empty">สุสานว่างเปล่า ยังไม่มีใครตาย</div>']);
+ return A.wrap('grave',o)
+}
 function vSac(){return`<div class="seg"><button class="btn ${ssub==='sac'?'':'g'}" onclick="ssub='sac';refresh()">🩸 พิธีสังเวย</button><button class="btn ${ssub==='grave'?'':'g'}" onclick="ssub='grave';refresh()">⚰️ สุสาน (${S.grave.length})</button></div>`+(ssub==='grave'?vGrave():vSacR())}
 // ================= มุมมอง 2D (ธีมล็อบบี้) =================
 const side={id:0,x:220,tx:220,t:0,sc:'',st:0,z:1,fade:0,say:null,sayT:2,co:[]};
@@ -3593,11 +3847,93 @@ const dropBase=f=>cl(Math.floor((Math.max(1,f)-1)/45)+twTier(f),0,8);
 var IRATE=[33.44432,26,20,12,5.5,2.5,.5,.05,.005,.00067,.00001];function itemRollR(rnd0,b){let x=rnd0()*100,g=0;for(;g<10;g++){x-=IRATE[g];if(x<0)break}if(g>8)return g;for(let i=0;i<(b||0);i++)if(rnd0()<(g<=3?.15:.02))g++;return Math.min(8,g)}function itemRoll(b){return itemRollR(Math.random,b)}function dropG(f,kind){const g=itemRoll(Math.floor(Math.max(1,f)/100)+(kind==='boss'?2:kind==='mini'?1:0));if(g>=6)setTimeout(()=>toast(`🌟 โชคมหาศาล! ดรอปอุปกรณ์ระดับ ${SG[g]}`),300);return g}
 const tItem=(k,f,kind,wt)=>genItem(k,0,wt,dropG(f,kind));
 // ================= เลเวลและ EXP =================
-const LVMAX=100,xpNeed=(lv,r=0)=>Math.round((12+lv*12+lv*lv*.35)*1.6**r*(window.XP13||1)),lvM=h=>1+B95.level(h)/100;
-function gainXp(h,n){if(!h||!S.h.includes(h))return 0;h.lv=h.lv||1;if(h.lv>=LVMAX)return 0;h.xp=(h.xp||0)+Math.round(n);let up=0;while(h.lv<LVMAX&&h.xp>=xpNeed(h.lv,h.r)){h.xp-=xpNeed(h.lv,h.r);h.lv++;up++}if(h.lv>=LVMAX)h.xp=0;
-if(up){if(h.lv>=LVMAX){const rb=h.r<R.length-1;log(rb?`🎉 ${h.n} ถึง Lv.100 แล้ว พร้อมพิธีเกิดใหม่!`:`🎉 ${h.n} ถึง Lv.100 แล้ว!`);toast(rb?`🎉 ${h.n} ถึง Lv.100 พร้อมเกิดใหม่!`:`🎉 ${h.n} ถึง Lv.100 แล้ว!`)}else if(Math.floor(h.lv/10)>Math.floor((h.lv-up)/10))log(`⬆️ ${h.n} เลเวลอัพเป็น Lv.${h.lv}`)}return up}
+const LVMAX=100,xpNeed=(lv,r=0)=>Math.round((12+lv*12+lv*lv*.35)*1.6**r*12),lvM=h=>1+B95.level(h)/100;
+const HERO_LV_STAGES=[20,40,60,80,100],HERO_LV_COST=[2000,6000,18000,50000],HERO_LV_MULT=[1,1.25,1.6,2,2.5,3.2,4,5,6.5,8];
+function heroLvLevel(h){const v=Number(h&&h.lv);return Number.isFinite(v)&&v>=1?Math.floor(v):1}
+function heroLvCap(h){const lv=heroLvLevel(h),inferred=Math.min(LVMAX,Math.max(20,Math.ceil(lv/20)*20)),stored=Number(h&&h.lvCap20);return HERO_LV_STAGES.includes(stored)?Math.max(inferred,stored):inferred}
+function heroLvCost(h){const cap=heroLvCap(h),r=Number(h&&h.r),base=HERO_LV_COST[cap/20-1];return base&&Number.isInteger(r)&&r>=0&&r<HERO_LV_MULT.length?Math.round(base*HERO_LV_MULT[r]):0}
+function heroLvReady(h){return !!h&&heroLvLevel(h)===heroLvCap(h)&&heroLvCap(h)<LVMAX&&heroLvCost(h)>0}
+function heroLvInit(h){if(!h||typeof h!=='object')return;h.lvCap20=heroLvCap(h)}
+function heroXPEffective(h,n){let v=Number(n);if(!Number.isFinite(v)||v<=0)return 0;
+ try{if(window.COLB){const c=Number(COLB('mon'));if(Number.isFinite(c)&&c>0)v*=c}}catch(e){}
+ try{if(typeof stsBon==='function'){const b=Number(stsBon(h,'xp'));if(Number.isFinite(b)&&b&&v>0)v*=1+b/100}}catch(e){}
+ return Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Math.round(v)))}
+function heroXPPreview(h,n){const cap=heroLvCap(h),lv0=heroLvLevel(h),effective=h?heroXPEffective(h,n):0,r=Number(h&&h.r);let lv=lv0,xp=Number(h&&h.xp);xp=Number.isFinite(xp)?Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,xp)):0;
+ const blocked=!h||lv>=cap||!Number.isInteger(r)||r<0||r>=HERO_LV_MULT.length;
+ if(blocked)return{lv,xp,waste:effective,effective,received:0,cap,blocked};
+ xp=Math.min(Number.MAX_SAFE_INTEGER,xp+effective);while(lv<cap&&xp>=xpNeed(lv,r)){xp-=xpNeed(lv,r);lv++}
+ const waste=lv>=cap?Math.min(effective,Math.round(Math.max(0,xp))):0;
+ return{lv,xp:lv>=cap?0:xp,waste,effective,received:effective-waste,cap,blocked:false}}
+function heroLvSession(){if(scr!=='game'||!S||!Array.isArray(S.h)||window.__SES_KICKED)return false;const a=window.ACC;if(a&&(a.blocked||a.gwClaimLock||(a.uid&&S.uid&&String(a.uid)!==String(S.uid))))return false;return true}
+function heroLvBusy(h){if(!h||h.trn||h.hub)return true;try{if(fBusy(h))return true}catch(e){}try{if(window.DG&&DG.busy&&DG.busy()&&DG._R){const q=DG._R();if(q&&q.hs&&q.hs.some(u=>u.h===h))return true}}catch(e){}return false}
+function heroLvUnlock(id,expectedCap){if(!heroLvSession())return false;
+ const h=S.h.find(x=>x&&x.id===id);if(!h||!heroLvReady(h)||heroLvCap(h)!==expectedCap||heroLvBusy(h))return false;
+ const cost=heroLvCost(h),gold=Number(S.gold);if(!cost||!Number.isFinite(gold)||gold<cost)return false;
+ S.gold=gold-cost;h.lvCap20=expectedCap+20;log(`🔓 ${h.n} ปลดล็อก Lv.${h.lvCap20} ใช้ ${cost} ทอง`);save(true);return true}
+function heroXPApply(h,p){if(!h||!S||!Array.isArray(S.h)||!S.h.includes(h))return 0;if(p.blocked)return 0;
+ if(!p.effective)return 0;const old=heroLvLevel(h),up=p.lv-old;h.lv=p.lv;h.lvCap20=p.cap;h.xp=p.xp;
+ if(up){if(h.lv>=LVMAX){const rb=h.r<R.length-1;log(rb?`🎉 ${h.n} ถึง Lv.100 แล้ว พร้อมพิธีเกิดใหม่!`:`🎉 ${h.n} ถึง Lv.100 แล้ว!`);toast(rb?`🎉 ${h.n} ถึง Lv.100 พร้อมเกิดใหม่!`:`🎉 ${h.n} ถึง Lv.100 แล้ว!`)}else if(h.lv>=p.cap){log(`🔒 ${h.n} ถึง Lv.${h.lv} แล้ว ต้องปลดล็อกเลเวลถัดไป`);toast(`🔒 ${h.n} Lv.${h.lv} — ปลดล็อกเลเวลถัดไป`)}else if(Math.floor(h.lv/10)>Math.floor(old/10))log(`⬆️ ${h.n} เลเวลอัพเป็น Lv.${h.lv}`)}return up}
+function gainXp(h,n){if(!h||!S||!Array.isArray(S.h)||!S.h.includes(h))return 0;return heroXPApply(h,heroXPPreview(h,n))}
 const lvTag=h=>` <span class="tag" style="background:#3a2f52">Lv.${(h&&h.lv)||1}</span>`;
-function xpBar(h){const lv=h.lv||1,n=xpNeed(lv,h.r),p=lv>=LVMAX?100:Math.min(100,(h.xp||0)/n*100);return`<div class="bar w" style="margin-top:6px;height:7px"><i style="width:${p}%;background:linear-gradient(90deg,#3a7ad8,#9ae0ff)"></i></div><div class="row"><small class="lg">Lv.${lv} / ${LVMAX}</small><small class="lg">EXP ${lv>=LVMAX?(h.r<R.length-1?'MAX — พร้อมเกิดใหม่':'MAX'):`${Math.floor(h.xp||0)} / ${n}`}</small></div>`}
+/* Individual hero level cap display and confirmation: no direct writes or gold mutation. */
+const heroLvUiNum=n=>Number.isFinite(Number(n))?Math.max(0,Math.floor(Number(n))).toLocaleString('en-US'):'0';
+function heroLvTrack(cap){return '<div class="lv-gate-track" aria-label="ขั้นเพดานเลเวล">'+[20,40,60,80,100].map(n=>{const state=n<cap?'done':n===cap?'active':n===cap+20?'next':'';const lbl=n<cap?'ผ่านแล้ว':n===cap?'ปัจจุบัน':n===cap+20?'ถัดไป':'ล็อก';return '<div class="lv-gate-step '+state+'"><b>'+n+'</b><small>'+lbl+'</small></div>'}).join('')+'</div>'}
+function xpBar(h,interactive=false){
+  if(!h)return '';
+  const lv=h.lv||1,cap=heroLvCap(h),next=Math.min(LVMAX,cap+20),xp=Math.max(0,Math.floor(h.xp||0)),need=lv<LVMAX?xpNeed(lv,h.r):0;
+  const ready=heroLvReady(h),max=lv>=LVMAX,p=max||ready?100:need>0?Math.min(100,Math.max(0,xp/need*100)):0;
+  const cost=heroLvCost(h),gold=Math.max(0,Math.floor(Number(S?.gold)||0)),pay=gold>=cost;
+  const can=interactive&&ready&&pay&&cost>0&&Number.isSafeInteger(Number(h.id));
+  const badge=max?(h.r<R.length-1?((h.star||1)>=5?'พร้อมเกิดใหม่':'เลเวลสูงสุด · ต้อง 5★ เพื่อเกิดใหม่'):'เลเวลสูงสุด'):ready?'ถึงเพดานแล้ว':'กำลังพัฒนา';
+  const msg=!ready?'อีก '+heroLvUiNum(Math.max(0,cap-lv))+' Lv. ถึงขั้นปลดล็อก':pay?'ปลดเพื่อรับ EXP ต่อ':'ทองไม่พอ ขาด '+heroLvUiNum(cost-gold);
+  return '<section class="lv-gate" aria-label="ระดับและเพดานเลเวลของฮีโร่">'+
+  '<div class="lv-gate-top"><div><div class="lv-gate-title"><i aria-hidden="true" class="lv-key"></i>ระดับฮีโร่</div><div class="lv-gate-lv"><strong>Lv. '+lv+'</strong><span>/ '+cap+' (สูงสุด '+LVMAX+')</span></div></div><span class="lv-gate-badge '+(max?'max':ready?'ready':'')+'">'+badge+'</span></div>'+
+  '<div class="lv-gate-exp"><span>'+(ready?'EXP หยุดที่เพดาน':'EXP ปัจจุบัน')+'</span><b>'+heroLvUiNum(xp)+' / '+(max?'MAX':heroLvUiNum(need))+'</b></div>'+
+  '<div class="lv-gate-meter '+(ready?'ready':'')+'" role="progressbar" aria-label="'+(ready?'ติดเพดานเลเวล':'ประสบการณ์เลเวลปัจจุบัน')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(p)+'"><i style="width:'+p+'%"></i></div>'+
+  heroLvTrack(cap)+
+  (ready&&xp>0?'<p class="lv-gate-legacy-xp">มี EXP เดิม '+heroLvUiNum(xp)+' เก็บไว้ รอปลดล็อก · ยังไม่รับ EXP ใหม่</p>':'')+
+  (cap<LVMAX?(interactive?
+    '<div class="lv-gate-next"><div><span class="lv-gate-next-label">เพดานถัดไป Lv. '+next+'</span><b class="lv-gate-price">'+heroLvUiNum(cost)+' <small>ทอง</small></b><span class="lv-gate-help '+(ready&&!pay?'warn':'')+'">'+msg+'</span></div>'+
+    '<button type="button" class="lv-gate-btn" '+(can?'onclick="heroLvOpen('+Number(h.id)+')"':'disabled')+'>'+(ready?'ปลด Lv. '+next:'ล็อกขั้น Lv. '+next)+'</button></div>'
+    :'<div class="lv-gate-readonly">'+(ready?'ถึงเพดานแล้ว · ปลด Lv. '+next+' ที่หน้าฮีโร่ ('+heroLvUiNum(cost)+' ทอง)':'เพดานถัดไป Lv. '+next+' · ปลดได้เมื่อถึง Lv. '+cap)+'</div>'):'<div class="lv-gate-readonly">'+(max?'เส้นทางเลเวลครบทุกขั้นแล้ว':'ปลดเพดานครบแล้ว · เหลือพัฒนาถึง Lv. 100')+'</div>')+
+  '</section>';
+}
+let heroLvDialog=null;
+function heroLvClose(){heroLvDialog=null;closeSheet()}
+function heroLvOpen(id){
+  if(!S||!Array.isArray(S.h))return;
+  const h=S.h.find(x=>x&&x.id===id);
+  if(!h||!heroLvReady(h))return;
+  const cap=heroLvCap(h),cost=heroLvCost(h),gold=Math.max(0,Math.floor(Number(S.gold)||0));
+  if(cap>=LVMAX||cost<=0)return;
+  heroLvDialog={owner:S,hero:h,id,cap,price:cost};
+  const pay=gold>=cost;
+  openSheet('<section class="lv-gate-dialog" role="dialog" aria-modal="true" aria-labelledby="lv-gate-dialog-title">'+
+   '<header class="lv-gate-dialog-head"><i aria-hidden="true" class="lv-key"></i><div><div class="lv-gate-dialog-title" id="lv-gate-dialog-title">ปลดเพดานเลเวล</div><div class="lv-gate-dialog-name">'+esc(h.n||'ฮีโร่')+' · เกรด '+esc(R[h.r]||'-')+' · Lv. '+(h.lv||1)+'</div></div><button class="lv-gate-dialog-close" type="button" onclick="heroLvClose()" aria-label="ปิด">×</button></header>'+
+   '<div class="lv-gate-transition"><div><small>เพดานปัจจุบัน</small><strong>'+cap+'</strong></div><span class="arrow" aria-hidden="true">→</span><div class="next"><small>เพดานใหม่</small><strong>'+Math.min(LVMAX,cap+20)+'</strong></div></div>'+
+   heroLvTrack(cap)+
+   '<div class="lv-gate-ledger"><div class="rowline"><span>ทองที่มี</span><b>'+heroLvUiNum(gold)+'</b></div><div class="rowline"><span>ค่าปลดเพดาน</span><b>− '+heroLvUiNum(cost)+'</b></div><div class="rowline"><span>'+(pay?'ทองคงเหลือ':'ทองที่ขาด')+'</span><b>'+heroLvUiNum(Math.abs(gold-cost))+'</b></div></div>'+
+   '<div class="lv-gate-dialog-note"><strong>เฉพาะฮีโร่ตัวนี้</strong><br>รับ EXP ต่อได้ เลเวลและพลังต่อสู้ยังไม่เพิ่มทันที'+(pay?'':'<br>ทองไม่เพียงพอ')+'</div>'+
+   '<div class="lv-gate-actions"><button type="button" class="lv-gate-btn cancel" onclick="heroLvClose()">ยกเลิก</button><button type="button" class="lv-gate-btn" '+(pay?'onclick="heroLvConfirm()"':'disabled')+'>ยืนยันปลด Lv. '+Math.min(LVMAX,cap+20)+'</button></div></section>');
+}
+function heroLvConfirm(){
+ const d=heroLvDialog;
+ if(!d)return;
+ const sheet=document.getElementById('sheet');
+ if(!sheet||sheet.hidden||!sheet.querySelector('#lv-gate-dialog-title')){heroLvDialog=null;return}
+ heroLvDialog=null;
+ if(S!==d.owner||!Array.isArray(S?.h)||!S.h.includes(d.hero)||d.hero.id!==d.id||heroLvCap(d.hero)!==d.cap||heroLvCost(d.hero)!==d.price||!heroLvReady(d.hero)){
+   closeSheet();toast('ข้อมูลฮีโร่เปลี่ยนแปลง กรุณาเปิดเมนูอีกครั้ง');return;
+ }
+ if(Number(S.gold)<d.price){heroLvOpen(d.id);return}
+ const ok=heroLvUnlock(d.id,d.cap);
+ closeSheet();
+ if(!ok){toast('ยังปลดเพดานไม่ได้ กรุณาตรวจสอบทองและสถานะ');return}
+ toast('ปลดเพดาน Lv. '+Math.min(LVMAX,d.cap+20)+' สำเร็จ!');
+ refresh();
+ try{sfx('lv')}catch(e){}
+ try{const panel=document.querySelector('#dm .lv-gate');if(panel&&typeof dId!=='undefined'&&dId===d.id){panel.classList.add('lv-gate-celebrate');panel.addEventListener('animationend',()=>panel.classList.remove('lv-gate-celebrate'),{once:true})}}catch(e){}
+}
 function xpKill(b,x){const f=b.f||Math.max(1,TWQ()),n=Math.round((8+f*2)*(x.kind==='boss'?10:x.kind==='mini'?4:1)*(b.mode==='arena'?1.5:b.mode==='pvp'?1.2:1));fxA(b,{k:'num',x:x.x,y:x.y-52-(x.kind==='boss'?30:0),s:`+${n} EXP`,col:'#9ae0ff',life:1.2});b.xpT=(b.xpT||0)+n;
 for(const u of b.hs)if(!u.ko){const up=gainXp(u.h,n);if(up)fxA(b,{k:'banner',x:u.x,y:u.y-64,s:`LEVEL UP! Lv.${u.h.lv}`,col:'#ffe08a',life:1.5})}}
 // ================= แจ้งเตือนการเสียชีวิต =================
@@ -5253,7 +5589,7 @@ function invWatchOut(){if(!NETFB()||!NET.db||!S)return;S.invOut=(S.invOut||[]).f
 async function invClaim(o,d){if(o.done)return;o.done=1;const r=d.res||{},nm=d.dn||o.name;let msg,dtx='';const ad=Array.isArray(r.adead)?r.adead:[],ids=Array.isArray(o.ids)?o.ids:[],dl=[];for(const i of ad){const h=S.h.find(x=>x.id===ids[+i]);if(h&&S.h.length>1&&!dl.includes(h.n)){KCTX=`ถูกสังหารระหว่างบุกล็อบบี้ของ ${nm}`;kill(h);KCTX='';dl.push(h.n)}}if(dl.length)dtx=` · ⚰️ ฮีโร่ในทัพบุกเสียชีวิต: ${dl.join(', ')}`;if(+r.dn2>0)dtx+=` · สังหารฮีโร่ฝ่ายตั้งรับได้ ${+r.dn2|0} ตน`;
  if(r.win){msg=`💀 การบุกล็อบบี้ของมาสเตอร์ ${nm} ล้มเหลว! กองทัพถูกขับไล่ออกมาทางประตูวาร์ป`}
  else{const loot={};for(const k of [...INV_RES,'gems']){const v=Math.min(1e9,Math.max(0,Math.round(+((r.loot||{})[k])||0)));if(v>0)loot[k]=v}const g=gain(loot);const got=[];
-  for(const p of (Array.isArray(r.pris)?r.pris:[]).slice(0,3)){if(!p||typeof p!=='object')continue;const ri=cl(Math.round(+p.r||0),0,7),h=mk(ri);h.n=String(p.n||h.n).replace(/[<>&"'`\\]/g,'').slice(0,16)||h.n;h.look=lookSan(p.look);h.lv=cl(Math.round(+p.lv||1),1,100);if(TR[p.tr])h.tr=p.tr;if(SN[p.sk])h.sk=p.sk;h.sg=cl(Math.round(+p.sg||0),0,6);if(WTK.includes(p.wp))h.wp=p.wp;h.wg=cl(Math.round(+p.wg||0),0,6);h.m=cl(+p.m||1,.5,5);if(CS[p.cs])h.cs=p.cs;h.bx=true;h.job=null;h.loy=20;h.cap=nm;S.h.push(h);got.push(`${h.n} [${R[h.r]}]`)}
+  for(const p of (Array.isArray(r.pris)?r.pris:[]).slice(0,3)){if(!p||typeof p!=='object')continue;const ri=cl(Math.round(+p.r||0),0,7),h=mk(ri);h.n=String(p.n||h.n).replace(/[<>&"'`\\]/g,'').slice(0,16)||h.n;h.look=lookSan(p.look);h.lv=cl(Math.round(+p.lv||1),1,100);h.lvCap20=heroLvCap(h);if(TR[p.tr])h.tr=p.tr;if(SN[p.sk])h.sk=p.sk;h.sg=cl(Math.round(+p.sg||0),0,6);if(WTK.includes(p.wp))h.wp=p.wp;h.wg=cl(Math.round(+p.wg||0),0,6);h.m=cl(+p.m||1,.5,5);if(CS[p.cs])h.cs=p.cs;h.bx=true;h.job=null;h.loy=20;h.cap=nm;S.h.push(h);got.push(`${h.n} [${R[h.r]}]`)}
   msg=`⚔️ ${r.m==='pay'?`มาสเตอร์ ${nm} ยอมจ่ายส่วย`:r.m==='give'?`มาสเตอร์ ${nm} ยอมจำนน`:`บุกล็อบบี้ของมาสเตอร์ ${nm} สำเร็จ!`} ได้รับ ${g||'—'}${got.length?` · จับเชลยได้: ${got.join(', ')} (อยู่ในคลังฮีโร่ ความภักดีต่ำ)`:' · ฮีโร่ของท่านสังหารฮีโร่ฝ่ายตรงข้ามจนหมด ไม่ได้รับเชลย'}`}
  msg+=dtx;log(msg);S.invOut=(S.invOut||[]).filter(x=>x!==o);save();refresh();if(!o.bot)try{await NET.db.doc('inv/'+o.def+'/in/'+NET.uid).update({claimed:true})}catch(e){}
  if($('sheet').hidden&&!BZ())openSheet(shead(r.win?'💀 การบุกล้มเหลว':'🏆 ผลการบุกล็อบบี้')+`<p>${esc(msg)}</p><button class="btn" style="width:100%" onclick="closeSheet()">ตกลง</button>`);else toast(msg)}
@@ -5748,28 +6084,29 @@ monDeath=function(c,u,t,dt,Sc){const L=MDUR(u),ty=MDT2(u),col=u.col,dk=shade(col
 {const x=TUT.find(e=>e&&typeof e[2]==='string'&&e[2].indexOf('หอคอย')===0);if(x&&x[3].indexOf('อีลิท')<0)x[3]+='<br>• ⭐ <b>อีลิทมอนสเตอร์</b> สุ่มเกิดในเวฟ ตัวใหญ่ ถึกและแรงกว่า มีสกิลหมู่ แต่ล้มแล้วได้เพชร ผลึกเวท และ EXP เพิ่ม · ยิ่งขั้นหอคอยสูง มอนสเตอร์ใหม่ยิ่งหลากหลาย'}
 
 // ================= v3.6: บูชายัญฮีโร่เพื่อหลอมเป็น EXP =================
-var fsel={t:0,f:[]},feedArm=0;
+var fsel={t:0,f:[]},feedArm=0,feedCommit=null;
 const FXPB=r=>Math.round(300*2.3**r*(window.FX13||1)),FXP=h=>Math.round(FXPB(h.r)*(1+((h.lv||1)-1)/20));
 const fInTeam=h=>['tteam','dteam','ateam','wteam'].filter(k=>Array.isArray(S[k])&&S[k].includes(h.id)).map(k=>({tteam:'หอคอย',dteam:'ตั้งรับ',ateam:'อารีน่า',wteam:'วาร์ป'})[k]);
 const fBusy=h=>!!(B&&B.hs&&B.hs.some(u=>u.h===h))||!!(window.w3Busy&&w3Busy(h));
 function fVal(h,t){return Math.round(FXP(h)*(t&&h.wp===t.wp?1.2:1)*(1+.05*(S.b.altar||0)))}
-function feedCalc(){const t=S.h.find(h=>h.id===fsel.t);if(!t)return null;const F=S.h.filter(h=>fsel.f.includes(h.id)&&h!==t&&!fBusy(h));const v=F.reduce((s,h)=>s+fVal(h,t),0);
- let lv=t.lv||1,xp=(t.xp||0)+v,waste=0;while(lv<LVMAX&&xp>=xpNeed(lv,t.r)){xp-=xpNeed(lv,t.r);lv++}if(lv>=LVMAX){waste=Math.round(xp);xp=0}return{t,F,v,lv,xp,waste}}
+function feedCalc(){const t=S.h.find(h=>h.id===fsel.t);if(!t)return null;const F=S.h.filter(h=>fsel.f.includes(h.id)&&h!==t&&!h.lk&&!fBusy(h));const v=F.reduce((s,h)=>s+fVal(h,t),0);
+ const p=heroXPPreview(t,v);return{t,F,v,...p}}
 function ftg(id){feedArm=0;fsel.f=fsel.f.includes(id)?fsel.f.filter(x=>x!==id):[...fsel.f,id];refresh()}
-function fQuick(mx){feedArm=0;fsel.f=S.h.filter(h=>h.id!==fsel.t&&h.bx&&h.r<=mx&&!fBusy(h)).map(h=>h.id);if(!fsel.f.length)toast('ไม่มีฮีโร่ระดับนี้ในคลัง 📦');refresh()}
-function vFeed(){const c=feedCalc(),H=[...S.h].sort((a,b)=>b.r-a.r||(b.lv||1)-(a.lv||1)),bx=h=>h.bx?'📦 ':'',L2=S.h.filter(h=>h.id!==fsel.t&&!fBusy(h)).sort((a,b)=>a.r-b.r||(a.lv||1)-(b.lv||1));
- return`<div class="card"><b>🔥 บูชายัญเป็น EXP</b><p class="lg">นำฮีโร่ที่ไม่ได้ใช้ขึ้นแท่นบูชา ดวงวิญญาณของเขาจะถูกหลอมเป็น EXP ให้ฮีโร่เป้าหมาย · <b style="color:var(--bad)">ฮีโร่ที่ถูกบูชายัญตายถาวร (ไม่เข้าสุสาน)</b> อุปกรณ์กลับเข้าคลัง · ใช้ฮีโร่ในคลัง 📦 ได้</p>
- <div style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">${R.map((n,i)=>`<span class="chip" style="border-color:${RC[i]}"><b style="color:${RC[i]}">${n}</b> ${fmtN(FXPB(i))}</span>`).join('')}</div>
- <p class="lg" style="margin:0 0 8px">EXP ข้างบนคือฮีโร่ Lv.1 · ทุกเลเวลของฮีโร่ที่บูชายัญ +5% (Lv.100 ≈ ×6) · ถนัดอาวุธเดียวกับเป้าหมาย +20% · แท่นบูชา +5%/เลเวล${S.b.altar?` (ตอนนี้ +${5*S.b.altar}%)`:''}</p>
- <select onchange="fsel.t=+this.value;fsel.f=fsel.f.filter(x=>x!==fsel.t);feedArm=0;refresh()"><option value="0">— เลือกฮีโร่ที่จะรับ EXP —</option>${H.filter(h=>(h.lv||1)<LVMAX).map(h=>`<option value="${h.id}" ${h.id===fsel.t?'selected':''}>${bx(h)}${h.n} [${R[h.r]}] Lv.${h.lv||1} · ${WT[h.wp][1]}</option>`).join('')}</select>
- ${c?`<div style="margin:8px 0">${xpBar(c.t)}</div><p>${c.F.length?`บูชายัญ ${c.F.length} ตน → <b style="color:#9ae0ff">+${fmtN(c.v)} EXP</b><br>${c.t.n} Lv.${c.t.lv||1} → <b style="color:var(--ac2)">Lv.${c.lv}</b>${c.lv<LVMAX?` <small class="lg">(${Math.floor(c.xp)}/${xpNeed(c.lv,c.t.r)})</small>`:' ✦ MAX'}${c.waste>0?`<br><small style="color:var(--bad)">⚠️ EXP เกิน Lv.${LVMAX} จะสูญเปล่า ${fmtN(c.waste)}</small>`:''}`:'<span class="lg">เลือกฮีโร่ที่จะบูชายัญด้านล่าง</span>'}</p>
- <div class="row" style="gap:6px;margin-bottom:6px"><button class="btn g" onclick="fQuick(1)">เลือก Common–Uncommon ในคลัง</button><button class="btn g" onclick="fQuick(2)">ถึง R</button><button class="btn g" onclick="feedArm=0;fsel.f=[];refresh()">ล้าง</button></div>
- <div style="max-height:300px;overflow:auto">${L2.map(h=>{const tm=fInTeam(h);return`<label class="row" style="padding:4px 0"><span><input type="checkbox" ${fsel.f.includes(h.id)?'checked':''} ${h.lk?'disabled':''} onchange="ftg(${h.id})"> ${HTAG(h)}${h.n} <span style="color:${RC[h.r]}">${R[h.r]}</span> <small class="lg">Lv.${h.lv||1}</small>${tm.length?` <small style="color:#ffb35a">⚔️${tm.join('/')}</small>`:''}</span><small style="color:#9ae0ff">+${fmtN(fVal(h,c.t))}${h.wp===c.t.wp?' ✦':''}</small></label>`}).join('')||'<p class="lg">ไม่มีฮีโร่ให้บูชายัญ</p>'}</div>
- <button class="btn r" style="width:100%;margin-top:8px" onclick="doFeed()" ${c.F.length?'':'disabled'}>${feedArm?`⚠️ ยืนยัน — ${c.F.length} ตนจะตายถาวร`:'🔥 ประกอบพิธีบูชายัญ'}</button>`:''}</div>`}
-function doFeed(){const c=feedCalc();if(!c||!c.F.length)return;if(!feedArm){feedArm=1;refresh();return}feedArm=0;const t=c.t,lv0=t.lv||1,n=c.F.length,best=c.F.reduce((a,b)=>b.r>a.r?b:a);
+function fQuick(mx){feedArm=0;fsel.f=S.h.filter(h=>h.id!==fsel.t&&h.bx&&h.r<=mx&&!h.lk&&!fBusy(h)).map(h=>h.id);if(!fsel.f.length)toast('ไม่มีฮีโร่ระดับนี้ในคลัง 📦');refresh()}
+function vFeed(){
+ const A=ALT29204,c=feedCalc(),H=[...S.h].sort((a,b)=>b.r-a.r||(b.lv||1)-(a.lv||1)),L2=S.h.filter(h=>h.id!==fsel.t&&!fBusy(h)).sort((a,b)=>a.r-b.r||(a.lv||1)-(b.lv||1));
+ let o=A.header('feed','RITE II · หลอมวิญญาณ','แปรพลังวิญญาณของฮีโร่เป็น EXP ให้ผู้รับ');
+ o+=A.section([A.step('01','เลือกผู้รับ EXP','ตรวจสอบเพดานเลเวลก่อนเลือกเครื่องสังเวย'),A.select(H.filter(h=>(h.lv||1)<LVMAX),fsel.t,'fsel.t=+this.value;fsel.f=fsel.f.filter(x=>x!==fsel.t);feedArm=0;refresh()','ฮีโร่ผู้รับ',h=>' / เพดาน Lv.'+heroLvCap(h)+(heroLvReady(h)?' · ติดเพดาน':'')),c?A.target(c.t)+xpBar(c.t):'<div class="alt-empty">เลือกฮีโร่ผู้รับเพื่อคำนวณ EXP</div>']);
+ o+=A.section(['<details class="alt-rules"><summary>ตาราง EXP และโบนัสการบูชายัญ</summary><div class="alt-grade-grid">'+R.map((n,i)=>'<div style="--grade:'+A.esc(RC[i])+'"><b>'+A.esc(n)+'</b><span>'+fmtN(FXPB(i))+'</span></div>').join('')+'</div><p>EXP ที่ Lv.1 · ทุกเลเวลเครื่องสังเวย +5% · ถนัดอาวุธเดียวกัน +20% · แท่นบูชา +5%/เลเวล'+(S.b.altar?' (ปัจจุบัน +'+5*S.b.altar+'%)':'')+'</p></details>']);
+ if(!c)return A.wrap('feed',o);
+ o+=A.section([A.step('02','ประมาณการผลลัพธ์','คำนวณจากเครื่องสังเวยที่เลือกจริง'),A.transition('<b>Lv.'+(c.t.lv||1)+'</b>','<b>Lv.'+c.lv+'</b>','ปัจจุบัน','หลังพิธี'),'<div class="alt-metrics">'+A.metric(c.F.length,'เครื่องสังเวย')+A.metric('+'+fmtN(c.received),'EXP ที่รับได้','good')+A.metric(fmtN(c.waste),'EXP ส่วนเกิน',c.waste?'danger':'')+'</div>',c.blocked?A.notice('ถึงเพดาน Lv.'+c.cap+' แล้ว ไม่สามารถบูชายัญเป็น EXP ได้ กรุณาปลดล็อกในหน้ารายละเอียดฮีโร่ก่อน'):c.F.length?(c.lv<c.cap?'<p class="alt-cap">EXP หลังพิธี '+fmtN(Math.floor(c.xp))+' / '+fmtN(xpNeed(c.lv,c.t.r))+'</p>':'<p class="alt-cap">ถึงเพดาน Lv.'+c.cap+'</p>'):'<div class="alt-empty">เลือกเครื่องสังเวยเพื่อดูผลการคำนวณ</div>',c.waste>0?A.notice('EXP ส่วนเกิน '+fmtN(c.waste)+' จะสูญเปล่า ตรวจสอบก่อนยืนยัน'):'']);
+ o+=A.section([A.step('03','เครื่องสังเวย','คัดเลือกด้วยตนเองหรือเลือกจากคลังแบบรวดเร็ว'),A.notice('ฮีโร่ที่บูชายัญตายถาวร ไม่เข้าสุสาน อุปกรณ์กลับเข้าคลัง'),'<div class="alt-tools"><button class="btn g" onclick="fQuick(1)">เลือก Common–Uncommon</button><button class="btn g" onclick="fQuick(2)">เลือกถึง R</button><button class="btn g" onclick="feedArm=0;fsel.f=[];refresh()">ล้าง</button></div>',A.list(L2.map(h=>{const tm=fInTeam(h);return A.row(h,fsel.f.includes(h.id),!!h.lk,'ftg('+Number(h.id)+')','<b>+'+fmtN(fVal(h,c.t))+'</b><small>EXP'+(h.wp===c.t.wp?' · ✦':'')+'</small>',tm.length?'<small class="alt-team">'+A.icon('weapon')+' '+A.esc(tm.join(' / '))+'</small>':'')}).join(''),'ไม่มีฮีโร่ให้บูชายัญ'),A.cta(feedArm?'ยืนยัน • '+c.F.length+' ตนตายถาวร':'ประกอบพิธีบูชายัญ','doFeed()',!c.F.length||c.blocked||!(c.received>0),!!feedArm)]);
+ return A.wrap('feed',o)
+}
+function doFeed(){if(!heroLvSession()){feedArm=0;feedCommit=null;return}const c=feedCalc();if(!c||!c.F.length){feedArm=0;feedCommit=null;return}if(c.blocked||!(c.received>0)){feedArm=0;feedCommit=null;toast('ฮีโร่รับ EXP ไม่ได้ กรุณาปลดล็อกเลเวลหรือเลือกฮีโร่ตัวอื่น');refresh();return}if(!feedArm){feedArm=1;feedCommit={state:S,target:c.t,donors:c.F.slice()};refresh();return}const old=feedCommit;feedArm=0;feedCommit=null;if(!old||old.state!==S||old.target!==c.t||old.donors.length!==c.F.length||old.donors.some(h=>!c.F.includes(h))){toast('รายชื่อฮีโร่เปลี่ยนไป กรุณาตรวจสอบและยืนยันใหม่');refresh();return}const t=c.t,lv0=t.lv||1,n=c.F.length,best=c.F.reduce((a,b)=>b.r>a.r?b:a);
  c.F.forEach(h=>{freeGear(h);for(const k of['tteam','dteam','ateam','wteam'])if(Array.isArray(S[k]))S[k]=S[k].filter(x=>x!==h.id);delete Wk[h.id]});S.h=S.h.filter(h=>!c.F.includes(h));S.gs.sac+=n;S.gs.feed=(S.gs.feed||0)+n;fsel.f=[];
- gainXp(t,c.v);L(t,3);spread(-.3*n,t);const m=`🔥 บูชายัญ ${n} ตน${n>1?` (สูงสุด ${best.n} [${R[best.r]}])`:` (${best.n} [${R[best.r]}])`} → ${t.n} ได้ +${fmtN(c.v)} EXP · Lv.${lv0} → Lv.${t.lv}`;log(m);toast(m);try{sfx('ev')}catch(e){}chkTitles();save();refresh()}
-vSac=function(){return`<div class="seg"><button class="btn ${ssub==='sac'?'':'g'}" onclick="ssub='sac';refresh()">🩸 พิธีเกิดใหม่</button><button class="btn ${ssub==='feed'?'':'g'}" onclick="ssub='feed';feedArm=0;refresh()">🔥 บูชายัญเป็น EXP</button><button class="btn ${ssub==='grave'?'':'g'}" onclick="ssub='grave';refresh()">⚰️ สุสาน (${S.grave.length})</button></div>`+(ssub==='grave'?vGrave():ssub==='feed'?vFeed():vSacR())};V.sac=vSac;
+ heroXPApply(t,c);L(t,3);spread(-.3*n,t);const m=`🔥 บูชายัญ ${n} ตน${n>1?` (สูงสุด ${best.n} [${R[best.r]}])`:` (${best.n} [${R[best.r]}])`} → ${t.n} ได้ +${fmtN(c.received)} EXP · Lv.${lv0} → Lv.${t.lv}${c.waste>0?' · EXP สูญเปล่า '+fmtN(c.waste):''}`;log(m);toast(m);try{sfx('ev')}catch(e){}chkTitles();save();refresh()}
+vSac=function(){const A=ALT29204;A.draw();const body=ssub==='grave'?vGrave():ssub==='feed'?vFeed():ssub==='merge'&&window.vMerge?window.vMerge():vSacR();return '<div class="altar-ui wide">'+A.tabs()+body+'</div>'};V.sac=vSac;
 {const x=TUT.find(e=>e&&typeof e[2]==='string'&&e[2].indexOf('เกิดใหม่')===0);if(x&&x[3].indexOf('บูชายัญ')<0)x[3]+='<br>• 🔥 <b>บูชายัญเป็น EXP</b>: นำฮีโร่ที่ไม่ใช้มาบูชายัญ หลอมเป็น EXP ให้ฮีโร่อื่น ระดับและเลเวลยิ่งสูงยิ่งได้มาก (ตายถาวร)'}
 
 // ================= v3.7: อาวุธใหม่ 30 แบบ · โฉมใหม่ทุกอาวุธ · แยกระดับวัสดุชัดเจน =================
@@ -16187,20 +16524,20 @@ window.SPB=t=>Math.max(0,(t&&t.spb)|0);window.mgGo=()=>{const t=S.h.find(h=>h.id
  let m;if(Math.random()<p){t.star=st+1;t.spb=0;try{PMFIX()}catch(e){}L(t,5);m=`⭐ ผสานสำเร็จ! ${t.n} [${R[t.r]}] เลื่อนเป็น ${t.star}★ (ค่าสถานะ ×${SM[t.star-1]})`;try{sfx('lv')}catch(e){}}
  else{t.spb=SPB(t)+1;m=`💔 ผสานล้มเหลว… ${t.n} ยังเป็น ${st}★ เหมือนเดิม แต่ ${F.map(h=>h.n).join(', ')} สลายไปในพิธี · 🍀 โบนัสโอกาสสำเร็จสะสม +${Math.min(100-Math.round(p0*100),SPB(t)*5)}%`;try{sfx('warn')}catch(e){}}
  log(m);toast(m);try{chkTitles()}catch(e){}save();refresh()};
-function vMerge(){const H=[...S.h].sort((a,b)=>b.r-a.r||(b.star||1)-(a.star||1)||(b.lv||1)-(a.lv||1)),t=S.h.find(h=>h.id===MG.t),bx=h=>h.bx?'📦 ':'';
- let o=`<div class="card"><b>⭐ ผสานฮีโร่ (เลื่อนดาว)</b><p class="lg">ฮีโร่ทุกตนเริ่มที่ 1★ · ใช้ฮีโร่<b>ระดับเดียวกัน</b>เป็นวัตถุดิบ (วัตถุดิบหายไปเสมอ อุปกรณ์กลับเข้าคลัง)<br>
- 1★→2★ ใช้ 1 ตน สำเร็จ 100% · 2★→3★ ใช้ 3 ตน 80% · 3★→4★ ใช้ 6 ตน 65% · 4★→5★ ใช้ 12 ตน 45%<br>ล้มเหลว = ฮีโร่หลักไม่เป็นอะไร แต่วัตถุดิบหายไป · <b style="color:#7dff9a">🍀 พลาดแต่ละครั้ง +5% โอกาสสำเร็จสะสมให้ฮีโร่ตนนั้น</b> (สำเร็จแล้วเริ่มนับใหม่) · ทุกดาวเพิ่มค่าสถานะทั้งหมด (2★ ×1.15 · 3★ ×1.35 · 4★ ×1.6 · 5★ ×1.9) ไม่เกินช่องว่างของเกรดถัดไป · <b>5★ จึงทำพิธีเกิดใหม่ได้</b></p>
- <select onchange="mgPick(this.value)"><option value="0">— เลือกฮีโร่ที่จะเลื่อนดาว —</option>${H.map(h=>`<option value="${h.id}" ${h.id===MG.t?'selected':''}>${bx(h)}${h.n} [${R[h.r]}] ${'★'.repeat(h.star||1)} Lv.${h.lv||1}</option>`).join('')}</select></div>`;
- if(!t)return o;const st=t.star||1;
- if(st>=5)return o+`<div class="card ev"><b>${t.n}</b> ${tagH(t)} ${t.r<R.length-1?`เป็น 5★ แล้ว · ถึง Lv.${LVMAX} เมื่อไหร่ ทำพิธีเกิดใหม่ได้ที่แท็บ 🩸 พิธีเกิดใหม่`:`เป็น 5★ และเกรดสูงสุด (${R[t.r]}) แล้ว`}</div>`;
+function vMerge(){
+ const A=ALT29204,H=[...S.h].sort((a,b)=>b.r-a.r||(b.star||1)-(a.star||1)||(b.lv||1)-(a.lv||1)),t=S.h.find(h=>h.id===MG.t);
+ let o=A.header('merge','RITE III · ดวงดาวแห่งโชคชะตา','ผสานฮีโร่เกรดเดียวกันเพื่อเพิ่มดาวและค่าสถานะ');
+ o+=A.section([A.step('01','เลือกฮีโร่หลัก','ใช้วัตถุดิบเกรดเดียวกัน • ดาวสูงสุด 5★'),A.select(H,MG.t,'mgPick(this.value)','ฮีโร่ที่จะเลื่อนดาว'),t?A.target(t):'<div class="alt-empty">เลือกฮีโร่เพื่อดูจำนวนวัตถุดิบและโอกาสสำเร็จ</div>','<details class="alt-rules"><summary>ตารางโอกาสสำเร็จและค่าสถานะ</summary><div class="alt-grade-grid alt-star-grid">'+Object.entries(NEED).map(([st,[n,p]])=>'<div><b>'+st+'★ → '+(+st+1)+'★</b><span>'+n+' ตน · '+Math.round(p*100)+'%</span></div>').join('')+'</div><p>ค่าสถานะ ×'+SM.join(' / ×')+' ตามดาว 1–5★ · พลาด +5% สะสม สำเร็จแล้วรีเซ็ตโบนัส</p></details>']);
+ if(!t)return A.wrap('merge',o);
+ const st=t.star||1;
+ if(st>=5)return A.wrap('merge',o+A.section([A.notice(t.r<R.length-1?'ฮีโร่เป็น 5★ แล้ว ถึง Lv.'+LVMAX+' จึงทำพิธีเกิดใหม่ได้':'ฮีโร่เป็น 5★ และเกรดสูงสุดแล้ว','good')]));
  const[n,p0]=NEED[st],p=Math.min(1,p0+SPB(t)*.05),C=H.filter(h=>h!==t&&h.r===t.r);MG.f=MG.f.filter(id=>C.some(h=>h.id===id&&!busy(h)));const ok=MG.f.length===n;
- o+=`<div class="card ev"><div class="row"><span><b>${t.n}</b> ${tagH(t)}</span><span>⚔️${tpw(t)}</span></div><p style="margin:6px 0">${st}★ → <b style="color:#ffd24a">${st+1}★</b> · ค่าสถานะ ×${SM[st-1]} → <b>×${SM[st]}</b> · โอกาสสำเร็จ <b>${Math.round(p*100)}%</b>${SPB(t)?` <small style="color:#7dff9a">(ปกติ ${Math.round(p0*100)}% + 🍀 โบนัสพลาด ${Math.round((p-p0)*100)}%)</small>`:''} · ใช้ฮีโร่ <b style="color:${RC[t.r]}">${R[t.r]}</b> ${n} ตน (เลือกแล้ว ${MG.f.length}/${n})</p>
- <button class="btn g s" onclick="mgAuto()">เลือกอัตโนมัติ (ดาวน้อย/เลเวลต่ำก่อน)</button>
- <div style="max-height:300px;overflow:auto;margin-top:6px">${C.map(h=>{const b=busy(h);return`<label class="row" style="padding:4px 0;${b?'opacity:.45':''}"><span><input type="checkbox" ${MG.f.includes(h.id)?'checked':''} ${b||h.lk?'disabled':''} onchange="mgTog(${h.id})"> ${HTAG(h)}${h.n} ${starTx(h)} <small class="lg">Lv.${h.lv||1}</small>${(h.star||1)>1?' <small style="color:#ffb04a">⚠️ มีดาวอยู่แล้ว</small>':''}${b?' <small class="lg">(กำลังใช้งาน)</small>':''}</span><small>⚔️${tpw(h)}</small></label>`}).join('')||`<p class="lg">ไม่มีฮีโร่ระดับ ${R[t.r]} ตนอื่นให้ใช้</p>`}</div>
- <button class="btn ${MG.arm?'r':''}" style="width:100%;margin-top:8px" ${ok?'':'disabled'} onclick="mgGo()">${MG.arm?`⚠️ ยืนยัน: ใช้ ${n} ตน (หายถาวร) · สำเร็จ ${Math.round(p*100)}%`:`⭐ ผสานเลื่อนเป็น ${st+1}★`}</button></div>`;return o}
+ o+=A.section([A.step('02','ผลการผสาน','ฮีโร่หลักไม่ตายแม้พิธีล้มเหลว'),A.transition('<b>'+st+'★</b><small>ค่าสถานะ ×'+SM[st-1]+'</small>','<b>'+String(st+1)+'★</b><small>ค่าสถานะ ×'+SM[st]+'</small>','ปัจจุบัน','หลังสำเร็จ'),A.progress(p*100),'<div class="alt-metrics">'+A.metric(MG.f.length+'/'+n,'วัตถุดิบ')+A.metric('+'+Math.round((p-p0)*100)+'%','โบนัสพลาดสะสม','good')+A.metric(fmtN(tpw(t)),'พลังปัจจุบัน')+'</div>',A.notice('วัตถุดิบหายถาวรเสมอ อุปกรณ์กลับเข้าคลัง • หากล้มเหลวฮีโร่หลักยังคงดาวเดิม')]);
+ o+=A.section([A.step('03','เลือกวัตถุดิบ','เกรด '+R[t.r]+' จำนวน '+n+' ตน'),'<div class="alt-tools"><button class="btn g" onclick="mgAuto()">เลือกอัตโนมัติ (ดาวน้อย / เลเวลต่ำ)</button></div>',A.list(C.map(h=>{const b=busy(h);return A.row(h,MG.f.includes(h.id),b||!!h.lk,'mgTog('+Number(h.id)+')','<small>พลัง</small><b>'+fmtN(tpw(h))+'</b>',(h.star||1)>1?'<small class="alt-team">'+A.icon('risk')+' มีดาวอยู่แล้ว</small>':b?'<small>กำลังใช้งาน</small>':'')}).join(''),'ไม่มีฮีโร่เกรดเดียวกัน'),A.cta(MG.arm?'ยืนยัน • ใช้ '+n+' ตนถาวร · '+Math.round(p*100)+'%':'ผสานเลื่อนเป็น '+(st+1)+'★','mgGo()',!ok,!!MG.arm)]);
+ return A.wrap('merge',o)
+}
 window.vMerge=vMerge;
-{const _v=V.sac;V.sac=function(){if(ssub==='merge'){const h=_v.call(this);const i=h.indexOf('</div>');const seg=h.slice(0,i).replace(/class="btn ?"/g,'class="btn g"');return seg+`<button class="btn" onclick="ssub='merge';refresh()">⭐ ผสานฮีโร่</button></div>`+vMerge()}
- const h=_v.call(this),i=h.indexOf('</div>');return h.slice(0,i)+`<button class="btn g" onclick="ssub='merge';MG.arm=0;refresh()">⭐ ผสานฮีโร่</button>`+h.slice(i)}}
+V.sac=vSac; // Four altar tabs are rendered together by the new UI.
 try{CHANGES['1.35.0']=['⭐ ระบบดาวฮีโร่: ฮีโร่ทุกตน (เดิมและใหม่) เริ่มที่ 1★ · ทุกดาวเพิ่มค่าสถานะทั้งหมด 2★ ×1.15 · 3★ ×1.35 · 4★ ×1.6 · 5★ ×1.9 (ไม่เกินช่องว่างของเกรดถัดไปที่ ×3)',
  '🔥 ผสานฮีโร่ (แถบสังเวย → ⭐ ผสานฮีโร่): ใช้ฮีโร่ระดับเดียวกันเป็นวัตถุดิบ 1★→2★ 1 ตน 100% · 2★→3★ 3 ตน 80% · 3★→4★ 6 ตน 40% · 4★→5★ 12 ตน 30% · ล้มเหลว = ฮีโร่หลักไม่เป็นอะไร วัตถุดิบหายไป',
  '🩸 พิธีเกิดใหม่ต้องเป็น 5★ และ Lv.100 ก่อน · เกิดใหม่สำเร็จ ดาวรีเซ็ตเป็น 1★ แต่ได้พลังจากเกรดที่สูงขึ้น']}catch(e){}
@@ -20990,7 +21327,7 @@ function loop(){const o=A;if(!o)return;const c=$('ritc');if(!c){A=null;return}co
  if(t<9000)requestAnimationFrame(loop);else requestAnimationFrame(loop)}
 G.RITE={play,skip(){if(A){A.t0=performance.now()-5400}},close(){A=null;const o=$('rito');if(o)o.remove()}};
 // ---------- เชื่อมกับพิธีเดิม ----------
-{const o0=doFeed;doFeed=function(){let p=null;try{if(feedArm){const c=feedCalc();if(c&&c.F.length)p={k:'feed',T:c.t,V:c.F.slice(),lv0:c.t.lv||1,v:c.v,rm:snap(c.t,c.F)}}}catch(e){}const r=o0.apply(this,arguments);try{if(p&&!S.h.some(h=>p.V.includes(h))){p.lv1=p.T.lv||1;play(p)}}catch(e){}return r}}
+{const o0=doFeed;doFeed=function(){let p=null;try{if(feedArm){const c=feedCalc();if(c&&c.F.length&&!c.blocked&&c.received>0)p={k:'feed',T:c.t,V:c.F.slice(),lv0:c.t.lv||1,v:c.received,rm:snap(c.t,c.F)}}}catch(e){}const r=o0.apply(this,arguments);try{if(p&&!S.h.some(h=>p.V.includes(h))){p.lv1=p.T.lv||1;play(p)}}catch(e){}return r}}
 {const o0=doSac;doSac=function(){let p=null;try{if(sacArm){const c=sacCalc();if(c&&c.f.length&&c.ready)p={k:'sac',T:c.t,V:c.f.slice(),nx:c.nx,rm:snap(c.t,c.f)}}}catch(e){}const r=o0.apply(this,arguments);try{if(p&&!S.h.some(h=>p.V.includes(h))){p.ok=S.h.includes(p.T)&&p.T.r===p.nx;play(p)}}catch(e){}return r}}
 {const o0=G.mgGo;if(o0)G.mgGo=function(){let p=null;try{const M=G.MG;if(M&&M.arm){const t=S.h.find(h=>h.id===M.t);if(t){const F=S.h.filter(h=>M.f.includes(h.id)&&h!==t&&h.r===t.r);p={k:'merge',T:t,V:F,st0:t.star||1,rm:snap(t,F)}}}}catch(e){}const r=o0.apply(this,arguments);try{if(p&&p.V.length&&!S.h.some(h=>p.V.includes(h))){p.ok=(p.T.star||1)>p.st0;play(p)}}catch(e){}return r}}
 const css=document.createElement('style');css.textContent=`
@@ -21113,7 +21450,7 @@ const BNX={atk:'พลังต่อสู้',prod:'ผลผลิต',spd:'�
 for(const d in ND){if(!DISH[d])DISH[d]=ND[d];const D=DISH[d];for(let q=0;q<7;q++){const m=PM.QMUL[q],b={};for(const k in D.b2)b[k]=+(D.b2[k]*m).toFixed(k==='loy'?2:0);
  STS['meal_'+d+'_'+q]=['🍖',`${D.n} (${PM.QN[q]})`,q>0?1:0,b,Object.keys(b).map(k=>`${BNX[k]} ${b[k]>0?'+':''}${b[k]}${k==='loy'?'':'%'}`).join(' · ')]}}
 // บัฟ EXP จากอาหาร
-{const _g=gainXp;gainXp=function(h,n){try{const b=stsBon(h,'xp');if(b&&n>0)n=n*(1+b/100)}catch(e){}return _g.call(this,h,n)}}
+// โบนัส EXP จากอาหารรวมใน heroXPEffective เพื่อให้ตัวอย่างและผลจริงตรงกัน
 // ---------- สไปรต์สัตว์ (หันขวา · 2 เฟรม) ----------
 function D2(n,rows,pal){SP.def(n+'_1',rows,pal);const r2=rows.slice();const L=r2.length-1;let gi=0,inL=false;r2[L]=r2[L].split('').map(ch=>{if(/[l]/.test(ch)){if(!inL){inL=true;gi++}return gi%2?'.':ch}inL=false;return ch}).join('');SP.def(n+'_2',r2,pal)}
 const BIRD=["....rr......","...bbbb.....","..bbEbbo....","..bbbbb.....","...bbbbbbb.t","..bbbbbbbbtt","..bbbbbbbbb.","...bbbbbbb..","....l..l....","....l..l...."];
@@ -21351,13 +21688,14 @@ function finish(h){const c=CO.find(x=>x.k===h.trn.c)||CO[0];delete h.trn;const o
 setInterval(()=>{try{if(!S||scr!=='game')return;const now=Date.now();let any=0;for(const h of S.h)if(h.trn&&h.trn.t1<=now&&!h.trn.done){h.trn.done=1;any=1;try{log(`🥋 ${h.n} ฝึกเสร็จแล้ว · ไปกดรับที่โรงฝึก`)}catch(e){}toast(`🥋 ${h.n} ฝึกเสร็จแล้ว! แตะโรงฝึกเพื่อรับฮีโร่`)}if(any){try{save()}catch(e){}try{refresh()}catch(e){}if(TRN_UI.open)openTrain()}}catch(e){}},4000);
 // ---------- หน้าโรงฝึก ----------
 G.openTrain=function(pre){if(!cap()){try{sfx('warn')}catch(e){}return toast('🔒 สร้างโรงฝึกก่อน (ปลดที่'+UNLTX('train')+')')}const now=Date.now(),T=inT(),lv=S.b.train;
- const C=act().filter(h=>!h.trn).sort((a,b)=>(b.r-a.r)||tpw(b)-tpw(a));const sel=pre||(TRN_UI.sel&&C.some(h=>h.id===TRN_UI.sel)?TRN_UI.sel:(C[0]||{}).id);
+ const C=act().filter(h=>!h.trn).sort((a,b)=>(b.r-a.r)||tpw(b)-tpw(a));const sel=pre||(TRN_UI.sel&&C.some(h=>h.id===TRN_UI.sel)?TRN_UI.sel:(C[0]||{}).id),selH=C.find(h=>h.id===sel);
  openSheet(`<div class="row"><b style="font:700 18px var(--fh)">โรงฝึก Lv${lv}</b><button class="btn g s" onclick="TRN_UI.open=0;closeSheet()">ปิด</button></div>
  <p class="lg" style="margin:2px 0 8px">ระหว่างฝึกไม่ทำงาน ไม่ออกรบ · จบแล้วได้ EXP สกิล หรือความถนัดอาวุธ</p>
  <div class="sec">กำลังฝึก ${T.length}/${cap()}</div>${T.length?T.map(h=>{const c=CO.find(x=>x.k===h.trn.c)||CO[0],k=(now-h.trn.t0)/(h.trn.t1-h.trn.t0);return`<div class="card" style="margin:4px 0"><div class="row"><span><b>${esc(h.n)}</b> ${tagH(h)} <small class="lg">${c.n}</small></span>${h.trn.done||h.trn.t1<=now?`<button class="btn s" onclick="TRclaim(${h.id})">🎁 รับฮีโร่</button>`:`<button class="btn g s" onclick="TRstop(${h.id})">เรียกกลับ</button>`}</div>
   <div class="bar w"><i style="width:${Math.min(100,k*100).toFixed(1)}%"></i></div><small class="lg">${h.trn.done||h.trn.t1<=now?'✅ ฝึกเสร็จแล้ว · กด "รับฮีโร่"':'เหลือ '+fmT(h.trn.t1-now)}</small></div>`}).join(''):'<p class="lg">ยังไม่มีฮีโร่กำลังฝึก</p>'}
- ${T.length<cap()&&!C.length?'<div class="sec">ส่งไปฝึก</div><p class="lg">ไม่มีฮีโร่ว่างที่ประจำการอยู่ (ฮีโร่ในคลังต้องย้ายออกมาก่อน)</p>':''}${T.length<cap()&&C.length?`<div class="sec">ส่งไปฝึก</div><select id="trh" style="width:100%" onchange="TRN_UI.sel=+this.value">${C.map(h=>`<option value="${h.id}" ${h.id===sel?'selected':''}>${esc(h.n)} [${R[h.r]}] Lv.${h.lv||1}${isCbt(h)?' · สายต่อสู้':''}${h.job?` · ทำงานที่${BL[h.job]?BL[h.job][0]:''}`:''}</option>`).join('')}</select>
- <div style="display:grid;gap:6px;margin-top:6px">${CO.map((c,i)=>`<label class="card" style="margin:0;display:flex;gap:8px;align-items:center;cursor:pointer"><input type="radio" name="trco" value="${c.k}" ${i===(TRN_UI.ci||0)?'checked':''} onchange="TRN_UI.ci=${i};$('trc').value='${c.k}'"><span style="flex:1"><b>${c.n}</b> <small class="lg">${fmT(c.d)}</small><br><small class="lg">${c.ds} · 📖 โอกาสค้นพบสกิลตรงสาย ${Math.round((window.TRDSCP?TRDSCP(c.k):0)*100)}%</small></span><small style="color:#ffd27a">${c.c?`เหรียญ ${fmtN(c.c)}`:'ฟรี'}</small></label>`).join('')}</div>
+ ${T.length<cap()&&!C.length?'<div class="sec">ส่งไปฝึก</div><p class="lg">ไม่มีฮีโร่ว่างที่ประจำการอยู่ (ฮีโร่ในคลังต้องย้ายออกมาก่อน)</p>':''}${T.length<cap()&&C.length?`<div class="sec">ส่งไปฝึก</div><select id="trh" style="width:100%" onchange="TRN_UI.sel=+this.value;openTrain(+this.value)">${C.map(h=>`<option value="${h.id}" ${h.id===sel?'selected':''}>${esc(h.n)} [${R[h.r]}] Lv.${h.lv||1}/${heroLvCap(h)}${heroLvReady(h)?' · ติดเพดาน':''}${isCbt(h)?' · สายต่อสู้':''}${h.job?` · ทำงานที่${BL[h.job]?BL[h.job][0]:''}`:''}</option>`).join('')}</select>
+ ${selH?`<div class="card" style="margin:8px 0;padding:10px;border-color:${(selH.lv||1)>=heroLvCap(selH)?'#b78850':'#655781'};background:linear-gradient(120deg,#181328,#211927)"><div class="row" style="gap:8px;flex-wrap:wrap"><b style="color:#eac88b">พัฒนาการ Lv.${selH.lv||1}/${heroLvCap(selH)}</b><small class="lg">สูงสุด 100</small></div><p class="lg" style="margin:4px 0 0">${heroLvReady(selH)?'🔒 ติดเพดานเลเวล: ฝึกความถนัดหรือสกิลได้ แต่จะไม่ได้ EXP เลเวลจนกว่าจะปลดล็อกในรายละเอียดฮีโร่':(selH.lv||1)>=100?'ถึงเลเวลสูงสุดแล้ว ฝึกสกิลและความถนัดได้ตามปกติ':`EXP ปัจจุบัน ${fmtN(Math.floor(selH.xp||0))} / ${fmtN(xpNeed(selH.lv||1,selH.r))} · EXP ส่วนเกินเมื่อถึงเพดานจะไม่ถูกสะสม`}</p></div>`:''}
+ <div style="display:grid;gap:6px;margin-top:6px">${CO.map((c,i)=>`<label class="card" style="margin:0;display:flex;gap:8px;align-items:center;cursor:pointer"><input type="radio" name="trco" value="${c.k}" ${i===(TRN_UI.ci||0)?'checked':''} onchange="TRN_UI.ci=${i};$('trc').value='${c.k}'"><span style="flex:1"><b>${c.n}</b> <small class="lg">${fmT(c.d)}</small><br><small class="lg"> ${c.ds} · EXP พื้นฐาน ${fmtN(TRXP(lv)*c.r)} · 📖 โอกาสค้นพบสกิลตรงสาย ${Math.round((window.TRDSCP?TRDSCP(c.k):0)*100)}%</small></span><small style="color:#ffd27a">${c.c?`เหรียญ ${fmtN(c.c)}`:'ฟรี'}</small></label>`).join('')}</div>
  <input type="hidden" id="trc" value="${CO[TRN_UI.ci||0].k}"><button class="btn" style="width:100%;margin-top:8px" onclick="TRgo()">ส่งไปฝึก</button>`:'<p class="lg">ที่ฝึกเต็มแล้ว อัปเกรดโรงฝึกเพื่อเพิ่มที่</p>'}`);TRN_UI.open=1};
 G.TRN_UI=TRN_UI;
 // เหตุการณ์ที่ "ส่งไปโรงฝึก" → เริ่มคอร์สฝึกหนัก 1 ชม. ฟรี
@@ -26939,7 +27277,7 @@ setInterval(()=>{try{if(typeof scr==='undefined'||scr!=='game')return;if(ensure(
 // มอนสเตอร์: บันทึกตอนปราบ (ไม่นับดวล/อารีน่าที่ศัตรูเป็นฮีโร่)
 {const _x=xpKill;xpKill=function(b,x){try{if(b&&x&&!/^(arena|pvp)$/.test(b.mode||'')&&ensure())COLmon(x)}catch(e){}return _x.apply(this,arguments)}}
 // โบนัส: EXP / เวลาบัฟอาหาร
-{const _g=gainXp;gainXp=function(h,n){return _g.call(this,h,(+n||0)*COLB('mon'))}}
+// โบนัส EXP จากสมุดรวมใน heroXPEffective เพื่อไม่คูณซ้ำและให้ตัวอย่างตรงผลจริง
 {const _a=addSts;addSts=function(h,k,days){if(/^meal_/.test(k||''))days*=COLB('dish');return _a.call(this,h,k,days)}}
 // ---------- หน้าจอสมุดสะสม
 const CO={t:'mon',g:-1,eqs:'tw',eqz:0};
@@ -27401,7 +27739,7 @@ const warn=(F,go,what)=>{if(ACK)return false;const L=(F||[]).filter(isS);if(!L.l
 const skipT=n=>{if(n)toast(`ข้ามฮีโร่ที่มีสกิลระดับ S ขึ้นไป ${n} ตน (เลือกเองได้ถ้าต้องการ)`)};
 // ---- ยืนยันก่อนใช้จริง (เฉพาะคลิกที่ทำให้ฮีโร่หาย) ----
 try{const f=doSac;doSac=function(){try{const c=sacCalc();if(c&&c.ready&&c.f.length&&sacArm&&warn(c.f,()=>doSac(),'ในพิธีเกิดใหม่'))return}catch(e){}return f.apply(this,arguments)}}catch(e){}
-try{const f=doFeed;doFeed=function(){try{const c=feedCalc();if(c&&c.F.length&&feedArm&&warn(c.F,()=>doFeed(),'บูชายัญเป็น EXP'))return}catch(e){}return f.apply(this,arguments)}}catch(e){}
+try{const f=doFeed;doFeed=function(){try{const c=feedCalc();if(c&&c.F.length&&!c.blocked&&c.received>0&&feedArm&&warn(c.F,()=>doFeed(),'บูชายัญเป็น EXP'))return}catch(e){}return f.apply(this,arguments)}}catch(e){}
 try{const f=revive;revive=function(sc){try{if(!sc){const F=S.h.filter(h=>rsel.f.includes(h.id)),g=S.grave.find(x=>x.id===rsel.g);if(g&&F.length===1&&F[0].r===g.r&&warn(F,()=>revive(sc),'เป็นเครื่องสังเวยชุบชีวิต'))return}}catch(e){}return f.apply(this,arguments)}}catch(e){}
 try{if(G.mgGo){const f=G.mgGo;G.mgGo=function(){try{const M=G.MG,t=M&&byId(M.t);if(t&&M.arm){const F=S.h.filter(h=>M.f.includes(h.id)&&h!==t&&h.r===t.r);if(F.length===(STARNEED[t.star||1]||[0])[0]&&warn(F,()=>G.mgGo(),'ผสานดาว'))return}}catch(e){}return f.apply(this,arguments)};try{mgGo=G.mgGo}catch(e){}}}catch(e){}
 // ---- เลือกอัตโนมัติ: ข้ามฮีโร่สกิล S+ ----
@@ -41208,11 +41546,11 @@ setTimeout(()=>{tr(()=>{U.center=T3.center;U.play=id=>typeof id==='string'&&getC
      - ล็อบบี้หลัก: ทองถนัด 100/180/280/430/650/1000/1500 (ไม่ถนัด 5) จ่ายทุกรอบ
    • ฟาร์มและโรงฝึก: ไม่มีหลอด (บอกผลแทน)
    • ปิดเกมนับสูงสุด 8 ชม. (รอบที่ปิดเกมใช้ OFQ ตามระบบเดิม)
-   • EXP ต่อเลเวล ×12 (window.XP13 ใช้ใน xpNeed ผ่าน twm_reps) ปิด ?xp13=0
+   • EXP ต่อเลเวล ×12 คงที่ (ไม่อนุญาตให้ปิดด้วย URL/localStorage)
    • ปิดระบบรอบงาน: ?jc13=0 */
 (function(){const G=window;
 const sw=n=>{try{const q=new URLSearchParams(location.search).get(n);if(q==='0')localStorage.setItem(n+'_off','1');if(q==='1')localStorage.removeItem(n+'_off');return localStorage.getItem(n+'_off')!=='1'}catch(e){return true}};
-G.XP13=sw('xp13')?12:1;
+G.XP13=12; // ค่า EXP ต่อเลเวลคงที่ ไม่อ่าน URL/localStorage
 G.FX13=sw('fx13')?5:1;
 // 2.13.1 ค่าอัปอาคาร (ค่าอัปให้ถึงเลเวล L) · ทองตามจุดยึดของเจ้าของ (ระหว่างจุดคูณแบบเรขาคณิต) · วัสดุเกรด F–EX ตามเลเวล · ปิด ?bq13=0
 if(sw('bq13')){const AN=[[1,200],[10,8000],[20,36000],[30,570000],[40,7400000]];
@@ -61210,6 +61548,184 @@ let t=0;
 if(typeof drawBattle==='function'){const F=drawBattle;drawBattle=function(){const r=F.apply(this,arguments);if(performance.now()-t>220){t=performance.now();if(typeof B!=='undefined'&&B&&Array.isArray(B.hs))for(const u of B.hs)R.init(u,u.h,'turn');const rows=typeof B!=='undefined'&&B&&Array.isArray(B.hs)?B.hs.filter(u=>u._axres).map(u=>line(u.h?.n||'ฮีโร่',u,u.resMp,u.resSta)):[];if(typeof B!=='undefined'&&B&&['arena','pvp'].includes(B.mode)){for(const u of B.en||[])if(u._axres)rows.push(line('คู่แข่ง '+(u.hh?.n||u.n||''),u,u.resMp,u.resSta))}strip(document.getElementById('bth'),'axresTurn',rows)}return r}}
 if(typeof rdDraw==='function'){const F=rdDraw;let t=0;rdDraw=function(){const r=F.apply(this,arguments);if(performance.now()-t>300){t=performance.now();const s=RD.sim,cur=RD.cur,ph=rdPhase();let rows=[];if(s?.T&&cur&&(ph==='fight'||ph==='done')){const i=Math.min(s.T-1,Math.max(0,Math.floor((Date.now()-rdFS(cur))/1000))),ev=s.ticks[i];if(ev?.mp&&ev.sta)rows=s.H.map((h,k)=>line(RD.parts[k]?.h?.n||'ฮีโร่ '+(k+1),h,ev.mp[k],ev.sta[k])+((ev.mb||[]).some(x=>x[0]===k)?' · เผามานา':''))}const own=RD.parts.findIndex(p=>p.id===NET.uid);if(own>0&&rows[own])rows.unshift(rows.splice(own,1)[0]);strip(document.getElementById('rdHp')||document.getElementById('rdc'),'axresRaid',rows)}return r}}
 if(typeof bDraw==='function'){const F=bDraw;let t=0;bDraw=function(){const r=F.apply(this,arguments);if(performance.now()-t>300){t=performance.now();const sim=BF.sim,i=Math.min(sim.T.length-1,Math.max(0,Math.floor(BF.el))),ev=sim.T[i];strip(document.getElementById('gbc'),'axresBoss',ev?.mp?sim.H.map((h,k)=>line(BF.tm?.[k]?.n||'ฮีโร่ '+(k+1),h,ev.mp[k],ev.sta[k])):[])}return r}}
+})(window);
+
+</script>
+<style id="hdv29204-css">
+/* Load after the existing hero and h8 styles. No changes to canvas coordinates. */
+#dm.hdv{--hi:#ffe1a5;--txt:#f6ecdf;--soft:#cdc1da;--rim:#584861;color:var(--txt);font-size:14px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
+#dm.hdv :where(.hd-sheet, .hd-sheet div, .hd-sheet p, .hd-sheet span, .hd-sheet button, .hd-sheet select){min-width:0;box-sizing:border-box}
+#dm.hdv .hd-sheet{position:relative;padding:10px!important;background:linear-gradient(145deg,#211a2e,#12101d 55%)!important;border:1px solid #8d6a56!important;box-shadow:inset 0 0 0 3px #110c18,0 5px 12px #07041266;border-radius:3px!important}
+#dm.hdv .hd-glyph{width:17px;height:17px;vertical-align:-3px;margin-right:4px;color:var(--hi);shape-rendering:crispEdges;pointer-events:none;flex:none}
+#dm.hdv .hd-gem{color:#98deff}
+#dm.hdv .hd-heart{color:#ff9cb2}
+#dm.hdv .hd-tick{color:#84e1bc}
+#dm.hdv .hv-dmhead{display:grid;grid-template-columns:minmax(78px,29%) minmax(0,1fr);align-items:center;gap:10px;isolation:isolate;position:relative;background:linear-gradient(90deg,#110f2180,#191428db 55%,#1d1427ad),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60' preserveAspectRatio='xMaxYMid slice' shape-rendering='crispEdges'%3E%3Cdefs%3E%3CradialGradient id='n'%3E%3Cstop stop-color='%23d89dad'/%3E%3Cstop offset='.38' stop-color='%23824672'/%3E%3Cstop offset='1' stop-color='%2325223e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath fill='%231d1b34' d='M0 0h180v60H0z'/%3E%3Cellipse cx='122' cy='24' rx='83' ry='62' fill='url(%23n)'/%3E%3Cpath fill='%23f9dfae' d='M119 6h10v2h4v3h2v4h2v8h-2v4h-3v3h-4v1h-9v-1h-4v-3h-3v-5h-1v-7h2v-4h2V8h4z'/%3E%3Cpath fill='%23f5bb90' d='M111 19h11v2h-8v2h8v3h9v2h-15v-3h-4z'/%3E%3Cpath fill='%23e49796' d='M89 18h16v-2h8v2h5v1H89zm39 4h13v-2h8v3h-21z'/%3E%3Cpath fill='%23573956' d='M52 40l36-18 23 14 13-7 12 5 31-23 13 8v41H52z'/%3E%3Cpath fill='%23352643' d='M18 48l47-28 42 20 10-4 12 8 32-19 19 8v27H18z'/%3E%3Cg transform='translate(74 23)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(92 12)'%3E%3Cpath fill='%23161327' d='M0 0l-4 14h1v45h7V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l4 13H0z'/%3E%3Cpath fill='%230e1021' d='M-4 15h9v2h-9z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(101 27)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(113 32)'%3E%3Cpath fill='%23161327' d='M0 0l-2 14h1v45h3V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l2 13H0z'/%3E%3Cpath fill='%230e1021' d='M-2 15h5v2h-5z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(132 26)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(142 17)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(152 5)'%3E%3Cpath fill='%23161327' d='M0 0l-5 14h1v45h9V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l5 13H0z'/%3E%3Cpath fill='%230e1021' d='M-5 15h11v2h-11z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(166 13)'%3E%3Cpath fill='%23161327' d='M0 0l-4 14h1v45h7V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l4 13H0z'/%3E%3Cpath fill='%230e1021' d='M-4 15h9v2h-9z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(175 1)'%3E%3Cpath fill='%23161327' d='M0 0l-5 14h1v45h9V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l5 13H0z'/%3E%3Cpath fill='%230e1021' d='M-5 15h11v2h-11z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cpath fill='%23100e1c' d='M0 45h87v-4h12v4h10v4h15v-3h14v-5h14v-4h28v23H0z'/%3E%3Cpath fill='%23ac7083' d='M110 51h28v1h-28zm4 4h19v1h-19zm5 3h13v1h-13z'/%3E%3Cpath fill='%23ffe7aa' d='M85 7h1v1h-1zm79 3h1v1h-1zm-60 1h3v1h-3zm1-1h1v3h-1zm39-5h1v1h-1zm-65 9h1v1h-1zm-11 2h1v1h-1z'/%3E%3C/svg%3E") left center/cover;margin:4px 0 9px;padding:10px;border:1px solid #67516b;box-shadow:inset 0 0 0 3px #161020}
+#dm.hdv .hv-dmpor{display:grid;place-items:center;position:relative;width:100%;height:auto;aspect-ratio:148/152;min-width:0;border-radius:2px;background:radial-gradient(ellipse at 50% 75%,#644875a8,#251e3e6b 68%,#130e20)}
+#dm.hdv .hv-dmpor .hv-cv{max-width:100%;height:auto;image-rendering:pixelated}
+#dm.hdv .hv-dmrow1{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:space-between}
+#dm.hdv .hv-dmnm{font:bold 20px/1.4 var(--fh,serif);color:var(--hi);text-shadow:0 2px #140a18;white-space:normal;overflow:visible}
+#dm.hdv .hv-dmact,#dm.hdv .hv-dmtags{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+#dm.hdv .hv-dmtags{margin-top:6px;font-size:12px}
+#dm.hdv .hv-dmact button:last-child{min-width:36px;font-size:16px}
+#dm.hdv .h8bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:7px 0 9px;overflow:visible}
+#dm.hdv .h8bar button{display:flex;align-items:center;flex-direction:column;gap:5px;min-height:60px;position:relative;padding:7px 0 4px;font-size:12px;line-height:1.38;white-space:normal;overflow-wrap:anywhere;color:#dfd3e9;border-radius:2px;border:1px solid #574763;background:linear-gradient(#30243e,#191422);cursor:pointer}
+#dm.hdv .h8bar button.on{border-color:#d6ac68;color:#fff2ce;background:linear-gradient(#73303f,#351925);box-shadow:inset 0 -3px #f5c576}
+#dm.hdv .h8bar .hd-glyph{width:20px;height:20px;margin:0;color:inherit}
+#dm.hdv .h8bar .on .hd-glyph{color:#ffd386;filter:drop-shadow(0 0 4px #ffbb6540)}
+#dm.hdv .hd-sheet :is(.row,.sec){flex-wrap:wrap;gap:6px}
+#dm.hdv .hd-sheet .lg{font-size:13px;line-height:1.6;color:var(--soft)}
+#dm.hdv .sec{font-size:16px;line-height:1.45;border:0;border-bottom:1px solid #65474d;border-left:3px solid #e0b271;color:var(--hi);background:linear-gradient(90deg,#412537,transparent);margin:14px 0 7px;padding:6px 8px}
+#dm.hdv :is(.rncard,.srcard,.hmemw,.hpetw,.stxp,.a22card,.hd-skill,.hd-fact,.hd-power){border-radius:3px;padding:9px;border:1px solid var(--rim);background:#21192d;margin:6px 0;max-width:100%}
+#dm.hdv .hd-power{display:grid;grid-template-columns:1fr;background:linear-gradient(95deg,#352435,#23192e 70%);border-color:#886650}
+#dm.hdv .hd-power .hd-value{display:block;color:#ffdc96;font-weight:bold}
+#dm.hdv .hd-value b{font-size:22px;color:#ffe7b3;font-variant-numeric:tabular-nums}
+#dm.hdv .hd-value small.lg{display:block;font-size:12px}
+#dm.hdv .hd-actions{width:100%}
+#dm.hdv .hd-actions button{flex:1 auto}
+#dm.hdv .hd-stats,#dm.hdv .hd-potions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))!important;gap:5px}
+#dm.hdv .hd-stats>*{padding:7px;border:1px solid #564968;background:#151222;color:#d2c6de;font-size:13px}
+#dm.hdv .hd-stats :is(b,strong){display:block;color:#ffdf9f;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+#dm.hdv .hd-slot{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center}
+#dm.hdv .hd-bonus{margin:3px 0 10px!important;padding-left:8px;border-left:2px solid #786492}
+#dm.hdv .hd-sheet select{color:var(--txt);background:#141020;border:1px solid #766183;border-radius:3px;max-width:100%;width:100%;min-height:42px;font-size:14px;padding:6px}
+#dm.hdv .hd-sheet .btn:not(.lv-gate-btn){min-height:38px;padding:6px 9px;white-space:normal;line-height:1.42;font-size:13px;border-radius:3px}
+#dm.hdv .hd-sheet .btn.g{border:1px solid #75617d;background:linear-gradient(#382944,#211a30);color:#f9e6c9}
+#dm.hdv .hd-sheet button:disabled{opacity:.52}
+#dm.hdv .hd-sheet :is(button,select,summary):focus-visible{outline:2px solid #ffcf71;outline-offset:1px}
+#dm.hdv .hd-skill .row>span{flex:1 1 130px}
+#dm.hdv .hd-skill .row{display:flex;align-items:center}
+#dm.hdv .hd-skill .btn{margin-block:2px}
+#dm.hdv .hd-fold-content[hidden]{display:none!important}
+#dm.hdv .hd-toggle,#dm.hdv .hd-sheet summary{color:var(--hi);background:transparent;border:0;cursor:pointer;padding:8px 0;font:600 13px/1.6 var(--fb,sans-serif);text-align:left}
+#dm.hdv .hd-toggle{display:block;width:100%}
+#dm.hdv .hd-toggle:before{content:'▸';margin-right:6px}
+#dm.hdv .hd-toggle[aria-expanded=true]:before{content:'▾'}
+#dm.hdv .h8x{display:none!important}
+@media(max-width:410px){#dm.hdv .hv-dmnm{font-size:17px}#dm.hdv .h8bar button{font-size:11px}#dm.hdv .hd-sheet{padding:7px!important}#dm.hdv .hv-dmhead{gap:7px;padding:7px}}
+@media(max-width:355px){#dm.hdv .hd-slot{grid-template-columns:1fr}#dm.hdv .h8bar{grid-template-columns:1fr 1fr .8fr 1.38fr 1fr;gap:2px}#dm.hdv .h8bar button{font-size:10.5px}#dm.hdv .hd-sheet .btn:not(.lv-gate-btn){padding:6px}}
+@media(prefers-reduced-motion:no-preference){#dm.hdv .hd-toggle[aria-expanded=true]:before{color:#fff}#dm.hdv .h8bar button{transition:box-shadow .16s,border-color .16s}#dm.hdv .hd-open{animation:hdv-show .2s ease-out}@keyframes hdv-show{from{opacity:.6;transform:translateY(2px)}to{opacity:1;transform:none}}}
+#dm.hdv .hd-sheet .btn.s:not(.g):not(.lv-gate-btn){color:#fff2d8;background:linear-gradient(#763345,#461d34);box-shadow:inset 0 2px #ffdf9738;border:1px solid #af795d}
+#dm.hdv .hd-sheet .btn.r.s{background:linear-gradient(#822036,#451426);border-color:#d75c72}
+#dm.hdv .hd-sheet .btn:enabled:active{box-shadow:inset 0 0 0 2px #ffda93}
+#dm.hdv .hd-power .hd-value{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;width:100%}
+#dm.hdv .hd-value b{margin-left:auto;line-height:1.3}
+#dm.hdv .hd-value small.lg{flex:1 0 100%;text-align:right;font-weight:500}
+#dm.hdv .hd-sheet .hd-actions .btn{min-height:42px}
+#dm.hdv .hd-sheet .hd-actions .hd-glyph{margin-right:1px}
+#dm.hdv .hd-sheet .hd-actions{justify-content:stretch}
+#dm.hdv .hv-dmpor .hv-cv{display:block;width:100%;max-width:148px}
+#dm.hdv .hd-sheet .hd-toggle{min-height:40px}
+@media(prefers-reduced-motion:no-preference){#dm.hdv .hd-sheet .btn{transition:box-shadow .12s ease}}
+
+/* Integration with existing live UI rules: constrain portrait to its grid cell. */
+html body #dm.hdv .hd-sheet .hv-dmhead{display:grid!important;grid-template-columns:minmax(70px,29%) minmax(0,1fr)!important;align-items:center!important;gap:8px!important;min-width:0!important;max-width:100%!important;overflow:hidden}
+html body #dm.hdv .hd-sheet .hv-dmpor{width:100%!important;max-width:101px!important;height:auto!important;min-width:0!important;aspect-ratio:148/152;justify-self:center}
+html body #dm.hdv .hd-sheet .hv-dmmeta{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere}
+html body #dm.hdv .hd-sheet .hv-dmnm{white-space:normal!important;overflow-wrap:anywhere!important}
+html body #dm.hdv .hd-sheet .h8bar button :is(img.px24,svg.hd-glyph){width:20px!important;height:20px!important;flex:none}
+
+html body.ss59.ui2 #dm.hdv .hd-sheet .hv-dmhead,html body #dm.hdv .hd-sheet .hv-dmhead{background:linear-gradient(90deg,#110f2180,#191428db 55%,#1d1427ad),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 60' preserveAspectRatio='xMaxYMid slice' shape-rendering='crispEdges'%3E%3Cdefs%3E%3CradialGradient id='n'%3E%3Cstop stop-color='%23d89dad'/%3E%3Cstop offset='.38' stop-color='%23824672'/%3E%3Cstop offset='1' stop-color='%2325223e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath fill='%231d1b34' d='M0 0h180v60H0z'/%3E%3Cellipse cx='122' cy='24' rx='83' ry='62' fill='url(%23n)'/%3E%3Cpath fill='%23f9dfae' d='M119 6h10v2h4v3h2v4h2v8h-2v4h-3v3h-4v1h-9v-1h-4v-3h-3v-5h-1v-7h2v-4h2V8h4z'/%3E%3Cpath fill='%23f5bb90' d='M111 19h11v2h-8v2h8v3h9v2h-15v-3h-4z'/%3E%3Cpath fill='%23e49796' d='M89 18h16v-2h8v2h5v1H89zm39 4h13v-2h8v3h-21z'/%3E%3Cpath fill='%23573956' d='M52 40l36-18 23 14 13-7 12 5 31-23 13 8v41H52z'/%3E%3Cpath fill='%23352643' d='M18 48l47-28 42 20 10-4 12 8 32-19 19 8v27H18z'/%3E%3Cg transform='translate(74 23)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(92 12)'%3E%3Cpath fill='%23161327' d='M0 0l-4 14h1v45h7V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l4 13H0z'/%3E%3Cpath fill='%230e1021' d='M-4 15h9v2h-9z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(101 27)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(113 32)'%3E%3Cpath fill='%23161327' d='M0 0l-2 14h1v45h3V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l2 13H0z'/%3E%3Cpath fill='%230e1021' d='M-2 15h5v2h-5z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(132 26)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(142 17)'%3E%3Cpath fill='%23161327' d='M0 0l-3 14h1v45h5V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l3 13H0z'/%3E%3Cpath fill='%230e1021' d='M-3 15h7v2h-7z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(152 5)'%3E%3Cpath fill='%23161327' d='M0 0l-5 14h1v45h9V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l5 13H0z'/%3E%3Cpath fill='%230e1021' d='M-5 15h11v2h-11z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(166 13)'%3E%3Cpath fill='%23161327' d='M0 0l-4 14h1v45h7V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l4 13H0z'/%3E%3Cpath fill='%230e1021' d='M-4 15h9v2h-9z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cg transform='translate(175 1)'%3E%3Cpath fill='%23161327' d='M0 0l-5 14h1v45h9V14h1zM0 -4h1v7H0zM-1 -2h3v1h-3z'/%3E%3Cpath fill='%2339253f' d='M0 1l5 13H0z'/%3E%3Cpath fill='%230e1021' d='M-5 15h11v2h-11z'/%3E%3Cpath fill='%23f6ac70' d='M-1 19h1v4h-1zM1 19h1v3H1zM-1 26h1v1h-1z'/%3E%3C/g%3E%3Cpath fill='%23100e1c' d='M0 45h87v-4h12v4h10v4h15v-3h14v-5h14v-4h28v23H0z'/%3E%3Cpath fill='%23ac7083' d='M110 51h28v1h-28zm4 4h19v1h-19zm5 3h13v1h-13z'/%3E%3Cpath fill='%23ffe7aa' d='M85 7h1v1h-1zm79 3h1v1h-1zm-60 1h3v1h-3zm1-1h1v3h-1zm39-5h1v1h-1zm-65 9h1v1h-1zm-11 2h1v1h-1z'/%3E%3C/svg%3E") left center/cover!important}
+
+</style>
+<script id="hdv29204-js">
+/* Load last, after the native dmUI adapters and hero-tabs-routing. Presentation only. */
+(function(G){
+ 'use strict';
+ if(G.HeroDetailVisual||typeof dmUI!=='function')return;
+ const glyph={
+  book:'M2 3h5v1h2V3h5v10H9v1H7v-1H2zM4 5v6h3V5zm5 0v6h3V5z',
+  blade:'M2 12h2v-2h1L3 8V6h2l1 1 5-5h3v3L9 10l1 1v2H8l-2-2-2 3H2z',
+  shield:'M2 3h3V2h6v1h3v6h-2v3h-2v2H6v-2H4V9H2zm3 2v4h2v2h1V4H5z',
+  spark:'M7 1h2v4h2v2h4v2h-4v2H9v4H7v-4H5V9H1V7h4V5h2z',
+  heart:'M1 4h2V2h4v2h2V2h4v2h2v5h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1z',
+  scroll:'M2 1h11v2h2v3h-3v7h-2v2H2v-2H1v-3h3V3H2zM6 4v1h4V4zm0 3v1h4V7z',
+  lock:'M3 6h2V2h2V1h3v1h2v4h1v8H3zM7 3v3h3V3zm0 6v3h2V9z',
+  open:'M3 6h2V2h2V1h4v1h2v2h-2V3H7v3h6v8H3zm4 3v3h2V9z',
+  ring:'M5 2h6v2h2v2h2v5h-2v2h-2v2H5v-2H3v-2H1V6h2V4h2zm0 5v5h6V7z',
+  chest:'M1 5h2V3h10v2h2v9H1zm1 2v2h5v2h2V9h5V7z',
+  gate:'M1 2h2v2h2V2h2v5h2V2h2v2h2V2h2v12h-5v-4H6v4H1z',
+  focus:'M7 1h2v2h3v2h2v2h2v2h-2v2h-2v2H9v2H7v-2H4v-2H2V9H0V7h2V5h2V3h3zM5 6v4h6V6zM7 7h2v2H7z',
+  film:'M1 3h14v10H1zm2 2v1h2V5zm0 3v2h2V8zm8-3v1h2V5zm0 3v2h2V8z',
+  gem:'M4 2h8v2h2v2h2v2h-2v2h-2v2h-2v2H6v-2H4v-2H2V8H0V6h2V4h2zm1 2v2h5V4z',
+  tick:'M1 8h3v2h2V8h2V6h2V4h2V2h3v4h-2v2h-2v2H9v2H7v2H5v-2H3v-2H1z',
+  vial:'M5 1h6v2h-1v3h2v2h2v5h-2v2H4v-2H2V8h2V6h2V3H5zM7 4v4H5v1h6V8H9V4z'
+ };
+ const types={'📋':'book','🛡':'shield','✨':'spark','💞':'heart','📜':'scroll','🔒':'lock','🔓':'open','⚔':'blade','🗡':'blade','💍':'ring','📦':'chest','🏰':'gate','🎯':'focus','🎬':'film','💎':'gem','✅':'tick','📕':'book','❤':'heart','🧪':'vial','🔮':'gem','🏷':'scroll','🔥':'spark','🩸':'vial','🏥':'heart','🥋':'shield','😈':'focus','🛸':'gate','👑':'gate','🛠':'blade','💖':'heart','🤝':'heart','⚡':'spark','🌟':'spark','📖':'book','🏹':'blade','🪓':'blade','🪄':'spark','🔨':'blade','🧙':'book','👢':'shield','🪖':'shield','👕':'shield','🧤':'shield','🛒':'chest','🗝':'open'};
+ const pict=/[\p{Extended_Pictographic}](?:\ufe0f|\u200d\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu;
+ function icon(key){
+  const i=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  i.setAttribute('viewBox','0 0 16 16');i.setAttribute('class','hd-glyph hd-'+key);i.setAttribute('aria-hidden','true');
+  i.innerHTML='<path fill="currentColor" fill-rule="evenodd" d="'+(glyph[key]||glyph.spark)+'"/>';return i
+ }
+ function decorate(root){
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),lst=[];
+  while(walk.nextNode()){
+   const t=walk.currentNode;
+   if(t.parentElement.closest('button,.sec,.hv-dmtags,.dm67-eqst,.hd-slot > span,.hd-power .hd-value')&&!t.parentElement.closest('svg,canvas,select,textarea,script,style,.hv-dmnm,.hv-dmpor,.hmemw,[contenteditable]')&&t.nodeValue.search(pict)>=0)lst.push(t)
+  }
+  for(const t of lst){
+   const str=t.nodeValue,frag=document.createDocumentFragment();let from=0;
+   for(const m of str.matchAll(pict)){
+    const k=types[Array.from(m[0])[0]]||'spark';
+    frag.append(str.slice(from,m.index),icon(k));from=m.index+m[0].length
+   }
+   if(from){frag.append(str.slice(from));t.replaceWith(frag)}
+  }
+ }
+ function fold(el,title){
+  if(!el||el.matches('.hd-more')||el.textContent.trim().length<38||el.querySelector('button,a,input,select,canvas,details,[onclick]'))return;
+  const b=document.createElement('button');b.type='button';b.className='hd-toggle';
+  b.textContent=title;b.setAttribute('aria-expanded','false');
+  const content=document.createElement(el.tagName==='P'?'span':'div');content.className='hd-fold-content';content.hidden=true;
+  while(el.firstChild)content.append(el.firstChild);
+  b.addEventListener('click',()=>{const opened=el.classList.toggle('hd-open');content.hidden=!opened;b.setAttribute('aria-expanded',String(opened))});
+  el.classList.add('hd-more');el.append(b,content)
+ }
+ function paint(){
+  const d=document.getElementById('dm'),c=d?.querySelector(':scope > .card');
+  if(!c||d.hidden||!c.querySelector('.hv-dmhead')){d?.classList.remove('hdv');return;}
+  d.classList.add('hdv');c.classList.add('hd-sheet');
+  const bar=c.querySelector('.h8bar');
+  bar?.querySelectorAll('button').forEach((b,i)=>{
+   if(!b.querySelector('svg,img')){
+    for(const n of b.childNodes)if(n.nodeType===3)n.nodeValue=n.nodeValue.replace(pict,'').trim();
+    b.prepend(icon(['book','shield','spark','heart','scroll'][i]))
+   }
+  });
+  c.querySelector('.hv-dmact button:last-child')?.setAttribute('aria-label','ปิดข้อมูลฮีโร่');
+  const nodes=[...c.children];let section='';
+  for(const el of nodes){
+   if(el.matches('.sec'))section=el.textContent.trim();
+   if(el.matches('.row')&&el.textContent.includes('พลังต่อสู้')){
+    el.classList.add('hd-power');el.children[0]?.classList.add('hd-value');
+    el.children[1]?.classList.add('hd-actions')
+   }
+   if(el.matches('.row')&&el.querySelector('select[onchange*="equip("]')){
+    el.classList.add('hd-slot');
+    if(el.nextElementSibling?.matches('.lg'))el.nextElementSibling.classList.add('hd-bonus')
+   }
+   if(el.querySelector('button[onclick*="togSk("]')){
+    el.classList.add('hd-skill');fold(el.querySelector(':scope > .lg'),'รายละเอียดสกิล')
+   }
+   if(el.matches('.lg')&&/^(งาน|สไตล์|การแต่งกาย)\s*:/.test(el.textContent.trim()))el.classList.add('hd-fact');
+   if(el.matches('p.lg')&&section==='สถานะ')fold(el,'ผลของสถานะ');
+   if(el.querySelector('button[onclick*="usePot("]'))el.classList.add('hd-potions')
+  }
+  // Only apply a grid to existing collections of labelled values. Never invent or reparent stats.
+  for(const group of d.querySelectorAll('.stxp,.stxp div,.pry12,.rp12')){
+   if(group.children.length>=2&&[...group.children].every(e=>e.matches('div,span,li')&&e.querySelector('b,strong')&&!e.querySelector('button,select,canvas,details,div div')))group.classList.add('hd-stats')
+  }
+  decorate(d)
+ }
+ let queued=false;
+ function after(){
+  if(queued)return;queued=true;
+  Promise.resolve().then(()=>{queued=false;try{paint()}catch(err){console.warn('Hero detail UI',err)}})
+ }
+ const native=dmUI;
+ dmUI=function(){const result=native.apply(this,arguments);after();return result};
+ G.HeroDetailVisual={refresh:after};after()
 })(window);
 
 </script>
