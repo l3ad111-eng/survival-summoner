@@ -138,7 +138,7 @@ function ellipsis(t){const a=graphemes(t);a.pop();return a.join('')+'…'}
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis});
 });
 
-</script><meta name="game-ver" content="2.92.04"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29204")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.05"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29204")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -1352,6 +1352,43 @@ body .altar-ui .alt-screen .alt-panel.card{background:linear-gradient(145deg,#25
 .altar-ui :focus-visible,.altar-ui .alt-donor:focus-within{outline:2px solid #ffe9a4;outline-offset:-3px}
 @media(max-width:350px){.altar-ui .alt-tabs .alt-tab{font-size:11px;min-height:62px}.altar-ui .alt-header .alt-seal{flex-basis:30%}.altar-ui .alt-header-copy h2{font-size:20px}.altar-ui .alt-header-copy>small{letter-spacing:0}.altar-ui .alt-screen .alt-current{padding:7px}.altar-ui .alt-donor{gap:7px}.altar-ui .alt-meta{gap:4px}}
 
+</style>
+<!-- SS-K11-SELECTOR-UI -->
+<style>
+/* Kitchen-only category selector. The old k11 callbacks, state and content remain unchanged. */
+#kitchen #k11seg.k11-tabs{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px!important;
+  margin:9px 0 11px!important;padding:6px!important;
+  border:1px solid #614655;border-radius:8px;box-shadow:0 2px 6px #06040b90,inset 0 1px #a57a7333;
+  background:linear-gradient(135deg,#201727,#100d16)!important;box-sizing:border-box;
+}
+#kitchen #k11seg.k11-tabs .k11-tab{
+  position:relative;display:flex!important;align-items:center;justify-content:center;gap:7px;
+  min-height:48px!important;min-width:0;width:100%;padding:9px 6px 11px!important;margin:0!important;
+  color:#e3d4d6!important;border:1px solid #816353!important;border-radius:5px!important;
+  box-sizing:border-box;background:linear-gradient(#33243e,#201827)!important;
+  box-shadow:inset 0 1px #c1978a33,0 2px #0e0b13!important;
+  cursor:pointer;touch-action:manipulation;letter-spacing:normal;text-shadow:0 1px #120c1b;
+  font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;
+  text-align:center;-webkit-tap-highlight-color:transparent;
+}
+#kitchen #k11seg.k11-tabs .k11-tab .k11-label{font-size:14px;line-height:1.2;font-weight:700;min-width:0;overflow-wrap:anywhere}
+#kitchen #k11seg.k11-tabs .k11-icon{display:block;width:20px;height:20px;flex:0 0 20px;color:#cab4a6;filter:drop-shadow(0 1px 0 #0f0b16)}
+#kitchen #k11seg.k11-tabs .k11-tab[aria-pressed="true"]{
+  color:#fff2c7!important;border-color:#eab96d!important;
+  background:linear-gradient(160deg,#86394b,#4a233e)!important;
+  box-shadow:inset 0 1px #ffe5a96b,inset 0 -2px #f3c371,0 0 9px #b7754b44!important;
+}
+#kitchen #k11seg.k11-tabs .k11-tab[aria-pressed="true"] .k11-icon{color:#ffe09b}
+#kitchen #k11seg.k11-tabs .k11-tab[aria-pressed="true"]::after{
+  content:"";position:absolute;left:calc(50% - 12px);bottom:3px;width:24px;height:3px;
+  background:#ffe19c;box-shadow:0 1px 2px #231018;pointer-events:none
+}
+#kitchen #k11seg.k11-tabs .k11-tab:focus-visible{outline:2px solid #fff1b9!important;outline-offset:2px;z-index:1}
+#kitchen #k11seg.k11-tabs .k11-tab:active{transform:translateY(1px);filter:brightness(1.15)}
+@media(hover:hover){#kitchen #k11seg.k11-tabs .k11-tab:hover:not([aria-pressed="true"]){border-color:#e2b989!important;filter:brightness(1.12)}}
+@media(max-width:620px){#kitchen #k11seg.k11-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#kitchen #k11seg.k11-tabs .k11-tab{transition:none!important;transform:none!important}}
 </style>
 </head><body>
 <style>[hidden]{display:none!important}
@@ -26058,7 +26095,13 @@ function stockHTML(){const F=S.fs||{},A=act(),hs=A.filter(h=>ND7.hunS(h)),ts=A.f
  <div class="sec">เครื่องดื่ม · ${dk.reduce((t,k)=>t+(F[k]|0),0)} แก้ว</div>${dk.length?`<div class="mgrid">${dk.map(k=>cell(k,DK)).join('')}</div>`:'<p class="lg">ยังไม่มีเครื่องดื่มในคลัง</p>'}`}
 G.FD11stock=stockHTML;
 let k11busy=0;function k11(){const el=$('kls');if(!el||k11busy)return;k11busy=1;try{const KC=G.KC_||{};const tb=[['buff','อาหารบัฟ'],['f','อาหารประจำวัน'],['d','เครื่องดื่ม'],['st','คลังอาหาร']];
-  const seg=`<div class="seg" id="k11seg" style="margin:0 0 8px;flex-wrap:wrap">${tb.map(([k,n])=>`<button class="${KT===k?'on':''}" onclick="FD11tab('${k}')">${n}</button>`).join('')}</div>`;
+  const k11Icons={
+    buff:'<path d="M2 9h12v2H2zM3 11h10v2H3zM5 13h6v1H5zM7 2h2v5H7zM5 3h6v2H5zM12 1h2v2h-2zM13 2h2v1h-2z"/>',
+    f:'<path d="M4 3h8v2H4zM2 5h12v2H2zM1 7h14v4H1zM3 11h10v2H3zM5 13h6v1H5z" /><path fill="#191420" opacity=".75" d="M4 8h8v1H4zM5 10h6v1H5z"/>',
+    d:'<path d="M3 4h9v2h2v6h-2v2H4v-2H2V4zM12 6v4h1V6z"/><path fill="#191420" opacity=".75" d="M4 6h6v4H4z"/><path d="M5 1h2v2H5zM9 1h2v2H9z"/>',
+    st:'<path d="M2 3h12v3H2zM3 7h10v7H3zM1 6h14v2H1z"/><path fill="#191420" opacity=".75" d="M5 9h6v1H5zM7 8h2v3H7z"/>'
+  };
+  const seg=`<div class="seg k11-tabs" id="k11seg" role="group" aria-label="หมวดห้องครัว">${tb.map(([k,n])=>`<button type="button" class="k11-tab ${KT===k?'on':''}" aria-pressed="${KT===k?'true':'false'}" onclick="FD11tab('${k}')"><svg class="k11-icon" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${k11Icons[k]}</svg><span class="k11-label">${n}</span></button>`).join('')}</div>`;
   const nd=document.getElementById('nd7b');if(nd)nd.remove();const old=document.getElementById('k11seg');if(old)old.remove();
   if(KT==='buff'){el.insertAdjacentHTML('afterbegin',seg);return}
   const head=el.querySelector('.card');const h0=head&&!head.id?head.outerHTML:'';
@@ -60415,8 +60458,9 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
 </script>
 <script src="htalent.js?v=29095"></script>
 <script src="mwave.js?v=29202"></script>
-<script src="gw_combat_core.js?v=29201"></script>
-<script src="gwar.js?v=29202"></script>
+<script src="gw_combat_core.js?v=29205"></script>
+<script src="gw-choir/renderer.js?v=29205"></script>
+<script src="gwar.js?v=29205"></script>
 <style id="grimoire72-css">
 /* =====================================================================
  *  GRIMOIRE72 · ยูนิฟายธีมทั้งเกม (Obsidian Enamel · Aged Brass · Garnet)

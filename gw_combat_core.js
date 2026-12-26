@@ -543,10 +543,9 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     return H;
   }
   function nightFactor7(elapsed){const t=((Math.max(0,elapsed||0)%420)+420)%420,smooth=x=>x*x*(3-2*x);return t<120?0:t<180?smooth((t-120)/60):t<330?1:t<390?1-smooth((t-330)/60):0;}
-  const lightSpec7={brazier:[80,12,22,6,5.5],campfire:[95,19,21,9.5,12.5],lamp:[65,11,28,9,9],tw_candle:[35,9,12,4,2]};
-  function lightRadius7(p){const q=lightSpec7[p.id];return q?q[0]*clamp((p.sc||2.1)/2.1,.7,1.4):0;}
+  function lightRadius7(p){const a=ChoirAtlas[p.id];return a?.light?({lamp0:65,brazier0:80,fire0:95}[p.id]||65)*clamp((p.sc||2.1)/2.1,.7,1.4):0;}
   const lightCache7=new WeakMap();
-  function lightNear7(map,u){let lights=lightCache7.get(map);if(!lights){lights=(map.props||[]).filter(p=>lightSpec7[p.id]).map(p=>{const q=lightSpec7[p.id];return {x:p.x+(q[3]-q[1]/2)*p.sc,y:p.y+(q[4]-q[2])*p.sc,r:lightRadius7(p)}});lightCache7.set(map,lights);}
+  function lightNear7(map,u){let lights=lightCache7.get(map);if(!lights){lights=(map.props||[]).filter(p=>ChoirAtlas[p.id]?.light).map(p=>{const a=ChoirAtlas[p.id];return {x:p.x+(a.light[0]-a.pivot[0])*p.sc,y:p.y+(a.light[1]-a.pivot[1])*p.sc,r:lightRadius7(p)}});lightCache7.set(map,lights);}
     let lit=0;for(const p of lights){const d=Math.hypot(u.x-p.x,u.y-p.y);if(d<p.r&&hasLOS(map,u.x,u.y,p.x,p.y))lit=Math.max(lit,1-d/p.r);}return lit;}
   function updateDayNight7(sim,u,factor){if(u.isNpc)return;const night=factor*.66>.3,phase=night?'night':'day',d=u.dayNight;
     if(d&&u.dayPhase7!==phase){const st=d[phase],guard=u.isGuard,old=Math.max(1,u.mx),mx=Math.max(120,Math.round(DGST.KH*(st.hp||900)*(guard?1.6:1)))+(u.auraAct8?.m?.hp||0);
@@ -776,36 +775,15 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
   }
 
   // ---------- 5. Grand Battlefield 20v20 Map (4800 x 3200), Terrain Grid, A* & LOS ----------
+const ChoirAtlas={"keep_tide":{"w":96,"h":116,"pivot":[48,114],"scale":3,"collision":[{"x":0,"y":0,"rx":39,"ry":11}],"layer":"depth","x":1,"y":1},"keep_blood":{"w":96,"h":116,"pivot":[48,114],"scale":3,"collision":[{"x":0,"y":0,"rx":39,"ry":11}],"layer":"depth","x":99,"y":1},"keep_verdigris":{"w":96,"h":116,"pivot":[48,114],"scale":3,"collision":[{"x":0,"y":0,"rx":39,"ry":11}],"layer":"depth","x":197,"y":1},"tower_tide":{"w":40,"h":86,"pivot":[20,84],"scale":3,"collision":[{"x":0,"y":0,"rx":12,"ry":6}],"layer":"depth","x":295,"y":1},"tower_blood":{"w":40,"h":86,"pivot":[20,84],"scale":3,"collision":[{"x":0,"y":0,"rx":12,"ry":6}],"layer":"depth","x":337,"y":1},"tower_verdigris":{"w":40,"h":86,"pivot":[20,84],"scale":3,"collision":[{"x":0,"y":0,"rx":12,"ry":6}],"layer":"depth","x":379,"y":1},"tree0":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":421,"y":1},"tree1":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":1,"y":119},"tree2":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":55,"y":119},"tree3":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":109,"y":119},"tree4":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":163,"y":119},"tree5":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":217,"y":119},"tree6":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":271,"y":119},"tree7":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":325,"y":119},"tree8":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":379,"y":119},"tree9":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":433,"y":119},"tree10":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":1,"y":195},"tree11":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":55,"y":195},"tree12":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":109,"y":195},"tree13":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":163,"y":195},"tree14":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":217,"y":195},"tree15":{"w":52,"h":74,"pivot":[26,72],"scale":3,"collision":[{"x":0,"y":0,"rx":5,"ry":4}],"layer":"depth","x":271,"y":195},"gate":{"w":80,"h":66,"pivot":[40,64],"scale":3,"collision":[{"x":-31,"y":0,"rx":8,"ry":5},{"x":31,"y":0,"rx":8,"ry":5}],"layer":"depth","x":325,"y":195},"bridge_wood":{"w":32,"h":64,"pivot":[16,32],"scale":3,"collision":[{"x":0,"y":-29,"rx":16,"ry":3},{"x":0,"y":29,"rx":16,"ry":3}],"layer":"ground","x":407,"y":195},"bridge_stone":{"w":32,"h":64,"pivot":[16,32],"scale":3,"collision":[{"x":0,"y":-29,"rx":16,"ry":3},{"x":0,"y":29,"rx":16,"ry":3}],"layer":"ground","x":441,"y":195},"bridge_ford":{"w":32,"h":64,"pivot":[16,32],"scale":3,"collision":[],"layer":"ground","x":475,"y":195},"shrine0":{"w":38,"h":56,"pivot":[19,54],"scale":3,"collision":[{"x":0,"y":0,"rx":14,"ry":6}],"layer":"depth","x":1,"y":271},"shrine1":{"w":38,"h":56,"pivot":[19,54],"scale":3,"collision":[{"x":0,"y":0,"rx":14,"ry":6}],"layer":"depth","x":41,"y":271},"shrine2":{"w":38,"h":56,"pivot":[19,54],"scale":3,"collision":[{"x":0,"y":0,"rx":14,"ry":6}],"layer":"depth","x":81,"y":271},"banner_tide":{"w":24,"h":45,"pivot":[6,42],"scale":3,"collision":[{"x":0,"y":0,"rx":2,"ry":2}],"layer":"depth","x":121,"y":271},"banner_blood":{"w":24,"h":45,"pivot":[6,42],"scale":3,"collision":[{"x":0,"y":0,"rx":2,"ry":2}],"layer":"depth","x":147,"y":271},"banner_verdigris":{"w":24,"h":45,"pivot":[6,42],"scale":3,"collision":[{"x":0,"y":0,"rx":2,"ry":2}],"layer":"depth","x":173,"y":271},"ruin0":{"w":32,"h":42,"pivot":[16,40],"scale":3,"collision":[{"x":0,"y":0,"rx":14,"ry":5}],"layer":"depth","x":199,"y":271},"ruin1":{"w":32,"h":42,"pivot":[16,40],"scale":3,"collision":[{"x":0,"y":0,"rx":14,"ry":5}],"layer":"depth","x":233,"y":271},"ruin2":{"w":32,"h":42,"pivot":[16,40],"scale":3,"collision":[{"x":0,"y":0,"rx":14,"ry":5}],"layer":"depth","x":267,"y":271},"lamp0":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":4,"ry":3}],"layer":"depth","light":[12,9],"x":301,"y":271,"frames":[[301,271,24,42],[327,271,24,42],[353,271,24,42],[379,271,24,42]],"frameMs":145,"fallback":"lamp0"},"lamp1":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":4,"ry":3}],"layer":"depth","light":[12,9],"x":327,"y":271},"lamp2":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":4,"ry":3}],"layer":"depth","light":[12,9],"x":353,"y":271},"lamp3":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":4,"ry":3}],"layer":"depth","light":[12,9],"x":379,"y":271},"brazier0":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":4,"ry":3}],"layer":"depth","light":[12,19],"x":405,"y":271,"frames":[[405,271,24,42],[431,271,24,42],[457,271,24,42],[483,271,24,42]],"frameMs":145,"fallback":"brazier0"},"brazier1":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":4,"ry":3}],"layer":"depth","light":[12,19],"x":431,"y":271},"brazier2":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":4,"ry":3}],"layer":"depth","light":[12,19],"x":457,"y":271},"brazier3":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":4,"ry":3}],"layer":"depth","light":[12,19],"x":483,"y":271},"fire0":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":7,"ry":3}],"layer":"depth","light":[12,30],"x":1,"y":329,"frames":[[1,329,24,42],[27,329,24,42],[53,329,24,42],[79,329,24,42]],"frameMs":145,"fallback":"fire0"},"fire1":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":7,"ry":3}],"layer":"depth","light":[12,30],"x":27,"y":329},"fire2":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":7,"ry":3}],"layer":"depth","light":[12,30],"x":53,"y":329},"fire3":{"w":24,"h":42,"pivot":[12,40],"scale":3,"collision":[{"x":0,"y":0,"rx":7,"ry":3}],"layer":"depth","light":[12,30],"x":79,"y":329},"tent_tide":{"w":52,"h":40,"pivot":[26,38],"scale":3,"collision":[{"x":0,"y":0,"rx":21,"ry":8}],"layer":"depth","x":105,"y":329},"tent_blood":{"w":52,"h":40,"pivot":[26,38],"scale":3,"collision":[{"x":0,"y":0,"rx":21,"ry":8}],"layer":"depth","x":159,"y":329},"tent_verdigris":{"w":52,"h":40,"pivot":[26,38],"scale":3,"collision":[{"x":0,"y":0,"rx":21,"ry":8}],"layer":"depth","x":213,"y":329},"wall0":{"w":32,"h":34,"pivot":[16,32],"scale":3,"collision":[{"x":0,"y":0,"rx":16,"ry":4}],"layer":"depth","x":267,"y":329},"wall1":{"w":32,"h":34,"pivot":[16,32],"scale":3,"collision":[{"x":0,"y":0,"rx":16,"ry":4}],"layer":"depth","x":301,"y":329},"wall2":{"w":32,"h":34,"pivot":[16,32],"scale":3,"collision":[{"x":0,"y":0,"rx":16,"ry":4}],"layer":"depth","x":335,"y":329},"cart":{"w":44,"h":34,"pivot":[22,32],"scale":3,"collision":[{"x":0,"y":0,"rx":16,"ry":7}],"layer":"depth","x":369,"y":329},"cliff0":{"w":40,"h":32,"pivot":[20,30],"scale":3,"collision":[{"x":0,"y":0,"rx":19,"ry":7}],"layer":"depth","x":415,"y":329},"cliff1":{"w":40,"h":32,"pivot":[20,30],"scale":3,"collision":[{"x":0,"y":0,"rx":19,"ry":7}],"layer":"depth","x":457,"y":329},"cliff2":{"w":40,"h":32,"pivot":[20,30],"scale":3,"collision":[{"x":0,"y":0,"rx":19,"ry":7}],"layer":"depth","x":1,"y":373},"cliff3":{"w":40,"h":32,"pivot":[20,30],"scale":3,"collision":[{"x":0,"y":0,"rx":19,"ry":7}],"layer":"depth","x":43,"y":373},"cliff4":{"w":40,"h":32,"pivot":[20,30],"scale":3,"collision":[{"x":0,"y":0,"rx":19,"ry":7}],"layer":"depth","x":85,"y":373},"crates":{"w":34,"h":32,"pivot":[17,30],"scale":3,"collision":[{"x":0,"y":0,"rx":15,"ry":6}],"layer":"depth","x":127,"y":373},"grass":{"w":32,"h":32,"pivot":[16,16],"scale":3,"collision":[],"layer":"tile","x":163,"y":373},"moss":{"w":32,"h":32,"pivot":[16,16],"scale":3,"collision":[],"layer":"tile","x":197,"y":373},"road":{"w":32,"h":32,"pivot":[16,16],"scale":3,"collision":[],"layer":"tile","x":231,"y":373},"shore":{"w":32,"h":32,"pivot":[16,16],"scale":3,"collision":[],"layer":"tile","x":265,"y":373},"water":{"w":32,"h":32,"pivot":[16,16],"scale":3,"collision":[],"layer":"tile","x":299,"y":373},"cobbles":{"w":32,"h":32,"pivot":[16,16],"scale":3,"collision":[],"layer":"tile","x":333,"y":373},"shrub0":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":367,"y":373},"shrub1":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":397,"y":373},"shrub2":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":427,"y":373},"shrub3":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":457,"y":373},"shrub4":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":1,"y":407},"shrub5":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":31,"y":407},"shrub6":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":61,"y":407},"shrub7":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":91,"y":407},"shrub8":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":121,"y":407},"shrub9":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":151,"y":407},"shrub10":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":181,"y":407},"shrub11":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":211,"y":407},"shrub12":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":241,"y":407},"shrub13":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":271,"y":407},"shrub14":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":301,"y":407},"shrub15":{"w":28,"h":21,"pivot":[14,19],"scale":3,"collision":[],"layer":"low","x":331,"y":407},"rock0":{"w":24,"h":19,"pivot":[12,14],"scale":3,"collision":[{"x":0,"y":0,"rx":9,"ry":5}],"layer":"depth","x":361,"y":407},"rock1":{"w":24,"h":19,"pivot":[12,14],"scale":3,"collision":[{"x":0,"y":0,"rx":9,"ry":5}],"layer":"depth","x":387,"y":407},"rock2":{"w":24,"h":19,"pivot":[12,14],"scale":3,"collision":[{"x":0,"y":0,"rx":9,"ry":5}],"layer":"depth","x":413,"y":407},"rock3":{"w":24,"h":19,"pivot":[12,14],"scale":3,"collision":[{"x":0,"y":0,"rx":9,"ry":5}],"layer":"depth","x":439,"y":407},"rock4":{"w":24,"h":19,"pivot":[12,14],"scale":3,"collision":[{"x":0,"y":0,"rx":9,"ry":5}],"layer":"depth","x":465,"y":407},"plant0":{"w":15,"h":14,"pivot":[7,12],"scale":3,"collision":[],"layer":"low","x":491,"y":407},"plant1":{"w":15,"h":14,"pivot":[7,12],"scale":3,"collision":[],"layer":"low","x":1,"y":430},"plant2":{"w":15,"h":14,"pivot":[7,12],"scale":3,"collision":[],"layer":"low","x":18,"y":430}};
+// Choir Reach • authoritative geometry. No DOM or simulation state.
+const ChoirGeo=(()=>{
+const atlas=typeof ChoirAtlas==='undefined'?require('./assets/atlas.js'):ChoirAtlas,clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
   const MAP_W = 4800, MAP_H = 3200, NAV_CELL = 40;
-  const NAV_COLS = MAP_W / NAV_CELL; // 60
-  const NAV_ROWS = MAP_H / NAV_CELL; // 40
-
-  // One authoritative decorative layout used by both the server navmesh and renderer.
+  const NAV_COLS = MAP_W / NAV_CELL;
+  const NAV_ROWS = MAP_H / NAV_CELL;
   const navDirections=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
   const gwPropHash=(x,y,n=0)=>{let z=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(n+1,1442695041);z=Math.imul(z^(z>>>13),1274126177);return ((z^(z>>>16))>>>0)/4294967296;};
-  // The river, road alignment, bridge deck and physical crossing use exactly the same world geometry.
-  const riverCenter6=y=>2400+116*(Math.sin(y/530)-Math.sin(1600/530))+47*(Math.sin(y/238+.7)-Math.sin(1600/238+.7));
-  const riverHalf6=(y,side=0)=>86+15*Math.sin(y/315+.4)+9*Math.sin(y/119+.1)+side*(6*Math.sin(y/177+2.2)+4*Math.sin(y/61+.2));
-  function crossing6(id,cy,width,kind,angle){
-    const cx=riverCenter6(cy),cs=Math.cos(angle),sn=Math.sin(angle);
-    let half=130;
-    // The entire deck must reach solid ground, not merely the centreline of the river.
-    for(;half<440;half+=8){let valid=true;for(const d of [-1,1])for(const t of [-width/2,width/2]){
-      const x=cx+d*half*cs-t*sn,y=cy+d*half*sn+t*cs;if(Math.abs(x-riverCenter6(y))<riverHalf6(y,Math.sign(x-riverCenter6(y)))+43)valid=false;
-    }if(valid)break;}
-    const dx=Math.abs(cs)*half+Math.abs(sn)*width/2,dy=Math.abs(sn)*half+Math.abs(cs)*width/2;
-    return {id,cx,cy,angle,half,width,kind,raised:kind==='stone',x:cx-dx,y:cy-dy,w:dx*2,h:dy*2,
-      a:[cx-cs*half,cy-sn*half],b:[cx+cs*half,cy+sn*half]};
-  }
-  function crossContains6(b,x,y,pad=0){
-    const dx=x-b.cx,dy=y-b.cy,c=Math.cos(b.angle),s=Math.sin(b.angle);
-    return Math.abs(dx*c+dy*s)<=b.half-pad&&Math.abs(-dx*s+dy*c)<=b.width/2-pad;
-  }
-  function forestContains6(f,x,y,pad=0){
-    const nx=(x-f.x-f.w/2)/(f.w/2+pad),ny=(y-f.y-f.h/2)/(f.h/2+pad),a=Math.atan2(ny,nx);
-    const rr=.94+.11*Math.sin(a*3+(f.seed||0))+.06*Math.sin(a*7+(f.seed||0)*3);
-    return nx*nx+ny*ny<rr*rr;
-  }
   function road6(points){
     // Round only corners, retain long straight bridge approaches.
     const out=[points[0]];
@@ -814,115 +792,6 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       out.push(p);for(let t=1;t<=5;t++){const u=t/5,k=1-u;out.push([k*k*p[0]+2*k*u*b[0]+u*u*q[0],k*k*p[1]+2*k*u*b[1]+u*u*q[1]]);}
     }out.push(points.at(-1));return out;
   }
-  function createMapProps(map,seed){
-    const P=[],solid=new Map(),trees=new Map(),key=(seed>>>0)%997;const r=(x,y,i)=>gwPropHash(x,y,i+key);
-    const cell=128,bucketKey=(x,y)=>Math.floor(x/cell)+','+Math.floor(y/cell),put=(idx,o)=>{const k=bucketKey(o.x,o.y),a=idx.get(k)||[];a.push(o);idx.set(k,a);},nearby=(idx,x,y,d)=>{const a=[];for(let j=Math.floor((y-d)/cell);j<=Math.floor((y+d)/cell);j++)for(let i=Math.floor((x-d)/cell);i<=Math.floor((x+d)/cell);i++)a.push(...(idx.get(i+','+j)||[]));return a;};
-    const dseg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/Math.max(1,dx*dx+dy*dy),0,1);return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);};
-    const segs=map.roads.flatMap(line=>line.slice(1).map((b,i)=>[line[i],b])),roadIndex=new Map();for(const [a,b] of segs)for(let j=Math.floor((Math.min(a[1],b[1])-90)/cell);j<=Math.floor((Math.max(a[1],b[1])+90)/cell);j++)for(let i=Math.floor((Math.min(a[0],b[0])-90)/cell);i<=Math.floor((Math.max(a[0],b[0])+90)/cell);i++){const k=i+','+j,q=roadIndex.get(k)||[];q.push([a,b]);roadIndex.set(k,q);}const nearRoad=(x,y,d)=>(roadIndex.get(bucketKey(x,y))||[]).some(([a,b])=>dseg(x,y,a,b)<d);
-    const rectNear=(o,x,y,p)=>x>=o.x-p&&x<=o.x+o.w+p&&y>=o.y-p&&y<=o.y+o.h+p;
-    const baseOrObj=(x,y,p)=>Object.values(map.bases).some(b=>rectNear(b,x,y,p))||map.objectives.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+p);
-    const crossingNear=(x,y,p)=>[...map.bridges,...map.fords].some(b=>crossContains6(b,x,y,-p));
-    const dry=(x,y,p)=>Math.abs(x-riverCenter6(y))>riverHalf6(y,Math.sign(x-riverCenter6(y)))+p;
-    const add=(id,x,y,sc=2,src='props',rad=0)=>{
-      const p={id,x:Math.round(x),y:Math.round(y),sc,src,rad,flip:r(x,y,94)>.5},feet=propsFootprints(p);
-      for(const f of feet){if(waterBlocked(map,f.x,f.y,Math.max(f.rx,f.ry)+4)||railBlocked6(map,f.x,f.y,Math.max(f.rx,f.ry)+3)||map.walls.some(w=>rectNear(w,f.x,f.y,Math.max(f.rx,f.ry)+3)))return false;
-        if(nearby(solid,f.x,f.y,110).some(q=>Math.abs(q.x-f.x)<q.rx+f.rx+5&&Math.abs(q.y-f.y)<q.ry+f.ry+5))return false;}
-      P.push(p);for(const f of feet)put(solid,f);return true;
-    };
-    const mature=['oak_a','oak_b','oak_c','oak_d','oak_e','oak_f','pine_a','pine_b','pine_c','pine_d'];
-    const tree=(x,y,id,sc)=>{
-      const rad=Math.round(sc*3.4),spacing=sc*11;
-      if(!dry(x,y,rad+15)||baseOrObj(x,y,42)||nearRoad(x,y,65)||crossingNear(x,y,32)||
-        nearby(trees,x,y,95).some(t=>Math.hypot(t.x-x,t.y-y)<(t.sp+spacing)*.77))return false;
-      if(add(id,x,y,sc,'forest',rad)){put(trees,{x,y,sp:spacing});return true;}return false;
-    };
-    // Seeded dart throwing in irregular forest envelopes, not rows or X/Y lattice.
-    for(const [j,f] of map.forests.entries()){
-      const target=Math.round(f.w*f.h/5500),pool=j%3===0?['oak_a','oak_b','oak_c','oak_d','oak_e','pine_a','oak_red']:j%3===1?['pine_a','pine_b','pine_c','pine_d','oak_f','oak_b']:mature;
-      let count=0;for(let i=0;i<target*22&&count<target;i++){
-        const x=f.x+r(j,i,10)*f.w,y=f.y+r(j,i,11)*f.h;if(!forestContains6(f,x,y))continue;
-        const t=r(j,i,12),id=t<.11?['sapling','sapling2','sapling3'][i%3]:t>.94?'deadwood':pool[Math.floor(r(j,i,13)*pool.length)];
-        const sc=t<.11?1.8+r(j,i,14)*.9:3.15+r(j,i,14)*1.55;
-        if(!tree(x,y,id,sc))continue;count++;
-        const ang=r(j,i,15)*6.283,dist=16+r(j,i,16)*26,xx=x+Math.cos(ang)*dist,yy=y+Math.sin(ang)*dist;
-        if(!nearRoad(xx,yy,44)&&dry(xx,yy,18))add(['bush_a','bush_b','bush_c','flowers','mushrooms','stump','tw_log','tw_mush','tw_nest'][i%9],xx,yy,1.65+r(j,i,17)*1.3,i%9>=6?'tower':'forest',i%9===5||i%9===6?5:0);
-      }
-    }
-    // Meadow and forest edge: natural clusters plus genuine open clearings.
-    const groveCenters=[[480,440],[490,2620],[850,2750],[1840,2650],[1560,410],[1800,1160],[2930,420],[2840,2870],[3920,570],[4070,2820],[3870,1860],[730,1920],[3340,1700],[2110,2300]];
-    for(const [j,[gx,gy]] of groveCenters.entries())for(let i=0;i<38;i++){
-      const a=r(j,i,30)*6.283,d=36+Math.sqrt(r(j,i,31))*210,x=gx+Math.cos(a)*d,y=gy+Math.sin(a)*d*.78;
-      if(x<100||x>map.W-100||y<100||y>map.H-100)continue;
-      tree(x,y,mature[Math.floor(r(j,i,32)*mature.length)],2.65+r(j,i,33)*1.55);
-    }
-    for(let i=0;i<1800;i++){
-      const x=90+r(i,35,0)*(map.W-180),y=90+r(i,35,1)*(map.H-180);
-      if(baseOrObj(x,y,40)||crossingNear(x,y,20)||!dry(x,y,13)||nearRoad(x,y,46))continue;
-      const t=r(i,35,2);if(t<.09){tree(x,y,mature[i%mature.length],2.7+r(i,35,3)*1.5);continue;}
-      if(t<.24)add(['stone_a','stone_b','stone_c'][i%3],x,y,1.8+r(i,35,4)*1.7,'forest',5);
-      else if(t<.66)add(['bush_a','bush_b','bush_c','flowers','grass','mushrooms','tw_leaf','tw_mush'][i%8],x,y,1.15+r(i,35,5)*1.8,i%8>=6?'tower':'forest',0);
-    }
-    for(const [side,b] of Object.entries(map.bases)){
-      const f=side==='west'?1:-1;
-      // All large props at the flanks of the spawn rectangle, not on the formation.
-      const flip=side==='west'?1:-1;
-      add('tower_r',b.cx+f*142,b.cy-390,2.9,'props',20);add('tw_flag',b.cx+f*166,b.cy+388,2.5,'props',6);
-      add('tw_tent',b.cx-f*132,b.cy-315,2.65,'props',23);add('crate1',b.cx-f*60,b.cy-268,2.0,'props',11);
-      add('tw_tent',b.cx-f*145,b.cy+262,2.45,'props',23);add('tw_wagon',b.cx-f*105,b.cy+385,2.4,'props',24);
-      add('campfire',b.cx-f*165,b.cy+80,2.25,'props',15);add('rack',b.cx-f*160,b.cy+148,1.9,'props',13);
-      add('banner',b.cx+f*177,b.cy-110,2.7,'props',6);add('lamp',b.cx+f*155,b.cy+160,2.4,'props',8);
-      add('barrel',b.cx-f*75,b.cy+410,2.3,'forest',7);add('crate2',b.cx-f*42,b.cy+358,2.0,'props',10);
-      add('tw_palisade',b.cx-f*110,b.y+42,2.3,'props',18);
-      add('brazier',b.cx+f*190,b.cy-290,2.25,'props',9);add('tw_sack',b.cx-f*65,b.cy-312,2.4,'tower',7);add('tw_box',b.cx-f*42,b.cy-296,2.0,'tower',8);add('tw_ingot',b.cx-f*124,b.cy+175,1.7,'tower',0);
-    }
-    // Each capture site has a clear navigable central lane/cap zone.
-    for(const o of map.objectives){
-      const x=o.x,y=o.y;
-      if(o.type==='citadel'){add('ruined_arch',x-62,y-92,3.2,'forest',18);add('statue',x+100,y-54,2.8,'props',15);add('brazier',x-100,y+68,2.3,'props',9);add('brazier',x+87,y+93,2.15,'props',9);add('fallen_column',x+61,y-114,2.5,'forest',10);add('tw_urn',x+112,y-12,2.2,'tower',7);add('tw_skull',x-64,y-60,1.5,'tower',0);add('tw_candle',x+82,y-102,1.9,'tower',4);}
-      else if(o.type==='watchtower'){add('watchtower',x-25,y-67,3.1,'forest',22);add('tw_flag',x-77,y+18,2.25,'props',6);add('lamp',x+65,y+35,2.2,'props',7);}
-      else{add('tw_tent',x-22,y-74,2.7,'props',24);add('cart',x-64,y+15,2.4,'props',18);add('crate1',x+63,y-9,2.1,'props',10);add('barrel',x+79,y+23,2.0,'forest',7);}
-    }
-    for(const [j,h] of map.highGrounds.entries())for(let i=0;i<64;i++){const x=h.x+18+r(j,i,51)*(h.w-36),y=h.y+14+r(j,i,52)*(h.h-28);if(!nearRoad(x,y,65)&&!baseOrObj(x,y,20)&&dry(x,y,24))add(i%8?'stone_'+['a','b','c'][i%3]:'deadwood',x,y,1.8+r(j,i,53)*1.6,'forest',i%8?7:10);}
-    // Wet riverbank: clustered willow and reeds, occasional mossy boulder. Keep crossings and road approaches clear.
-    for(let i=0;i<260;i++){const y=100+r(i,61,1)*(map.H-200),d=i%2?1:-1,x=riverCenter6(y)+d*(riverHalf6(y,d)+16+r(i,61,2)*72);if(crossingNear(x,y,55)||nearRoad(x,y,65)||baseOrObj(x,y,25))continue;
-      if(i%7===0)tree(x+d*32,y,i%2?'willow':'willow2',3.5+r(i,61,4)*1.1);
-      else add(i%4===0?'stone_b':i%5===0?'bush_b':'reeds',x,y,1.5+r(i,61,3)*1.9,'forest',i%4===0?6:0);}
-    // Organic map-edge woodline instead of one row at each boundary.
-    for(let i=0;i<540;i++){const side=i%4,q=r(i,71,1),d=95+r(i,71,2)*180,x=side===0?d:side===1?map.W-d:100+q*(map.W-200),y=side===2?d:side===3?map.H-d:100+q*(map.H-200);
-      tree(x,y,mature[i%mature.length],2.9+r(i,71,3)*1.4);}
-    return P.sort((a,b)=>a.y-b.y||a.x-b.x);
-  }
-  function propsFootprints(p){
-    if(!p.rad)return[];
-    const dims={ruined_arch:[10,5],watchtower:[9,8],fallen_column:[5,5],barrel:[4,4],tw_tent:[16,7],tw_wagon:[13,6],cart:[11,6],tower_r:[8,6],statue:[7,5],rack:[7,4],tw_palisade:[23,4],campfire:[7,5],brazier:[4,4],crate1:[5,5],crate2:[4,4],dead_tr1:[4,5],dead_tr2:[4,4],lamp:[3,4],banner:[3,3],tw_flag:[3,3]};
-    // Gate posts only: its visible opening stays walkable.
-    if(p.id==='gate'||p.id==='ruined_arch')return [-10,10].map(x=>({x:p.x+x*p.sc,y:p.y-3*p.sc,rx:3.8*p.sc,ry:4.5*p.sc,rect:true}));
-    const dim=dims[p.id];if(dim)return [{x:p.x,y:p.y-2*p.sc,rx:dim[0]*p.sc,ry:dim[1]*p.sc,rect:true}];
-    return [{x:p.x,y:p.y,rx:p.rad,ry:p.rad,rect:false}];
-  }
-  function waterBlocked(map,x,y,pad){
-    if(Math.abs(x-riverCenter6(y))>riverHalf6(y,Math.sign(x-riverCenter6(y)))+pad)return false;
-    return ![...(map.bridges||[]),...(map.fords||[])].some(b=>crossContains6(b,x,y,pad));
-  }
-  function railBlocked6(map,x,y,pad=14){
-    for(const b of [...(map.bridges||[]),...(map.fords||[]).filter(f=>f.raised)]){
-      if(x<b.x-pad-7||x>b.x+b.w+pad+7||y<b.y-pad-7||y>b.y+b.h+pad+7)continue;
-      const dx=x-b.cx,dy=y-b.cy,c=Math.cos(b.angle),s=Math.sin(b.angle);
-      if(Math.abs(dx*c+dy*s)<b.half-8&&Math.abs(Math.abs(-dx*s+dy*c)-b.width/2)<pad+4)return true;
-    }return false;
-  }
-  function buildPropIndex(props){
-    const idx=new Map(),cell=128;
-    for(const p of props)for(const f of propsFootprints(p)){
-      for(let y=Math.floor((f.y-f.ry-18)/cell);y<=Math.floor((f.y+f.ry+18)/cell);y++)for(let x=Math.floor((f.x-f.rx-18)/cell);x<=Math.floor((f.x+f.rx+18)/cell);x++){const k=x+','+y,a=idx.get(k)||[];a.push(f);idx.set(k,a);}
-    }return idx;
-  }
-  function walkClear(map,x0,y0,x1,y1,pad=14){
-    if(pointBlocked(map,x0,y0,pad)||pointBlocked(map,x1,y1,pad))return false;
-    for(const w of map.walls)if(segIntersectsRect(x0,y0,x1,y1,{x:w.x-pad,y:w.y-pad,w:w.w+pad*2,h:w.h+pad*2}))return false;
-    const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/16));for(let i=1;i<n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;if(propBlocked(map,x,y,pad+2)||waterBlocked(map,x,y,pad)||railBlocked6(map,x,y,pad))return false;}return true;
-  }
-  function propBlocked(map,x,y,pad){const a=map.propIndex?.get(Math.floor(x/128)+','+Math.floor(y/128));if(!a)return false;for(const q of a){const dx=Math.abs(q.x-x),dy=Math.abs(q.y-y),rx=q.rx+pad,ry=q.ry+pad;if(q.rect?dx<rx&&dy<ry:(dx/rx)**2+(dy/ry)**2<1)return true;}return false;}
   function freePoint(map,x,y,b=null){
     const fit=(x,y)=>!pointBlocked(map,x,y,14)&&(!b||x>=b.x+28&&x<=b.x+b.w-28&&y>=b.y+28&&y<=b.y+b.h-28);
     if(fit(x,y))return {x,y};
@@ -930,110 +799,6 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     return null;
   }
 
-  function createGrandBattlefieldMap(seed) {
-    const rng = mulberry32((seed >>> 0) ^ 0x9e3779b9);
-    const specials = ['fog', 'rain', 'storm', 'snow', 'blood'];
-    for (let i = specials.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [specials[i], specials[j]] = [specials[j], specials[i]];
-    }
-
-    const weatherZones = [
-      { id: 'wz_center',  name: 'ที่ราบกลางสมรภูมิ',     wx: 'clear',     x: 1680, y: 1020, w: 1440, h: 1160, blend: 160 },
-      { id: 'wz_nwoods',  name: 'ป่าซุ่มทิศเหนือ',       wx: specials[0], x: 960,  y: 120,  w: 1480, h: 960,  blend: 160 },
-      { id: 'wz_swoods',  name: 'ป่าหมอกทิศใต้',         wx: specials[1], x: 2360, y: 2120, w: 1480, h: 960,  blend: 160 },
-      { id: 'wz_river',   name: 'ลุ่มแม่น้ำสายหลัก',      wx: specials[2], x: 2080, y: 120,  w: 640,  h: 2960, blend: 140 },
-      { id: 'wz_nwridge', name: 'เนินผาตะวันตกเฉียงเหนือ', wx: specials[3], x: 240,  y: 140,  w: 1080, h: 1020, blend: 160 },
-      { id: 'wz_seridge', name: 'เนินผาตะวันออกเฉียงใต้',  wx: specials[4], x: 3480, y: 2040, w: 1080, h: 1020, blend: 160 }
-    ].map(makeWeatherShape6);
-
-    const bases = {
-      west: { x: 120, y: 1080, w: 460, h: 1040, cx: 350, cy: 1600 },
-      east: { x: 4220, y: 1080, w: 460, h: 1040, cx: 4450, cy: 1600 }
-    };
-    const forests = [
-      {id:'for_n',name:'ป่าโอ๊กเหนือ',x:860,y:190,w:1160,h:900,seed:.3},
-      {id:'for_s',name:'ป่าสนใต้',x:2720,y:2150,w:1180,h:920,seed:2.1},
-      {id:'for_w',name:'ดงไม้ตะวันตก',x:690,y:2180,w:1120,h:700,seed:4.5},
-      {id:'for_e',name:'พงไพรตะวันออก',x:2940,y:260,w:1190,h:840,seed:5.8},
-      {id:'for_nw',name:'ป่าริมหน้าผา',x:170,y:150,w:680,h:700,seed:3.2},
-      {id:'for_se',name:'ป่าหุบเขา',x:3910,y:2440,w:760,h:670,seed:6.1},
-      {id:'for_midw',name:'แนวป่าริมน้ำตะวันตก',x:1650,y:1860,w:640,h:620,seed:2.6},
-      {id:'for_mide',name:'แนวป่าริมน้ำตะวันออก',x:2670,y:1180,w:510,h:730,seed:3.7}
-    ];
-    const highGrounds = [
-      { id: 'hg_nw', x: 600,  y: 440,  w: 560, h: 400 },
-      { id: 'hg_se', x: 3640, y: 2360, w: 560, h: 400 },
-      { id: 'hg_ne', x: 3200, y: 1120, w: 400, h: 280 },
-      { id: 'hg_sw', x: 1200, y: 1800, w: 400, h: 280 }
-    ];
-    const bridges=[crossing6('br_north',1055,118,'wood',.26),crossing6('br_south',2145,122,'wood',-.29)];
-    const fords=[crossing6('fd_mid',1600,340,'stone',-.075),crossing6('fd_top',420,108,'ford',.23),crossing6('fd_bot',2780,112,'ford',-.21)];
-    // Old ruined walls on the dry banks; offset to the actual terrain rather than hanging above the river.
-    const walls=[];
-    for(const [y,side] of [[1360,-1],[1420,1],[1780,-1],[1840,1]]){const edge=riverCenter6(y)+side*(riverHalf6(y,side)+50);walls.push({x:side<0?edge-118:edge,y,w:118,h:32});}
-    walls.push({x:1630,y:1480,w:44,h:126},{x:3100,y:1500,w:40,h:142},{x:1420,y:945,w:104,h:34},{x:3200,y:2200,w:142,h:34});
-    const objectives = [
-      { id: 'obj_center', name: 'ป้อมโบราณกลางสนาม', type: 'citadel',    x: 2400, y: 1600, r: 155, owner: null, cap: 0, ptsPerSec: 4 },
-      { id: 'obj_nwatch', name: 'หอสังเกตการณ์เหนือ', type: 'watchtower', x: 2000, y: 720,  r: 120, owner: null, cap: 0, ptsPerSec: 2, visionR: 720 },
-      { id: 'obj_swatch', name: 'หอสังเกตการณ์ใต้',   type: 'watchtower', x: 2800, y: 2480, r: 120, owner: null, cap: 0, ptsPerSec: 2, visionR: 720 },
-      { id: 'obj_wsup',   name: 'จุดเสบียงตะวันตก',   type: 'supply',     x: 1380, y: 1940, r: 115, owner: null, cap: 0, ptsPerSec: 2 },
-      { id: 'obj_esup',   name: 'จุดเสบียงตะวันออก',  type: 'supply',     x: 3420, y: 1260, r: 115, owner: null, cap: 0, ptsPerSec: 2 }
-    ];
-
-    const [n,south]=bridges,[mid,top,bot]=fords;
-    const approach=b=>{const u=Math.cos(b.angle),v=Math.sin(b.angle);return [[b.a[0]-u*150,b.a[1]-v*150],b.a,b.b,[b.b[0]+u*150,b.b[1]+v*150]];};
-    const roads=[
-      road6([[350,1600],[740,1510],[1080,1430],[1380,1940],[1780,1670],...approach(mid),[3010,1510],[3420,1260],[3860,1720],[4450,1600]]),
-      road6([[350,1600],[660,1140],[990,1050],[1420,1140],[2000,720],...approach(n),[2920,1040],[3420,1260],[4450,1600]]),
-      road6([[350,1600],[690,2120],[1380,1940],[1770,2100],...approach(south),[2800,2480],[3460,2350],[3910,2050],[4450,1600]]),
-      road6([[2000,720],[1940,470],...approach(top),[2850,510],[2920,1040]]),
-      road6([[1770,2100],[1890,2680],...approach(bot),[2800,2480]])
-    ];
-    const map={W:MAP_W,H:MAP_H,navCell:NAV_CELL,cols:NAV_COLS,rows:NAV_ROWS,bases,forests,highGrounds,bridges,fords,walls,objectives,weatherZones,roads};
-    map.props=createMapProps(map,seed);map.propIndex=buildPropIndex(map.props);
-    const nav = new Uint8Array(NAV_COLS * NAV_ROWS);map.nav=nav;
-    for (let j = 0; j < NAV_ROWS; j++) {
-      for (let i = 0; i < NAV_COLS; i++) {
-        const cx = (i + 0.5) * NAV_CELL, cy = (j + 0.5) * NAV_CELL;
-        let t = 0;
-        if(Math.abs(cx-riverCenter6(cy))<riverHalf6(cy,Math.sign(cx-riverCenter6(cy))))t=4;
-        const ford=fords.find(f=>crossContains6(f,cx,cy));if(ford)t=ford.raised?2:4;
-        if(bridges.some(b=>crossContains6(b,cx,cy)))t=2;
-        if(t===0&&forests.some(f=>forestContains6(f,cx,cy)))t=3;
-        if (t === 0 && highGrounds.some(h => cx >= h.x && cx <= h.x + h.w && cy >= h.y && cy <= h.y + h.h)) t = 5;
-        if (pointBlocked(map,cx,cy,14)) t=1;
-        if (i === 0 || j === 0 || i === NAV_COLS - 1 || j === NAV_ROWS - 1) t = 1;
-        nav[j * NAV_COLS + i] = t;
-      }
-    }
-
-    map.navMask=new Uint8Array(nav.length);
-    for(let j=1;j<NAV_ROWS-1;j++)for(let i=1;i<NAV_COLS-1;i++){
-      const a=j*NAV_COLS+i;if(nav[a]===1)continue;
-      for(let k=0;k<navDirections.length;k++){const [dx,dy]=navDirections[k],ni=i+dx,nj=j+dy,b=nj*NAV_COLS+ni;if(b<=a||nav[b]===1)continue;
-        if(walkClear(map,(i+.5)*NAV_CELL,(j+.5)*NAV_CELL,(ni+.5)*NAV_CELL,(nj+.5)*NAV_CELL)){map.navMask[a]|=1<<k;map.navMask[b]|=1<<(7-k);}
-      }
-    }return map;
-  }
-
-  function makeWeatherShape6(z,i){
-    if(i===0)return z;
-    const points=[];
-    if(z.id==='wz_river'){
-      // Rounded river-valley weather belt follows meanders rather than a rectangle.
-      const lo=z.y,hi=z.y+z.h,n=64;
-      for(const side of [-1,1])for(let j=0;j<=n;j++){const t=side<0?j/n:1-j/n,y=lo+(hi-lo)*t;
-        const width=(230+43*Math.sin(t*14+.9)+24*Math.sin(t*29+1.2))*Math.sqrt(Math.max(.015,Math.min(1,t*13,(1-t)*13)));
-        points.push([Math.round(riverCenter6(y)+side*width),Math.round(y)]);}
-    }else{
-      const cx=z.x+z.w/2,cy=z.y+z.h/2,rx=z.w*.49,ry=z.h*.49;
-      for(let j=0;j<48;j++){const a=j/48*Math.PI*2,r=.96+.13*Math.sin(a*3+i*.83)+.06*Math.sin(a*7-i*.88);
-        points.push([Math.round(cx+Math.cos(a)*rx*r),Math.round(cy+Math.sin(a)*ry*r)]);}
-    }
-    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
-    return {...z,x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y,poly:points};
-  }
   function zoneContains6(z,x,y){
     if(x<z.x||x>z.x+z.w||y<z.y||y>z.y+z.h)return false;
     if(!z.poly?.length)return true;let inside=false;
@@ -1041,43 +806,14 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     return inside;
   }
   function weatherAtPoint(zones,x,y){for(let i=zones.length-1;i>=1;i--)if(zoneContains6(zones[i],x,y))return zones[i];return zones[0];}
-
-  function worldArea6(map,x,y,wx){
-    const z=weatherAtPoint(map.weatherZones,x,y),weather=TOWER_WX[wx||z?.wx]||TOWER_WX.clear;
-    const cross=[...map.bridges,...map.fords].find(b=>crossContains6(b,x,y,0));
-    const base=Object.entries(map.bases).find(([_,b])=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
-    const obj=map.objectives.find(o=>Math.hypot(x-o.x,y-o.y)<=o.r);
-    const f=map.forests.find(f=>forestContains6(f,x,y)),h=map.highGrounds.find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);
-    let id,name,terrain;
-    if(base){id='base_'+base[0];name='ฐานทัพ'+(base[0]==='west'?'ตะวันตก':'ตะวันออก');terrain='จุดกลับฐานฟื้น HP / MP / STA';}
-    else if(obj){id=obj.id;name=obj.name;terrain='เขตยึดครอง · สะสมคะแนนเมื่อครองพื้นที่';}
-    else if(cross){id=cross.id;name=cross.kind==='wood'?(cross.cy<1600?'สะพานไม้เหนือ':'สะพานไม้ใต้'):cross.kind==='stone'?'ทางข้ามหินป้อมโบราณ':'ช่องน้ำตื้น'+(cross.cy<1600?'เหนือ':'ใต้');terrain=cross.kind==='ford'?'ลุยน้ำตื้น · ความเร็ว -42%':'ทางข้ามแม่น้ำ · ความเร็ว +12%';}
-    else if(f){id=f.id;name=f.name;terrain='ป่ากำบัง · ความเร็ว -10% · ซ่อนตัวเมื่อไม่โจมตี 3 วินาที';}
-    else if(h){id=h.id;name='เนินสูง'+({hg_nw:'ตะวันตกเฉียงเหนือ',hg_se:'ตะวันออกเฉียงใต้',hg_ne:'ตะวันออกเฉียงเหนือ',hg_sw:'ตะวันตกเฉียงใต้'}[h.id]||'');terrain='จุดสูง · วิสัยทัศน์ +28% · ระยะยิง +22%';}
-    else if(Math.abs(x-riverCenter6(y))<riverHalf6(y)+130){id='riverbank';name='ตลิ่งริมแม่น้ำ';terrain='น้ำลึกผ่านไม่ได้ · ใช้สะพานหรือช่องน้ำตื้น';}
-    else{id=x<map.W/2?'westplain':'eastplain';name='ที่ราบ'+(x<map.W/2?'ตะวันตก':'ตะวันออก');terrain='พื้นที่เปิดโล่ง · ไม่มีโบนัสภูมิประเทศ';}
-    return {id,name,terrain,wx:wx||z?.wx||'clear',weatherZone:z?.name||'',weatherName:weather.name};
+  function terrainAt(map,x,y){
+    if(pointBlocked(map,x,y,0))return 1;
+    if(map.bridges.some(b=>crossContains6(b,x,y,0)))return 2;
+    if(map.fords.some(b=>crossContains6(b,x,y,0)))return 4;
+    if(map.forests.some(f=>forestContains6(f,x,y)))return 3;
+    if(map.highGrounds.some(h=>inRect(h,x,y)))return 5;
+    return 0;
   }
-  function weatherEffects6(key){
-    const w=TOWER_WX[key]||TOWER_WX.clear,out=[],pct=v=>Math.round((v-1)*100),fmt=v=>(v>0?'+':'')+v+'%';
-    if(w.visionMul!==1)out.push('วิสัยทัศน์ '+fmt(pct(w.visionMul)));
-    if(w.rangeMul!==1)out.push('ระยะยิง '+fmt(pct(w.rangeMul))+' (ยกเว้นสอดแนม)');
-    if(w.rangedMiss)out.push('ระยะไกลพลาด '+Math.round(w.rangedMiss*100)+'%');
-    if(w.moveMul!==1)out.push('ความเร็ว '+fmt(pct(w.moveMul)));
-    if(w.atkMul!==1)out.push('โจมตี '+fmt(pct(w.atkMul)));
-    if(w.stamMul!==1)out.push('ใช้ STA '+fmt(pct(w.stamMul)));
-    if(w.fearMul!==1)out.push('ผลความกลัว '+fmt(pct(w.fearMul)));
-    if(w.beastMul!==1)out.push('ครึ่งสัตว์โจมตี '+fmt(pct(w.beastMul)));
-    const th={earth:'ดิน',water:'น้ำ',wind:'ลม',fire:'ไฟ',dark:'มืด',light:'แสง',thunder:'สายฟ้า',ice:'น้ำแข็ง'};
-    for(const [k,m] of Object.entries(w.el||{}))if(m!==1)out.push((th[k]||k)+' '+fmt(pct(m)));
-    return out.length?out:['ไม่มีผลกระทบจากสภาพอากาศ'];
-  }
-  function terrainAt(map, x, y) {
-    const i = clamp(Math.floor(x / map.navCell), 0, map.cols - 1);
-    const j = clamp(Math.floor(y / map.navCell), 0, map.rows - 1);
-    return map.nav[j * map.cols + i];
-  }
-
   function segIntersectsRect(x0, y0, x1, y1, r) {
     let t0 = 0, t1 = 1;
     const dx = x1 - x0, dy = y1 - y0;
@@ -1101,16 +837,112 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     return true;
   }
 
-  function pointBlocked(map, x, y, pad) {
-    const p = pad || 14;
-    if (x < 80 || y < 80 || x > map.W - 80 || y > map.H - 80) return true;
-    for (let i = 0; i < map.walls.length; i++) {
-      const w = map.walls[i];
-      if (x >= w.x - p && x <= w.x + w.w + p && y >= w.y - p && y <= w.y + w.h + p) return true;
-    }
-    return propBlocked(map,x,y,p)||waterBlocked(map,x,y,p)||railBlocked6(map,x,y,p);
-  }
-
+function rng32(n){return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)}
+const mirror=([x,y])=>[4800-x,3200-y];
+function channel(i,y){
+ const t=i?3200-y:y;
+ const x=1610+97*Math.sin(t/253)+61*Math.sin(t/443+.5)+24*Math.sin(t/94);
+ return [i?4800-x+53*Math.cos(t/310)-17*Math.sin(t/113):x,95+13*Math.sin(t/169)+11*Math.cos(t/63)+6*Math.sin(t/27)]
+}
+function bank(x,y){let [mid,r]=channel(x>2400,y);return Math.abs(x-mid)-r}
+function crossContains6(b,x,y,pad=0){return Math.abs(x-b.cx)<=b.half-pad&&Math.abs(y-b.cy)<=b.width/2-pad}
+function waterBlocked(m,x,y,pad=0){return bank(x,y)<=pad*1.45&&!m.crossings.some(b=>crossContains6(b,x,y,pad))}
+function railBlocked6(m,x,y,pad=14){return m.bridges.some(b=>Math.abs(x-b.cx)<b.half+pad&&atlas.bridge_stone.collision.some(r=>Math.abs(y-b.cy-r.y*atlas.bridge_stone.scale)<=pad+r.ry*atlas.bridge_stone.scale))}
+function forestContains6(f,x,y,p=0){let u=(x-f.x-f.w/2)/(f.w/2+p),v=(y-f.y-f.h/2)/(f.h/2+p);return u*u+v*v<1+.13*Math.sin(x/73+f.seed)+.11*Math.sin(y/56)}
+function propsFootprints(p){return atlas[p.id].collision.map(b=>({x:p.x+b.x*p.sc,y:p.y+b.y*p.sc,rx:b.rx*p.sc,ry:b.ry*p.sc,rect:true}))}
+function buildPropIndex(props){
+ const I=new Map();
+ for(let p of props)for(let b of propsFootprints(p))for(let x=Math.floor((b.x-b.rx-64)/128);x<=Math.floor((b.x+b.rx+64)/128);x++)for(let y=Math.floor((b.y-b.ry-64)/128);y<=Math.floor((b.y+b.ry+64)/128);y++){const k=x+','+y;if(!I.has(k))I.set(k,[]);I.get(k).push(b)}
+ return I
+}
+function propBlocked(m,x,y,p=14){const list=p<=64?m.propIndex.get(Math.floor(x/128)+','+Math.floor(y/128)):m.props.flatMap(propsFootprints);return !!list?.some(q=>Math.abs(x-q.x)<=q.rx+p&&Math.abs(y-q.y)<=q.ry+p)}
+const inRect=(q,x,y,p=0)=>x>=q.x-p&&x<=q.x+q.w+p&&y>=q.y-p&&y<=q.y+q.h+p;
+function pointBlocked(m,x,y,p=14){return x<80||x>4720||y<80||y>3120||waterBlocked(m,x,y,p)||railBlocked6(m,x,y,p)||propBlocked(m,x,y,p)||m.walls.some(q=>inRect(q,x,y,p))}
+function walkClear(m,x,y,X,Y,p=14){let steps=Math.max(1,Math.ceil(Math.hypot(X-x,Y-y)/5));for(let i=0;i<=steps;i++)if(pointBlocked(m,x+(X-x)*i/steps,y+(Y-y)*i/steps,p))return false;return true}
+function region(id,name,wx,cx,cy,a,b,i){
+ const poly=Array.from({length:52},(_,j)=>{let t=j*Math.PI/26,r=1+.096*Math.sin(3*t+i)+.064*Math.sin(5*t+i*2)+.031*Math.sin(9*t);return [Math.round(cx+a*Math.cos(t)*r),Math.round(cy+b*Math.sin(t)*r)]});
+ const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);return {id,name,wx,x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y,blend:140,poly}
+}
+function segmentD(x,y,[a,b],[c,d]){let u=c-a,v=d-b,t=clamp(((x-a)*u+(y-b)*v)/(u*u+v*v||1),0,1);return Math.hypot(x-a-t*u,y-b-t*v)}
+function createGrandBattlefieldMap(seed=29204){
+ const rand=rng32(seed>>>0),R=n=>Math.floor(rand()*n),props=[],walls=[],roads=[],forests=[],highGrounds=[],bridges=[],fords=[],bases={};
+ let specials=['fog','rain','storm','snow','blood'];for(let i=4;i;i--){let j=R(i+1);[specials[j],specials[i]]=[specials[i],specials[j]]}
+ const weatherZones=[{id:'wz_center',name:'ลานระฆัง',wx:'clear',x:0,y:0,w:4800,h:3200,blend:160},...[
+ ['wz_nwoods','สวนเถ้าถ่าน',2350,555,815,477],['wz_swoods','ป่าสนเพลิง',2430,2640,802,451],['wz_river','ร่องน้ำจันทร์',3220,1490,419,605],['wz_nwridge','ผาหินคราม',838,970,648,649],['wz_seridge','เนินโลหิต',4010,2260,611,654]].map(([id,name,...pos],i)=>region(id,name,specials[i],...pos,i))];
+ const objectives=[
+      { id: 'obj_center', name: 'ป้อมโบราณกลางสนาม', type: 'citadel',    x: 2420, y: 1580, r: 155, owner: null, cap: 0, ptsPerSec: 4 },
+      { id: 'obj_nwatch', name: 'หอสังเกตการณ์เหนือ', type: 'watchtower', x: 2260, y: 580,  r: 120, owner: null, cap: 0, ptsPerSec: 2, visionR: 720 },
+      { id: 'obj_swatch', name: 'หอสังเกตการณ์ใต้',   type: 'watchtower', x: 2540, y: 2620, r: 120, owner: null, cap: 0, ptsPerSec: 2, visionR: 720 },
+      { id: 'obj_wsup',   name: 'จุดเสบียงตะวันตก',   type: 'supply',     x: 1100, y: 1260, r: 115, owner: null, cap: 0, ptsPerSec: 2 },
+      { id: 'obj_esup',   name: 'จุดเสบียงตะวันออก',  type: 'supply',     x: 3700, y: 1940, r: 115, owner: null, cap: 0, ptsPerSec: 2 }
+ ];
+ const bossSpawns=[{x:2400,y:1600},{x:2500,y:980},{x:2300,y:2220}];
+ const add=(id,x,y,sc=3)=>props.push({id,x,y,sc,rad:(atlas[id].collision[0]?.rx||0)*sc});
+ for(let i=0;i<2;i++){
+ const pt=(x,y)=>i?mirror([x,y]):[x,y],put=(id,x,y,s)=>add(id,...pt(x,y),s),road=(...a)=>roads.push(road6(a.map(p=>pt(...p)))),faction=i?'blood':'tide';
+ let [cx,cy]=pt(420,1740);bases[i?'east':'west']={cx,cy,x:cx-245,y:cy-300,w:490,h:600};
+ const cross=(cy,id,kind)=>{
+ let cx=Math.round(i?4800-channel(1,3200-cy)[0]:channel(0,cy)[0]),[x,y]=pt(cx,cy),width=kind==='ford'?140:156,half=240;
+ (kind==='ford'?fords:bridges).push({id:id+i,cx:x,cy:y,x:x-half,y:y-width/2,w:480,h:width,width,half,kind,raised:kind!=='ford',angle:0,a:[x-half,y],b:[x+half,y]});
+ if(kind!=='ford')for(let j of [-1,1])for(let k of [-1,1])put('brazier0',cx+j*224,cy+k*97,2);
+ return [[cx-310,cy],[cx+310,cy]]
+ };
+ const n=cross(540,'spire','wood'),m=cross(1500,'nave','stone'),s=cross(2180,'salt','ford'),t=cross(2780,'reed','ford');
+ const B=[420,1740],S=[1100,1260],C=[2420,1580];
+ road(B,[870,1740],[i?1020:1110,i?1690:1580],...m,C);
+ road(B,[445,1260],[760,1120],S,[1230,1430],m[0]);
+ road(S,[i?910:1050,i?920:850],[i?1110:1220,540],...n,[2260,580],[2580,580]);
+ road(B,[i?610:480,i?2200:2120],[855,2350],[1210,2180],...s,[2130,1980],C);
+ road([855,2350],[1010,2670],...t,[2080,2800],[2540,2620]);
+ road([2260,580],[2160,960],[2250,1220],C);
+ road([2580,580],[i?2750:2670,840],[i?2530:2570,1170],C);
+ for(const [x,y,w,h] of [[630,580,900,700],[1180,1930,650,470],[552,2680,840,680],[2120,1050,490,730],[2060,2500,515,550],[850,1430,455,330]]){
+ let [a,b]=pt(x,y);forests.push({id:'for_'+forests.length,name:i?'ป่าสนทมิฬ':'ดงใบอำพัน',x:a-w/2,y:b-h/2,w,h,seed:rand()*6})}
+ for(let [x,y,id] of [[1070,448,i?'se':'nw'],[585,2650,i?'ne':'sw']]){
+ let [a,b]=pt(x,y);highGrounds.push({id:'hg_'+id,x:a-225,y:b-155,w:450,h:310});
+ for(let j=-1;j<=1;j++)put('cliff'+R(5),x+j*115,y-162+Math.abs(j)*26,3)}
+ // Gatehouse court, interrupted curtain walls and perimeter lanterns.
+ put('keep_'+faction,i?208:262,i?1960:1500,3);put('gate',i?462:437,i?1290:1392,3);
+ for(let j of [-1,1]){
+ put('tower_'+faction,730,1740+j*368,2.6);
+ for(let a of [176,270]){let [x,y]=pt(730,1740+j*a);walls.push({x:x-47,y:y-12,w:94,h:24,skin:'wall'+R(3)})}
+ put('banner_'+faction,600,1740+j*107,2.4);put('lamp0',360,1740+j*104,2.5)}
+ put('tent_'+faction,220,i?1440:1970);put('fire0',i?296:322,i?1510:1920,2);put('cart',597,1510,2.6);
+ put('crates',940,1385,2.5);put('tent_'+faction,1230,1060,2.6);put('banner_'+faction,1250,1145,2.2);
+ put('tower_verdigris',i?2130:2350,i?817:397,2.6);put('lamp0',i?2340:2440,737,2);
+ put('ruin'+R(3),2050,376,2.4);put('ruin'+R(3),2750,293,2.7);
+ put('shrine'+i,2420,1348,2.8);put('brazier0',2200,1370,2);put('brazier0',2650,1370,2);
+ }
+ const crossings=[...bridges,...fords],m={id:'choir-1',seed:seed>>>0,W:4800,H:3200,navCell:40,cols:120,rows:80,bases,objectives,weatherZones,bossSpawns,bridges,fords,crossings,walls,forests,highGrounds,props,roads};
+ const seg=roads.flatMap(r=>r.slice(1).map((a,i)=>[a,r[i]]));
+ function free(x,y,r){
+ if(bank(x,y)<r+35||crossings.some(b=>inRect(b,x,y,r+38))||Object.values(bases).some(b=>inRect(b,x,y,r+80))||objectives.some(b=>Math.hypot(x-b.x,y-b.y)<b.r+r+50)||bossSpawns.some(b=>Math.hypot(x-b.x,y-b.y)<r+124)||walls.some(b=>inRect(b,x,y,r+85)))return false;
+ if(props.some(b=>Math.abs(x-b.x)<r+Math.max(b.rad,b.id==='gate'?122:30)+50&&Math.abs(y-b.y)<r+Math.max(b.rad*.54,24)+36))return false;
+ return !seg.some(([a,b])=>segmentD(x,y,a,b)<r+70)
+ }
+ for(let i=0;i<2500;i++){
+ let x=100+R(4600),y=210+R(2860),f=forests.find(t=>forestContains6(t,x,y));if(!f&&i>355)continue;
+ if(!free(x,y,30))continue;
+ let family=x<1450?1:x>3400?2:y<1670?3:0;
+ const tree=f||R(3)===0;
+ add(tree?'tree'+(R(4)*4+(R(4)?family:R(4))):R(3)?'rock'+R(5):'ruin'+R(3),x,y,tree?1.65+R(11)/10:2.3);
+ }
+ for(let p of props.slice())if(/tree|rock|ruin|cliff/.test(p.id)){
+ let x=p.x+R(60)-30,y=p.y+22+R(21);if(bank(x,y)>26&&!crossings.some(c=>inRect(c,x,y,20))&&!seg.some(([a,b])=>segmentD(x,y,a,b)<48))add(R(2)?'shrub'+R(16):'plant'+R(3),x,y,1.5)}
+ for(let i=0;i<2;i++)for(let side of [-1,1])for(let y=66;y<3160;y+=39+R(77)){
+ let [cx,r]=channel(i,y),x=Math.round(cx+side*(r+42+R(18)));
+ if(!crossings.some(b=>inRect(b,x,y,85))&&!props.some(p=>Math.abs(p.x-x)<46&&Math.abs(p.y-y)<46))add(R(3)?'plant'+R(3):'shrub'+R(16),x,y,1.4)
+ }
+ m.propIndex=buildPropIndex(props);
+ const nav=m.nav=new Uint8Array(9600),mask=m.navMask=new Uint8Array(9600);
+ for(let i=0;i<nav.length;i++){
+ let x=i%120*40+20,y=Math.floor(i/120)*40+20;
+ nav[i]=pointBlocked(m,x,y)?1:bridges.some(b=>crossContains6(b,x,y))?2:fords.some(b=>crossContains6(b,x,y))?4:forests.some(b=>forestContains6(b,x,y))?3:highGrounds.some(b=>inRect(b,x,y))?5:0;
+ if(nav[i]===1)continue;
+ for(let k=0;k<4;k++){let [u,v]=navDirections[k],j=i+u+120*v;if(nav[j]!==1&&walkClear(m,x,y,x+40*u,y+40*v)){mask[i]|=1<<k;mask[j]|=1<<(7-k)}}
+ }
+ return m
+}
   const TERRAIN_COST = [1.0, 999, 0.85, 1.12, 1.75, 1.05];
   function findPath(map, sx, sy, tx, ty, opts) {
     opts = opts || {};
@@ -1157,7 +989,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     };
 
     let it = 0, bestNode = start, bestH = Math.hypot(ti - si, tj - sj);
-    while (heap.length && it++ < 4200) {
+    while (heap.length && it++ < N*3) {
       const [, cur] = pop();
       if (cur === goal) { bestNode = goal; break; }
       if (closed[cur]) continue;
@@ -1186,7 +1018,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
           if (ng < gScore[nIdx]) {
             gScore[nIdx] = ng;
             parent[nIdx] = cur;
-            push(ng + Math.hypot(ti - ni, tj - nj), nIdx);
+            push(ng + .70*Math.hypot(ti - ni, tj - nj), nIdx);
           }
       }
     }
@@ -1203,9 +1035,47 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     // into an unreachable target when A* hits its search budget.
     const smooth=[];let x=sx,y=sy,k=0;
     while(k<pts.length){let far=-1;
-      for(let q=Math.min(pts.length-1,k+24);q>=k;q--)if(walkClear(map,x,y,pts[q].x,pts[q].y)){far=q;break;}
+      for(let q=Math.min(pts.length-1,k+((opts.avoidMud||opts.preferForest||opts.avoidWx?.size)?0:24));q>=k;q--)if(walkClear(map,x,y,pts[q].x,pts[q].y)){far=q;break;}
       if(far<k)break;smooth.push(pts[far]);x=pts[far].x;y=pts[far].y;k=far+1;
     }return smooth;
+  }
+
+return {propBlocked,gwPropHash,road6,createGrandBattlefieldMap,channel,bank,forestContains6,propsFootprints,buildPropIndex,waterBlocked,railBlocked6,pointBlocked,crossContains6,walkClear,zoneContains6,weatherAtPoint,freePoint,hasLOS,segIntersectsRect,terrainAt,navDirections,findPath,TERRAIN_COST};
+})();
+
+// 01 replacement bindings within the existing scope. Keep native weatherEffects6.
+const MAP_W=4800,MAP_H=3200,NAV_CELL=40,NAV_COLS=120,NAV_ROWS=80;
+const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,forestContains6,propsFootprints,buildPropIndex,waterBlocked,railBlocked6,pointBlocked,crossContains6,walkClear,zoneContains6,weatherAtPoint,freePoint,hasLOS,segIntersectsRect,terrainAt,findPath,TERRAIN_COST}=ChoirGeo;
+  function worldArea6(map,x,y,wx){
+    const z=weatherAtPoint(map.weatherZones,x,y),weather=TOWER_WX[wx||z?.wx]||TOWER_WX.clear;
+    const cross=[...map.bridges,...map.fords].find(b=>crossContains6(b,x,y,0));
+    const base=Object.entries(map.bases).find(([_,b])=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+    const obj=map.objectives.find(o=>Math.hypot(x-o.x,y-o.y)<=o.r);
+    const f=map.forests.find(f=>forestContains6(f,x,y)),h=map.highGrounds.find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);
+    let id,name,terrain;
+    if(base){id='base_'+base[0];name='ฐานทัพ'+(base[0]==='west'?'ตะวันตก':'ตะวันออก');terrain='จุดกลับฐานฟื้น HP / MP / STA';}
+    else if(obj){id=obj.id;name=obj.name;terrain='เขตยึดครอง · สะสมคะแนนเมื่อครองพื้นที่';}
+    else if(cross){id=cross.id;name=cross.kind==='wood'?(cross.cy<1600?'สะพานไม้เหนือ':'สะพานไม้ใต้'):cross.kind==='stone'?'ทางข้ามหินป้อมโบราณ':'ช่องน้ำตื้น'+(cross.cy<1600?'เหนือ':'ใต้');terrain=cross.kind==='ford'?'ลุยน้ำตื้น · ความเร็ว -42%':'ทางข้ามแม่น้ำ · ความเร็ว +12%';}
+    else if(f){id=f.id;name=f.name;terrain='ป่ากำบัง · ความเร็ว -10% · ซ่อนตัวเมื่อไม่โจมตี 3 วินาที';}
+    else if(h){id=h.id;name='เนินสูง'+({hg_nw:'ตะวันตกเฉียงเหนือ',hg_se:'ตะวันออกเฉียงใต้',hg_ne:'ตะวันออกเฉียงเหนือ',hg_sw:'ตะวันตกเฉียงใต้'}[h.id]||'');terrain='จุดสูง · วิสัยทัศน์ +28% · ระยะยิง +22%';}
+    else if(ChoirGeo.bank(x,y)<130){id='riverbank';name='ตลิ่งริมแม่น้ำ';terrain='น้ำลึกผ่านไม่ได้ · ใช้สะพานหรือช่องน้ำตื้น';}
+    else{id=x<map.W/2?'westplain':'eastplain';name='ที่ราบ'+(x<map.W/2?'ตะวันตก':'ตะวันออก');terrain='พื้นที่เปิดโล่ง · ไม่มีโบนัสภูมิประเทศ';}
+    return {id,name,terrain,wx:wx||z?.wx||'clear',weatherZone:z?.name||'',weatherName:weather.name};
+  }
+
+  function weatherEffects6(key){
+    const w=TOWER_WX[key]||TOWER_WX.clear,out=[],pct=v=>Math.round((v-1)*100),fmt=v=>(v>0?'+':'')+v+'%';
+    if(w.visionMul!==1)out.push('วิสัยทัศน์ '+fmt(pct(w.visionMul)));
+    if(w.rangeMul!==1)out.push('ระยะยิง '+fmt(pct(w.rangeMul))+' (ยกเว้นสอดแนม)');
+    if(w.rangedMiss)out.push('ระยะไกลพลาด '+Math.round(w.rangedMiss*100)+'%');
+    if(w.moveMul!==1)out.push('ความเร็ว '+fmt(pct(w.moveMul)));
+    if(w.atkMul!==1)out.push('โจมตี '+fmt(pct(w.atkMul)));
+    if(w.stamMul!==1)out.push('ใช้ STA '+fmt(pct(w.stamMul)));
+    if(w.fearMul!==1)out.push('ผลความกลัว '+fmt(pct(w.fearMul)));
+    if(w.beastMul!==1)out.push('ครึ่งสัตว์โจมตี '+fmt(pct(w.beastMul)));
+    const th={earth:'ดิน',water:'น้ำ',wind:'ลม',fire:'ไฟ',dark:'มืด',light:'แสง',thunder:'สายฟ้า',ice:'น้ำแข็ง'};
+    for(const [k,m] of Object.entries(w.el||{}))if(m!==1)out.push((th[k]||k)+' '+fmt(pct(m)));
+    return out.length?out:['ไม่มีผลกระทบจากสภาพอากาศ'];
   }
 
   // ---------- 6. Spatial Hash Grid (128x128) ----------
@@ -1287,7 +1157,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     _spawnRoster(side, roster) {
       const base = this.map.bases[side];
       const dir = side === 'west' ? 1 : -1;
-      const sectorY = { north: 1220, center: 1600, south: 1980 };
+      const sectorY = { north: base.cy-150, center:base.cy, south:base.cy+150 };
       roster.slice(0, 20).forEach((entry, idx) => {
         const snap = entry.snapshot_json || entry.snapshot || entry;
         const st = snap.st || { pa: 100, ma: 0, pd: 60, md: 60, hp: 900, tp: 500 };
@@ -1297,8 +1167,12 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
         const role = entry.squad_role || entry.role || (RANGED_WP.has(snap.wp) ? (snap.wp === 'scepter' ? 'support' : 'flank') : 'vanguard');
         const sector = entry.deploy_sector || entry.sector || (idx % 3 === 0 ? 'north' : idx % 3 === 1 ? 'center' : 'south');
         const col = idx % 4, row = Math.floor(idx / 4);
-        let sx=clamp(base.cx+dir*((col-1.5)*64),base.x+28,base.x+base.w-28),sy=clamp((sectorY[sector]||1600)+(row-2)*110+(col%2)*32,base.y+32,base.y+base.h-32);
-        const fp=freePoint(this.map,sx,sy,base)||{x:base.cx,y:base.cy};sx=fp.x;sy=fp.y;
+        let sx=clamp(base.cx+dir*((col-1.5)*64),base.x+28,base.x+base.w-28),sy=clamp((sectorY[sector]||base.cy)+(row-2)*50+(col%2)*24,base.y+32,base.y+base.h-32);
+        const clear=(x,y)=>!pointBlocked(this.map,x,y,14)&&!this.units.some(q=>Math.hypot(q.x-x,q.y-y)<30);
+        let fp=freePoint(this.map,sx,sy,base);if(!fp||!clear(fp.x,fp.y)){
+          const candidates=[];for(let y=base.y+28;y<=base.y+base.h-28;y+=32)for(let x=base.x+28;x<=base.x+base.w-28;x+=32)if(clear(x,y))candidates.push({x,y});
+          candidates.sort((a,b)=>Math.hypot(a.x-sx,a.y-sy)-Math.hypot(b.x-sx,b.y-sy));fp=candidates[0];
+        }if(!fp)throw new Error('choir_spawn_blocked');sx=fp.x;sy=fp.y;
 
         const wp = snap.wp || 'sword';
         const isRanged = RANGED_WP.has(wp);
@@ -1374,10 +1248,10 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     }
 
     exportCheckpoint() {
-      return structuredClone({version:2,tick:this.tick,time:this.time,phase:this.phase,dialogueSide:this.dialogueSide,rngState:this.rng.state(),prepLeft:this.prepLeft,battleLeft:this.battleLeft,score:this.score,objectives:this.map.objectives.map(o=>({id:o.id,owner:o.owner,cap:o.cap})),units:this.units,projectiles:this.projectiles,traps7:this.traps7,events:this.events,npc:this._npcCheckpoint()});
+      return structuredClone({version:2,mapSchema:'choir-1',tick:this.tick,time:this.time,phase:this.phase,dialogueSide:this.dialogueSide,rngState:this.rng.state(),prepLeft:this.prepLeft,battleLeft:this.battleLeft,score:this.score,objectives:this.map.objectives.map(o=>({id:o.id,owner:o.owner,cap:o.cap})),units:this.units,projectiles:this.projectiles,traps7:this.traps7,events:this.events,npc:this._npcCheckpoint()});
     }
     restoreCheckpoint(cp) {
-      if(!cp||cp.version!==2||!Array.isArray(cp.units)||cp.units.length!==this.units.length||!Number.isInteger(cp.rngState)||!['prep','live','finished'].includes(cp.phase))return false;
+      if(!cp||cp.version!==2||cp.mapSchema!=='choir-1'||!Array.isArray(cp.units)||cp.units.length!==this.units.length||!Number.isInteger(cp.rngState)||!['prep','live','finished'].includes(cp.phase))return false;
       const keys=new Set(this.units.map(u=>u.id));if(cp.units.some(u=>!u||!keys.delete(u.id))||keys.size)return false;
       this.tick=cp.tick;this.time=cp.time;this.phase=cp.phase;this.dialogueSide=cp.dialogueSide||{west:0,east:0};this.prepLeft=cp.prepLeft;this.battleLeft=cp.battleLeft;this.score=structuredClone(cp.score);this.rng.restore(cp.rngState);
       for(const co of cp.objectives||[]){const o=this.map.objectives.find(x=>x.id===co.id);if(o){o.owner=co.owner;o.cap=co.cap;}}
@@ -1526,7 +1400,8 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
         if(cast&&Number.isFinite(cast.p.tx)&&!this._npcDetect(side,cast.p.tx,cast.p.ty)){delete cast.p.tx;delete cast.p.ty;}
         const f=n.skillFx&&this.time<n.skillFx.until?{...n.skillFx,p:{...n.skillFx.p},left:n.skillFx.until-this.time}:null;
         if(f){delete f.p.t;if(f.p.z)f.p.z=f.p.z.filter(z=>this._npcDetect(side,z.x,z.y));if(Number.isFinite(f.p.tx)&&!this._npcDetect(side,f.p.tx,f.p.ty)){delete f.p.tx;delete f.p.ty;}}
-        return {id:n.id,k:n.k,n:n.n,x:rd(n.x),y:rd(n.y),dir:n.dir,mv:n.mv,hp:Math.round(n.hp),mx:n.mx,hit:n.hit,lunge:n.at,dead:n.dead,age:n.dead?this.time-n.koAt:0,boss:n.isBoss,floor:n.floor,sh:n.sh,col:n.col,big:n.big,cast,skillFx:f,bjz:n.bjz||0};
+        const target=n.lastTarget&&this._combatLookup(n.lastTarget);const face=target&&!target.dead&&this._npcDetect(side,target.x,target.y)?Math.atan2(target.y-n.y,target.x-n.x):null;
+        return {id:n.id,k:n.k,n:n.n,face,x:rd(n.x),y:rd(n.y),dir:n.dir,mv:n.mv,hp:Math.round(n.hp),mx:n.mx,hit:n.hit,lunge:n.at,dead:n.dead,age:n.dead?this.time-n.koAt:0,boss:n.isBoss,floor:n.floor,sh:n.sh,col:n.col,big:n.big,cast,skillFx:f,bjz:n.bjz||0};
       });
     }
     _npcAnnounce(type,n,side=null,points=0) {
@@ -1552,15 +1427,15 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
     }
     _npcSpawnBoss() {
       if(this.npcs.some(n=>n.isBoss&&!n.dead))return false;
-      const def=GW_TOWER_BOSSES7[Math.floor(this.rng()*GW_TOWER_BOSSES7.length)],pos=this._npcSpawnPoint(this.map.W*.5,this.map.H*.5,Math.min(this.map.W,this.map.H)*.38);
+      const def=GW_TOWER_BOSSES7[Math.floor(this.rng()*GW_TOWER_BOSSES7.length)],spots=this.map.bossSpawns,anchor=spots[Math.floor(this.rng()*spots.length)],pos=this._npcSpawnPoint(anchor.x,anchor.y,90)||freePoint(this.map,anchor.x,anchor.y);
       if(!pos)return false;
-      const n=this._npcCreate(def,pos,def.floor,true);this._npcAnnounce('spawn',n);this._npcMinions(n,2+Math.floor(this.rng()*2));return true;
+      const n=this._npcCreate(def,pos,def.floor,true);this._npcAnnounce('spawn',n);this._npcMinions(n,15+Math.floor(this.rng()*6));return true;
     }
     _npcMinions(b,n=2,species=null) {
-      const count=Math.min(n,6-this.npcs.filter(q=>!q.isBoss&&!q.dead).length);
+      const count=Math.max(0,Math.min(n,30-this.npcs.filter(q=>!q.isBoss&&!q.dead).length));
       for(let i=0;i<count;i++){
         const pool=b.minions,def=species?pool.find(q=>q.k===species)||pool[Math.floor(this.rng()*pool.length)]:pool[Math.floor(this.rng()*pool.length)];
-        if(!def)continue;const p=this._npcSpawnPoint(b.x,b.y,115);if(p)this._npcCreate(def,p,b.floor,false);
+        if(!def)continue;const p=this._npcSpawnPoint(b.x,b.y,245)||this._npcSpawnPoint(b.x,b.y,360);if(p)this._npcCreate(def,p,b.floor,false);
       }
     }
     _npcHunt(u,allowPath) {
@@ -1640,6 +1515,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       const elapsed=this.rules.battleDurationSec-this.battleLeft;
       if(this.rules.bossEnabled===false)return;
       if(elapsed+1e-6>=this.nextBossAt){this.nextBossAt+=120;this._npcSpawnBoss();}
+      let npcPathBudget=3;
       for(const n of this.npcs){
         if(n.dead)continue;
         if(typeof this._stepSkillQueues7==='function'){this._stepSkillQueues7(n);if(n.dead)continue;}
@@ -1652,10 +1528,10 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
           if(walkClear(this.map,n.x,n.y,x,y)){n.x=x;n.y=y;}else a.t=a.dur;
           if(a.t>=a.dur){n.npcAct=null;n.bjz=0;this._npcResolve(n,a.c);}continue;}
         n.skillCd=n.skillCd.map(cd=>Math.max(0,cd-dt*(n.hp<n.mx*.25?1.4:1)));
-        const H=this._npcHeroCandidates(n,510),taunted=n.tauntUntil>this.time?H.find(h=>h.id===n.tauntById):null,t=taunted||H[0];n.mv=0;
+        const H=this._npcHeroCandidates(n,510),taunted=n.tauntUntil>this.time?H.find(h=>h.id===n.tauntById):null,t=taunted||H[0];n.mv=0;n.lastTarget=t?.id||null;
         if(n.para>0){n.cast=null;continue;}
         if(n.cast){if(this.time>=n.cast.until){this._npcResolve(n,n.cast);n.cast=null;n.cd=Math.max(n.cd,.6);}continue;}
-        if(n.isBoss&&this.time>=n.nextMinion&&t){n.nextMinion=this.time+35;this._npcMinions(n,1+Math.floor(this.rng()*2));}
+        if(n.isBoss&&this.time>=n.nextMinion&&t){n.nextMinion=this.time+35;this._npcMinions(n,4+Math.floor(this.rng()*3));}
         if(t&&n.cd<=0){
           for(let i=0;i<n.K.length;i++){
             if(n.skillCd[i]>0)continue;const s=n.K[i],p=this._npcCastPlan(n,s,H);if(!p)continue;
@@ -1668,10 +1544,10 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
           continue;
         }
         // Reposition and patrol, avoiding water, walls and props; no omniscient tracking.
-        if(this.time>=n.pathUntil){const a=t||{x:n.hx+Math.cos(this.rng()*Math.PI*2)*115,y:n.hy+Math.sin(this.rng()*Math.PI*2)*115};this._setDest(n,a.x,a.y,true);n.pathUntil=this.time+2.5;}
-        let g=n.path?.[n.pi];while(g&&Math.hypot(g.x-n.x,g.y-n.y)<6){n.pi++;g=n.path[n.pi];}
+        if(this.time>=n.pathUntil&&npcPathBudget>0){npcPathBudget--;const a=t||{x:n.hx+Math.cos(this.rng()*Math.PI*2)*115,y:n.hy+Math.sin(this.rng()*Math.PI*2)*115};this._setDest(n,a.x,a.y,true);n.pathUntil=this.time+2.5+(this.npcSeq%7)*.05;}
+        let g=n.path?.[n.pi];while(g&&Math.hypot(g.x-n.x,g.y-n.y)<2){n.pi++;g=n.path[n.pi];}
         if(!g)continue;
-        const d=Math.hypot(g.x-n.x,g.y-n.y),st=Math.min(d,n.movementSpeed*dt*(n.slw>0?.6:1)),x=n.x+(g.x-n.x)/Math.max(1,d)*st,y=n.y+(g.y-n.y)/Math.max(1,d)*st;
+        const d=Math.hypot(g.x-n.x,g.y-n.y),st=Math.min(d,n.movementSpeed*dt*(n.slw>0?.6:1)*([1,0,1.12,.90,.58,1][terrainAt(this.map,n.x,n.y)]||1)),x=n.x+(g.x-n.x)/Math.max(1,d)*st,y=n.y+(g.y-n.y)/Math.max(1,d)*st;
         if(walkClear(this.map,n.x,n.y,x,y)){n.dir=Math.abs(x-n.x)>.03?(x>=n.x?1:-1):n.dir;n.x=x;n.y=y;n.mv=1;}else{n.path=null;n.pathUntil=0;}
       }
       this.npcs=this.npcs.filter(n=>!n.dead||this.time-n.koAt<2.2);
@@ -2040,7 +1916,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
         }
       }
       if ((u.role === 'flank' || u.role === 'scout' || u.cs === 'assassin') && !visEnemies.length) {
-        const f = this.map.forests[u.sector === 'north' ? 0 : 1];
+        const goalY=u.sector==='north'?580:u.sector==='south'?2620:1580; const f=this.map.forests.slice().sort((a,b)=>Math.hypot(a.x+a.w/2-u.x,(a.y+a.h/2-goalY)*.85)-Math.hypot(b.x+b.w/2-u.x,(b.y+b.h/2-goalY)*.85))[0];
         u.intent = 'flank_stealth';
         return this._setDest(u, f.x + f.w * 0.5, f.y + f.h * 0.5, allowPath, { preferForest: true, avoidWx: badWx });
       }
@@ -2626,13 +2502,13 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
 
       let gx = u.tx, gy = u.ty;
       if (u.path && u.pi < u.path.length) {
-        while(u.pi<u.path.length&&Math.hypot(u.path[u.pi].x-u.x,u.path[u.pi].y-u.y)<5&&
+        while(u.pi<u.path.length&&Math.hypot(u.path[u.pi].x-u.x,u.path[u.pi].y-u.y)<2&&
           (u.pi===u.path.length-1||walkClear(this.map,u.x,u.y,u.path[u.pi+1].x,u.path[u.pi+1].y)))u.pi++;
         if(u.pi<u.path.length){gx=u.path[u.pi].x;gy=u.path[u.pi].y;}else if(!walkClear(this.map,u.x,u.y,gx,gy)){u.path=null;u.pathUntil=0;u.mv=0;return;}
       }
       if(!u.path?.length&&!walkClear(this.map,u.x,u.y,gx,gy)){u.mv=0;return;}
       const dx = gx - u.x, dy = gy - u.y, dg = Math.hypot(dx, dy);
-      if (dg > 8) {
+      if (dg > 1) {
         const terrMul = u.terr === 4 ? 0.58 : u.terr === 2 ? 1.12 : u.terr === 3 ? 0.90 : 1.0;
         const spd = this.rules.moveSpeed * (1+ax(u,'movespd')) * w.moveMul * terrMul * (u.slw > 0 ? 0.6 : 1) * (u.st < 25 ? 0.65 : 1) * (u.isScout ? 1.14 : u.isGuard ? 0.9 : 1);
         const step = Math.min(dg, spd * dt);
@@ -2762,7 +2638,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
       }
 
       return {
-        type: full ? 'gw_keyframe' : 'gw_delta',
+        type: full ? 'gw_keyframe' : 'gw_delta',mapSchema:'choir-1',
         seq, tick: this.tick, phase: this.phase,
         prepLeft: Math.ceil(this.prepLeft), battleLeft: Math.ceil(this.battleLeft),battleElapsed:Math.max(0,this.rules.battleDurationSec-this.battleLeft),nightFactor:this.phase==="prep"?0:nightFactor7(this.rules.battleDurationSec-this.battleLeft),
         score: { west: Math.round(this.score.west), east: Math.round(this.score.east) },
@@ -2815,12 +2691,12 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
   }
 
   return {
-    VERSION: '2.92.00',
+    VERSION: '2.92.05-choir',
     B95_BANDS, B95_GROWTH, STARM, DGST, ASPD, GUNS, SRK,
     TOWER_WX, ELK, elemAdvMul, TR_CBT, TRAIT_GRP, traitGroup,SKILL_CATALOG7,realSkillList7,demoSkills7,newBag7,statusList7,unpackStatus7,statusLabels7,nightFactor7,lightRadius7,itemVisual8,equipVisual8,VIS_SLOTS8,gunFamily7,
     GW_AURA8,auraVal8,auraDuration8,auraCooldown8,equippedAura8,COMMANDS, CMD_MAP, VALID_COMMANDS, CMD_SPEECH,
     computeSRFX, computeAuthoritativeSnapshot,
-    createGrandBattlefieldMap, weatherAtPoint, terrainAt, hasLOS, pointBlocked, walkClear,findPath,riverCenter6,riverHalf6,crossContains6,forestContains6,worldArea6,weatherEffects6,zoneContains6,
+    createGrandBattlefieldMap, weatherAtPoint, terrainAt, hasLOS, pointBlocked, walkClear,findPath,ChoirGeo,ChoirAtlas,crossContains6,forestContains6,worldArea6,weatherEffects6,zoneContains6,
     GW_TOWER_BOSSES7, SpatialGrid, GrandBattlefieldSim
   };
 });

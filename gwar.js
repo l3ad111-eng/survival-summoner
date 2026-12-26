@@ -18,7 +18,7 @@
 
   const {
     TOWER_WX, COMMANDS, CMD_MAP, computeAuthoritativeSnapshot,
-    createGrandBattlefieldMap, weatherAtPoint, GrandBattlefieldSim,riverCenter6,riverHalf6,crossContains6,forestContains6,worldArea6,weatherEffects6,demoSkills7,statusList7,unpackStatus7,statusLabels7
+    createGrandBattlefieldMap, weatherAtPoint, GrandBattlefieldSim,ChoirGeo,ChoirAtlas,crossContains6,forestContains6,worldArea6,weatherEffects6,demoSkills7,statusList7,unpackStatus7,statusLabels7
   } = CORE;
 
   const ROLE_LABEL = { vanguard: '🛡️ แนวหน้า', flank: '🗡️ โอบล้อม', ranged: '🏹 ระยะไกล', support: '💚 สนับสนุน', scout: '👁️ สอดแนม', reserve: '📦 สำรอง' };
@@ -131,121 +131,7 @@
     }
   }
 
-  function injectStyles() {
-    if (document.getElementById('gw-style-v292')) return;
-    const st = document.createElement('style');
-    st.id = 'gw-style-v292';
-    st.textContent = `
-      .gw-wrap{padding:6px 2px 24px;color:#edf2ff}
-      .gw-banner{background:linear-gradient(135deg,#241538,#121c33);border:1px solid rgba(255,209,102,.35);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-      .gw-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
-      .gw-tab{flex:1;min-width:74px;padding:7px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(16,20,34,.85);color:#b9c7e6;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
-      .gw-wrap button,.gw-fs button,.gw-hero-pick{touch-action:manipulation}
-      .gw-tab.on{background:linear-gradient(135deg,#6b3fa0,#3a57b5);color:#fff;border-color:#ffd166}
-      .gw-card{background:rgba(15,19,32,.9);border:1px solid rgba(255,255,255,.11);border-radius:10px;padding:10px;margin-bottom:8px}
-      .gw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px}
-      .gw-hero-pick{padding:7px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(24,30,48,.8);cursor:pointer;transition:.15s}
-      .gw-hero-pick.on{border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.28);background:rgba(52,38,84,.85)}
-      .gw-fs{position:fixed;inset:0;z-index:9600;background:#090d16;display:flex;flex-direction:column;touch-action:manipulation;user-select:none}
-      .gw-topbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:6px 10px;background:rgba(10,14,24,.94);border-bottom:1px solid rgba(255,255,255,.12);font-size:12px}
-      .gw-stage{position:relative;flex:1;overflow:hidden}
-      .gw-canvas{width:100%;height:100%;display:block;touch-action:none}
-      .gw-hud-bl{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:5px;max-width:min(94vw,470px);pointer-events:auto;z-index:5}
-      .gw-cmd-dock{background:rgba(10,14,26,.92);border:1px solid rgba(255,209,102,.32);border-radius:10px;padding:7px;backdrop-filter:blur(6px)}
-      .gw-cmd-cats{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px}
-      .gw-cmd-cat{padding:4px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#cfe0ff;font-size:11px;white-space:nowrap;cursor:pointer}
-      .gw-cmd-cat.on{background:#5c3ca8;color:#fff;border-color:#ffd166}
-      .gw-cmd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-      @media(min-width:640px){.gw-cmd-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-      .gw-cmd-btn{padding:6px 6px;border-radius:7px;border:1px solid rgba(255,255,255,.15);background:rgba(28,36,58,.92);color:#eef4ff;font-size:11px;font-weight:700;cursor:pointer;text-align:left;line-height:1.2}
-      .gw-cmd-btn:active{transform:scale(.97)}
-      .gw-cmd-btn:disabled{opacity:.45;cursor:not-allowed}
-      .gw-hud-tr{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:5px;align-items:flex-end;pointer-events:auto;z-index:5}
-      .gw-pill{background:rgba(10,14,26,.88);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:4px 8px;font-size:11px;color:#e8f0ff}
-      .gw-alert{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(180,28,48,.92);border:1px solid #ff9aa8;color:#fff;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;z-index:8;pointer-events:none}
-      .gw-feed{position:absolute;left:8px;top:8px;max-width:min(62vw,310px);pointer-events:none;display:flex;flex-direction:column;gap:3px;z-index:4}
-      .gw-feed-item{background:rgba(10,14,24,.78);border-left:2px solid #ffd166;padding:3px 7px;border-radius:4px;font-size:11px;color:#edf2ff}
-      .gw-table{width:100%;border-collapse:collapse;font-size:11.5px}
-      .gw-table th,.gw-table td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
-      .gw-table th{color:#ffd166;font-size:11px}
-      .gw-fs{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
-      .gw-fs .gw-topbar{min-width:0;max-width:100%;overflow:hidden;background:linear-gradient(180deg,#231c2b,#101725);padding:5px 8px;flex-direction:column;gap:4px;align-items:stretch;border-bottom:1px solid #9f8051}
-      #gw-topbar-actions{min-width:0;max-width:100%}#gw-topbar-actions>div{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:4px!important;padding-bottom:2px}
-      .gw-fs #gw-topbar-actions button{flex:0 0 auto;min-height:34px;padding:5px 8px!important;border-radius:7px;font-size:11px!important}
-      .gw-scoreline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;text-align:center}
-      .gw-scoreline b{font-size:16px}.gw-timer{padding:3px 9px;background:#17131f;border:1px solid #b39b62;border-radius:8px;color:#ffdda0;font-size:15px;font-weight:800}
-      .gw-prepnote{font-size:11px;color:#ffe4b0;text-align:center;margin-top:4px}
-      .gw-hud-tr{max-width:58%;right:6px;top:6px}.gw-hud-tr .gw-pill{font-size:10px;max-width:100%}.gw-feed{max-width:39%;top:6px;left:6px}.gw-feed-item{font-size:10px}
-      .gw-hud-bl{left:6px;right:6px;bottom:6px;max-width:none}.gw-cmd-dock{background:linear-gradient(180deg,rgba(23,23,36,.96),rgba(10,14,26,.97));border-color:#a68a55}
-      .gw-cmd-cats{touch-action:pan-x;overscroll-behavior-x:contain}.gw-cmd-cat{min-height:32px}.gw-cmd-btn{min-height:37px}
-      .gw-report-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.gw-report-scroll table{min-width:600px}.gw-report-scroll td{white-space:nowrap}
-      .gw-report-cards{display:none}.gw-report-row{padding:8px;background:#171c2b;border:1px solid #30384e;border-left:3px solid var(--gw-team);border-radius:8px;margin-top:6px}
-      .gw-report-main{display:flex;align-items:flex-start;gap:7px;justify-content:space-between}.gw-report-main strong{color:var(--gw-team)}.gw-report-kda{color:#ffe2a0;font-weight:700;font-size:11px;white-space:nowrap}.gw-report-axes{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.gw-report-axes span{font-size:10px;border-radius:5px;background:#242b3b;padding:3px 5px;color:#d6dff0}.gw-report-cards .lg{font-size:10px}
-      @media(max-width:640px){.gw-report-scroll{display:none}.gw-report-cards{display:block}}
-      
-      .gw-preview-options{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.gw-preview-options select{min-height:36px}
-      @media(min-width:650px){.gw-hud-bl{right:auto;width:min(470px,60vw)}}
-      .gw-fs .gw-stage{min-height:0}
-      /* Match the current game Grimoire (black iron, antique gold, crimson, ivory). */
-      .gw-wrap,.gw-fs{font-family:var(--fb,Sarabun,system-ui,sans-serif);color:#f1e4d0}
-      .gw-wrap .gw-banner,.gw-wrap .gw-card,.gw-fs .gw-cmd-dock,.gw-fs .gw-pill{background:linear-gradient(180deg,#251b2a,#120d17)!important;border:1px solid #7e6250!important;border-radius:6px!important;box-shadow:inset 0 0 0 2px #160d1b,0 3px 10px #06040890}
-      .gw-wrap .gw-tab,.gw-fs .gw-cmd-cat,.gw-fs .gw-cmd-btn,.gw-fs button.btn{background:linear-gradient(180deg,#2a2030,#19111f)!important;border:1px solid #80634b!important;color:#f1dfc0!important;border-radius:5px!important;box-shadow:inset 0 1px #e8c18d25,0 1px 2px #0009;font-family:var(--fh,Sarabun,sans-serif)!important}
-      .gw-wrap .gw-tab.on,.gw-fs .gw-cmd-cat.on{background:linear-gradient(180deg,#842b40,#481522)!important;border-color:#f2cb87!important;color:#fff4dc!important;box-shadow:inset 0 -2px #d5a362,inset 0 1px #ffd3a245}
-      .gw-fs .gw-topbar{background:linear-gradient(180deg,#281825,#100b14)!important;border-bottom:2px solid #aa8355!important;box-shadow:0 3px 10px #08060b90}
-      .gw-fs .gw-timer{border:1.5px solid #c8a66b!important;background:linear-gradient(180deg,#30212b,#160e1a)!important;border-radius:5px!important;color:#ffe4ab!important;font-family:var(--fh,Sarabun,sans-serif);text-shadow:0 1px 2px #000}
-      .gw-wrap .gw-hero-pick,.gw-report-row{background:linear-gradient(180deg,#251d2c,#17111f)!important;border-color:#665044!important;border-radius:6px!important}
-      .gw-wrap .gw-hero-pick.on{border-color:#e6b774!important;background:linear-gradient(180deg,#49283b,#2b1c2c)!important}
-      .gw-fs .gw-feed-item{background:#16101be8;border-left-color:#d7a76d;color:#f5e6cc}
-      .gw-fs .gw-pill{padding:6px 8px;font-size:10.5px!important;line-height:1.35;max-width:100%;width:205px}
-      .gw-resource{display:grid;grid-template-columns:23px minmax(30px,1fr) 67px;gap:4px;align-items:center;margin:2px 0;font-size:9px;white-space:nowrap;font-variant-numeric:tabular-nums}
-      .gw-resource i{display:block;height:6px;background:#07050d;border:1px solid #675242;overflow:hidden;border-radius:2px}
-      .gw-resource em{display:block;height:100%;background:var(--res);box-shadow:inset 0 1px #ffffff44}
-      .gw-resource b{text-align:right;font-size:9px;color:#f4e5cc}
-      .gw-fs .gw-recover-btn{background:linear-gradient(#794f2b,#412818)!important;border-color:#d6b478!important;color:#fff1d4!important;font-size:11px!important;min-height:32px;font-weight:700}
-      .gw-fs .gw-cmd-btn:active,.gw-fs button.btn:active{transform:scale(.98)}
-      .gw-fs .gw-cmd-btn:disabled,.gw-fs .gw-recover-btn:disabled{opacity:.45}
-      .gw-wrap .gw-report-axes span{background:#2b1f2b;color:#e9d7bb;border:1px solid #5b4746;border-radius:4px}
-      .gw-fs .gw-topbar small{font-size:10px;color:#ecd7bd}
-      .gw-area6{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:center;gap:8px;min-width:0;height:21px;min-height:21px;max-height:21px;border-top:1px solid #544156;color:#e4d6c5;font:600 10px/19px var(--fb,Sarabun,sans-serif);padding:0 2px;pointer-events:none}
-      .gw-area6 span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .gw-area6 span:first-child{color:#f2d49d}.gw-area6 span:last-child{text-align:right;color:#c5dbf6}
-      .gw-area6.gw-enter span:first-child{color:#fff0b7;animation:gw-region-fade 1.6s ease-out}
-      @keyframes gw-region-fade{from{color:#fff4bd;text-shadow:0 0 5px #f0c57788}to{color:#f2d49d;text-shadow:none}}
-      .gw-area-current{font-size:10px;margin-top:4px;padding-top:4px;border-top:1px solid #594638;color:#e2c793;text-align:left}
-      .gw-area-current summary{cursor:pointer;color:#d5e3fb}
-      .gw-area-current small{display:block;color:#f0d9b5;line-height:1.35;padding:3px 0}
-      .gw-fs .gw-topbar{gap:3px;padding:4px 7px 3px;flex:none;border-bottom-color:#ad8c61!important}
-      .gw-fs .gw-scoreline{gap:6px}.gw-fs .gw-scoreline b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.1}.gw-fs .gw-scoreline small{font-size:9px}
-      .gw-fs .gw-timer{font-size:14px;font-variant-numeric:tabular-nums;padding:3px 9px;line-height:1.2}
-      .gw-fs #gw-topbar-actions>div{gap:3px!important;scrollbar-width:none}.gw-fs #gw-topbar-actions>div::-webkit-scrollbar{display:none}
-      .gw-fs #gw-topbar-actions button{touch-action:manipulation;min-height:34px;flex:1 0 auto;font-size:11px!important;padding:5px 6px!important}
-      .gw-fs .gw-hud-tr{width:min(52%,213px);max-width:52%;gap:3px}
-      .gw-fs .gw-hud-tr.gw-hud-folded8{width:auto;max-width:min(62%,240px)}
-      .gw-fs .gw-hud-folded8 .gw-mini-hud8{width:auto;max-width:100%;display:flex;align-items:center;gap:4px;padding:3px;min-height:34px}
-      .gw-hero-head8{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
-      .gw-hero-head8>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
-      .gw-fs .gw-hud-tr .gw-hud-toggle8{padding:3px 5px;min-height:30px;flex:none;white-space:nowrap;font-size:10px!important}
-      .gw-fs .gw-mini-hud8 .gw-hud-toggle8{display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 auto}
-      .gw-mini-hero8{overflow:hidden;text-overflow:ellipsis;max-width:90px;white-space:nowrap}
-      .gw-mini-hp8{font-variant-numeric:tabular-nums;color:#94e8ad;font-size:10px;font-weight:bold}
-      .gw-fs .gw-mini-hud8 #gw-aura8{min-width:0;flex:none;padding:2px 4px!important;min-height:30px}
-      .gw-fs .gw-mini-hud8 #gw-aura8 img{width:18px!important;height:18px!important}
-      .gw-fs .gw-hud-tr .gw-pill{width:100%;max-width:100%;padding:6px;box-sizing:border-box;box-shadow:0 2px 6px #08060b78}
-      .gw-fs .gw-resource{grid-template-columns:22px minmax(20px,1fr) 60px;gap:3px;margin:3px 0}.gw-fs .gw-resource i{height:7px}.gw-fs .gw-resource em{border-radius:1px}
-      .gw-fs .gw-feed{width:min(40%,176px);max-width:40%;gap:2px}.gw-fs .gw-feed-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 5px;font-size:10px;box-shadow:0 1px 3px #08060b55}
-      .gw-fs .gw-cmd-dock{padding:6px;max-height:53vh;overflow:auto;touch-action:pan-y;scrollbar-width:thin}
-      .gw-fs .gw-cmd-cats{gap:4px;margin-top:5px;scrollbar-width:none}.gw-fs .gw-cmd-cat,.gw-fs .gw-cmd-btn{touch-action:manipulation}
-      .gw-cmd-head8{display:flex;justify-content:space-between;align-items:center;gap:5px;position:sticky;top:0;z-index:2;background:#201626;margin-bottom:4px;padding:2px 0;border-radius:4px}
-      .gw-fs #gw-cmd-toggle8{min-height:36px;min-width:58px;padding:4px 10px;font-size:12px!important;flex:none;touch-action:manipulation}
-      .gw-fs .gw-cmd-dock select{min-height:32px;min-width:0;color:#eadac6;background:#211827;border-color:#715b4b;font-family:inherit}
-      .gw-fs .gw-cmd-dock .gw-recover-btn{border-radius:5px;padding:6px 9px;touch-action:manipulation}
-      .gw-fs .gw-cmd-dock button:focus-visible,.gw-fs #gw-topbar-actions button:focus-visible{outline:2px solid #ffdc95;outline-offset:1px}
-      @media(max-width:450px){.gw-fs .gw-hud-tr{max-width:52%}.gw-fs .gw-pill{width:100%;max-width:100%}.gw-fs .gw-cmd-btn{min-height:36px}}
-      
-      
-    `;
-    document.head.appendChild(st);
-  }
+  function injectStyles(){if(document.getElementById('gw-choir-css'))return;const l=document.createElement('link');l.id='gw-choir-css';l.rel='stylesheet';l.href='gw-choir/choir.css?v=29205';document.head.appendChild(l);}
 
   // ---------- 1. Real Arena/Tower Hero Visual Reconstruction (pvpHero97 + TWEQ + arOf) ----------
   const equipSlotLabel8={w:'อาวุธ',a:'ชุดเกราะ',hd:'ศีรษะ',pt:'กางเกง',bt:'รองเท้า',bl:'เข็มขัด',n:'สร้อย',r:'แหวน',e:'ต่างหู',b:'กำไล',c:'เครื่องประดับ'};
@@ -405,6 +291,47 @@
   }
 
   // ---------- 3. Status Refresh & Registration / Strategy / Claim Actions ----------
+// Paste into the Guild War closure. Both optional hooks point to host-owned render/audio code.
+const choirHooks={portrait(canvas,id){const h=(getSave()?.h||[]).find(h=>String(h.id)===String(id)&&!h.dead);if(!h||typeof G.chibi!=='function')return false;const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);G.chibi(c,74,140,3.1,h,{dir:1,noDir:true,glow:false});canvas.parentElement.style.backgroundImage='radial-gradient(#413651,#171322)';return true;},sound:null};
+function choirText(v){return esc(String(v||'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim())}
+function choirIcon(k){
+ const d={
+ roster:'M3 2h3V1h4v1h3v13H3zM5 5v1h6V5zm0 3v1h6V8zm0 3v1h4v-1z',
+ plan:'M1 3l5-2 5 2 4-2v12l-4 2-5-2-5 2zM5 4v7h2V4zm5 1v7h2V5z',
+ offense:'M1 1h3l8 8 2-2 1 1-2 3 2 2-2 2-2-2-3 2-1-1 2-2-8-8zM15 1h-3L9 4l3 3 3-3zM1 8l1-1 2 2 1-1 3 3-1 1 1 2-1 1-2-2-2 2-2-2 2-2z',
+ cup:'M1 2h14v6h-3v1h-2v2H9v2h3v2H4v-2h3v-2H6V9H4V8H1zM2 4v3h2V4zm10 0v3h2V4z',
+ reload:'M4 2h7v2h2V2h2v6H9V6h2V5H5v2H3v4h2v1h6v-2h3v2h-2v2H4v-1H2v-2H1V5h3z',
+ defense:'M2 2h4V1h4v1h4v8l-6 5-6-5zm6 2v8l4-3V4z',
+ support:'M6 1h4v5h5v4h-5v5H6v-5H1V6h5z',stealth:'M0 8l5-5h6l5 5-5 5H5zm5 0 3 3 3-3-3-3z',
+ maneuver:'M1 6h7V2l7 6-7 6v-4H1z',tactical:'M8 1h6L9 7h4L4 16l2-7H2z',sun:'M7 0h2v3H7zM4 4h8v8H4zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3z'};
+ return '<svg aria-hidden="true" class="choir-icon" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="'+(d[k]||d.plan)+'"/></svg>'
+}
+function choirClock(ms){let n=Math.max(0,Math.ceil(ms/1000));return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':')}
+let choirTicker;
+function choirMount(){
+ injectStyles();
+ clearTimeout(choirTicker);
+ queueMicrotask(()=>{
+ const root=document.querySelector('#gldi .gw-wrap');if(!root||document.getElementById('gw-fullscreen-root'))return;
+ const time=root.querySelector('[data-clock]');
+ function tick(){if(!time?.isConnected||document.getElementById('gw-fullscreen-root'))return;
+ const ms=Number(time.dataset.clock)-gwNow10();time.textContent=choirClock(ms);
+ if(ms>0)choirTicker=setTimeout(tick,1000);
+ else {time.textContent='รีเฟรช';root.querySelectorAll('[onclick*="GWAR.register("],[onclick*="GWAR.unregister("],[onclick*="GWAR.saveStrategy("]').forEach(b=>b.disabled=true)}
+ }
+ tick();
+ root.addEventListener('keydown',e=>{if(e.target.matches('.gw-hero-pick')&&[' ','Enter'].includes(e.key)){e.preventDefault();e.target.click()}});
+ if(choirHooks.portrait)for(const c of root.querySelectorAll('[data-portrait]')){
+ try{const ok=choirHooks.portrait(c,c.dataset.portrait);if(ok!==false)c.hidden=false}catch(_){}
+ }
+ const wrap=root.querySelector('.gw-grid'),sel=wrap?.querySelector('.on');
+ if(sel&&wrap.scrollHeight>wrap.clientHeight)wrap.scrollTop=sel.offsetTop-wrap.offsetTop-6;
+ root.addEventListener('click',e=>{let b=e.target.closest('.gw-tab,.gw-hero-pick');if(b&&!b.classList.contains('on'))choirHooks.sound?.('select')},{capture:true});
+ })
+}
+function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.floor(h*.36));return {x:w-mw-10,y:h-Math.round(mw*map.H/map.W)-10,w:mw,h:Math.round(mw*map.H/map.W)}}
+
+// Replacement fragment, inside the existing Guild War scope.
   function gwNow10(){return Date.now()+(ST.serverOffset10||0);}
   function regOpen10(st){const t=gwNow10(),s=st?.season;return !!(s&&s.phase==='registration'&&(!s.reg_open_at||+new Date(s.reg_open_at)<=t)&&(!s.reg_close_at||t<+new Date(s.reg_close_at)));}
   function thaiTime10(v){if(!v)return '—';try{return new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(v))+' น.';}catch(_){return '—'}}
@@ -412,8 +339,13 @@
     const s=st?.season;if(!s?.war_start_at)return '';
     const t=gwNow10(),open=+new Date(s.reg_open_at),close=+new Date(s.reg_close_at),war=+new Date(s.war_start_at),prep=war-1000*Number(st?.config?.rules?.prepDurationSec??300);
     const state=t<open?'ยังไม่เปิดรับสมัคร':t<close&&regOpen10(st)?'เปิดรับสมัครวันนี้':t<prep?'ปิดรับสมัคร · รอวันแข่งขัน':t<war?'ช่วงเตรียมทัพ':t<+new Date(s.war_end_at)?'ช่วงแข่งขัน':'จบรอบการแข่งขัน';
-    return `<div class="gw-card" style="border-color:#bba16e;padding:10px"><b style="color:#ffd98a">ทุกจันทร์สมัคร · ทุกเสาร์ 20:00</b><div style="font-size:12px;line-height:1.6">สถานะ: <b>${esc(state)}</b><br>เปิดสมัคร: ${esc(thaiTime10(s.reg_open_at))}<br>ปิดสมัคร: ${esc(thaiTime10(s.reg_close_at))}<br>เตรียมทัพ: ${esc(thaiTime10(prep))}<br>เริ่มวอร์: ${esc(thaiTime10(s.war_start_at))} (เวลาไทย)</div></div>`;
+    const times=[open,close,prep,war,+new Date(s.war_end_at)],stages=['เปิดสมัคร','ปิดสมัคร','เตรียมทัพ','เริ่มวอร์','จบศึก'];
+    let next=times.findIndex(n=>n>t);
+    return `<div class="gw-card choir-time"><div class="choir-phase"><b>${esc(state)}</b>${next<0?'':`<span>${stages[next]} <time data-clock="${times[next]}">${choirClock(times[next]-t)}</time></span>`}</div>
+      <details><summary>กำหนดการ · เวลาไทย</summary><ol>${times.map((n,i)=>`<li class="${i===next?'now':n<=t?'past':''}">${stages[i]} <b>${Number.isFinite(n)?esc(thaiTime10(n)):'—'}</b></li>`).join('')}</ol></details>
+      <div class="choir-track">${stages.map((v,i)=>`<span class="${i===next?'now':times[i]<=t?'past':''}">${v}</span>`).join('')}</div></div>`;
   }
+
   async function loadStatus() {
     if(ST.loading)return;
     ST.loading = true;
@@ -496,8 +428,9 @@
   // ---------- 4. Live Match WebSocket + Automatic Exponential Reconnect ----------
   async function joinLiveMatch(matchId) {
     if (!matchId) return toast('ไม่พบรหัสแมตช์');
+    try{await ChoirArt.ready;}catch(e){return toast('โหลดภาพสมรภูมิไม่สำเร็จ กรุณารีเฟรช');}
     ST.mode = 'live'; ST._npcNotice7=null;ST._npcNoticeUntil7=0;ST._npcViews7=new Map(); ST.fxSeen=new Set();ST.cam.life=null; ST.renderUnits=[];ST.lastReport=null; ST.myUid=getNet().uid; ST.liveVisual.clear(); ST.heroCache.clear(); ST.cam.z=1.35; ST.cam.follow=true;
-    ST.sim = null;
+    ST.sim = null;ST.liveMap=null;
     ST.liveUnits.clear();
     ST.zfx.length = 0; ST.slashFx.length = 0; ST.fcts.length = 0;
     ST.connState = 'reconnecting';
@@ -513,6 +446,7 @@
         rerenderGuildUI();
         return;
       }
+      if(stRes.data.keyframe?.mapSchema!=='choir-1'){closeFullscreenBattle();return toast('เวอร์ชันสนามไม่ตรงกัน กรุณารีเฟรช');}
       ST.mySide = stRes.data.side || 'west';
       ST.liveMap = createGrandBattlefieldMap(stRes.data.map?.seed||20261224);
       if (stRes.data.map && stRes.data.map.weatherZones) ST.liveMap.weatherZones = stRes.data.map.weatherZones;
@@ -538,6 +472,7 @@
         if(ST.ws!==ws)return;try {
           const msg = JSON.parse(ev.data);
           if (msg.type === 'gw_joined') {
+            if(msg.keyframe?.mapSchema!=='choir-1'){closeFullscreenBattle();return toast('เวอร์ชันสนามไม่ตรงกัน กรุณารีเฟรช');}
             ST.mySide = msg.side || ST.mySide;
             if(msg.map){ST.liveMap=createGrandBattlefieldMap(msg.map.seed||20261224);if(msg.map.weatherZones)ST.liveMap.weatherZones=msg.map.weatherZones;}
             applyDeltaPacket(msg.keyframe);
@@ -559,6 +494,7 @@
   }
 
   function applyDeltaPacket(pkt) {
+    if(!pkt||pkt.mapSchema!=='choir-1'){if(ST.mode==='live'){closeFullscreenBattle();toast('เวอร์ชันสนามไม่ตรงกัน กรุณารีเฟรช');}return;}
     if (!pkt) return;
     ST.liveMeta = pkt;
     if (pkt.type === 'gw_keyframe') ST.liveUnits.clear();
@@ -601,7 +537,8 @@
   }
 
   // ---------- 5. DEV & Preview Local 20v20 Sandbox (Uses Real Player Hero + 39 Authoritative B95 Heroes) ----------
-  function startSandbox(startLive) {
+  async function startSandbox(startLive) {
+    try{await ChoirArt.ready;}catch(e){return toast('โหลดภาพสมรภูมิไม่สำเร็จ กรุณารีเฟรช');}
     if(!isDev())return toast('โหมดทดสอบสำหรับ DEV เท่านั้น');
     const save = getSave() || { h: [] };
     const myHero = (save.h || []).find(h => h && !h.dead && (ST.selHeroId ? h.id === ST.selHeroId : true)) || (save.h || []).find(h => h && !h.dead);
@@ -721,8 +658,9 @@
   }
 
   // ---------- 7. Fullscreen Canvas, World-Coordinate Weather & Real Tower Hero Renderer ----------
+// Replacement fragment, inside the existing Guild War scope.
   function openFullscreenBattle() {
-    injectStyles();
+    choirMount();
     let root = document.getElementById('gw-fullscreen-root');
     if (root) root.remove();
     root = document.createElement('div');
@@ -739,6 +677,9 @@
       </div>
     `;
     document.body.appendChild(root);
+    ST.hudFold8=window.innerWidth<660||window.innerHeight<510;
+    if(ST.hudFold8)ST.cmdOpen=false;
+    root.addEventListener('click',e=>{if(e.target.closest('.gw-cmd-cat:not(.on),.gw-hud-toggle8,#gw-cmd-toggle8'))choirHooks.sound?.('select')},true);
     ST.uiHold8=null;ST.uiSelect8=null;ST.cmdPending8=false;bindHUDControls8(root);
     ST.cmdCooldownUntil=0;ST.lastCmdFeedback=null;ST.areaCurrent=null;ST.areaCandidate=null;ST.areaUntil=0;ST.pointers.clear(); ST.minimap=null;ST.drag=null;ST.pinch=null;
     WX5.clear();ST.canvas = document.getElementById('gw-canvas');
@@ -762,6 +703,7 @@
     root.addEventListener('focusout',e=>{if(ST.uiSelect8===e.target)ST.uiSelect8=null;},true);
   }
   function hudBusy8(el){const h=ST.uiHold8;if(h&&h.until>performance.now()&&h.el===el)return true;const focused=ST.uiSelect8;return !!(focused&&focused.isConnected&&el?.contains(focused)&&document.activeElement===focused);}
+
   function closeFullscreenBattle() {
     if (ST.raf) { cancelAnimationFrame(ST.raf); ST.raf = 0; }
     if (ST.ws) { try { ST.ws.close(); } catch (_) {} ST.ws = null; }
@@ -908,129 +850,9 @@
   }
 
   // r4: use the game's existing WebP ground and both prop atlases, not a debug grid.
-  const ART4={img:{},ready:0,map:null,props:[],chunks:new Map(),ground:null};
-  const propR4={banner:[4,4,13,33],brazier:[21,4,12,22],campfire:[37,4,19,21],cart:[60,4,27,20],crate1:[91,4,13,13],crate2:[108,4,11,12],dead_tr1:[146,4,23,34],dead_tr2:[173,4,16,22],gate:[211,4,40,33],lamp:[255,4,11,28],obelisk:[270,4,10,26],rack:[284,4,19,22],shrine:[307,4,16,26],statue:[327,4,20,39],tower_r:[351,4,22,46],tw_flag:[393,4,21,36],tw_palisade:[418,4,56,24],tw_tent:[4,54,40,34],tw_wagon:[48,54,34,30]};
-  const forestR4={"pine_a":[299,40,25,31],"pine_b":[791,40,22,34],"pine_c":[73,80,25,30],"pine_d":[153,121,22,27],"oak_a":[160,80,24,35],"oak_b":[902,121,24,35],"oak_c":[351,202,27,35],"oak_d":[75,243,27,35],"oak_e":[735,243,26,35],"oak_f":[595,385,23,35],"oak_red":[202,80,25,34],"oak_red2":[267,202,23,35],"willow":[702,290,34,34],"willow2":[209,564,33,34],"deadwood":[119,121,33,35],"sapling":[923,0,29,39],"sapling2":[184,40,27,39],"sapling3":[599,80,29,40],"bush_a":[903,0,14,8],"bush_b":[1000,0,12,8],"bush_c":[232,40,12,7],"stone_a":[0,0,10,7],"stone_b":[152,0,10,7],"stone_c":[957,40,12,7],"stump":[662,40,14,11],"flowers":[220,161,8,5],"mushrooms":[12,202,8,7],"barrel":[330,345,10,12],"ruined_arch":[644,161,30,31],"watchtower":[631,243,22,46],"fallen_column":[259,243,10,20],"grass":[435,202,8,5]};
-  const towerEtch6={"log":"..ooooooo.../.ohdddyyxo../ohgyyyyxxxo./ogyxxxwwwoo./.ooooyyxxwwo/ohdxxohdxxwo/ohxyxohxyxxo/ogyyxogyyxwo/.oooo.ooooo.","leaf":".........ooo./.......ooffo./..oo..offvo../..ofoofhvo.../..ovofhvo..oo/...ovfvvooffo/oo.ovvooffvo./ofvovoffvo.../.ovvffvoo..../..ovvo......./...vo........","mush":"....oooo...../..oohrdroo.../.ohhrrrrrdo../ohrrddrrdrro./orrddrrrrreeo/oeerrreeeeeao/.oobdddbooo../...ohhco...../...oddbo...../..odddbo...../..oooooo.....","nest":"...oo..oo.../..odhoodho../.ohcdodcdo../oxyxxxyxxxyo/oyyyxyyxxyxo/.owxxyxyywo./..oxwywwxo../...oooooo...","urn":"..ooooooo../..ohhhhgo../...oyyxo.../...ohggo.../..ohgyxgo../.ohhgxxwo../ohggyxxxwo./oggggggggo./oygreergyo./oxxggggxwo./.owyyxxwo../..oggggo.../..oooooo...","skull":"...ooooo.../.oodhhddoo./.ohdddcdco./ohddcdcdcco/oddcdcccbao/ocooocooobo/oboooco ooao/.occco abao./..odcdco.../..ocbbbbo../...ooooo...","candle":"....r..../...rh..../..rhhg.../..ghhr.../...oro.../..ohhdo../..ohddo../..ohcdo../..odcco../.oodbcoo./ohggggggo/.ooooooo.","sack":"...ooo.oo.../...oyyoyo.../....oggo..../...ooyyoo.../..ohddyyxo../.ohddygyyxo./.odyyghgyxo./ohdyyggyyxxo/odyyggyyxxwo/oyyyxgyxxxwo/.oyyxxxxwwo./..oooo oooo..","box":"ooooooooooo/ohggggggggo/ogxyxwxxwgo/ogxxgyxwxgo/ogyxwgxxwgo/ogxwxwgyxgo/ogwwxxwgygo/ogggggggggo/ooooooooooo","ingot":"...ooooo.../..ohhhhh o../.oddddddco./occcccccbao/oaaaaaaaabo/.ooooooooo."};
-  const towerPal6={"o":"#130f20","a":"#332f41","b":"#57516a","c":"#948399","d":"#c7b29c","g":"#cd8d45","h":"#ffe498","e":"#7e2740","r":"#bd3645","w":"#4d2630","x":"#784232","y":"#ae6b43","v":"#255348","f":"#8fbe62"};
-  const towerSprites6=new Map();
-  function towerSprite6(id){
-    if(towerSprites6.has(id))return towerSprites6.get(id);const key=id.slice(3),rows=towerEtch6[key]?.replace(/ /g,'').split('/');if(!rows)return null;
-    const cv=document.createElement('canvas');cv.width=Math.max(...rows.map(r=>r.length));cv.height=rows.length;const c=cv.getContext('2d');
-    const pal={...towerPal6,...(key==='leaf'||key==='nest'?{e:'#24604a',r:'#86dc85'}:key==='mush'?{e:'#70213a',r:'#e84952'}:key==='candle'?{e:'#a63b21',r:'#ff993d'}:{})};
-    rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(pal[ch]){c.fillStyle=pal[ch];c.fillRect(x,y,1,1)}}));towerSprites6.set(id,cv);return cv;
-  }
   const rand4=(x,y,n=0)=>{let z=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(n+1,1442695041);z=Math.imul(z^(z>>>13),1274126177);return ((z^(z>>>16))>>>0)/4294967296;};
-  function dirtTexture6(original){
-    // Palette sampled from the existing Tower ground; periodic multiscale pixel texture removes obvious repeated grass squares.
-    const W=256,cv=document.createElement('canvas');cv.width=cv.height=W;const c=cv.getContext('2d'),im=c.createImageData(W,W);
-    const px=original.getContext('2d').getImageData(0,0,original.width,original.height).data;
-    const colors=new Map();for(let i=0;i<px.length;i+=4){if(px[i+3]<128)continue;const r=px[i]>>4,g=px[i+1]>>4,b=px[i+2]>>4;if(r<=g||r<5||g<3)continue;const k=[r,g,b].join(',');colors.set(k,(colors.get(k)||0)+1);}
-    const best=[...colors].sort((a,b)=>b[1]-a[1])[0]?.[0]?.split(',').map(v=>+v*16+8)||[107,91,85];
-    const periodic=(x,y,n,seed)=>{const fx=x/W*n,fy=y/W*n,i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,l=u*u*(3-2*u),r=v*v*(3-2*v),f=(a,b)=>rand4((a%n+n)%n,(b%n+n)%n,seed);return (f(i,j)*(1-l)+f(i+1,j)*l)*(1-r)+(f(i,j+1)*(1-l)+f(i+1,j+1)*l)*r;};
-    const grit=[[145,130,105],[132,117,95],[80,77,64],[105,109,72]];
-    for(let y=0;y<W;y++)for(let x=0;x<W;x++){const coarse=periodic(x,y,5,41),mid=periodic(x,y,14,42),fine=periodic(x,y,38,43),micro=rand4(x,y,44),l=Math.round((coarse*.5+mid*.32+fine*.18-.5)*8)*3;let q=[best[0]+l+5,best[1]+l+5,best[2]+l-3];
-      if(coarse>.65&&mid>.57&&fine>.48)q=[84+l,91+l,64+l];
-      else if(micro>.982)q=grit[(x+y)%grit.length];else if(micro<.032)q=q.map(v=>v-14);
-      const k=(y*W+x)*4;im.data[k]=q[0];im.data[k+1]=q[1];im.data[k+2]=q[2];im.data[k+3]=255;}
-    c.putImageData(im,0,0);return cv;
-  }
-  function loadArt4(){
-    if(ART4.started||typeof Image==='undefined')return;ART4.started=true;
-    for(const [id,src] of Object.entries({ground:'assets/twimg/763999a9e6.webp',terrain:'assets/twimg/730150ecc8.webp',stone:'assets/twimg/3c266366f1.webp',forest:'assets/twimg/e0a07bdec3.webp',props:'assets/mwave/mwave_props.webp'})){
-      const im=new Image();ART4.img[id]=im;im.onload=()=>{ART4.ready++;ART4.chunks.clear();if(id==='ground'){const tile=document.createElement('canvas');tile.width=48;tile.height=48;tile.getContext('2d').drawImage(im,1140,660,48,48,0,0,48,48);ART4.ground=tile;}else if(id==='terrain'){for(const [key,x,y,w,h] of [['cobble',440,396,100,70],['dirt',125,490,40,46],['ridge',1210,847,70,78]]){const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);ART4[key]=key==='dirt'?dirtTexture6(t):t;}}else if(id==='stone'){const tile=document.createElement('canvas');tile.width=32;tile.height=32;tile.getContext('2d').drawImage(im,366,76,32,32,0,0,32,32);ART4.stone=tile;}};im.src=src;
-    }
-  }
-  function props4(map){if(ART4.map!==map){ART4.map=map;ART4.chunks.clear();ART4.props=map.props||[];ART4.buckets=new Map();for(const p of ART4.props){const k=(p.x>>8)+','+(p.y>>8),a=ART4.buckets.get(k)||[];a.push(p);ART4.buckets.set(k,a);}}return ART4.props;}
-  function visibleProps6(x0,y0,x1,y1){const result=[];for(let y=Math.floor(y0/256);y<=Math.floor(y1/256);y++)for(let x=Math.floor(x0/256);x<=Math.floor(x1/256);x++)for(const p of ART4.buckets?.get(x+','+y)||[])if(p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1)result.push(p);return result;}
-  function noise6(x,y,scale,k){let a=x/scale,b=y/scale,i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const n=(i,j)=>rand4(i,j,k),l=n(i,j)*(1-u)+n(i+1,j)*u,r=n(i,j+1)*(1-u)+n(i+1,j+1)*u;return l*(1-v)+r*v;}
-  function riverPath6(c,map,from,to,edge=0){c.beginPath();for(let y=from;y<=to;y+=10){const x=riverCenter6(y)-riverHalf6(y,-1)-edge;y===from?c.moveTo(x,y):c.lineTo(x,y);}for(let y=to;y>=from;y-=10)c.lineTo(riverCenter6(y)+riverHalf6(y,1)+edge,y);c.closePath();}
-  function drawCross6(c,b){
-    c.save();c.translate(b.cx,b.cy);c.rotate(b.angle);const L=b.half,W=b.width/2,kind=b.kind;
-    if(kind==='ford'){
-      // Submerged pebbles: a shallower stream crossing, no floating wooden slab.
-      c.fillStyle='#526c66a0';c.beginPath();c.ellipse(0,0,L,W,0,0,6.283);c.fill();
-      for(let i=0;i<96;i++){const x=(rand4(i,b.cy,54)-.5)*2*L,y=(rand4(i,b.cy,55)-.5)*2*W;if(Math.abs(x)>L-6||Math.abs(y)>W-5)continue;const w=5+rand4(i,b.cy,56)*7;c.fillStyle=['#657d79','#4b6265','#84938a'][i%3];c.fillRect(Math.round(x),Math.round(y),w,3+i%3);c.fillStyle='#a1aaa180';c.fillRect(x,y,w,1);}
-      c.restore();return;
-    }
-    const stone=kind==='stone';const margin=stone?6:5;
-    // Flared gravel/stone ramps join the smaller trail to the wider deck, rather than an abrupt plank edge.
-    for(const sign of [-1,1]){const x=sign*L,outer=x+sign*32,wide=stone?Math.min(W,75):W,inner=Math.min(wide-4,36);
-      c.fillStyle='#4e4136';c.beginPath();c.moveTo(x,-wide-4);c.lineTo(outer,-inner);c.lineTo(outer,inner);c.lineTo(x,wide+4);c.closePath();c.fill();
-      c.save();c.beginPath();c.moveTo(x,-wide);c.lineTo(outer,-inner+3);c.lineTo(outer,inner-3);c.lineTo(x,wide);c.closePath();c.clip();c.fillStyle=ART4.dirt?c.createPattern(ART4.dirt,'repeat'):'#776553';c.fillRect(Math.min(x,outer),-wide,Math.abs(x-outer),wide*2);c.restore();
-      for(let j=0;j<4;j++){const xx=x+sign*(j*6+4);c.fillStyle='#99877b88';c.fillRect(xx,-wide+j*5,4,4);c.fillRect(xx,wide-j*5-3,4,4);}
-    }
-
-    // Abutments and pier shadows sit below the deck, and follow the bridge direction.
-    c.fillStyle='#12171b47';c.fillRect(-L+4,-W+7,2*L,2*W+10);c.fillStyle='#10161b30';c.fillRect(-L+7,-W+10,2*L,2*W+16);
-    for(const x of [-L+12,L-26]){c.fillStyle='#494547';c.fillRect(x-7,-W-5,22,2*W+10);c.fillStyle='#7e796a';c.fillRect(x-7,-W-5,22,5);c.fillStyle='#292b30';c.fillRect(x-7,W,22,5);}
-    c.fillStyle=stone?'#413f40':'#332b25';c.fillRect(-L,-W,2*L,2*W);
-    if(stone){c.save();c.beginPath();c.rect(-L+3,-W+4,2*L-6,2*W-8);c.clip();c.fillStyle=ART4.cobble?c.createPattern(ART4.cobble,'repeat'):'#655c58';c.fillRect(-L,-W,2*L,2*W);c.restore();}
-    else{
-      // Unequal, worn planks with grain, joins, rivets and horizontal support beams.
-      for(let x=-L+3,i=0;x<L-3;i++){let w=Math.min(L-3-x,7+Math.round(rand4(i,b.cy,80)*7));c.fillStyle=['#75583f','#80634a','#68503b','#936d4a','#775d46'][Math.floor(rand4(i,b.cy,81)*5)];c.fillRect(x,-W+margin,w-1,2*W-margin*2);
-        c.fillStyle='#b1936855';c.fillRect(x+1,-W+margin,1,2*W-margin*2);for(let j=0;j<4;j++){const yy=-W+12+rand4(i,j,82)*(2*W-24);c.fillStyle=j%2?'#c39e6c55':'#4e392f90';c.fillRect(x+2,yy,Math.max(1,w-4),1); }
-        for(const yy of [-W+11,W-12]){c.fillStyle='#332b27';c.fillRect(x+w*.46,yy,2,2);c.fillStyle='#b6a18c';c.fillRect(x+w*.46,yy,1,1);}x+=w;
-      }
-      c.fillStyle='#3d3028';c.fillRect(-L,-W+3,2*L,4);c.fillRect(-L,W-8,2*L,5);
-    }
-    // Rails and posts; collision uses the same usable width (inset).
-    for(const side of [-1,1]){const yy=side*W;c.fillStyle=stone?'#4d4645':'#47362c';c.fillRect(-L+8,yy-4,2*L-16,7);c.fillStyle=stone?'#91837a':'#ad8963';c.fillRect(-L+8,yy-5,2*L-16,3);
-      for(let x=-L+14;x<L-6;x+=stone?43:27){c.fillStyle=stone?'#68615a':'#5c4533';c.fillRect(x-3,yy-7,7,13);c.fillStyle=stone?'#a39a86':'#bd966d';c.fillRect(x-3,yy-8,7,3);c.fillStyle='#272523';c.fillRect(x+3,yy-4,2,10);}
-    }
-    c.restore();
-  }
-  function groundChunk4(map,gx,gy){
-    const key=gx+','+gy;let tile=ART4.chunks.get(key);if(tile){ART4.chunks.delete(key);ART4.chunks.set(key,tile);return tile;}
-    tile=document.createElement('canvas');tile.width=tile.height=384;const c=tile.getContext('2d');c.imageSmoothingEnabled=false;
-    c.scale(.75,.75);c.translate(-gx,-gy);const rect=(r,col)=>{c.fillStyle=col;c.fillRect(r.x,r.y,r.w,r.h);};
-    c.fillStyle='#485043';c.fillRect(gx,gy,512,512);if(ART4.ground){c.fillStyle=c.createPattern(ART4.ground,'repeat');c.fillRect(gx,gy,512,512);}
-    // Larger correlated patches, not a flat tiled grid. Same world noise across chunk boundaries.
-    for(let y=gy;y<gy+512;y+=7)for(let x=gx;x<gx+512;x+=7){const n=noise6(x,y,185,18)*.64+noise6(x,y,45,67)*.26+rand4(x,y,3)*.1;
-      c.fillStyle=n>.61?'#8a875821':n>.51?'#6b795226':n<.36?'#1e3b2d40':n<.45?'#253e3531':'#4c624920';c.fillRect(x,y,7,7);}
-    for(let i=0;i<650;i++){const x=gx+Math.floor(rand4(gx,gy,i+210)*512),y=gy+Math.floor(rand4(gy,gx,i+901)*512),v=noise6(x,y,80,7);if(v<.36)continue;c.fillStyle=['#65724b','#71815b','#334d38','#877d53','#495b3f'][i%5];c.globalAlpha=.43;c.fillRect(x,y,2+i%3,1+i%3);if(i%5===0)c.fillRect(x+2,y-3,1,4);}c.globalAlpha=1;
-    // Forest soil is a broken, irregular silhouette and follows exactly the stealth forest shape.
-    for(const f of map.forests){if(f.x>gx+512||f.y>gy+512||f.x+f.w<gx||f.y+f.h<gy)continue;
-      for(let y=Math.max(gy,f.y);y<Math.min(gy+512,f.y+f.h);y+=12)for(let x=Math.max(gx,f.x);x<Math.min(gx+512,f.x+f.w);x+=12){if(!forestContains6(f,x,y))continue;
-        const k=noise6(x,y,48,45);c.fillStyle=k>.62?'#314a3270':k>.36?'#203d2c74':'#1c30265c';c.fillRect(x,y,12,12);}}
-    // Natural highlands: contour bands and rocky, broken ledges, not floating square platforms.
-    for(const h of map.highGrounds){c.save();const x=h.x,y=h.y,w=h.w,z=h.h;c.beginPath();c.moveTo(x+35,y+13);c.bezierCurveTo(x+w*.25,y-13,x+w*.62,y+19,x+w-30,y+6);c.lineTo(x+w,y+z*.27);c.quadraticCurveTo(x+w-32,y+z*.58,x+w-5,y+z-40);c.quadraticCurveTo(x+w*.49,y+z+15,x+29,y+z-7);c.lineTo(x,y+z*.58);c.closePath();c.clip();c.fillStyle=ART4.ridge?c.createPattern(ART4.ridge,'repeat'):'#4d4946';c.fillRect(x,y,w,z);for(let i=0;i<4;i++){c.strokeStyle=i%2?'#2f34367e':'#a19a7145';c.lineWidth=5;const yy=y+z*(.18+i*.22);c.beginPath();c.moveTo(x,yy);c.bezierCurveTo(x+w*.28,yy+25,x+w*.70,yy-24,x+w,yy+4);c.stroke();}c.restore();}
-    // Shared rounded road paths; old visual curve and collision paths cannot disagree.
-    const path=(p)=>{c.beginPath();c.moveTo(...p[0]);for(let i=1;i<p.length;i++)c.lineTo(...p[i]);};
-    for(const [i,line] of map.roads.entries()){const wide=i===0?86:i<3?74:51;path(line);c.strokeStyle='#34402e';c.lineWidth=wide+12;c.lineJoin='round';c.lineCap='round';c.stroke();c.strokeStyle='#6d6351';c.lineWidth=wide+3;c.stroke();c.strokeStyle=ART4.dirt?c.createPattern(ART4.dirt,'repeat'):'#75664e';c.lineWidth=wide-7;c.stroke();
-      // Two worn tracks with gravel edge and irregular plants outside the trail.
-      c.strokeStyle='#564a4238';c.lineWidth=wide*.44;c.stroke();}
-    // Flowing river: bank and shallows follow the same asymmetric meanders as the simulation.
-    const from=Math.max(0,Math.floor((gy-20)/10)*10),to=Math.min(map.H,Math.ceil((gy+532)/10)*10);
-    riverPath6(c,map,from,to,22);c.fillStyle='#4d5a43';c.fill();riverPath6(c,map,from,to,10);c.fillStyle='#796d56';c.fill();
-    riverPath6(c,map,from,to,0);c.fillStyle='#456761';c.fill();riverPath6(c,map,from,to,-11);c.fillStyle='#335563';c.fill();riverPath6(c,map,from,to,-26);c.fillStyle='#254351';c.fill();
-    for(let y=from;y<to;y+=5){const cx=riverCenter6(y);for(const d of [-1,1]){const edge=riverHalf6(y,d),n=noise6(y,d*70,48,18);if(n>.42){const x=cx+d*(edge+5+n*13);c.fillStyle=n>.68?'#53674c':'#6d7550';c.beginPath();c.ellipse(x,y,3+n*8,3+n*5,0,0,6.283);c.fill();}if(rand4(y,d,77)>.66){const x=cx+d*(edge+2+rand4(y,d,78)*10);c.fillStyle='#a2997965';c.fillRect(x,y,2+rand4(y,d,79)*5,2+rand4(y,d,80)*3);}}
-      if(y%15===0){const x=cx+(rand4(y,17,74)-.5)*riverHalf6(y)*1.5;c.fillStyle='#6b939244';c.fillRect(x,y,2+rand4(y,4,75)*7,2);}}
-    for(const b of [...map.fords,...map.bridges])if(b.x<gx+590&&b.x+b.w>gx-75&&b.y<gy+590&&b.y+b.h>gy-75)drawCross6(c,b);
-    for(const [side,b] of Object.entries(map.bases)){
-      // Trampled camp grounds rather than a single paved rectangular slab. Keep exact deploy boundary indicated.
-      c.save();const x=b.cx,y=b.cy,rx=b.w*.49,ry=b.h*.49;
-      c.beginPath();for(let j=0;j<48;j++){const a=j/48*6.283,r=.96+.045*Math.sin(a*3)+.035*Math.sin(a*5+1.5),xx=x+Math.cos(a)*rx*r,yy=y+Math.sin(a)*ry*r;j?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.closePath();
-      c.fillStyle='#554838';c.fill();c.clip();c.fillStyle=ART4.dirt?c.createPattern(ART4.dirt,'repeat'):'#706151';c.fillRect(b.x,b.y,b.w,b.h);
-      // Main paved drill/assembly court, supply tracks and separate worn tent patches.
-      const sign=side==='west'?1:-1;
-      c.fillStyle='#554d44';c.beginPath();c.ellipse(x+sign*32,y,136,249,0,0,6.283);c.fill();
-      c.save();c.beginPath();c.ellipse(x+sign*32,y,128,237,0,0,6.283);c.clip();c.fillStyle=ART4.cobble?c.createPattern(ART4.cobble,'repeat'):'#69615b';c.fillRect(x-150,y-260,330,520);c.restore();
-      c.fillStyle='#8c7754';c.globalAlpha=.5;c.beginPath();c.ellipse(x-sign*130,y-300,92,144,0,0,6.283);c.fill();c.beginPath();c.ellipse(x-sign*133,y+300,91,128,0,0,6.283);c.fill();c.globalAlpha=1;
-      for(let i=0;i<52;i++){const xx=b.x+rand4(i,b.cx,70)*b.w,yy=b.y+rand4(i,b.cx,71)*b.h;if(Math.hypot((xx-x)/rx,(yy-y)/ry)<.83&&Math.abs(xx-x)>115){c.fillStyle='#3d4939aa';c.fillRect(xx,yy,3+i%5,2+i%3);}}
-      c.restore();c.strokeStyle=side==='west'?'#617e8f85':'#96616a85';c.lineWidth=2;c.setLineDash([8,7]);c.strokeRect(b.x+3,b.y+3,b.w-6,b.h-6);c.setLineDash([]);
-    }
-    // Wall geometry renders in the depth-sorted scene above the ground.
-
-    for(const o of map.objectives){c.beginPath();c.arc(o.x,o.y,o.r*.82,0,Math.PI*2);c.fillStyle='#595350';c.fill();if(ART4.cobble||ART4.stone){c.save();c.clip();c.fillStyle=c.createPattern(ART4.cobble||ART4.stone,'repeat');c.fillRect(o.x-o.r,o.y-o.r,o.r*2,o.r*2);c.fillStyle='rgba(80,69,52,.20)';c.fillRect(o.x-o.r,o.y-o.r,o.r*2,o.r*2);c.restore();}c.strokeStyle='#9e8b6b';c.lineWidth=11;c.stroke();c.beginPath();c.arc(o.x,o.y,o.r*.61,0,Math.PI*2);c.lineWidth=3;c.stroke();for(let i=0;i<16;i++){const a=i*Math.PI/8;c.fillStyle='#999079';c.fillRect(o.x+Math.cos(a)*o.r*.70-3,o.y+Math.sin(a)*o.r*.70-3,6,6);}}
-    ART4.chunks.set(key,tile);while(ART4.chunks.size>20)ART4.chunks.delete(ART4.chunks.keys().next().value);
-    return tile;
-  }
-  function drawArt4(c,map,x0,y0,x1,y1){
-    loadArt4();props4(map);
-    c.imageSmoothingEnabled=false;
-    for(let y=Math.max(0,Math.floor(y0/512)*512);y<Math.min(map.H,y1);y+=512)for(let x=Math.max(0,Math.floor(x0/512)*512);x<Math.min(map.W,x1);x+=512)c.drawImage(groundChunk4(map,x,y),x,y,512,512);
-  }
+  const {drawArt4,visibleProps6,propDraw5,wall5,water5}=G.ChoirArt;
+  const ChoirArt=G.ChoirArt;
   function createWeather5(){const on=true;
 const INDOOR={9:1,21:1,41:1,51:1,101:1,111:1};   // รหัสแผนที่ที่เป็นในอาคาร/ใต้ดิน
 const RN=Math.random,rnd=(a,b)=>a+RN()*(b-a);
@@ -1159,131 +981,15 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       c.restore();
     }
   }
-  function water5(c,map,now,x0,y0,x1,y1){
-    if(x1<2030||x0>2720)return;c.save();const yfrom=Math.max(0,Math.floor(y0/10)*10),yto=Math.min(map.H,Math.ceil(y1/10)*10);
-    riverPath6(c,map,yfrom,yto,0);c.clip();
-    const crossings=[...map.bridges,...map.fords.filter(f=>f.raised)];
-    // World-anchored currents move downstream and turn with the meander, not horizontally across its banks.
-    for(let yy=Math.floor((yfrom-65)/21)*21;yy<yto+21;yy+=21){for(let k=0;k<5;k++){const y=yy+(now*.026+rand4(yy,k,6)*21)%42,cx=riverCenter6(y),w=riverHalf6(y),x=cx+(rand4(yy,k,9)-.5)*w*1.82;
-      if(crossings.some(b=>crossContains6(b,x,y,-5)))continue;const l=5+rand4(yy,k,22)*10,dx=riverCenter6(y+l)-cx;c.globalAlpha=.23+rand4(yy,k,23)*.28;c.strokeStyle=k%3?'#7fa4a8':'#b1cbc3';c.lineWidth=1.3;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+dx*.35+1,y+l*.5,x+dx,y+l);c.stroke();}}
-    for(let y=yfrom;y<yto;y+=18){const cx=riverCenter6(y);for(const side of [-1,1]){const x=cx+side*(riverHalf6(y,side)-3);if(crossings.some(b=>crossContains6(b,x,y,-4)))continue;c.globalAlpha=.44;c.fillStyle='#a0b9ab';c.fillRect(x,y+(now*.007+y)%10,2,4+rand4(y,side,45)*4);}}
-    c.restore();
-  }
-  function wall5(c,w){
-    // Visible top and raised masonry face correspond to the exact blocking footprint.
-    c.fillStyle='#25202a';c.fillRect(w.x+4,w.y-8,w.w,w.h+15);
-    c.fillStyle='#524d55';c.fillRect(w.x,w.y-17,w.w,w.h+17);
-    const y0=w.y-17;if(ART4.stone){c.save();c.beginPath();c.rect(w.x+2,y0+2,w.w-4,w.h+4);c.clip();for(let y=y0;y<w.y+w.h;y+=32)for(let x=w.x;x<w.x+w.w;x+=32)c.drawImage(ART4.stone,x,y,32,32);c.restore();}
-    c.fillStyle='#8b8582';c.fillRect(w.x,y0,w.w,3);c.fillStyle='#302a32';c.fillRect(w.x,w.y+w.h-9,w.w,9);c.fillStyle='#6d6163';c.fillRect(w.x,w.y+w.h-10,w.w,2);
-    for(let x=w.x+5;x<w.x+w.w-6;x+=21){c.fillStyle='#93857c';c.fillRect(x,y0-2,12,3);} 
-  }
-  // Expanded source tiles with edge-aware 2x pixel material detail. It is a cached artwork pass,
-  // not a per-frame filter or a blurred sprite; original silhouette and foot anchor are retained.
-  const materialCache6=new Map();
-  function detailedProp6(im,r,id){
-    const key=id+'|'+r.join(',');if(materialCache6.has(key))return materialCache6.get(key);
-    try{
-      const [sx,sy,w,h]=r,cv=document.createElement('canvas');cv.width=w;cv.height=h;const cc=cv.getContext('2d',{willReadFrequently:true});cc.drawImage(im,sx,sy,w,h,0,0,w,h);
-      const src=cc.getImageData(0,0,w,h);cleanAtlas7(src.data,w,h,id);const out=document.createElement('canvas');out.width=w*2;out.height=h*2;const ctx=out.getContext('2d'),dst=ctx.createImageData(w*2,h*2);
-      const at=(x,y)=>((Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x)))*4),eq=(a,b)=>src.data[a+3]===src.data[b+3]&&(!src.data[a+3]||(src.data[a]===src.data[b]&&src.data[a+1]===src.data[b+1]&&src.data[a+2]===src.data[b+2]));
-      const tree=/^(oak_|pine_|willow|sapling|deadwood)/.test(id);
-      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-        const E=at(x,y),B=at(x,y-1),D=at(x-1,y),F=at(x+1,y),H=at(x,y+1);let q=[E,E,E,E];
-        if(!eq(B,H)&&!eq(D,F))q=[eq(D,B)?D:E,eq(B,F)?F:E,eq(D,H)?D:E,eq(H,F)?F:E];
-        for(let j=0;j<4;j++){const n=q[j],xx=x*2+j%2,yy=y*2+(j>>1),k=(yy*w*2+xx)*4;let R=src.data[n],G=src.data[n+1],Bv=src.data[n+2],alpha=src.data[n+3],d=0;
-          if(alpha>245&&src.data[B+3]>245&&src.data[D+3]>245&&src.data[F+3]>245&&src.data[H+3]>245){
-            const tone=(R+G+Bv)/3,leaf=tree&&G>R*.91&&R<Bv*1.24,bark=tree&&R>G*1.14;
-            if(tone>31&&tone<205){const v=rand4(xx,yy,id.length*19);
-              // Tiny clusters of leaves and vertical bark grain, never random outline pixels.
-              if(leaf){const vv=rand4(Math.floor(xx/2),Math.floor(yy/2),id.length);d=v>.81&&vv>.42?12:v<.18&&vv<.62?-10:0;}
-              else if(bark)d=rand4(xx,Math.floor(yy/4),45)>.82?8:rand4(xx,Math.floor(yy/5),46)<.14?-8:0;
-              else d=v>.92?7:v<.07?-7:0;
-            }
-          }dst.data[k]=Math.max(0,Math.min(255,R+d));dst.data[k+1]=Math.max(0,Math.min(255,G+d));dst.data[k+2]=Math.max(0,Math.min(255,Bv+d));dst.data[k+3]=alpha;
-        }
-      }ctx.putImageData(dst,0,0);materialCache6.set(key,out);return out;
-    }catch(e){materialCache6.set(key,null);return null;}
-  }
-  // Light emitters authored in atlas-local pixels, never from a percentage of
-  // a prop's height. The flames/lantern already exist in the source artwork.
-  const propLights7={
-    brazier:{x:6,y:5.5,r:13,alpha:.17,kind:'open'},
-    campfire:{x:9.5,y:12.5,r:17,alpha:.18,kind:'open'},
-    lamp:{x:9,y:9,r:10,alpha:.13,kind:'glass'},
-    tw_candle:{x:4,y:2,r:6,alpha:.10,kind:'glass'}
-  };
-  const litPropCache7=new Map(),propContactCache7=new Map();
-  function cleanAtlas7(d,w,h,id){
-    const remove=(x,y)=>{const i=(y*w+x)*4;d[i]=d[i+1]=d[i+2]=d[i+3]=0;};
-    if(id==='tw_tent')for(let y=0;y<4;y++)remove(39,y);
-    if(id==='tw_flag')for(let y=0;y<h;y++)for(let x=19;x<w;x++)remove(x,y);
-    if(id==='tw_wagon'){for(let y=0;y<h;y++){for(let x=0;x<3;x++)remove(x,y);for(let x=31;x<w;x++)remove(x,y);}for(let x=0;x<w;x++)for(let y=26;y<h;y++)remove(x,y);}
-    if(id==='tw_palisade'){remove(55,11);remove(52,20);}
-  }
-  function litProp7(im,r,id,phase){
-    const k=id+'|'+r.join(',')+'|'+phase;
-    if(litPropCache7.has(k))return litPropCache7.get(k);
-    try{
-      const cv=document.createElement('canvas');cv.width=r[2];cv.height=r[3];
-      const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(im,...r,0,0,r[2],r[3]);
-      const d=c.getImageData(0,0,cv.width,cv.height),gain=[.94,1,1.07,1.11][phase];
-      for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){
-        const i=(y*cv.width+x)*4,R=d.data[i],G=d.data[i+1],B=d.data[i+2];
-        // Exact palette/position masks on original atlas; no additional flame or alpha change.
-        const fire=d.data[i+3]===255&&((id==='brazier'&&y<9&&R>=169&&((R>G*1.1&&R>B*1.15)||(R===255&&G===245&&B===228)))||(id==='campfire'&&y<18&&R>=169&&((R>G*1.1&&R>B*1.15)||(R===255&&G===245&&B===228)))||(id==='lamp'&&x>=8&&y>=7&&y<=10&&R>=193&&G>=133&&B<=134));
-        if(fire){d.data[i]=Math.min(255,Math.round(R*gain));d.data[i+1]=Math.min(255,Math.round(G*gain));d.data[i+2]=Math.min(255,Math.round(B*gain));}
-      }
-      c.putImageData(d,0,0);litPropCache7.set(k,cv);return cv;
-    }catch(e){litPropCache7.set(k,null);return null;}
-  }
-  function propContact7(im,r,id){
-    const k=id+'|'+r.join(',');if(propContactCache7.has(k))return propContactCache7.get(k);
-    try{const c=document.createElement('canvas');c.width=r[2];c.height=r[3];const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,...r,0,0,r[2],r[3]);const d=ctx.getImageData(0,0,...[r[2],r[3]]).data,w=r[2],h=r[3];cleanAtlas7(d,w,h,id);let last=h-1,x1=w,x2=-1;
-      for(;last>=0;last--){let found=false;for(let x=0;x<w;x++)if(d[(last*w+x)*4+3]>127){found=true;break;}if(found)break;}
-      for(let y=Math.max(0,last-2);y<=last;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>127){x1=Math.min(x1,x);x2=Math.max(x2,x);}
-      const info=x2>=x1?{x:(x1+x2+1)/2,y:last+.5,w:x2-x1+1}:{x:w/2,y:h,w:w*.45};propContactCache7.set(k,info);return info;
-    }catch(e){return {x:r[2]/2,y:r[3],w:r[2]*.45};}
-  }
-  function lightProp7(c,id,left,top,sc,now,seed){
-    const a=propLights7[id];if(!a)return;
-    const x=left+a.x*sc,y=top+a.y*sc,r=a.r*sc;
-    const pulse=.87+.10*Math.sin(now/143+seed)+.03*Math.sin(now/51+seed*2),g=c.createRadialGradient(x,y,0,x,y,r);
-    // Soft light BEHIND the prop: no painted ellipse or artificial flame on an unrelated surface.
-    g.addColorStop(0,'rgba(247,172,77,'+(a.alpha*pulse)+')');g.addColorStop(.50,'rgba(241,134,52,'+(a.alpha*pulse*.35)+')');g.addColorStop(1,'rgba(241,134,52,0)');
-    c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
-  }
-  function propDraw5(c,p,now,own){
-    if(p.id==='reeds'){c.save();c.translate(p.x,p.y);c.scale(p.sc,p.sc);for(let i=0;i<11;i++){const x=(rand4(p.x,i,1)-.5)*17,h=4+rand4(p.y,i,2)*9,bend=(rand4(i,p.x,3)-.5)*5;c.strokeStyle=['#3c5b43','#687c54','#8c9665'][i%3];c.lineWidth=.7;c.beginPath();c.moveTo(x,1);c.quadraticCurveTo(x-1,-h*.55,x+bend,-h);c.stroke();if(i%3===0){c.fillStyle='#84724c';c.fillRect(x+bend-1,-h,1.8,2.4);}else if(h>9){c.strokeStyle='#596e46';c.beginPath();c.moveTo(x,-h*.42);c.lineTo(x+bend+3,-h*.64);c.stroke();}}c.restore();return;}
-    const tower=p.src==='tower',im=tower?towerSprite6(p.id):ART4.img[p.src],r=tower?(im?[0,0,im.width,im.height]:null):(p.src==='props'?propR4:forestR4)[p.id];
-    if(!im||(!tower&&(!im.complete||!im.naturalWidth))||!r)return;
-    const w=r[2]*p.sc,h=r[3]*p.sc,tree=/^(oak_|pine_|willow|sapling|deadwood)/.test(p.id),
-      flip=!!(p.flip&&p.src==='forest'),left=Math.round(p.x-w/2),top=Math.round(p.y-h),
-      fades=tree&&own&&!own.dead&&own.y<p.y&&own.y>p.y-h+12&&Math.abs(own.x-p.x)<w*.49;
-    c.save();
-    // Anchor contact shadows at the opaque foot pixels. Ground cover never receives a giant solid ellipse.
-    if(!/^(grass|flowers|mushrooms|tw_leaf|tw_mush|tw_nest)$/.test(p.id)){
-      const contact=propContact7(im,r,p.id),cx=left+(flip?r[2]-contact.x:contact.x)*p.sc,cy=top+contact.y*p.sc,rx=Math.max(1,contact.w*p.sc*.60),ry=Math.max(1,Math.min(rx*.30,h*.07));
-      c.fillStyle='rgba(10,15,13,.23)';c.beginPath();c.ellipse(cx,cy+1,rx,ry,0,0,6.283);c.fill();
-    }
-    if(propLights7[p.id])lightProp7(c,p.id,left,top,p.sc,now,(p.x+p.y)%29);
-    // The cached flame varies only existing luminous pixels. No second silhouette, smoke
-    // over the lantern, fake tree roots, or rectangular gloss on hanging fabric.
-    const phase=Math.floor((Math.sin(now/108+p.x*.013)+1)*1.99),
-      tile=propLights7[p.id]&&!tower?litProp7(im,r,p.id,phase):tower?im:detailedProp6(im,r,p.id);
-    if(fades)c.globalAlpha=.43;
-    const draw=(x,y)=>tile?c.drawImage(tile,x,y,w,h):c.drawImage(im,...r,x,y,w,h);
-    if(flip){c.translate(left+w,top);c.scale(-1,1);draw(0,0);}else draw(left,top);
-    c.restore();
-  }
-  // r7 uses the real Tower monster rig (DG._md), never a hero stand-in.
+
   function npcVisual7(now,dt){
     const src=ST.mode==='sandbox'&&ST.sim?ST.sim._npcWire(ST.mySide):(ST.liveMeta?.npcs||[]);
     ST._npcViews7??=new Map();const seen=new Set(),out=[];
     for(const n of src){
       seen.add(n.id);let v=ST._npcViews7.get(n.id);
-      if(!v||n.dead||Math.hypot(v.x-n.x,v.y-n.y)>100){v={x:n.x,y:n.y,dir:n.dir===1?0:Math.PI};ST._npcViews7.set(n.id,v);}
-      else{const a=1-Math.exp(-Math.max(.001,dt||.016)*18),ox=v.x,oy=v.y;v.x+=(n.x-v.x)*a;v.y+=(n.y-v.y)*a;const dx=v.x-ox,dy=v.y-oy,d=Math.hypot(dx,dy);if(d>.025){v.dir=Math.atan2(dy,dx);const r=dy/d;v.view=r>.92?2:r>.38?1:r<-.92?4:r<-.38?3:0;}}
-      out.push({...n,x:v.x,y:v.y,angle:n.mv?v.dir:(n.dir===1?0:Math.PI),view:v.view||0});
+      if(!v||n.dead||Math.hypot(v.x-n.x,v.y-n.y)>100){v={x:n.x,y:n.y,dir:n.dir===1?0:Math.PI,phase:0};ST._npcViews7.set(n.id,v);}
+      else{const a=1-Math.exp(-Math.max(.001,dt||.016)*18),ox=v.x,oy=v.y,x=v.x+(n.x-v.x)*a,y=v.y+(n.y-v.y)*a,map=getActiveMap();if(!map||CORE.walkClear(map,v.x,v.y,x,y,0)){v.x=x;v.y=y;}else{v.x=n.x;v.y=n.y;}const dx=v.x-ox,dy=v.y-oy,d=Math.hypot(dx,dy);if(d>.025){v.phase=(v.phase||0)+d/32;v.dir=Math.atan2(dy,dx);const r=dy/d;v.view=r>.92?2:r>.38?1:r<-.92?4:r<-.38?3:0;}}
+      out.push({...n,x:v.x,y:v.y,angle:Number.isFinite(n.face)&&(n.lunge>0||n.cast)?n.face:n.mv?v.dir:(n.dir===1?0:Math.PI),walkPhase:(v.phase||0)%1,view:v.view||0});
     }
     for(const id of ST._npcViews7.keys())if(!seen.has(id))ST._npcViews7.delete(id);
     return out;
@@ -1308,13 +1014,26 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
   function npcDraw7(c,n,now){
     if(!G.DG||typeof G.DG._md!=='function')return;
     const mw=G.DG._mw?.(),sp=mw?.SP?.[n.k],sx=mw?.SPX?.[n.k];if(!sp)return;
-    const m={k:n.k,n:n.n,sh:G.BXS_ON&&G.PXE?.SPEC?.['bx_'+n.k]?'bx_'+n.k:sp[1],col:sp[2],x:n.x,y:n.y,mx:n.mx,hp:n.hp,dead:n.dead?1:0,f:n.dead?n.age:now/1000,dir:n.dir||1,hit:n.hit||0,mv:n.mv?1:0,lunge:n.lunge||0,big:!!sx?.big,ox:0,oy:0,sw:0,_mw:true,_rt:now/1000,_bmv:n.mv?now:0,_mv:n.mv?now:0,_v:n.view||0,_bdir:n.angle??(n.dir===1?0:Math.PI),bcast:n.cast?Math.max(.001,.35*n.cast.left/n.cast.total):null,alreadyBoss:!!n.boss,bjz:n.bjz||0,bsk:n.boss&&G.BSKD?((n.floor%10===0)?2:1):0,bs:{en:n.hp<n.mx*.25},dk:'cut'};
+    const m={k:n.k,n:n.n,sh:G.BXS_ON&&G.PXE?.SPEC?.['bx_'+n.k]?'bx_'+n.k:sp[1],col:sp[2],x:n.x,y:n.y,mx:n.mx,hp:n.hp,dead:n.dead?1:0,f:n.dead?n.age:now/1000,dir:n.dir||1,hit:n.hit||0,mv:n.mv?1:0,lunge:n.lunge||0,big:!!sx?.big,ox:0,oy:0,sw:0,_mw:true,_rt:now/1000,_bmv:n.mv?now:0,_mv:n.mv?now:0,_v:n.view||0,_bdir:n.angle??(n.dir===1?0:Math.PI),bcast:n.cast?Math.max(.001,.35*n.cast.left/n.cast.total):null,alreadyBoss:!!n.boss,bjz:n.bjz||0,bsk:n.boss&&G.BSKD?(new Set(['gobk','bmq','dforeman','bookie','faceless','ikcrab','cgrif','oknt','ffac','hpri','smwd','pace','forg','hrsp','ckkp','whnt']).has(n.k)?1:2):0,bs:{en:n.hp<n.mx*.25},dk:'cut'};
     // Tower BSKD.post draws a second name/HP bar. Keep native pre/body aura and animation,
     // but suppress only that HUD pass within the synchronous GW draw.
     const bs=G.BSKD,post=m.bsk&&bs?.post;
     if(post)bs.post=()=>{};
-    c.save();try{G.DG._md(c,m,now)}catch(err){if(!ST._npcRenderErr7){ST._npcRenderErr7=true;console.warn('[GW] Tower NPC renderer',err);}}finally{if(post)bs.post=post;c.restore();}
-    n.height7=G.DG.visualHeight?.(m)||(n.boss?50:28);
+    c.save();try{
+      const rig=G.TFX?.MAP?.[n.k],P=G.PXBOSS;
+      let drew=false;
+      if(n.boss&&rig&&P?.on&&P.RB?.[rig[0]]&&G.TFX?.on){
+        const [key,H]=rig;P.warm(key,false);
+        const st=n.dead?'die':n.cast?'cast':n.lunge>0?'atk':n.mv?'walk':'idle';
+        const ph=n.dead?Math.min(1,n.age/2.4):n.cast?Math.max(0,Math.min(.99,1-n.cast.left/Math.max(.001,n.cast.total))):n.lunge>0?Math.max(0,Math.min(1,1-n.lunge/.3)):n.mv?n.walkPhase:(now%1900)/1900;
+        if(!n.dead&&m.bsk&&bs?.pre)bs.pre(c,m,now);
+        const a=n.dead?Math.max(0,Math.min(1,(3.3-n.age)/.7)):1;
+        drew=!!P.draw(c,{key,x:Math.round(n.x),y:Math.round(n.y-(n.bjz||0)),H,st,ph,dir:n.angle,a,glow:null,ga:.45,flash:!n.dead&&n.hit>0?.5:0,now});
+        if(drew)n.height7=H;
+      }
+      if(!drew)G.DG._md(c,m,now);
+    }catch(err){if(!ST._npcRenderErr7){ST._npcRenderErr7=true;console.warn('[GW] Tower NPC renderer',err);}}finally{if(post)bs.post=post;c.restore();}
+    n.height7=n.height7||G.DG.visualHeight?.(m)||(n.boss?50:28);
   }
   function npcLabel7(c,n,z){
     if(n.dead||!n.height7)return;const w=n.boss?62:36,m=Math.min(1.25,1.15/z);
@@ -1327,13 +1046,15 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
   }
 
   function smoothUnits5(now,dt){
-    const units=getVisibleUnits(),keys=new Set(units.map(u=>u.id));for(const id of ST.liveVisual.keys())if(!keys.has(id))ST.liveVisual.delete(id);
+    const units=getVisibleUnits(),keys=new Set(units.map(u=>u.id)),map=getActiveMap();for(const id of ST.liveVisual.keys())if(!keys.has(id))ST.liveVisual.delete(id);
     return units.map(u=>{
       let v=ST.liveVisual.get(u.id),life=u.life||0;
-      if(!v||v.life!==life||Math.hypot(v.x-u.x,v.y-u.y)>350){v={x:u.x,y:u.y,life,lastX:u.x,lastY:u.y};ST.liveVisual.set(u.id,v);}
-      const f=1-Math.exp(-Math.max(.001,dt)*13);v.x+=(u.x-v.x)*f;v.y+=(u.y-v.y)*f;
+      if(!v||v.life!==life||Math.hypot(v.x-u.x,v.y-u.y)>350){v={x:u.x,y:u.y,life,lastX:u.x,lastY:u.y,phase:0};ST.liveVisual.set(u.id,v);}
+      const f=1-Math.exp(-Math.max(.001,dt)*13),x=v.x+(u.x-v.x)*f,y=v.y+(u.y-v.y)*f;
+      if(!map||CORE.walkClear(map,v.x,v.y,x,y,0)){v.x=x;v.y=y;}else{v.x=u.x;v.y=u.y;v.lastX=u.x;v.lastY=u.y;}
       if(Math.hypot(u.x-v.x,u.y-v.y)<.18){v.x=u.x;v.y=u.y;}
-      const motion=Math.hypot(v.x-v.lastX,v.y-v.lastY);v.lastX=v.x;v.lastY=v.y;return {...u,x:v.x,y:v.y,mv:!u.dead&&(!!u.mv||motion>.20)};
+      const motion=Math.hypot(v.x-v.lastX,v.y-v.lastY);v.phase=(v.phase||0)+motion/5;v.lastX=v.x;v.lastY=v.y;
+      return {...u,x:v.x,y:v.y,walkPhase5:v.phase,mv:!u.dead&&(motion>.025)};
     });
   }
   function follow5(cam,u,dt){
@@ -1467,13 +1188,9 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     }
     // All scenery lights come from existing visible prop placements with audited
     // sprite-local anchors; never fabricate a floating flame/glow at the post.
-    for(const item of scene){
-      const p=item.p,a=p&&propLights7[p.id];if(!a)continue;
-      const r=p.src==='tower'?(p.id==='tw_candle'?[0,0,9,12]:null):propR4[p.id];
-      if(!r)continue;
-      const x=p.x+(a.x-r[2]/2)*p.sc,y=p.y+(a.y-r[3])*p.sc,
-        rad=CORE.lightRadius7?.(p)??Math.max(24,Math.min(115,a.r*p.sc*2.9)),pulse=1+.018*Math.sin(now/140+(p.x+p.y)*.013);
-      add(x,y,rad,a.kind==='open'?1:.91,'amber',pulse);
+    for(const item of scene){const p=item.p,a=p&&ChoirAtlas[p.id];if(!a?.light)continue;
+      const x=p.x+(a.light[0]-a.pivot[0])*p.sc,y=p.y+(a.light[1]-a.pivot[1])*p.sc;
+      add(x,y,CORE.lightRadius7(p),p.id==='fire0'?1:.91,'amber',1);
     }
     // Limit only scenery emitters (hero count is at most 40); prioritize by
     // distance if a crowded scene would create unnecessary offscreen passes.
@@ -1530,7 +1247,10 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
 
     for(const t of (ST.mode==='sandbox'?ST.sim?.traps7?.filter(t=>t.side===ST.mySide&&t.until>ST.sim.time):ST.liveMeta?.traps7)||[]){c.save();c.strokeStyle='#d3b679';c.setLineDash([2,3]);c.beginPath();c.arc(t.x,t.y,9,0,Math.PI*2);c.stroke();c.restore();}
     // 4. Units — REAL Tower/Arena heroDraw + AU22FX + Weapon Swing + HP/Shield/Morale + Speech
-    const visUnits=(ST.renderUnits?.length?ST.renderUnits:getVisibleUnits()),ownVisual=visUnits.find(u=>u.uid===ST.myUid);
+    // Keep interpolation, but never promote a stale or concealed actor to a visible one.
+    const permitted=getVisibleUnits();
+    const byId=new Map((ST.renderUnits||[]).filter(u=>u.id!=null).map(u=>[u.id,u]));
+    const visUnits=permitted.map(u=>byId.get(u.id)||u),ownVisual=visUnits.find(u=>u.uid===ST.myUid);
     const mw = G.DG && typeof G.DG._mw === 'function' ? G.DG._mw() : null;
     const scene=[];const npcs7=npcVisual7(now,dt);
     for(const n of npcs7){if(n.x<vx0-200||n.x>vx1+200||n.y<vy0-200||n.y>vy1+200)continue;npcShape7(c,n.cast,false);npcShape7(c,n.skillFx,true);scene.push({y:n.y,npc:n});}
@@ -1563,7 +1283,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       ag.at = u.at || 0; ag.ad = u.ad || 0.45; ag.hit = u.hit || 0;
       const using=ST.mode==='sandbox'?u.use7?.kind:u.using7,casting=ST.mode==='sandbox'?u.cast7:u.casting7;
       const pose=using?(using==='food'?'eat':'drink'):casting&&ag.at<=0?'pray':undefined;
-      const step=(u.mv&&!u.dead&&!pose)?now/120+(Number(u.heroId)||Number(String(u.id).split('_').pop())||0)*.87:null;
+      const step=(u.mv&&!u.dead&&!pose)?u.walkPhase5||0:null;
       const idleBob=!u.mv&&!u.dead&&ag.at<=0?Math.sin(now/260+(Number(String(u.id).split('_').pop())||0))*.35:0;
       const aura8=auraInfo8(u);if(aura8?.t&&!u.dead&&G.AU22GWFX){const age=ST.mode==='sandbox'?Math.max(0,ST.sim.time-u.auraAct8.start):(u.auraAge8||0)/10;try{G.AU22GWFX(c,ag,now,0,1,aura8.t,age)}catch(_){}}
 
@@ -1647,11 +1367,13 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       c.restore();
     }
 
-    drawWeather5(c,map,now,vx0,vy0,vx1,vy1);
+    if(!matchMedia("(prefers-reduced-motion:reduce)").matches) drawWeather5(c,map,now,vx0,vy0,vx1,vy1);
+    ChoirArt.boundaries(c,map);
     c.restore();
 
     // The world layer is dimmed once; HTML HUD and tactical minimap stay clear.
     worldLights7(c,W,H,z,scene,visUnits,now);
+
     // R7-post-light nameplates: status symbols remain readable without making the world brighter.
     c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-ST.cam.x,-ST.cam.y);
     for(const n of npcs7)if(n.x>=vx0-100&&n.x<=vx1+100&&n.y>=vy0-100&&n.y<=vy1+100)npcLabel7(c,n,z);
@@ -1663,7 +1385,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     c.fillStyle='#100b16';c.fillRect(mmX-2,mmY-2,mmW+4,mmH+4);c.fillStyle='#211c25';c.fillRect(mmX,mmY,mmW,mmH);
     c.strokeStyle='#aa895e';c.lineWidth=1;c.strokeRect(mmX-1,mmY-1,mmW+2,mmH+2);
     const sx = mmW / map.W, sy = mmH / map.H;
-    c.save();c.translate(mmX,mmY);c.scale(sx,sy);for(const f of map.forests){c.fillStyle='#284235';c.beginPath();c.ellipse(f.x+f.w/2,f.y+f.h/2,f.w*.42,f.h*.4,0,0,6.283);c.fill();}riverPath6(c,map,0,map.H,0);c.fillStyle='#436a7d';c.fill();c.strokeStyle='#826d54';c.lineWidth=35;for(const b of [...map.bridges,...map.fords]){c.beginPath();c.moveTo(...b.a);c.lineTo(...b.b);c.stroke();}c.restore();
+    ChoirArt.minimap(c,map,mmX,mmY,mmW,mmH);
     for (let zi = 1; zi < map.weatherZones.length; zi++) {
       const wz = map.weatherZones[zi];
       c.fillStyle = { rain: 'rgba(70,140,255,.22)', fog: 'rgba(210,225,235,.22)', storm: 'rgba(130,100,255,.25)', snow: 'rgba(210,245,255,.22)', blood: 'rgba(255,70,95,.25)' }[wz.wx] || 'transparent';
@@ -1706,22 +1428,23 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       ? (ST.mode === 'sandbox' && ST.sim ? ST.sim.prepLeft : (ST.liveMeta && ST.liveMeta.prepLeft) || 0)
       : (ST.mode === 'sandbox' && ST.sim ? ST.sim.battleLeft : (ST.liveMeta && ST.liveMeta.battleLeft) || 0);
     const mm = Math.floor(tl / 60), ss = String(Math.floor(tl % 60)).padStart(2, '0');
-    const connBadge = ST.mode === 'sandbox' ? '🧪 Sandbox' : ST.connState === 'connected' ? '🟢 สด' : '🟡 Reconnecting...';
+    const connBadge = ST.mode === 'sandbox' ? 'Sandbox' : ST.connState === 'connected' ? '● สด' : '◌ เชื่อมต่อใหม่…';
 
     if(!document.getElementById('gw-topbar-score')){
-      tb.innerHTML='<div id="gw-topbar-score"></div><div id="gw-topbar-actions"></div><div id="gw-area6" class="gw-area6" role="status"><span>📍 รอตำแหน่งฮีโร่</span><span>—</span></div>';
+      tb.innerHTML='<div id="gw-topbar-score"></div><div id="gw-topbar-actions"></div><div id="gw-area6" class="gw-area6" role="status"><span> รอตำแหน่งฮีโร่</span><span>—</span></div>';
     }
     const scoreDock=document.getElementById('gw-topbar-score'),actionDock=document.getElementById('gw-topbar-actions');
     const day=matchLight7();
-    const scoreHTML=`<div class="gw-scoreline"><div style="color:#8dc7ff"><small>ฝ่ายตะวันตก</small><br><b>${Math.round(score.west)}</b></div><div class="gw-timer">${phase==='prep'?'⏳ เตรียมทัพ':'⚔ ศึกสด'} ${mm}:${ss}<br><small style="font-size:9px">${connBadge} · ${day.icon} ${day.name}</small></div><div style="color:#ff94a5"><small>ฝ่ายตะวันออก</small><br><b>${Math.round(score.east)}</b></div></div>${phase==='prep'?'<div class="gw-prepnote">แตะภายในฐานฝ่ายคุณเพื่อเลือกจุดเกิด · เตรียมแผนก่อนเริ่มศึก</div>':''}`;
+    const markers=(getActiveMap()?.objectives||[]).map(o=>`<span class="owner-${o.owner==='west'?'west':o.owner==='east'?'east':'none'}" title="${esc(o.name)}" aria-label="${esc(o.name)} · ${o.owner==='west'?'ตะวันตก':o.owner==='east'?'ตะวันออก':'เป็นกลาง'}">${({obj_center:'ป้อม',obj_nwatch:'เหนือ',obj_swatch:'ใต้',obj_wsup:'ตว.',obj_esup:'ตอ.'})[o.id]||'•'}</span>`).join('');
+    const scoreHTML=`<div class="gw-scoreline"><div style="color:#8dc7ff"><small>ฝ่ายตะวันตก</small><br><b>${Math.round(score.west)}</b></div><div class="gw-timer">${phase==='prep'?' เตรียมทัพ':' ศึกสด'} ${mm}:${ss}<br><small style="font-size:9px">${connBadge} · ${choirIcon('sun')} ${day.name}</small></div><div style="color:#ff94a5"><small>ฝ่ายตะวันออก</small><br><b>${Math.round(score.east)}</b></div></div><div class="choir-owners">${markers}</div>${phase==='prep'?'<div class="gw-prepnote">แตะภายในฐานฝ่ายคุณเพื่อเลือกจุดเกิด · เตรียมแผนก่อนเริ่มศึก</div>':''}`;
     const actionHTML=`
       <div style="display:flex;gap:5px;flex-wrap:wrap">
         <button class="btn s" onclick="window.GWAR.zoom(1.18)">＋</button>
         <button class="btn s" onclick="window.GWAR.zoom(0.84)">－</button>
-        <button class="btn s" onclick="window.GWAR.toggleFollow()">${ST.cam.follow ? '🎯 ล็อกฮีโร่' : '🖐️ กล้องอิสระ'}</button>
-        <button class="btn s" onclick="window.GWAR.jumpCenter()">🏰 กลางสนาม</button>
-        ${isDev() ? `<button class="btn s" onclick="window.GWAR.togglePerf()">📊 Perf</button>` : ''}
-        <button class="btn s" style="background:#702235" onclick="window.GWAR.exitBattle()">✖ ออก</button>
+        <button class="btn s" onclick="window.GWAR.toggleFollow()">${ST.cam.follow ? ' ล็อกฮีโร่' : ' กล้องอิสระ'}</button>
+        <button class="btn s" onclick="window.GWAR.jumpCenter()"> กลางสนาม</button>
+        ${isDev() ? `<button class="btn s" onclick="window.GWAR.togglePerf()"> Perf</button>` : ''}
+        <button class="btn s" style="background:#702235" onclick="window.GWAR.exitBattle()">× ออก</button>
       </div>
     `;
     if(scoreDock.__gwHtml!==scoreHTML){scoreDock.innerHTML=scoreHTML;scoreDock.__gwHtml=scoreHTML;}
@@ -1739,15 +1462,15 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       if(!hudBusy8(tr))tr.classList.toggle('gw-hud-folded8',folded);
       const toggle=(txt,extra='')=>`<button type="button" class="btn s gw-hud-toggle8" onclick="window.GWAR.toggleHud()" aria-expanded="${!folded}" ${extra}>${txt}</button>`;
       const hp=myU?Math.round(Math.max(0,Math.min(100,myU.hp/Math.max(1,myU.mx)*100))):0;
-      const hud=folded?`<div class="gw-pill gw-mini-hud8">${toggle(myU?`<b class="gw-mini-hero8">${esc(myU.n)}</b> <span class="gw-mini-hp8">HP ${hp}%</span> ▾`:'ฮีโร่ ▾','aria-label="เปิดแผงฮีโร่"')}${myU?auraButton8(myU,phase,true):''}</div>`:`
+      const hud=!myU&&!insp&&!ST.showPerf?'<div class="gw-pill">โหมดผู้ชม</div>':folded?`<div class="gw-pill gw-mini-hud8">${toggle(myU?`<b class="gw-mini-hero8">${esc(myU.n)}</b> <span class="gw-mini-hp8">HP ${hp}%</span> ▾`:'ฮีโร่ ▾','aria-label="เปิดแผงฮีโร่"')}${myU?auraButton8(myU,phase,true):''}</div>`:`
         ${myU?`<div class="gw-pill"><div class="gw-hero-head8"><span><b style="color:#ffe0a0">${esc(myU.n)}</b> · ขวัญ ${Math.round(myU.morale)}%</span>${toggle('พับ ▴','aria-label="พับแผงฮีโร่"')}</div>
           ${resource5('HP',myU.hp,myU.mx,'#54bc79')}${resource5('MP',ST.mode==='sandbox'?myU.mp:myU.mana,myU.maxMp60||100,'#68a6e8')}${resource5('STA',ST.mode==='sandbox'?myU.st:myU.sta,myU.maxSta60||100,'#d9b44d')}
           ${auraButton8(myU,phase)}
           <div class="gw-bag7" style="display:flex;gap:7px;font-size:10px;margin:3px 0;color:#e6d6b3"><span style="color:#9ee5ac">HP ×${bag.hp||0}</span><span style="color:#a7cfff">MP ×${bag.mp||0}</span><span>เสบียง ×${bag.food||0}</span></div>
           <div class="gw-status7"><details ${statOpen?'open':''}><summary style="font-size:10px;color:#d6c4e2">สถานะ ${activeStatuses7(myU).length}${myU.nightInfo7?' · เวลา':''} · อุปกรณ์</summary><div class="gw-status-detail8" style="font-size:10px;max-height:86px;overflow:auto;color:#d7d0e3">${activeStatuses7(myU).map(([k,f,t])=>esc(statusLabels7[k]||k)+(t?' '+t+' วิ':'')).join(' · ')||'ไม่มีสถานะ'}${myU.nightInfo7?'<br>'+esc(myU.nightInfo7):''}<br><b style="color:#ffe0a0">อุปกรณ์</b> ${esc(equipmentText8(myU)||'ไม่ได้สวมใส่')}</div></details></div>${inspected60&&inspected60.id!==myU.id?`<div class="gw-status7 gw-inspect60"><details ${ST.inspectOpen60?'open':''}><summary>อุปกรณ์ฮีโร่ที่เลือก · ${esc(inspected60.n)}</summary><div class="gw-status-detail8" style="max-height:86px;overflow:auto;font-size:10px">${esc(equipmentText8(inspected60)||'ไม่ได้สวมใส่')}</div></details></div>`:''}
-          <b style="color:#ffe3a2">K/D/A ${myU.stats?.kills??myU.k??0}/${myU.stats?.deaths??myU.de??0}/${myU.stats?.assists??myU.ass??0}</b> · ${myU.wx==='clear'&&day.alpha>.30?'🌙':myWx.ic} ${myWx.name}<br>${myU.dead?'เกิดใหม่ใน '+(ST.mode==='sandbox'?Math.max(0,Math.ceil(myU.respawnAt-(ST.sim?.time||0))):myU.resp||0)+' วิ':myU.rec||myU.recovering?'กำลังฟื้นฟูที่ฐาน':phase==='prep'?'รอเริ่มศึก':esc(BATTLE_INTENT_TH[myU.intent]||'พร้อมรบ')}${area?`<div class="gw-area-current"><details ${detailOpen?'open':''}><summary>${esc(area.name)} · ผลอากาศ</summary><small>${esc(area.terrain)}</small><small>${esc(weatherEffects6(area.wx).join(' · '))}</small></details></div>`:''}</div>`:''}
-        ${insp ? `<div class="gw-pill" style="max-width:235px;border-color:#ffd166"><b>${insp.ic} ${esc(ST.inspectedZone.name)}</b><br><span style="font-size:10px;color:#cfe0ff">${esc(weatherEffects6(ST.inspectedZone.wx).join(' · '))}</span></div>` : ''}
-        ${ST.showPerf ? `<div class="gw-pill" style="border-color:#5ad07a">FPS: ${Math.round(ST.fpsSmooth)} · Units: ${getVisibleUnits().length}/40 · VFX: ${ST.zfx.length + ST.slashFx.length} · Rig: ${esc(G.V2H_LAST||'—')}</div>` : ''}
+          <b style="color:#ffe3a2">K/D/A ${myU.stats?.kills??myU.k??0}/${myU.stats?.deaths??myU.de??0}/${myU.stats?.assists??myU.ass??0}</b> · ${myU.wx==='clear'&&day.alpha>.30?'☾':choirIcon('sun')} ${myWx.name}<br>${myU.dead?'เกิดใหม่ใน '+(ST.mode==='sandbox'?Math.max(0,Math.ceil(myU.respawnAt-(ST.sim?.time||0))):myU.resp||0)+' วิ':myU.rec||myU.recovering?'กำลังฟื้นฟูที่ฐาน':phase==='prep'?'รอเริ่มศึก':esc(BATTLE_INTENT_TH[myU.intent]||'พร้อมรบ')}${area?`<div class="gw-area-current"><details ${detailOpen?'open':''}><summary>${esc(area.name)} · ผลอากาศ</summary><small>${esc(area.terrain)}</small><small>${esc(weatherEffects6(area.wx).join(' · '))}</small></details></div>`:''}</div>`:''}
+        ${insp ? `<div class="gw-pill" style="max-width:235px;border-color:#ffd166"><b>${choirIcon('sun')} ${esc(ST.inspectedZone.name)}</b><br><span style="font-size:10px;color:#cfe0ff">${esc(weatherEffects6(ST.inspectedZone.wx).join(' · '))}</span></div>` : ''}
+        ${ST.showPerf && isDev() ? `<div class="gw-pill" style="border-color:#5ad07a">FPS: ${Math.round(ST.fpsSmooth)} · Units: ${getVisibleUnits().length}/40 · VFX: ${ST.zfx.length + ST.slashFx.length} · Rig: ${esc(G.V2H_LAST||'—')}</div>` : ''}
       `;
       if(tr.__hudHtml8!==hud&&!hudBusy8(tr)){tr.innerHTML=hud;tr.__hudHtml8=hud;const d=tr.querySelector('.gw-status-detail8');if(d)d.scrollTop=oldScroll;}
     }
@@ -1757,9 +1480,9 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     }
     if (fd && ST.mode === 'sandbox' && ST.sim) {
       const evs = ST.sim.events.filter(e=>['ko','capture','command','milestone','respawn'].includes(e.type)).slice(-3);
-      fd.innerHTML = evs.map(e => `<div class="gw-feed-item">${esc(e.text || (e.type === 'ko' ? `💀 ${e.killer} โค่น ${e.victim}` : e.type === 'capture' ? `🚩 ยึด ${e.name}` : e.type === 'command' ? `📣 ${e.hero}: ${e.speech}` : e.type==='respawn'?`✦ ${e.hero} กลับเข้าสนาม`:''))}</div>`).join('');
+      const eventHTML=evs.map(e => `<div class="gw-feed-item">${esc(e.text || (e.type === 'ko' ? ` ${e.killer} โค่น ${e.victim}` : e.type === 'capture' ? ` ยึด ${e.name}` : e.type === 'command' ? ` ${e.hero}: ${e.speech}` : e.type==='respawn'?`✦ ${e.hero} กลับเข้าสนาม`:''))}</div>`).join('');if(fd.__events!==eventHTML){fd.innerHTML=eventHTML;fd.__events=eventHTML}
     }
-    if(fd){const old=fd.querySelector('[data-gw-boss-notice]');if(old)old.remove();
+    if(fd){const old=fd.querySelector('[data-gw-boss-notice]');if(old&&ST._npcNoticeUntil7>performance.now()&&old.textContent===ST._npcNoticeText7)return;if(old)old.remove();
        if(ST._npcNoticeUntil7>performance.now()&&ST._npcNoticeText7){const line=document.createElement('div');line.className='gw-feed-item';line.dataset.gwBossNotice='1';line.title=ST._npcNoticeText7;line.textContent=ST._npcNoticeText7;fd.prepend(line);}}
    }
 
@@ -1768,20 +1491,20 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     if (!bl) return;
     const cdSec = Math.max(0, Math.ceil((ST.cmdCooldownUntil - Date.now()) / 1000));
     const phase=ST.mode==='sandbox'?ST.sim?.phase:ST.liveMeta?.phase;if(!force&&hudBusy8(bl))return;
-    const me=getMyHeroUnit(),disabled=cdSec>0||ST.cmdPending8||!me||me.dead||me.retreated||phase==='finished';
+    const me=getMyHeroUnit(),disabled=cdSec>0||ST.cmdPending8||ST.mode==='live'&&ST.connState==='reconnecting'||!me||me.dead||me.retreated||phase==='finished';
     if(!document.getElementById('gw-cmd-toggle8'))bl.innerHTML=`<div class="gw-cmd-dock"><div class="gw-cmd-head8"><b id="gw-cmd-title8" style="font-size:11.5px;color:#ffd166"></b><button id="gw-cmd-toggle8" type="button" class="btn s" aria-controls="gw-cmd-body8" onclick="window.GWAR.toggleCmdOpen()">เปิด</button></div><div id="gw-cmd-body8"></div></div>`;
     const title=document.getElementById('gw-cmd-title8'),toggle=document.getElementById('gw-cmd-toggle8'),body=document.getElementById('gw-cmd-body8');
-    if(!title||!toggle||!body)return;const heading=`📣 คำสั่งมาสเตอร์ (${COMMANDS.length}) ${cdSec>0?'· ⏳ '+cdSec+'วิ':ST.cmdPending8?'· กำลังส่ง':me?.dead?'· รอเกิด':'· พร้อมสั่ง'}`;
+    if(!title||!toggle||!body)return;const heading=`คำสั่งมาสเตอร์ (${COMMANDS.length}) ${cdSec>0?'·  '+cdSec+'วิ':ST.cmdPending8?'· กำลังส่ง':ST.connState==='reconnecting'?'· รอเชื่อมต่อ':!me?'· ผู้ชม':me.dead?'· รอเกิด':me.retreated?'· ถอยทัพ':phase==='finished'?'· จบศึก':'· พร้อมสั่ง'}`;
     if(title.textContent!==heading)title.textContent=heading;
     const label=ST.cmdOpen?'ซ่อน':'เปิด';if(toggle.textContent!==label)toggle.textContent=label;toggle.setAttribute('aria-expanded',String(ST.cmdOpen));
     const cats = Object.keys(CAT_LABEL);
     const cmds = COMMANDS.filter(c => c.cat === ST.cmdCat);
     const fb = ST.lastCmdFeedback;
     const html = `
-        <button type="button" class="gw-recover-btn" ${disabled||phase==='prep'?'disabled':''} onclick="window.GWAR.cmd('recover_base')">⛺ กลับฐานฟื้นฟู HP / MP / STA</button>
+        <button type="button" class="gw-recover-btn" ${disabled||phase==='prep'?'disabled':''} onclick="window.GWAR.cmd('recover_base')"> กลับฐานฟื้นฟู HP / MP / STA</button>
         ${fb ? `<div style="font-size:10.5px;color:#ffe6a0;margin-bottom:4px;${ST.cmdOpen?'':'white-space:nowrap;overflow:hidden;text-overflow:ellipsis'}" title="${esc(fb.speech||'')}">ล่าสุด: <b>${esc(CMD_MAP[fb.cmdId]?.n || fb.cmdId)}</b> → "${esc(fb.speech)}" (${esc(fb.reason)})</div>` : ''}
         ${ST.cmdOpen ? `
-          <div class="gw-cmd-cats">${cats.map(k => `<button type="button" class="gw-cmd-cat ${ST.cmdCat === k ? 'on' : ''}" onclick="window.GWAR.setCmdCat('${k}')">${CAT_LABEL[k]}</button>`).join('')}</div>
+          <div class="gw-cmd-cats">${cats.map(k => `<button type="button" class="gw-cmd-cat ${ST.cmdCat === k ? 'on' : ''}" onclick="window.GWAR.setCmdCat('${k}')">${choirText(CAT_LABEL[k])}</button>`).join('')}</div>
           ${(() => {
             const needObj = cmds.some(c => c.needTarget === 'obj');
             const needAlly = cmds.some(c => c.needTarget === 'ally');
@@ -1789,14 +1512,14 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
             const allies = getVisibleUnits().filter(u => u.side === ST.mySide && !u.dead && !u.retreated && u.uid !== ST.myUid);
             let selHtml = '';
             if (needObj && map) {
-              selHtml += `<div style="display:flex;gap:4px;align-items:center;margin-bottom:4px;font-size:10.5px"><span>🎯 เป้าหมายพื้นที่:</span><select class="inp" style="flex:1;padding:2px 5px;font-size:11px" onchange="window.GWAR.setCmdObj(this.value)">${map.objectives.map(o => `<option value="${o.id}" ${ST.cmdTargetObj === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>`;
+              selHtml += `<div style="display:flex;gap:4px;align-items:center;margin-bottom:4px;font-size:10.5px"><span> เป้าหมายพื้นที่:</span><select class="inp" style="flex:1;padding:2px 5px;font-size:11px" onchange="window.GWAR.setCmdObj(this.value)">${map.objectives.map(o => `<option value="${o.id}" ${ST.cmdTargetObj === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>`;
             }
             if (needAlly) {
-              selHtml += `<div style="display:flex;gap:4px;align-items:center;margin-bottom:4px;font-size:10.5px"><span>🤝 พันธมิตรเป้าหมาย:</span><select class="inp" style="flex:1;padding:2px 5px;font-size:11px" onchange="window.GWAR.setCmdAlly(this.value)"><option value="">อัตโนมัติ (เลือดน้อยสุด/แนวหลัง)</option>${allies.slice(0, 19).map(a => `<option value="${a.id}" ${ST.cmdTargetAlly === a.id ? 'selected' : ''}>${esc(a.n)} (${Math.round(100 * a.hp / Math.max(1, a.mx))}%)</option>`).join('')}</select></div>`;
+              selHtml += `<div style="display:flex;gap:4px;align-items:center;margin-bottom:4px;font-size:10.5px"><span> พันธมิตรเป้าหมาย:</span><select class="inp" style="flex:1;padding:2px 5px;font-size:11px" onchange="window.GWAR.setCmdAlly(this.value)"><option value="">อัตโนมัติ (เลือดน้อยสุด/แนวหลัง)</option>${allies.slice(0, 19).map(a => `<option value="${a.id}" ${ST.cmdTargetAlly === a.id ? 'selected' : ''}>${esc(a.n)} (${Math.round(100 * a.hp / Math.max(1, a.mx))}%)</option>`).join('')}</select></div>`;
             }
             return selHtml;
           })()}
-          <div class="gw-cmd-grid">${cmds.map(c => `<button type="button" class="gw-cmd-btn" ${disabled?'disabled':''} title="${esc(c.d)}" onclick="window.GWAR.cmd('${c.id}')">${c.ic} ${esc(c.n)}</button>`).join('')}</div>
+          <div class="gw-cmd-grid">${cmds.map(c => `<button type="button" class="gw-cmd-btn" ${disabled?'disabled':''} title="${esc(c.d)}" onclick="window.GWAR.cmd('${c.id}')">${choirIcon(c.cat)} ${esc(c.n)}</button>`).join('')}</div>
         ` : ''}
     `;
     if(body.__gwHtml!==html&&(force||!hudBusy8(bl))){
@@ -1808,8 +1531,10 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
   }
 
   // ---------- 8. Main Tab UI (Registration, Strategy, Waiting Room, Report & Claim, DEV Panel) ----------
+
+  // ---------- 8. Main Tab UI (Registration, Strategy, Waiting Room, Report & Claim, DEV Panel) ----------
   function renderView() {
-    injectStyles();
+    choirMount();
     if (!ST.initFetched && !ST.loading) { ST.initFetched = true; setTimeout(loadStatus, 0); }
     const st = ST.status;
     const dev = isDev();
@@ -1818,9 +1543,9 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     const heroes=(Array.isArray(getSave()?.h)?getSave().h:[]).filter(h=>h&&!h.dead); const power=new Map();if(ST.tab==='reg'&&!locked){for(const h of heroes){try{power.set(h.id,Math.round(G.GW_BRIDGE?.heroPower(h)||0));}catch(e){power.set(h.id,0);}}heroes.sort((a,b)=>power.get(b.id)-power.get(a.id));}
 
     let body = '';
-    if (locked) {
+    if (ST.statusError&&!st){body=""} else if (ST.loading&&!st) {body='<div class="gw-card" role="status">กำลังโหลดระบบสงครามกิลด์…</div>'} else if (locked) {
       body = `<div class="gw-card" style="text-align:center;padding:24px">
-        <div style="font-size:32px">⚔️🏰</div>
+        <div style="font-size:32px">✦</div>
         <h3>สงครามกิลด์ 20 vs 20 — อยู่ระหว่างการทดสอบภายใน (DEV-Only)</h3>
         <p class="lg">ระบบสงครามกิลด์กำลังทดสอบความสมบูรณ์และความปลอดภัยก่อนเปิดให้ผู้เล่นทุกกิลด์เข้าร่วม</p>
       </div>`;
@@ -1829,40 +1554,41 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       const roster = (st && st.roster) || [];
       body = `
         <div class="gw-card">
-          <b>1) เลือกฮีโร่ 1 ตัวประจำบัญชี (1 บัญชี = 1 ฮีโร่ · คำนวณสเตตัสบนเซิร์ฟเวอร์)</b>
+          <b>เลือกฮีโร่ประจำทัพ</b><span class="choir-policy"> 1 บัญชี · 1 ฮีโร่</span><div class="choir-note">คำนวณค่าสถานะบนเซิร์ฟเวอร์</div>
           ${!canReg?`<p class="lg" style="color:#ffd7a2">${!st?.guild?'ต้องเป็นสมาชิกกิลด์ก่อนลงทะเบียน':'ยังไม่อยู่ในช่วงสมัคร หรือทัพถูกล็อกแล้ว'} · สมัครได้เฉพาะวันจันทร์</p>`:''}
           ${myReg ? `<div style="margin:6px 0;padding:8px;border-radius:8px;background:rgba(46,160,96,.18);border:1px solid #52d688;font-size:12px">
-            ✅ ลงทะเบียนแล้ว: <b>${esc(myReg.hero_name)}</b> · พลังยืนยัน ${fmtN(myReg.hero_power)} · ${ROLE_LABEL[myReg.squad_role] || myReg.squad_role} · ${SECTOR_LABEL[myReg.deploy_sector] || myReg.deploy_sector}
+             ลงทะเบียนแล้ว: <b>${esc(myReg.hero_name)}</b> · พลังยืนยัน ${fmtN(myReg.hero_power)} · ${choirText(ROLE_LABEL[myReg.squad_role] || myReg.squad_role)} · ${choirText(SECTOR_LABEL[myReg.deploy_sector] || myReg.deploy_sector)}
             <button class="btn s" style="margin-left:8px;background:#722436" ${canReg?"":"disabled"} onclick="window.GWAR.unregister()">ถอนชื่อ</button>
           </div>` : ''}
-          <div class="gw-grid" style="margin-top:6px">
+          <div class="gw-grid" aria-label="เลือกฮีโร่" style="margin-top:6px">
             ${heroes.slice(0,ST.heroLimit).map(h => {
               const p=power.get(h.id)||0;
-              return `<div class="gw-hero-pick ${ST.selHeroId === h.id ? 'on' : ''}" data-hero-id="${esc(h.id)}" onclick="window.GWAR.pickHeroByKey(this.dataset.heroId)">
+              return `<div role="button" tabindex="0" aria-pressed="${ST.selHeroId===h.id}" class="gw-hero-pick ${ST.selHeroId === h.id ? 'on' : ''}" data-hero-id="${esc(h.id)}" onclick="window.GWAR.pickHeroByKey(this.dataset.heroId)">
+                <span class="choir-face"><canvas hidden width="148" height="152" data-portrait="${esc(h.id)}"></canvas></span>
                 <div style="display:flex;justify-content:space-between;font-size:12px">
                   <b style="color:${GRADE_COL[h.r | 0] || '#fff'}">[${(['Common','Uncommon','R','SR','SSR','SSR+','UR','UR+','LR','LR+'][h.r|0]||'?')}] ${esc(h.n)}</b>
                   <span>Lv.${h.lv | 0}</span>
                 </div>
-                <div style="font-size:10.5px;color:#b8c7e4;margin-top:3px">⚔️ ${fmtN(p)} · ${esc(h.wp || 'sword')} · ★${h.star || 1}</div>
+                <div style="font-size:10.5px;color:#b8c7e4;margin-top:3px">${choirIcon('offense')} ${fmtN(p)} · ${esc(h.wp || 'sword')} · ★${h.star || 1}</div>
               </div>`;
             }).join('') || '<p class="lg">ยังไม่มีฮีโร่ที่พร้อมรบในบัญชี</p>'}
           </div>
           ${heroes.length>ST.heroLimit?`<button class="btn s" onclick="window.GWAR.moreHeroes()">แสดงฮีโร่เพิ่ม (${heroes.length-ST.heroLimit} ตัว)</button>`:""}
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center">
-            <select class="inp" style="flex:1;min-width:130px" onchange="window.GWAR.setRole(this.value)">
-              ${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${ST.selRole === k ? 'selected' : ''}>${v}</option>`).join('')}
+            <select aria-label="บทบาท" class="inp" style="flex:1;min-width:130px" onchange="window.GWAR.setRole(this.value)">
+              ${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${ST.selRole === k ? 'selected' : ''}>${choirText(v)}</option>`).join('')}
             </select>
-            <select class="inp" style="flex:1;min-width:130px" onchange="window.GWAR.setSector(this.value)">
-              ${Object.entries(SECTOR_LABEL).map(([k, v]) => `<option value="${k}" ${ST.selSector === k ? 'selected' : ''}>${v}</option>`).join('')}
+            <select aria-label="ปีก" class="inp" style="flex:1;min-width:130px" onchange="window.GWAR.setSector(this.value)">
+              ${Object.entries(SECTOR_LABEL).map(([k, v]) => `<option value="${k}" ${ST.selSector === k ? 'selected' : ''}>${choirText(v)}</option>`).join('')}
             </select>
-            <button class="btn" ${canReg?"":"disabled"} onclick="window.GWAR.register()">⚔️ ยืนยันส่งฮีโร่ลงทัพ</button>
+            <button class="btn" ${canReg&&heroes.some(h=>h.id===ST.selHeroId)?"":"disabled"} onclick="window.GWAR.register()">${choirIcon('offense')} ยืนยันส่งฮีโร่ลงทัพ</button>
           </div>
         </div>
         <div class="gw-card">
-          <b>2) ทำเนียบทัพกิลด์ (${roster.length}/20 ตัว · พลังรวม ${fmtN(roster.reduce((a, r) => a + Number(r.hero_power || 0), 0))})</b>
-          <table class="gw-table" style="margin-top:6px">
+          <b>ทำเนียบทัพกิลด์ (${roster.length}/20 ตัว · พลังรวม ${fmtN(roster.reduce((a, r) => a + Number(r.hero_power || 0), 0))})</b>
+          <div class="choir-meter"><i style="width:${Math.min(100,roster.length*5)}%"></i></div><table class="gw-table choir-roster" style="margin-top:6px">
             <thead><tr><th>มาสเตอร์</th><th>ฮีโร่</th><th>บทบาท</th><th>ปีก</th><th>พลัง</th></tr></thead>
-            <tbody>${roster.map(r => `<tr><td>${esc(r.master_name)}</td><td><b>${esc(r.hero_name)}</b></td><td>${ROLE_LABEL[r.squad_role] || r.squad_role}</td><td>${SECTOR_LABEL[r.deploy_sector] || r.deploy_sector}</td><td>${fmtN(r.hero_power)}</td></tr>`).join('') || '<tr><td colspan="5" class="lg">ยังไม่มีสมาชิกกิลด์ลงทะเบียนในซีซันนี้</td></tr>'}</tbody>
+            <tbody>${roster.map(r => `<tr><td>${esc(r.master_name)}</td><td><b>${esc(r.hero_name)}</b></td><td>${choirText(ROLE_LABEL[r.squad_role] || r.squad_role)}</td><td>${choirText(SECTOR_LABEL[r.deploy_sector] || r.deploy_sector)}</td><td>${fmtN(r.hero_power)}</td></tr>`).join('') || '<tr><td colspan="5" class="lg">ยังไม่มีสมาชิกกิลด์ลงทะเบียนในซีซันนี้</td></tr>'}</tbody>
           </table>
         </div>`;
     } else if (ST.tab === 'strat') {
@@ -1875,17 +1601,17 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
           <b>แผนยุทธศาสตร์ก่อนเปิดศึก (หัวหน้ากิลด์ / รองหัวหน้ากิลด์)</b>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
             <select id="gw-strat-intent" class="inp" ${canEdit ? '' : 'disabled'}>
-              ${Object.entries(INTENT_LABEL).map(([k, v]) => `<option value="${k}" ${strat.intent === k ? 'selected' : ''}>${v}</option>`).join('')}
+              ${Object.entries(INTENT_LABEL).map(([k, v]) => `<option value="${k}" ${strat.intent === k ? 'selected' : ''}>${choirText(v)}</option>`).join('')}
             </select>
             <input id="gw-strat-notes" class="inp" style="flex:1;min-width:180px" maxlength="280" value="${esc(strat.notes || '')}" placeholder="บันทึกแผน เช่น โอบซ้ายเข้าป่าหมอกแล้วยึดป้อมกลาง" ${canEdit ? '' : 'disabled'} />
-            ${canEdit ? `<button class="btn" onclick="window.GWAR.saveStrategy()">💾 บันทึกแผน</button>` : ''}
+            ${canEdit ? `<button class="btn" onclick="window.GWAR.saveStrategy()"> บันทึกแผน</button>` : ''}
           </div>
-          <table class="gw-table" style="margin-top:8px">
+          <table class="gw-table choir-plan" style="margin-top:8px">
             <thead><tr><th>มาสเตอร์ / ฮีโร่</th><th>บทบาท</th><th>ปีกประจำการ</th></tr></thead>
             <tbody>${roster.map(r => `<tr data-gw-uid="${esc(r.uid)}">
               <td><b>${esc(r.hero_name)}</b> <small class="lg">(${esc(r.master_name)})</small></td>
-              <td><select class="inp gw-role-sel" ${canEdit ? '' : 'disabled'}>${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${r.squad_role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-              <td><select class="inp gw-sec-sel" ${canEdit ? '' : 'disabled'}>${Object.entries(SECTOR_LABEL).map(([k, v]) => `<option value="${k}" ${r.deploy_sector === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+              <td><select class="inp gw-role-sel" ${canEdit ? '' : 'disabled'}>${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${r.squad_role === k ? 'selected' : ''}>${choirText(v)}</option>`).join('')}</select></td>
+              <td><select class="inp gw-sec-sel" ${canEdit ? '' : 'disabled'}>${Object.entries(SECTOR_LABEL).map(([k, v]) => `<option value="${k}" ${r.deploy_sector === k ? 'selected' : ''}>${choirText(v)}</option>`).join('')}</select></td>
             </tr>`).join('') || '<tr><td colspan="3" class="lg">ยังไม่มีรายชื่อทัพ</td></tr>'}</tbody>
           </table>
         </div>`;
@@ -1893,22 +1619,22 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       const m = st && st.match;
       body = `
         <div class="gw-card">
-          <b>ห้องรอสงคราม & เข้าสู่สมรภูมิสด 20 vs 20</b>
+          <b>ห้องรอสงคราม & เข้าสู่สมรภูมิสด 20 vs 20</b><div class="choir-battleplan"><span>5 จุดยึด · 2 สายน้ำ</span></div>
           ${m ? `<div style="margin:8px 0;padding:10px;border-radius:8px;background:rgba(46,72,130,.28);border:1px solid #6cb4ff">
-            <b>${esc(m.guildWestName)}</b> ⚔️ <b>${esc(m.guildEastName)}</b> · สถานะ: <b>${esc(m.status)}</b><br>
+            <b>${esc(m.guildWestName)}</b> ${choirIcon("offense")} <b>${esc(m.guildEastName)}</b> · สถานะ: <b>${esc(m.status)}</b><br>
             <small class="lg">คะแนนปัจจุบัน: ${m.scoreWest} : ${m.scoreEast} · ฝั่งของท่าน: ${m.side === 'west' ? 'ตะวันตก (น้ำเงิน)' : 'ตะวันออก (แดง)'}</small><br>
             <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-              ${['finished','aborted'].includes(m.status)?`<button class="btn" onclick="window.GWAR.setTab('report')">📜 ดูรายงานผล</button>`:!dev&&!m.isParticipant?`<span class="lg">ท่านไม่ได้อยู่ในรายชื่อผู้ร่วมแมตช์นี้</span>`:(m.status==='prep'||m.status==='live'||m.status==='scheduled'&&m.prepStartAt&&gwNow10()>=+new Date(m.prepStartAt))?`<button class="btn" data-match-id="${esc(m.matchId)}" onclick="window.GWAR.joinLive(this.dataset.matchId)">⚔️ เข้าสมรภูมิสด (Real-Time)</button>`:`<span class="lg">จับคู่แล้ว · เข้าเตรียมทัพได้ ${esc(thaiTime10(m.prepStartAt))} กรุณากดรีเฟรชเมื่อถึงเวลา</span>`}
+              ${['finished','aborted'].includes(m.status)?`<button class="btn" onclick="window.GWAR.setTab('report')"> ดูรายงานผล</button>`:!dev&&!m.isParticipant?`<span class="lg">ท่านไม่ได้อยู่ในรายชื่อผู้ร่วมแมตช์นี้</span>`:(m.status==='prep'||m.status==='live'||m.status==='scheduled'&&m.prepStartAt&&gwNow10()>=+new Date(m.prepStartAt))?`<button class="btn" data-match-id="${esc(m.matchId)}" onclick="window.GWAR.joinLive(this.dataset.matchId)">${choirIcon('offense')} เข้าสมรภูมิสด (Real-Time)</button>`:`<span class="lg">จับคู่แล้ว · เข้าเตรียมทัพได้ ${esc(thaiTime10(m.prepStartAt))} กรุณากดรีเฟรชเมื่อถึงเวลา</span>`}
             </div>
           </div>` : '<p class="lg" style="margin:6px 0">กิลด์ของท่านยังไม่มีแมตช์ที่จับคู่อยู่ในขณะนี้</p>'}
           ${dev?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)">
-            <b>🧪 โหมดจำลองสมรภูมิ 20 vs 20 (Sandbox Test)</b>
+            <b>โหมดจำลองสมรภูมิ 20 vs 20 (Sandbox Test)</b>
             <p class="lg" style="margin:4px 0 8px">ทดสอบฮีโร่ 40 ตัวเต็มสนาม สภาพอากาศ 6 โซนตามพิกัดโลก Fog of War และคำสั่งมาสเตอร์ทั้ง 26 คำสั่งได้ทันทีโดยไม่กระทบเซฟจริง</p>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <div class="gw-preview-options"><label>เตรียมทัพ <select onchange="window.GWAR.setPrepTime(this.value)"><option value="20" ${ST.sandboxPrep===20?'selected':''}>20 วิ (เร็ว)</option><option value="60" ${ST.sandboxPrep===60?'selected':''}>1 นาที</option><option value="180" ${ST.sandboxPrep===180?'selected':''}>3 นาที</option><option value="300" ${ST.sandboxPrep===300?'selected':''}>5 นาที</option></select></label>
               <label>เวลาศึก <select onchange="window.GWAR.setBattleTime(this.value)"><option value="180" ${ST.sandboxBattle===180?'selected':''}>3 นาที (เร็ว)</option><option value="360" ${ST.sandboxBattle===360?'selected':''}>6 นาที</option><option value="720" ${ST.sandboxBattle===720?'selected':''}>12 นาที</option><option value="900" ${ST.sandboxBattle===900?'selected':''}>15 นาที</option></select></label></div>
-              <button class="btn" onclick="window.GWAR.sandbox(true)">🚀 เริ่มศึกจำลอง 20 vs 20 ทันที</button>
-              <button class="btn g" onclick="window.GWAR.sandbox(false)">⏳ ทดสอบช่วงเตรียมทัพ (วางจุดเกิด ${ST.sandboxPrep} วิ)</button>
+              <button class="btn" onclick="window.GWAR.sandbox(true)"> เริ่มศึกจำลอง 20 vs 20 ทันที</button>
+              <button class="btn g" onclick="window.GWAR.sandbox(false)"> ทดสอบช่วงเตรียมทัพ (วางจุดเกิด ${ST.sandboxPrep} วิ)</button>
             </div>
           </div>`:''}
         </div>`;
@@ -1922,12 +1648,12 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
         <div class="gw-card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
             <div>
-              <b>🏆 ผลสงคราม: ${esc(rep.guildNames.west)} (${rep.score.west}) vs ${esc(rep.guildNames.east)} (${rep.score.east})</b>
+              <b>${choirIcon('cup')} ผลสงคราม: ${esc(rep.guildNames.west)} (${rep.score.west}) vs ${esc(rep.guildNames.east)} (${rep.score.east})</b>
               <div class="lg">ฝ่ายชนะ: <b>${rep.winnerSide === 'west' ? esc(rep.guildNames.west) : rep.winnerSide === 'east' ? esc(rep.guildNames.east) : 'เสมอ'}</b> · ระยะเวลา ${Math.floor(rep.durationSec/60)} นาที ${rep.durationSec%60} วิ · ${rep.respawnEnabled?'ล้มแล้วเกิดใหม่ (ไม่ตายจริง)':'KO ไม่ตายจริง'}</div>
             </div>
-            ${canClaim ? `<button class="btn" data-match-id="${esc(thisReward.matchId)}" onclick="window.GWAR.claim(this.dataset.matchId)">🎁 รับรางวัลสงคราม (Tier ${esc(thisReward.tier||'C')})</button>` : thisReward?.claimed ? `<span style="color:#52e088;font-weight:700">✅ รับรางวัลแล้ว (Tier ${esc(thisReward.tier||'C')})</span>` : ''}
+            ${canClaim ? `<button class="btn" data-match-id="${esc(thisReward.matchId)}" onclick="window.GWAR.claim(this.dataset.matchId)"> รับรางวัลสงคราม (Tier ${esc(thisReward.tier||'C')})</button>` : thisReward?.claimed ? `<span style="color:#52e088;font-weight:700"> รับรางวัลแล้ว (Tier ${esc(thisReward.tier||'C')})</span>` : ''}
           </div>
-          <div class="gw-report-scroll"><table class="gw-table" style="margin-top:8px">
+          ${thisReward?`<p class="choir-reward">${thisReward.claimed?'รับรางวัลแล้ว':canClaim?'รับรางวัลได้':'รออนุมัติรางวัล'}</p>`:''}<div class="gw-report-scroll"><table class="gw-table" style="margin-top:8px">
             <thead><tr><th>#</th><th>ฮีโร่ (มาสเตอร์)</th><th>K/D/A</th><th>รบ</th><th>แทงก์</th><th>ช่วย</th><th>จุดยึด</th><th>สอดแนม</th><th>รวม</th><th>Tier</th></tr></thead>
             <tbody>${(rep.rows || []).slice(0,40).map((r, i) => `<tr>
               <td>${i + 1}</td>
@@ -1942,7 +1668,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       const cfg = (st && st.config) || {};
       body = `
         <div class="gw-card">
-          <b>🔐 DEV / Admin Control Panel (Guild War Production Gate)</b>
+          <b>${choirIcon('defense')} DEV / Admin Control Panel (Guild War Production Gate)</b>
           <p class="lg" style="margin:4px 0 8px">สถานะปัจจุบัน: Enabled=${!!cfg.gwEnabled} · DEV-Only=${!!cfg.gwDevOnly} · CasualtyApproved=${!!cfg.casualtyPolicyApproved} · RewardsApproved=${!!cfg.rewardsApproved}</p>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn s" onclick="window.GWAR.adminAction('create_season')">1. เปิดซีซันทดสอบ</button>
@@ -1952,32 +1678,33 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
           </div>
           ${ST.parity?`<div class="gw-card"><b>${esc(ST.parity.name)} · ตรวจสเตตัส B95 r3</b>
           <table class="gw-table"><thead><tr><th>ค่า</th><th>หอคอย</th><th>วอร์</th><th>VPS</th></tr></thead><tbody>${ST.parity.rows.map(r=>`<tr><td>${esc(r.k)}</td><td>${fmtN(r.tower)}</td><td style="color:${r.tower===r.war?'#52e088':'#ff7878'}">${fmtN(r.war)}</td><td>${r.server==null?'—':fmtN(r.server)}</td></tr>`).join('')}</tbody></table>
-          ${ST.parity.pending?'กำลังตรวจเซฟ VPS…':ST.parity.serverError?'ตรวจ VPS ไม่สำเร็จ: '+esc(ST.parity.serverError):ST.parity.serverTs!==ST.parity.localTs?'⚠️ เวลาเซฟ VPS และ Client ต่างกัน กรุณารอ auto-save แล้วตรวจใหม่':''}
+          ${ST.parity.pending?'กำลังตรวจเซฟ VPS…':ST.parity.serverError?'ตรวจ VPS ไม่สำเร็จ: '+esc(ST.parity.serverError):ST.parity.serverTs!==ST.parity.localTs?' เวลาเซฟ VPS และ Client ต่างกัน กรุณารอ auto-save แล้วตรวจใหม่':''}
           <details><summary>รายละเอียดค่าดิบ / เปอร์เซ็นต์</summary><table class="gw-table"><thead><tr><th>ค่า</th><th>ดิบ เกม/วอร์</th><th>% เกม/วอร์</th></tr></thead><tbody>${ST.parity.rows.filter(r=>r.raw!=null).map(r=>`<tr><td>${esc(r.k)}</td><td>${r.raw} / ${r.warRaw}</td><td>${r.pct} / ${r.warPct}</td></tr>`).join('')}</tbody></table></details>
           ${[...new Set([...ST.parity.warnings,...(ST.parity.serverWarnings||[])])].length?`<p class="lg" style="color:#ffd166">ยังต้องตรวจ: ${esc([...new Set([...ST.parity.warnings,...(ST.parity.serverWarnings||[])])].join(', '))}</p>`:''}</div>`:''}
         </div>`;
     }
 
-    return `<div class="gw-wrap">
+    return `<div class="gw-wrap" data-page="${esc(ST.tab)}">
       <div class="gw-banner">
         <div>
-          <b style="font-size:15px;color:#ffd166">⚔️ สงครามกิลด์ 20 vs 20 — Grand Battlefield</b>${dev?'<small style="margin-left:6px;color:#c6d5fa">UI r10</small>':''}
+          <b style="font-size:15px;color:#ffd166"><span class="choir-tag">CHOIR REACH　 /　20 × 20</span><strong>สงครามกิลด์</strong></b>${dev?'<small style="margin-left:6px;color:#c6d5fa">UI r10</small>':''}
           <div style="font-size:11px;color:#b8c7e4">${st && st.season ? `ซีซัน: ${esc(st.season.title)} (${esc(st.season.phase)})` : 'พร้อมระบบจำลอง 40 ฮีโร่ · สภาพอากาศ 6 โซนตามพิกัดโลก · 26 คำสั่งมาสเตอร์'}</div>
         </div>
-        <button class="btn s" onclick="window.GWAR.reload()">🔄 รีเฟรช</button>
+        <button class="btn s" onclick="window.GWAR.reload()">${choirIcon('reload')} รีเฟรช</button>
       </div>
       ${ST.statusError?`<div class="gw-card" style="color:#ffb4b4">เชื่อมต่อสถานะสงครามกิลด์ไม่ได้ (${esc(ST.statusError)}) กรุณากดรีเฟรช</div>`:''}
       <div class="gw-tabs">
-        <button class="gw-tab ${ST.tab === 'reg' ? 'on' : ''}" onclick="window.GWAR.setTab('reg')">📋 ลงทะเบียน</button>
-        <button class="gw-tab ${ST.tab === 'strat' ? 'on' : ''}" onclick="window.GWAR.setTab('strat')">🗺️ กลยุทธ์</button>
-        <button class="gw-tab ${ST.tab === 'war' ? 'on' : ''}" onclick="window.GWAR.setTab('war')">⚔️ สมรภูมิ</button>
-        <button class="gw-tab ${ST.tab === 'report' ? 'on' : ''}" onclick="window.GWAR.setTab('report')">🏆 รายงานผล</button>
-        ${dev ? `<button class="gw-tab ${ST.tab === 'admin' ? 'on' : ''}" onclick="window.GWAR.setTab('admin')">🔐 DEV</button>` : ''}
+        <button class="gw-tab ${ST.tab === 'reg' ? 'on' : ''}" onclick="window.GWAR.setTab('reg')">${choirIcon('roster')} ลงทะเบียน</button>
+        <button class="gw-tab ${ST.tab === 'strat' ? 'on' : ''}" onclick="window.GWAR.setTab('strat')">${choirIcon('plan')} กลยุทธ์</button>
+        <button class="gw-tab ${ST.tab === 'war' ? 'on' : ''}" onclick="window.GWAR.setTab('war')">${choirIcon('offense')} สมรภูมิ</button>
+        <button class="gw-tab ${ST.tab === 'report' ? 'on' : ''}" onclick="window.GWAR.setTab('report')">${choirIcon('cup')} รายงานผล</button>
+        ${dev ? `<button class="gw-tab ${ST.tab === 'admin' ? 'on' : ''}" onclick="window.GWAR.setTab('admin')">${choirIcon('defense')} DEV</button>` : ''}
       </div>
       ${!locked?scheduleCard10(st):''}
       ${body}
     </div>`;
   }
+
 
   async function parityCheck(){
     if(!isDev())return;
@@ -2021,7 +1748,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
 
   // Export Public API (compatible with both window.GWAR.renderGuildTab() and window.GW)
   const GW_API = {
-    VERSION: '2.92.00-r10',
+    VERSION: '2.92.05-choir',
     renderView,
     renderGuildTab: renderView,
     reload: loadStatus,
