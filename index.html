@@ -138,7 +138,7 @@ function ellipsis(t){const a=graphemes(t);a.pop();return a.join('')+'…'}
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis});
 });
 
-</script><meta name="game-ver" content="2.92.01"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29201")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><script src="twimg.js?v=fa27f77045c7"></script>
+</script><meta name="game-ver" content="2.92.02"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29202")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><script src="twimg.js?v=fa27f77045c7"></script>
 <script>window.TWI=window.TWI||{}</script>
 <script>(function(){var off=false;try{var q=new URLSearchParams(location.search).get('errbox');if(q==='0')localStorage.setItem('errbox_off','1');if(q==='1')localStorage.removeItem('errbox_off');off=localStorage.getItem('errbox_off')==='1'}catch(e){}if(off)return;var n=0;function show(m){try{if(n++>2)return;var d=document.getElementById('errbox13');if(!d){d=document.createElement('div');d.id='errbox13';d.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;background:#2a0a10;color:#ffd0d0;font:12px/1.4 monospace;padding:8px 10px;border:1px solid #ff6a6a;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent+=(d.textContent?'\n':'')+'⚠️ '+String(m).slice(0,400)+(window.GAME_VER?' · v'+window.GAME_VER:'')}catch(e){}}window.addEventListener('error',function(e){if(performance.now()>45000)return;var m=(e&&e.message)||'error';if(e&&e.filename)m+=' @'+(e.lineno||0)+':'+(e.colno||0);if(e&&e.error&&e.error.stack)m+='\n'+String(e.error.stack).split('\n').slice(0,3).join('\n');if(/Script error|ResizeObserver/i.test(m))return;show(m)});setTimeout(function(){try{if(window.__INJERR)show('inject: '+window.__INJERR.join(' | '))}catch(e){}},4000)})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a080b"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAIS0lEQVR4nFWWa4xdVRXH//+1z+vec+dOZ6ad6WOGoYK1tBSaNi0CVUAMBBAQMEogigqJIsEYlE9+QBM/Ek1M4JMJRqIREI1RRCxqIFChNPTFsy3QlpZ22pk7d+7zvPZefjh3xnp2crJPztl7rf9aZ639YyWMicEYXKCqkgQAgMBgrhBDKp1zSpTfONXyM4VCAUBVFbp0FygG+5fvVMuVBIUE4FEMICDJTjtLswIiBHwKAcGSHwSh0P/5CgpFRKR8FooRI5TSX0MK4FMyoKWaqxZ5ceNN66am6kWa56otdTloSJ8iKJdRKOWm5Z4APKCckktBAQxFwC7UObvJC9cYs96PNtJ8+ZtXHXj2rXdmDx8JcTjLjhb5OzYLxISkVZXFiKkOdCiUtUp9yVqp15Ap4KtuFn97tXapF/gi+7L+wSRFUaiyFscXethoorrv/7vTfCHtHSqyQIyn6oiBjXKoMo6GlhRgMSYT0DvC4cur3uFu9ud+5+LJyRcbjSNJUqPxguzmrZue233IK9JtfnhLZWjM+G/myTOd5ikiWLRRZpjg/ynwKSlwHvC9eNlEGCZ3X/Hkrn3/eu3weFRdw6CibEil8KNpe2Y2l/dtf8voaOyQtprfGRk/m/Yf7zSPn2tDVaGDHCz5vkrx4NBIN7F/XZv+9Ns3n9Ai2nd0wkSHjJ80Ol+589HZIn3p6R+cP77yUhfOdXq78qRFzDRO3xfUH4hHftFtnCYDVZAOIOgJhYChAKC6O+JlPvik6+zfnXv3/Ch+r1eT+m7h2Z5s3nLP5Z+/deZouuu8Fw80d1cNJuA9GI/8YWH+YJY/N5rcmcd31kZ/2WmAhGqZZFmsI+2q7vDCbUH10dbc+043D4UXvKvvSfA3ZxtJMFyZuP/uR0LfJ7zbtv0kMiOFiw86uytzD1103r23XTS8fuhXaevKqHZNEPVUBYPCk8WUM1b9an3skNqxkdFVqncE8auB25O5cYTD4cS37vpZtRJkmVPYKKhfv+2RyIytMPFLrYVd0+FDt2/dtfOT/Zl9vjN3U6U+BDiirFMh4JF91S1BuNLzf9OaC0VuqAz90+av9LrDUlgbffEL91592efSVIxImvW6SePC1Vesm/5SJ81W1Wu/feHw/d999oaRZYHwT732ELnVD3sKUQjpCWihPrAlrO7vLJxWO9eY21EbOVtkK8U4ZybHt3H+00//+jVQALz90c52MmPEy22+LJxK7YdTQTgn2EozCl47ef7ZTndTEL2apySh6jkoIT7cRi98PukkLtggzi/y9bb4mFKIzM4dfK3/u/OHd+S270sE62d51zfVZvpxHUUMz9fueIGaL5PgzsZs2+Gm6pCvTbcYIhIg2C2KZXHl4a9dNB4FL6u+DTjKGUUULk+KU85kYVjxgoCEiGdR0HVTUztN6TB4G/qGyHIvONbvOiJTtRx0QRk0WSD2/dlO9/EXDta98GNbzAKqWqWxaq2b76RnBJ6qA5SUzHZ9RtTeWmUPXKB8VGSe8eBIwBAR4EoDZQV4IrHnO8X8nPWsA+EDM0SBgcwTrZetWgIAndo0nzNSGNZOkgkcoQR9keWjxkF9ZV2pAAGx6gCk1s5liZDWaMPZaeMVAh8sNFPXWy6xtXm/mCcNwdym1MJQUtfKNRVYC06K1yn6919/8Xgtblk7w7IUIAQV8IiKiABTlVpS5FPGa7ezLLcUUdfwtAekzf6HhgHA1C5EpqJgrjkBoZ+ru8APksw9+tS7891+zTPeYucXhRowAfan/R1h5brRsffgqlnx9Vs3TE7V0jSJYBuuS+SN5AOnVqHO9h0yT7WqPQuX2GzEeCspB1wRSLrZeO/kaY7FJBMEXAa8lacrjLfzxPGG06bLfnzX9ul1y/s5RLvKKDbDYXbsbPJBZttOFyKadnGStmnzItd0ypmZItswOraa5pJ4eG/Wz0CqghAHdYoK+GaetlRvrcQ53N/b6RP3/bHxyikT2kTZzw/BdftkNz2Zu54RT/ITkWtEhd26feqxh+++puL/I+kUqt+oL58p8j1ZEpOOUIUAsFCfXIA+12vdODS2yTNX37DqeS+/sRLfFsWjtr+gOpMfsmJOtf5zqr3b6sIxt5Co1Jn+8JotW6+86o1JOe50ttlYJ+bp1lyPJOAUCuVQZVhIIQXM1H2/NrpW5Pd+95VmfgHk+jA6S75Z5E2YwlmBKEAFxYyIbgGMS5sb63/ZNXNJLXiguuyIKx7rNn2KU3VQAKxXl5V/tyFycEL1odpokrsnkoUcZD/dJEE9inb3umpChQNpAqNJvj0Kuv10r+afmhqaTYvrsmh16P+8PX+a8FWVUIVTx6HKcHmiETREBq4Fr/SiWLzPjo2tun1d80Qrne2v2LS8dazpZyz62dwH86u2r2k1k6HPjPkLaed4+6MDp15NGmesfUOcryixzKojKAotu4VCncKHngD2JN1mlrd9h4udP83pbcNH5mdf33di8pbRYy7pGBevD1esq0QbXD4NN8FWns84C0UElr6XOKdQTxfZj6SDihJ0FeMV1s3nvb1PHTy6p33ZtSuGI64e5+svvdvvJ+1mttD/pDOff/JM7/De1so11ZbLPQePtOp08SwbgEUcDZ3LpgAMuMFixHix5yXOVSFt2ryKwJF9eB6DArMVF+QIc0ZGMl+9BCeLlORBGeS29Ns6y2pYG+TgHDoyYBmxUpooxNHBiRGnCpJWQVgqSDiFwAMd1J7Dws65Abaoqogs4RhJCxVSFrlWCBUViqoKqVD6LIuIoBoAKHSJt125J0koPKeOpHW2VACiPCDsIsETKKACDmiQS1SoCghgoRhwHJwbMN2Sjv8C4yHUda2S7LIAAAAASUVORK5CYII="><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Summoner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="application-name" content="Summoner"><title>Survival Summoner: Pick Up!</title><script src="config.js"></script><script src="sb-shim.js?v=29201-online1"></script><script>/* PWR_OPT: พักลูป UI/เสียง (<=10วิ) และ AudioContext อัตโนมัติเมื่อพับจอ ลดอาการมือถือร้อน/แบตไหล/กระตุกบน iOS Safari · ปิด ?pwropt=0 */(function(){try{if(new URLSearchParams(location.search).get("pwropt")==="0")return}catch(e){}var _si=window.setInterval;window.setInterval=function(fn,ms){var args=Array.prototype.slice.call(arguments,2),d=+ms||0;if(typeof fn==="function"&&d>0&&d<=10000){return _si.call(window,function(){if(document.visibilityState==="hidden")return;return fn.apply(this,args)},ms)}return _si.apply(window,arguments)};document.addEventListener("visibilitychange",function(){try{var h=document.visibilityState==="hidden",acs=[window.AC,window.AU&&window.AU.ac];for(var i=0;i<acs.length;i++){var a=acs[i];if(!a||typeof a.suspend!=="function")continue;if(h&&a.state==="running")a.suspend().catch(function(){});else if(!h&&a.state==="suspended")a.resume().catch(function(){})}}catch(e){}})})();</script><script>
 window.IS_STAFF_UID=function(u){return !!u&&((!!window.GAME_OWNER_UID&&u===window.GAME_OWNER_UID)||(Array.isArray(window.GAME_ADMIN_UIDS)&&window.GAME_ADMIN_UIDS.includes(u)))};
@@ -2060,7 +2060,7 @@ const cost=k=>{const lv=S.b[k],e=Math.min(lv,10),x=Math.max(0,Math.min(lv,20)-10
 const freeGear=h=>S.inv.forEach(i=>{if(i.by===h.id){i.by=null;if(i.c63&&i.c63.locked)i.c63.locked=0}});
 const kill=(h,cause)=>{try{window.HSTORY&&HSTORY.onDeath(h,cause)}catch(e){}try{window.TOMB&&TOMB.add(h,cause)}catch(e){}deathNote(h,cause);if(cause==='fled')fledAdd(h);freeGear(h);S.h=S.h.filter(x=>x!==h);S.dead++;S.gs.ld=S.time;delete Wk[h.id];if(cause!=='fled'){const g=JSON.parse(JSON.stringify(h));g.job=null;g.bx=true;g.pc=0;g.eqp={w:null,a:null,c:null};g.dt=S.time;S.grave.unshift(g);S.grave.length=Math.min(S.grave.length,60)}};
 const L=(h,d)=>{h.loy=Math.max(0,Math.min(100,h.loy+d))},spread=(d,ex)=>act().forEach(h=>{if(h!==ex)L(h,d)});
-const toBox=h=>{h.bx=true;h.job=null;h.pc=0},sacG=h=>Math.round(3*2**h.r),sacL=d=>Math.round(d*(1-Math.min(.75,.03*(S.b.altar||0)))*10)/10,sacBk=h=>{try{const lv=S.b.altar||0,c=Math.min(.6,.02*lv),K=(h.sks||[]).filter(s=>s&&s.n);if(!lv||!K.length||Math.random()>=c)return'';const sk=JSON.parse(JSON.stringify(K[Math.random()*K.length|0]));sk.eq=false;addItem({id:S.iid++,k:'b',sk});return ` · 📕 แท่นบูชาคืนคัมภีร์ “${sk.n}” ของ ${h.n}`}catch(e){return''}},nm=h=>`${h.n} (${R[h.r]} · ${TN[h.tr]})`;
+const toBox=h=>{h.bx=true;h.job=null;h.pc=0},sacG=h=>Math.round(3*2**h.r),sacL=d=>Math.round(d*(1-Math.min(.75,.03*(S.b.altar||0)))*10)/10,sacBk=h=>{try{const lv=S.b.altar||0,c=Math.min(.6,.02*lv),K=(h.sks||[]).filter(s=>s&&s.n);if(!lv||!K.length||Math.random()>=c)return'';const sk=JSON.parse(JSON.stringify(K[Math.random()*K.length|0]));sk.eq=false;addItem({id:S.iid++,k:'b',sk});return ` · 📕 แท่นบูชาคืนคัมภีร์ “${SSUTF8.skillName(sk)}” ของ ${h.n}`}catch(e){return''}},nm=h=>`${h.n} (${R[h.r]} · ${TN[h.tr]})`;
 const add=(k,v)=>{if(window.M51_ADD&&M51_ADD(k,v))return;S[k]=Math.max(0,S[k]+v);if(k==='gems'&&v&&scr==='game'){clearTimeout(add._gt);add._gt=setTimeout(()=>{try{if(window.ACC&&ACC.soon)ACC.soon()}catch(e){}},120)}};
 function gain(o){const p=[];for(const k in o){const v=Math.round(o[k]);if(!v)continue;add(k,v);p.push((v>0?'+':'')+v+RI[k])}return p.join(' ')}
 const afford=c=>{if(!c)return true;if(window.m52_cost)c=m52_cost(c);const M=S.mats||{};return Object.keys(c).every(k=>window.PXMAT&&PXMAT.MATS[k]?(M[k]||0)>=c[k]:S[k]>=c[k])},ctx=c=>c?' ('+(window.m52_ctx?m52_ctx(c):Object.keys(c).map(k=>'-'+c[k]+RI[k]).join(' '))+')':'';
@@ -2168,13 +2168,13 @@ addSts(h,'sick',1.5);return{ti:'🤒 โรคระบาด',tx:`${nm(h)} ป�
 {k:'merchant',w:(A,w,nt)=>nt?.4:1.5,f:()=>({ti:'🧳 พ่อค้าเร่',tx:rnd(['พ่อค้าเร่ลากเกวียนมาถึงประตูล็อบบี้ เสนอขายสินค้าหายาก','กองคาราวานแวะพักและขอทำการค้า']),hs:[],ch:[
 ['ซื้อแร่เหล็กและถ่าน',()=>gain({ore:25}),{gold:80}],['ซื้อไม้ หนัง และผ้า',()=>gain({mat:10}),{gems:40}],['ซื้อน้ำ 60💧',()=>gain({water:60}),{gold:40}],
 ['ซื้อคัมภีร์สกิลสุ่ม',()=>{const b=addBook(1);return `ได้ 📕 คัมภีร์ [${SG[b.sk.g]}] ${SSUTF8.skillName(b.sk)}`},{gems:80}],
-['ซื้ออาวุธสุ่ม',()=>{const it=addItem(tItem('w',TWQ(),'n'));return `ได้ ${iIcon(it)} ${it.n} [${SG[it.g]}]`},{gold:150}],['ซื้อชุดยา (ยาล้างพิษ ×1 · ยารักษาแผล ×2 · ยาแก้ไข้ ×2)',()=>{addPot('cure');addPot('bandage',2);addPot('medicine',2);return 'ได้ชุดยาครบ ดูได้ในคลังไอเท็ม'},{gold:140}],['ซื้อน้ำมนต์ ×2 และยาพลังเทพ ×1',()=>{addPot('holy',2);addPot('might');return 'ได้น้ำมนต์และยาพลังเทพ'},{gems:45}],
+['ซื้ออาวุธสุ่ม',()=>{const it=addItem(tItem('w',TWQ(),'n'));return `ได้ ${iIcon(it)} ${SSUTF8.itemName(it)} [${SG[it.g]}]`},{gold:150}],['ซื้อชุดยา (ยาล้างพิษ ×1 · ยารักษาแผล ×2 · ยาแก้ไข้ ×2)',()=>{addPot('cure');addPot('bandage',2);addPot('medicine',2);return 'ได้ชุดยาครบ ดูได้ในคลังไอเท็ม'},{gold:140}],['ซื้อน้ำมนต์ ×2 และยาพลังเทพ ×1',()=>{addPot('holy',2);addPot('might');return 'ได้น้ำมนต์และยาพลังเทพ'},{gems:45}],
 ['ขายอาหาร',()=>gain({gold:70}),{food:50}],
 ['ปล้นพ่อค้า ☠️',()=>{if(Math.random()<.6){spread(-3);return `ปล้นสำเร็จ ${gain({gold:120,ore:15})} แต่ฮีโร่บางคนรังเกียจ`}const v=rnd(act());if(v){kill(v);return `ทหารคุ้มกันสู้กลับ ${v.n} ตายถาวร`}return 'ปล้นไม่สำเร็จ'}],
 ['ไล่ไป',()=>'พ่อค้าจากไปเงียบๆ']]})},
 {k:'monster',w:(A,w,nt)=>(nt?2.5:.5)*(S.wx==='blood'?3:1),f:A=>{const mo=rnd(['ฝูงหมาป่าเงา','กอบลินลอบโจมตี','โกเล็มหินหลงทาง','วิญญาณร้ายจากหอคอย','แมงมุมยักษ์']),mp=Math.round(en(Math.max(3,TWQ()))*.6),s=team()[0];
 return{ti:'🐺 มอนสเตอร์บุก',tx:`${mo}บุกเข้ามาในล็อบบี้! (พลังประมาณ ⚔️${mp})`,hs:[s],ch:[
-[`ส่ง ${s.n} ออกไปสู้ (⚔️${tpw(s)})`,()=>{if(((window.STBX&&window.DGST&&DGST.on)?STBX.eff([s],mp)*fg(s)/Math.max(1,tpw(s)):fg(s))>=mp){L(s,10);gainXp(s,XPd());s.st.mon++;spread(3,s);let x='';if(Math.random()<.3){const it=addItem(tItem(rnd(['w','a','c']),TWQ(),'n'));x=` และได้ ${it.n} [${SG[it.g]}]`}return `${s.n} ปราบได้ ${gain({gold:60,mat:3})}${x}`}if(Math.random()<.45){kill(s);return `${s.n} ต้านไม่ไหวและเสียชีวิต`}L(s,-10);addSts(s,'injured',1.5);return `${s.n} บาดเจ็บสาหัส ${gain({food:-40})}`}],
+[`ส่ง ${s.n} ออกไปสู้ (⚔️${tpw(s)})`,()=>{if(((window.STBX&&window.DGST&&DGST.on)?STBX.eff([s],mp)*fg(s)/Math.max(1,tpw(s)):fg(s))>=mp){L(s,10);gainXp(s,XPd());s.st.mon++;spread(3,s);let x='';if(Math.random()<.3){const it=addItem(tItem(rnd(['w','a','c']),TWQ(),'n'));x=` และได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}return `${s.n} ปราบได้ ${gain({gold:60,mat:3})}${x}`}if(Math.random()<.45){kill(s);return `${s.n} ต้านไม่ไหวและเสียชีวิต`}L(s,-10);addSts(s,'injured',1.5);return `${s.n} บาดเจ็บสาหัส ${gain({food:-40})}`}],
 ['ให้ทุกคนช่วยกันสู้',()=>{const p=((window.STBX&&window.DGST&&DGST.on)?STBX.eff(act(),mp):act().reduce((t,h)=>t+tpw(h),0))*.6;if(p>=mp){spread(4);return `ทุกคนร่วมมือกันขับไล่ได้ ${gain({gold:40})}`}const v=rnd(act());kill(v);spread(-3);return `ขับไล่ได้ แต่ ${v.n} เสียชีวิต`}],
 ['สร้างแนวป้องกันเร่งด่วน',()=>'แนวป้องกันกันมอนสเตอร์ไว้ได้',{ore:25}],
 ['ซ่อนตัวและทิ้งเสบียงล่อ',()=>{spread(-3);return `มอนสเตอร์กินเสบียงแล้วจากไป ${gain({food:-40,water:-20})}`}],
@@ -2197,7 +2197,7 @@ return{ti:'🗣️ ข่าวลือ',tx:'มีข่าวลือว่�
 return{ti:'💰 เรียกร้องค่าตอบแทน',tx:`${nm(h)} เรียกร้องส่วนแบ่งมากกว่าคนอื่น อ้างว่าตนมีประโยชน์ที่สุด`,hs:[h],ch:[
 ['จ่ายตามที่ขอ',()=>{L(h,18);spread(-2,h);return `${h.n} พอใจ แต่คนอื่นอิจฉา`},{gold:60}],
 ['จ่ายครึ่งเดียว',()=>{L(h,4);return `${h.n} ยอมรับอย่างไม่เต็มใจ`},{gold:30}],
-['มอบอุปกรณ์ให้แทน',()=>{const it=S.inv.find(i=>i.k!=='b'&&i.by==null);if(!it)return 'คลังไม่มีอุปกรณ์ว่าง';equip(h.id,it.k,it.id);L(h,14);return `${h.n} ได้รับ ${it.n} และพอใจ`}],
+['มอบอุปกรณ์ให้แทน',()=>{const it=S.inv.find(i=>i.k!=='b'&&i.by==null);if(!it)return 'คลังไม่มีอุปกรณ์ว่าง';equip(h.id,it.k,it.id);L(h,14);return `${h.n} ได้รับ ${SSUTF8.itemName(it)} และพอใจ`}],
 ['แต่งตั้งเป็นหัวหน้างาน',()=>{L(h,10);gainXp(h,XPd());spread(-3,h);return `${h.n} ได้อำนาจ คนอื่นไม่ค่อยพอใจ`}],
 ['ปฏิเสธ',()=>{L(h,-12);return `${h.n} ไม่พอใจอย่างมาก`}],
 ['ข่มขู่ว่าจะสังเวย',()=>{L(h,-20);spread(-2,h);return `${h.n} เงียบลง แต่ความแค้นก่อตัว`}]]}}},
@@ -2215,7 +2215,7 @@ return{ti:'🎓 ขอฝึกพิเศษ',tx:`${nm(h)} ขอฝึกฝ�
 ['ปฏิเสธ',()=>{L(h,-6);return `${h.n} ผิดหวัง`}]]}}},
 {k:'treasure',w:A=>A.some(h=>h.job==='smith'||h.job==='store')?1:.3,f:A=>{const c=A.filter(h=>h.job),h=c.length?rnd(c):rnd(A);
 return{ti:'💎 ค้นพบสมบัติ',tx:`${nm(h)} ขุดพบหีบสมบัติเก่าใต้ล็อบบี้ระหว่างทำงาน`,hs:[h],ch:[
-['ขุดลึกลงไปอีก',()=>{if(Math.random()<.2){L(h,-15);return `ดินถล่ม! ${h.n} บาดเจ็บ ได้เพียง ${gain({ore:10})}`}let x='';if(Math.random()<.35){const it=addItem(tItem(rnd(['w','a','c']),TWQ(),'n'));x=` + ${it.n} [${SG[it.g]}]`}return gain({ore:30,mat:4,gems:15})+x}],
+['ขุดลึกลงไปอีก',()=>{if(Math.random()<.2){L(h,-15);return `ดินถล่ม! ${h.n} บาดเจ็บ ได้เพียง ${gain({ore:10})}`}let x='';if(Math.random()<.35){const it=addItem(tItem(rnd(['w','a','c']),TWQ(),'n'));x=` + ${SSUTF8.itemName(it)} [${SG[it.g]}]`}return gain({ore:30,mat:4,gems:15})+x}],
 ['แบ่งให้ทุกคน',()=>{spread(5);return `${gain({gold:40})} ทุกคนดีใจ`}],['ให้รางวัลผู้ค้นพบ',()=>{L(h,15);return `${gain({gold:50,gems:10})} ${h.n} ภูมิใจ`}],
 ['เก็บไว้ทั้งหมด',()=>{L(h,-8);return gain({gold:90,gems:20})}],['ปิดตายไว้ อาจเป็นกับดัก',()=>'ไม่มีอะไรเกิดขึ้น']]}}},
 {k:'vision',w:A=>A.some(x=>!x.vis)?(W().myst?3:.3):0,f:A=>{const h=rnd(A.filter(x=>!x.vis)||A);
@@ -2240,7 +2240,7 @@ return{ti:'🔥 ไฟไหม้',tx:`เกิดไฟไหม้ที่$
 return{ti:'🧙 ผู้ลี้ภัยต่างโลก',tx:`ฮีโร่ไร้สังกัดคนหนึ่ง (ดูเหมือนระดับ ${R[r]}, นิสัย${TR[tr][0]}) ขอเข้าร่วมล็อบบี้`,hs:[],ch:[
 ['รับเข้าคลังฮีโร่',()=>{const h=nh(r);return `${h.n} เข้าร่วม (${SN[h.sk]} ${GR[h.sg]})`},null,canBox],
 ['ทดสอบฝีมือก่อน',()=>{if(Math.random()<.5){const h=nh(Math.min(2,r+1));return `${h.n} ผ่านการทดสอบอย่างยอดเยี่ยม! ได้ระดับ ${R[h.r]}`}return 'ผู้ลี้ภัยไม่ผ่านการทดสอบและจากไป'},null,canBox],
-['ยึดอาวุธแล้วไล่ไป',()=>{const it=addItem(tItem('w',TWQ(),'n'));spread(-2);return `ได้ ${it.n} [${SG[it.g]}]`}],
+['ยึดอาวุธแล้วไล่ไป',()=>{const it=addItem(tItem('w',TWQ(),'n'));spread(-2);return `ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}],
 ['จับมาสังเวย ☠️',()=>{spread(-3);return `ผู้ลี้ภัยถูกสังเวย ${gain({gems:3*2**r})}`}],['ปฏิเสธ',()=>'ผู้ลี้ภัยเดินจากไปในความมืด']]}}},
 {k:'gamble',w:()=>S.b.inn?1:0,f:A=>{const h=rnd(A);
 return{ti:'🎲 บ่อนพนันในโรงเตี๊ยม',tx:`${nm(h)} ตั้งวงพนันในโรงเตี๊ยม ฮีโร่หลายคนเริ่มเดิมพันเสบียง`,hs:[h],ch:[
@@ -2270,11 +2270,11 @@ addSts(h,'fear',.5);return{ti:'😱 ฝันร้ายหมู่',tx:`${nm(
 ['สัญญาว่าจะไม่สังเวยเขา',()=>{L(h,20);spread(-2,h);return `${h.n} โล่งใจ แต่คนอื่นสงสัยว่าทำไมเป็นเขา`}],['สั่งให้เงียบ',()=>{L(h,-8);spread(-3,h);return 'ความกลัวยังคงอยู่'}]]}}},
 {k:'scout',w:A=>A.some(h=>h.sk==='scout')?1.3:0,f:A=>{const h=rnd(A.filter(h=>h.sk==='scout')),b=GA[h.sg];
 return{ti:'🏹 ออกสำรวจ',tx:`${nm(h)} (นักสำรวจ ${GR[h.sg]}) เสนอออกสำรวจรอบล็อบบี้`,hs:[h],ch:[
-['สำรวจใกล้ๆ',()=>gain({food:30*b,water:20*b})],['สำรวจซากปรักหักพัง',()=>{if(Math.random()<.15/b){kill(h);return `${h.n} ไม่กลับมา…`}let x='';if(Math.random()<.3){const it=addItem(tItem(rnd(['w','a','c']),TWQ(),'n'));x=` + ${it.n}`}return gain({ore:20*b,mat:3*b})+x}],
-['บุกรังมอนสเตอร์',()=>{if(Math.random()<.35/b){kill(h);return `${h.n} ถูกฆ่าในรังมอนสเตอร์`}if(Math.random()<.4){const bk=addBook(h.sg);return `${gain({gems:20*b})} + 📕 ${bk.sk.n}`}return gain({gems:30*b,mat:5*b})}],
+['สำรวจใกล้ๆ',()=>gain({food:30*b,water:20*b})],['สำรวจซากปรักหักพัง',()=>{if(Math.random()<.15/b){kill(h);return `${h.n} ไม่กลับมา…`}let x='';if(Math.random()<.3){const it=addItem(tItem(rnd(['w','a','c']),TWQ(),'n'));x=` + ${SSUTF8.itemName(it)}`}return gain({ore:20*b,mat:3*b})+x}],
+['บุกรังมอนสเตอร์',()=>{if(Math.random()<.35/b){kill(h);return `${h.n} ถูกฆ่าในรังมอนสเตอร์`}if(Math.random()<.4){const bk=addBook(h.sg);return `${gain({gems:20*b})} + 📕 ${SSUTF8.skillName(bk.sk)}`}return gain({gems:30*b,mat:5*b})}],
 ['ไม่ต้องไป',()=>{L(h,-3);return `${h.n} ผิดหวังเล็กน้อย`}]]}}},
 {k:'meteor',w:()=>S.wx==='meteor'?4:0,f:()=>({ti:'🌠 อุกกาบาตตก',tx:'อุกกาบาตลูกเล็กตกลงข้างล็อบบี้ เปล่งแสงประหลาด',hs:[],ch:[
-['ส่งคนไปเก็บ',()=>gain({mat:12,ore:15})],['ให้ช่างตีเหล็กหลอมเป็นอาวุธ',()=>{const s=act().find(h=>h.sk==='smith');const it=addItem(genItem('w',3+(s?Math.floor(s.sg/2):0)));return `หลอมได้ ${it.n} [${SG[it.g]}]`}],
+['ส่งคนไปเก็บ',()=>gain({mat:12,ore:15})],['ให้ช่างตีเหล็กหลอมเป็นอาวุธ',()=>{const s=act().find(h=>h.sk==='smith');const it=addItem(genItem('w',3+(s?Math.floor(s.sg/2):0)));return `หลอมได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}],
 ['บูชาเป็นของศักดิ์สิทธิ์',()=>{spread(6);return 'ฮีโร่ทุกคนรู้สึกได้รับพร'}],['อย่าเข้าใกล้',()=>'อุกกาบาตค่อยๆ ดับแสงลง']]})},
 {k:'beg',w:A=>A.some(h=>!h.job||(h.sk!==h.job&&h.job!=='train'))?1.5:0,f:A=>{const h=rnd(A.filter(h=>!h.job||(h.sk!==h.job&&h.job!=='train')));
 return{ti:'🙏 ขอโอกาสพิสูจน์ตัวเอง',tx:`${nm(h)} ซึ่ง${h.job?'ทำงานที่ไม่ถนัด':'ไม่มีงานทำ'} คุกเข่าขอร้องไม่ให้ถูกสังเวย`,hs:[h],ch:[
@@ -2339,7 +2339,7 @@ function usePot(k,hid){const h=S.h.find(x=>x.id===hid);if(!h||!(S.pot[k]>0))retu
 if(k==='wine'){L(h,30);m=`${h.n} ดื่มไวน์ ความภักดี +30`}else if(k==='elixir'){h.elx=(h.elx||0)+1;m=`${h.n} แข็งแกร่งขึ้น 6%`}else if(k==='stone'){if(h.sg>=6)return toast('ความสามารถสูงสุดแล้ว');h.sg++;m=`ความสามารถงานของ ${h.n} เป็น ${GR[h.sg]}`}else if(k==='whet'){if(h.wg>=6)return toast('ถนัดอาวุธสูงสุดแล้ว');h.wg++;m=`${h.n} ถนัด${WT[h.wp][0]} ${GR[h.wg]}`}else if(PFX[k]){m=usePotFx(k,h);if(!m)return}else return;
 S.pot[k]--;toast(m);log(`${POT[k][0]} ${m}`);save();refresh()}
 function craft(k){if(!S.b.smith)return;const lv=S.b.smith,c={ore:20+10*lv,mat:2+lv};if(!afford(c))return toast('ทรัพยากรไม่พอ');for(const x in c)add(x,-c[x]);const sm=act().filter(h=>h.job==='smith'&&h.sk==='smith').reduce((a,h)=>Math.max(a,h.sg),0);
-const it=addItem(genItem(k,Math.floor(lv/2)+Math.floor(sm/2)+Math.round(window.HTAL?HTAL.smithFx().smith*2:0),k==='w'?($('cw')?$('cw').value:null)||null:null));lastCraft=it.id;S.gs.craft++;log(`⚒️ ตีได้ ${it.n} [${SG[it.g]}]`);if(it.g>=5)toast(`⚒️ ตีได้ของดี! ${it.n} [${SG[it.g]}]`);save();refresh()}
+const it=addItem(genItem(k,Math.floor(lv/2)+Math.floor(sm/2)+Math.round(window.HTAL?HTAL.smithFx().smith*2:0),k==='w'?($('cw')?$('cw').value:null)||null:null));lastCraft=it.id;S.gs.craft++;log(`⚒️ ตีได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`);if(it.g>=5)toast(`⚒️ ตีได้ของดี! ${SSUTF8.itemName(it)} [${SG[it.g]}]`);save();refresh()}
 function sacCalc(){const t=S.h.find(h=>h.id===sel.t);if(!t||t.r>=R.length-1)return null;const f=S.h.filter(h=>sel.f.includes(h.id)&&h!==t),v=f.reduce((s,h)=>s+2**h.r*(1+((h.lv||1)-1)/99),0),nx=t.r+1,mul=nx>=6?.25+.75*Math.min(1,t.o/6):1;return{t,f,nx,ready:(t.lv||1)>=LVMAX&&(t.star||1)>=5,p:Math.min(.95,Math.max(.03,(.85-.09*t.r)*mul+Math.min(.4,v/(3*2**(t.r+1)))+.03*(S.b.altar||0)+mtb('sac')/100)),d:t.r>=3?.25+.08*(t.r-3):0}}
 function tg(id){sel.f=sel.f.includes(id)?sel.f.filter(x=>x!==id):[...sel.f,id];refresh()}
 function doSac(){const c=sacCalc();if(!c||!c.f.length||!c.ready)return;if((window.w3Busy&&w3Busy(c.t))||c.f.some(h=>window.w3Busy&&w3Busy(h)))return toast('🌀 มีฮีโร่กำลังทำงานในมิติวาร์ป ใช้สังเวยไม่ได้');if(!sacArm){sacArm=1;refresh();return}sacArm=0;const t=c.t;c.f.forEach(freeGear);S.gs.sac+=c.f.length;S.h=S.h.filter(h=>!c.f.includes(h));sel.f=[];let m;
@@ -3031,8 +3031,8 @@ if(b.ph==='fight')tbStep(b,dt)}
 function endBattle(win){const b=B;if(!b||b.ph==='end')return;b.ph='end';b.endT=2.6;const ok=win&&!b.retreat;b.result=b.retreat?'retreat':ok?'win':'lose';
 if(b.mode==='tower'){if(b.retreat){log(`🏳️ ถอยทัพจากหอคอยชั้น ${b.f}`);auto=false}else if(ok)towerWin(b);else towerLose(b)}else if(b.onEnd)b.onEnd(ok,b);b.hs.forEach(u=>{if(u.ko&&b.mode!=='arena'&&S.h.includes(u.h))addSts(u.h,'injured',.6)});save();btUI();if(tab==='tower'||tab==='arena')refresh();if(WP.on)warpUI()}
 function towerWin(b){const f=b.f,tm=b.team,nw=f>TWQ();S.tower=Math.max(TWQ(),f);{const nu=Object.keys(UNL).filter(k=>nw&&UNL[k]===f&&!S.b[k]);if(nu.length){log(`🔓 ปลดล็อกการสร้าง ${nu.map(k=>BL[k][0]).join(', ')}`);setTimeout(()=>unlockPop(nu),2800)}}tm.forEach(h=>h.st.tw++);const sc=1+Math.max(0,...tm.map(h=>h.sk==='scout'?.08*(h.sg+1):0)),L2=b.loot*sc,bb=Math.floor(f/40)+twTier(f);let x='';
-if(Math.random()<.16*sc||f%10===0){const it=addItem(tItem(rnd(['w','a','c']),f,f%10?'n':'mini'));x+=` 🎁${it.n}[${SG[it.g]}]`}if(f%10===0){const bk=addBook(bb+1);x+=` 📕${bk.sk.n}[${SG[bk.sk.g]}]`}
-if(b.boss){tm.forEach(h=>addSts(h,'inspired',.5));const it=addItem(tItem(rnd(['w','a','c']),f,'boss'));addPot('ticket');x+=` 👑${it.n}[${SG[it.g]}]`;const nx=thFor(f+1);log(`👑 ปราบ${b.th[6][0]}! ${b.th[7][2]}`);toast(`👑 ปราบบอสชั้น ${f}! หอคอยเปลี่ยนเป็น ${nx[0]}`)}
+if(Math.random()<.16*sc||f%10===0){const it=addItem(tItem(rnd(['w','a','c']),f,f%10?'n':'mini'));x+=` 🎁${SSUTF8.itemName(it)}[${SG[it.g]}]`}if(f%10===0){const bk=addBook(bb+1);x+=` 📕${SSUTF8.skillName(bk.sk)}[${SG[bk.sk.g]}]`}
+if(b.boss){tm.forEach(h=>addSts(h,'inspired',.5));const it=addItem(tItem(rnd(['w','a','c']),f,'boss'));addPot('ticket');x+=` 👑${SSUTF8.itemName(it)}[${SG[it.g]}]`;const nx=thFor(f+1);log(`👑 ปราบ${b.th[6][0]}! ${b.th[7][2]}`);toast(`👑 ปราบบอสชั้น ${f}! หอคอยเปลี่ยนเป็น ${nx[0]}`)}
 if(Math.random()<.08||f%25===0){const p=rnd(['wine','ticket']);addPot(p);x+=` ${POT[p][0]}`}
 const g=gain({gold:10*f*L2,mat:(2+(f/5|0))*L2,ore:(3+(f/2|0))*L2});log(`🗼 ชั้น ${f} ผ่าน ${g}${x}`);btLine(`🏆 ผ่านชั้น ${f}! ${g}`);chkTitles()}
 function towerLose(b){const tm=b.team,md=tMods(tm),hl=Math.max(0,...tm.map(h=>h.sk==='healer'?h.sg+1:0));auto=false;
@@ -3043,7 +3043,7 @@ const dmgTeam=(b,p)=>b.hs.forEach(u=>{if(!u.ko){u.hp=Math.max(1,u.hp-u.mx*p);u.h
 function addWave(b){const th=b.th,e=en(b.f),n=2+(Math.random()*2|0),U=[];for(let i=0;i<n;i++)U.push(mkUnit(rnd(th[4]),'n',e*monB(b.f)*HPK/b.waves.length/n,e*monB(b.f)/ATKK/n));b.waves.splice(b.wi,0,U)}
 function skipWave(b){const i=b.waves.findIndex((w,k)=>k>=b.wi&&w.every(u=>u.kind==='n'));if(i<0)return false;b.waves.splice(i,1);return true}
 const TEV=[
-{ti:'ศพนักผจญภัย',tx:'ร่างไร้วิญญาณของฮีโร่ต่างโลกนอนอยู่กลางทาง มือยังกำถุงบางอย่างไว้แน่น',sf:2,ch:[['ค้นถุง',b=>{if(Math.random()<.65){const it=addItem(tItem(rnd(['w','a','c']),b.f,'n'));return `พบ ${it.n} [${SG[it.g]}]`}dmgTeam(b,.15);return 'กับดักระเบิด! ทีมบาดเจ็บ'}],['สวดส่งวิญญาณ',b=>{healTeam(b,.2);return 'วิญญาณขอบคุณ ทีมฟื้นพลัง 20%'}],['เดินผ่านไป',()=>'ทีมเดินผ่านไปอย่างเงียบงัน']]},
+{ti:'ศพนักผจญภัย',tx:'ร่างไร้วิญญาณของฮีโร่ต่างโลกนอนอยู่กลางทาง มือยังกำถุงบางอย่างไว้แน่น',sf:2,ch:[['ค้นถุง',b=>{if(Math.random()<.65){const it=addItem(tItem(rnd(['w','a','c']),b.f,'n'));return `พบ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}dmgTeam(b,.15);return 'กับดักระเบิด! ทีมบาดเจ็บ'}],['สวดส่งวิญญาณ',b=>{healTeam(b,.2);return 'วิญญาณขอบคุณ ทีมฟื้นพลัง 20%'}],['เดินผ่านไป',()=>'ทีมเดินผ่านไปอย่างเงียบงัน']]},
 {ti:'แท่นบูชาโลหิต',tx:'แท่นหินจารึกอักขระสีแดงกระซิบขอเลือดสด แลกกับพลัง',sf:2,ch:[['ถวายเลือด',b=>{dmgTeam(b,.2);b.buff+=.3;b.hs.forEach(u=>{if(Math.random()<.3)addSts(u.h,'cursed',1)});return 'ทีมเสียพลังชีวิต แต่พลังโจมตี +30% ทั้งชั้น'}],['ทุบแท่นบูชา',b=>{if(Math.random()<.5)return 'ได้ '+gain({gems:15+b.f});addWave(b);return 'คำสาปปลุกมอนสเตอร์เพิ่มอีก 1 เวฟ!'}],['ไม่สนใจ',()=>'แท่นบูชาเงียบลง']]},
 {ti:'เสียงร้องขอความช่วยเหลือ',tx:'ฮีโร่ไร้สังกัดถูกขังอยู่ในกรงเหล็กกลางหอคอย',sf:1,ch:[['ปล่อยตัว',b=>{if(Math.random()<.55&&canBox()){const h=mk(wpick([0,1,2],i=>[60,30,10][i]));h.bx=true;S.h.push(h);return `${h.n} [${R[h.r]}] ขอติดตามมาสเตอร์ (เข้าคลังฮีโร่)`}addWave(b);return 'เป็นกับดัก! มอนสเตอร์ซุ่มโจมตี'}],['ปล่อยไว้',()=>'เสียงร้องค่อยๆ เงียบหายไป']]},
 {ti:'ทางแยก',tx:'ทางเดินแยกเป็นสองสาย ทางซ้ายมืดสนิท ทางขวามีแสงทองรำไร',sf:0,ch:[['ทางซ้าย (ลัดผ่าน)',b=>skipWave(b)?'ทีมหลบเลี่ยงมอนสเตอร์ได้ 1 เวฟ':'ทางลัดพาวนกลับมาที่เดิม'],['ทางขวา (มอนสเตอร์เพิ่ม ของรางวัล +50%)',b=>{addWave(b);b.loot+=.5;return 'มอนสเตอร์มากขึ้น แต่ของรางวัล +50%'}]]},
@@ -3111,7 +3111,7 @@ function pvpEnd(win,rv,b){const P=rv.show||rv.P;if(win){let x='';{const h=rnd(rv
 else{const f=rv.huge?.4:.25,g=gain({gold:-S.gold*f,food:-S.food*f,water:-S.water*f,ore:-S.ore*f*.8});let x='';if(rv.huge&&b)b.hs.filter(u=>u.ko&&S.h.includes(u.h)&&Math.random()<.25).forEach(u=>{KCTX=`พ่ายแพ้ต่อทัพมหึมาของ${rv.name}`;kill(u.h);KCTX='';x+=` · ${u.h.n} ถูกสังหาร`});const m=`🌀 พ่ายแพ้ต่อ${rv.name} ถูกปล้น ${g}${x}`;log(m);toast(m);if(b)btLine(m)}chkTitles();save()}
 function startRaid(){const r=S.raid;if(!r)return;S.raid=null;const th=thFor(Math.max(1,TWQ())),P=r.pw*(1-.12*r.bar),W=[];for(let i=0;i<3;i++){const n=2+(Math.random()*3|0),U=[];for(let j=0;j<n;j++)U.push(mkUnit(rnd(th[4]),'n',P*HPK/3/n,P/ATKK/n));if(i===2&&TWQ()>=10)U.push(mkUnit(th[5],'mini',P*HPK/3*.8,P/ATKK*.6));W.push(U)}
 let def=dteam().filter(h=>!(window.w3Busy&&w3Busy(h)));if(def.length<5){const _ex=act().filter(h=>!def.includes(h)&&!(window.w3Busy&&w3Busy(h))).sort((a,b)=>tpw(b)-tpw(a));while(def.length<5&&_ex.length)def.push(_ex.shift())}if(r.f)npcApply(W.flat(),def,r.f*(1-.12*r.bar));if(!def.length){const g=gain({food:-S.food*.4,water:-S.water*.4,gold:-S.gold*.3});log(`🚨 ไม่มีใครป้องกัน! ${r.nm}ปล้นล็อบบี้ ${g}`);return}
-newBattle({mode:'raid',th:Object.assign([...LOBBY_TH],{}),waves:W,title:`ป้องกันล็อบบี้ · ${r.nm}`,team:def,onEnd:(win,b)=>{if(win){const g=gainOK({gold:EVG(P,.9),gems:Math.round((15+TWQ())/2),mat:2+Math.round(EVG(P,.9)/1000)});let x='';if(Math.random()<.5){const it=addItem(tItem(rnd(['w','a','c']),TWQ(),'mini'));x=` + ${it.n}`}const m=`🛡️ ป้องกันล็อบบี้สำเร็จ! ${g}${x}`;log(m);toast(m);btLine(m)}
+newBattle({mode:'raid',th:Object.assign([...LOBBY_TH],{}),waves:W,title:`ป้องกันล็อบบี้ · ${r.nm}`,team:def,onEnd:(win,b)=>{if(win){const g=gainOK({gold:EVG(P,.9),gems:Math.round((15+TWQ())/2),mat:2+Math.round(EVG(P,.9)/1000)});let x='';if(Math.random()<.5){const it=addItem(tItem(rnd(['w','a','c']),TWQ(),'mini'));x=` + ${SSUTF8.itemName(it)}`}const m=`🛡️ ป้องกันล็อบบี้สำเร็จ! ${g}${x}`;log(m);toast(m);btLine(m)}
 else{const g=gain({gold:-S.gold*.3,food:-S.food*.3,water:-S.water*.3});let x='';const ks=PJ.filter(k=>S.b[k]>1);if(ks.length&&Math.random()<.4){const k=rnd(ks);S.b[k]--;x=` · ${BL[k][0]}เสียหายเหลือ Lv${S.b[k]}`}KCTX=`ล็อบบี้แตกเพราะ${r.nm}`;b.team.filter(h=>S.h.includes(h)&&Math.random()<(r.huge?.25:.08)).forEach(h=>{kill(h);x+=` · ${h.n} เสียชีวิต`});KCTX='';const m=`🚨 ป้องกันล้มเหลว ${g}${x}`;log(m);toast(m);btLine(m)}save()}});btLine(`🚨 ${r.nm}บุกถึงล็อบบี้แล้ว! ทีมตั้งรับ ${def.length} คนออกป้องกัน`)}
 function raidBar(){if(!S.raid)return;if(!afford({ore:30,mat:3}))return toast('วัสดุไม่พอ');if(S.raid.bar>=3)return toast('สร้างเครื่องกีดขวางครบ 3 ชั้นแล้ว');add('ore',-30);add('mat',-3);S.raid.bar++;toast(`สร้างเครื่องกีดขวางแล้ว (${S.raid.bar}/3) ศัตรูอ่อนลง ${S.raid.bar*12}%`);raidUI()}
 function raidUI(){const el=$('raidb');if(!el)return;const r=S&&S.raid;document.body.classList.toggle('raidon',!!(r&&scr==='game'));if(!r||scr!=='game'){el.hidden=true;return}el.hidden=false;const m=Math.floor(r.left/60),s=String(r.left%60).padStart(2,'0');
@@ -3143,9 +3143,9 @@ function bmStock(heroSold){
  const L2=[];let id=1;
  const rollEqG=()=>B95.grade(B95.equipment),rollSkG=()=>B95.grade(B95.rates());
  // 1. อุปกรณ์สุ่ม 4 ชิ้น (ครบทุกเกรด F–EX ตามเรทกาชาอุปกรณ์)
- for(let i=0;i<4;i++){const g=rollEqG(),it=genItem(rnd(['w','a','c']),0,null,g),ic=iIcon(it);L2.push({id:id++,k:'item',it,ic,tag:`[${SG[it.g]}]`,sn:it.n,n:`${ic} ${it.n} [${SG[it.g]}]`,d:iDesc(it),p:{gems:bmP(it.g)}})}
+ for(let i=0;i<4;i++){const g=rollEqG(),it=genItem(rnd(['w','a','c']),0,null,g),ic=iIcon(it);L2.push({id:id++,k:'item',it,ic,tag:`[${SG[it.g]}]`,sn:SSUTF8.itemName(it),n:`${ic} ${SSUTF8.itemName(it)} [${SG[it.g]}]`,d:iDesc(it),p:{gems:bmP(it.g)}})}
  // 2. คัมภีร์สกิลสุ่ม 2 เล่ม (ครบทุกเกรด F–EX ตามเรทกาชาสกิล)
- for(let i=0;i<2;i++){const sk=B95.skill(rnd(WTK),rnd(CSK));L2.push({id:id++,k:'book',sk,ic:'📕',tag:`[${SG[sk.g]}]`,sn:sk.n,n:`📕 คัมภีร์ ${sk.n} [${SG[sk.g]}]`,d:sDesc(sk)+(sk.wt==='any'?'':' · '+WT[sk.wt][0]),p:{gems:bmP(sk.g,1)}})}
+ for(let i=0;i<2;i++){const sk=B95.skill(rnd(WTK),rnd(CSK));L2.push({id:id++,k:'book',sk,ic:'📕',tag:`[${SG[sk.g]}]`,sn:SSUTF8.skillName(sk),n:`📕 คัมภีร์ ${SSUTF8.skillName(sk)} [${SG[sk.g]}]`,d:sDesc(sk)+(sk.wt==='any'?'':' · '+WT[sk.wt][0]),p:{gems:bmP(sk.g,1)}})}
  // 3. สัญญาทาสฮีโร่ 5 ใบ (Common–SSR ออกครบทุกใบทุกรอบ ไม่สุ่มเรท · รีสินค้าไม่รีสต๊อก)
  const hList=bmHeroList(id,heroSold);L2.push(...hList);id+=hList.length;
  // 4. รูน / หินรูน 2 ก้อน (ครบทุกเกรด F–EX ตามเรทกาชารูน)
@@ -3280,8 +3280,8 @@ function bmBuy(id){
  if(s.k==='hero'){if(S.bm.heroSold&&S.bm.heroSold[s.r]){s.sold=1;return openBM()}if(!canBox())return toast('คลังฮีโร่เต็ม')}
  for(const k in s.p)add(k,-s.p[k]);
  s.sold=1;let m='';
- if(s.k==='item'){addItem(s.it);m=`ได้ ${s.it.n}`}
- else if(s.k==='book'){addItem({id:S.iid++,k:'b',sk:s.sk});m=`ได้คัมภีร์ ${s.sk.n}`}
+ if(s.k==='item'){addItem(s.it);m=`ได้ ${SSUTF8.itemName(s.it)}`}
+ else if(s.k==='book'){addItem({id:S.iid++,k:'b',sk:s.sk});m=`ได้คัมภีร์ ${SSUTF8.skillName(s.sk)}`}
  else if(s.k==='hero'){if(!S.bm.heroSold)S.bm.heroSold={};S.bm.heroSold[s.r]=1;const h=mk(s.r);h.bx=true;h.loy=45;S.h.push(h);m=`${h.n} [${R[h.r]}] เข้าสู่คลังฮีโร่`}
  else if(s.k==='rune'){if(s.rt&&window.R22ON&&window.R22F&&R22F.mk){const r=R22F.mk(s.rt,s.rg);S.r22=Array.isArray(S.r22)?S.r22:[];S.r22.push(r);m=`ได้ ${s.n}${R22F.valTx?' ('+R22F.valTx(r)+')':''}`}else{if(!S.runes||S.runes.length!==9)S.runes=[0,0,0,0,0,0,0,0,0].map((v,i)=>(S.runes&&+S.runes[i])||0);const lg=Math.min(8,s.rg|0);S.runes[lg]=(S.runes[lg]||0)+1;m=`ได้ ${s.n}`}}
  else if(s.k==='srune'){const K=window.SRK?Object.keys(SRK):[];if(K.length){const sk=K[Math.floor(Math.random()*K.length)];if(window.SRUNE_GIVE)SRUNE_GIVE(sk,s.sg);m=`ได้รูนสกิล ${SRK[sk].n}`}else m=`ได้ ${s.n}`}
@@ -3451,7 +3451,7 @@ function usePotFx(k,h){const p=PFX[k];if(p.clr){const n=clrSts(h,p.clr);if(!n){t
 // ================= ดรอปจากมอนสเตอร์ =================
 function waveLoot(b){const en=b.en,boss=en.some(u=>u.kind==='boss'),mini=en.some(u=>u.kind==='mini'),f=b.f||Math.max(1,TWQ()),r=Math.random,o={},parts=[],lm=b.loot||1;
 if(r()<.35+(boss?.5:mini?.3:0))o.ore=(4+f*.6)*(boss?3:mini?2:1)*lm;if(r()<.3+(boss?.6:mini?.35:0))o.ess=Math.max(1,Math.round((1+f/12)*(boss?4:mini?2:1)));if(r()<.2)o.food=(10+f*.8)*lm;if(r()<.2)o.water=(10+f*.8)*lm;if(r()<.12+(boss?.5:mini?.2:0))o.mat=(1+f/10)*lm;
-const g=gain(o);if(g)parts.push(g);if(r()<(boss?.6:mini?.35:.07)){const it=addItem(tItem('w',f,boss?'boss':mini?'mini':'n'));parts.push(`${iIcon(it)}${it.n}[${SG[it.g]}]`)}
+const g=gain(o);if(g)parts.push(g);if(r()<(boss?.6:mini?.35:.07)){const it=addItem(tItem('w',f,boss?'boss':mini?'mini':'n'));parts.push(`${iIcon(it)}${SSUTF8.itemName(it)}[${SG[it.g]}]`)}
 if(r()<(boss?.3:.03)){const p=rnd(Object.keys(PFX));addPot(p);parts.push(`${POT[p][0]}${POT[p][1]}`)}
 if(parts.length){btLine(`🎁 ดรอป: ${parts.join(' ')}`);fxA(b,{k:'banner',x:300,y:150,s:'ดรอปของ!',col:'#e8c46a',life:1.2})}}
 // ================= ผลิตอาวุธจากแร่ =================
@@ -3460,7 +3460,7 @@ const CK=[...WTK.map(k=>['w:'+k,`${WT[k][1]} ${WT[k][0]}`]),['a','🛡️ เก
 let cks='w:sword',cqs=0;
 const smithLv=()=>act().filter(h=>h.job==='smith'&&h.sk==='smith').reduce((a,h)=>Math.max(a,h.sg),0),craftB=q=>Math.floor(Math.min(20,S.b.smith)/2)+Math.floor(smithLv()/2)+CQ[q][1];
 function craftOdds(b){let n=0;for(let i=0;i<400;i++)if(rollG9(b)>=5)n++;return Math.round(n/4)}
-function craftGo(){if(!S.b.smith)return;const c=CQ[cqs][2](S.b.smith);if(!afford(c))return toast('วัตถุดิบไม่พอ');for(const x in c)add(x,-c[x]);const[k,wt]=cks.split(':'),it=addItem(genItem(k,craftB(cqs),wt||null));lastCraft=it.id;S.gs.craft++;log(`⚒️ ผลิต${CQ[cqs][0]}ได้ ${it.n} [${SG[it.g]}]`);if(it.g>=5)toast(`⚒️ ผลิตได้ของดี! ${it.n} [${SG[it.g]}]`);save();refresh()}
+function craftGo(){if(!S.b.smith)return;const c=CQ[cqs][2](S.b.smith);if(!afford(c))return toast('วัตถุดิบไม่พอ');for(const x in c)add(x,-c[x]);const[k,wt]=cks.split(':'),it=addItem(genItem(k,craftB(cqs),wt||null));lastCraft=it.id;S.gs.craft++;log(`⚒️ ผลิต${CQ[cqs][0]}ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`);if(it.g>=5)toast(`⚒️ ผลิตได้ของดี! ${SSUTF8.itemName(it)} [${SG[it.g]}]`);save();refresh()}
 function vForge(o){if(!S.b.smith)return o+`<div class="card lg">🔒 สร้างโรงตีเหล็กก่อน (ปลดที่${UNLTX('smith')})</div>`;const lv=S.b.smith,sm=act().filter(h=>h.job==='smith'&&h.sk==='smith'),lc=itemOf(lastCraft),c=CQ[cqs][2](lv);
 return o+`<div class="card"><b>⚒️ โรงตีเหล็ก Lv${lv}</b><p class="lg">หลอมแร่ ⛏️ วัสดุ 🧱 และเศษอสูร 🦴 (ดรอปจากมอนสเตอร์) เป็นอาวุธทุกชนิด · ช่างที่ถนัด: ${sm.length?sm.map(h=>h.n+' '+GR[h.sg]).join(', '):'ยังไม่มี'}</p>
 <label class="lg" for="ck">สิ่งที่จะผลิต</label><select id="ck" style="width:100%" onchange="cks=this.value;refresh()">${CK.map(([v,n])=>`<option value="${v}" ${cks===v?'selected':''}>${n}</option>`).join('')}</select>
@@ -3547,12 +3547,12 @@ EV.push(
 ['ให้ฝึกกับครูต่างแดน',()=>ch2(.8,()=>{if(h.sk==='none'){h.sk=rnd(PJ);h.sg=h.sg|0;return `${h.n} ได้ความสามารถ “${SN[h.sk]}” ระดับ ${GR[h.sg]} (พรสวรรค์แฝง)`}h.sg++;return `ความสามารถของ ${h.n} เป็น ${GR[h.sg]}`},()=>'การฝึกไม่คืบหน้า'),{gems:50}],
 ['ไม่ใส่ใจ',()=>{L(h,-4);return `${h.n} กลับไปทำงานตามปกติ`}]]}}},
 {k:'tunnel',w:()=>TWQ()>=3?.7:0,f:A=>{const h=rnd(A),P=en(Math.max(3,TWQ()))*.5;return{ti:'🕳️ อุโมงค์ลับ',tx:`${nm(h)} พบอุโมงค์ลับใต้พื้นล็อบบี้ ลมเย็นพัดออกมาพร้อมเสียงกระซิบ`,hs:[h],ch:[
-['ส่งทีมบุกหอคอยลงไปสำรวจ',()=>{const tp=(window.STBX&&window.DGST&&DGST.on)?STBX.eff(team(),P*2):tPow(team());return ch2(cl(tp/(P*2),.2,.9),()=>{const it=addItem(tItem(rnd(['w','a','c']),TWQ(),'mini'));return `พบห้องสมบัติ! ${gain({gold:80+TWQ()*8,ess:3})} + ${it.n} [${SG[it.g]}]`},()=>{team().forEach(x=>{if(Math.random()<.4)addSts(x,'injured',.8)});return 'เจอรังมอนสเตอร์! ทีมหนีออกมาได้แต่บาดเจ็บ'})}],
+['ส่งทีมบุกหอคอยลงไปสำรวจ',()=>{const tp=(window.STBX&&window.DGST&&DGST.on)?STBX.eff(team(),P*2):tPow(team());return ch2(cl(tp/(P*2),.2,.9),()=>{const it=addItem(tItem(rnd(['w','a','c']),TWQ(),'mini'));return `พบห้องสมบัติ! ${gain({gold:80+TWQ()*8,ess:3})} + ${SSUTF8.itemName(it)} [${SG[it.g]}]`},()=>{team().forEach(x=>{if(Math.random()<.4)addSts(x,'injured',.8)});return 'เจอรังมอนสเตอร์! ทีมหนีออกมาได้แต่บาดเจ็บ'})}],
 [`ให้ ${h.n} ลงไปคนเดียว`,()=>ch2(.45,()=>`${h.n} กลับมาพร้อม ${gain({ore:30,mat:4,ess:2})}`,()=>{if(Math.random()<.3){kill(h);return `${h.n} ไม่ได้กลับขึ้นมาอีกเลย…`}return `${h.n} หลงทางอยู่นาน ${addSts(h,'fear',1)}`})],
 ['ปิดตายด้วยหินและเหล็ก',()=>'อุโมงค์ถูกปิด เสียงกระซิบเงียบลง',{ore:20,mat:3}],
 ['ปล่อยไว้เฉยๆ',()=>ch2(.6,()=>'ไม่มีอะไรเกิดขึ้น',()=>{addWave2();return 'มีบางอย่างคลานออกมาตอนกลางคืน… ฝูงมอนสเตอร์กำลังมา!'})]]}}},
 {k:'ghost',w:()=>S.grave&&S.grave.length?.7:0,f:A=>{const g=rnd(S.grave),h=rnd(A);return{ti:'👻 วิญญาณที่ยังไม่ไปไหน',tx:`วิญญาณของ ${g.n} (${R[g.r]}) ปรากฏตัวยามค่ำคืน ฮีโร่หลายคนเห็นกับตา`,hs:[h],vis:[h],ch:[
-['ถามสิ่งที่วิญญาณต้องการ',()=>ch2(.5,()=>{const bk=addBook(g.r);return `วิญญาณมอบความรู้สุดท้าย ได้ 📕 ${bk.sk.n} [${SG[bk.sk.g]}]`},()=>`วิญญาณกรีดร้องด้วยความแค้น ${h.n} ${addSts(h,'cursed',1)}`)],
+['ถามสิ่งที่วิญญาณต้องการ',()=>ch2(.5,()=>{const bk=addBook(g.r);return `วิญญาณมอบความรู้สุดท้าย ได้ 📕 ${SSUTF8.skillName(bk.sk)} [${SG[bk.sk.g]}]`},()=>`วิญญาณกรีดร้องด้วยความแค้น ${h.n} ${addSts(h,'cursed',1)}`)],
 ['จัดพิธีส่งวิญญาณ',()=>{act().forEach(x=>addSts(x,'regen',.5));return `${g.n} ไปสู่สุคติ ทุกคนใจสงบ`},{food:20,water:20}],
 ['ใช้พลังวิญญาณเสริมพลังทีม',()=>ch2(.6,()=>{team().forEach(x=>addSts(x,'blessed',1));return 'พลังของผู้ล่วงลับไหลเข้าสู่ทีมบุกหอคอย'},()=>{team().forEach(x=>addSts(x,'fear',1));return 'วิญญาณโกรธ ทีมบุกหอคอยหวาดกลัว'})],
 ['ไม่สนใจ',()=>{spread(-2);return 'ฮีโร่หลายคนนอนไม่หลับทั้งคืน'}]]}}},
@@ -3574,10 +3574,10 @@ EV.push(
 ['ทุ่มเพชรเปิดวงเวทให้กว้าง',()=>ch2(.6,()=>{if(!canBox())return 'คลังฮีโร่เต็ม ร่างนั้นจึงสลายไป';const h=mk(wpick([1,2,3],i=>[55,35,10][i-1]));h.bx=true;S.h.push(h);return `ฮีโร่ ${h.n} [${R[h.r]}] ข้ามมิติมาสำเร็จ (เข้าคลังฮีโร่)`},()=>{S.raid=S.raid||{left:300,pw:Math.round(en(Math.max(4,TWQ()))),nm:'สิ่งมีชีวิตจากรอยแยก',bar:0};return 'สิ่งที่ข้ามมาไม่ใช่ฮีโร่! มอนสเตอร์กำลังรวมตัว เตรียมตั้งรับใน 5 นาที'}),{gems:60}],
 ['ปิดวงเวททันที',()=>ch2(.8,()=>'วงเวทดับลงอย่างสงบ',()=>`วงเวทระเบิดเล็กน้อย ${gain({gold:-30})}`)],
 ['เฝ้าดูเฉยๆ',()=>ch2(.4,()=>`มีเศษผลึกหล่นลงมาจากรอยแยก ${gain({ess:4,gems:10})}`,()=>{spread(-2);return 'เสียงกรีดร้องจากอีกฝั่งทำให้ทุกคนขวัญเสีย'})]]})},
-{k:'weapon_req',w:A=>S.inv.some(i=>i.k==='w'&&i.by==null)&&A.length?.7:0,f:A=>{const h=rnd(A),it=S.inv.filter(i=>i.k==='w'&&i.by==null).sort((x,y)=>(y.wt===h.wp)-(x.wt===h.wp)||y.g-x.g)[0];return{ti:'🗡️ ขออาวุธ',tx:`${nm(h)} ขอยืม ${it.n} [${SG[it.g]}] จากคลัง อ้างว่าจะใช้ปกป้องล็อบบี้`,hs:[h],ch:[
+{k:'weapon_req',w:A=>S.inv.some(i=>i.k==='w'&&i.by==null)&&A.length?.7:0,f:A=>{const h=rnd(A),it=S.inv.filter(i=>i.k==='w'&&i.by==null).sort((x,y)=>(y.wt===h.wp)-(x.wt===h.wp)||y.g-x.g)[0];return{ti:'🗡️ ขออาวุธ',tx:`${nm(h)} ขอยืม ${SSUTF8.itemName(it)} [${SG[it.g]}] จากคลัง อ้างว่าจะใช้ปกป้องล็อบบี้`,hs:[h],ch:[
 ['มอบให้',()=>{equip(h.id,'w',it.id);return ch2(.75,()=>{L(h,12);return `${h.n} ซาบซึ้งและฝึกหนักขึ้น`},()=>{if(T(h)[2]>0){L(h,-5);return `${h.n} ใช้อาวุธข่มขู่คนอื่น…`}return `${h.n} รับไปเงียบๆ`})}],
-['ให้ยืมพร้อมเงื่อนไข',()=>{equip(h.id,'w',it.id);L(h,4);return `${h.n} ได้ใช้ ${it.n} ภายใต้การดูแล`}],
-['ปฏิเสธ',()=>ch2(.6,()=>{L(h,-6);return `${h.n} ผิดหวัง`},()=>{if(T(h)[3]>0){S.inv=S.inv.filter(x=>x!==it);return `คืนนั้น ${it.n} หายไปจากคลัง!`}L(h,-6);return `${h.n} ผิดหวัง`})]]}}},
+['ให้ยืมพร้อมเงื่อนไข',()=>{equip(h.id,'w',it.id);L(h,4);return `${h.n} ได้ใช้ ${SSUTF8.itemName(it)} ภายใต้การดูแล`}],
+['ปฏิเสธ',()=>ch2(.6,()=>{L(h,-6);return `${h.n} ผิดหวัง`},()=>{if(T(h)[3]>0){S.inv=S.inv.filter(x=>x!==it);return `คืนนั้น ${SSUTF8.itemName(it)} หายไปจากคลัง!`}L(h,-6);return `${h.n} ผิดหวัง`})]]}}},
 {k:'feast_bad',w:()=>S.food>120?.6:0,f:()=>({ti:'🍲 เสบียงเริ่มเน่า',tx:'อาหารในคลังบางส่วนเริ่มมีกลิ่นแปลกๆ ฮีโร่บางคนยังอยากกินอยู่',hs:[],ch:[
 ['ทิ้งส่วนที่เสียทั้งหมด',()=>gain({food:-S.food*.15})],
 ['ให้พ่อครัวลองแยกส่วนที่ยังดี',()=>{const c=act().find(x=>x.sk==='restaurant');return ch2(c?.8:.35,()=>`แยกได้สำเร็จ เสียไปเพียงเล็กน้อย ${gain({food:-S.food*.04})}`,()=>{act().forEach(x=>{if(Math.random()<.3)addSts(x,'sick',1)});return 'หลายคนท้องเสียหนัก!'})}],
@@ -3643,7 +3643,7 @@ if(k==='farm'){WP.ph='battle';const th=thFor(f),e=window.WEN?WEN.e(f)*.55:en(f)*
 newBattle({mode:'warp',th,waves:W2,title:`ฟาร์มมอนสเตอร์ · ${th[0]}`,team:tm,f,onEnd:win=>{WP.ph='idle';const g=win?gain({gold:20+f*6}):'',ft=warpFatigue(tm,'farm');WP.res=(win?`ชนะ! ${g}`:'ทีมถอยกลับมาอย่างบอบช้ำ')+(ft?' · '+ft:'');WP.hist.unshift(`⚔️ ฟาร์มมอนสเตอร์: ${WP.res}`);WP.hist.length=Math.min(6,WP.hist.length);log(`🌀 ฟาร์มมอนสเตอร์: ${WP.res}`);warpUI()}});btLine(`🌀 มอนสเตอร์ในมิติวาร์ประดับหอคอยชั้น ${f} ปรากฏตัว!`);warpUI();return}
 WP.ph='act';WP.act=k;WP.t0=performance.now();warpUI();setTimeout(()=>warpDone(k,tm),4800)}
 function warpDone(k,tm){const f=Math.max(1,TWQ()),r=Math.random,o={},x=[];if(k==='hunt'){o.food=30+f*2.2;o.water=25+f*1.6;if(r()<.35)o.mat=1+f/20;if(r()<.12){const p=rnd(['medicine','bandage']);addPot(p);x.push(`${POT[p][0]}${POT[p][1]}`)}}
-else{o.ore=30+f*2.5;o.mat=2+f/12;o.ess=Math.round(1+f/12);if(r()<.3)o.crys=Math.max(1,Math.round(1+f/40));if(r()<.06){const it=addItem(tItem(rnd(['w','a']),f,'n'));x.push(`${iIcon(it)}${it.n}[${SG[it.g]}]`)}}
+else{o.ore=30+f*2.5;o.mat=2+f/12;o.ess=Math.round(1+f/12);if(r()<.3)o.crys=Math.max(1,Math.round(1+f/40));if(r()<.06){const it=addItem(tItem(rnd(['w','a']),f,'n'));x.push(`${iIcon(it)}${SSUTF8.itemName(it)}[${SG[it.g]}]`)}}
 const sc=1+tm.reduce((s,h)=>s+((k==='hunt'&&h.sk==='scout')||(k==='mine'&&(h.sk==='mine'||h.sk==='smith'))?.25:0),0);for(const kk in o)o[kk]*=sc;const g=gain(o),xp=15+f;tm.forEach(h=>gainXp(h,xp));const ft=warpFatigue(tm,k);
 WP.res=`${g}${x.length?' · '+x.join(' '):''} · ทีม +${xp} EXP${ft?' · '+ft:''}`;WP.hist.unshift(`${WACT[k][0]} ${WACT[k][1]}: ${WP.res}`);WP.hist.length=Math.min(6,WP.hist.length);log(`🌀 ${WACT[k][1]}: ${g}${x.length?' · '+x.join(' '):''}`);WP.ph='idle';save();hdr();warpUI()}
 function warpUI(){const el=$('wui');if(!el)return;const busy=WP.ph!=='idle',f=Math.max(1,TWQ());
@@ -4267,8 +4267,8 @@ const oreConvCard=()=>S.b.smith?`<div class="card"><b>🧱 แปรรูปแ
 const ENH=[1,1,1,.9,.8,.7,.6,.5,.4,.3],enCrysKey=u=>u<4?'mcrys1':u<8?'mcrys2':u<12?'mcrys':u<16?'mcrys4':'mcrys5',enhCost=it=>{const u=it.up||0,ck=enCrysKey(u),q=1+(u%4)+Math.floor((it.g|0)/(u<4?4:u>=16?2:3));return{[ck]:q,gold:Math.round(60*(u+1)*(it.g+1))}};
 const enhBtn=it=>{if(window.enhBtn2)return enhBtn2(it);if(it.k==='b')return'';const u=it.up||0;if(u>=10)return`<div class="lg" style="margin-top:4px">✦ ตีบวกสูงสุด +10 แล้ว</div>`;const c=enhCost(it);return`<div class="row" style="margin-top:6px"><small class="lg">ตีบวก +${u+1} · สำเร็จ ${Math.round(ENH[u]*100)}%${u>=6?` · <span style="color:var(--bad)">ล้มเหลวมีโอกาสพัง 30%</span>`:''}</small><button class="btn g s" ${afford(c)?'':'disabled'} onclick="enhance(${it.id})">ตีบวก (${c.mcrys}${window.rI?rI('mcrys',16):''} ${c.gold}🪙)</button></div>`};
 function enhance(id){if(window.enhOpen)return enhOpen(id);const it=itemOf(id);if(!it||it.k==='b')return;const u=it.up||0,c=enhCost(it),ck=enCrysKey(u);if(u>=10)return;if(!afford(c))return toast('ผลึกเวทหรือทองไม่พอ');add(ck,-c[ck]);add('gold',-c.gold);it.bv=it.bv!=null?it.bv:it.v;dc('enh');
-if(Math.random()<ENH[u]){it.up=u+1;it.ek=BAL2.ek;it.v=it.k==='c'&&it.bv<1?Math.round(it.bv*(1+BAL2.ek*it.up)*100)/100:Math.round(it.bv*(1+BAL2.ek*it.up));it.n=it.n.replace(/ \+\d+$/,'')+' +'+it.up;sfx('coin');toast(`✨ ตีบวกสำเร็จ! ${it.n}`);if(it.up>=7)log(`✨ ตีบวก ${it.n} สำเร็จ`)}
-else if(u>=6&&Math.random()<.3){const by=S.h.find(h=>h.id===it.by);if(by)for(const s in by.eqp)if(by.eqp[s]===it.id)by.eqp[s]=null;if(window.R22BACK)R22BACK(it);S.inv=S.inv.filter(x=>x!==it);sfx('warn');toast(`💥 ${it.n} แตกสลาย!`);log(`💥 ตีบวกล้มเหลว ${it.n} แตกสลาย`)}else{sfx('warn');toast('ตีบวกล้มเหลว อุปกรณ์ยังอยู่')}save();refresh();if(dId)dmUI()}
+if(Math.random()<ENH[u]){it.up=u+1;it.ek=BAL2.ek;it.v=it.k==='c'&&it.bv<1?Math.round(it.bv*(1+BAL2.ek*it.up)*100)/100:Math.round(it.bv*(1+BAL2.ek*it.up));it.n=it.n.replace(/ \+\d+$/,'')+' +'+it.up;sfx('coin');toast(`✨ ตีบวกสำเร็จ! ${SSUTF8.itemName(it)}`);if(it.up>=7)log(`✨ ตีบวก ${SSUTF8.itemName(it)} สำเร็จ`)}
+else if(u>=6&&Math.random()<.3){const by=S.h.find(h=>h.id===it.by);if(by)for(const s in by.eqp)if(by.eqp[s]===it.id)by.eqp[s]=null;if(window.R22BACK)R22BACK(it);S.inv=S.inv.filter(x=>x!==it);sfx('warn');toast(`💥 ${SSUTF8.itemName(it)} แตกสลาย!`);log(`💥 ตีบวกล้มเหลว ${SSUTF8.itemName(it)} แตกสลาย`)}else{sfx('warn');toast('ตีบวกล้มเหลว อุปกรณ์ยังอยู่')}save();refresh();if(dId)dmUI()}
 // ================= ตื่นรู้ =================
 const AWN={4:['ตื่นรู้ขั้นที่ 1','#ffd36a'],6:['ตื่นรู้ขั้นที่ 2','#ff6ad5'],7:['ตื่นรู้ขั้นสุดท้าย','#7af0ff']};
 function awaken(h){if(!AWN[h.r])return'';h.awk=h.awk||[];if(h.awk.includes(h.r))return'';h.awk.push(h.r);h.aw=h.awk.length;const s=genSkill(Math.min(8,h.r+2),h.wp,h.cs);s.g=Math.max(s.g,Math.min(8,h.r+1));s.n='【ตื่นรู้】'+s.n;s.aw=1;if(s.d)s.d=Math.round(s.d*1.25);h.sks.push(s);if(h.sks.filter(x=>x.eq).length<5)s.eq=true;else{const lo=h.sks.filter(x=>x.eq&&!x.aw).sort((a,b)=>a.g-b.g)[0];if(lo){lo.eq=false;s.eq=true}}
@@ -4359,7 +4359,7 @@ const dailyCard=()=>{if(!S.dly||!S.dly.m)return'';const n=S.dly.m.filter(m=>m.n>
 // ================= กวาดชั้น & ทบทวนชั้นเก่า =================
 const SWQ=5,swLeft=()=>S.swp&&S.swp.d===wday()?SWQ-S.swp.n:SWQ;let rpF=0,rpArm=0,rpT=0;function rpGo(){if(B)return;if(!rpArm){rpArm=1;clearTimeout(rpT);rpT=setTimeout(()=>{rpArm=0;try{refresh()}catch(e){}},4000);toast('🔁 ทบทวนชั้นคือการสู้จริง แพ้แล้วฮีโร่มีโอกาสตาย — แตะอีกครั้งเพื่อยืนยัน');refresh();return}rpArm=0;clearTimeout(rpT);startFloor(rpF||TWQ());refresh()}
 function sweep(fl){const maxF=TWM.on?(S.dgf|0):TWQ();if(maxF<1)return toast('ยังไม่มีชั้นที่ผ่าน');const selF=Math.max(1,Math.min(maxF,(fl|0)||(window._swF|0)||maxF));window._swF=selF;const f=TWM.on?(selF===maxF?Math.max(selF*10,TWQ()):selF*10):selF,f0=selF;window._swLastF=f;if(B)return toast('กำลังต่อสู้อยู่');if(swLeft()<=0)return toast('กวาดครบโควตาวันนี้แล้ว');const tm=team(),need=(TWM.on&&window.DG&&typeof DG.tpmin==='function')?Math.round(DG.tpmin(selF)*1.2):en(f)*(1+.25*twTier(f))*1.2;{const _wb=tm.filter(h=>window.w3Busy&&w3Busy(h));if(_wb.length)return toast(`🌀 ${_wb.map(h=>h.n).join(', ')} กำลังทำงานในมิติวาร์ป ไม่สามารถกวาดชั้นด้วยฮีโร่นี้ได้`)}if(tPow(tm)<need)return toast(`ทีมต้องแกร่งกว่าชั้น ${f0} อย่างน้อย 20% (ต้องการ ⚔️${fmtN(need)})`);
-S.swp={d:wday(),n:SWQ-swLeft()+1};const L2=.6,g=gain({gold:10*f*L2,mat:(2+(f/5|0))*L2,ore:(3+(f/2|0))*L2}),xp=Math.round(10*(8+2*f)*.7);tm.forEach(h=>gainXp(h,xp));let x='';if(Math.random()<.1){const it=addItem(tItem(rnd(['w','a','c']),f,'n'));x=` 🎁${it.n}[${SG[it.g]}]`}dc('floor');dc('kill',10);sfx('coin');const m=`⚡ กวาดชั้น ${f0}: ${g} · ทีม +${fmtN(xp)} EXP${x}`;log(m);toast(m);save();refresh()}
+S.swp={d:wday(),n:SWQ-swLeft()+1};const L2=.6,g=gain({gold:10*f*L2,mat:(2+(f/5|0))*L2,ore:(3+(f/2|0))*L2}),xp=Math.round(10*(8+2*f)*.7);tm.forEach(h=>gainXp(h,xp));let x='';if(Math.random()<.1){const it=addItem(tItem(rnd(['w','a','c']),f,'n'));x=` 🎁${SSUTF8.itemName(it)}[${SG[it.g]}]`}dc('floor');dc('kill',10);sfx('coin');const m=`⚡ กวาดชั้น ${f0}: ${g} · ทีม +${fmtN(xp)} EXP${x}`;log(m);toast(m);save();refresh()}
 const sweepCard=()=>TWQ()<1?'':`<div class="card"><b>⚡ กวาดชั้น & 🔁 ทบทวนชั้นเก่า</b><p class="lg">⚡ <b>กวาดชั้น ${TWQ()}</b>: ไม่ต้องสู้ · <b style="color:#7ae08a">ไม่มีใครตาย</b> · รางวัล 60% · ทีมต้องแกร่งกว่าชั้นนั้น 20% · เหลือ ${swLeft()}/${SWQ} ครั้งวันนี้<br>🔁 <b>ทบทวนชั้นเก่า</b>: สู้จริงอีกครั้ง · รางวัล 60% · <b style="color:#ff7a7a">แพ้แล้วมีโอกาสตายเหมือนปีนหอคอยปกติ</b></p><div class="row"><button class="btn g s" ${swLeft()>0&&!B?'':'disabled'} onclick="sweep()">⚡ กวาดชั้น ${TWQ()}</button><span style="display:flex;gap:6px;align-items:center"><select onchange="rpF=+this.value">${Array.from({length:Math.min(TWQ(),40)},(_,i)=>TWQ()-i).map(f=>`<option value="${f}" ${rpF===f?'selected':''}>ชั้น ${f}${f%25===0?' 👑':f%10===0?' ⚔️':''}</option>`).join('')}</select><button class="btn ${rpArm?'r ':''}s" ${B?'disabled':''} onclick="rpGo()">${rpArm?'⚠️ แตะอีกครั้ง · เสี่ยงตาย':'🔁 สู้ชั้นนี้'}</button></span></div></div>`;
 // ================= อารีน่า: ซีซันและบันทึกป้องกัน =================
 const SEP=Date.UTC(2026,0,5),twWeek=()=>Math.floor((Date.now()-SEP)/6048e5),twWeekLeft=()=>SEP+(twWeek()+1)*6048e5-Date.now(),aSeason=()=>Math.floor((Date.now()-SEP)/((window.ARENA_SEASON_DAYS||60)*864e5)),seasonLeft=()=>SEP+(aSeason()+1)*(window.ARENA_SEASON_DAYS||60)*864e5-Date.now(),TIERS=[[0,'บรอนซ์','#a0704a',30],[100,'ซิลเวอร์','#b8c0d0',80],[250,'โกลด์','#e8c46a',150],[500,'แพลทินัม','#7ad8d0',300],[900,'ไดมอนด์','#8ab4ff',500],[1500,'ตำนาน','#ff7ad8',800]],tierOf=f=>{let t=TIERS[0];for(const x of TIERS)if(f>=x[0])t=x;return t};
@@ -4402,7 +4402,7 @@ const WENC=[
 {an:'storm',ti:'💠 พายุผลึก',tx:'เศษผลึกเวทนับพันหมุนวนเป็นพายุ ส่องแสงระยิบระยับ',ch:[['ฝ่าพายุเก็บผลึก',tm=>{const g=gain({crys:2+Math.floor(Math.max(1,TWQ())/30)});const v=rnd(tm);if(v&&Math.random()<.45){addSts(v,'injured',.5);return `${g} · ${v.n} ถูกผลึกบาด`}return g}],['หลบรอจนพายุสงบ',()=>gain({crys:1})]]},
 {an:'beast',ti:'🌑 อสูรแห่งความว่างเปล่า',tx:'ดวงตานับสิบลืมขึ้นในความมืด สิ่งมีชีวิตไร้รูปร่างคืบคลานเข้ามา',ch:[['สู้!',tm=>{wBeast(tm);return 'การต่อสู้เริ่มขึ้น!'}],['หนีกลับประตู',tm=>{const v=rnd(tm);if(v)addSts(v,'exhausted',.4);return `ทีมหนีรอด${v?` แต่ ${v.n} อ่อนล้า`:''}`}]]},
 {an:'time',ti:'⏳ รอยบิดเบือนเวลา',tx:'อากาศบิดเบี้ยว เวลาในวงแหวนนั้นเดินเร็วกว่าภายนอกหลายเท่า',ch:[['ก้าวเข้าไปฝึกฝน',tm=>{const n=120+Math.max(1,TWQ())*8;tm.forEach(h=>{gainXp(h,n);addSts(h,'exhausted',.5)});return `ทีม +${n} EXP แต่ทุกคนอ่อนล้า`}],['ไม่เสี่ยง',()=>'วงแหวนเวลาปิดตัวลง']]},
-{an:'chest',ti:'📦 หีบจากมิติอื่น',tx:'หีบโลหะประหลาดตกลงมาจากรอยแยกเหนือศีรษะ',ch:[['เปิดหีบ',()=>{if(Math.random()<.75){const it=addItem(tItem(rnd(['w','a','c']),Math.max(1,TWQ()),'mini'));return `ได้ ${it.n} [${SG[it.g]}]`}return gain({gold:-Math.min(S.gold,50)})+' หีบระเบิดเป็นควันพิษ!'}],['ทิ้งไว้',()=>'หีบจมหายไปในความว่างเปล่า']]}];
+{an:'chest',ti:'📦 หีบจากมิติอื่น',tx:'หีบโลหะประหลาดตกลงมาจากรอยแยกเหนือศีรษะ',ch:[['เปิดหีบ',()=>{if(Math.random()<.75){const it=addItem(tItem(rnd(['w','a','c']),Math.max(1,TWQ()),'mini'));return `ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}return gain({gold:-Math.min(S.gold,50)})+' หีบระเบิดเป็นควันพิษ!'}],['ทิ้งไว้',()=>'หีบจมหายไปในความว่างเปล่า']]}];
 function wEnc(){const e=rnd(WENC);WP.enc={...e,t0:performance.now()};sfx('ev');warpUI()}
 function wPick(i){const e=WP.enc;if(!e)return;const tm=wteam();WP.enc=null;const m=e.ch[i][1](tm)||'—';WP.res=`${e.ti}: ${m}`;WP.hist.unshift(WP.res);WP.hist.length=Math.min(6,WP.hist.length);log(`🌀 ${e.ti}: ${m}`);save();hdr();warpUI()}
 function wBeast(tm){const f=window.WEN?WEN.fold():Math.max(1,TWQ()),th=thFor(f),e=window.WEN?WEN.e(f)*.7:en(f)*(1+.25*twTier(f))*.7*monB(f);WP.ph='battle';newBattle({mode:'warp',th,waves:[[mkUnit(['อสูรความว่างเปล่า','wraith','#3a2a5a'],'mini',e*HPK*.6,e/ATKK*.8),mkUnit(rnd(th[4]),'n',e*HPK*.2,e/ATKK*.2)]],title:'อสูรแห่งความว่างเปล่า',team:tm,f,onEnd:win=>{WP.ph='idle';WP.res=win?`🌑 ปราบอสูร! ${gain({crys:3,ess:5+f/5,gold:40+f*8})}`:'🌑 ทีมพ่ายแพ้และถอยกลับมา';log(WP.res);warpUI()}});btLine('🌑 อสูรแห่งความว่างเปล่าคำราม!')}
@@ -4418,7 +4418,7 @@ c.restore()}
 {const _wu=warpUI;warpUI=function(){_wu();const el=$('wui');if(!el)return;if(WP.enc){const e=WP.enc;el.insertAdjacentHTML('afterbegin',`<div class="card ev" style="border-color:var(--ac2)"><b>${e.ti}</b><p>${e.tx}</p>${e.ch.map((c,i)=>`<button class="btn g" style="width:100%;margin:3px 0;text-align:left" onclick="wPick(${i})">${c[0]}</button>`).join('')}</div>`);el.querySelectorAll('.tbtn').forEach(b=>b.disabled=true)}}}
 // ================= เหตุการณ์ในหอคอย (ดันเจี้ยน) =================
 TEV.push(
-{an:'chest',ti:'หีบสมบัติลึกลับ',tx:'หีบไม้เก่าแก่ตั้งอยู่กลางห้อง กุญแจขึ้นสนิมแต่ฝาแง้มอยู่เล็กน้อย',sf:2,ch:[['เปิดเลย',b=>{if(Math.random()<.6){const it=addItem(tItem(rnd(['w','a','c']),b.f,'mini'));return `ได้ ${it.n} [${SG[it.g]}]`}dmgTeam(b,.18);addWave(b);return 'มิมิค! หีบกลายเป็นปีศาจ ทีมบาดเจ็บและมีมอนสเตอร์เพิ่ม'}],['ให้นักสำรวจตรวจก่อน',b=>{if(b.team.some(h=>h.sk==='scout')){const it=addItem(tItem(rnd(['w','a','c']),b.f,'n'));return `นักสำรวจปลดกับดักได้ ได้ ${it.n} [${SG[it.g]}]`}return 'ไม่มีนักสำรวจในทีม ทุกคนไม่กล้าแตะ'}],['ไม่แตะต้อง',()=>'ทีมเดินผ่านไปอย่างระแวง']]},
+{an:'chest',ti:'หีบสมบัติลึกลับ',tx:'หีบไม้เก่าแก่ตั้งอยู่กลางห้อง กุญแจขึ้นสนิมแต่ฝาแง้มอยู่เล็กน้อย',sf:2,ch:[['เปิดเลย',b=>{if(Math.random()<.6){const it=addItem(tItem(rnd(['w','a','c']),b.f,'mini'));return `ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}dmgTeam(b,.18);addWave(b);return 'มิมิค! หีบกลายเป็นปีศาจ ทีมบาดเจ็บและมีมอนสเตอร์เพิ่ม'}],['ให้นักสำรวจตรวจก่อน',b=>{if(b.team.some(h=>h.sk==='scout')){const it=addItem(tItem(rnd(['w','a','c']),b.f,'n'));return `นักสำรวจปลดกับดักได้ ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}return 'ไม่มีนักสำรวจในทีม ทุกคนไม่กล้าแตะ'}],['ไม่แตะต้อง',()=>'ทีมเดินผ่านไปอย่างระแวง']]},
 {an:'bridge',ti:'สะพานถล่ม',tx:'สะพานหินเหนือเหวลึกเริ่มแตกร้าวขณะที่ทีมกำลังข้าม',sf:1,ch:[['วิ่งข้ามให้เร็วที่สุด',b=>{dmgTeam(b,.12);return skipWave(b)?'ทีมข้ามได้หวุดหวิดและหลบมอนสเตอร์ไป 1 เวฟ':'ทีมข้ามได้แต่บาดเจ็บเล็กน้อย'}],['ถอยหาทางอื่น',b=>{addWave(b);return 'ทางอ้อมเต็มไปด้วยมอนสเตอร์'}]]},
 {an:'wounded',ti:'นักผจญภัยบาดเจ็บ',tx:'นักผจญภัยจากต่างโลกนอนพิงกำแพง เลือดไหลไม่หยุด',sf:0,ch:[['ช่วยรักษา',b=>{b.buff+=.1;return 'เขาขอบคุณและสอนเคล็ดลับการต่อสู้ ทีมพลัง +10%'}],['ปล้นของ',b=>{const g=gain({gold:30+b.f*5});b.hs.forEach(u=>{if(Math.random()<.25)addSts(u.h,'cursed',1)});return `${g} แต่คำสาปแช่งติดตัวบางคน`}],['ปล่อยไว้',()=>'เสียงครางค่อย ๆ เงียบลง']]},
 {an:'trap',ti:'กับดักหนามแหลม',tx:'พื้นตรงหน้ามีรอยแยกเป็นช่อง ๆ ลมเย็นเป่าออกมาจากใต้ดิน',sf:1,ch:[['ปลดกับดัก',b=>{if(Math.random()<.5)return 'ปลดสำเร็จ พบ '+gain({gems:10+b.f/2|0});dmgTeam(b,.22);return 'หนามพุ่งขึ้นมา! ทีมบาดเจ็บหนัก'}],['กระโดดข้ามทีละคน',b=>{dmgTeam(b,.08);return 'ทุกคนข้ามได้ บาดเจ็บเล็กน้อย'}]]},
@@ -4453,7 +4453,7 @@ EV.push(
 {k:'letter',w:A=>.4,f:A=>{const a=rnd(A);return{ti:'✉️ จดหมายจากโลกเดิม',tx:`จดหมายลึกลับปรากฏบนเตียงของ ${nm(a)} ลายมือคุ้นตาจากคนที่บ้าน`,hs:[a],ch:[['ปลอบใจ',()=>{L(a,12);return `${a.n} ร้องไห้ แต่รู้สึกดีขึ้น`}],['ให้อ่านให้ทุกคนฟัง',()=>{spread(2);L(a,-4);return 'ทุกคนคิดถึงบ้าน บรรยากาศหม่นลงแต่ผูกพันกันมากขึ้น'}],['ยึดจดหมายเผาทิ้ง',()=>{L(a,-20);addSts(a,'depressed',1);return `${a.n} มองมาสเตอร์ด้วยสายตาเจ็บปวด`}]]}}},
 {k:'spar',w:A=>A.length>=2&&S.b.train?.7:0,f:A=>{const[a,b]=twoH(A);return{ti:'⚔️ ฝึกซ้อมดวลดาบ',tx:`${nm(a)} ขอฝึกดวลกับ ${nm(b)} ที่ลานฝึก`,hs:[a,b],ch:[['อนุญาต',()=>{const n=40+TWQ()*4;gainXp(a,n);gainXp(b,n);if(Math.random()<.2)addSts(rnd([a,b]),'injured',.3);return `ทั้งคู่ +${n} EXP`}],['ให้ทุกคนมาดูเป็นตัวอย่าง',()=>{const n=15+TWQ()*2;act().forEach(h=>gainXp(h,n));return `ทุกคน +${n} EXP`}],['ห้าม เปลืองแรง',()=>'ทั้งคู่กลับไปทำงาน']]}}},
 {k:'stars',w:(A,w,nt)=>nt&&['clear','aurora'].includes(S.wx)?1.4:0,f:A=>({ti:'🌠 ฝนดาวตก',tx:'ดาวตกนับร้อยพาดผ่านท้องฟ้ายามค่ำ ฮีโร่หลายคนออกมานอนดู',hs:[],ch:[['ให้ทุกคนพักดูดาว',()=>{spread(5);act().forEach(h=>addSts(h,'regen',.5));return 'ค่ำคืนแห่งความหวัง'}],['อธิษฐานขอพร',()=>Math.random()<.5?gain({gems:40}):'ไม่มีอะไรเกิดขึ้น แต่ทุกคนยิ้ม'],['ทำงานต่อ',()=>{spread(-2);return gain({gold:30})}]]})},
-{k:'rift',w:()=>TWQ()>=5?.5:0,f:A=>{const a=rnd(A);return{ti:'🌀 รอยแยกมิติขนาดเล็ก',tx:`รอยแยกขนาดเท่าประตูเปิดขึ้นข้างบ่อน้ำ มีเศษผลึกและของแปลก ๆ หล่นออกมา ${nm(a)} อาสาเข้าไปสำรวจ`,hs:[a],ch:[['ให้ '+a.n+' เข้าไปสำรวจ',()=>{const r=Math.random();if(r<.55){const it=addItem(tItem(rnd(['w','a','c']),Math.max(1,TWQ()),'n'));return `${a.n} กลับมาพร้อม ${it.n} [${SG[it.g]}] และ ${gain({crys:1})}`}if(r<.93){addSts(a,'injured',.5);return `${a.n} ถูกบางอย่างทำร้ายและหนีกลับมาได้`}KCTX='หลงหายในรอยแยกมิติ';kill(a);KCTX='';return `${a.n} ไม่ได้กลับมาอีกเลย…`}],['ปิดรอยแยก',()=>'รอยแยกปิดลงอย่างปลอดภัย',{ess:3}],['เก็บเศษผลึกรอบ ๆ',()=>gain({crys:1,ore:20})]]}}},
+{k:'rift',w:()=>TWQ()>=5?.5:0,f:A=>{const a=rnd(A);return{ti:'🌀 รอยแยกมิติขนาดเล็ก',tx:`รอยแยกขนาดเท่าประตูเปิดขึ้นข้างบ่อน้ำ มีเศษผลึกและของแปลก ๆ หล่นออกมา ${nm(a)} อาสาเข้าไปสำรวจ`,hs:[a],ch:[['ให้ '+a.n+' เข้าไปสำรวจ',()=>{const r=Math.random();if(r<.55){const it=addItem(tItem(rnd(['w','a','c']),Math.max(1,TWQ()),'n'));return `${a.n} กลับมาพร้อม ${SSUTF8.itemName(it)} [${SG[it.g]}] และ ${gain({crys:1})}`}if(r<.93){addSts(a,'injured',.5);return `${a.n} ถูกบางอย่างทำร้ายและหนีกลับมาได้`}KCTX='หลงหายในรอยแยกมิติ';kill(a);KCTX='';return `${a.n} ไม่ได้กลับมาอีกเลย…`}],['ปิดรอยแยก',()=>'รอยแยกปิดลงอย่างปลอดภัย',{ess:3}],['เก็บเศษผลึกรอบ ๆ',()=>gain({crys:1,ore:20})]]}}},
 {k:'echo',w:()=>S.grave&&S.grave.length?.5:0,f:A=>{const g=rnd(S.grave),a=rnd(A);return{ti:'🕯️ เงาของผู้ที่จากไป',tx:`กลางดึก ${nm(a)} เห็นเงาของ ${g.n} ที่ตายไปแล้วยืนอยู่ข้างแท่นบูชา`,hs:[a],ch:[['สวดส่งวิญญาณ',()=>{spread(4);act().forEach(h=>addSts(h,'blessed',.5));return `${g.n} ยิ้มแล้วจางหายไปอย่างสงบ`}],['ขอคำชี้แนะ',()=>{const n=60+TWQ()*6;gainXp(a,n);return `${g.n} กระซิบเคล็ดลับการต่อสู้ ${a.n} +${n} EXP`}],['ไล่ไป',()=>{if(Math.random()<.4)addSts(a,'cursed',1);return 'เงาแสยะยิ้มก่อนหายไป'}]]}}},
 {k:'bond',w:A=>A.length>=2?1.1:0,f:A=>bondEv(A)});
 Object.assign(AK,{cookoff:'cook',festival:'fest',cat:'pet',ghost:'ghost',fish:'fish',wrestle:'wrestle',bard:'music',garden:'garden',bday:'cake',leak:'leak',letter:'letter',spar:'spar',stars:'stars',rift:'rift',echo:'ghost',bond:'bond',theft:'steal',return:'arrive'});
@@ -4800,7 +4800,7 @@ async function rdClaimOnce97(){const c=RD.cur,s=RD.sim;if(!c||!s||rdPhase()!=='d
  const b=$('rdcb');if(b){b.disabled=true;b.textContent='กำลังรับ…'}
  try{const ref=NET.db.doc('raid_p/'+c.rid+'/got/'+NET.uid),sn=await ref.get();if(sn.exists){S.rdGot.push(c.rid);save();RD.jk='';rdUI();return toast('ไอดีนี้รับรางวัล Raid นี้ไปแล้ว')}await ref.set({t:Date.now()})}catch(e){RD.jk='';rdUI();return toast('รับรางวัลไม่สำเร็จ ลองใหม่อีกครั้ง')}
  const rk=rdRank(i),rw=rdReward(c.rid,NET.uid,rk,s.n,s.win);S.rdGot=[...S.rdGot,c.rid].slice(-30);let g=window.gainOK(rw.g);
- if(rw.it){const it=rdItem(rw.it);g+=` · ${iIcon(it)} ${it.n} [${SG[it.g]}]`;setTimeout(()=>toast(`🎁 ได้รับไอเทมบอส: ${it.n} [${SG[it.g]}]!`),400)}
+ if(rw.it){const it=rdItem(rw.it);g+=` · ${iIcon(it)} ${SSUTF8.itemName(it)} [${SG[it.g]}]`;setTimeout(()=>toast(`🎁 ได้รับไอเทมบอส: ${SSUTF8.itemName(it)} [${SG[it.g]}]!`),400)}
  {const em=window.m51_raidMats&&s.win?m51_raidMats(rk,s.win):'';if(em)g+=' · 🎒 '+em;if(s.win&&Math.random()<0.000025){addPot('elixir');g+=' · 🧪 ยาเสริมพลัง!!';setTimeout(()=>toast('🧪 โชคมหาศาล! ได้ยาเสริมพลังจาก Raid Boss'),900)}}const h=S.h.find(x=>x.id===RD.parts[i].hid);if(h)gainXp(h,rw.xp);RD.got=`${g}${h?` · ${esc(h.n)} +${rw.xp} EXP`:''}`;log(`👑 รางวัล Raid ${RBK().elite?'อีลิท ':''}${RBK().n} (อันดับ ${rk}): ${g}`);sfx('coin');save();refresh();RD.jk='';rdUI()}
 // ---------- ผู้พัฒนา ----------
 const RDPH={none:'ไม่มีอีเว้นท์',join:'กำลังรับสมัคร',prep:'กำลังเริ่ม',fight:'กำลังต่อสู้',done:'จบแล้ว (ดูผลได้ 24 ชม.)'};
@@ -5938,12 +5938,12 @@ EV.push(
  ['ไล่ไป',()=>'หมอดูหัวเราะแหบแห้งแล้วเลือนหาย']]}}},
 {k:'cursedblade',w:A=>A.length?.45:0,f:A=>{const h=rnd(A);
  return{ti:'🗡️ ดาบที่กระซิบได้',tx:`${nm(h)} พบดาบสีดำปักอยู่หลังโรงตีเหล็ก มันกระซิบชื่อของเขาไม่หยุด`,hs:[h],ch:[
- ['เก็บไว้ใช้งาน',()=>{const it=addItem(tItem('w',Math.max(1,TWQ()),'boss'));addSts(h,'cursed',2);L(h,-5);return `ได้ ${it.n} [${SG[it.g]}] แต่ ${h.n} ต้องคำสาป`}],
+ ['เก็บไว้ใช้งาน',()=>{const it=addItem(tItem('w',Math.max(1,TWQ()),'boss'));addSts(h,'cursed',2);L(h,-5);return `ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}] แต่ ${h.n} ต้องคำสาป`}],
  ['ผนึกแล้วหลอมเป็นผลึก',()=>gain({crys:2+Math.floor(TWQ()/60)}),{gems:15}],
  ['ทำลายทิ้ง',()=>`ดาบแตกเป็นเสี่ยง ${gain({ess:3})}`]]}}},
 {k:'relic',w:A=>A.length?.5:0,f:A=>{const h=rnd(A);
  return{ti:'🏺 โบราณวัตถุใต้ล็อบบี้',tx:`${nm(h)} ขุดเจอหีบหินสลักอักขระโบราณใต้พื้นโรงเก็บของ ไอเย็นแผ่ออกมาจากรอยแยก`,hs:[h],ch:[
- [`เปิดผนึก (~60%)`,()=>{if(Math.random()<.6){const it=addItem(tItem(rnd(['w','a','c']),Math.max(1,TWQ()),'mini'));return `พบ ${it.n} [${SG[it.g]}]`}addSts(h,'cursed',1.5);return `วิญญาณร้ายพุ่งออกมา ${h.n} ต้องคำสาป`}],
+ [`เปิดผนึก (~60%)`,()=>{if(Math.random()<.6){const it=addItem(tItem(rnd(['w','a','c']),Math.max(1,TWQ()),'mini'));return `พบ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}addSts(h,'cursed',1.5);return `วิญญาณร้ายพุ่งออกมา ${h.n} ต้องคำสาป`}],
  ['ถวายที่แท่นบูชา',()=>gain({gems:25+Math.floor(TWQ()/5)})],
  ['ขายให้นักสะสม',()=>gain({gold:150+TWQ()*2})]]}}},
 {k:'pup',w:A=>A.length?.5:0,f:A=>{const h=rnd(A);
@@ -5972,12 +5972,12 @@ WENC.push(
 // ---------- หอคอย 10 ----------
 TEV.push(
 {ti:'กระจกต้องสาป',tx:'กระจกสีดำสะท้อนภาพทีมในสภาพศพ เสียงกระซิบเชิญชวนให้ทุบมัน',sf:1,ch:[['ทุบกระจก',b=>{b.buff+=.2;const u=rnd(b.hs.filter(x=>!x.ko));if(u)addSts(u.h,'cursed',1);return `พลังมืดไหลเข้าสู่ทีม โจมตี +20%${u?` แต่ ${u.h.n} ต้องคำสาป`:''}`}],['คลุมผ้าแล้วเดินผ่าน',()=>'เสียงกระซิบเงียบลง']]},
-{ti:'ช่างตีเหล็กวิญญาณ',tx:'วิญญาณช่างตีเหล็กยังคงตีทั่งอยู่ในห้องที่ไฟดับไปนานแล้ว',sf:1,ch:[['ขอให้ตีอาวุธ (-150🪙)',b=>{if(S.gold<150)return 'เหรียญไม่พอ วิญญาณหันหลังให้';add('gold',-150);const it=addItem(tItem('w',b.f,'mini'));return `ได้ ${it.n} [${SG[it.g]}]`}],['ขอให้ซ่อมเกราะ',b=>{healTeam(b,.3);return 'ทีมฟื้นพลัง 30%'}],['ไม่รบกวน',()=>'เสียงตีทั่งดังต่อไป']]},
+{ti:'ช่างตีเหล็กวิญญาณ',tx:'วิญญาณช่างตีเหล็กยังคงตีทั่งอยู่ในห้องที่ไฟดับไปนานแล้ว',sf:1,ch:[['ขอให้ตีอาวุธ (-150🪙)',b=>{if(S.gold<150)return 'เหรียญไม่พอ วิญญาณหันหลังให้';add('gold',-150);const it=addItem(tItem('w',b.f,'mini'));return `ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}],['ขอให้ซ่อมเกราะ',b=>{healTeam(b,.3);return 'ทีมฟื้นพลัง 30%'}],['ไม่รบกวน',()=>'เสียงตีทั่งดังต่อไป']]},
 {ti:'นักโทษในโซ่ตรวน',tx:'นักรบร่างกำยำถูกล่ามโซ่ไว้กับกำแพง “ปล่อยข้า แล้วข้าจะสู้เคียงข้างเจ้า”',sf:1,ch:[['ปลดโซ่ (~60%)',b=>{if(Math.random()<.6){b.buff+=.2;return 'นักรบร่วมสู้ชั่วคราว พลังโจมตี +20%'}addWave(b);dmgTeam(b,.1);return 'เขาหักหลัง! ปลุกมอนสเตอร์เพิ่มอีก 1 เวฟ'}],['เดินผ่านไป',()=>'เสียงสาปแช่งไล่หลังมา']]},
 {ti:'หมอกพิษ',tx:'หมอกสีเขียวลอยคลุ้งเต็มทางเดิน',sf:1,ch:[['กลั้นหายใจวิ่งผ่าน',b=>{dmgTeam(b,.15);return 'ทีมสำลักหมอก เสียพลังชีวิต 15%'}],['ชุบผ้าปิดจมูก (-30💧)',b=>{if(S.water<30){dmgTeam(b,.15);return 'น้ำไม่พอ ต้องฝ่าหมอกไป'}add('water',-30);return 'ทีมผ่านหมอกได้อย่างปลอดภัย'}]]},
-{ti:'หีบเหล็กเปื้อนเลือด',tx:'หีบเหล็กวางอยู่กลางห้อง รอยเลือดลากยาวมาจากใต้ฝาหีบ',sf:2,ch:[['เปิดหีบ (~50%)',b=>{if(Math.random()<.5){const it=addItem(tItem(rnd(['w','a','c']),b.f,'mini'));return `ได้ ${it.n} [${SG[it.g]}]`}addWave(b);dmgTeam(b,.15);return 'มิมิก! มันกัดทีมแล้วเรียกพวกพ้องมา'}],['แทงหีบก่อนเปิด',b=>Math.random()<.5?'หีบส่งเสียงร้องแล้วตาย '+gain({gold:60+b.f*3}):'หีบธรรมดา '+gain({gold:30+b.f})],['ไม่แตะต้อง',()=>'ทีมเดินอ้อมไป']]},
+{ti:'หีบเหล็กเปื้อนเลือด',tx:'หีบเหล็กวางอยู่กลางห้อง รอยเลือดลากยาวมาจากใต้ฝาหีบ',sf:2,ch:[['เปิดหีบ (~50%)',b=>{if(Math.random()<.5){const it=addItem(tItem(rnd(['w','a','c']),b.f,'mini'));return `ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}addWave(b);dmgTeam(b,.15);return 'มิมิก! มันกัดทีมแล้วเรียกพวกพ้องมา'}],['แทงหีบก่อนเปิด',b=>Math.random()<.5?'หีบส่งเสียงร้องแล้วตาย '+gain({gold:60+b.f*3}):'หีบธรรมดา '+gain({gold:30+b.f})],['ไม่แตะต้อง',()=>'ทีมเดินอ้อมไป']]},
 {ti:'วงเวทเทเลพอร์ต',tx:'วงเวทสีฟ้ากะพริบอยู่บนพื้น ไม่รู้ว่าปลายทางคือที่ไหน',sf:1,ch:[['ก้าวเข้าไป (~55%)',b=>{if(Math.random()<.55)return skipWave(b)?'ทีมวาร์ปข้ามมอนสเตอร์ไป 1 เวฟ':'วาร์ปกลับมาที่เดิม';addWave(b);return 'ทีมวาร์ปไปกลางรังมอนสเตอร์!'}],['ไม่เสี่ยง',()=>'วงเวทดับลง']]},
-{ti:'สุสานผู้กล้า',tx:'หลุมศพของผู้กล้าที่เคยปีนถึงชั้นนี้ ดาบของเขายังปักอยู่บนเนินดิน',sf:1,ch:[['ขอพรจากวิญญาณ',b=>{healTeam(b,.4);b.hs.forEach(u=>{if(!u.ko)addSts(u.h,'blessed',.5)});return 'ทีมฟื้นพลัง 40% และได้รับพร'}],['ขุดเอาดาบ',b=>{const it=addItem(tItem('w',b.f,'mini'));b.hs.forEach(u=>addSts(u.h,'cursed',1));return `ได้ ${it.n} [${SG[it.g]}] แต่ทั้งทีมต้องคำสาป`}],['คารวะแล้วผ่านไป',()=>'ลมเย็นพัดผ่านอย่างอ่อนโยน']]},
+{ti:'สุสานผู้กล้า',tx:'หลุมศพของผู้กล้าที่เคยปีนถึงชั้นนี้ ดาบของเขายังปักอยู่บนเนินดิน',sf:1,ch:[['ขอพรจากวิญญาณ',b=>{healTeam(b,.4);b.hs.forEach(u=>{if(!u.ko)addSts(u.h,'blessed',.5)});return 'ทีมฟื้นพลัง 40% และได้รับพร'}],['ขุดเอาดาบ',b=>{const it=addItem(tItem('w',b.f,'mini'));b.hs.forEach(u=>addSts(u.h,'cursed',1));return `ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}] แต่ทั้งทีมต้องคำสาป`}],['คารวะแล้วผ่านไป',()=>'ลมเย็นพัดผ่านอย่างอ่อนโยน']]},
 {ti:'เสียงกลองสงคราม',tx:'เสียงกลองดังมาจากชั้นบน มอนสเตอร์กำลังรวมพล',sf:1,ch:[['เร่งบุกก่อนพวกมันพร้อม',b=>{b.buff+=.2;b.loot+=.2;dmgTeam(b,.1);return 'โจมตี +20% ของรางวัล +20% แต่ทีมเหนื่อยล้า'}],['ตั้งรับและพักฟื้น',b=>{healTeam(b,.2);return 'ทีมฟื้นพลัง 20%'}]]},
 {ti:'น้ำตกโลหิต',tx:'น้ำสีแดงข้นไหลลงจากเพดาน อุ่นและมีกลิ่นคาวเลือด',sf:2,ch:[['ดื่มเพื่อฟื้นพลัง',b=>{healTeam(b,.5);const u=rnd(b.hs.filter(x=>!x.ko));if(u&&Math.random()<.5)addSts(u.h,'sick',1);return `ฟื้นพลัง 50%${u?` แต่ ${u.h.n} อาจป่วย`:''}`}],['เก็บใส่ขวด',()=>{addPot('might');return `ได้ ${POT.might[0]}${POT.might[1]}`}],['ไม่แตะต้อง',()=>'ทีมเดินผ่านไป']]},
 {ti:'บันไดลับ',tx:'ผนังหินเลื่อนเปิดเผยบันไดวนแคบ ๆ และห้องเก็บของเล็ก ๆ',sf:2,ch:[['ปีนบันไดลัด',b=>{if(skipWave(b)){if(Math.random()<.35){dmgTeam(b,.2);return 'ข้ามได้ 1 เวฟ แต่บันไดถล่มใส่ทีม'}return 'ทีมข้ามมอนสเตอร์ไป 1 เวฟ'}return 'บันไดตัน ต้องเดินกลับ'}],['ค้นห้องเก็บของ',b=>gain({gold:50+b.f*2,ore:10+b.f})],['ไม่สนใจ',()=>'ผนังเลื่อนปิดลง']]});
@@ -6050,7 +6050,7 @@ EV.push(
  ['สั่งดับไฟนอน',()=>{V.forEach(x=>L(x,-2));return 'ห้องเงียบกริบ… พร้อมเสียงบ่นเบา ๆ'}]]}}},
 {k:'sleepwalk',w:(A,w,nt)=>A.length&&nt?.5:0,f:A=>{const h=rnd(A);return{ti:'🌙 ละเมอเดิน',tx:`ยามเห็น ${nm(h)} เดินหลับตาไปทางประตูวาร์ปกลางดึก มือถืออาวุธแน่น`,hs:[h],ch:[
  ['ปลุกเบา ๆ',()=>Math.random()<.7?`${h.n} ตื่นขึ้นมางง ๆ แล้วกลับไปนอน`:(addSts(h,'fear',.5),`${h.n} ตกใจตื่นจนหวาดผวา`)],
- ['เดินตามไปดู',()=>{if(Math.random()<.5){const it=addItem(tItem(rnd(['w','a','c']),Math.max(1,TWQ()),'n'));return `${h.n} เดินไปขุดของจากมุมมืด… ได้ ${it.n} [${SG[it.g]}]`}addSts(h,'injured',.4);return `${h.n} เดินชนกำแพงจนหัวโน`}],
+ ['เดินตามไปดู',()=>{if(Math.random()<.5){const it=addItem(tItem(rnd(['w','a','c']),Math.max(1,TWQ()),'n'));return `${h.n} เดินไปขุดของจากมุมมืด… ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}addSts(h,'injured',.4);return `${h.n} เดินชนกำแพงจนหัวโน`}],
  ['มัดไว้กับเตียง',()=>{L(h,-4);return `${h.n} ตื่นมาเจอเชือกพันตัว`}]]}}},
 {k:'paint',w:A=>A.length?.45:0,f:A=>{const h=rnd(A);return{ti:'🎨 ภาพเหมือนมาสเตอร์',tx:`${nm(h)} วาดภาพมาสเตอร์ขนาดใหญ่แขวนไว้กลางโถง แต่หน้าตาในภาพ… ดูน่ากลัวกว่าตัวจริง`,hs:[h],ch:[
  ['แขวนไว้ตรงนั้นต่อไป',()=>{L(h,10);act().forEach(x=>{if(x!==h&&Math.random()<.3)addSts(x,'fear',.3)});return `${h.n} ภูมิใจมาก ส่วนบางคนเดินผ่านแล้วขนลุก`}],
@@ -10552,8 +10552,8 @@ const m51_succ=t=>Math.min(1,SUC[t]+smithLv()*.01+(S.b.smith||0)*.004);
 let fk='w:sword',ft=0;
 function m51_forgeGo(){if(!S.b.smith)return;const[k,wt]=fk.split(':'),c=m51_recipe(k,wt,ft);if(S.b.smith<SLV[ft])return toast(`ต้องใช้โรงตีเหล็ก Lv${SLV[ft]}`);if(!m51_has(c))return toast('วัตถุดิบไม่พอ');m51_take(c);S.gs.craft++;
  const ok=Math.random()<m51_succ(ft);let it=null,m;
- if(ok){const up=Math.random()<smithLv()*.025&&ft<8;it=addItem(genItem(k,0,wt||null,ft+(up?1:0)));m=`⚒️ ตีสำเร็จ! ${it.n} [${SG[it.g]}]${up?' · ฝีมือช่างทำให้ดีกว่าที่ตั้งใจ!':''}`}
- else if(ft<=3){it=addItem(genItem(k,0,wt||null,Math.max(0,ft-1)));m=`⚒️ ตีพลาด… ได้ ${it.n} [${SG[it.g]}] แทน`}
+ if(ok){const up=Math.random()<smithLv()*.025&&ft<8;it=addItem(genItem(k,0,wt||null,ft+(up?1:0)));m=`⚒️ ตีสำเร็จ! ${SSUTF8.itemName(it)} [${SG[it.g]}]${up?' · ฝีมือช่างทำให้ดีกว่าที่ตั้งใจ!':''}`}
+ else if(ft<=3){it=addItem(genItem(k,0,wt||null,Math.max(0,ft-1)));m=`⚒️ ตีพลาด… ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}] แทน`}
  else{const main=Object.keys(c).find(x=>MATS[x]&&MATS[x].cat==='ore');if(main)m51_add(main,Math.floor(c[main]*.3));m=`💥 อาวุธแตกร้าวระหว่างหลอม! วัสดุเสียหาย ได้${main?MATS[main].n+'คืน 30%':'อะไรคืนไม่ได้'}`}
  if(it)lastCraft=it.id;log(m);toast(m);try{dc('craft')}catch(e){}save();refresh()}
 window.m51_forgeGo=m51_forgeGo;window.m51_setF=(a,b)=>{if(a!=null)fk=a;if(b!=null)ft=b;refresh()};
@@ -10593,7 +10593,7 @@ const legPreview=L=>{const g=L.g|0,r1=v=>Math.round(v*10)/10;
  return`${cn} · ${bs} · สุ่ม ${LEG_CN[g]} ค่า (หลัก +${r1(B95.gearPct(Math.round(LEG_CV[g]*9)/10))}–${r1(B95.gearPct(Math.round(LEG_CV[g]*11)/10))}%)`};
 window.m51_legGo=function(id){const L=LEG.find(x=>x.id===id);if(!L||!S.b.smith)return;if(S.b.smith<SLV[L.g])return toast(`ต้องใช้โรงตีเหล็ก Lv${SLV[L.g]}`);const c=legCost(L);if(!m51_has(c))return toast('วัตถุดิบไม่พอ');m51_take(c);S.gs.craft++;
  const it=m51_mkLeg(L);addItem(it);lastCraft=it.id;
- const m=`✦ ตีอุปกรณ์มิติสำเร็จ! ${it.n} [${SG[it.g]}]`;log(m);toast(m);sfx('lv');try{dc('craft')}catch(e){}save();refresh()};
+ const m=`✦ ตีอุปกรณ์มิติสำเร็จ! ${SSUTF8.itemName(it)} [${SG[it.g]}]`;log(m);toast(m);sfx('lv');try{dc('craft')}catch(e){}save();refresh()};
 let legOpen=0;window.m51_legT=()=>{legOpen=!legOpen;refresh()};
 function m51_vLeg(){if(!S.b.smith)return'';return`<div class="card" style="border-color:#c87a5a"><div class="row"><b style="color:#ffb08a">✦ อาวุธมิติ (มิติชั้นนอก)</b><button class="btn s g" onclick="m51_legT()">${legOpen?'ซ่อน':'ดูทั้งหมด ('+LEG.length+')'}</button></div><p class="lg" style="margin:4px 0">ตีจากวัสดุที่หาได้ในมิติวาร์ปหน้า 2 เท่านั้น · สำเร็จ 100% ไม่มีแตก · สุ่มค่าฐานและโบนัสตามสูตรสมดุล (ไม่ล็อกค่าสูงสุด)</p>
  ${legOpen?LEG.map(L=>{const c=legCost(L),ok=m51_has(c)&&S.b.smith>=SLV[L.g];return`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="row"><b>${L.k==='w'?WT[L.wt][1]:L.k==='a'?'🛡️':'💍'} ${L.n}</b><span class="tag" style="background:${SGC[L.g]}">${TG[L.g]}</span></div><small class="lg">${legPreview(L)} · โรงตีเหล็ก Lv${SLV[L.g]} ${S.b.smith>=SLV[L.g]?'✅':'❌'}</small>${reqHTML(c)}<button class="btn s" style="width:100%" ${ok?'':'disabled'} onclick="m51_legGo('${L.id}')">✦ ตี${L.n}</button></div>`}).join(''):''}</div>`}
@@ -10843,9 +10843,9 @@ function en2View(){const CN={w:'อาวุธ',a:'เกราะ',c:'เค�
 window.en2Go=function(){const it=itemOf(EN2.id);if(!it||it.k==='b')return;const u=it.up||0;if(u>=EN2.MAX)return;const c=en2Cost(it);if(!m51_has(c))return toast('ทองหรือวัสดุไม่พอ');
  const per=en2Per(u),ins=per?Math.max(0,Math.min(Math.floor(EN2.ins)||0,per*20)):0;if(ins>S.gems)return toast('เพชรไม่พอสำหรับประกัน');
  m51_take(c);if(ins)add('gems',-ins);it.bv=it.bv!=null?it.bv:it.v;try{dc('enh')}catch(e){}const prot=per?Math.min(.2,ins/per/100):0;
- if(Math.random()<Math.min(1,EN2.R[u]+(window.HTAL?HTAL.smithFx(window.FG_?FG_.h:null).enh:0))){it.up=u+1;it.ek=BAL2.ek;it.v=it.k==='c'&&it.bv<1?Math.round(it.bv*(1+BAL2.ek*it.up)*100)/100:Math.round(it.bv*(1+BAL2.ek*it.up));it.n=it.n.replace(/ \+\d+$/,'')+' +'+it.up;sfx('coin');EN2.msg=`✨ ตีบวกสำเร็จ! ${it.n}`;EN2.mc='#8fe0a8';if(it.up>=7)log(`✨ ตีบวก ${it.n} สำเร็จ`)}
- else if(Math.random()<en2Brk(u)){if(Math.random()<prot){sfx('warn');EN2.msg=`🛡️ ตีพลาดและเกือบแตก แต่ประกันเพชรช่วยไว้ · ${it.n} ยังอยู่`;EN2.mc='#ffd27a';log(`🛡️ ประกันเพชรกัน ${it.n} แตก`)}
-  else{const by=S.h.find(h=>h.id===it.by);if(by&&by.eqp)for(const s in by.eqp)if(by.eqp[s]===it.id)by.eqp[s]=null;try{if(it.rn&&it.rn.length&&S.runes)for(const g of it.rn)S.runes[g]=(S.runes[g]||0)+1}catch(e){}if(window.R22BACK)R22BACK(it);S.inv=S.inv.filter(x=>x!==it);sfx('warn');EN2.msg=`💥 ${it.n} แตกสลาย!${it.rn&&it.rn.length?' (หินรูนที่ใส่ไว้คืนกระเป๋า)':''}`;EN2.mc='#ff9a8a';log(`💥 ตีบวกล้มเหลว ${it.n} แตกสลาย`);EN2.id=0}}
+ if(Math.random()<Math.min(1,EN2.R[u]+(window.HTAL?HTAL.smithFx(window.FG_?FG_.h:null).enh:0))){it.up=u+1;it.ek=BAL2.ek;it.v=it.k==='c'&&it.bv<1?Math.round(it.bv*(1+BAL2.ek*it.up)*100)/100:Math.round(it.bv*(1+BAL2.ek*it.up));it.n=it.n.replace(/ \+\d+$/,'')+' +'+it.up;sfx('coin');EN2.msg=`✨ ตีบวกสำเร็จ! ${SSUTF8.itemName(it)}`;EN2.mc='#8fe0a8';if(it.up>=7)log(`✨ ตีบวก ${SSUTF8.itemName(it)} สำเร็จ`)}
+ else if(Math.random()<en2Brk(u)){if(Math.random()<prot){sfx('warn');EN2.msg=`🛡️ ตีพลาดและเกือบแตก แต่ประกันเพชรช่วยไว้ · ${SSUTF8.itemName(it)} ยังอยู่`;EN2.mc='#ffd27a';log(`🛡️ ประกันเพชรกัน ${SSUTF8.itemName(it)} แตก`)}
+  else{const by=S.h.find(h=>h.id===it.by);if(by&&by.eqp)for(const s in by.eqp)if(by.eqp[s]===it.id)by.eqp[s]=null;try{if(it.rn&&it.rn.length&&S.runes)for(const g of it.rn)S.runes[g]=(S.runes[g]||0)+1}catch(e){}if(window.R22BACK)R22BACK(it);S.inv=S.inv.filter(x=>x!==it);sfx('warn');EN2.msg=`💥 ${SSUTF8.itemName(it)} แตกสลาย!${it.rn&&it.rn.length?' (หินรูนที่ใส่ไว้คืนกระเป๋า)':''}`;EN2.mc='#ff9a8a';log(`💥 ตีบวกล้มเหลว ${SSUTF8.itemName(it)} แตกสลาย`);EN2.id=0}}
  else{sfx('warn');EN2.msg='ตีบวกล้มเหลว อุปกรณ์ยังอยู่';EN2.mc='#d8ccef'}
  toast(EN2.msg);save();try{hdr()}catch(e){}fList()};
 window.enhOpen=function(id){const it=itemOf(id);if(!S.b.smith){sfx('warn');return toast('🔒 ตีบวกที่โรงตีเหล็ก · สร้างก่อน (ปลดที่'+UNLTX('smith')+')')}if(it&&it.k!=='b'){EN2.cat=it.k;EN2.id=it.id}EN2.ins=0;EN2.msg='';try{dId=0;const d=$('dm');if(d)d.hidden=true}catch(e){}FG.tab='enh';openForge()};
@@ -10855,8 +10855,8 @@ window.fRefresh=()=>fList();
 window.fForgeGo=function(){if(!S.b.smith||(FG.job&&!FG.job.done))return;if(!FG.h||FG.h.job!=='smith'||!S.h.includes(FG.h))FG.h=fSmith();const h=FG.h;if(!h)return toast('⚠️ ยังไม่มีฮีโร่ทำงานที่โรงตีเหล็ก · จัดงานที่หน้าฮีโร่ก่อน');
  const[k,wt]=fk.split(':'),c=m51_recipe(k,wt,ft);if(S.b.smith<SLV[ft])return toast(`ต้องใช้โรงตีเหล็ก Lv${SLV[ft]}`);if(!m51_has(c))return toast('วัตถุดิบไม่พอ');m51_take(c);S.gs.craft++;
  const ok=Math.random()<fSucc(ft,h);let it=null,m,res;
- if(ok){const up=Math.random()<(smSk(h)*.025+(window.HTAL?HTAL.smithFx(h).smith*.5:0))&&ft<8;it=addItem(genItem(k,0,wt||null,ft+(up?1:0)));m=`⚒️ ${h.n} ตีสำเร็จ! ${it.n} [${SG[it.g]}]${up?' · ฝีมือช่างทำให้ดีกว่าที่ตั้งใจ!':''}`;res=up?'up':'ok'}
- else if(ft<=3){it=addItem(genItem(k,0,wt||null,Math.max(0,ft-1)));m=`⚒️ ${h.n} ตีพลาด… ได้ ${it.n} [${SG[it.g]}] แทน`;res='low'}
+ if(ok){const up=Math.random()<(smSk(h)*.025+(window.HTAL?HTAL.smithFx(h).smith*.5:0))&&ft<8;it=addItem(genItem(k,0,wt||null,ft+(up?1:0)));m=`⚒️ ${h.n} ตีสำเร็จ! ${SSUTF8.itemName(it)} [${SG[it.g]}]${up?' · ฝีมือช่างทำให้ดีกว่าที่ตั้งใจ!':''}`;res=up?'up':'ok'}
+ else if(ft<=3){it=addItem(genItem(k,0,wt||null,Math.max(0,ft-1)));m=`⚒️ ${h.n} ตีพลาด… ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}] แทน`;res='low'}
  else{const main=Object.keys(c).find(x=>MATS[x]&&MATS[x].cat==='ore');if(main)m51_add(main,Math.floor(c[main]*.3));m=`💥 อาวุธแตกร้าวระหว่างหลอม! วัสดุเสียหาย ได้${main?MATS[main].n+'คืน 30%':'อะไรคืนไม่ได้'}`;res='broke'}
  if(it)lastCraft=it.id;try{dc('craft')}catch(e){}save();fStart(h,it,res,m)};
 // อาวุธมิติ: ใช้แอนิเมชันเดียวกัน
@@ -10899,7 +10899,7 @@ function fLoop(t){if(!FG.on){FG.raf=0;return}FG.raf=requestAnimationFrame(fLoop)
   else{c.fillStyle='#666';for(let i=0;i<6;i++)c.fillRect(200+i*5,84+(i%2)*3,4,2)}
   const em=j.res==='broke'||j.res==='low'?'😞':FEMO[Math.max(0,Math.min(10,j.g))],ic=window.PXI&&PXI.canvasOf?PXI.canvasOf(em):null,y=124-2.3*30-22-8*e;
   c.save();c.translate(hx+22,y);const sc=e<1?1+.4*Math.sin(e*Math.PI):1;c.scale(sc,sc);if(ic)c.drawImage(ic,-9,-9,18,18);c.restore();
-  bub(c,hx,124-2.3*30-14,j.say,col);if(j.it){c.font='bold 9px Kanit,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#000';const tx=`${j.it.n} · ${SG[j.it.g]}`;c.strokeText(tx,212,12);c.fillStyle=col;c.fillText(tx,212,12)}}
+  bub(c,hx,124-2.3*30-14,j.say,col);if(j.it){c.font='bold 9px Kanit,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#000';const tx=`${SSUTF8.itemName(j.it)} · ${SG[j.it.g]}`;c.strokeText(tx,212,12);c.fillStyle=col;c.fillText(tx,212,12)}}
  else if(run){const lbl=ph===0?'หลอมเหล็ก…':ph===1?'ยกไปที่ทั่ง':'ตีขึ้นรูป!';bub(c,hx,124-2.3*30-12,lbl,'#c8b8d8')}
  for(let i=FG.fx.length-1;i>=0;i--){const p=FG.fx[i];p.vy+=160/60;p.x+=p.vx/60;p.y+=p.vy/60;p.l-=1/60;if(p.l<=0||p.y>116){FG.fx.splice(i,1);continue}c.globalAlpha=Math.max(0,p.l);c.fillStyle=p.c;c.fillRect(Math.round(p.x),Math.round(p.y),2,2)}c.globalAlpha=1}
 const FIC=new WeakMap();function fIcon(it){if(!it)return null;let m=FIC.get(it);if(m)return m;let src=null;try{const h=it.k==='w'?wIcon(it):'';const mm=String(h).match(/src="([^"]+)"/);if(mm)src=mm[1]}catch(e){}
@@ -11092,7 +11092,7 @@ const meH=()=>S&&S.hub?S.h.find(h=>h.id===S.hub.hid):null;
 // ---------- ฮีโร่ที่ไปลอบบี้รวมไม่อยู่ในล็อบบี้หลัก ----------
 // (act() ถูกแก้ในซอร์สให้ข้าม h.hub)
 // ---------- สแนปช็อตสำหรับคนอื่น/ดวล ----------
-window.hubSnap=h=>{const s=snapHero(h),w=gear(h,'w'),a=gear(h,'a'),hd=gear(h,'hd');s.id=h.id;s.wp=wpOf(h)||h.wp;s.ar=arOf(h);s.aw=h.aw||0;s.sk=(h.sks||[]).filter(x=>x.eq).slice(0,5).map(x=>({n:x.n,ck:x.ck||'',d:x.d,t:x.t,ct:x.ct||'',h:x.h||1,g:x.g|0,wt:x.wt||'',pk:x.pk||'',el:x.el||'',cd:x.cd||0}));s.wn=w?w.n:'';s.wg=w?(w.g|0):-1;s.an=a?a.n:'';s.ag=a?(a.g|0):-1;s.hn=hd?hd.n:'';s.hg=hd?(hd.g|0):-1;s.veq={a:a?{n:a.n,g:a.g|0,at:a.at||''}:null,w:w?{n:w.n,g:w.g|0,wt:w.wt||h.wp||'',wv:w.wv!=null?w.wv|0:(h.wv|0)}:null,hd:hd?{n:hd.n,g:hd.g|0}:null};s.elm=(typeof heroEl==='function'?heroEl(h):h.elm)||null;s.resV=1;return s};
+window.hubSnap=h=>{const s=snapHero(h),w=gear(h,'w'),a=gear(h,'a'),hd=gear(h,'hd');s.id=h.id;s.wp=wpOf(h)||h.wp;s.ar=arOf(h);s.aw=h.aw||0;s.sk=(h.sks||[]).filter(x=>x.eq).slice(0,5).map(x=>({n:SSUTF8.skillName(x),ck:x.ck||'',d:x.d,t:x.t,ct:x.ct||'',h:x.h||1,g:x.g|0,wt:x.wt||'',pk:x.pk||'',el:x.el||'',cd:x.cd||0}));s.wn=w?SSUTF8.itemName(w):'';s.wg=w?(w.g|0):-1;s.an=a?SSUTF8.itemName(a):'';s.ag=a?(a.g|0):-1;s.hn=hd?SSUTF8.itemName(hd):'';s.hg=hd?(hd.g|0):-1;s.veq={a:a?{n:SSUTF8.itemName(a),g:a.g|0,at:a.at||''}:null,w:w?{n:SSUTF8.itemName(w),g:w.g|0,wt:w.wt||h.wp||'',wv:w.wv!=null?w.wv|0:(h.wv|0)}:null,hd:hd?{n:SSUTF8.itemName(hd),g:hd.g|0}:null};s.elm=(typeof heroEl==='function'?heroEl(h):h.elm)||null;s.resV=1;return s};
 
 // =====================================================================
 //  1) ทางเข้า: คริสตัล ↔ ยานรบ
@@ -11703,7 +11703,7 @@ function duelEnd(o){const D=$('hubduelhud');if(D)D.hidden=true;const CD=$('hubdu
  else{if(o.mode==='death'&&h){const it=['w','a','hd','n','r','e','b','c'].map(k=>gear(h,k)).filter(x=>x&&!(x.c63&&x.c63.locked)).sort((a,b)=>b.g-a.g)[0];if(it){try{RT().ref('hubloot/'+o.peer+'/'+it.id+'_'+Date.now()).set({it:JSON.parse(JSON.stringify(it)),from:h.n,t:now()})}catch(e){}S.inv=S.inv.filter(x=>x!==it)}
    KCTX='ดวลแบบตายกันไปข้างในลอบบี้รวม';kill(h,'duel');KCTX='';S.hub=null;sysLine(`☠️ ${h.n} เสียชีวิตในการดวลแบบตายกันไปข้าง`);save();setTimeout(()=>{if(HUB.on){netLeave();HUB.on=0;el.hidden=true;SHP.hid=null;tab='city';refresh();setSt('land',()=>setSt('unform',()=>setSt('crystal')))}},2500)}
   else{if(h)L(h,-2);sysLine('พ่ายแพ้การดวล')}}save();presence()}
-function lootIn(k,v){if(!v||!v.it||HUB.inc['l'+k])return;HUB.inc['l'+k]=1;const it=v.it;window.AX60PreserveTransfer(it);it.roll95??=it.id;it.id=S.iid++;it.by=null;if(hubItemOk(it)){addItem(it);toast(`🏆 ยึด ${it.n} [${SG[it.g]}] จาก ${v.from}`);log(`🏆 ยึดอุปกรณ์ ${it.n} จากการดวลแบบตายกันไปข้าง`)}try{RT().ref('hubloot/'+NET.uid+'/'+k).set(null)}catch(e){}save()}
+function lootIn(k,v){if(!v||!v.it||HUB.inc['l'+k])return;HUB.inc['l'+k]=1;const it=v.it;window.AX60PreserveTransfer(it);it.roll95??=it.id;it.id=S.iid++;it.by=null;if(hubItemOk(it)){addItem(it);toast(`🏆 ยึด ${SSUTF8.itemName(it)} [${SG[it.g]}] จาก ${v.from}`);log(`🏆 ยึดอุปกรณ์ ${SSUTF8.itemName(it)} จากการดวลแบบตายกันไปข้าง`)}try{RT().ref('hubloot/'+NET.uid+'/'+k).set(null)}catch(e){}save()}
 
 // =====================================================================
 //  5) ร้านค้าผู้เล่น (Firestore) · ซื้อด้วยทรานแซกชัน · ค่าธรรมเนียม 5%
@@ -11717,7 +11717,7 @@ function shopListen(){if(HUB.shU){try{HUB.shU()}catch(e){}}HUB.shops={};try{cons
  const RGN=['F','E','D','C','B','A','S','SS','SSS','SSS+','EX'],RBN=[.3,.6,1,1.6,2.5,4,7,11,16,22,30];
  const SHOP_GCOL=['#8e94a0','#68b86a','#4ea3e6','#a26ce8','#e8a63c','#e85c4a','#f06292','#26c6da','#ffca28','#ff5252','#e040fb'];
  const shopGcol=g=>SHOP_GCOL[Math.max(0,Math.min(SHOP_GCOL.length-1,g|0))]||'#8e94a0';
- const lotName=l=>window.MKX&&MKX.has(l.k)?MKX.name(l):l.k==='box'?`🎁 ${l.nm} ×${l.q}`:l.k==='pet'?`🐾 ${l.nm} [${R[l.g|0]||'?'}]`:l.k==='junk'?`🗑️ ${l.nm} ×${l.q}`:l.k==='book'?`📕 ${l.nm} [${SG[l.g]||RGN[l.g]||'?'}]`:l.k==='rune'||l.k==='srune'?`${l.nm} [${SG[l.g]||RGN[l.g]||'?'}] ×${l.q}`:l.k==='item'?`${l.nm} [${SG[l.g]||RGN[l.g]||'?'}]`:l.k==='mat'?`${l.nm} ×${l.q}`:l.k==='pot'?`${l.nm} ×${l.q}`:`${l.nm} ×${l.q}`;
+ const lotName=l=>window.MKX&&MKX.has(l.k)?MKX.name(l):l.k==='box'?`🎁 ${l.nm} ×${l.q}`:l.k==='pet'?`🐾 ${l.nm} [${R[l.g|0]||'?'}]`:l.k==='junk'?`🗑️ ${l.nm} ×${l.q}`:l.k==='book'?`📕 ${l.it?.sk?SSUTF8.skillName({...l.it.sk,n:l.nm}):l.nm} [${SG[l.g]||RGN[l.g]||'?'}]`:l.k==='rune'||l.k==='srune'?`${l.nm} [${SG[l.g]||RGN[l.g]||'?'}] ×${l.q}`:l.k==='item'?`${l.it?SSUTF8.itemName({...l.it,n:l.nm}):l.nm} [${SG[l.g]||RGN[l.g]||'?'}]`:l.k==='mat'?`${l.nm} ×${l.q}`:l.k==='pot'?`${l.nm} ×${l.q}`:`${l.nm} ×${l.q}`;
  const lotIco=l=>window.MKX&&MKX.has(l.k)?MKX.ico(l):l.k==='book'?'📕':l.k==='rune'?'🔮':l.k==='srune'?((window.SRK&&SRK[String(l.key).split('|')[0]])?SRK[String(l.key).split('|')[0]].ic:'✴️'):l.k==='mat'||l.k==='food'?(window.rI?rI(l.key,18):''):l.k==='pot'?(POT[l.key]?POT[l.key][0]:''):l.it?iIcon(l.it):'';
  const _shImgSrc=h=>{if(!h||typeof h!=='string')return'';const m=h.match(/src="([^"]+)"/);return m?m[1]:''};
 const _bookNmIdx=()=>{if(_bookNmIdx.m)return _bookNmIdx.m;const m=new Map();try{const C=window.SK170&&SK170.SKC;if(C)for(const k in C)if(C[k]&&C[k].n&&!m.has(C[k].n))m.set(C[k].n,C[k])}catch(e){}return _bookNmIdx.m=m};
@@ -14511,7 +14511,7 @@ function rollGPity(){let x=Math.random()*100,i=0;for(;i<WG_PITY_RATE.length-1;i+
 function mkW(g){const it=genItem('w',0,null,g);it.gw=1;// อาวุธจากตู้สุ่ม: ลวดลายเฉพาะ หาที่อื่นไม่ได้ · ค่าพลัง 100–110% ของระดับ · มีสกิลติดอาวุธ 1 อย่าง
  it.v=Math.round(IV[g]*(1+Math.random()*.1));if(window.GW_DECOR)GW_DECOR(it);return addItem(it)}
 window.wgPull=function(n,tk){const c=n===10?WG_C10:WG_C1;if(WGA.on)return;if(tk){if((S.pot.wticket||0)<n)return toast('🎫 ตั๋วสุ่มอาวุธไม่พอ');S.pot.wticket-=n}else{if(S.gems<c)return toast('💎 ไม่พอ');S.gems-=c}const D=GD();const out=[];
- for(let i=0;i<n;i++){D.pity=(D.pity|0)+1;let isPity=false,g;if(D.pity>=WG_PITY_N){D.pity=0;isPity=true;g=rollGPity()}else{g=rollG();if(n===10&&i===9&&!out.some(x=>x.g>=3))g=Math.max(g,3)}const it=mkW(g);out.push(it);if(isPity||g>=5)log(`${isPity?'🌟 [การันตี '+WG_PITY_N+'] ':'⚔️ '}ตู้สุ่มอาวุธ: ได้ ${it.n} [${SG[g]}]`)}
+ for(let i=0;i<n;i++){D.pity=(D.pity|0)+1;let isPity=false,g;if(D.pity>=WG_PITY_N){D.pity=0;isPity=true;g=rollGPity()}else{g=rollG();if(n===10&&i===9&&!out.some(x=>x.g>=3))g=Math.max(g,3)}const it=mkW(g);out.push(it);if(isPity||g>=5)log(`${isPity?'🌟 [การันตี '+WG_PITY_N+'] ':'⚔️ '}ตู้สุ่มอาวุธ: ได้ ${SSUTF8.itemName(it)} [${SG[g]}]`)}
  D.n+=n;D.best=Math.max(D.best,...out.map(x=>x.g));D.res=out.map(x=>x.id);S.gs.wpull=(S.gs.wpull||0)+n;save();hdr();refresh();play(out)};
 // ---------- อนิเมชั่นเปิดอาวุธ ----------
 const WGA={on:0};
@@ -15003,7 +15003,7 @@ TEV.push(
  ['ไม่ทำสัญญา',()=>'ตาชั่งจางหายไปในความมืด']]},
 {ti:'มังกรหลับบนกองทอง',tx:'มังกรเกล็ดดำนอนขดอยู่บนกองทองคำ เสียงกรนทำให้พื้นสั่น',sf:2,ch:[
  ['ย่องเข้าไปขโมยทอง',b=>{const p=HAS(b,'scout')?.7:.45;if(Math.random()<p)return 'ขโมยสำเร็จ! '+gain({gold:40*b.f,gems:8});dmgTeam(b,.35);return 'มังกรตื่น! พ่นไฟใส่ทีมก่อนกลับไปนอน'}],
- ['ขโมยแค่ชิ้นเดียว',b=>{if(Math.random()<.8){const it=addItem(tItem(rnd(['w','a','c']),b.f,'mini'));return `หยิบ ${it.n} [${SG[it.g]}] ออกมาได้`}dmgTeam(b,.2);return 'มังกรลืมตาข้างหนึ่ง ทีมวิ่งหนีแทบไม่ทัน'}],
+ ['ขโมยแค่ชิ้นเดียว',b=>{if(Math.random()<.8){const it=addItem(tItem(rnd(['w','a','c']),b.f,'mini'));return `หยิบ ${SSUTF8.itemName(it)} [${SG[it.g]}] ออกมาได้`}dmgTeam(b,.2);return 'มังกรลืมตาข้างหนึ่ง ทีมวิ่งหนีแทบไม่ทัน'}],
  ['ย่องผ่านไปเงียบๆ',()=>'มังกรพลิกตัวแล้วกรนต่อ']]},
 {ti:'เพลงกล่อมเด็ก',tx:'เสียงเด็กผู้หญิงร้องเพลงกล่อมดังมาจากห้องมืด ทั้งที่ชั้นนี้ไม่ควรมีมนุษย์อยู่',sf:2,ch:[
  ['เดินตามเสียงไป',b=>{if(Math.random()<.5){healTeam(b,.35);b.hs.forEach(u=>{if(!u.ko)addSts(u.h,'regen',.5)});return 'วิญญาณเด็กยิ้มให้ ทีมรู้สึกสงบ ฟื้นพลัง 35%'}b.hs.forEach(u=>{if(!u.ko&&Math.random()<.4)addSts(u.h,'fear',.6)});return 'มันไม่ใช่เด็ก! บางคนขวัญหนีดีฝ่อ'}],
@@ -15015,7 +15015,7 @@ TEV.push(
  ['ไม่โยนอะไร',()=>'ทีมเดินผ่านบ่อไป มีเสียงถอนหายใจดังตามหลัง']]},
 {ti:'ห้องน้ำแข็งนิรันดร์',tx:'นักรบหลายสิบคนถูกแช่แข็งอยู่ในก้อนน้ำแข็ง บางคนยังลืมตาอยู่',sf:1,ch:[
  ['ทุบน้ำแข็งช่วยคนหนึ่ง',b=>{if(Math.random()<.5){b.buff+=.2;return 'นักรบที่รอดชีวิตร่วมสู้ชั่วคราว พลังโจมตี +20%'}addWave(b);return 'สิ่งที่ออกมาไม่ใช่มนุษย์อีกต่อไป!'}],
- ['เอาอาวุธจากศพ',b=>{const it=addItem(tItem('w',b.f,'n'));b.hs.forEach(u=>{if(!u.ko&&Math.random()<.2)addSts(u.h,'exhausted',.5)});return `ได้ ${it.n} [${SG[it.g]}] แต่ความหนาวกัดกินบางคน`}],
+ ['เอาอาวุธจากศพ',b=>{const it=addItem(tItem('w',b.f,'n'));b.hs.forEach(u=>{if(!u.ko&&Math.random()<.2)addSts(u.h,'exhausted',.5)});return `ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}] แต่ความหนาวกัดกินบางคน`}],
  ['รีบผ่านก่อนตัวแข็ง',b=>{dmgTeam(b,.05);return 'ทีมผ่านไปด้วยตัวสั่นเทา'}]]},
 {ti:'รูปปั้นผู้พิทักษ์',tx:'รูปปั้นอัศวินหินเรียงสองข้างทาง ทุกครั้งที่หันหลัง พวกมันดูเหมือนขยับเข้ามาใกล้ขึ้น',sf:1,ch:[
  ['เดินถอยหลังจ้องตลอดทาง',b=>{if(Math.random()<.7)return 'รูปปั้นไม่กล้าขยับ ทีมผ่านไปได้';dmgTeam(b,.2);return 'ใครบางคนกระพริบตา! ดาบหินฟันลงมา'}],
@@ -15026,7 +15026,7 @@ TEV.push(
  ['ดึงคันโยกสีฟ้า',b=>{if(Math.random()<.5){healTeam(b,.5);return 'น้ำพุรักษาพุ่งขึ้น ฟื้นพลัง 50%'}addWave(b);return 'กรงมอนสเตอร์เปิดออก!'}],
  ['ดึงคันโยกสีทอง',b=>{if(Math.random()<.3)return 'ห้องลับเปิดออก '+gain({gems:20+b.f});dmgTeam(b,.3);return 'เพดานถล่ม! ทีมบาดเจ็บหนัก'}]]},
 {ti:'ห้องแรงโน้มถ่วงกลับหัว',tx:'พอก้าวเข้าห้อง ทุกคนตกขึ้นไปบนเพดาน หีบสมบัติวางอยู่บนพื้นที่ตอนนี้กลายเป็นด้านบน',sf:1,ch:[
- ['ปีนลงไปเอาหีบ',b=>{if(Math.random()<.55){const it=addItem(tItem(rnd(['w','a','c']),b.f,'mini'));return `ได้ ${it.n} [${SG[it.g]}]`}dmgTeam(b,.2);return 'แรงโน้มถ่วงกลับมาปกติกะทันหัน ทุกคนร่วงลงพื้น'}],
+ ['ปีนลงไปเอาหีบ',b=>{if(Math.random()<.55){const it=addItem(tItem(rnd(['w','a','c']),b.f,'mini'));return `ได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`}dmgTeam(b,.2);return 'แรงโน้มถ่วงกลับมาปกติกะทันหัน ทุกคนร่วงลงพื้น'}],
  ['คลานไปตามเพดานหาทางออก',()=>'ทีมออกมาได้ แต่เวียนหัวไปพักใหญ่'],
  ['ใช้โอกาสฝึกต่อสู้กลับหัว',b=>{b.buff+=.1;dmgTeam(b,.08);return 'ทีมเรียนรู้การทรงตัวใหม่ พลังโจมตี +10%'}]]},
 {ti:'เทียนนับชีวิต',tx:'ห้องที่มีเทียนนับพันเล่ม แต่ละเล่มสลักชื่อคน มีเทียนที่สลักชื่อสมาชิกในทีมด้วย บางเล่มใกล้มอด',sf:1,ch:[
@@ -20550,7 +20550,7 @@ const pickK=o=>{const ks=Object.keys(o);return ks[(Math.random()*ks.length)|0]};
 const GS=()=>S.ag||(S.ag={a:{n:0,res:[]},c:{n:0,res:[]}});
 let TAB=null;
 G.G2pull=function(k,n,tk){if(G2A.on)return;const c=n===10?C10:C1,tkk=k==='a'?'aticket':'cticket';if(tk){if((S.pot[tkk]|0)<n)return toast(k==='a'?'ตั๋วอัญเชิญเกราะไม่พอ':'ตั๋วอัญเชิญเครื่องประดับไม่พอ');S.pot[tkk]-=n}else{if(S.gems<c)return toast('เพชรไม่พอ');S.gems-=c}const D=GS()[k],out=[];
- for(let i=0;i<n;i++){D.pity=(D.pity|0)+1;let isPity=false,g;if(D.pity>=G2_PITY_N){D.pity=0;isPity=true;g=rollG2Pity()}else{g=rollG2();if(n===10&&i===9&&!out.some(x=>x.g>=3))g=Math.max(g,3)}const it=mkG(k,g);out.push(it);if(isPity||g>=5)log(`${isPity?'🌟 [การันตี '+G2_PITY_N+'] ':''}${k==='a'?'ตู้สุ่มเกราะ':'ตู้สุ่มเครื่องประดับ'}: ได้ ${it.n} [${SGN[g]}]`)}
+ for(let i=0;i<n;i++){D.pity=(D.pity|0)+1;let isPity=false,g;if(D.pity>=G2_PITY_N){D.pity=0;isPity=true;g=rollG2Pity()}else{g=rollG2();if(n===10&&i===9&&!out.some(x=>x.g>=3))g=Math.max(g,3)}const it=mkG(k,g);out.push(it);if(isPity||g>=5)log(`${isPity?'🌟 [การันตี '+G2_PITY_N+'] ':''}${k==='a'?'ตู้สุ่มเกราะ':'ตู้สุ่มเครื่องประดับ'}: ได้ ${SSUTF8.itemName(it)} [${SGN[g]}]`)}
  D.n+=n;D.res=out.map(x=>x.id);S.gs[k==='a'?'apull':'cpull']=(S.gs[k==='a'?'apull':'cpull']||0)+n;try{save();hdr()}catch(e){}refresh();reveal(out,k)};
 function view(k){const D=GS()[k],res=D.res.map(id=>S.inv.find(i=>i.id===id)).filter(Boolean),nm=k==='a'?'ตู้สุ่มเกราะ':'ตู้สุ่มเครื่องประดับ',col=k==='a'?'#5a9aff':'#ff8ad0';
  const ty=k==='a'?Object.values(AT).map(t=>t.n).join(' · '):Object.values(CT).map(t=>t.n).join(' · ');
@@ -20578,7 +20578,7 @@ function reveal(list,k){G2A.on=1;let o=$('g2o');if(o)o.remove();o=document.creat
 function fin(k){const o=$('g2o');if(!o)return;o.querySelectorAll('.g2c').forEach(c=>c.classList.add('show','flip'));const best=Math.max(...G2A.list.map(x=>x.g));const TH=G.GW_TH||[];
  $('g2t').innerHTML=best>=6?`${TH[best]?TH[best].n:''} ${SGN[best]}!`:'ได้รับของใหม่แล้ว';
  o.querySelector('.g2b').innerHTML=`<button class="btn" onclick="G2close()">ตกลง</button><button class="btn g" onclick="G2close();G2pull('${k}',1,(S.pot['${k}'==='a'?'aticket':'cticket']|0)>=1?1:0)">สุ่มอีก ×1</button><button class="btn g" onclick="G2close();G2pull('${k}',10,(S.pot['${k}'==='a'?'aticket':'cticket']|0)>=10?1:0)">สุ่มอีก ×10</button>`;
- if(best>=6&&G.HLCARD){const it=G2A.list.find(x=>x.g===best);try{HLCARD('rare',`${it.n} [${SGN[best]}]`,`${k==='a'?'ตู้สุ่มเกราะ':'ตู้สุ่มเครื่องประดับ'} · ${stTx(it.st)}`,null)}catch(e){}}}
+ if(best>=6&&G.HLCARD){const it=G2A.list.find(x=>x.g===best);try{HLCARD('rare',`${SSUTF8.itemName(it)} [${SGN[best]}]`,`${k==='a'?'ตู้สุ่มเกราะ':'ตู้สุ่มเครื่องประดับ'} · ${stTx(it.st)}`,null)}catch(e){}}}
 G.G2skip=()=>{G2A.T.forEach(clearTimeout);fin(G2A.k)};
 G.G2close=()=>{G2A.T.forEach(clearTimeout);const o=$('g2o');if(o)o.remove();G2A.on=0;refresh()};
 const css=document.createElement('style');css.textContent=`
@@ -22681,7 +22681,7 @@ const ov=(id,html)=>{let o=document.getElementById(id);if(!o){o=document.createE
 const P2=G.P2={boost:0,BAIT,RKRW,
  // ---------- กล่อง ----------
  openSk(all){const have=S.skbox|0;if(have<1)return toast('ไม่มีกล่องคัมภีร์อาวุธ');const n=all?Math.min(have,50):1,out=[];
-  for(let i=0;i<n;i++){const g=wpick2(BOXG),o=rollG9;rollG9=()=>g;let it;try{it={id:S.iid++,k:'b',sk:genSkill(0,rnd(WTK),rnd(CSK))}}finally{rollG9=o}it.sk.g=g;addItem(it);S.skbox--;out.push(`📕 ${it.sk.n} [${SG[g]}]`)}
+  for(let i=0;i<n;i++){const g=wpick2(BOXG),o=rollG9;rollG9=()=>g;let it;try{it={id:S.iid++,k:'b',sk:genSkill(0,rnd(WTK),rnd(CSK))}}finally{rollG9=o}it.sk.g=g;addItem(it);S.skbox--;out.push(`📕 ${SSUTF8.skillName(it.sk)} [${SG[g]}]`)}
   try{sfx('lv')}catch(e){}log(`🎁 เปิดกล่องคัมภีร์อาวุธ ${n} กล่อง: ${out.join(' · ')}`);toast(n===1?`ได้รับ ${out[0]}`:`เปิด ${n} กล่อง · ดูรายละเอียดในบันทึก`);save();refresh()},
  openRn(all){const have=S.rnbox|0;if(have<1)return toast('ไม่มีกล่องรูน');const n=all?Math.min(have,100):1,R=runesArr(),cnt={};
   for(let i=0;i<n;i++){const g=wpick2(RNR.map((p,i2)=>[i2,p]));R[g]++;S.rnbox--;cnt[g]=(cnt[g]||0)+1}
@@ -22706,7 +22706,7 @@ const P2=G.P2={boost:0,BAIT,RKRW,
  // ---------- ล็อกอินพิเศษ ----------
  lgExtra(r){const p=[];try{if(r.ps)for(const k in r.ps)if(POT[k]){addPot(k,r.ps[k]);p.push(`${POT[k][0]}${POT[k][1]} ×${r.ps[k]}`)}if(r.pet!=null){const D=G.PETG&&PETG.PETDB||{},L=Object.keys(D).filter(k=>D[k].g&&D[k].g[0]<=r.pet&&D[k].g[1]>=r.pet),k=rnd(L.length?L:Object.keys(D));const pt=PETG.addPet(k,null,'รางวัลล็อกอิน',r.pet);if(pt)p.push(`🐾 ${pt.n} [${R[r.pet]}]`)}
   if(r.hero!=null){const h=mk(r.hero);h.bx=true;S.h.push(h);S.gs.pulls++;try{PMFIX()}catch(e){}log(`✨ ได้ ${h.n} [${R[h.r]}] จากรางวัลล็อกอิน`);p.push(`🦸 ${h.n} [${R[h.r]}]`)}
-  if(r.w!=null){const it=genItem('w',0,undefined,r.w);if(G.GW_DECOR)GW_DECOR(it);addItem(it);p.push(`${iIcon(it)} ${it.n} [${SG[it.g]}]`)}}catch(e){console.warn('lgExtra',e)}return p.length?' '+p.join(' '):''},
+  if(r.w!=null){const it=genItem('w',0,undefined,r.w);if(G.GW_DECOR)GW_DECOR(it);addItem(it);p.push(`${iIcon(it)} ${SSUTF8.itemName(it)} [${SG[it.g]}]`)}}catch(e){console.warn('lgExtra',e)}return p.length?' '+p.join(' '):''},
 };
 
 // ---------- รางวัลล็อกอินต่อเนื่อง 7 วัน (ชุดใหม่) ----------
@@ -23058,9 +23058,9 @@ const T=G.TOMB={node:'r54',pos:()=>GP,
   let giftTxt='';
   try{
     if(pickK==='title'){h.tt=h.tt||[];h.tt.push(e.ti);giftTxt=`🏷️ สืบทอดฉายา「${HT[e.ti][0]}」`}
-    else if(pickK==='wp'){const g=Math.max(0,Math.min(9,(e.wp.g|0)));const it=genItem('w',0,e.wp.wt,g);if(it){it.n=`มรดก${e.n}·${it.n}`;S.inv.push(it);giftTxt=`⚔️ อาวุธคู่ใจ (${it.n})`}}
-    else if(pickK==='ar'){const g=Math.max(0,Math.min(9,(e.ar.g|0)));const it=genItem('a',0,e.ar.at,g);if(it){it.n=`มรดก${e.n}·${it.n}`;S.inv.push(it);giftTxt=`🛡️ เกราะคู่ใจ (${it.n})`}}
-    else if(pickK==='acc'){const g=Math.max(0,Math.min(9,(e.acc.g|0)));const it=genItem('c',0,e.acc.ct,g);if(it){it.n=`มรดก${e.n}·${it.n}`;S.inv.push(it);giftTxt=`💍 เครื่องประดับ (${it.n})`}}
+    else if(pickK==='wp'){const g=Math.max(0,Math.min(9,(e.wp.g|0)));const it=genItem('w',0,e.wp.wt,g);if(it){it.n=`มรดก${e.n}·${it.n}`;S.inv.push(it);giftTxt=`⚔️ อาวุธคู่ใจ (${SSUTF8.itemName(it)})`}}
+    else if(pickK==='ar'){const g=Math.max(0,Math.min(9,(e.ar.g|0)));const it=genItem('a',0,e.ar.at,g);if(it){it.n=`มรดก${e.n}·${it.n}`;S.inv.push(it);giftTxt=`🛡️ เกราะคู่ใจ (${SSUTF8.itemName(it)})`}}
+    else if(pickK==='acc'){const g=Math.max(0,Math.min(9,(e.acc.g|0)));const it=genItem('c',0,e.acc.ct,g);if(it){it.n=`มรดก${e.n}·${it.n}`;S.inv.push(it);giftTxt=`💍 เครื่องประดับ (${SSUTF8.itemName(it)})`}}
     else if(pickK==='rune'){const rg=Math.max(0,Math.min(8,Math.floor((e.r|0)*1.1)));if(!S.runes||S.runes.length!==9)S.runes=[0,0,0,0,0,0,0,0,0];S.runes[rg]=(S.runes[rg]|0)+1;const RNM=['F','E','D','C','B','A','S','SS','SSS'];giftTxt=`🔮 รูนค่าสถานะเกรด ${RNM[rg]||'C'} ×1`}
     else{const k2=LK[(LK.indexOf(e.k)+1)%LK.length],v2=Math.max(1,Math.round(v*.35*10)/10);h.leg.push({n:e.n+' (เจตจำนง)',k:k2,v:v2});giftTxt=`✨ เศษเสี้ยวเจตจำนง ${LEG[k2][0]} +${v2}%`}
   }catch(er){console.warn('tomb keepsake',er)}
@@ -25094,10 +25094,10 @@ G.P5boss=function(n,o){const b=n&&n.band;if(b==='inner'&&Math.random()<.05)o.gbl
 const RSL=it=>!it?0:it.g<=3?1:it.g<=6?2:3,rnOf=it=>it&&Array.isArray(it.rn)?it.rn.filter(g=>g>=0&&g<9):[];
 const rIco=(g,sz=20)=>{try{return`<img src="${PXFISH.runeURL(g)}" alt="" style="width:${sz}px;height:${Math.round(sz*1.1)}px;image-rendering:pixelated;vertical-align:-5px">`}catch(e){return'🔷'}},rTag=g=>`<b style="color:${(PXFISH.SGC||[])[g]||'#fff'}">${RUNE.RG[g]}</b>`;
 const SLK=()=>['a',...(G.G5S||['c'])];
-G.runeIns2=function(iid,g){const it=itemOf(iid);if(!it||(it.k!=='a'&&it.k!=='c'))return;const R=RUNE.runes();if(!(R[g]>0))return toast('ไม่มีหินรูนระดับนี้');it.rn=rnOf(it);if(it.rn.length>=RSL(it))return toast('ช่องรูนของชิ้นนี้เต็มแล้ว');it.rn.push(g);R[g]--;try{sfx('lv')}catch(e){}toast(`🔮 ใส่รูน [${RUNE.RG[g]}] ให้ ${it.n} · ทุกค่า +${RUNE.RBON[g]}%`);closeSheet();save();refresh()};
+G.runeIns2=function(iid,g){const it=itemOf(iid);if(!it||(it.k!=='a'&&it.k!=='c'))return;const R=RUNE.runes();if(!(R[g]>0))return toast('ไม่มีหินรูนระดับนี้');it.rn=rnOf(it);if(it.rn.length>=RSL(it))return toast('ช่องรูนของชิ้นนี้เต็มแล้ว');it.rn.push(g);R[g]--;try{sfx('lv')}catch(e){}toast(`🔮 ใส่รูน [${RUNE.RG[g]}] ให้ ${SSUTF8.itemName(it)} · ทุกค่า +${RUNE.RBON[g]}%`);closeSheet();save();refresh()};
 G.runeOut2=function(iid,i){const it=itemOf(iid);if(!it||!it.rn||it.rn[i]==null)return;const g=it.rn.splice(i,1)[0];RUNE.runes()[g]++;try{sfx('coin')}catch(e){}toast(`ถอดรูน [${RUNE.RG[g]}] คืนกระเป๋าแล้ว`);save();refresh()};
 G.runePick2=function(iid){const it=itemOf(iid);if(!it)return;const R=RUNE.runes(),L=R.map((n,g)=>[g,n]).filter(x=>x[1]>0).reverse();
- openSheet(shead('🔮 เลือกหินรูนใส่ '+esc(it.n))+(L.length?`<p class="lg" style="margin:0 0 8px">ช่องรูนว่าง ${RSL(it)-rnOf(it).length}/${RSL(it)} · เพิ่มทุกค่าของชิ้นนี้ · ถอดคืนได้ฟรีทุกเมื่อ</p><div style="display:grid;gap:6px">${L.map(([g,n])=>`<button class="tbtn" onclick="runeIns2(${iid},${g})"><span>${rIco(g,24)}</span><span style="text-align:left">หินรูนระดับ ${rTag(g)} <small class="lg">มี ${n}</small><br><small style="font:400 12px var(--fb);opacity:.85">ทุกค่าของชิ้นนี้ +${RUNE.RBON[g]}%</small></span><span class="ch">›</span></button>`).join('')}</div>`
+ openSheet(shead('🔮 เลือกหินรูนใส่ '+esc(SSUTF8.itemName(it)))+(L.length?`<p class="lg" style="margin:0 0 8px">ช่องรูนว่าง ${RSL(it)-rnOf(it).length}/${RSL(it)} · เพิ่มทุกค่าของชิ้นนี้ · ถอดคืนได้ฟรีทุกเมื่อ</p><div style="display:grid;gap:6px">${L.map(([g,n])=>`<button class="tbtn" onclick="runeIns2(${iid},${g})"><span>${rIco(g,24)}</span><span style="text-align:left">หินรูนระดับ ${rTag(g)} <small class="lg">มี ${n}</small><br><small style="font:400 12px var(--fb);opacity:.85">ทุกค่าของชิ้นนี้ +${RUNE.RBON[g]}%</small></span><span class="ch">›</span></button>`).join('')}</div>`
   :`<p>ยังไม่มีหินรูน</p><p class="lg">ได้จากการตกปลาที่บึงตกปลามิติ และบอสในมิติวาร์ป</p>`))};
 {const _dm=dmUI;dmUI=function(){_dm.apply(this,arguments);try{const d=$('dm'),h=S.h.find(x=>x.id===dId);if(!d||d.hidden||!h||!G.RUNE)return;
  const L=SLK().map(k=>gear(h,k)).filter(it=>it&&(it.k==='a'||it.k==='c'));
@@ -25330,7 +25330,7 @@ G.STB=()=>{let v=0;try{if(S.b.store>0)for(const h of act())if(h.job==='store')v+
 // ---------- ขายอุปกรณ์ได้ทองราคาถูก ----------
 const MS=()=>S.mats||(S.mats={});const EQP=[30,80,180,350,600,1000,1600,2500,4000,6500,10000];
 G.eqSellP=it=>Math.round((EQP[Math.max(0,Math.min(10,it.g|0))]||30)*(1+.15*(it.up|0)));
-G.eqSell=function(iid){const it=itemOf(iid);if(!it||it.k==='b')return;if(eqd(it))return toast('ถอดออกจากฮีโร่ก่อน');if(it.lk)return toast('อุปกรณ์นี้ล็อกไว้ ปลดล็อกก่อน');const p=eqSellP(it);S.inv=S.inv.filter(x=>x!==it);S.gold=(S.gold||0)+p;try{sfx('coin')}catch(e){}toast(`ขาย ${it.n} ได้ 🪙${fmtN(p)}`);log(`🪙 ขาย ${it.n} [${SG[it.g]}] ได้ ${fmtN(p)} ทอง`);save();refresh()};
+G.eqSell=function(iid){const it=itemOf(iid);if(!it||it.k==='b')return;if(eqd(it))return toast('ถอดออกจากฮีโร่ก่อน');if(it.lk)return toast('อุปกรณ์นี้ล็อกไว้ ปลดล็อกก่อน');const p=eqSellP(it);S.inv=S.inv.filter(x=>x!==it);S.gold=(S.gold||0)+p;try{sfx('coin')}catch(e){}toast(`ขาย ${SSUTF8.itemName(it)} ได้ 🪙${fmtN(p)}`);log(`🪙 ขาย ${SSUTF8.itemName(it)} [${SG[it.g]}] ได้ ${fmtN(p)} ทอง`);save();refresh()};
 // ---------- คัมภีร์สกิล: ขายได้ทองตามเกรด · ย่อยได้ชิ้นส่วน · ชิ้นส่วน 100 = กล่องสุ่มสกิล F–SSS ----------
 const BKP=[40,90,180,350,650,1200,2200,4000,7000,12000,20000],BKF=[1,2,3,5,8,12,18,27,40,60,90],FNEED=100;
 const BXW=[[0,30],[1,24],[2,18],[3,12],[4,8],[5,5],[6,2],[7,.8],[8,.2]];
@@ -25339,7 +25339,7 @@ const bkOk=b=>{if(!b||b.k!=='b')return 0;if(b.by!=null)b.by=null;return 1};
 G.bkSell=function(iid){const b=itemOf(iid);if(!bkOk(b))return;const p=bkSellP(b);S.inv=S.inv.filter(x=>x!==b);S.gold=(S.gold||0)+p;try{sfx('coin')}catch(e){}toast(`ขายคัมภีร์ ${SSUTF8.skillName(b.sk)} ได้ 🪙${fmtN(p)}`);save();refresh()};
 G.bkDis=function(iid){const b=itemOf(iid);if(!bkOk(b))return;const n=bkFragN(b);S.inv=S.inv.filter(x=>x!==b);S.bkfr=(S.bkfr|0)+n;try{sfx('salvage')}catch(e){}toast(`ย่อยคัมภีร์ได้ชิ้นส่วน 🧩${n} (มี ${S.bkfr})`);save();refresh()};
 G.bkBox=function(){if((S.bkfr|0)<FNEED)return toast(`ชิ้นส่วนคัมภีร์ไม่พอ (มี ${S.bkfr|0}/${FNEED})`);S.bkfr-=FNEED;let t=0;for(const x of BXW)t+=x[1];let r=Math.random()*t,g=0;for(const x of BXW){r-=x[1];if(r<0){g=x[0];break}}
- const o=rollG9;rollG9=()=>g;let it;try{it=addItem({id:S.iid++,k:'b',sk:genSkill(0,rnd(WTK),rnd(CSK))})}finally{rollG9=o}try{sfx('reward')}catch(e){}const m=`🧩 หลอมชิ้นส่วนคัมภีร์ ได้ 📕 [${SG[it.sk.g]}] ${it.sk.n}`;log(m);toast(m);save();refresh()};
+ const o=rollG9;rollG9=()=>g;let it;try{it=addItem({id:S.iid++,k:'b',sk:genSkill(0,rnd(WTK),rnd(CSK))})}finally{rollG9=o}try{sfx('reward')}catch(e){}const m=`🧩 หลอมชิ้นส่วนคัมภีร์ ได้ 📕 [${SG[it.sk.g]}] ${SSUTF8.skillName(it.sk)}`;log(m);toast(m);save();refresh()};
 G.bkBoxHTML=()=>`<div class="card"><div class="row"><span style="flex:1">🧩 ชิ้นส่วนคัมภีร์ <b>${fmtN(S.bkfr|0)}</b>/${FNEED}<br><small class="lg">ย่อยคัมภีร์ได้ชิ้นส่วนตามเกรด · ครบ ${FNEED} ชิ้นหลอมเป็นกล่องสุ่มสกิล F–SSS</small></span><button class="btn s" ${(S.bkfr|0)>=FNEED?'':'disabled'} onclick="bkBox()">หลอมกล่องสุ่ม</button></div></div>`;
 // ---------- ขายวัสดุได้ทองราคาถูก ----------
 const MTP=[2,4,8,15,30,60,120,240,480,900];
@@ -26521,7 +26521,7 @@ E({k:'n_rust',w:A=>(S.inv||[]).some(i=>i&&['w','a'].includes(i.k))?.55:0,f:A=>{c
  return{ti:'🦀 สนิมกัดคลังอาวุธ',tx:`ความชื้นจากมิติวาร์ปซึมเข้าคลังอาวุธ ${nm(h)} เปิดหีบออกมาพบสนิมแดงเกาะเต็มใบดาบและเกราะ`,hs:[h],ch:[
  ['ให้ทุกคนขัดสนิมทั้งคืน',()=>{const v=act().slice(0,3);v.forEach(x=>sts(x,'exhausted',1));return 'ขัดจนมือพอง อาวุธกลับมาเงาวับ แต่หลายคนอ่อนล้า'}],
  ['ซื้อน้ำมันเคลือบอาวุธ',()=>'เคลือบน้ำมันอย่างดี สนิมหายเกลี้ยง',{gold:120}],
- ['ปล่อยไว้',()=>{const I=(S.inv||[]).filter(i=>i&&(i.up|0)>0&&['w','a','c'].includes(i.k));if(I.length){const it=P(I);it.up--;return `สนิมกัดลึก ${it.n||'อุปกรณ์'} ระดับตีบวกลดลง 1 (เหลือ +${it.up})`}return 'โชคดีที่ไม่มีอุปกรณ์ตีบวกเสียหาย'}]]}}});
+ ['ปล่อยไว้',()=>{const I=(S.inv||[]).filter(i=>i&&(i.up|0)>0&&['w','a','c'].includes(i.k));if(I.length){const it=P(I);it.up--;return `สนิมกัดลึก ${SSUTF8.itemName(it)||'อุปกรณ์'} ระดับตีบวกลดลง 1 (เหลือ +${it.up})`}return 'โชคดีที่ไม่มีอุปกรณ์ตีบวกเสียหาย'}]]}}});
 
 E({k:'n_bear',w:A=>A.length>=2?.6:0,f:A=>{const t=strong(A);
  return{ti:'🐻 หมีหิวบุกค่าย',tx:`เสียงคำรามดังสนั่นจากคลังเสบียง หมีดำตัวมหึมายืนสองขา ตะปบลังอาหารพังกระจาย ${t.n} คว้าอาวุธวิ่งออกไปเป็นคนแรก`,hs:[t],ch:[
@@ -26566,7 +26566,7 @@ E({k:'n_bats',w:A=>{try{return isNight()?.9:.3}catch(e){return .3}},f:A=>{const 
 E({k:'n_mapsplit',w:A=>A.length>=2?.5:0,f:A=>{const a=P(A),b=P(others(A,a));
  return{ti:'🗺️ แผนที่ขุมทรัพย์ฉีกครึ่ง',tx:`${nm(a)} กับ ${b.n} ต่างถือแผนที่เก่าคนละครึ่งที่ได้มาจากหอคอย พอวางต่อกัน… เส้นทางชี้ไปยังสมบัติใต้ต้นไม้ตาย`,hs:[a,b],ch:[
  ['บังคับให้ร่วมมือกัน',()=>{const g=gain({gold:220,gems:20});if(R0()<.4){relSet(a,b,'friend');return `ทั้งคู่ขุดเจอหีบสมบัติ ${g} และกลายเป็นเพื่อนกัน`}return `ขุดเจอหีบสมบัติ ${g}`}],
- ['ให้แข่งกันหา',()=>{const w=R0()<.5?a:b,l=w===a?b:a;const g=gain({gold:160});try{const it=addItem(tItem(P(['w','a','c']),Math.max(1,TWQ()),'n'));L(l,-10);if(R0()<.3)relSet(a,b,'rival');return `${w.n} ชิงสมบัติได้ก่อน ${g} + ${it.n} · ${l.n} ไม่พอใจ`}catch(e){return `${w.n} ชิงสมบัติได้ก่อน ${g}`}}],
+ ['ให้แข่งกันหา',()=>{const w=R0()<.5?a:b,l=w===a?b:a;const g=gain({gold:160});try{const it=addItem(tItem(P(['w','a','c']),Math.max(1,TWQ()),'n'));L(l,-10);if(R0()<.3)relSet(a,b,'rival');return `${w.n} ชิงสมบัติได้ก่อน ${g} + ${SSUTF8.itemName(it)} · ${l.n} ไม่พอใจ`}catch(e){return `${w.n} ชิงสมบัติได้ก่อน ${g}`}}],
  ['มาสเตอร์ยึดแผนที่ไว้เอง',()=>{const g=gain({gold:140});L(a,-8);L(b,-8);return `มาสเตอร์ไปขุดเอง ได้ ${g} ทั้งสองคนหน้าบึ้ง`}]]}}});
 
 E({k:'n_wound',w:A=>.5,f:A=>{const h=P(A);
@@ -27521,7 +27521,7 @@ function drawSup(c,f,p,hx,hy){c.globalAlpha=1-p;c.strokeStyle=f.col;c.shadowColo
  c.shadowBlur=0;c.globalAlpha=1}
 try{const _s=rdSpawn;rdSpawn=function(ev,pos,bx,by,bH,n){const r=_s.apply(this,arguments);try{const pt=performance.now();
  for(const q of (ev.s||[]).filter(x=>x[0]<n).slice(0,8)){const p=pos[q[0]],P=RD.parts[q[0]],sk=P&&P.h.sk&&P.h.sk[q[1]];if(!p||!sk)continue;let col='#ffd27a';try{col=SGC[sk.g]||col}catch(e){}
-  RD.fx.push({x:p[0],y:p[1]-78,s:`${sk.n} [${(G.SG||SG)[sk.g]||''}]`,col:q[2]==='atk'?col:KC[q[2]],t0:pt,big:sk.g>=6});
+  RD.fx.push({x:p[0],y:p[1]-78,s:`${SSUTF8.skillName(sk)} [${(G.SG||SG)[sk.g]||''}]`,col:q[2]==='atk'?col:KC[q[2]],t0:pt,big:sk.g>=6});
   if(q[2]==='heal')RD.fx.push({x:p[0],y:p[1]-56,s:'+'+fmtN(q[3]),col:'#6dff9a',t0:pt+120})}
  spawnFx(ev)}catch(e){}return r}}catch(e){}
 try{const _d=rdDraw;rdDraw=function(){const r=_d.apply(this,arguments);try{const cv=$('rdc');if(!cv||!RD.rfx.length||window.PX_OFF)return r;const c=cv.getContext('2d'),pt=performance.now(),g=geo(),t=pt;
@@ -28760,7 +28760,7 @@ function draw(c, o){
 
 G.FCT={on:1, draw, classify};
 })(window);
-</script><script src="tower.js?v=29201"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
+</script><script src="tower.js?v=29202"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
 <!-- ===== PXC: เอนจินตัวละครพิกเซล (ปิดได้ด้วย ?pxc=0) ===== -->
 <script>
 /* =====================================================================
@@ -44212,7 +44212,7 @@ const NM=AF.nem={chance:.25,
  G.r22Out=function(iid,i){const it=itemOf(iid);if(!it||!Array.isArray(it.r2)||!it.r2[i])return;const r=it.r2.splice(i,1)[0];if(okR(r))R22().push({i:nid(),t:r.t,g:r.g,v:r.v,q:r.q});tr(()=>sfx('coin'));toast('ถอดรูนคืนคลังแล้ว');save();refresh()};
  G.r22OldOut=function(iid,i){const it=itemOf(iid);if(!it||!it.rn||it.rn[i]==null)return;const g=it.rn.splice(i,1)[0];RUNE.runes()[g]++;tr(()=>sfx('coin'));toast(`ถอดหินรูน [${RUNE.RG[g]}] คืนคลังแล้ว`);save();refresh()};
  G.r22OldIns=function(iid,g){const it=itemOf(iid),R=tr(()=>RUNE.runes(),null);if(!it||!R)return;if(!(R[g]>0))return toast('ไม่มีหินรูนระดับนี้');if(used(it)>=slots(it))return toast('ช่องรูนของชิ้นนี้เต็มแล้ว');
-  it.rn=oldOf(it);it.rn.push(g);R[g]--;tr(()=>sfx('lv'));toast(`🔮 ใส่หินรูน [${RUNE.RG[g]}] ให้ ${it.n}`);closeSheet();save();refresh()};
+  it.rn=oldOf(it);it.rn.push(g);R[g]--;tr(()=>sfx('lv'));toast(`🔮 ใส่หินรูน [${RUNE.RG[g]}] ให้ ${SSUTF8.itemName(it)}`);closeSheet();save();refresh()};
  // ห่อของเดิมให้นับช่องร่วมกัน
  {const _a=G.runeIns;if(_a)G.runeIns=function(hid,g){const h=S.h.find(x=>x.id===hid),w=h&&gear(h,'w');if(w&&used(w)>=slots(w))return toast('ช่องรูนของอาวุธนี้เต็มแล้ว');return _a.apply(this,arguments)}}
  {const _b=G.runeIns2;if(_b)G.runeIns2=function(iid){const it=itemOf(iid);if(it&&used(it)>=slots(it))return toast('ช่องรูนของชิ้นนี้เต็มแล้ว');return _b.apply(this,arguments)}}
@@ -44222,7 +44222,7 @@ const NM=AF.nem={chance:.25,
  {const _e=G.eqSell;if(_e)G.eqSell=function(iid){const it=itemOf(iid);const r=_e.apply(this,arguments);try{if(it&&!S.inv.includes(it)){const n=G.R22BACK(it);if(n)toast(`🔮 รูน ${n} ก้อนคืนคลังแล้ว`)}}catch(e){}return r}}
  // ---------- เลือกรูนใส่ ----------
  G.r22Pick=function(iid){const it=itemOf(iid);if(!it)return;const L=R22().filter(okR).sort((a,b)=>b.g-a.g||b.v-a.v),O=tr(()=>RUNE.runes(),[]),free=slots(it)-used(it);
-  let h=shead('🔮 เลือกรูนใส่ '+esc(it.n))+`<p class="lg" style="margin:0 0 8px">ช่องว่าง ${free}/${slots(it)} · ถอดคืนได้ฟรีทุกเมื่อ</p>`;
+  let h=shead('🔮 เลือกรูนใส่ '+esc(SSUTF8.itemName(it)))+`<p class="lg" style="margin:0 0 8px">ช่องว่าง ${free}/${slots(it)} · ถอดคืนได้ฟรีทุกเมื่อ</p>`;
   if(L.length)h+=`<div class="sec">รูนค่าสถานะ</div><div style="display:grid;gap:6px;max-height:46vh;overflow:auto">${L.slice(0,120).map(r=>`<button class="tbtn" onclick="r22Ins(${iid},${r.i})">${sImg(r.t,r.g,30)}<span style="text-align:left">${nmTx(r)} ${tag(r.g)} <small class="lg">คุณภาพ ${r.q}%</small><br><small style="font:400 12px var(--fb);opacity:.85">${valTx(r)}</small></span><span class="ch">›</span></button>`).join('')}</div>`;
   const OL=O.map((n,g)=>[g,n]).filter(x=>x[1]>0).reverse();
   if(OL.length)h+=`<div class="sec" style="margin-top:8px">หินรูนเดิม</div><div style="display:grid;gap:6px">${OL.map(([g,n])=>`<button class="tbtn" onclick="r22OldIns(${iid},${g})">${img(oIcon(g),26)}<span style="text-align:left">หินรูน ${tag(g)} <small class="lg">มี ${n}</small><br><small style="font:400 12px var(--fb);opacity:.85">${it.k==='w'?`ทุกค่าสถานะฮีโร่ +${RUNE.RBON[g]}% (คูณตามระดับฮีโร่)`:`ทุกค่าของชิ้นนี้ +${RUNE.RBON[g]}%`}</small></span><span class="ch">›</span></button>`).join('')}</div>`;
@@ -52794,8 +52794,8 @@ function purifyGear(hid,iid){
   sv.gold-=c.gold;sv.water-=c.water;
   it.c63.locked=0;
   const st=ensureState();if(st)st.purified=(st.purified|0)+1;
-  sayLog(`⛪ ล้างพันธนาการคำสาปของ ${it.n} บนตัว ${h.n} สำเร็จ สามารถถอดเปลี่ยนได้แล้ว`);
-  sayToast(`✨ ปลดพันธนาการ ${it.n} สำเร็จ`);
+  sayLog(`⛪ ล้างพันธนาการคำสาปของ ${SSUTF8.itemName(it)} บนตัว ${h.n} สำเร็จ สามารถถอดเปลี่ยนได้แล้ว`);
+  sayToast(`✨ ปลดพันธนาการ ${SSUTF8.itemName(it)} สำเร็จ`);
   doSave();doRefresh();
   openClinic();
 }
@@ -53121,7 +53121,7 @@ function wrapEquip(){
           it.c63.locked=1;
           doSave();
           doRefresh();
-          sayToast(`🩸 ${it.n} ยึดติดกับร่างของ ${h?h.n:'ฮีโร่'} แล้ว (ล้างได้ที่โบสถ์)`);
+          sayToast(`🩸 ${SSUTF8.itemName(it)} ยึดติดกับร่างของ ${h?h.n:'ฮีโร่'} แล้ว (ล้างได้ที่โบสถ์)`);
         }
       }
     }catch(e){}
@@ -53220,8 +53220,8 @@ function forgeCursed(cid){
   sv.inv=sv.inv||[];
   window.AX60.rollNew(it);sv.inv.push(it);
 
-  sayLog(`🩸 หลอมอุปกรณ์ต้องสาปสำเร็จ: ${it.n} (เก็บเข้าคลังแล้ว)`);
-  sayToast(`🩸 ได้รับ ${it.n} เข้าคลังแล้ว!`);
+  sayLog(`🩸 หลอมอุปกรณ์ต้องสาปสำเร็จ: ${SSUTF8.itemName(it)} (เก็บเข้าคลังแล้ว)`);
+  sayToast(`🩸 ได้รับ ${SSUTF8.itemName(it)} เข้าคลังแล้ว!`);
   doSave();doRefresh();
   openBoard();
 }
@@ -59807,7 +59807,8 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
   }
 
   async function sendDm(){
-    if(ST.sending||G.__SES_KICKED||!ST.peer)return;
+    if(ST.sending||G.__SES_KICKED||!ST.peer||!isLoggedIn())return;
+    const sender=NET.uid;
     const uid=ST.peer.uid;
     const err=muteErr();if(err)return toast(err);
     const inp=document.getElementById('ch69-di');if(!inp)return;
@@ -59815,7 +59816,9 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
     if(Date.now()-ST.dmLastSend<2000)return toast('ส่งข้อความได้ทุก 2 วินาที');
 
     const pInfo=await fetchPeerCfg(uid,false);
+    if(ST.sending||G.__SES_KICKED||!isLoggedIn()||NET.uid!==sender||!ST.peer||ST.peer.uid!==uid)return;
     if(!pInfo)return toast('โหลดเงื่อนไขแชทไม่สำเร็จ ลองใหม่อีกครั้ง');
+    if(Date.now()-ST.dmLastSend<2000)return toast('ส่งข้อความได้ทุก 2 วินาที');
     const bCfg=pInfo.cfg;
     const inM=(ST.dmIn[uid]&&Array.isArray(ST.dmIn[uid].msgs))?ST.dmIn[uid].msgs:[];
     const outM=(ST.dmOut[uid]&&Array.isArray(ST.dmOut[uid].msgs))?ST.dmOut[uid].msgs:[];
@@ -59851,18 +59854,24 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
         ST.myCfg.acc=[...ST.myCfg.acc,uid].slice(-120);
         saveMyCfg();
       }
-      await Promise.all([
-        NET.db.doc('ginv/'+uid+'/i/pm_'+NET.uid).set(inPay),
-        NET.db.doc('ginv/'+NET.uid+'/i/pmo_'+uid).set(outPay)
-      ]);
-      ST.dmOut[uid]=outPay;
-      inp.value='';
-      ST.dmReply=null;
-      markDmSeen(uid);
-      renderDmBody(true);
-      if(NET.room&&typeof NET.room.poke==='function')NET.room.poke('ginv/'+uid+'/i');
+      // One atomic commit: recipient inbox and sender history cannot diverge on error.
+      const batch=NET.db.batch();
+      batch.set(NET.db.doc('ginv/'+uid+'/i/pm_'+sender),inPay);
+      batch.set(NET.db.doc('ginv/'+sender+'/i/pmo_'+uid),outPay);
+      await batch.commit();
+      if(isLoggedIn()&&NET.uid===sender&&!G.__SES_KICKED){
+        ST.dmOut[uid]=outPay;
+        if(ST.peer&&ST.peer.uid===uid){
+          inp.value='';
+          ST.dmReply=null;
+          markDmSeen(uid);
+          renderDmBody(true);
+        }else updateBadges();
+        if(NET.room&&typeof NET.room.poke==='function')NET.room.poke('ginv/'+uid+'/i');
+      }
     }catch(e){
-      toast('ส่งข้อความส่วนตัวไม่สำเร็จ ลองใหม่อีกครั้ง');
+      const code=String(e&&e.code||'');
+      toast(code==='permission-denied'?'ส่งข้อความส่วนตัวไม่ได้: เซิร์ฟเวอร์ปฏิเสธสิทธิ์':'ส่งข้อความส่วนตัวไม่สำเร็จ ลองใหม่อีกครั้ง');
     }
     ST.sending=false;
     const b2=document.getElementById('ch69-db');if(b2)b2.disabled=false;
@@ -60064,9 +60073,9 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
 })();
 </script>
 <script src="htalent.js?v=29095"></script>
-<script src="mwave.js?v=29201"></script>
+<script src="mwave.js?v=29202"></script>
 <script src="gw_combat_core.js?v=29201"></script>
-<script src="gwar.js?v=29201"></script>
+<script src="gwar.js?v=29202"></script>
 <style id="grimoire72-css">
 /* =====================================================================
  *  GRIMOIRE72 · ยูนิฟายธีมทั้งเกม (Obsidian Enamel · Aged Brass · Garnet)

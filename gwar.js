@@ -290,7 +290,7 @@
     rec={key,h,ar,held,ag:{h,wt:held||'fist',ak:u.ak||'sw',_ar:ar,x:u.x,y:u.y,dir:u.dir||1,at:0,ad:.45,hit:0,mv:0,dead:0}};
     ST.heroCache.set(u.id,rec);return rec;
   }
-  function equipmentText8(u){const eq=resolvedVisualGear8(u);return Object.entries(equipSlotLabel8).filter(([k])=>eq[k]).map(([k,lab])=>{const it=eq[k],name=it.n||((it.wt||it.at||it.ct||lab)+' · เกรด '+it.g),tag=G.AX60&&G.AX60.text(it);return lab+': '+name+(tag?' ('+tag+')':'')}).join(' · ');}
+  function equipmentText8(u){const eq=resolvedVisualGear8(u);return Object.entries(equipSlotLabel8).filter(([k])=>eq[k]).map(([k,lab])=>{const it=eq[k],name=(G.SSUTF8?.itemName(it)||it.n)||((it.wt||it.at||it.ct||lab)+' · เกรด '+it.g),tag=G.AX60&&G.AX60.text(it);return lab+': '+name+(tag?' ('+tag+')':'')}).join(' · ');}
 
   // ---------- 2. Real Tower 990-Skill VFX (SKFX13 + SKX.drawZ) & Throttled Audio (DGSFX) ----------
   function pushZfx(cue) {

@@ -967,17 +967,23 @@ function calcMilestone(w){
   return {wave:w, gold, gems, items, mats};
 }
 
+// Reward balances are Numbers in the save, not signed 32-bit integers.
+function mwRewardAdd(value, amount){
+  const n=Number(value);
+  const base=Number.isFinite(n)?Math.max(-Number.MAX_SAFE_INTEGER,Math.min(Number.MAX_SAFE_INTEGER,Math.trunc(n))):0;
+  return Math.min(Number.MAX_SAFE_INTEGER,base+amount);
+}
 function grantMilestone(w){
   const r=calcMilestone(w);
-  if(!r||!RUN)return null;
+  if(!r||!RUN||RUN.rw.list.some(x=>x.wave===w))return null;
   const st=getS();
   if(st){
-    st.gold=(st.gold|0)+r.gold;
-    st.gems=(st.gems|0)+r.gems;
+    st.gold=mwRewardAdd(st.gold,r.gold);
+    st.gems=mwRewardAdd(st.gems,r.gems);
     st.pot=st.pot||{};
-    for(const it of r.items)st.pot[it.k]=(st.pot[it.k]|0)+it.n;
+    for(const it of r.items)st.pot[it.k]=mwRewardAdd(st.pot[it.k],it.n);
     st.mats=st.mats||{};
-    for(const m of (r.mats||[]))st.mats[m.k]=(st.mats[m.k]|0)+m.n;
+    for(const m of (r.mats||[]))st.mats[m.k]=mwRewardAdd(st.mats[m.k],m.n);
     try{if(typeof save==='function')save()}catch(e){}
   }
   RUN.rw.gold+=r.gold;
@@ -3169,7 +3175,7 @@ function startCombat(cfg){
   };
   RUN.heroes=chosen.map((h,i)=>buildHeroUnit(h,i,h.id===cfg.lead,cfg.bag[h.id]));
 
-  // Exact Tower Combat Stage DOM (Zoom-Only 1x/2x/4x — NO speed system!)
+  // Combat Stage DOM (independent zoom and simulation speed controls)
   const old=document.getElementById('mw-stage');if(old)old.remove();
   const el=document.createElement('div');
   el.id='mw-stage';
@@ -3179,7 +3185,7 @@ function startCombat(cfg){
         <b id="mw-tt-b">เวฟ 1/200 · Monster Wave</b>
         <small id="mw-tt-s" onclick="MWAVE._wxInfo()">⏱ 05:00 · 👾 0/200 · ☀️ แจ่มใส</small>
       </div>
-      <button type="button" class="pb" id="mw-b-spd" onclick="MWAVE._spd()" title="สลับความเร็ว 1× / 2×">⏩ 1×</button>
+      <button type="button" class="pb" id="mw-b-spd" onclick="MWAVE._spd()" title="สลับความเร็ว 1× / 2× / 3× / 4× / 5× / 6×">⏩ 1×</button>
       <button type="button" class="pb" id="mw-b-ral" onclick="MWAVE._rally()">รวมพล</button>
       <button type="button" class="pb on" id="mw-b-all" onclick="MWAVE._camAll()">ภาพรวม</button>
       <button type="button" class="pb r" onclick="MWAVE._retreat()">ถอยทัพ</button>
@@ -3234,13 +3240,14 @@ function startCombat(cfg){
     if(!RUN||RUN.ended)return;
     const dt=Math.min(0.05, Math.max(0.001, (now-last)/1000));
     last=now;
-    const steps=RUN.spd===2?2:1;
+    const steps=Number.isInteger(RUN.spd)?cl(RUN.spd,1,6):1;
     for(let s=0;s<steps;s++){
       stepSim(dt);
       if(!RUN||RUN.ended)return;
     }
     render(now);
-    hudAcc+=dt*steps;
+    // Cap HUD work at the existing 2× update cadence; only simulation accelerates further.
+    hudAcc+=dt*Math.min(steps,2);
     if(hudAcc>=0.2){hudAcc=0;syncHud()}
     RUN.raf=requestAnimationFrame(loop);
   }
@@ -3272,11 +3279,11 @@ MW._camAll=()=>{
 };
 MW._spd=()=>{
   if(!RUN||RUN.ended)return;
-  RUN.spd=RUN.spd===2?1:2;
+  RUN.spd=Number.isInteger(RUN.spd)&&RUN.spd>=1&&RUN.spd<6?RUN.spd+1:1;
   const b=document.getElementById('mw-b-spd');
   if(b){
-    b.classList.toggle('on',RUN.spd===2);
-    b.textContent=RUN.spd===2?'⏩ 2×':'⏩ 1×';
+    b.classList.toggle('on',RUN.spd>1);
+    b.textContent=`⏩ ${RUN.spd}×`;
   }
 };
 MW._rally=()=>{
