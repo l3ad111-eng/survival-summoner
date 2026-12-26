@@ -5,13 +5,14 @@
 //    2) เพิ่มรายการอัปเดตใน CHANGES ด้านล่าง
 //  แล้วอัปโหลด version.js ขึ้นเว็บ → เครื่องผู้เล่นที่เปิดค้างจะเด้งป้ายรีเฟรชอัตโนมัติ
 // =====================================================================
-var GAME_VER='2.92.00';
+var GAME_VER='2.92.01';
 window.GAME_VER = GAME_VER;
 
 // บันทึกการอัปเดต (เพิ่มเวอร์ชันใหม่ไว้บนสุดได้เลย)
 var CHANGES = window.CHANGES || {};
 window.CHANGES = CHANGES;
 Object.assign(CHANGES, {
+ '2.92.01':['ปรับคุณสมบัติพิเศษอุปกรณ์ 60 แบบ แยกตามชนิดและช่องสวมใส่','อุปกรณ์ใหม่จากทุกแหล่งใช้โอกาส 50/50 เดียวกัน ไม่สุ่มซ้ำของเดิม','แก้การสุ่มคุณสมบัติพิเศษอาวุธหอคอยเฉพาะโซน','เพิ่ม MP และ STA ที่มีผลจริงในการต่อสู้ รวมถึงการฟื้นฟูและการใช้ทรัพยากรของสกิล','แก้การนับผู้เล่น/ผู้ชมและการเชื่อมต่อ Realtime กลับหลังหลุด','ปรับการแสดงชื่ออุปกรณ์/สกิลที่ตรวจสอบต้นฉบับได้ และการตัดข้อความ Unicode'],
  '2.92.00':[
   'Guild War 20 vs 20: เตรียมระบบทดสอบสำหรับ DEV เท่านั้น ยังไม่เปิดให้ผู้เล่นทั่วไปจนกว่าจะผ่านการตรวจบน VPS และอนุมัติกติกา/รางวัล',
   '⚔️ ระบบสงครามกิลด์เฟส 1: Grand Battlefield 20 vs 20 (gwar.js · gw_combat_core.js · server/gw_server.js · server/gw_migrations.sql · index.html): สมรภูมิขนาดใหญ่ 4800×3200 แบ่ง Chunk 512×512 + Viewport Culling, สภาพอากาศแบ่งโซนตามพิกัดโลก 6 โซน (สูตรเดียวกับหอคอย 100% ไม่ติดล็อกหน้าจอ), Pathfinding A* + Line of Sight กำแพงบังแนวโจมตี + พรางตัวในป่า + Fog of War ฝั่งเซิร์ฟเวอร์',
@@ -490,7 +491,7 @@ window.cmpVer = cmpVer;
     busy = 1;
     try {
       var ac = G.AbortController ? new AbortController() : null;
-      var url = new URL('version.js?vc=' + Date.now(), location.href).href;
+      var url = new URL('release-safe.js?vc=' + Date.now(), location.href).href;
       var r = await fetch(url, { cache: 'no-store', signal: ac ? ac.signal : undefined });
       if (r.ok) {
         var t = '', m = null;
@@ -545,13 +546,13 @@ window.cmpVer = cmpVer;
       if (sm) sm.textContent = 'กำลังบันทึกและโหลดเวอร์ชันใหม่…';
     }
     try {
-      if (!G.__SES_KICKED && !(G.ACC && G.ACC.blocked) && typeof save === 'function' && typeof scr !== 'undefined' && scr === 'game') {
-        save();
-        if (typeof netFull === 'function' && netFull() && typeof cloudSave === 'function') {
-          await Promise.race([cloudSave(false), new Promise(function(res) { setTimeout(res, 2500); })]);
-        }
+      if (typeof scr !== 'undefined' && scr === 'game') {
+        if (!G.ACC || typeof G.ACC.flushForUpdate !== 'function' || !await G.ACC.flushForUpdate()) throw new Error('save_not_confirmed');
       }
-    } catch (e) {}
+    } catch (e) {
+      if (b) { b.disabled = false; if (sm) sm.textContent = 'ยังยืนยันการบันทึกไม่ได้ · กรุณาลองใหม่เมื่อเชื่อมต่อแล้ว'; }
+      return;
+    }
     try {
       if ('caches' in G) {
         var ks = await caches.keys();
