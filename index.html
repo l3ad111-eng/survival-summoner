@@ -138,7 +138,7 @@ function ellipsis(t){const a=graphemes(t);a.pop();return a.join('')+'…'}
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis});
 });
 
-</script><meta name="game-ver" content="2.92.09"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29209")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.10"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29210")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -19626,10 +19626,12 @@ ${[...Array(12)].map((_,i)=>`#title.tu .tmenu.tin>*:nth-child(${i+1}){animation-
 }
 @media (min-width:700px) and (min-aspect-ratio:5/4) and (max-height:620px){#title.tu .tmenu{top:10px;bottom:10px;transform:none;max-height:none;overflow:auto;scrollbar-width:none;padding:16px 14px 12px!important;gap:7px!important}#title.tu .tmenu::-webkit-scrollbar{display:none}#title.tu .tmenu::after{display:none}#title.tu .tbtn{min-height:50px}#title.tu .tico button>span:first-child{width:40px;height:40px}#title.tu #tart .tbeta{display:none}#tusnd{bottom:12px;left:12px}}
 @media not all and (min-width:700px) and (min-aspect-ratio:5/4){
- #title.tu{display:flex;flex-direction:column}
- #title.tu .art{flex:1 1 auto;height:auto!important;min-height:190px;max-height:none!important}
- #title.tu .art::after{height:26%!important}
- #title.tu .tmenu{flex:none;width:calc(100% - 20px);margin:-34px auto 0!important;gap:7px!important;padding:20px 14px calc(12px + env(safe-area-inset-bottom,0px))!important}
+ #title.tu{display:block;overflow-y:auto}
+ /* Art is laid out from its real width; the title is inside the original image.
+    Crop only the source's empty lower margin; never let account/menu height shrink it. */
+ #title.tu .art{width:100%;height:auto!important;aspect-ratio:853/990;min-height:0;max-height:none!important;background-size:100% auto!important;background-position:center top!important}
+ #title.tu .art::after{height:7%!important}
+ #title.tu .tmenu{flex:none;width:calc(100% - 20px);margin:10px auto 0!important;gap:7px!important;padding:20px 14px calc(12px + env(safe-area-inset-bottom,0px))!important}
  #title.tu .tbtn{min-height:50px;padding:7px 12px!important}
  #title.tu .tbtn>span:first-child{width:36px;height:36px}
  #title.tu .tico button>span:first-child{width:40px;height:40px}
@@ -19661,7 +19663,7 @@ function size(){const a=$('tart');if(!a||!F.cv)return;const r=a.getBoundingClien
  F.wide=matchMedia('(min-width:700px) and (min-aspect-ratio:5/4)').matches?1:0;
  // ตำแหน่งภาพหลัก
  let sc,ox,oy;if(F.wide){const mw=Math.min(430,F.W*.48)+Math.max(F.W*.045,36)+20,av=F.W-mw;sc=Math.min(F.H*1.02/IH,av*1.05/IW);const dw=IW*sc,dh=IH*sc;ox=Math.max(-dw*.08,av/2-dw/2);oy=(F.H-dh)/2;F.feather=null}
- else{const Hv=F.H-40;sc=Math.max(F.W/IW,F.H/IH);if(740*sc>Hv)sc=Math.max(Hv/740,F.W*.8/IW);const dw=IW*sc,dh=IH*sc;ox=(F.W-dw)/2;oy=(Hv-740*sc)/2-40*sc;if(dh>=F.H)oy=Math.min(0,Math.max(F.H-dh,oy));F.side=dw<F.W-1;F.feather=null}
+ else{sc=Math.max(F.W/IW,F.H/IH);const dw=IW*sc;ox=(F.W-dw)/2;oy=0;F.side=false;F.feather=null}
  F.map={sc,ox,oy,fx:ox+IW*sc/2,fy:oy+IH*sc*.42}}
 let KB={k:1,dx:0,dy:0};
 const ix=x=>F.map.fx+(F.map.ox+x*F.map.sc-F.map.fx)*KB.k+KB.dx,iy=y=>F.map.fy+(F.map.oy+y*F.map.sc-F.map.fy)*KB.k+KB.dy,is=v=>v*F.map.sc*KB.k;
@@ -19698,7 +19700,7 @@ function frame(ts){if(!F.run)return;const tl=$('title');if(!tl||tl.hidden||typeo
  // พารัลแลกซ์
  const pt=F.ptr;pt.x+=(pt.tx-pt.x)*Math.min(1,dt*3);pt.y+=(pt.ty-pt.y)*Math.min(1,dt*3);
  // ซูมช้า (Ken Burns)
- const kb=RM?0:1;KB.k=(F.wide?1.02:1.06)+0*kb*(.5-.5*Math.cos(t*2*Math.PI/46));KB.dx=(Math.sin(t*2*Math.PI/61)*6*kb-pt.x*10);KB.dy=(Math.sin(t*2*Math.PI/53)*4*kb-pt.y*7);if(!F.wide&&!F.side){const m=F.map,k=KB.k,dw0=IW*m.sc,dh0=IH*m.sc,L=-(m.fx+(m.ox-m.fx)*k),Rr=W-(m.fx+(m.ox+dw0-m.fx)*k),T=-(m.fy+(m.oy-m.fy)*k),B=H-(m.fy+(m.oy+dh0-m.fy)*k);if(Rr<=L)KB.dx=Math.max(Rr,Math.min(L,KB.dx));if(B<=T)KB.dy=Math.max(B,Math.min(T,KB.dy))}
+ const kb=RM?0:1;KB.k=(F.wide?1.02:1.025)+0*kb*(.5-.5*Math.cos(t*2*Math.PI/46));KB.dx=(Math.sin(t*2*Math.PI/61)*6*kb-pt.x*10);KB.dy=(Math.sin(t*2*Math.PI/53)*4*kb-pt.y*7);if(!F.wide&&!F.side){const m=F.map,k=KB.k,dw0=IW*m.sc,dh0=IH*m.sc,L=-(m.fx+(m.ox-m.fx)*k),Rr=W-(m.fx+(m.ox+dw0-m.fx)*k),T=-(m.fy+(m.oy-m.fy)*k),B=H-(m.fy+(m.oy+dh0-m.fy)*k);if(Rr<=L)KB.dx=Math.max(Rr,Math.min(L,KB.dx));if(B<=T)KB.dy=Math.max(B,Math.min(T,KB.dy))}
  F.intro=Math.min(1,F.intro+dt/1.4);
  c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#05040a';c.fillRect(0,0,W,H);
  // พื้นหลังเบลอ (จอกว้าง)
@@ -22115,7 +22117,7 @@ const O=()=>AU.sfx,R=(a,b)=>a+Math.random()*(b-a),mf=AU.mtof||(m=>440*Math.pow(2
 // ---------- เนื้อเสียงพิกเซล: บิตครัช (ลดความละเอียดสัญญาณเป็นขั้น) ----------
 const CR={};function crush(lv,dest){const w=AU.ac.createWaveShaper();if(!CR[lv]){const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/n*2-1;c[i]=Math.round(x*lv)/lv}CR[lv]=c}w.curve=CR[lv];w.connect(dest);return w}
 function env(t,a,pk,d,dest){const g=AU.ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+a+d);if(dest)g.connect(dest);return g}
-function wet(dest,amt){try{if(AU.rvS){const g=AU.ac.createGain();g.gain.value=amt;g.connect(AU.rvS);const sp=AU.ac.createGain();sp.connect(dest);sp.connect(g);return sp}}catch(e){}return dest}
+function wet(dest,amt){try{if(AU.rvS){const g=AU.ac.createGain();g.gain.value=amt;g.connect(AU.wetCb||AU.rvS);const sp=AU.ac.createGain();sp.connect(dest);sp.connect(g);return sp}}catch(e){}return dest}
 // แกนเสียงปืน 1 นัด: แคร็ก (หัวคม) + บอดี้ (ดินปืน) + ทัมป์ (แรงอัด) + หาง (ก้องสนาม) + ชั้นพิกเซล
 function bang(t,o,P){const ac=AU.ac,v=P.v,out=wet(o,P.rv||.5);
  // แคร็ก: noise สั้นมาก ไฮพาส
@@ -39311,8 +39313,8 @@ function sigil(c,X,Y,R,col,now,p,a){if(a<=.01)return;const t=now/1000,e=eo(cl(p*
 // ช่วงชาร์จเป็นเสียงต่อเนื่องที่ปรับตามความคืบหน้าของภาพทุกเฟรม (เร่ง/ข้ามแล้วเสียงยังตรงภาพ) · เหตุการณ์อื่นยิงจากจุดเดียวกับภาพ
 const SFX=(()=>{let ac=null,out=null,IR=null,L=null,idleT=0;const mtof=m=>440*Math.pow(2,(m-69)/12);
   function ok(){const a=G.AU;if(!a||!a.ac||a.ac.state!=='running'||!a.sfx||document.hidden)return false;try{if(typeof SND!=='undefined'&&SND&&!SND.sfx)return false}catch(e){}return true}
-  function bus(){const a=G.AU;clearTimeout(idleT);if(ac!==a.ac||!out){ac=a.ac;out=ac.createGain();out.gain.value=.8;out.connect(a.sfx);
-      if(!LITE&&a.ir){try{if(!IR||IR._ac!==ac){IR=a.ir(ac,2.6,2.3);IR._ac=ac}const rv=ac.createConvolver();rv.buffer=IR;const rg=ac.createGain();rg.gain.value=.32;out.connect(rv);rv.connect(rg);rg.connect(a.sfx);out._rv=[rv,rg]}catch(e){}}}return out}
+  function bus(){const a=G.AU;clearTimeout(idleT);if(ac!==a.ac||!out){ac=a.ac;out=ac.createGain();out.gain.value=.8;out.connect(a.gxBus||a.sfx);
+      if(!LITE&&a.ir){try{if(!IR||IR._ac!==ac){IR=a.ir(ac,2.6,2.3);IR._ac=ac}const rv=ac.createConvolver();rv.buffer=IR;const rg=ac.createGain();rg.gain.value=.32;out.connect(rv);rv.connect(rg);rg.connect(a.gxBus||a.sfx);out._rv=[rv,rg]}catch(e){}}}return out}
   function idle(){clearTimeout(idleT);idleT=setTimeout(()=>{try{if(out){out.disconnect();if(out._rv)out._rv.forEach(n=>n.disconnect())}}catch(e){}out=null},4500)}
   const T=()=>ac.currentTime+.015;
   function env(g,t,a,pk,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,pk),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
@@ -44171,7 +44173,7 @@ function sound(p,solo=false){
   if(bank.size>=32)bank.delete(bank.keys().next().value);
   bank.set(p.ck,buf)
  }
- const src=ac.createBufferSource();src.buffer=buf;src.connect(A.sfx);
+ const src=ac.createBufferSource();src.buffer=buf;src.connect(A.cbt||A.sfx);
  src.onended=()=>{voices.delete(src);src.disconnect()};src.start();voices.add(src);prev=ac.currentTime;
  return src
 }
@@ -51518,9 +51520,61 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
   }
   let curTrack = '', curEl = null, oldEl = null, duckMul = 1, duckTimer = null;
   const decks = [new Audio(), new Audio()];
-  decks.forEach(d => { d.loop = true; d.preload = 'auto'; d.volume = 0; });
+  decks.forEach(d => { d.loop = true; d.preload = 'auto'; d.muted = true; d.volume = 0; });
   let deckIdx = 0, decksUnlocked = false;
-  const fades = new WeakMap();
+  const fades = new WeakMap(), routes = new WeakMap(), levels = new WeakMap();
+  // iOS ignores HTMLMediaElement.volume. Use real GainNodes for both decks;
+  // same-origin mp3 sources, one native-rate music context, no extra compressor.
+  const iosMedia = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let musicAC=null;
+  function route(a){
+    if(routes.has(a)) return routes.get(a);
+    const AC=G.AudioContext||G.webkitAudioContext;
+    if(!musicAC&&AC){try{musicAC=new AC({latencyHint:'playback'})}catch(e){try{musicAC=new AC()}catch(_){}}}
+    const ac=musicAC;
+    if(!ac || !ac.createMediaElementSource) return null;
+    try {
+      const gain=ac.createGain(); gain.gain.value=0;
+      const source=ac.createMediaElementSource(a);
+      source.connect(gain); gain.connect(ac.destination);
+      const r={ac,gain,source}; routes.set(a,r);
+      a.volume=1; a.muted=false;
+      return r;
+    } catch(e) {
+      if(!route.warned){route.warned=true; console.warn('BGM gain routing unavailable',e);}
+      return null;
+    }
+  }
+  function deckVolume(a){ return levels.get(a)||0; }
+  function setDeckVolume(a,v,instant=false){
+    v=Math.max(0,Math.min(1,Number.isFinite(v)?v:0)); levels.set(a,v);
+    const r=route(a);
+    if(r){
+      const t=r.ac.currentTime,p=r.gain.gain;
+      p.cancelScheduledValues(t);
+      if(instant || v===0) p.setValueAtTime(v,t);
+      else p.setTargetAtTime(v,t,.012);
+      a.muted=false;
+    } else if(!iosMedia){
+      a.volume=v; a.muted=false;
+    } else {
+      // Never fall back to an unrestricted loud media element on iOS.
+      a.muted=true;
+    }
+  }
+  function cancelFade(a){const prev=fades.get(a);if(prev)clearInterval(prev);fades.delete(a);}
+  function playDeck(a){
+    const r=route(a);
+    if(!r&&iosMedia){a.muted=true;return Promise.reject(new Error('BGM gain not ready'));}
+    if(r){a.volume=1;a.muted=false;if(r.ac.state!=='running')r.ac.resume().catch(()=>{});}
+    else {a.volume=deckVolume(a);a.muted=false;}
+    try{return Promise.resolve(a.play());}catch(e){return Promise.reject(e);}
+  }
+  function resumeDeck(a,ms){
+    return playDeck(a).then(()=>{
+      if(curEl===a&&!document.hidden){const v=wantVol();fadeEl(a,v,ms,v<=0);}
+    }).catch(()=>{});
+  }
   function getSnd(){ try{ return SND; }catch(e){ return {bgm:1,mv:0.8}; } }
   function wantVol(){
     const s = getSnd();
@@ -51530,15 +51584,14 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
   }
   function fadeEl(a, target, ms, pauseOnZero){
     if(!a) return;
-    const prev = fades.get(a);
-    if(prev) clearInterval(prev);
-    const start = a.volume;
+    cancelFade(a);
+    const start = deckVolume(a);
     const steps = Math.max(1, Math.round((ms || 900) / 40));
     let st = 0;
     const id = setInterval(()=>{
       st++;
       const p = Math.min(1, st / steps);
-      try{ a.volume = Math.max(0, Math.min(1, start + (target - start) * p)); }catch(e){}
+      try{ setDeckVolume(a,start+(target-start)*p,p>=1); }catch(e){}
       if(p >= 1){
         clearInterval(id); fades.delete(a);
         if(pauseOnZero && target <= 0.001){ try{ a.pause(); }catch(e){} }
@@ -51550,9 +51603,9 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
     deckIdx = 1 - deckIdx;
     const a = decks[deckIdx];
     try{ a.pause(); }catch(e){}
-    a.muted = false;
+    cancelFade(a);
     a.loop = true;
-    a.volume = 0;
+    setDeckVolume(a,0,true);
     a.onerror = null;
     a.src = BASE + track + '.mp3';
     try{ a.load(); }catch(e){}
@@ -51564,19 +51617,19 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
     const ms = Math.max(300, Math.round((fadeSec || 1.1) * 1000));
     if(tr === curTrack && curEl){
       if(tv > 0 && !document.hidden){
-        if(curEl.paused) curEl.play().then(()=>{ if(curEl) fadeEl(curEl, wantVol(), 450, false); }).catch(()=>{});
+        if(curEl.paused) resumeDeck(curEl,450);
         else fadeEl(curEl, tv, 400, false);
       } else {
         fadeEl(curEl, 0, 250, true);
       }
       return;
     }
-    if(oldEl && oldEl !== curEl){ try{ oldEl.pause(); oldEl.src = ''; }catch(e){} }
+    if(oldEl && oldEl !== curEl){ try{ cancelFade(oldEl);setDeckVolume(oldEl,0,true);oldEl.pause(); oldEl.src = ''; }catch(e){} }
     if(curEl){
       oldEl = curEl;
       const dying = oldEl;
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      if(isIOS){ try{ dying.pause(); }catch(e){} oldEl = null; }
+      if(isIOS){ try{cancelFade(dying);setDeckVolume(dying,0,true);dying.pause();}catch(e){} oldEl = null; }
       else { fadeEl(dying, 0, Math.min(1000, ms), true); setTimeout(()=>{ if(oldEl === dying){ try{ dying.pause(); }catch(e){} oldEl = null; } }, Math.min(1000, ms) + 200); }
     }
     curTrack = tr;
@@ -51584,12 +51637,7 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
     curEl = nextEl;
     G.BGM2_EL = nextEl;
     if(tv > 0 && !document.hidden){
-      const pr = nextEl.play();
-      if(pr && pr.then){
-        pr.then(()=>{ if(curEl === nextEl && !document.hidden) fadeEl(nextEl, wantVol(), ms, false); }).catch(()=>{});
-      } else {
-        fadeEl(nextEl, tv, ms, false);
-      }
+      resumeDeck(nextEl,ms);
     }
   }
   function stopAll(fadeSec){
@@ -51607,16 +51655,14 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
       return;
     }
     if(tv > 0 && !document.hidden){
-      if(curEl.paused){
-        curEl.play().then(()=>{ if(curEl) fadeEl(curEl, wantVol(), 400, false); }).catch(()=>{});
-      } else {
-        fadeEl(curEl, tv, 250, false);
-      }
+      if(oldEl&&deckVolume(oldEl)>tv){setDeckVolume(oldEl,tv,true);fadeEl(oldEl,0,150,true);}
+      if(curEl.paused) resumeDeck(curEl,400);
+      else fadeEl(curEl,tv,160,false);
     } else {
-      fadeEl(curEl, 0, 220, true);
+      for(const a of [curEl,oldEl]) if(a){cancelFade(a);setDeckVolume(a,0,true);try{a.pause()}catch(e){}}
     }
   }
-  G.BGM2 = { play: playScene, stop: stopAll, vol: syncVol, resolve: resolveTrack, track: ()=>curTrack };
+  G.BGM2 = { play: playScene, stop: stopAll, vol: syncVol, resolve: resolveTrack, track: ()=>curTrack, levels:()=>decks.map(d=>({routed:routes.has(d),level:deckVolume(d),active:d===curEl,playing:!d.paused})) };
   // Completely disable ALL legacy WebAudio synth music while keeping SFX/UI/Weather intact
   if(G.AU){
     try{ if(G.AU.cur && G.AU.stop) G.AU.stop(); }catch(e){}
@@ -51650,23 +51696,30 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
   G.rdBgmStop  = function(){};
   function tryUnlock(){
     if(!decksUnlocked){
-      decksUnlocked = true;
-      decks.forEach(d => { if(d !== curEl && !d.src){ try{ d.muted = true; d.src = SILENT_WAV; const p = d.play(); if(p && p.then) p.then(()=>{ d.pause(); d.currentTime = 0; d.muted = false; }).catch(()=>{ d.muted = false; }); }catch(e){} } });
+      if(musicAC&&musicAC.state!=='running')musicAC.resume().catch(()=>{});
+      decksUnlocked = decks.every(d=>!!route(d)) || !iosMedia;
+      for(const d of decks) if(d!==curEl&&!d.getAttribute('src')&&decksUnlocked){
+        try{
+          setDeckVolume(d,0,true);d.src=SILENT_WAV;
+          playDeck(d).then(()=>{if(d!==curEl&&d!==oldEl&&d.src===SILENT_WAV){d.pause();d.currentTime=0;}}).catch(()=>{});
+        }catch(e){}
+      }
     }
     if(wantVol() > 0 && !document.hidden){
       if(!curEl){
         const sc = (G.AU && G.AU.sceneOf) ? G.AU.sceneOf() : 'title';
         playScene(sc, 0.8);
       } else if(curEl.paused){
-        curEl.play().then(()=>{ if(curEl) fadeEl(curEl, wantVol(), 500, false); }).catch(()=>{});
+        resumeDeck(curEl,500);
       }
     }
   }
   addEventListener('pointerdown', tryUnlock, {passive: true});
   addEventListener('keydown', tryUnlock, {passive: true});
+  addEventListener('touchend', tryUnlock, {passive: true});
   document.addEventListener('visibilitychange', ()=>{
     if(document.hidden){ if(curEl) try{ curEl.pause(); }catch(e){} if(oldEl) try{ oldEl.pause(); }catch(e){} }
-    else if(wantVol() > 0 && curEl){ curEl.play().then(()=>{ if(curEl) fadeEl(curEl, wantVol(), 450, false); }).catch(()=>{}); }
+    else if(wantVol() > 0 && curEl){ resumeDeck(curEl,450); }
   });
   if(wantVol() > 0){ playScene((G.AU && G.AU.sceneOf) ? G.AU.sceneOf() : 'title', 1.0); }
 })();
@@ -61488,14 +61541,15 @@ html body.ss59.ui2 #sheet #mix94 .faders94 label:first-child{border-top:0}
  if(!snd||!original)return;
  const samples={tap:'ปุ่ม',reward:'รางวัล',gx:'เปิดกาชา',tower_win:'ชนะหอคอย',tower_boss_win:'ชนะบอส',defeat:'พ่ายแพ้'};
  const format={mv:'เพลงประกอบ',sv:'เสียงประกอบหลัก',uv:'ปุ่มและหน้าต่าง',cv:'เสียงต่อสู้',av:'บรรยากาศ',gv:'เปิดกาชา',rv:'ผลการต่อสู้'};
- const slider=G.auSet;
  G.auSet=function(k,v){
-   if(k==='gv'||k==='rv'){SND[k]=Math.min(1,Math.max(0,v/100));sndSave()}
-   else if(k==='cv'||k==='sv'){SND[k]=v/100;sndSave();AU.vol();clearTimeout(G.auSet.cue94);G.auSet.cue94=setTimeout(()=>{if(get('mix94'))snd.sample(k==='cv'?'sword':'reward')},160)}
-   else slider.apply(this,arguments);
+   if(!Object.prototype.hasOwnProperty.call(format,k))return;
+   const n=Math.max(0,Math.min(100,Number(v)));
+   if(!Number.isFinite(n))return;
+   SND[k]=n/100;sndSave();
+   // All faders update their real graph; no unrelated note plays when moving music/ambience.
+   AU.vol();snd.sync();
    const b=get('av_'+k);
-   if(b){b.textContent=Math.round(v)+'%';b.parentElement.style.setProperty('--pos',v+'%')}
-   snd.sync()
+   if(b){b.textContent=Math.round(n)+'%';b.parentElement.style.setProperty('--pos',n+'%')}
  };
  G.openAudio=function(){
   const was=get('mix94'),pos=was?.scrollTop||0;
@@ -62199,5 +62253,61 @@ G.TWR09=Object.freeze({policy,cap,reward,status,counts,passed,entryHTML,open,bac
 mountCSS();
 })(window);
 
+</script>
+<script>
+/* SS29210 volume routing. Preserve all existing sound data and mix categories. */
+(function(G){
+ const A=G.AU;if(!A)return;
+ let ctx=null,root=null,depth=0;
+ const level=(k,d)=>{const n=Number(SND[k]??d);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):d};
+ function gainTo(node,v,instant){
+   if(!node||!A.ac)return;const p=node.gain,t=A.ac.currentTime;
+   p.cancelScheduledValues(t);
+   if(instant||v===0){p.value=v;p.setValueAtTime(v,t)}else p.setTargetAtTime(v,t,.035);
+ }
+ function ensure(){
+   if(!A.ac||!A.sfx)return false;
+   if(ctx===A.ac&&root&&(depth>0||root===A.sfx))return true;
+   for(const g of [A.gxBus,A.resultBus,A.wetCb])try{g?.disconnect()}catch(_){}
+   ctx=A.ac;root=A.sfx;
+   const mk=dst=>{const g=ctx.createGain();g.gain.value=0;g.connect(dst);return g};
+   A.gxBus=mk(root);A.resultBus=mk(root);A.wetCb=A.rvS?mk(A.rvS):null;
+   return true;
+ }
+ function update(instant=false){
+   if(!ensure())return;
+   const on=!!SND.sfx,sv=level('sv',.9),cv=level('cv',.9);
+   // Top-level sfx/ui/ambi buses, combat child and two legacy category buses.
+   gainTo(root,on?sv:0,instant);
+   gainTo(A.ui,on?level('uv',.7)*.8:0,instant);
+   gainTo(A.cbt,on?cv/.9:0,instant);
+   gainTo(A.ambB,on?level('av',.8):0,instant);
+   gainTo(A.gxBus,on?level('gv',.86):0,instant);
+   gainTo(A.resultBus,on?level('rv',.86):0,instant);
+   gainTo(A.wetCb,on?Math.min(1,sv/.9)*Math.min(1,cv/.9):0,instant);
+ }
+ const oldVol=A.vol;A.vol=function(){const r=oldVol.apply(this,arguments);update(true);return r};
+ const oldInit=A.init;A.init=function(){const r=oldInit.apply(this,arguments);update(true);return r};
+ update(true);
+ // Studio SFX2 is defined after the combat bus filter, so its direct samples
+ // otherwise skip the combat fader. Scope the route within each synchronous call.
+ const combat=/^(?:swing_|hit_|bow_|gun_|el_|sk_|hero_|mon_|mv_|mn_|boss_|gore|parry|dodge|roar|staff_cast|cast$|clang_|clash|armor_|draw_|ch_|tr_|af_|ult|fs_|mus_sting|raid_hits)/;
+ const result=/^(?:victory|defeat|retreat|win_small|tower_win|tower_boss_win|raid_win)$/;
+ for(const [k,f] of Object.entries(A.S||{})){
+   if(typeof f!=='function')continue;
+   if(!combat.test(k)&&!result.test(k)&&!k.startsWith('sum_'))continue;
+   A.S[k]=function(){
+     if(!ensure())return f.apply(this,arguments);
+     const ready=!!G.Audio94?.ready();
+     if(!ready&&result.test(k)&&level('rv',.86)===0)return;
+     if(!ready&&k.startsWith('sum_')&&level('gv',.86)===0)return;
+     const bus=combat.test(k)?A.cbt:!ready?(result.test(k)?A.resultBus:A.gxBus):null;
+     if(!bus)return f.apply(this,arguments);
+     const previous=A.sfx;A.sfx=bus;depth++;
+     try{return f.apply(this,arguments)}finally{A.sfx=previous;depth--}
+   };
+ }
+ G.SS29210Mix=Object.freeze({update,levels:()=>({sv:level('sv',.9),uv:level('uv',.7),cv:level('cv',.9),av:level('av',.8),gv:level('gv',.86),rv:level('rv',.86),mv:level('mv',.8)})});
+})(window);
 </script>
 </body></html>
