@@ -138,7 +138,7 @@ function ellipsis(t){const a=graphemes(t);a.pop();return a.join('')+'…'}
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis});
 });
 
-</script><meta name="game-ver" content="2.92.10"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29210")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.11"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29211")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -2726,7 +2726,7 @@ function posUI(){$('wp').style.top=$('hd').getBoundingClientRect().bottom+6+'px'
 function camUI(){const A=act().sort((a,b)=>b.r-a.r),fh=S.h.find(h=>h.id===fid),opts=`<option value="">${view==='iso'?'🎯 ติดตามตัวละคร…':'สลับตัวละคร…'}</option>`+A.map(h=>`<option value="${h.id}">${h.n} [${R[h.r]}]</option>`).join('');
 if(view==='iso'||!fh)return`<select onchange="if(this.value)follow(+this.value,'follow')">${opts}</select><span class="nm" style="margin:0 0 0 auto;font-weight:400;font-size:11px">แตะตัวละครเพื่อติดตาม</span>`;
 return`<span class="nm">${view==='2d'?'🎬':'🎯'} ${fh.n}</span><button class="btn" onclick="view='iso';refresh()">🗺️ ภาพรวม</button><button class="btn" onclick="view=view==='2d'?'follow':'2d';refresh()">${view==='2d'?'🧊 Isometric':'🎬 2D'}</button>${view==='2d'?'<button class="btn" onclick="nextScene(1)">🎥 เปลี่ยนฉาก</button>':''}<button class="btn" onclick="dId=${fh.id};refresh()">👤</button><select onchange="if(this.value)follow(+this.value,view)">${opts}</select>`}
-function refresh(){btUI();raidUI();(window.UI2&&UI2.on?UI2.sink:$('nv')).innerHTML=TB.map(t=>`<button class="${t[0]===tab?'on':''}" onclick="tab='${t[0]}';refresh()"><i>${t[1]}${t[0]==='log'&&ev&&evHid?'❗':''}</i>${t[2]}</button>`).join('');$('cvw').hidden=tab!=='city';$('camb').innerHTML=camUI();$('pn').innerHTML=(tab==='sac'&&window.SACLK&&SACLK())||V[tab]();modal();dmUI();hdr();wxUI();posUI()}
+function refresh(){btUI();raidUI();(window.UI2&&UI2.on?UI2.sink:$('nv')).innerHTML=TB.map(t=>`<button class="${t[0]===tab?'on':''}" onclick="tab='${t[0]}';refresh()"><i>${t[1]}${t[0]==='log'&&ev&&evHid?'❗':''}</i>${t[2]}</button>`).join('');$('cvw').hidden=tab!=='city';$('camb').innerHTML=camUI();window.SSUX10?.remember($('pn'));$('pn').innerHTML=(tab==='sac'&&window.SACLK&&SACLK())||V[tab]();window.SSUX10?.queue($('pn'),'panel',tab);modal();dmUI();hdr();wxUI();posUI()}
 // ================= กราฟิก: ตัวละครชิบิ =================
 const HAIR=['#3b2a1e','#c9a227','#2b2b46','#a33','#e8e0d0','#4a6a8a'];
 // อาวุธ: 8 ชนิด × 3 รูปแบบ เรืองแสงตามระดับไอเท็ม
@@ -14370,8 +14370,8 @@ function gHead(){const d=G.d,lv=d.lv||1,pct=lv>=GMAX?100:Math.min(100,Math.round
   </div>
  </div></div>
  <div class="gld-tabs">${tabs}</div>`}
-function gUI(){const el=$('gldi');if(!el)return;if(!ok()){el.innerHTML='<p>ต้องเข้าสู่ระบบ Google</p><button class="btn" onclick="gldClose()">ปิด</button>';return}
- if(!G.d){el.innerHTML=gNone();return}const gWar=()=>window.GWAR?GWAR.renderGuildTab():'<div class="card"><p class="lg">กำลังโหลดระบบสงครามกิลด์...</p></div>';const T={home:gHome,war:gWar,vault:gVault,skill:gSkill,mem:gMem,quest:gQuest,boss:gBoss,shop:gShop,set:gSet}[G.tab]||gHome;el.innerHTML=gHead()+T();setTimeout(()=>{const on=el.querySelector('.gld-tabs .gxu-tab.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}catch(e){}},20)}
+function gUI(){const el=$('gldi');if(!el)return;window.SSUX10?.remember(el);window.SSUX10?.queue(el,'guild',G.d?G.tab:'none');if(!ok()){el.innerHTML='<p>ต้องเข้าสู่ระบบ Google</p><button class="btn" onclick="gldClose()">ปิด</button>';return}
+ if(!G.d){el.innerHTML=gNone();return}const gWar=()=>window.GWAR?GWAR.renderGuildTab():'<div class="card"><p class="lg">กำลังโหลดระบบสงครามกิลด์...</p></div>';const T={home:gHome,war:gWar,vault:gVault,skill:gSkill,mem:gMem,quest:gQuest,boss:gBoss,shop:gShop,set:gSet}[G.tab]||gHome;el.innerHTML=gHead()+T();setTimeout(()=>{const on=el.querySelector('.gld-tabs .gxu-tab.on');if(on&&on.scrollIntoView&&!on.closest('[data-ux-menu]'))try{on.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}catch(e){}},20)}
 window.gUI=gUI;window.gPickEm=function(i){const nm=($('gnm')||{}).value||'';G.em=i;gUI();const el=$('gnm');if(el&&nm)el.value=nm};
 // ---- ยังไม่มีกิลด์
 function gNone(){const inv=G.inv;
@@ -14849,10 +14849,12 @@ function hpos(i){return[90+(i%3)*70+(i>=3?35:0),400+(i>=3?40:0)-(i%3)*6]}
 const GT=[['⚜️ ยินดีต้อนรับสู่กิลด์','รวมกลุ่มกับผู้เล่นอื่นเพื่อรับบัฟและรางวัล · ปลดที่'+UNLTX('guild')+' · ต้องเข้าสู่ระบบ Google'],
  ['🏗️ สร้าง / เข้าร่วม','สร้างกิลด์ใช้ 💎300 (เป็นหัวหน้า) · หรือรับ<b>คำเชิญ</b> · หรือกด “กิลด์ทั้งหมด” แล้วเข้ากิลด์ที่เปิดรับอิสระ'],
  ['👑 ตำแหน่ง & คลังกิลด์','<b>หัวหน้า / รองหัวหน้า</b>: บริหารกิลด์ มอบสิทธิ์ถอนคลังกิลด์ และอัปเลเวลกิลด์ด้วยทอง+เพชรเมื่อหลอด EXP เต็ม<br><b>สกิลกิลด์</b>: อัปเลเวลสกิลด้วยทอง+พ้อยท์กิลด์ (หายเมื่อออกจากกิลด์)'],
- ['💝 บริจาค & ร้านค้า 4×4','บริจาคทองหรือเพชรเท่าไหร่ก็ได้เพื่อรับพ้อยท์กิลด์และเติมคลังกิลด์ · ใช้พ้อยท์แลกของใน <b>ร้านค้ากิลด์ 4×4</b>'],
+ ['💝 บริจาค & ร้านค้า 4×4','โถงกิลด์มีบริจาครายวัน เลือกตัวเลือกที่มีทรัพยากรพอ · คลังมีบริจาคเพิ่มตามจำนวนทอง/เพชรที่กรอก · ใช้พ้อยท์แลกของที่ร้านค้าในหมวดกิจกรรม'],
  ['📜 เควสกิลด์','วันละ 3 เควส ทุกคนช่วยกันทำจากการเล่นปกติ (ปีนหอคอย ฆ่ามอนสเตอร์ ตกปลา ฯลฯ) · สำเร็จแล้วทุกคนกดรับรางวัลได้'],
  [((window.GBX&&GBX.on)?'🌌':'😈')+' บอส'+((window.GBX&&GBX.on)?GBX.S:'ลูซิเฟอร์'),'ตีไม่ตาย · สู้ 3 นาทีด้วยทีมบุกหอคอย · <b>วัดดาเมจรวม</b> · วันละ 2 ครั้ง · อันดับดาเมจรีเซ็ตทุกวันจันทร์ · ปุ่ม ⏩ เร่งความเร็วการดู'],
- ['🏅 คะแนนผู้มีส่วนร่วม','ได้จากบริจาค เควส และบอส · ดูอันดับรายสัปดาห์และสะสมในแท็บสมาชิก · ปุ่ม ? มุมบนเปิดการสอนนี้อีกครั้ง']];
+ ['คะแนนผู้มีส่วนร่วม','ได้จากบริจาค เควส และบอส · ดูอันดับรายสัปดาห์และสะสมในแท็บสมาชิก · ปุ่มคู่มือที่หัวกิลด์เปิดอ่านซ้ำได้'],
+ ['เมนูกิลด์แบ่งเป็น 4 หมวด','<b>สมาคม:</b> โถงกิลด์/สมาชิก · <b>แนวรบ:</b> สงคราม/บอส · <b>พัฒนา:</b> คลัง/สกิล · <b>กิจกรรม:</b> เควส/ร้านค้า · ปุ่มตั้งค่า แชท และคู่มืออยู่ที่หัวกิลด์'],
+ ['สงครามกิลด์','หมวดแนวรบ → สงคราม · ลงทะเบียนวันจันทร์ · ตรวจรายชื่อและเวลาเริ่มจริงในหน้าเตรียมทัพ · จบสงครามแล้วดูผลและกดรับรางวัลตามสิทธิ์ · การถอนตัวเมื่อยืนยันจะงดรางวัลทั้งรอบ และหักคะแนนกิลด์ 300 คะแนน (ไม่ต่ำกว่า 0) · เน็ตหลุด/รีเฟรชไม่เสียโทษ']];
 window.gldTut=function(i){const el=$('gldi');if(!el)return;if(i<0||i>=GT.length){S.gldTut=1;save();gUI();return}const[t,x]=GT[i];
  openSheet(shead(t)+`<div style="line-height:1.6">${x}</div><div class="row" style="margin-top:12px;gap:8px;justify-content:flex-end"><small class="lg" style="flex:1">${i+1}/${GT.length}</small>${i<GT.length-1?`<button class="btn g s" onclick="closeSheet();gldTut(-1)">ข้าม</button>`:''}<button class="btn s" onclick="closeSheet();gldTut(${i+1})">${i<GT.length-1?'ถัดไป ›':'เข้าใจแล้ว'}</button></div>`)};
 function gTutAsk(){openSheet(shead('⚜️ เข้ากิลด์ครั้งแรก')+`<p>ต้องการรับการสอนระบบกิลด์ไหม?</p><div class="row" style="gap:8px;justify-content:flex-end"><button class="btn g" onclick="closeSheet();gldTut(-1)">ข้าม</button><button class="btn" onclick="closeSheet();gldTut(0)">รับการสอน</button></div>`)}
@@ -19314,13 +19316,17 @@ function els(){let M=$('uitM'),H=$('uitH'),C=$('uitC');if(!M){M=document.createE
 function thru(e,M,H){const s0=UIT.c&&UIT.c.S[UIT.i];if(!UIT.on||UIT.paused||!s0||s0.ok||Date.now()-(UIT._sh||0)<160)return;UIT.mv(1);return;
  M.style.pointerEvents='none';let t=null;try{t=document.elementFromPoint(x,y)}catch(_){}M.style.pointerEvents='';if(!t||t===M||t===H)return;
  const b=t.closest('button,a,input,select,textarea,label,[onclick]')||t;if(/^(INPUT|SELECT|TEXTAREA)$/.test(b.tagName))try{b.focus()}catch(_){}try{b.click()}catch(_){}setTimeout(rel,60);setTimeout(rel,220)}
-function rel(){if(!UIT.on||UIT.paused||!UIT.c)return;const s=UIT.c.S[UIT.i];if(!s)return;if(!UIT.el||!UIT.el.isConnected){try{UIT.el=s.el?s.el():null}catch(e){UIT.el=null}}place()}
+function rel(){if(!UIT.on||UIT.paused||!UIT.c)return;const s=UIT.c.S[UIT.i];if(!s)return;if(!UIT.el||!UIT.el.isConnected||!vis(UIT.el)){try{UIT.el=s.el?s.el():null}catch(e){UIT.el=null}}place(1)}
 function place(force){if(!UIT.on)return;const{M,H,C}=els(),s=UIT.c.S[UIT.i],el=UIT.el;const vw=innerWidth,vh=innerHeight,pad=6;
  const nv=$('nv'),gxaOn=!!document.querySelector('#gxaO.on');
  const navH=(!gxaOn&&nv&&vis(nv)&&nv.getBoundingClientRect().top>vh*.5)?(vh-nv.getBoundingClientRect().top):0;
  const botLim=Math.max(120,vh-Math.max(14,navH+10));
- if(el&&vis(el)){const r=el.getBoundingClientRect(),x=Math.round(Math.max(4,r.left-pad)),y=Math.round(Math.max(4,r.top-pad)),w=Math.round(Math.min(vw-8,Math.max(0,r.width+pad*2))),h=Math.round(Math.min(vh-8,Math.max(0,r.height+pad*2)));
-  const cw=Math.min(420,vw-24);C.style.width=cw+'px';const ch=Math.min(botLim-20,C.offsetHeight||150);
+ const r0=el&&vis(el)?el.getBoundingClientRect():null;
+ if(r0&&r0.right>4&&r0.left<vw-4&&r0.bottom>4&&r0.top<vh-4){const r=r0,x=Math.round(Math.max(4,r.left-pad)),y=Math.round(Math.max(4,r.top-pad)),w=Math.round(Math.max(0,Math.min(vw-4,r.right+pad)-x)),h=Math.round(Math.max(0,Math.min(vh-4,r.bottom+pad)-y));
+  const cw=Math.min(420,vw-24);C.style.width=cw+'px';
+  const room=Math.max(r.top-24,botLim-r.bottom-12);
+  C.style.maxHeight=Math.max(90,Math.floor(Math.min(botLim-20,room>=110?room:(s.ok?botLim*.49:botLim-20))))+'px';
+  const ch=Math.min(botLim-20,C.offsetHeight||150);
   const key=`${x},${y},${w},${h},${ch},${vw},${vh},${botLim},${UIT.i}`;if(!force&&UIT._pk===key)return;UIT._pk=key;
   Object.assign(H.style,{display:'block',left:x+'px',top:y+'px',width:w+'px',height:h+'px'});M.classList.add('hole');
   let cx=Math.round(Math.min(vw-cw-12,Math.max(12,r.left+r.width/2-cw/2)));
@@ -19329,7 +19335,7 @@ function place(force){if(!UIT.on)return;const{M,H,C}=els(),s=UIT.c.S[UIT.i],el=U
   if(r.height>vh*.7){cy=Math.max(12,botLim-ch)}
   else if(cy+ch>botLim||ov(cy)){const up=r.top-ch-gap;if(up>=12&&!ov(up))cy=up;else{const topY=12,botY=Math.max(12,botLim-ch);cy=(r.top+r.height/2>vh/2)?topY:botY}}
   C.style.left=cx+'px';C.style.top=Math.round(Math.max(10,Math.min(Math.max(10,botLim-ch),cy)))+'px';C.classList.remove('mid')}
- else{const cw=Math.min(440,vw-24);C.style.width=cw+'px';const ch=Math.min(botLim-20,C.offsetHeight||180);
+ else{const cw=Math.min(440,vw-24);C.style.width=cw+'px';C.style.maxHeight=Math.max(90,botLim-20)+'px';const ch=Math.min(botLim-20,C.offsetHeight||180);
   const key=`none,${ch},${vw},${vh},${botLim},${UIT.i}`;if(!force&&UIT._pk===key)return;UIT._pk=key;
   H.style.display='none';M.classList.remove('hole');C.style.left=Math.round((vw-cw)/2)+'px';C.style.top=Math.round(Math.max(12,(botLim-ch)/2))+'px';C.classList.add('mid')}}
 function show(){const{M,H,C}=els(),c=UIT.c,s=c.S[UIT.i];if(!s)return UIT.stop(1);clearInterval(UIT.pt);UIT._scEl=null;try{if(s.pre)s.pre()}catch(e){}if(s.ok)return setTimeout(()=>prShow(s),s.pre?90:16);H.classList.remove('pr');
@@ -19371,7 +19377,7 @@ function tip(){if(UIT.on||typeof scr==='undefined'||scr!=='game'||!S)return;cons
  el.innerHTML=`${ic('help',18)}<span>ครั้งแรกที่หน้านี้? ดูวิธีใช้ <b>${c.n}</b> <small>(${c.S.length} ขั้น)</small></span><button class="btn s" onclick="UIT.play('${c.id}')">ดู</button><button class="btn g s" aria-label="ไม่ต้อง" onclick="UIT.no('${c.id}')">${ic('x',14)}</button>`;
  const sb=$('sbn'),mn=document.querySelector('main');if(sb&&getComputedStyle(sb).display!=='none')sb.after(el);else if(mn)mn.prepend(el)}
 UIT.no=id=>{st().tip[id]=1;try{save()}catch(e){}const e=$('uitip');if(e)e.remove()};
-{const _r=refresh;refresh=function(){const r=_r.apply(this,arguments);try{if(!(window.TUT2&&TUT2.on))tip()}catch(e){}try{if(UIT.on&&UIT.el&&!UIT.el.isConnected)setTimeout(rel,30)}catch(e){}return r}}
+{const _r=refresh;refresh=function(){const r=_r.apply(this,arguments);try{if(!(window.TUT2&&TUT2.on))tip()}catch(e){}try{if(UIT.on&&!UIT.paused){clearTimeout(UIT._uxRel);UIT._uxRel=setTimeout(rel,45)}}catch(e){}return r}}
 // ---------- แทนระบบสอนเดิม ----------
 startTut=function(){try{tutI=-1;$('tut').hidden=true;$('tutc').hidden=true}catch(e){}UIT.play('start')};
 {const _t=tutShow;tutShow=function(){if(typeof tutI!=='undefined'&&tutI>=0){tutI=-1;try{$('tut').hidden=true;$('tutc').hidden=true}catch(e){}UIT.play('start');return}try{return _t.apply(this,arguments)}catch(e){}}}
@@ -19396,6 +19402,18 @@ body.uiton #tut,body.uiton #tutc{display:none!important}
 @keyframes uitQ{50%{box-shadow:0 0 36px rgba(240,200,110,1),inset 0 0 22px rgba(240,200,110,.45)}}
 #uitC .upr{display:inline-block;margin-top:6px;padding:1px 8px;font:700 11.5px var(--fb);color:#1a0c10;background:var(--ac2);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}#uitC .upr.ok{background:#6ad08a}
 #uitC .btn[disabled]{opacity:.55}
+#uitC{box-sizing:border-box;overscroll-behavior:contain;max-width:calc(100vw - 24px)}
+#uitC .uh,#uitC .uf{flex-wrap:wrap;align-items:center}
+#uitC .uh span{min-width:0;overflow-wrap:anywhere}
+#uitC .ux{min-width:44px;min-height:44px;margin:0}
+#uitC .btn{min-height:44px;min-width:44px;white-space:normal}
+#uitC .uf .ud{flex:1 1 100%;flex-wrap:wrap}
+#uitC .uf .btn{flex:1 1 auto;justify-content:center}
+#uitC .uf{position:sticky;bottom:0;background:#110c10;padding-top:4px}
+#uitC .ut{font-size:17px}
+@media(max-width:360px){#uitC{padding:9px}#uitC ul{font-size:13.5px}#uitC .uh{gap:4px}}
+@media(prefers-reduced-motion:reduce){#uitH::after{animation:none}}
+
 `;document.head.append(css);
 })();
 
@@ -25779,7 +25797,7 @@ function tabOf(el,cur){const c=String(el.className||''),t=(el.textContent||'').s
  if(/(^|\s)sec(\s|$)/.test(c)){if(/อุปกรณ์|ใช้ของ/.test(t))return 1;if(/สกิล/.test(t))return 2;if(/ฉายา|ความสัมพันธ์|มิตร|ศัตรู|คู่|เพื่อน/.test(t))return 3;if(/ประวัติ|ความทรงจำ|บันทึก|เส้นทาง/.test(t))return 4;if(/ความสามารถ|ค่าสถานะ/.test(t))return 0}
  return cur}
 function apply(d){const all=d.querySelectorAll('[data-h8]');all.forEach(e=>e.classList.toggle('h8x',+e.dataset.h8!==TAB));d.querySelectorAll('.h8bar button').forEach((b,i)=>b.classList.toggle('on',i===TAB))}
-G.h8tab=i=>{TAB=i;const d=$('dm');if(d)apply(d)};
+G.h8tab=i=>{TAB=i;const d=$('dm');if(d){apply(d);window.SSUX10?.hero(d)}};
 const _dm=dmUI;dmUI=function(){_dm.apply(this,arguments);try{const d=$('dm'),h=S.h.find(x=>x.id===dId);if(!d||d.hidden||!h)return;const card=d.querySelector('.card');if(!card||card.querySelector('.h8bar'))return;
  const K=[...card.children];let pin=0;while(pin<K.length&&pin<2&&(/racerow/.test(K[pin].className)||(/(^|\s)row(\s|$)/.test(K[pin].className)&&pin===1)))pin++;
  let cur=0;for(let i=pin;i<K.length;i++){cur=tabOf(K[i],cur);K[i].dataset.h8=cur}
@@ -39618,9 +39636,10 @@ O.classList.add('vis','charge');O.classList.remove('done');EL.ttl.textContent=J.
   requestAnimationFrame(()=>{if(GX.cur===J)O.classList.add('on')});
   if(G.Audio94&&!SFX._94){G.Audio94.bind(SFX);SFX._94=true}
   SFX.start(J);
+  window.SSUX10?.ritual(O,J,()=>{if(GX.cur===J)skipAll()});
   if(!GX.raf){GX.last=0;GX.raf=requestAnimationFrame(loop)}}
 function hide(){SFX.idle();if(!O)return;O.classList.remove('on','charge');document.body.classList.remove('gxa-on');clearTimeout(GX.hideT);GX.hideT=setTimeout(()=>{if(GX.cur)return;O.classList.remove('vis');EL.grid.innerHTML='';if(GX.raf){cancelAnimationFrame(GX.raf);GX.raf=0}},260)}
-function finish(next){const J=GX.cur;if(!J)return;GX.cur=null;SFX.stop();try{J.close&&J.close()}catch(e){}
+function finish(next){const J=GX.cur;if(!J)return;window.SSUX10?.finishRitual(O);GX.cur=null;SFX.stop();try{J.close&&J.close()}catch(e){}
   if(J.type!=='hero'){try{if(!sm)smOn=false}catch(e){}}
   try{const hb=document.getElementById('hlb');if(hb&&hb.classList.contains('on')){clearTimeout(hb._t);hb._t=setTimeout(()=>hb.classList.remove('on'),8000)}}catch(e){}
   if(next){try{next()}catch(e){console.warn('GACHAFX again',e)}}
@@ -39656,7 +39675,7 @@ function toSpot(J,e,final){J.ph='spot';J.t=0;J.spot={e,final,turn:true,dur:J.fas
   const X=W/2,cy=SY()-stageH(e)*.5;burst(X,cy,e.col,18+e.lv*10,360+e.lv*50,150);ring(X,SY(),e.col,Math.min(W,H)*.6,.7,3);
   if(!final){GX.flash=Math.max(GX.flash,e.lv>=4?.7:.4);if(e.lv>=4)GX.shk=Math.max(GX.shk,RM?0:10)}SFX.reveal(e,final);J.tint=e.lv>=5?'prism':e.col}
 function endSpot(J){J.spot=null;EL.plate.classList.remove('on');EL.grid.classList.remove('dim');J.ph='flip';J.t=0;J.sub='';if(J.fi<J.list.length){preCard(J);J.fw=preD(J.list[J.fi])+.15}else J.fw=.2}
-function toDone(J){J.ph='done';J.t=0;O.classList.add('done');O.classList.remove('charge');EL.cap.textContent=J.cap||'';
+function toDone(J){J.ph='done';J.t=0;O.classList.add('done');window.SSUX10?.finishRitual(O);O.classList.remove('charge');EL.cap.textContent=J.cap||'';
   const b=['<button class="btn" type="button" data-a="ok">ตกลง</button>'];(J.again||[]).forEach((x,i)=>b.push(`<button class="btn g" type="button" data-a="ag${i}">${esc(x[0])}</button>`));EL.btn.innerHTML=b.join('');EL.btn.classList.add('on')}
 function inspect(J,i){const e=J.list[i];if(!e)return;J.insp={e,final:true,turn:false,t0:performance.now()};EL.grid.classList.add('dim');plateSet(e);SFX.inspect(e);burst(W/2,SY()-stageH(e)*.5,e.col,10+e.lv*6,260,120)}
 function skipAll(){const J=GX.cur;if(!J||J.ph==='done')return;GX.IN.length=0;
@@ -41490,7 +41509,7 @@ const U=G.UIT,T2=G.TUT2;if(!on||!U||!U.U||!T2||!T2.on){G.TUT3=null;return}
 const UU=U.U,vis=UU.vis,NAV=UU.NAV;
 const SB=k=>window.SS59?.guide?SS59.guide(k,vis):[...document.querySelectorAll('#sbn .hbc,#sbn .sbc')].find(b=>vis(b)&&b.dataset.k===k)||null;
 const tr=(f,d)=>{try{return f()}catch(e){return d}};
-const Q=s=>{const e=document.querySelector(s);return vis(e)?e:null};
+const Q=s=>[...document.querySelectorAll(s)].find(vis)||null;
 const BT=(re,root)=>[...document.querySelectorAll((root||'body')+' button,'+(root||'body')+' .btn')].find(b=>vis(b)&&re.test((b.textContent||'').trim()))||null;
 const st=()=>tr(()=>{const o=S.t3||(S.t3={g:{},d:{}});o.g=o.g||{};o.d=o.d||{};return o},{g:{},d:{}});
 const sv=()=>tr(()=>save());
@@ -41513,11 +41532,27 @@ const close=()=>tr(()=>{closeSheet()});
 // ตัวช่วยหาปุ่มที่รองรับทั้ง UI เดิมและ UI ใหม่ (SS59 · HV63 · ST66 · DM67 · IC68 · CH69)
 const TAB_ACT=()=>Q('#pn .seg button[onclick*="\'act\'"]')||BT(/ประจำการ/,'#pn');
 const TAB_BOX=()=>Q('#pn .seg button[onclick*="\'box\'"]')||BT(/คลังฮีโร่/,'#pn');
-const TAB_BOOK=()=>Q('#pn .seg button[onclick*="\'book\'"]')||BT(/คัมภีร์/,'#pn');
+const TAB_BOOK=()=>Q('#pn [data-ux-key="book"]')||Q('#pn .seg button[onclick*="\'book\'"]')||BT(/คัมภีร์/,'#pn');
+// UI 2.92.11: semantic keys are preferred; native callbacks remain authoritative.
+const BAG_MENU=()=>Q('#pn [data-ux-menu="bag"]')||Q('#pn .seg');
+const CAB_MENU=()=>Q('#pn [data-ux-menu="altar"]')||Q('#pn .gxu-tabs')||Q('#pn .seg');
+const CAB_HERO=()=>Q('#pn .gxu-tab[data-ux-key="hero"]')||Q('#pn button[onclick*="wgTab(\'hero\')"]');
+const HERO_CAB_READY=()=>tab==='gacha'&&!!(Q('#pn [onclick="pull(1)"]')||Q('#pn [onclick="pull(1,1)"]'));
+const HERO_TAB=i=>Q('#dm .h8bar button:nth-child('+(i+1)+')');
 const HERO_BTN=h=>Q(`#pn button[onclick="dId=${h&&h.id};refresh()"]`)||Q('#pn button[onclick^="dId="]')||Q(`#pn [onclick="dId=${h&&h.id};refresh()"]`)||Q('#pn [onclick^="dId="]');
 const prepActView=()=>{tr(()=>{if(G.ST66&&typeof G.ST66.resetForTut==='function')G.ST66.resetForTut()})};
 const prepBoxView=()=>{tr(()=>{if(typeof bstat!=='undefined')bstat='all';if(typeof bf!=='undefined')bf='';if(typeof bw!=='undefined')bw='';if(tab==='heroes'&&sub==='box')refresh()})};
-const prepBookView=()=>{tr(()=>{if(G.IC68&&typeof G.IC68.resetF==='function')G.IC68.resetF()})};
+// Native filter reset renders again; Astra's in-memory layer runs in the subsequent microtask.
+const prepBookView=()=>{tr(()=>{if(G.IC68&&typeof G.IC68.resetF==='function')G.IC68.resetF()});
+ queueMicrotask(()=>tr(()=>{if(tab!=='inv'||isub!=='book')return;
+   const bar=Q('#pn .ux-find');if(!bar)return;
+   const fields=[...bar.querySelectorAll('input[type=search],select')];
+   if(fields.some(e=>e.value!=='')){for(const e of fields)e.value='';
+     // Only presentation handlers on #pn .ux-find. No button click, no focus/keyboard, no save.
+     fields.forEach(e=>e.dispatchEvent(new Event('input',{bubbles:true})));
+   }
+ }));
+};
 const dmTab=i=>()=>{tr(()=>{if(dmOpen()&&typeof G.h8tab==='function')G.h8tab(i)})};
 
 // ---------------- ของสำหรับบทสอน (ให้ครั้งเดียวต่อบัญชี) ----------------
@@ -41563,7 +41598,7 @@ C.hero={n:'รู้จักฮีโร่ & พรสวรรค์',S:()=>{
  A('เปิด ฮีโร่ประจำการ','ดูรายชื่อฮีโร่แยกตามอาคารทำงาน (มีตัวกรองหมวดอาคารด้านบน)',()=>SB('h_act')||TAB_ACT(),()=>tab==='heroes'&&sub==='act',{pre:close}),
  I('ประจำการ vs คลังฮีโร่','<b>ประจำการ</b> = ทำงาน กิน และลงหอคอยได้ · <b>คลังฮีโร่</b> = รวมการ์ดฮีโร่ทั้งหมดและตัวสำรอง (ตัวในคลังไม่กินอาหาร ไม่ทำงาน)',()=>TAB_BOX(),{pre:prepActView}),
  A(`แตะ ดู ที่ ${h?h.n:'ฮีโร่'}`,'เปิดหน้าข้อมูลของฮีโร่เพื่อดูค่าสถานะ อุปกรณ์ และสกิล (แตะรูปหน้าหรือปุ่ม <b>ดู</b> บนการ์ดก็ได้)',()=>HERO_BTN(h),()=>dmOpen(),{pre:prepActView}),
- I('แท็บข้อมูล 5 หมวด','สลับดู <b>ภาพรวม · อุปกรณ์ · สกิล · ความสัมพันธ์ · ประวัติ</b> ได้ที่นี่ · ปุ่ม 🔓 ล็อก กันเผลอเอาไปสังเวย',()=>Q('#dm .h8bar')||Q('#dm .card')||Q('#dm'),{pre:dmTab(0)}),
+ I('แท็บข้อมูล 5 หมวด','เมนูข้อมูลมี 5 แท็บ: <b>ภาพรวม</b> (สถานะ/พลัง), <b>อุปกรณ์</b> (สวมใส่/รูน), <b>สกิล</b>, <b>ความสัมพันธ์</b> และ <b>ประวัติ</b> · ปุ่ม <b>ล็อก</b> กันเผลอเอาไปสังเวย',()=>Q('#dm .h8bar')||Q('#dm .card')||Q('#dm'),{pre:dmTab(0)}),
  I('ค่าสถานะ & พรสวรรค์ซ่อนเร้น','HP · โจมตี · ป้องกัน · เจาะเกราะ · หลบหลีก · ปัดป้อง · คริ · หากฮีโร่มีป้าย <b>✦ ฮีโร่พรสวรรค์</b> (โอกาสสุ่มติด 20%) จะมีบัฟติดตัวถาวร แตะชิปดูรายละเอียดได้ทันที',()=>Q('#dm .stxp')||Q('#dm .ht-dmbox')||Q('#dm .card'),{pre:dmTab(0)})]}};
 NX.hero='job';
 
@@ -41578,7 +41613,7 @@ C.equip={n:'สวมอุปกรณ์',S:()=>{const h=H0();giveWeapon(h);co
  A('แตะ ฮีโร่','',()=>NAV('hero'),()=>tab==='heroes'||!!SB('h_act'),{pre:()=>tr(()=>{dId=0;refresh()})}),
  A('เปิด ฮีโร่ประจำการ','',()=>SB('h_act')||TAB_ACT(),()=>tab==='heroes'&&sub==='act'),
  A(`แตะ ดู ที่ ${h?h.n:'ฮีโร่'}`,'เปิดหน้าฮีโร่เพื่อสวมอาวุธ',()=>HERO_BTN(h),()=>dmOpen(),{pre:prepActView}),
- A('แตะ อุปกรณ์','เปิดแท็บสวมอุปกรณ์',()=>BT(/อุปกรณ์/,'#dm .h8bar')||BT(/อุปกรณ์/,'#dm'),()=>!!Q('#dm select[onchange*="equip("]')),
+ A('แตะ อุปกรณ์','เปิดแท็บสวมอุปกรณ์',()=>HERO_TAB(1)||BT(/อุปกรณ์/,'#dm .h8bar')||BT(/อุปกรณ์/,'#dm'),()=>!!Q('#dm select[onchange*="equip("]')),
  ok?A('สวมอาวุธ','แตะช่องอาวุธแล้วเลือก <b>🎓 อาวุธบทสอน</b> · อาวุธที่มีเครื่องหมาย <b>★ = ตรงสายที่ฮีโร่ถนัด</b> (ตีแรงขึ้นและใช้สกิลได้)',()=>Q(`#dm select[onchange^="equip(${curH()&&curH().id},'w'"]`)||Q('#dm select[onchange*="equip("]'),()=>tr(()=>{const x=curH();return x&&x.eqp.w!=null&&(x!==h||x.eqp.w!==w0)},false),{pre:dmTab(1)})
    :I('ช่องอุปกรณ์','สวม อาวุธ · ชุดเกราะ · เครื่องประดับ · รูน · เลือกอาวุธที่มี <b>★ ตรงสายที่ถนัด</b> เพื่อให้ได้โบนัสเต็มและใช้สกิลได้',()=>Q('#dm select[onchange*="equip("]'),{pre:dmTab(1)}),
  I('สวมอัตโนมัติ','กดปุ่มนี้ให้เกมเลือกอุปกรณ์ที่ดีที่สุดสวมให้ทันที ไม่ต้องไล่เลือกทีละช่อง',()=>Q('#dm .aeqb')||BT(/สวมอัตโนมัติ/,'#dm'),{pre:dmTab(1)})]}};
@@ -41591,12 +41626,14 @@ C.skill={n:'สกิล & ย่อยคัมภีร์',S:()=>{const h=H0(
  A('แตะ ฮีโร่','',()=>NAV('hero'),()=>tab==='heroes'||!!SB('h_act'),{pre:()=>tr(()=>{dId=0;refresh()})}),
  A('เปิด ฮีโร่ประจำการ','',()=>SB('h_act')||TAB_ACT(),()=>tab==='heroes'&&sub==='act'),
  A(`แตะ ดู ที่ ${h?h.n:'ฮีโร่'}`,'เปิดหน้าฮีโร่เพื่อเรียนสกิล',()=>HERO_BTN(h),()=>dmOpen(),{pre:prepActView}),
- A('แตะ สกิล','เปิดแท็บสกิลของฮีโร่',()=>BT(/สกิล/,'#dm .h8bar')||BT(/สกิล/,'#dm'),()=>!!Q('#dm [onclick^="togSk("]')||!!Q('#dm select[onchange*="learn("]')),
+ A('แตะ สกิล','เปิดแท็บสกิลของฮีโร่',()=>HERO_TAB(2)||BT(/สกิล/,'#dm .h8bar')||BT(/สกิล/,'#dm'),()=>!!Q('#dm [onclick^="togSk("]')||!!Q('#dm select[onchange*="learn("]')),
  ...(n0&&tr(()=>h.sks.length<6&&tb().some(id=>canL(h,itemOf(id).sk)),false)?[A('เรียนสกิลใหม่','แตะช่อง "เรียนรู้จากคัมภีร์" แล้วเลือกคัมภีร์บทสอนเล่มไหนก็ได้',()=>Q('#dm select[onchange*="learn("]'),lrn,{pre:dmTab(2)})]:[]),
  I('ใส่ / ถอดสกิล','ติดตั้งได้สูงสุด <b>5 สกิล</b> · ต้องถืออาวุธตรงสายสกิลถึงจะออกท่าตอนสู้ได้',()=>Q(`#dm [onclick^="togSk(${h&&h.id},${sid||''}"]`)||Q('#dm [onclick^="togSk("]'),{pre:dmTab(2)}),
  A('แตะ คลัง','ไปที่คลังไอเท็มเพื่อลองย่อยคัมภีร์ที่ไม่ได้ใช้',()=>NAV('bag'),()=>tab==='inv'||!!SB('inv'),{pre:()=>tr(()=>{dId=0;refresh()})}),
  A('เปิด คลังไอเท็ม','',()=>SB('inv'),()=>tab==='inv'),
- A('แตะ คัมภีร์สกิล','ดูคัมภีร์สกิลทั้งหมดในคลัง (แสดงเป็นภาพการ์ดพร้อมตัวกรอง)',()=>TAB_BOOK(),()=>tab==='inv'&&isub==='book'),
+ I('หมวดหลักของคลัง','<b>สวมใส่</b> (อุปกรณ์/รูน/ออร่า) · <b>เสบียง</b> (ของใช้/อาหาร) · <b>พัฒนา</b> (คัมภีร์/วัสดุ) เลือกหมวดย่อยเพื่อดูของที่ต้องการ',BAG_MENU),
+ A('แตะ คัมภีร์','ในหมวดพัฒนา เลือกคัมภีร์เพื่อดูสกิลที่เก็บไว้ (แสดงการ์ดพร้อมตัวกรอง)',()=>TAB_BOOK(),()=>tab==='inv'&&isub==='book'),
+ I('ค้นหาและกรองรายการ','พิมพ์ชื่อไอเท็ม หรือเลือกเกรดและตัวกรองที่มีให้ · ปุ่ม <b>รายละเอียด</b> ขยายข้อมูลการ์ด · ปุ่ม <b>ล้างค่า</b> แสดงรายการทั้งหมด',()=>Q('#pn .ux-find')||Q('#pn .ic-fbar'),{pre:prepBookView}),
  ...(n0>=2?[A('แตะ 🎓 คัมภีร์บทสอน','เปิดรายละเอียดคัมภีร์เพื่อย่อย',()=>Q(`#pn [onclick="inv10Open('book',${bk()})"]`)||Q('#pn [onclick^="inv10Open(\'book\',"]'),()=>!!Q('#sheet [onclick^="bkDis("]')||!bk(),{pre:prepBookView}),
   (()=>{let nb=0;return A('กด ย่อย','ได้ชิ้นส่วน 🧩 · ครบ 100 ชิ้นหลอมเป็นกล่องสุ่มสกิลได้',()=>Q('#sheet [onclick^="bkDis("]'),()=>!bk()||tb().length<nb,{pre:()=>{nb=tb().length}})})()]
   :[I('ย่อยคัมภีร์','แตะการ์ดคัมภีร์ที่ไม่ใช้ → กด ย่อย ได้ชิ้นส่วน 🧩 · ครบ 100 ชิ้นหลอมเป็นกล่องสุ่มสกิล',()=>Q('#pn .ic-card')||Q('#pn .card'),{pre:prepBookView})])]}};
@@ -41604,10 +41641,13 @@ NX.skill='gacha';
 
 C.gacha={n:'อัญเชิญฮีโร่ & การันตี',S:()=>{giveTicket();const n0=tr(()=>S.h.length,0),tk=tr(()=>(S.pot.ticket|0)>0,false),gp=GP.on&&!!st().gp;return[
  A(window.SS59?.ui?'แตะ ฮีโร่':'แตะ คลัง','',()=>NAV(window.SS59?.ui?'hero':'bag'),()=>tab==='gacha'||!!SB('g_hero'),{pre:close}),
- A('เปิด อัญเชิญฮีโร่','',()=>SB('g_hero'),()=>tab==='gacha'),
- tk?A('กด ใช้ตั๋ว ×1',gp?'ตั๋วบทสอนการันตี: <b>SSR ผู้พิทักษ์ (สายโล่)</b> สกิล B ×2 ช่วยแทงก์ให้ทีมรอดในหอคอย!':'อัญเชิญฮีโร่ 1 คน',()=>Q('#pn [onclick="pull(1,1)"]')||Q('#pn [onclick*="pull(1,1)"]')||Q('#pn .gxu-btk')||BT(/ตั๋ว.*×1|ใช้ตั๋ว/,'#pn'),()=>tr(()=>S.h.length>n0,false))
+ A('เปิด อัญเชิญฮีโร่','ถ้าอยู่ตู้ประเภทอื่น ให้เลือกฮีโร่ในหมวดผู้ร่วมทางก่อน',()=>CAB_HERO()||SB('g_hero'),HERO_CAB_READY),
+ I('เลือกประเภทตู้สุ่ม','<b>ผู้ร่วมทาง</b> (ฮีโร่/สัตว์เลี้ยง) · <b>ยุทโธปกรณ์</b> (อาวุธ/เกราะ/เครื่องประดับ) · <b>พลังลี้ลับ</b> (รูน/ออร่า) แต่ละตู้มีค่าใช้จ่ายและการันตีของตนเอง',CAB_MENU),
+ I('ตรวจเพชรและตั๋ว','ยอดทรัพยากรอยู่เหนือปุ่มอัญเชิญ ตรวจราคากับจำนวนครั้ง (ครั้งเดียวหรือสิบครั้ง) ก่อนกด · ปุ่มที่ไม่พร้อมใช้งานจะแสดงสถานะปิด',()=>Q('#pn .ux-wallet')||Q('#pn .gxu-dock')),
+ I('การันตีและอัตราสุ่ม','ดูเงื่อนไขการการันตีสิบครั้งที่หัวตู้ · หลอดการันตีแสดงจำนวนครั้งสะสมและจำนวนที่ยังขาด · ตรวจอัตราออกจริงตามแต่ละตู้ในหัวข้อด้านล่าง',()=>Q('#pn .gxu-pbar-box')||Q('#pn .gxu-pity')),
+ tk?A('กด ใช้ตั๋ว ×1',gp?'ตั๋วบทสอนการันตี: <b>SSR ผู้พิทักษ์ (สายโล่)</b> สกิล B ×2 ช่วยแทงก์ให้ทีมรอดในหอคอย!':'อัญเชิญฮีโร่ 1 คน',()=>Q('#pn [onclick="pull(1,1)"]')||Q('#pn [onclick*="pull(1,1)"]'),()=>tr(()=>S.h.length>n0,false))
    :I('อัญเชิญ & การันตี 300 ครั้ง','ตู้ฮีโร่/สัตว์เลี้ยงการันตีครบ <b>300 ครั้ง (SSR+ ขึ้นไป)</b> · อาวุธ/เกราะ/เครื่องประดับ/รูน <b>300 ครั้ง (เกรด S ขึ้นไป)</b> · ตู้ออร่า 200 ครั้ง (เกรด S ขึ้นไป) · ฮีโร่ทุกตัวมีโอกาส 20% ติด <b>✦ พรสวรรค์ซ่อนเร้น</b>',()=>Q('#pn [onclick^="pull("]')||Q('#pn .gxu-b1')),
- ...(tk?[A('ดูผลแล้วกด ตกลง','ดูฮีโร่ใหม่ (ถ้าติด ✦ ฮีโร่พรสวรรค์ จะมีป้ายสีทองบนการ์ด) · กด <b>ข้าม ▸▸</b> เพื่อเร่ง แล้วกด <b>ตกลง</b>',()=>Q('#gxaO.on [data-a="ok"]')||Q('#gxaO.on .gxa-skip')||Q('#sm:not([hidden]) #smbtn button'),t0=>Date.now()-t0>700&&!document.querySelector('#gxaO.on')&&tr(()=>$('sm').hidden,true))]:[]),
+ ...(tk?[A('ดูผลแล้วกด ตกลง','ดูฮีโร่ใหม่ (ถ้าติด ✦ ฮีโร่พรสวรรค์ จะมีป้ายสีทองบนการ์ด) · กด <b>ข้าม ▸▸</b> เพื่อเร่ง แล้วกด <b>ตกลง</b>',()=>Q('#gxaO.on [data-a="ok"],#gxaO.vis [data-a="ok"]')||Q('#gxaO.on .gxa-skip,#gxaO.vis .gxa-skip')||Q('#sm:not([hidden]) #smbtn button'),t0=>Date.now()-t0>700&&!Q('#gxaO.on,#gxaO.vis')&&!tr(()=>!!G.GACHAFX?.on?.(),false)&&tr(()=>$('sm').hidden,true))]:[]),
  I('ฮีโร่ใหม่เข้าคลังก่อน','ฮีโร่ที่อัญเชิญได้จะเข้าไปอยู่ใน <b>คลังฮีโร่</b> ก่อน · กดส่งเข้าล็อบบี้เพื่อให้มาทำงานและลงหอคอยได้',null)]}};
 NX.gacha='box';
 
@@ -41631,6 +41671,13 @@ C.tower={n:'หอคอย (เนื้อเรื่องหลัก)',S:(
  A('กด เริ่ม','ลุยหอคอยได้เลย!',()=>Q('#sheet [onclick^="DG._go"]'),()=>tr(()=>DG.busy(),false))]}};
 
 // ---- บทสอนสำคัญสำหรับผู้เล่นใหม่ (เปิดดูได้ทุกเมื่อในศูนย์รวมบทสอน) ----
+C.inventory={n:'คลังไอเท็ม & ตัวกรอง',S:()=>[
+ A('แตะ คลัง','เปิดหมวดคลังจากแถบล่าง',()=>NAV('bag'),()=>tab==='inv'||!!SB('inv'),{pre:close}),
+ A('เปิด คลังไอเท็ม','',()=>SB('inv'),()=>tab==='inv'),
+ I('หมวดไอเท็ม','<b>สวมใส่</b> อุปกรณ์/รูน/ออร่า · <b>เสบียง</b> ของใช้/อาหาร · <b>พัฒนา</b> คัมภีร์/วัสดุ',BAG_MENU),
+ I('ค้นหาของที่ต้องการ','หาชื่อ เกรด หรือกรองว่ากำลังสวมอยู่ หากมีตัวกรองในหมวดนี้ · ปุ่มรายละเอียดขยายค่าสถานะ · ล้างค่าเพื่อกลับมาดูทั้งหมด',()=>Q('#pn .ux-find')||BAG_MENU()),
+ I('เปิดรายละเอียดก่อนใช้งาน','แตะการ์ดดูชื่อเต็ม เกรด ค่าสถานะ และเจ้าของ/จำนวนที่มี · เลือกใช้ สวม ถอด หรือย่อยผ่านปุ่มเดิมของเกม · ตรวจรายการก่อนยืนยันการย่อยหลายชิ้น',()=>Q('#pn .ic-card')||Q('#pn .mcell[onclick]')||BAG_MENU()),
+ I('สมุดสะสม','เข้าเมนูสมุดสะสมเพื่อตรวจรายการปลดล็อก · การ์ดที่มีเพชรและข้อความกดรับสามารถรับรางวัลได้เพียงครั้งเดียว',null)]};
 C.power={n:'วิธีปั้นพลังให้ผ่านหอคอย',S:()=>[
  I('1) อาวุธตรงสาย & สกิลตรงอาวุธ','พื้นฐานที่สำคัญที่สุด: ถืออาวุธที่มี <b>★ ตรงสายที่ฮีโร่ถนัด</b> และใส่สกิลที่ตรงกับอาวุธนั้น ไม่อย่างนั้นฮีโร่จะออกสกิลไม่ได้',null),
  I('2) อัปเกรดอุปกรณ์ & รูน & ออร่า','ตี/สุ่มอุปกรณ์เกรดสูงแล้ว<b>ตีบวกที่โรงตีเหล็ก</b> · ใส่ <b>รูนค่าสถานะ/รูนสกิล</b> และ <b>ออร่ากดใช้</b> ในแท็บอุปกรณ์/สกิล จะดันพลังพุ่งหลายเท่า',null),
@@ -41732,8 +41779,8 @@ const XP={
  daily:['ภารกิจ & ล็อกอิน 7/30 วัน',[['ภารกิจประจำวัน','ทำภารกิจครบรับรางวัลและเพชรฟรีทุกวัน · รีเซ็ตทุกเที่ยงคืน'],['ล็อกอิน 7 วัน & รายเดือน 30 วัน','ล็อกอิน 7 วันรับครั้งเดียวไม่รีเซ็ต · สลับแท็บ <b>รายเดือน 30 วัน</b> (วนใหม่ทุกวันที่ 1 ขาดวันไม่รีเซ็ต · วันที่ 29 ได้รูน A · วันที่ 30 ได้ฮีโร่ <b>UR+</b>!)']]],
  workers:['จัดการคนงาน',[['จัดการคนงาน','ย้ายงานฮีโร่หลายคนพร้อมกันได้ในหน้าเดียว · <b>★ = งานที่ถนัด</b>']]],
  bbuff:['บัฟอาคาร',[['บัฟอาคาร','ดูโบนัสทั้งหมดที่ล็อบบี้ได้รับจากระดับอาคารแต่ละหลัง']]],
- tower:['ทีม · กวาดชั้น',[['ทีมบุก','ใช้กวาดชั้นหอคอย และช่วยฟาร์ม EXP อัตโนมัติตอนออฟไลน์'],['ทีมป้องกัน','ออกสู้ปกป้องล็อบบี้เมื่อถูกผู้เล่นอื่นบุก'],['กวาดชั้น (ปลอดภัย 100%)','ชั้นที่ผ่านแล้วกดกวาดชั้นรับของได้ทันที ไม่มีใครตาย']]],
- arena:['อารีน่า',[['อารีน่า','ประลองทีมกับผู้เล่นอื่นเพื่อไต่อันดับ · แพ้แค่สลบ ไม่ตายถาวร']]],
+ tower:['ทีม · กวาดชั้น',[['ทีมบุก','ใช้กวาดชั้นหอคอย และช่วยฟาร์ม EXP อัตโนมัติตอนออฟไลน์'],['ทีมป้องกัน','ออกสู้ปกป้องล็อบบี้เมื่อถูกผู้เล่นอื่นบุก'],['กวาดชั้น (ปลอดภัย 100%)','ชั้นที่ผ่านแล้วกดกวาดชั้นรับของได้ทันที ไม่มีใครตาย · รางวัลขั้นบันไดกดรับได้ทุก 5 ชั้นที่ผ่านครบ (ชั้นลงท้าย 0 ได้รางวัลสูงกว่า)']]],
+ arena:['อารีน่า',[['อารีน่า','ประลองทีมกับผู้เล่นอื่นเพื่อไต่อันดับ · แพ้แค่สลบ ไม่ตายถาวร · รับรางวัลอันดับเมื่อจบซีซั่นตามเงื่อนไข · ยืนยันถอนตัวระหว่างสู้ถือว่าแพ้']]],
  invp:['บุกล็อบบี้ผู้เล่น',[['บุกล็อบบี้ผู้เล่น','ส่งทีมบุกปล้นทรัพยากรผู้เล่นอื่น · อย่าลืมจัดทีมป้องกันล็อบบี้ตัวเองไว้ด้วย']]],
  ibot:['บุกล็อบบี้ NPC',[['บุกล็อบบี้ NPC','ฝึกบุกและฟาร์มทรัพยากรกับล็อบบี้ของ NPC']]],
  raid:['Raid Boss',[['Raid Boss','ช่วยกันตีบอสยักษ์ทั้งเซิร์ฟเวอร์ · ยิ่งทำดาเมจสูง ยิ่งได้รางวัลใหญ่']]],
@@ -41753,13 +41800,13 @@ const XP={
  g_aura:['สุ่มออร่า (การันตี 200)',[['ตู้สุ่มออร่า','สกิลออร่ากดใช้เพื่อบัฟพลังให้ฮีโร่ที่สวมใส่ · ครบ 200 ครั้งการันตีเกรด S ขึ้นไป']]],
  inv_rune:['คลังรูน',[['คลังรูน','ดู หลอมอัปเกรด และสลักรูนทั้งหมดได้ที่นี่ (แสดงเป็นการ์ดพร้อมตัวกรองหมวดรูน)']]],
  inv_aura:['ออร่า',[['คลังออร่า','ดูและติดตั้งออร่าให้ฮีโร่แต่ละคนได้ที่นี่']]],
- col:['สมุดสะสม',[['สมุดสะสม','สะสมฮีโร่และไอเท็มครบเซ็ตเพื่อรับโบนัสค่าสถานะถาวรทั้งบัญชี']]],
+ col:['สมุดสะสม',[['สมุดสะสม','สะสมฮีโร่และไอเท็มเพื่อรับโบนัสถาวร · การ์ดมีเพชรและข้อความ กดรับ ให้กดที่การ์ดเพื่อรับรางวัลครั้งเดียว · เมื่อรับแล้วเพชรบนการ์ดจะหายไป']]],
  lore:['บันทึกตำนาน',[['บันทึกตำนาน','อ่านเรื่องราวหอคอยและช่วงเวลาสำคัญของฮีโร่ในล็อบบี้']]],
  log:['บันทึกเหตุการณ์',[['บันทึกเหตุการณ์','ย้อนดูประวัติเหตุการณ์ การต่อสู้ และการอัญเชิญทั้งหมด']]],
  tomb:['สุสาน',[['สุสาน','รวมรายชื่อฮีโร่ที่เสียชีวิต · สามารถทำพิธีชุบชีวิตกลับมาได้จากที่นี่']]],
  chat:['แชทโลก · กิลด์ · ส่วนตัว',[['แชทรวม 3 ห้อง','สลับดู <b>แชทโลก · แชทกิลด์ · แชทส่วนตัว</b> ได้ในหน้าเดียว · กด ⚙️ ในแท็บส่วนตัวเพื่อตั้งเงื่อนไขรับแชทและรายการบล็อก']]]};
-const xpage=k=>{const x=XP[k];return x&&{n:x[0],S:()=>x[1].map(([a,b],i)=>I(a,b,i?null:PG))}};
-document.addEventListener('click',e=>{tr(()=>{const c=e.target.closest&&e.target.closest('#sbn .hbc,#sbn .sbc,.menu59 .link59,.quick59 .link59');const k=c&&c.dataset.k;if(!k||!XP[k]||U.on||st().d['x_'+k]||!st().d.start)return;st().d['x_'+k]=1;sv();setTimeout(()=>{if(!U.on)T3.play('x_'+k)},350)})},true);
+const xpage=(k,live)=>{const x=XP[k];return x&&{n:x[0],S:()=>x[1].map(([a,b],i)=>I(a,b,i||!live?null:PG))}};
+document.addEventListener('click',e=>{tr(()=>{const c=e.target.closest&&e.target.closest('#sbn .hbc,#sbn .sbc,.menu59 .link59,.quick59 .link59');const k=c&&c.dataset.k;if(!k||!XP[k]||U.on||st().d['x_'+k]||!st().d.start)return;st().d['x_'+k]=1;sv();setTimeout(()=>{if(!U.on&&scr==='game')T3.play('x_'+k,0,true)},350)})},true);
 
 // 2.14.2 คิด z-index ของ #sheet โดยไม่ให้ทับการ์ดบทสอน
 {const UI_ID={uitM:1,uitH:1,uitC:1,t3gh:1,uitip:1,sheet:1,toast:1};const top=()=>{let z=60;for(const el of document.body.children){if(UI_ID[el.id]||el.hidden||el.tagName==='SCRIPT')continue;const cs=getComputedStyle(el);if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden')continue;const zi=parseInt(cs.zIndex)||0;if(zi>=z&&zi<9000)z=zi+1}return z};
@@ -41767,11 +41814,11 @@ document.addEventListener('click',e=>{tr(()=>{const c=e.target.closest&&e.target
 
 // ---------------- เล่น / คิว (รวมลูปพื้นหลังเหลือ 1 ตัว ไม่หน่วง) ----------------
 const T3=G.TUT3={on:1,C,NX,dbg:()=>({MS0,mats:tr(()=>S.mats,{}),gold:tr(()=>S.gold,0)})};
-const getC=id=>id.startsWith('b_')?build(id.slice(2)):id.startsWith('u_')?use(id.slice(2)):id.startsWith('f_')?feat(id.slice(2)):id.startsWith('x_')?xpage(id.slice(2)):C[id];
+const getC=(id,live)=>id.startsWith('b_')?build(id.slice(2)):id.startsWith('u_')?use(id.slice(2)):id.startsWith('f_')?feat(id.slice(2)):id.startsWith('x_')?xpage(id.slice(2),live):C[id];
 let chain=false;
 const OVX={kitchen:'closeKitchen',forge:'closeForge',brew:'closeBrew',innbar:'closeInnBar'};
 const closeAll=()=>{tr(()=>{closeSheet()});for(const k in OVX)tr(()=>{const e=$(k);if(vis(e)&&typeof G[OVX[k]]==='function')G[OVX[k]]()});tr(()=>{const f=$('fmx');if(vis(f)){const b=f.querySelector('.fxb');if(b)b.click()}})};
-T3.play=function(id,ch){const c=getC(id);if(!c)return;closeAll();const S2=tr(()=>c.S(),[]);if(!S2.length)return;chain=!!ch;if(typeof scr==='undefined'||scr!=='game')return;if(U.on)tr(()=>U.stop());U.paused=0;U.c={id:'t3_'+id,n:c.n,i:'help',S:S2,_t3:id,_after:c.after};U.i=-1;U.on=1;U.mv(1)};
+T3.play=function(id,ch,live){if(typeof scr==='undefined'||scr!=='game')return;const keep=!!live&&typeof id==='string'&&id.startsWith('x_');const c=getC(id,keep);if(!c)return;if(!keep)closeAll();const S2=tr(()=>c.S(),[]);if(!S2.length)return;chain=!!ch;if(U.on)tr(()=>U.stop());U.paused=0;U.c={id:'t3_'+id,n:c.n,i:'help',S:S2,_t3:id,_after:c.after};U.i=-1;U.on=1;U.mv(1)};
 U.onStop=(done,c)=>{if(!c||!c._t3)return;const id=c._t3;if(done){st().d[id]=1;sv()}
  const nx=done&&c._after?c._after():null;if(nx){setTimeout(()=>T3.play(nx),200);return}
  if(done&&chain&&NX[id])setTimeout(()=>T3.play(NX[id],1),180);else if(chain&&!done){chain=false;tr(()=>toast('ดูบทสอนซ้ำได้ที่ ระบบ → บทสอน'))}};
@@ -41801,7 +41848,7 @@ T2.bld=k=>{const id=k==='restaurant'?'food':'u_'+k;if(st().d[id])return;st().d[i
 T2.feat=k=>{if(st().d['f_'+k])return;q(()=>T3.play('f_'+k))};
 
 // ---------------- ศูนย์รวมบทสอน (มีช่องค้นหา + จัดหมวดชัดเจน) ----------------
-const ROWS=[['start','เริ่มต้นเอาตัวรอด'],['hero','รู้จักฮีโร่ & พรสวรรค์'],['job','จัดงานหาทรัพยากร'],['equip','สวมอุปกรณ์'],['skill','สกิล & ย่อยคัมภีร์'],['gacha','อัญเชิญฮีโร่ & การันตี'],['box','ส่งฮีโร่เข้าล็อบบี้'],['tower','หอคอย (เนื้อเรื่องหลัก)'],['food','ร้านอาหาร · ทำอาหาร'],['power','วิธีปั้นพลังให้ผ่านหอคอย'],['htalent','✦ พรสวรรค์ซ่อนเร้น'],['chat','💬 แชทโลก · กิลด์ · ส่วนตัว']];
+const ROWS=[['start','เริ่มต้นเอาตัวรอด'],['hero','รู้จักฮีโร่ & พรสวรรค์'],['job','จัดงานหาทรัพยากร'],['equip','สวมอุปกรณ์'],['skill','สกิล & ย่อยคัมภีร์'],['gacha','อัญเชิญฮีโร่ & การันตี'],['box','ส่งฮีโร่เข้าล็อบบี้'],['tower','หอคอย (เนื้อเรื่องหลัก)'],['food','ร้านอาหาร · ทำอาหาร'],['inventory','คลังไอเท็ม & ตัวกรอง'],['power','วิธีปั้นพลังให้ผ่านหอคอย'],['htalent','✦ พรสวรรค์ซ่อนเร้น'],['chat','💬 แชทโลก · กิลด์ · ส่วนตัว']];
 T3.filter=q=>{const v=String(q||'').trim().toLowerCase();document.querySelectorAll('#t3list .sr').forEach(b=>{b.style.display=!v||(b.dataset.q||'').includes(v)?'':'none'})};
 T3.center=function(){const D=st().d,row=(id,n,lk)=>`<button class="sr${lk?' lk':''}" data-q="${(n+' '+id).toLowerCase()}" ${lk?'disabled':''} onclick="TUT3.play('${id}')"><span><b>${n}</b>${lk?`<small>${lk}</small>`:''}</span>${D[id]?'✓':'›'}</button>`;
  const bl=Object.keys(TX).map(k=>row('u_'+k,BN(k),tr(()=>S.b[k]>0,false)?'':'ยังไม่ได้สร้าง')).join('');
@@ -51918,7 +51965,7 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
 })(window);
 
 </script>
-<script src="gacha_ui.js?v=29203"></script>
+<script src="gacha_ui.js?v=29211"></script>
 <script>
 /* v2.58.4 DGMUS Field-Battle Scene Router Fix (Arena · Warp · Siege · Tower 1-20 · Boss) */
 (function(){
@@ -61534,6 +61581,8 @@ html body.ss59.ui2 #sheet #mix94 .faders94 label:first-child{border-top:0}
 }
 
 </style>
+<link rel="stylesheet" href="ux-29211/ui-redesign.css?v=29211">
+<script src="ux-29211/ui-redesign.js?v=29211"></script>
 <script>
 (function(G){
  const get=id=>document.getElementById(id);
@@ -62061,7 +62110,7 @@ html body.ss59.ui2 #dm.hdv .hd-sheet .hv-dmhead,html body #dm.hdv .hd-sheet .hv-
   for(const group of d.querySelectorAll('.stxp,.stxp div,.pry12,.rp12')){
    if(group.children.length>=2&&[...group.children].every(e=>e.matches('div,span,li')&&e.querySelector('b,strong')&&!e.querySelector('button,select,canvas,details,div div')))group.classList.add('hd-stats')
   }
-  decorate(d)
+  decorate(d);window.SSUX10?.hero(d)
  }
  let queued=false;
  function after(){

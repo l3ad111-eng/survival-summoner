@@ -39,7 +39,7 @@
         const isOn = !b.classList.contains('g');
         if(isOn) activeKey = k;
         const oc = (b.getAttribute('onclick') || '').replace(/"/g, '&quot;');
-        return `<button type="button" class="gxu-tab ${isOn?'on':''}" style="--gx-col:${m.col};--gx-glow:${m.glow}" onclick="${oc}"><img src="${BANNERS[k]||''}" alt="" loading="eager"><span>${m.lbl}</span></button>`;
+        return `<button type="button" data-ux-key="${k}" class="gxu-tab ${isOn?'on':''}" style="--gx-col:${m.col};--gx-glow:${m.glow}" onclick="${oc}"><img src="${BANNERS[k]||''}" alt="" loading="eager"><span>${m.lbl}</span></button>`;
       }).join('');
       const m = META[activeKey] || META.hero;
       seg.remove();
@@ -66,7 +66,7 @@
       pullBtns.forEach(b => {
         const tx = b.textContent || '';
         const isTk = /ตั๋ว|🎫|🎟/.test(tx) || b.classList.contains('g');
-        const is10 = /×10|x10|10/.test(tx) && !/×1\s*\(/.test(tx) && !/×1/.test(tx);
+        const is10 = /[×x]\s*10(?!\d)/i.test(tx);
         b.removeAttribute('style');
         b.classList.remove('g');
         if(isTk) b.classList.add(is10 ? 'gxu-btk10' : 'gxu-btk');
@@ -111,17 +111,17 @@
       const restHtml = tmp.innerHTML;
       setTimeout(() => {
         const onTab = document.querySelector('.gxu-tab.on');
-        if(onTab && onTab.scrollIntoView) try{ onTab.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'}); }catch(e){}
+        if(onTab && onTab.scrollIntoView && !onTab.closest('[data-ux-menu]')) try{ onTab.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'}); }catch(e){}
       }, 30);
-      return `<div class="gxu-wrap" style="--gx-col:${m.col};--gx-glow:${m.glow}">` +
+      return `<div class="gxu-wrap" data-ux-cab="${activeKey}" style="--gx-col:${m.col};--gx-glow:${m.glow}">` +
         `<div class="gxu-tabs">${tabHtml}</div>` +
         `<div class="gxu-stage">` +
           `<div class="gxu-hero">` +
             `<img class="gxu-art" src="${BANNERS[activeKey]||''}" alt="${m.title}">` +
-            `<div class="gxu-top"><span class="gxu-badge">${m.badge}</span>${statHtml?`<span class="gxu-stat">${statHtml}</span>`:''}</div>` +
-            `<div class="gxu-head"><div class="gxu-title-row"><h3 class="gxu-title">${m.title}</h3><span class="gxu-pity">★ ${m.pity}</span></div><div class="gxu-sub">${m.sub}</div></div>` +
+            `<div class="gxu-top"><span class="gxu-badge">${({hero:'ประตูดวงดาว',wpn:'เตาหลอมตำนาน',arm:'วิหารผู้พิทักษ์',acc:'คลังจันทรา',pet:'ป่าคู่หู',rune:'แท่นศิลา',aura:'วงแสงดารา'})[activeKey]||m.title}</span>${statHtml?`<span class="gxu-stat">${statHtml}</span>`:''}</div>` +
+            `<div class="gxu-head"><div class="gxu-title-row"><h3 class="gxu-title">${m.title}</h3><span class="gxu-pity">×10 การันตี ${({hero:'R ขึ้นไป',wpn:'C ขึ้นไป',arm:'C ขึ้นไป',acc:'C ขึ้นไป',pet:'R ขึ้นไป',rune:'รูนค่าสถานะ C ขึ้นไป',aura:'C ขึ้นไป'})[activeKey]}</span></div><div class="gxu-sub">${m.sub}</div></div>` +
           `</div>` +
-          `<div class="gxu-body">${previewHtml}${pityBarHtml}${dockHtml}${descHtml}</div>` +
+          `<div class="gxu-body">${window.SSUX10?.wallet(activeKey,typeof S==="undefined"?null:S)||""}${previewHtml}${pityBarHtml}${dockHtml}${descHtml}</div>` +
         `</div>` +
         `<div class="gxu-extra">${restHtml}</div>` +
       `</div>`;
