@@ -295,13 +295,35 @@
   function isAdminUid(u){return Array.isArray(window.GAME_ADMIN_UIDS)&&window.GAME_ADMIN_UIDS.indexOf(u)>=0}
   function mkUser(){return{id:async function(){return uid()},isDev:async function(){return isDevUid(uid())},isAdmin:async function(){return !isDevUid(uid())&&isAdminUid(uid())},isOwner:async function(){var u=uid();return isDevUid(u)||isAdminUid(u)},canEdit:async function(){var u=uid();return isDevUid(u)||isAdminUid(u)},can:async function(){return true}}}
   // ---------- ผู้เล่นออนไลน์ & แชทสด (Realtime presence/broadcast) ----------
-  function mkRoom(){var pres={},sent='',peersCb=[],chatCb=[],rxCb=[],gchatCb=[],sesCb=[],sesInfo=null,pendClaim=0,pendAsk=0,killed=false,ch=null,gen=0,rt=null,et=null,ht=null,untr=false,buildAt=0,sesCh=null,sesConn=false,sesEver=false,sesRt=null,sesTr=0,sesAt=0,gCh=null,gGid=null,gConn=false,gRt=null,gTr=0,gAt=0;
-    var norm=function(p){var o=Object.assign({},p||{});delete o.g;return o};
+  function mkRoom(){var pres={},sent='',pending=null,op=0,synced=false,peersCb=[],chatCb=[],rxCb=[],gchatCb=[],sesCb=[],sesInfo=null,pendClaim=0,pendAsk=0,killed=false,ch=null,gen=0,rt=null,et=null,ht=null,untr=false,buildAt=0,sesCh=null,sesConn=false,sesEver=false,sesRt=null,sesTr=0,sesAt=0,gCh=null,gGid=null,gConn=false,gRt=null,gTr=0,gAt=0;
+    // Presence is one account per key, not one tab. A play tab takes priority
+    // over that account's title/watch tab. Unknown/malformed state is not a player.
+    var norm=function(p){var o=Object.assign({},p||{});delete o.g;if(o.st!=='play'&&o.st!=='watch')delete o.st;return o};
+    var online=function(){return typeof navigator==='undefined'||navigator.onLine!==false};
+    var aliveRoom=function(){return !killed&&!window.__SES_KICKED&&!swd&&online()};
+    var connected=function(){if(!conn||!ch||!aliveRoom())return false;try{return !sb.realtime||typeof sb.realtime.isConnected!=='function'||sb.realtime.isConnected()}catch(e){return false}};
+    var readyRoom=function(){return connected()&&synced};
+    var resetPresence=function(){synced=false;sent='';pending=null;op++};
     var emitSes=function(msg){if(killed)return;sesCb.slice().forEach(function(f){try{f(msg)}catch(e){}})};
-    var emitNow=function(){var st=ch?ch.presenceState():{},peers=Object.keys(st).map(function(k){var x=(st[k]&&st[k][0])||{};return{peer:k,isMe:k===me,kind:'viewer',presence:x.p||{}}});
-      if(!peers.some(function(x){return x.isMe}))peers.push({peer:me,isMe:true,kind:'viewer',presence:pres});peersCb.forEach(function(f){try{f({peers:peers})}catch(e){}})};
+    var emitNow=function(){var ready=readyRoom(),st=ready?ch.presenceState():{},peers=[];
+      Object.keys(st||{}).forEach(function(k){var a=Array.isArray(st[k])?st[k]:[],best=null,rank=-1,t=-1;
+        a.forEach(function(x){if(!x||!x.p||typeof x.p!=='object')return;var p=norm(x.p),r=p.st==='play'?2:p.st==='watch'?1:0,ts=+x.t||0;if(r>rank||(r===rank&&ts>=t)){rank=r;t=ts;best=p}});
+        if(best)peers.push({peer:k,isMe:k===me,kind:'viewer',presence:best})});
+      // Never synthesize our own entry; wait for the server's real presence state.
+      peersCb.slice().forEach(function(f){try{f({peers:peers,ready:ready})}catch(e){}})};
     var emit=function(now){if(now){clearTimeout(et);et=null;emitNow();return}if(et)return;et=setTimeout(function(){et=null;emitNow()},350)};
-    var track=function(force){if(killed||window.__SES_KICKED)return;if(document.visibilityState==='hidden'&&!force)return;var j=JSON.stringify(pres);if(!conn||!ch||(!force&&!untr&&j===sent))return;sent=j;untr=false;var c0=ch;presCall('room',function(){return c0.track({p:pres,t:snow()})})};
+    var track=function(force){if(!connected()||document.visibilityState==='hidden'||untr||!pres.st)return;var j=JSON.stringify(pres);
+      if(pending===j||(!force&&j===sent))return;var c0=ch,id=++op,body=Object.assign({},pres);pending=j;
+      // The shared rate limiter is retained. Only count a track as sent after
+      // its ack succeeds; retry failures through the EXISTING watchdog.
+      presCall('room',async function(){if(c0!==ch||id!==op)return;
+        if(!connected()||document.visibilityState==='hidden'||untr){pending=null;return}
+        var ok=false;try{ok=(await c0.track({p:body,t:snow()}))==='ok'}catch(e){}
+        if(c0!==ch||id!==op)return;pending=null;sent=ok?j:''});
+    };
+    var pausePresence=function(){if(!connected()||document.visibilityState!=='hidden'||untr)return;untr=true;sent='';pending=null;
+      var c0=ch,id=++op;presCall('room',async function(){if(c0!==ch||id!==op||!connected()||document.visibilityState!=='hidden'||!untr)return;try{await c0.untrack()}catch(e){}});
+    };
     var sendClaim=function(fresh){if(killed||window.__SES_KICKED||!sesInfo)return;if(sesConn&&sesCh){pendClaim=0;try{sesCh.send({type:'broadcast',event:'ses_claim',payload:{u:me,s:sesInfo.s,t:sesInfo.t,fresh:fresh?1:0,reply:0}}).catch(function(){})}catch(e){}}else{pendClaim=fresh?2:1;if(!sesCh)sesBuild()}};
     var sendAsk=function(){if(killed||window.__SES_KICKED||!sesInfo)return;if(sesConn&&sesCh){pendAsk=0;try{sesCh.send({type:'broadcast',event:'ses_ask',payload:{u:me,s:sesInfo.s,t:sesInfo.t}}).catch(function(){})}catch(e){}}else{pendAsk=1;if(!sesCh)sesBuild()}};
     var sesBuild=function(){if(killed||window.__SES_KICKED||!me)return;if(sesCh){try{sb.removeChannel(sesCh)}catch(e){}sesCh=null}sesConn=false;sesAt=Date.now();
@@ -323,30 +345,53 @@
     var joinGuild=function(gid){gid=gid?String(gid):null;if(gid===gGid){if(gid&&!gCh&&!killed)gBuild();return}gGid=gid;gConn=false;gTr=0;gPend=[];clearTimeout(gRt);if(gCh){try{sb.removeChannel(gCh)}catch(e){}gCh=null}if(gGid&&!killed&&!window.__SES_KICKED)gBuild()};
     var emitGuild=async function(gid,d){if(killed||window.__SES_KICKED||!gid)return;gid=String(gid);if(gGid!==gid)joinGuild(gid);if(gConn&&gCh)await gCh.send({type:'broadcast',event:'gchat',payload:{u:me,g:gid,d:d}});else{gPend.push({g:gid,d:d});if(gPend.length>5)gPend.shift()}};
     var wt=null;
-    var killAll=function(){if(killed)return;killed=true;conn=false;sesConn=false;gConn=false;clearTimeout(rt);clearTimeout(et);clearTimeout(ht);clearTimeout(sesRt);clearTimeout(gRt);clearInterval(wt);
+    var killAll=function(){if(killed)return;killed=true;conn=false;resetPresence();emit(true);sesConn=false;gConn=false;clearTimeout(rt);clearTimeout(et);clearTimeout(ht);clearTimeout(sesRt);clearTimeout(gRt);clearInterval(wt);
       try{if(gCh){sb.removeChannel(gCh);gCh=null}}catch(e){}
       try{if(sesCh){sb.removeChannel(sesCh);sesCh=null}}catch(e){}
       try{if(ch){ch.untrack().catch(function(){});sb.removeChannel(ch);ch=null}}catch(e){}
       for(var k in PO){try{PO[k].dead=true;clearTimeout(PO[k].t)}catch(e){}delete PO[k]}
       for(var c in CH){try{CH[c].dead=true;clearTimeout(CH[c].rt);if(CH[c].ch)sb.removeChannel(CH[c].ch)}catch(e){}delete CH[c]}
       for(var r in RM){try{RM[r].dead=true;clearTimeout(RM[r].rt);clearTimeout(RM[r].tq);if(RM[r].ch){RM[r].ch.untrack().catch(function(){});sb.removeChannel(RM[r].ch)}}catch(e){}delete RM[r]}};
-    document.addEventListener('visibilitychange',function(){clearTimeout(ht);if(killed||window.__SES_KICKED)return;if(document.visibilityState==='hidden'){ht=setTimeout(function(){if(document.visibilityState==='hidden'&&conn&&ch&&!untr&&!killed){untr=true;var c0=ch;presCall('room',function(){return c0.untrack()})}},300000)}else{if(!conn&&ROOMX&&ROOMX.fix){ROOMX.fix()}else if(untr&&conn&&ch){track(1)}}});
-    var build=function(){if(killed||window.__SES_KICKED)return;buildAt=Date.now();var x=sb.channel('room',{config:{presence:{key:me},broadcast:{self:false}}});ch=x;gen++;
-      x.on('presence',{event:'sync'},function(){if(ch===x&&!killed)emit(false)})
+    document.addEventListener('visibilitychange',function(){clearTimeout(ht);if(killed||window.__SES_KICKED||swd)return;
+      if(document.visibilityState==='hidden'){ht=setTimeout(pausePresence,300000)}
+      else{var was=untr;untr=false;if(was){sent='';pending=null;op++}if(ROOMX&&ROOMX.fix)ROOMX.fix();emit(true)}
+    });
+    window.addEventListener('offline',function(){if(killed)return;conn=false;resetPresence();emit(true)});
+    var build=function(){if(!aliveRoom())return;var old=ch;ch=null;conn=false;resetPresence();emit(true);
+      if(old)try{sb.removeChannel(old)}catch(e){}buildAt=Date.now();
+      var x=sb.channel('room',{config:{presence:{key:me},broadcast:{self:false}}});ch=x;gen++;
+      x.on('presence',{event:'sync'},function(){if(ch!==x||killed)return;synced=true;
+        // A successful previous track with a later server state missing this uid
+        // is dirty again; the existing watchdog will restore it.
+        if(connected()&&!untr&&sent&&!pending&&!Object.prototype.hasOwnProperty.call(x.presenceState()||{},me))sent='';
+        emit(false)})
         .on('broadcast',{event:'chat'},function(m){if(ch!==x||killed)return;var v=m&&m.payload;if(!v||v.u===me)return;chatCb.forEach(function(f){try{f({isMe:false,sameTab:false,data:v.d})}catch(e){}})})
         .on('broadcast',{event:'chatrx'},function(m){if(ch!==x||killed)return;var v=m&&m.payload;if(!v||v.u===me)return;rxCb.forEach(function(f){try{f({isMe:false,sameTab:false,data:v.d})}catch(e){}})})
         .on('broadcast',{event:'poke'},function(m){if(ch!==x||killed)return;var v=m&&m.payload;if(!v||v.u===me||!v.c)return;chDeliver(v.c,{_re:1})})
-        .subscribe(function(s){if(ch!==x||killed)return;if(s==='SUBSCRIBED'){conn=true;rtr=0;clearTimeout(rt);rt=null;if(document.visibilityState!=='hidden')track(1);emit(true)}else if(BAD[s]){conn=false;buildAt=0;rtr++;emit(true);clearTimeout(rt);rt=null;if(document.visibilityState==='hidden'||killed)return;var wait=Math.max(rtBackoff(s,rtr),Math.max(0,CB.until-Date.now()));rt=setTimeout(function(){rt=null;if(!conn&&!killed&&ch===x&&document.visibilityState!=='hidden'){try{sb.removeChannel(x)}catch(e){}build()}},wait)}})};
+        .subscribe(function(s){if(ch!==x||killed)return;
+          if(s==='SUBSCRIBED'){conn=true;rtr=0;clearTimeout(rt);rt=null;sent='';pending=null;op++;track(1);emit(true)}
+          else if(BAD[s]){conn=false;resetPresence();emit(true);
+            if(rt||document.visibilityState==='hidden'||!aliveRoom())return;
+            rtr++;var wait=Math.max(rtBackoff(s,rtr),Math.max(0,CB.until-Date.now()));
+            rt=setTimeout(function(){rt=null;if(!connected()&&aliveRoom()&&ch===x&&document.visibilityState!=='hidden'){build()}},wait)
+          }
+        });
+    };
     var rtr=0;build();
-    wt=setInterval(function(){if(!killed&&!window.__SES_KICKED&&document.visibilityState==='visible'&&!conn&&!rt&&Date.now()>=CB.until&&ROOMX&&ROOMX.fix){ROOMX.fix()}},30000);
-    ROOMX={fix:function(){if(killed||window.__SES_KICKED||Date.now()<CB.until)return;var now0=Date.now();if(!conn&&now0-buildAt>6000){rtr=0;clearTimeout(rt);rt=null;try{if(ch)sb.removeChannel(ch)}catch(e){}build()}else if(conn&&untr){track(1)}if(sesInfo&&!sesConn&&now0-sesAt>6000){sesTr=0;sesBuild()}if(gGid&&!gConn&&now0-gAt>6000){gTr=0;gBuild()}},poke:function(col){if(!killed&&conn&&ch)try{ch.send({type:'broadcast',event:'poke',payload:{u:me,c:col}}).catch(function(){})}catch(e){}},kill:killAll};
+    // Same 30-second watchdog as before: no additional polling/heartbeat or DB IO.
+    wt=setInterval(function(){if(aliveRoom()&&document.visibilityState==='visible'&&Date.now()>=CB.until){if(connected())track(0);else if(!rt&&ROOMX&&ROOMX.fix)ROOMX.fix()}},30000);
+    ROOMX={fix:function(){if(!aliveRoom()||document.visibilityState==='hidden'||Date.now()<CB.until)return;var now0=Date.now();
+      if(!connected()){if(conn){conn=false;resetPresence();emit(true)}if(!rt&&now0-buildAt>6000)build()}
+      else if(!untr){track(0)}
+      if(sesInfo&&!sesConn&&now0-sesAt>6000){sesTr=0;sesBuild()}if(gGid&&!gConn&&now0-gAt>6000){gTr=0;gBuild()}
+    },poke:function(col){if(connected())try{ch.send({type:'broadcast',event:'poke',payload:{u:me,c:col}}).catch(function(){})}catch(e){}},kill:killAll};
     return{onPeers:function(f){peersCb.push(f);setTimeout(function(){if(!killed)emitNow()},0);return function(){var i=peersCb.indexOf(f);if(i>=0)peersCb.splice(i,1)}},on:function(t,f){if(t==='chat')chatCb.push(f);else if(t==='chatrx')rxCb.push(f);else if(t==='gchat')gchatCb.push(f);return function(){}},
       onSes:function(f){sesCb.push(f);return function(){var i=sesCb.indexOf(f);if(i>=0)sesCb.splice(i,1)}},
       claimSes:function(s,t,fresh){if(killed||window.__SES_KICKED)return;sesInfo={s:String(s),t:+t||snow()};if(!sesCh)sesBuild();sendClaim(!!fresh)},
       askSes:function(s,t){if(killed||window.__SES_KICKED)return;if(!sesInfo)sesInfo={s:String(s),t:+t||snow()};if(!sesCh)sesBuild();sendAsk()},
       joinGuild:joinGuild,emitGuild:emitGuild,poke:function(col){if(ROOMX&&ROOMX.poke)ROOMX.poke(col)},
       kill:killAll,
-      presence:async function(p){pres=norm(p);track(0)},emit:async function(t,d){if(!killed&&!window.__SES_KICKED&&(t==='chat'||t==='chatrx')&&conn&&ch)await ch.send({type:'broadcast',event:t,payload:{u:me,d:d}})},connected:function(){return conn&&!killed}}}
+      presence:async function(p){pres=norm(p);track(0)},emit:async function(t,d){if((t==='chat'||t==='chatrx')&&connected())await ch.send({type:'broadcast',event:t,payload:{u:me,d:d}})},connected:connected,presenceReady:readyRoom}}
   // ---------- เข้าสู่ระบบ ----------
   function idEmail(id){return String(id||'').trim().toLowerCase()+IDD}
   function idOk(id){return /^[a-z0-9_]{4,16}$/.test(String(id||'').trim().toLowerCase())}

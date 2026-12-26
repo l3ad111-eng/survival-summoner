@@ -174,7 +174,7 @@ function make(d){
     it.wt=d.wt;
     it.wv=wvOf(T.zone,T.tier,d.sub||0);
     it.v=Math.max(1,Math.round(baseV*q));
-    return it;
+    return G.AX60.rollNew(it);
   }
   if(d.k==='a'){
     it.at=d.at;
@@ -187,7 +187,7 @@ function make(d){
     for(let i=0;i<AN[g];i++)st[ord[i]]=r1(AV[g]*AK[i]*q*half);
     it.st=st;
     if(isExtra){it.p21=1;it.ad=null;it.rp=null;try{if(G.RP12K&&Math.random()<.5){const ks=Object.keys(G.RP12K),rk=ks[(Math.random()*ks.length)|0],a=G.RP12K[rk][2];it.rp={k:rk,v:Array.isArray(a)?a[Math.min(a.length-1,g)]:a}}}catch(e){}}
-    return it;
+    return G.AX60.rollNew(it);
   }
   // Accessory ('c')
   it.ct=d.ct;
@@ -204,7 +204,7 @@ function make(d){
   }
   it.st=st;
   try{if(G.RP12K&&Math.random()<.5){const ks=Object.keys(G.RP12K),rk=ks[(Math.random()*ks.length)|0],a=G.RP12K[rk][2];it.rp={k:rk,v:Array.isArray(a)?a[Math.min(a.length-1,g)]:a}}else it.rp=null}catch(e){}
-  return it;
+  return G.AX60.rollNew(it);
 }
 
 // Draw ground drop for Tower Armor & Accessories

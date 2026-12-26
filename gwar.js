@@ -290,7 +290,7 @@
     rec={key,h,ar,held,ag:{h,wt:held||'fist',ak:u.ak||'sw',_ar:ar,x:u.x,y:u.y,dir:u.dir||1,at:0,ad:.45,hit:0,mv:0,dead:0}};
     ST.heroCache.set(u.id,rec);return rec;
   }
-  function equipmentText8(u){const eq=resolvedVisualGear8(u);return Object.entries(equipSlotLabel8).filter(([k])=>eq[k]).map(([k,lab])=>lab+': '+(eq[k].n||((eq[k].wt||eq[k].at||eq[k].ct||lab)+' · เกรด '+eq[k].g))).join(' · ');}
+  function equipmentText8(u){const eq=resolvedVisualGear8(u);return Object.entries(equipSlotLabel8).filter(([k])=>eq[k]).map(([k,lab])=>{const it=eq[k],name=it.n||((it.wt||it.at||it.ct||lab)+' · เกรด '+it.g),tag=G.AX60&&G.AX60.text(it);return lab+': '+name+(tag?' ('+tag+')':'')}).join(' · ');}
 
   // ---------- 2. Real Tower 990-Skill VFX (SKFX13 + SKX.drawZ) & Throttled Audio (DGSFX) ----------
   function pushZfx(cue) {
@@ -818,6 +818,7 @@
         return;
       }
       if(phase==='prep'){toast('เลือกตำแหน่งภายในฐานฝ่ายตัวเอง');return;}
+      let closest=null,md=52;for(const u of getVisibleUnits()){if(u.dead||u.isNpc)continue;const d=Math.hypot(u.x-wpt.x,u.y-20-wpt.y);if(d<md){closest=u;md=d}}if(ST.inspectedHero60!==(closest?.id||null))ST.inspectOpen60=true;ST.inspectedHero60=closest?.id||null;
       ST.inspectedZone = weatherAtPoint(map.weatherZones, wpt.x, wpt.y);
     };
 
@@ -1727,6 +1728,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     if(actionDock.__gwHtml!==actionHTML&&!hudBusy8(actionDock)){actionDock.innerHTML=actionHTML;actionDock.__gwHtml=actionHTML;}
 
     const myU = getMyHeroUnit();
+    const inspected60=ST.inspectedHero60?getVisibleUnits().find(u=>u.id===ST.inspectedHero60&&!u.dead&&!u.isNpc):null;const otherDetails60=tr?.querySelector?.(".gw-inspect60 details");if(otherDetails60)ST.inspectOpen60=otherDetails60.open;
     const myWx = myU ? (TOWER_WX[myU.wx] || TOWER_WX.clear) : TOWER_WX.clear;
     const insp = ST.inspectedZone ? (TOWER_WX[ST.inspectedZone.wx] || TOWER_WX.clear) : null;
     const bag=myU?bagCount7(myU):{},statDetails=tr?.querySelector?.('.gw-status7 details'),areaDetails=tr?.querySelector?.('.gw-area-current details'),area=ST.areaCurrent?.area;
@@ -1739,10 +1741,10 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       const hp=myU?Math.round(Math.max(0,Math.min(100,myU.hp/Math.max(1,myU.mx)*100))):0;
       const hud=folded?`<div class="gw-pill gw-mini-hud8">${toggle(myU?`<b class="gw-mini-hero8">${esc(myU.n)}</b> <span class="gw-mini-hp8">HP ${hp}%</span> ▾`:'ฮีโร่ ▾','aria-label="เปิดแผงฮีโร่"')}${myU?auraButton8(myU,phase,true):''}</div>`:`
         ${myU?`<div class="gw-pill"><div class="gw-hero-head8"><span><b style="color:#ffe0a0">${esc(myU.n)}</b> · ขวัญ ${Math.round(myU.morale)}%</span>${toggle('พับ ▴','aria-label="พับแผงฮีโร่"')}</div>
-          ${resource5('HP',myU.hp,myU.mx,'#54bc79')}${resource5('MP',ST.mode==='sandbox'?myU.mp:myU.mana,100,'#68a6e8')}${resource5('STA',ST.mode==='sandbox'?myU.st:myU.sta,100,'#d9b44d')}
+          ${resource5('HP',myU.hp,myU.mx,'#54bc79')}${resource5('MP',ST.mode==='sandbox'?myU.mp:myU.mana,myU.maxMp60||100,'#68a6e8')}${resource5('STA',ST.mode==='sandbox'?myU.st:myU.sta,myU.maxSta60||100,'#d9b44d')}
           ${auraButton8(myU,phase)}
           <div class="gw-bag7" style="display:flex;gap:7px;font-size:10px;margin:3px 0;color:#e6d6b3"><span style="color:#9ee5ac">HP ×${bag.hp||0}</span><span style="color:#a7cfff">MP ×${bag.mp||0}</span><span>เสบียง ×${bag.food||0}</span></div>
-          <div class="gw-status7"><details ${statOpen?'open':''}><summary style="font-size:10px;color:#d6c4e2">สถานะ ${activeStatuses7(myU).length}${myU.nightInfo7?' · เวลา':''} · อุปกรณ์</summary><div class="gw-status-detail8" style="font-size:10px;max-height:86px;overflow:auto;color:#d7d0e3">${activeStatuses7(myU).map(([k,f,t])=>esc(statusLabels7[k]||k)+(t?' '+t+' วิ':'')).join(' · ')||'ไม่มีสถานะ'}${myU.nightInfo7?'<br>'+esc(myU.nightInfo7):''}<br><b style="color:#ffe0a0">อุปกรณ์</b> ${esc(equipmentText8(myU)||'ไม่ได้สวมใส่')}</div></details></div>
+          <div class="gw-status7"><details ${statOpen?'open':''}><summary style="font-size:10px;color:#d6c4e2">สถานะ ${activeStatuses7(myU).length}${myU.nightInfo7?' · เวลา':''} · อุปกรณ์</summary><div class="gw-status-detail8" style="font-size:10px;max-height:86px;overflow:auto;color:#d7d0e3">${activeStatuses7(myU).map(([k,f,t])=>esc(statusLabels7[k]||k)+(t?' '+t+' วิ':'')).join(' · ')||'ไม่มีสถานะ'}${myU.nightInfo7?'<br>'+esc(myU.nightInfo7):''}<br><b style="color:#ffe0a0">อุปกรณ์</b> ${esc(equipmentText8(myU)||'ไม่ได้สวมใส่')}</div></details></div>${inspected60&&inspected60.id!==myU.id?`<div class="gw-status7 gw-inspect60"><details ${ST.inspectOpen60?'open':''}><summary>อุปกรณ์ฮีโร่ที่เลือก · ${esc(inspected60.n)}</summary><div class="gw-status-detail8" style="max-height:86px;overflow:auto;font-size:10px">${esc(equipmentText8(inspected60)||'ไม่ได้สวมใส่')}</div></details></div>`:''}
           <b style="color:#ffe3a2">K/D/A ${myU.stats?.kills??myU.k??0}/${myU.stats?.deaths??myU.de??0}/${myU.stats?.assists??myU.ass??0}</b> · ${myU.wx==='clear'&&day.alpha>.30?'🌙':myWx.ic} ${myWx.name}<br>${myU.dead?'เกิดใหม่ใน '+(ST.mode==='sandbox'?Math.max(0,Math.ceil(myU.respawnAt-(ST.sim?.time||0))):myU.resp||0)+' วิ':myU.rec||myU.recovering?'กำลังฟื้นฟูที่ฐาน':phase==='prep'?'รอเริ่มศึก':esc(BATTLE_INTENT_TH[myU.intent]||'พร้อมรบ')}${area?`<div class="gw-area-current"><details ${detailOpen?'open':''}><summary>${esc(area.name)} · ผลอากาศ</summary><small>${esc(area.terrain)}</small><small>${esc(weatherEffects6(area.wx).join(' · '))}</small></details></div>`:''}</div>`:''}
         ${insp ? `<div class="gw-pill" style="max-width:235px;border-color:#ffd166"><b>${insp.ic} ${esc(ST.inspectedZone.name)}</b><br><span style="font-size:10px;color:#cfe0ff">${esc(weatherEffects6(ST.inspectedZone.wx).join(' · '))}</span></div>` : ''}
         ${ST.showPerf ? `<div class="gw-pill" style="border-color:#5ad07a">FPS: ${Math.round(ST.fpsSmooth)} · Units: ${getVisibleUnits().length}/40 · VFX: ${ST.zfx.length + ST.slashFx.length} · Rig: ${esc(G.V2H_LAST||'—')}</div>` : ''}
