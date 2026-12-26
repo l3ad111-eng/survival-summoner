@@ -262,7 +262,7 @@
     for (let i = 0; i < list.length; i++) {
       const f = list[i];
       if(!f)continue;
-      if(ST.mode==='sandbox'&&ST.sim){const sim=ST.sim,side=ST.mySide,unit=f.unitId?sim._combatLookup(f.unitId):null;
+      if(ST.mode==='sandbox'&&ST.sim&&!ST.sim.worker6){const sim=ST.sim,side=ST.mySide,unit=f.unitId?sim._combatLookup(f.unitId):null;
         if(unit&&!unit.isNpc&&unit.side!==side&&!sim.fow[side].has(unit.id)&&!(unit.dead&&unit.koSeen?.[side]))continue;
         if(!sim._npcDetect(side,f.x,f.y)||Number.isFinite(f.tx)&&!sim._npcDetect(side,f.tx,f.ty))continue;}
       if(f.fxId){ST.fxSeen=ST.fxSeen||new Set();if(ST.fxSeen.has(f.fxId))continue;ST.fxSeen.add(f.fxId);while(ST.fxSeen.size>1000)ST.fxSeen.delete(ST.fxSeen.values().next().value);}
@@ -544,7 +544,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
     if(typeof Worker==='undefined')return Promise.reject(Error('worker unavailable'));
     stopSandboxWorker6();
     return new Promise((resolve,reject)=>{
-      let worker;try{worker=new Worker('gw-choir/sandbox-worker.js?v=29206');}catch(e){reject(e);return;}
+      let worker;try{worker=new Worker('gw-choir/sandbox-worker.js?v=29207');}catch(e){reject(e);return;}
       const h={worker,pending:new Map(),seq:0,mirror:null,started:false};sandboxHandle6=h;
       const timeout=setTimeout(()=>{if(!h.mirror){if(sandboxHandle6===h)stopSandboxWorker6();reject(Error('worker init timeout'));}},20000);
       function fail(e){clearTimeout(timeout);if(sandboxHandle6!==h)return;stopSandboxWorker6();if(!h.mirror)reject(e);else{closeFullscreenBattle();toast('สมรภูมิจำลองขัดข้อง กรุณาเปิดใหม่');}}
@@ -659,7 +659,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
   async function activateAura8(){
     if(ST.auraPending8)return;const me=getMyHeroUnit(),info=auraInfo8(me);if(!info||me.dead||info.t||info.cd)return;
     ST.auraPending8=true;updateTopbarDom();try{
-      let res;if(ST.mode==='sandbox')res=await ST.sim.issueCommand(ST.myUid,ST.mySide,'activate_aura',null);
+      let res;if(ST.mode==='sandbox'){const sim=ST.sim,from=sim.worker6?0:sim.vfxQueue.length;res=await sim.issueCommand(ST.myUid,ST.mySide,'activate_aura',null);if(!sim.worker6&&ST.sim===sim)consumeVfxList(sim.vfxQueue.slice(from));}
       else if(ST.mode==='live'&&ST.status?.match)res=(await api('/gw/command','POST',{matchId:ST.status.match.matchId,commandId:'activate_aura'})).data;
       if(res?.ok){if(ST.mode==='live'){me.auraAct8=info.a.t;me.auraLeft8=res.duration;me.auraCd8=res.duration+res.cooldown;}ST.alertMsg='';}
       else if(res)toast(({aura_live_only:'ใช้ได้ตอนเริ่มศึก',aura_cooldown:'ออร่ากำลังคูลดาวน์',aura_not_equipped:'ไม่ได้สวมออร่า',hero_unavailable:'ฮีโร่ยังล้มอยู่'})[res.error]||'ใช้ออร่าไม่ได้');
@@ -1802,7 +1802,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
 
   // Export Public API (compatible with both window.GWAR.renderGuildTab() and window.GW)
   const GW_API = {
-    VERSION: '2.92.06-choir',
+    VERSION: '2.92.07-choir',
     renderView,
     renderGuildTab: renderView,
     reload: loadStatus,
