@@ -539,7 +539,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid) {
   function combatLookup7(sim,id){return id==null?null:typeof sim._combatLookup==='function'?sim._combatLookup(id):sim.units.find(u=>u.id===id);}
   function visibleEnemies7(sim,u,range){
     const H=sim.grid.query(u.x,u.y,range).filter(e=>e.side!==u.side&&!e.dead&&!e.retreated&&sim.fow[u.side]?.has(e.id));
-    if(typeof sim._npcVisible==='function')for(const e of sim._npcVisible(u.side)||[])if(e&&!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=range&&!H.some(h=>h.id===e.id))H.push(e);
+    if(typeof sim._npcDetect==='function')for(const e of sim.npcs||[])if(e&&!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=range&&!H.some(h=>h.id===e.id)&&sim._npcDetect(u.side,e.x,e.y))H.push(e);
     return H;
   }
   function nightFactor7(elapsed){const t=((Math.max(0,elapsed||0)%420)+420)%420,smooth=x=>x*x*(3-2*x);return t<120?0:t<180?smooth((t-120)/60):t<330?1:t<390?1-smooth((t-330)/60):0;}
@@ -831,8 +831,10 @@ const atlas=typeof ChoirAtlas==='undefined'?require('./assets/atlas.js'):ChoirAt
   }
 
   function hasLOS(map, x0, y0, x1, y1) {
+    const lx=Math.min(x0,x1),hx=Math.max(x0,x1),ly=Math.min(y0,y1),hy=Math.max(y0,y1);
     for (let i = 0; i < map.walls.length; i++) {
-      if (segIntersectsRect(x0, y0, x1, y1, map.walls[i])) return false;
+      const w=map.walls[i];if(hx<w.x||lx>w.x+w.w||hy<w.y||ly>w.y+w.h)continue;
+      if (segIntersectsRect(x0, y0, x1, y1, w)) return false;
     }
     return true;
   }
@@ -846,7 +848,7 @@ function channel(i,y){
 }
 function bank(x,y){let [mid,r]=channel(x>2400,y);return Math.abs(x-mid)-r}
 function crossContains6(b,x,y,pad=0){return Math.abs(x-b.cx)<=b.half-pad&&Math.abs(y-b.cy)<=b.width/2-pad}
-function waterBlocked(m,x,y,pad=0){return bank(x,y)<=pad*1.45&&!m.crossings.some(b=>crossContains6(b,x,y,pad))}
+function waterBlocked(m,x,y,pad=0){if(Math.abs(x-(x>2400?3190:1610))>377+Math.max(0,pad)*1.45)return false;return bank(x,y)<=pad*1.45&&!m.crossings.some(b=>crossContains6(b,x,y,pad))}
 function railBlocked6(m,x,y,pad=14){return m.bridges.some(b=>Math.abs(x-b.cx)<b.half+pad&&atlas.bridge_stone.collision.some(r=>Math.abs(y-b.cy-r.y*atlas.bridge_stone.scale)<=pad+r.ry*atlas.bridge_stone.scale))}
 function forestContains6(f,x,y,p=0){let u=(x-f.x-f.w/2)/(f.w/2+p),v=(y-f.y-f.h/2)/(f.h/2+p);return u*u+v*v<1+.13*Math.sin(x/73+f.seed)+.11*Math.sin(y/56)}
 function propsFootprints(p){return atlas[p.id].collision.map(b=>({x:p.x+b.x*p.sc,y:p.y+b.y*p.sc,rx:b.rx*p.sc,ry:b.ry*p.sc,rect:true}))}
@@ -858,7 +860,26 @@ function buildPropIndex(props){
 function propBlocked(m,x,y,p=14){const list=p<=64?m.propIndex.get(Math.floor(x/128)+','+Math.floor(y/128)):m.props.flatMap(propsFootprints);return !!list?.some(q=>Math.abs(x-q.x)<=q.rx+p&&Math.abs(y-q.y)<=q.ry+p)}
 const inRect=(q,x,y,p=0)=>x>=q.x-p&&x<=q.x+q.w+p&&y>=q.y-p&&y<=q.y+q.h+p;
 function pointBlocked(m,x,y,p=14){return x<80||x>4720||y<80||y>3120||waterBlocked(m,x,y,p)||railBlocked6(m,x,y,p)||propBlocked(m,x,y,p)||m.walls.some(q=>inRect(q,x,y,p))}
-function walkClear(m,x,y,X,Y,p=14){let steps=Math.max(1,Math.ceil(Math.hypot(X-x,Y-y)/5));for(let i=0;i<=steps;i++)if(pointBlocked(m,x+(X-x)*i/steps,y+(Y-y)*i/steps,p))return false;return true}
+// Conservative open-ground shortcut: only skip the original 5px samples when
+// the segment bounding box cannot touch any water, rail, wall or indexed prop.
+function walkClear(m,x,y,X,Y,p=14){
+ const lx=Math.min(x,X),hx=Math.max(x,X),ly=Math.min(y,Y),hy=Math.max(y,Y),pad=377+Math.max(0,p)*1.45;
+ if((hx-lx>40||hy-ly>40)&&p>=0&&p<=64&&lx>=80&&hx<=4720&&ly>=80&&hy<=3120&&
+    (hx<1610-pad||lx>1610+pad)&&(hx<3190-pad||lx>3190+pad)){
+   let maybe=false;
+   for(const b of m.bridges){if(hx>=b.cx-b.half-p&&lx<=b.cx+b.half+p){maybe=true;break;}}
+   if(!maybe)for(const w of m.walls){if(hx>=w.x-p&&lx<=w.x+w.w+p&&hy>=w.y-p&&ly<=w.y+w.h+p){maybe=true;break;}}
+   if(!maybe){const seen=new Set();outer:for(let i=Math.floor(lx/128);i<=Math.floor(hx/128);i++)for(let j=Math.floor(ly/128);j<=Math.floor(hy/128);j++){
+     const list=m.propIndex.get(i+','+j);if(!list)continue;for(const q of list){if(seen.has(q))continue;seen.add(q);
+       const l=q.x-q.rx-p,r=q.x+q.rx+p,t=q.y-q.ry-p,b=q.y+q.ry+p;
+       if(hx<l||lx>r||hy<t||ly>b)continue;
+       if(segIntersectsRect(x,y,X,Y,{x:l,y:t,w:r-l,h:b-t})){maybe=true;break outer;}
+     }
+   }}
+   if(!maybe)return true;
+ }
+ let steps=Math.max(1,Math.ceil(Math.hypot(X-x,Y-y)/5));for(let i=0;i<=steps;i++)if(pointBlocked(m,x+(X-x)*i/steps,y+(Y-y)*i/steps,p))return false;return true;
+}
 function region(id,name,wx,cx,cy,a,b,i){
  const poly=Array.from({length:52},(_,j)=>{let t=j*Math.PI/26,r=1+.096*Math.sin(3*t+i)+.064*Math.sin(5*t+i*2)+.031*Math.sin(9*t);return [Math.round(cx+a*Math.cos(t)*r),Math.round(cy+b*Math.sin(t)*r)]});
  const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);return {id,name,wx,x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y,blend:140,poly}
@@ -944,24 +965,95 @@ function createGrandBattlefieldMap(seed=29204){
  return m
 }
   const TERRAIN_COST = [1.0, 999, 0.85, 1.12, 1.75, 1.05];
+  const navWxCache=new WeakMap();
+  function navWx(map){
+    let c=navWxCache.get(map);
+    if(c?.zones!==map.weatherZones){c={zones:map.weatherZones,idx:new Int8Array(map.nav.length).fill(-1)};navWxCache.set(map,c);}
+    return c.idx;
+  }
+  const pathCostCache=new WeakMap();
+  function pathCost(map,opts){
+    const zones=map.weatherZones, signature=zones.map(z=>z.wx).join('|');
+    let c=pathCostCache.get(map);
+    if(c?.zones!==zones||c?.signature!==signature){c={zones,signature,sets:new Map()};pathCostCache.set(map,c);}
+    const key=(opts.preferForest?1:0)+'/'+(opts.avoidMud?1:0)+'/'+[...(opts.avoidWx||[])].sort().join(',');
+    let set=c.sets.get(key);if(set)return set;
+    const wx=opts.avoidWx?.size?navWx(map):null,weights=new Float32Array(map.nav.length),flags=new Uint8Array(map.nav.length);
+    const get=idx=>{
+      if(weights[idx])return weights[idx];
+      let t=map.nav[idx],v=TERRAIN_COST[t===1?0:t]||1,f=0;
+      if(opts.preferForest&&t===3)v*=.72;
+      if(opts.avoidMud&&t===4){v*=2.1;f|=1;}
+      if(wx){
+        if(wx[idx]<0){const z=weatherAtPoint(zones,(idx%map.cols+.5)*map.navCell,((idx/map.cols|0)+.5)*map.navCell);wx[idx]=Math.max(0,zones.indexOf(z));}
+        if(opts.avoidWx.has(zones[wx[idx]]?.wx)){v*=1.9;f|=2;}
+      }
+      flags[idx]=f;weights[idx]=v;return v;
+    };
+    set={get,flags};c.sets.set(key,set);return set;
+  }
+  // Integrate over actual nav-cell intersections. Each touched cell is charged
+  // once, regardless of segment length; zero-length/tangent points have zero cost.
+  function lineCost(map,x,y,X,Y,cost){
+    let dx=X-x,dy=Y-y,ds=Math.hypot(dx,dy);
+    if(ds<1e-8)return [0,0,0];
+    const cell=map.navCell,C=map.cols,R=map.rows,ix0=Math.floor((x+(dx<0?-1e-7:0))/cell),iy0=Math.floor((y+(dy<0?-1e-7:0))/cell),
+      sx=Math.sign(dx),sy=Math.sign(dy),stepX=dx?cell/Math.abs(dx):Infinity,stepY=dy?cell/Math.abs(dy):Infinity;
+    let ix=ix0,iy=iy0,tx=dx?((ix+(sx>0?1:0))*cell-x)/dx:Infinity,ty=dy?((iy+(sy>0?1:0))*cell-y)/dy:Infinity,t=0,total=0,mud=0,bad=0;
+    for(let guard=0;t<1&&guard<C+R+4;guard++){
+      const q=Math.min(1,tx,ty),d=Math.max(0,q-t)*ds,idx=clamp(iy,0,R-1)*C+clamp(ix,0,C-1),v=cost.get(idx),f=cost.flags[idx];
+      total+=v*d;if(f&1)mud+=d;if(f&2)bad+=d;t=q;
+      if(tx<=q+1e-9){ix+=sx;tx+=stepX;}if(ty<=q+1e-9){iy+=sy;ty+=stepY;}
+    }
+    return [total,mud,bad];
+  }
+  function similarCost(a,b){return a[0]<=b[0]*1.035+3&&a[1]<=b[1]+2&&a[2]<=b[2]+2;}
+  // Deterministic individual footpaths: small lateral displacement in broad open
+  // space, two segments still inside the same collision and tactical cost bounds.
+  function lanePath(map,sx,sy,pts,opts,cost){
+    if(!opts.lane||!pts.length)return pts;
+    const out=[];let x=sx,y=sy;
+    for(const p of pts){const dx=p.x-x,dy=p.y-y,L=Math.hypot(dx,dy);
+      if(L>170){const mx=x+dx*.5,my=y+dy*.5,shift=Math.min(64,L*.125)*opts.lane,
+        q={x:mx-dy/L*shift,y:my+dx/L*shift};
+        if(walkClear(map,x,y,q.x,q.y)&&walkClear(map,q.x,q.y,p.x,p.y)){
+          if(!cost)out.push(q);else{const a=lineCost(map,x,y,q.x,q.y,cost),b=lineCost(map,q.x,q.y,p.x,p.y,cost),c=lineCost(map,x,y,p.x,p.y,cost);if(similarCost(a.map((v,i)=>v+b[i]),c))out.push(q);}
+        }
+      }out.push(p);x=p.x;y=p.y;
+    }return out;
+  }
+
+  const heurTables=new Map(),routeCache=new WeakMap();
   function findPath(map, sx, sy, tx, ty, opts) {
     opts = opts || {};
     const C = map.cols, R = map.rows, N = C * R;
     const startPoint=freePoint(map,sx,sy),end=freePoint(map,tx,ty);
     if(!startPoint||!end)return [];
     tx=end.x;ty=end.y;
-    const resolve=(x,y,from)=>{const i=clamp(Math.floor(x/map.navCell),1,C-2),j=clamp(Math.floor(y/map.navCell),1,R-2);let best=null,bestD=Infinity;
-      for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){const ni=i+di,nj=j+dj;if(ni<1||nj<1||ni>=C-1||nj>=R-1||map.nav[nj*C+ni]===1)continue;const xx=(ni+.5)*map.navCell,yy=(nj+.5)*map.navCell,d=Math.hypot(xx-x,yy-y);if(d<bestD&&(!from||walkClear(map,x,y,xx,yy))){bestD=d;best=[ni,nj];}}
-      return best;};
-    if(walkClear(map,sx,sy,tx,ty)&&!opts.avoidMud&&!opts.preferForest&&!opts.avoidWx?.size)return [{x:tx,y:ty}];
+    const resolve=(x,y,from)=>{const i=clamp(Math.floor(x/map.navCell),1,C-2),j=clamp(Math.floor(y/map.navCell),1,R-2),arr=[];
+      for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){const ni=i+di,nj=j+dj;if(ni<1||nj<1||ni>=C-1||nj>=R-1||map.nav[nj*C+ni]===1)continue;const xx=(ni+.5)*map.navCell,yy=(nj+.5)*map.navCell;arr.push([ni,nj,xx,yy,Math.hypot(xx-x,yy-y)]);}
+      arr.sort((a,b)=>a[4]-b[4]);for(const a of arr)if(!from||walkClear(map,x,y,a[2],a[3]))return a;return null;};
+    const weighted=!!(opts.avoidMud||opts.preferForest||opts.avoidWx?.size),cost=weighted?pathCost(map,opts):null;
+    if(walkClear(map,sx,sy,tx,ty)){
+      const dc=cost&&lineCost(map,sx,sy,tx,ty,cost);
+      // When line has no strategic penalties and forest preference is off, A*
+      // is unnecessary on grass. Ford/weather penalties still trigger routing.
+      if(!weighted||(!opts.preferForest&&dc[1]===0&&dc[2]===0))return lanePath(map,sx,sy,[{x:tx,y:ty}],opts,cost);
+    }
     const si0=resolve(startPoint.x,startPoint.y,true),ti0=resolve(tx,ty,true);if(!si0||!ti0)return [];
     const [si,sj]=si0,[ti,tj]=ti0;
+    const start = sj * C + si, goal = tj * C + ti,cacheKey=start+'/'+goal+'/'+(opts.avoidMud?1:0)+'/'+(opts.preferForest?1:0)+'/'+[...(opts.avoidWx||[])].sort().join(',')+'/'+map.weatherZones.map(z=>z.wx).join(':');
+    let routes=routeCache.get(map);if(routes?.zones!==map.weatherZones){routes={zones:map.weatherZones,items:new Map()};routeCache.set(map,routes);}
+    let cached=routes.items.get(cacheKey),bestNode,pts;
+    if(cached){bestNode=cached.bestNode;pts=cached.pts.slice(cached.offset||0);}
+    else{
+    const hk=C+'/'+R;let ht=heurTables.get(hk);if(!ht){ht=new Float64Array(C*R);for(let y=0;y<R;y++)for(let x=0;x<C;x++)ht[y*C+x]=Math.hypot(x,y);heurTables.set(hk,ht);}
+    const H=(i,j)=>ht[Math.abs(tj-j)*C+Math.abs(ti-i)];
     const gScore = new Float32Array(N).fill(1e9);
     const parent = new Int32Array(N).fill(-1);
     const closed = new Uint8Array(N);
-    const start = sj * C + si, goal = tj * C + ti;
     gScore[start] = 0;
-    const heap = [[Math.hypot(ti - si, tj - sj), start]];
+    const heap = [[H(si,sj), start]];
     const push = (f, idx) => {
       heap.push([f, idx]);
       let k = heap.length - 1;
@@ -988,14 +1080,14 @@ function createGrandBattlefieldMap(seed=29204){
       return top;
     };
 
-    let it = 0, bestNode = start, bestH = Math.hypot(ti - si, tj - sj);
+    let it = 0, bestH = H(si,sj);bestNode=start;
     while (heap.length && it++ < N*3) {
       const [, cur] = pop();
       if (cur === goal) { bestNode = goal; break; }
       if (closed[cur]) continue;
       closed[cur] = 1;
       const ci = cur % C, cj = (cur / C) | 0;
-      const hCur = Math.hypot(ti - ci, tj - cj);
+      const hCur = H(ci,cj);
       if (hCur < bestH) { bestH = hCur; bestNode = cur; }
 
       for (let k=0;k<navDirections.length;k++) {
@@ -1010,34 +1102,44 @@ function createGrandBattlefieldMap(seed=29204){
           let stepCost = (di && dj ? 1.414 : 1.0) * TERRAIN_COST[terr];
           if (opts.preferForest && terr === 3) stepCost *= 0.72;
           if (opts.avoidMud && terr === 4) stepCost *= 2.1;
-          if (opts.avoidWx && opts.avoidWx.size) {
-            const wz = weatherAtPoint(map.weatherZones, (ni + 0.5) * map.navCell, (nj + 0.5) * map.navCell);
-            if (wz && opts.avoidWx.has(wz.wx)) stepCost *= 1.9;
-          }
+          if(opts.avoidWx?.size){cost.get(nIdx);if(cost.flags[nIdx]&2)stepCost*=1.9;}
           const ng = gScore[cur] + stepCost;
           if (ng < gScore[nIdx]) {
             gScore[nIdx] = ng;
             parent[nIdx] = cur;
-            push(ng + .70*Math.hypot(ti - ni, tj - nj), nIdx);
+            push(ng + .80*H(ni,nj), nIdx);
           }
       }
     }
 
-    const pts = [];
+    pts = [];
     for (let n = bestNode; n !== -1 && n !== start; n = parent[n]) {
       pts.push({ x: (n % C + 0.5) * map.navCell, y: (((n / C) | 0) + 0.5) * map.navCell });
     }
-    pts.reverse();
+    pts.reverse();const stored=pts.slice(),put=(key,offset)=>{if(routes.items.size>=2048)routes.items.delete(routes.items.keys().next().value);routes.items.set(key,{bestNode,pts:stored,offset});};
+    put(cacheKey,0);
+    
+    }
     const first={x:(si+.5)*map.navCell,y:(sj+.5)*map.navCell};
     if(Math.hypot(first.x-sx,first.y-sy)>3)pts.unshift(first);
     if(bestNode===goal&&walkClear(map,pts.at(-1)?.x??sx,pts.at(-1)?.y??sy,tx,ty))pts.push({x:tx,y:ty});
     // shortcut only if the entire path has body-radius clearance. Never walk directly
     // into an unreachable target when A* hits its search budget.
     const smooth=[];let x=sx,y=sy,k=0;
-    while(k<pts.length){let far=-1;
-      for(let q=Math.min(pts.length-1,k+((opts.avoidMud||opts.preferForest||opts.avoidWx?.size)?0:24));q>=k;q--)if(walkClear(map,x,y,pts[q].x,pts[q].y)){far=q;break;}
+    if(!routes.clearance)routes.clearance=new Map();
+    const safe=(x,y,X,Y)=>{
+      const c=map.navCell;if(x%c!==c/2||y%c!==c/2||X%c!==c/2||Y%c!==c/2)return walkClear(map,x,y,X,Y);
+      let a=Math.floor(y/c)*C+Math.floor(x/c),b=Math.floor(Y/c)*C+Math.floor(X/c),key=a*N+b,v=routes.clearance.get(key);
+      if(v===undefined){v=walkClear(map,x,y,X,Y);if(routes.clearance.size>=4096)routes.clearance.delete(routes.clearance.keys().next().value);routes.clearance.set(key,v);}return v;
+    };
+    while(k<pts.length){let far=-1,lim=Math.min(pts.length-1,k+24),cumul=null;
+      if(cost){cumul=[];let px=x,py=y,acc=[0,0,0];for(let q=k;q<=lim;q++){const v=lineCost(map,px,py,pts[q].x,pts[q].y,cost);acc=acc.map((a,i)=>a+v[i]);cumul.push(acc);px=pts[q].x;py=pts[q].y;}}
+      for(let q=lim;q>=k;q=q===k?k-1:Math.max(k,q-4)){
+        if(cost&&q>k&&!similarCost(lineCost(map,x,y,pts[q].x,pts[q].y,cost),cumul[q-k]))continue;
+        if(safe(x,y,pts[q].x,pts[q].y)){far=q;break;}
+      }
       if(far<k)break;smooth.push(pts[far]);x=pts[far].x;y=pts[far].y;k=far+1;
-    }return smooth;
+    }return lanePath(map,sx,sy,smooth,opts,cost);
   }
 
 return {propBlocked,gwPropHash,road6,createGrandBattlefieldMap,channel,bank,forestContains6,propsFootprints,buildPropIndex,waterBlocked,railBlocked6,pointBlocked,crossContains6,walkClear,zoneContains6,weatherAtPoint,freePoint,hasLOS,segIntersectsRect,terrainAt,navDirections,findPath,TERRAIN_COST};
@@ -1648,14 +1750,34 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
     }
 
     _setDest(u, tx, ty, allowPath, pathOpts) {
+      const ix=Number(String(u.id).split('_').pop())||0,lane=((ix%5)-2)/2;
+      if(!u.isNpc&&u.targetId&&['combat','attack','pressure','hunt_boss'].includes(u.intent)){
+        const tg=this._combatLookup(u.targetId);
+        if(tg&&!tg.dead&&Math.hypot(tg.x-tx,tg.y-ty)<1){
+          const w=TOWER_WX[u.wx]||TOWER_WX.clear,r=u.rng*(u.isRanged&&!u.isScout?w.rangeMul:1)*(u.isRanged&&u.onHighGround?1.22:1),
+           d=Math.hypot(tg.x-u.x,tg.y-u.y);
+          if(d<=r&&hasLOS(this.map,u.x,u.y,tg.x,tg.y)){u.tx=u.x;u.ty=u.y;u.path=null;u.pi=0;u.pathUntil=0;return false;}
+          if(d>r){const a=Math.atan2(u.y-tg.y,u.x-tg.x)+lane*.52,rad=Math.max(22,r*.75),
+              x=tg.x+Math.cos(a)*rad,y=tg.y+Math.sin(a)*rad;
+            if(!pointBlocked(this.map,x,y)&&hasLOS(this.map,x,y,tg.x,tg.y)){tx=x;ty=y;}}
+        }
+      }
       const dest=freePoint(this.map,clamp(tx,100,this.map.W-100),clamp(ty,100,this.map.H-100));
       if(!dest){u.mv=0;return false;}u.tx=dest.x;u.ty=dest.y;
-      const moved=Math.hypot(u.tx-(u._ptx??u.tx),u.ty-(u._pty??u.ty))>100;
-      if (allowPath && ((!u.path&&this.time>=(u.repathAt||0)) || this.time>=u.pathUntil || moved)) {
-        u.path = findPath(this.map, u.x, u.y, u.tx, u.ty, pathOpts);
+      if(Math.hypot(u.tx-u.x,u.ty-u.y)<2){u.path=null;u.pi=0;u.pathUntil=0;return false;}
+      const moved=Math.hypot(u.tx-(u._ptx??u.tx),u.ty-(u._pty??u.ty))>120,
+        mode=(pathOpts?.preferForest?1:0)+'/'+(pathOpts?.avoidMud?1:0)+'/'+[...(pathOpts?.avoidWx||[])].sort().join(','),
+        active=u.path?.length&&u.pi<u.path.length,
+        changed=(u._routeMode!==mode),
+        // Static geometry: continue a valid route rather than rerun A* on a timer.
+        // Moving targets/preferences get a bounded refresh; failed/blocked routes retry.
+        retry=!active&&(!u.path||this.time>=u.pathUntil),
+        replan=(moved||changed)&&this.time>=(u.repathAt||0);
+      if (allowPath && (retry || replan)) {
+        u.path = findPath(this.map, u.x, u.y, u.tx, u.ty, {...pathOpts,lane:u.isNpc?0:lane});
         u.pi = 0;
-        u._ptx = u.tx; u._pty = u.ty;
-        u.pathUntil=this.time+(u.path.length?4.0:0.65);u.repathAt=this.time+0.25;
+        u._ptx = u.tx; u._pty = u.ty;u._routeMode=mode;
+        u.pathUntil=this.time+(u.path.length?5.0:1.2);u.repathAt=this.time+0.65;
         return true;
       }
       return false;
@@ -2458,7 +2580,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
       if(this._tryUseItem7(u,visEnemies))return;
       if(u.cd<=0&&this._tryCastSkill(u,tg,allies,visEnemies))return;
 
-      if (tg && u.intent !== 'hide' && u.intent !== 'observe' && u.intent!=='recover_base'&&u.intent!=='recovering'&&u.intent !== 'retreat' && u.intent !== 'rout') {
+      if (tg && u.intent !== 'hide' && u.intent !== 'observe' && u.intent!=='recover_base'&&u.intent!=='recovering'&&u.intent !== 'retreat' && u.intent !== 'rout' && u.intent!=='kite_back') {
         const effRng = u.rng * (u.isRanged && !u.isScout ? w.rangeMul : 1) * (u.isRanged && u.onHighGround ? 1.22 : 1);
         const d = Math.hypot(tg.x - u.x, tg.y - u.y);
         if (d <= effRng && hasLOS(this.map, u.x, u.y, tg.x, tg.y)) {
@@ -2506,13 +2628,35 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
           (u.pi===u.path.length-1||walkClear(this.map,u.x,u.y,u.path[u.pi+1].x,u.path[u.pi+1].y)))u.pi++;
         if(u.pi<u.path.length){gx=u.path[u.pi].x;gy=u.path[u.pi].y;}else if(!walkClear(this.map,u.x,u.y,gx,gy)){u.path=null;u.pathUntil=0;u.mv=0;return;}
       }
-      if(!u.path?.length&&!walkClear(this.map,u.x,u.y,gx,gy)){u.mv=0;return;}
+      if(!u.path?.length){
+        if(Math.hypot(gx-u.x,gy-u.y)<=1){u.mv=0;return;}
+        if(u.path&&this.time<u.pathUntil&&Math.hypot(gx-(u._ptx??gx),gy-(u._pty??gy))<2){u.mv=0;return;}
+        if(!walkClear(this.map,u.x,u.y,gx,gy)){u.mv=0;return;}
+      }
       const dx = gx - u.x, dy = gy - u.y, dg = Math.hypot(dx, dy);
       if (dg > 1) {
         const terrMul = u.terr === 4 ? 0.58 : u.terr === 2 ? 1.12 : u.terr === 3 ? 0.90 : 1.0;
         const spd = this.rules.moveSpeed * (1+ax(u,'movespd')) * w.moveMul * terrMul * (u.slw > 0 ? 0.6 : 1) * (u.st < 25 ? 0.65 : 1) * (u.isScout ? 1.14 : u.isGuard ? 0.9 : 1);
         const step = Math.min(dg, spd * dt);
         let nx = u.x + (dx / dg) * step, ny = u.y + (dy / dg) * step;
+        if(dg>24){
+          const fx=dx/dg,fy=dy/dg;let sidestep=u._laneSteer||0;
+          if((u._laneTick??-100)+3<=this.tick||!Number.isFinite(u._laneAngle)||Math.abs(u._laneAngle-Math.atan2(fy,fx))>.32){
+           sidestep=0;u._laneTick=this.tick;u._laneAngle=Math.atan2(fy,fx);
+           for(const a of this.grid.query(u.x,u.y,54)){
+            if(a===u||a.dead||a.retreated||a.side!==u.side)continue;
+            const ax=a.x-u.x,ay=a.y-u.y,front=ax*fx+ay*fy,lat=-ax*fy+ay*fx;
+            if(front<=4||front>=51||Math.abs(lat)>=27)continue;
+            const sign=Math.abs(lat)<2?((Number(String(u.id).split('_').pop())||0)%2?1:-1):(-Math.sign(lat));
+            sidestep+=sign*(1-front/54)*(1-Math.abs(lat)/28);
+          }
+           sidestep=clamp(sidestep,-.60,.60);u._laneSteer=sidestep;
+          }
+          if(Math.abs(sidestep)>.025){
+            const l=Math.hypot(1,sidestep),sx=u.x+(fx-fy*sidestep)/l*step,sy=u.y+(fy+fx*sidestep)/l*step;
+            const ahead=Math.min(35,dg),lx=u.x+fx*ahead,ly=u.y+fy*ahead; if(walkClear(this.map,u.x,u.y,sx,sy)&&walkClear(this.map,sx,sy,lx,ly)){nx=sx;ny=sy;}
+          }
+        }
         if(!walkClear(this.map,u.x,u.y,nx,ny)){
           // A blocked movement invalidates the route instead of sliding repeatedly through a wall.
           u.mv=0;u.path=null;u.pathUntil=0;return;
@@ -2691,7 +2835,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
   }
 
   return {
-    VERSION: '2.92.05-choir',
+    VERSION: '2.92.06-choir',
     B95_BANDS, B95_GROWTH, STARM, DGST, ASPD, GUNS, SRK,
     TOWER_WX, ELK, elemAdvMul, TR_CBT, TRAIT_GRP, traitGroup,SKILL_CATALOG7,realSkillList7,demoSkills7,newBag7,statusList7,unpackStatus7,statusLabels7,nightFactor7,lightRadius7,itemVisual8,equipVisual8,VIS_SLOTS8,gunFamily7,
     GW_AURA8,auraVal8,auraDuration8,auraCooldown8,equippedAura8,COMMANDS, CMD_MAP, VALID_COMMANDS, CMD_SPEECH,

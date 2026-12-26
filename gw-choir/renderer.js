@@ -1,29 +1,37 @@
 // Paint only. All coordinates and blockers belong to ChoirGeo.
-window.ChoirArt=(()=>{
- const {ChoirGeo,ChoirAtlas}=window.GW_CORE;
- const geo=ChoirGeo,im=new Image(),origin=new URL('.',document.currentScript.src);
- im.src=new URL('assets/atlas.png',origin);const ready=typeof im.decode==='function'?im.decode():new Promise((resolve,reject)=>{if(im.complete&&im.naturalWidth)resolve();else{im.addEventListener('load',resolve,{once:true});im.addEventListener('error',reject,{once:true});}});ready.catch(()=>{});
- const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+globalThis.ChoirArt=(()=>{
+ const workerContext=typeof document==='undefined';
+ const {ChoirGeo,ChoirAtlas}=globalThis.GW_CORE;
+ const geo=ChoirGeo,origin=new URL('.',workerContext?self.location.href:document.currentScript.src);
+ let im=workerContext?null:new Image();
+ let ready;
+ if(workerContext){ready=fetch(new URL('assets/atlas.png',origin)).then(r=>{if(!r.ok)throw Error('atlas '+r.status);return r.blob()}).then(b=>createImageBitmap(b)).then(img=>{im=img});}
+ else {im.src=new URL('assets/atlas.png',origin);ready=typeof im.decode==='function'?im.decode():new Promise((resolve,reject)=>{if(im.complete&&im.naturalWidth)resolve();else{im.addEventListener('load',resolve,{once:true});im.addEventListener('error',reject,{once:true});}});}
+ ready.catch(()=>{});
+ const reduced=workerContext?{matches:false}:matchMedia('(prefers-reduced-motion:reduce)');
  const cache=new Map(),stride=480,S=2,N=stride/S;
- let scene,grid,mini;
+ let scene,grid,mini,terrainWorker=null,watchdog=null,token=0,building=false,readyCount=0,total=70,lastError='';
+ const propMeta=new WeakMap();
+ function clean(){clearTimeout(watchdog);watchdog=null;if(terrainWorker){terrainWorker.terminate();terrainWorker=null;}token++;for(const b of cache.values()){if(typeof b.close==='function')b.close();else{b.width=1;b.height=1;}}cache.clear();building=false;readyCount=0;lastError='';mini=null;}
+ function release(){clean();scene=null;grid=null;}
  function use(m){
  if(m===scene)return;
- scene=m;cache.clear();mini=null;grid=new Map();
+ clean();scene=m;grid=new Map();
  for(const p of m.props){const key=(p.x>>8)+32*(p.y>>8);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(p)}
  }
  function visibleProps6(x,y,X,Y){
  let arr=[];for(let j=Math.max(0,y>>8);j<=Y>>8;j++)for(let i=Math.max(0,x>>8);i<=X>>8;i++)for(let p of grid.get(i+j*32)||[])if(p.x>=x&&p.x<=X&&p.y>=y&&p.y<=Y)arr.push(p);return arr
  }
- const cv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+ const cv=(w,h)=>workerContext?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});
  function sprite(c,id,x,y,s,now=0){
  let a=ChoirAtlas[id],f=a.frames&&!reduced.matches?a.frames[(Math.floor(now/a.frameMs+x))%4]:null;
- if(im.naturalWidth)c.drawImage(im,f?f[0]:a.x,f?f[1]:a.y,a.w,a.h,Math.round(x-s*a.pivot[0]),Math.round(y-s*a.pivot[1]),Math.round(a.w*s),Math.round(a.h*s))
+ if(im&&(im.naturalWidth||im.width))c.drawImage(im,f?f[0]:a.x,f?f[1]:a.y,a.w,a.h,Math.round(x-s*a.pivot[0]),Math.round(y-s*a.pivot[1]),Math.round(a.w*s),Math.round(a.h*s))
  }
  function shadow(c,x,y,w,h){c.fillStyle='rgba(15,9,25,.34)';c.beginPath();c.ellipse(x+w*.16,y,w,h,0,0,Math.PI*2);c.fill()}
  function propDraw5(c,p,now,own){
  const {id,x,y,sc:s}=p,a=ChoirAtlas[id];if(a.layer==='low')return;
  c.save();c.imageSmoothingEnabled=false;
- for(let q of geo.propsFootprints(p))shadow(c,q.x,q.y,Math.max(12,q.rx*1.26),q.ry+5);
+ let footprint=propMeta.get(p);if(!footprint){footprint=geo.propsFootprints(p);propMeta.set(p,footprint);}for(let q of footprint)shadow(c,q.x,q.y,Math.max(12,q.rx*1.26),q.ry+5);
  if(own&&y>own.y&&y-own.y<a.h*s+50&&Math.abs(x-own.x)<a.w*s/2+14)c.globalAlpha=.46;
  sprite(c,id,x,y,s,now);
  if(a.light){let Y=y+(a.light[1]-a.pivot[1])*s,r=s*26;let g=c.createRadialGradient(x,Y,1,x,Y,r);g.addColorStop(0,'#ffda7199');g.addColorStop(.3,'#ff893649');g.addColorStop(1,'#f8741800');c.fillStyle=g;c.fillRect(x-r,Y-r,2*r,2*r)}
@@ -84,11 +92,11 @@ window.ChoirArt=(()=>{
  if(!b.raised)c.restore()
  }
  for(let p of visibleProps6(X-60,Y-50,X+540,Y+540))if(ChoirAtlas[p.id].layer==='low')sprite(c,p.id,p.x,p.y,p.sc);
- if(cache.size>=42)cache.delete(cache.keys().next().value);cache.set(key,g);return g
+ cache.set(key,g);return g
  }
  function drawArt4(c,m,x,y,X,Y){
  use(m);c.save();c.imageSmoothingEnabled=false;c.fillStyle='#131421';c.fillRect(x,y,X-x,Y-y);
- c.beginPath();c.rect(0,0,m.W,m.H);c.clip();for(let j=Math.max(0,Math.floor(y/stride));j<=Math.min(6,Y/stride);j++)for(let i=Math.max(0,Math.floor(x/stride));i<=Math.min(9,X/stride);i++)c.drawImage(chunk(m,i,j),i*stride,j*stride,stride,stride);
+ c.beginPath();c.rect(0,0,m.W,m.H);c.clip();for(let j=Math.max(0,Math.floor(y/stride));j<=Math.min(6,Y/stride);j++)for(let i=Math.max(0,Math.floor(x/stride));i<=Math.min(9,X/stride);i++){const tile=cache.get(i+16*j);if(tile)c.drawImage(tile,i*stride,j*stride,stride,stride);}
  c.restore()
  }
  function water5(c,m,now,x,y,X,Y){
@@ -113,7 +121,59 @@ window.ChoirArt=(()=>{
  for(let b of m.walls){a.fillStyle='#130e18';a.fillRect(b.x,b.y-20,b.w,60)}
  }c.drawImage(mini,x,y,w,h)
  }
- im.addEventListener('load',()=>cache.clear());
+ // Bake the exact original 240 × 240 terrain tiles once per map, never during battle rendering.
+ // OffscreenCanvas workers isolate expensive pixels/noise from input and hero animation.
+ const jobs=()=>Array.from({length:70},(_,k)=>[k%10,Math.floor(k/10)]);
+ function prepare(m){
+   use(m);
+   if(workerContext||building||readyCount===total||lastError)return;
+   building=true;const id=token;let fallingBack=false;
+   function fallback(){
+     if(id!==token||fallingBack)return;fallingBack=true;clearTimeout(watchdog);watchdog=null;
+     if(terrainWorker){terrainWorker.terminate();terrainWorker=null;}
+     const remaining=jobs().filter(([i,j])=>!cache.has(i+16*j));let k=0;
+     function step(){
+       if(id!==token)return;
+       if(k>=remaining.length){building=false;return;}
+       try{const [i,j]=remaining[k++];chunk(m,i,j);readyCount=cache.size;setTimeout(step,0);}
+       catch(e){lastError=String(e?.message||e);building=false;}
+     }
+     setTimeout(step,0);
+   }
+   ready.then(()=>{
+     if(id!==token)return;
+     if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined'){fallback();return;}
+     try{
+       terrainWorker=new Worker(new URL('terrain-worker.js?v=29206',origin));
+       const resetWatchdog=()=>{clearTimeout(watchdog);watchdog=setTimeout(fallback,20000)};resetWatchdog();
+       terrainWorker.onmessage=({data:d})=>{
+         if(id!==token){d.tile?.close?.();return;}
+         if(d.error){fallback();return;}
+         if(d.tile){
+           resetWatchdog();if(cache.has(d.key))d.tile.close?.();else cache.set(d.key,d.tile);
+           readyCount=cache.size;
+           if(readyCount===total){clearTimeout(watchdog);watchdog=null;building=false;terrainWorker?.terminate();terrainWorker=null;}
+         }
+       };
+       terrainWorker.onerror=()=>fallback();
+       const snapshot={};for(const key of ['W','H','props','roads','forests','highGrounds','objectives','bases','crossings','walls','weatherZones'])snapshot[key]=m[key];
+       terrainWorker.postMessage({map:snapshot});
+     }catch(e){fallback();}
+   }).catch(e=>{if(id===token){lastError=String(e?.message||e);building=false}});
+ }
+ function prepared(m){prepare(m);return readyCount===total;}
+ function progress(){return {done:readyCount,total,error:lastError};}
+ if(workerContext){
+   self.onmessage=async({data})=>{try{
+     await ready;const m=data.map;use(m);
+     for(const [i,j] of jobs()){
+       const tile=chunk(m,i,j).transferToImageBitmap();
+       cache.delete(i+16*j);
+       self.postMessage({key:i+16*j,tile},[tile]);
+     }
+   }catch(e){self.postMessage({error:String(e?.message||e)});}};
+ }
+
  function torchlight(c,scene,w,h,z,cam,alpha){
  c.save();c.translate(w/2,h/2);c.scale(z,z);c.translate(-cam.x,-cam.y);c.globalAlpha=Math.min(.85,alpha*1.6);
  for(let {p} of scene){if(!p)continue;const a=ChoirAtlas[p.id];if(!a.light)continue;
@@ -121,5 +181,5 @@ window.ChoirArt=(()=>{
  let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fff7b9');g.addColorStop(.2,'#ff952f6a');g.addColorStop(1,'#ff612200');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
  c.restore()
  }
- return {torchlight,drawArt4,water5,propDraw5,wall5,visibleProps6,sprite,minimap,boundaries,ready,image:im,cacheSize:()=>cache.size}
+ return {torchlight,drawArt4,water5,propDraw5,wall5,visibleProps6,sprite,minimap,boundaries,ready,image:im,prepare,prepared,progress,release,cacheSize:()=>cache.size}
 })();

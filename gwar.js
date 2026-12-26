@@ -430,7 +430,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
     if (!matchId) return toast('ไม่พบรหัสแมตช์');
     try{await ChoirArt.ready;}catch(e){return toast('โหลดภาพสมรภูมิไม่สำเร็จ กรุณารีเฟรช');}
     ST.mode = 'live'; ST._npcNotice7=null;ST._npcNoticeUntil7=0;ST._npcViews7=new Map(); ST.fxSeen=new Set();ST.cam.life=null; ST.renderUnits=[];ST.lastReport=null; ST.myUid=getNet().uid; ST.liveVisual.clear(); ST.heroCache.clear(); ST.cam.z=1.35; ST.cam.follow=true;
-    ST.sim = null;ST.liveMap=null;
+    stopSandboxWorker6();ST.sim = null;ST.liveMap=null;
     ST.liveUnits.clear();
     ST.zfx.length = 0; ST.slashFx.length = 0; ST.fcts.length = 0;
     ST.connState = 'reconnecting';
@@ -448,7 +448,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
       }
       if(stRes.data.keyframe?.mapSchema!=='choir-1'){closeFullscreenBattle();return toast('เวอร์ชันสนามไม่ตรงกัน กรุณารีเฟรช');}
       ST.mySide = stRes.data.side || 'west';
-      ST.liveMap = createGrandBattlefieldMap(stRes.data.map?.seed||20261224);
+      ST.liveSeed=stRes.data.map?.seed||20261224;ST.liveMap = createGrandBattlefieldMap(ST.liveSeed);
       if (stRes.data.map && stRes.data.map.weatherZones) ST.liveMap.weatherZones = stRes.data.map.weatherZones;
       applyDeltaPacket(stRes.data.keyframe);
     }
@@ -474,7 +474,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
           if (msg.type === 'gw_joined') {
             if(msg.keyframe?.mapSchema!=='choir-1'){closeFullscreenBattle();return toast('เวอร์ชันสนามไม่ตรงกัน กรุณารีเฟรช');}
             ST.mySide = msg.side || ST.mySide;
-            if(msg.map){ST.liveMap=createGrandBattlefieldMap(msg.map.seed||20261224);if(msg.map.weatherZones)ST.liveMap.weatherZones=msg.map.weatherZones;}
+            if(msg.map){const seed=msg.map.seed||20261224;if(!ST.liveMap||ST.liveSeed!==seed){ST.liveSeed=seed;ST.liveMap=createGrandBattlefieldMap(seed);}if(msg.map.weatherZones)ST.liveMap.weatherZones=msg.map.weatherZones;}
             applyDeltaPacket(msg.keyframe);
           }else if(msg.type==='gw_err'){toast('สมรภูมิ: '+(msg.error||'unknown'));closeFullscreenBattle();} else if (msg.type === 'gw_keyframe' || msg.type === 'gw_delta') {
             applyDeltaPacket(msg);
@@ -537,9 +537,48 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
   }
 
   // ---------- 5. DEV & Preview Local 20v20 Sandbox (Uses Real Player Hero + 39 Authoritative B95 Heroes) ----------
+  // DEV-only simulation worker; normal multiplayer remains server-authoritative.
+  let sandboxHandle6=null;
+  function stopSandboxWorker6(){const h=sandboxHandle6;sandboxHandle6=null;if(!h)return;h.worker.terminate();for(const resolve of h.pending.values())resolve({ok:false,error:'sandbox_closed'});h.pending.clear();}
+  function sandboxWorker6(opts,side,onFinish){
+    if(typeof Worker==='undefined')return Promise.reject(Error('worker unavailable'));
+    stopSandboxWorker6();
+    return new Promise((resolve,reject)=>{
+      let worker;try{worker=new Worker('gw-choir/sandbox-worker.js?v=29206');}catch(e){reject(e);return;}
+      const h={worker,pending:new Map(),seq:0,mirror:null,started:false};sandboxHandle6=h;
+      const timeout=setTimeout(()=>{if(!h.mirror){if(sandboxHandle6===h)stopSandboxWorker6();reject(Error('worker init timeout'));}},20000);
+      function fail(e){clearTimeout(timeout);if(sandboxHandle6!==h)return;stopSandboxWorker6();if(!h.mirror)reject(e);else{closeFullscreenBattle();toast('สมรภูมิจำลองขัดข้อง กรุณาเปิดใหม่');}}
+      const rpc=(type,args)=>new Promise(done=>{if(sandboxHandle6!==h)return done({ok:false,error:'sandbox_closed'});const id=++h.seq;h.pending.set(id,done);worker.postMessage({type,args,id});});
+      function apply(p){
+        let m=h.mirror;if(!m)return;
+        const map=m.map,previous=new Map(m.units.map(u=>[u.id,u]));
+        // Immutable registered equipment/appearance references remain stable for the native render cache.
+        if(p.units)for(const u of p.units){const old=previous.get(u.id);if(old)for(const k of ['eqv8','look','weaponVisual','arm','hlm'])if(!(k in u))u[k]=old[k];}
+        for(const k of ['time','phase','rules','prepLeft','battleLeft','score','units','fow','traps7','npcNotice','events'])if(k in p)m[k]=p[k];
+        m.npcWire=p.npcs||[];
+        for(const a of p.objectives||[]){const o=map.objectives.find(x=>x.id===a.id);if(o){o.owner=a.owner;o.cap=a.cap}}
+        if(p.vfx?.length&&ST.sim===m)consumeVfxList(p.vfx);
+      }
+      worker.onerror=e=>fail(Error(e.message||'sandbox worker error'));
+      worker.onmessage=({data:d})=>{
+        if(sandboxHandle6!==h)return;
+        if(d.type==='ready'){
+          clearTimeout(timeout);const p=d.state;h.mirror={map:p.map,units:[],npcWire:[],worker6:true,
+            _npcWire(){return this.npcWire;},issueCommand(...args){return rpc('command',args)},setPrepDeploy(...args){return rpc('deploy',args)}};
+          apply(p);resolve(h.mirror);
+        }else if(d.type==='state')apply(d.state);
+        else if(d.type==='reply'){const done=h.pending.get(d.id);if(done){h.pending.delete(d.id);done(d.result);}}
+        else if(d.type==='finished')onFinish(d.report);
+        else if(d.type==='error')fail(Error(d.error));
+      };
+      worker.postMessage({type:'init',opts,side});
+    });
+  }
   async function startSandbox(startLive) {
     try{await ChoirArt.ready;}catch(e){return toast('โหลดภาพสมรภูมิไม่สำเร็จ กรุณารีเฟรช');}
     if(!isDev())return toast('โหมดทดสอบสำหรับ DEV เท่านั้น');
+    if(ST.sandboxStarting6||ST.mode==='sandbox')return;ST.sandboxStarting6=true;
+    try{
     const save = getSave() || { h: [] };
     const myHero = (save.h || []).find(h => h && !h.dead && (ST.selHeroId ? h.id === ST.selHeroId : true)) || (save.h || []).find(h => h && !h.dead);
     const wps = ['sword','shield','axe','dagger','bow','gun','staff','tome','scepter','spear','hammer','fist','whip','scythe'];
@@ -584,7 +623,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
     ST.mode = 'sandbox'; ST._npcNotice7=null;ST._npcNoticeUntil7=0;ST._npcViews7=new Map(); ST.fxSeen=new Set();ST.cam.life=null;ST.renderUnits=[];ST.liveVisual.clear();ST.cmdOpen=!!startLive; ST.cam.z=1.35; ST.cam.follow=true; ST.simAccum=0; ST.lastReport=null;
     ST.connState = 'connected';
     ST.zfx.length = 0; ST.slashFx.length = 0; ST.fcts.length = 0; ST.heroCache.clear();
-    ST.sim = new GrandBattlefieldSim({
+    const opts={
       matchId: 'sandbox_' + Date.now().toString(36),
       seasonId: 'sandbox',
       mapSeed: Math.floor(Math.random() * 1e8) + 1,
@@ -592,16 +631,19 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
       eastName: 'กองทัพทมิฬตะวันออก',
       westRoster, eastRoster,
       rules: { prepDurationSec: startLive ? 0 : ST.sandboxPrep, battleDurationSec: ST.sandboxBattle, scoreToWin:12000, moveSpeed:42, respawnEnabled:true, respawnSec:15, casualtyPolicy:'KO_NON_PERMADEATH' },
-      startLive: !!startLive,
-      onFinish: (rep) => {
+      startLive: !!startLive
+    };
+    const onFinish=(rep) => {
         ST.lastReport = rep;
         toast(`🏁 จบการจำลอง! ฝ่ายชนะ: ${rep.winnerSide === 'west' ? rep.guildNames.west : rep.winnerSide === 'east' ? rep.guildNames.east : 'เสมอ'}`);
         setTimeout(() => { closeFullscreenBattle(); ST.tab = 'report'; rerenderGuildUI(); }, 1800);
-      }
-    });
+    };
+    try{ST.sim=await sandboxWorker6(opts,ST.mySide,onFinish);}
+    catch(e){ST.sim=new GrandBattlefieldSim({...opts,onFinish});}
     const myU = ST.sim.units.find(u => u.uid === myUid);
     if (myU) { ST.cam.x = myU.x; ST.cam.y = myU.y; ST.cam.follow = true; }
     openFullscreenBattle();
+    }catch(e){stopSandboxWorker6();ST.mode='idle';ST.sim=null;toast('เปิดสนามทดสอบไม่สำเร็จ กรุณาลองใหม่');console.warn('[GW sandbox]',e);}finally{ST.sandboxStarting6=false;}
   }
 
   // ---------- 6. Master Command Dispatch (Live API or Sandbox Sim) ----------
@@ -617,7 +659,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
   async function activateAura8(){
     if(ST.auraPending8)return;const me=getMyHeroUnit(),info=auraInfo8(me);if(!info||me.dead||info.t||info.cd)return;
     ST.auraPending8=true;updateTopbarDom();try{
-      let res;if(ST.mode==='sandbox')res=ST.sim.issueCommand(ST.myUid,ST.mySide,'activate_aura',null);
+      let res;if(ST.mode==='sandbox')res=await ST.sim.issueCommand(ST.myUid,ST.mySide,'activate_aura',null);
       else if(ST.mode==='live'&&ST.status?.match)res=(await api('/gw/command','POST',{matchId:ST.status.match.matchId,commandId:'activate_aura'})).data;
       if(res?.ok){if(ST.mode==='live'){me.auraAct8=info.a.t;me.auraLeft8=res.duration;me.auraCd8=res.duration+res.cooldown;}ST.alertMsg='';}
       else if(res)toast(({aura_live_only:'ใช้ได้ตอนเริ่มศึก',aura_cooldown:'ออร่ากำลังคูลดาวน์',aura_not_equipped:'ไม่ได้สวมออร่า',hero_unavailable:'ฮีโร่ยังล้มอยู่'})[res.error]||'ใช้ออร่าไม่ได้');
@@ -635,7 +677,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
         ? { allyId: ST.cmdTargetAlly }
         : null;
     if (ST.mode === 'sandbox' && ST.sim) {
-      const res = ST.sim.issueCommand(ST.myUid, ST.mySide, cmdId, target);
+      if(ST.cmdPending8)return;ST.cmdPending8=true;let res;try{res=await ST.sim.issueCommand(ST.myUid, ST.mySide, cmdId, target);}finally{ST.cmdPending8=false;}
       if (!res.ok) return toast('สั่งการไม่ได้: ' + res.error);
       ST.cmdCooldownUntil = now + 4000;
       ST.lastCmdFeedback = res;
@@ -670,6 +712,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
       <div class="gw-topbar" id="gw-topbar"></div>
       <div class="gw-stage" id="gw-stage">
         <canvas class="gw-canvas" id="gw-canvas"></canvas>
+        <div id="gw-map-loading" role="status" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#14101b;color:#ebd2a0;font-weight:bold;font-size:14px;z-index:8;pointer-events:none">กำลังเตรียมสมรภูมิ…</div>
         <div class="gw-feed" id="gw-feed"></div>
         <div class="gw-alert" id="gw-alert" style="display:none"></div>
         <div class="gw-hud-tr" id="gw-hud-tr"></div>
@@ -707,7 +750,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
   function closeFullscreenBattle() {
     if (ST.raf) { cancelAnimationFrame(ST.raf); ST.raf = 0; }
     if (ST.ws) { try { ST.ws.close(); } catch (_) {} ST.ws = null; }
-    ST.mode = 'idle';
+    ST.mode = 'idle';stopSandboxWorker6();ChoirArt.release();ST._npcWireCache7=null;
     const root = document.getElementById('gw-fullscreen-root');
     if (root) root.remove();ST.pointers.clear();ST.drag=null;ST.pinch=null;ST.canvas=null;ST.ctx=null;
   }
@@ -752,8 +795,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
       const b = map.bases[ST.mySide];
       if (phase === 'prep' && wpt.x >= b.x && wpt.x <= b.x + b.w && wpt.y >= b.y && wpt.y <= b.y + b.h) {
         if (ST.mode === 'sandbox' && ST.sim) {
-          const r=ST.sim.setPrepDeploy(ST.myUid, ST.mySide, wpt.x, wpt.y);
-          toast(r.ok?'📍 ปรับจุดวางทัพก่อนเริ่มศึกแล้ว':'วางทัพไม่ได้: '+r.error);
+          Promise.resolve(ST.sim.setPrepDeploy(ST.myUid, ST.mySide, wpt.x, wpt.y)).then(r=>toast(r.ok?'📍 ปรับจุดวางทัพก่อนเริ่มศึกแล้ว':'วางทัพไม่ได้: '+r.error));
         } else if (ST.mode === 'live' && ST.status && ST.status.match) {
           api('/gw/deploy-pos', 'POST', { matchId: ST.status.match.matchId, x: wpt.x, y: wpt.y }).then(r => { if (r.data.ok) toast('📍 ปรับจุดวางทัพแล้ว'); });
         }
@@ -818,21 +860,25 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
       el.children[1].textContent=w.ic+' '+w.name+(effects.length&&area.wx!=='clear'?' · '+(effects.find(e=>e.startsWith('ความเร็ว'))||effects[0]):'');
       el.children[0].title=area.name+' · '+area.terrain;
       el.children[1].title=w.name+' · '+effects.join(' · ');
-      el.dataset.region=key;el.classList.remove('gw-enter');void el.offsetWidth;el.classList.add('gw-enter');
+      delete el.dataset.gwWxLabel;el.dataset.region=key;el.classList.remove('gw-enter');void el.offsetWidth;el.classList.add('gw-enter');
     }else if(ST.areaCurrent&&now>=ST.areaUntil&&el.classList.contains('gw-enter')){
       el.children[0].textContent='📍 '+ST.areaCurrent.area.name;el.classList.remove('gw-enter');
     }
-    if(ST.areaCurrent?.area?.wx==='clear')el.children[1].textContent=(matchLight7().alpha>.30?'🌙':'☀️')+' '+TOWER_WX.clear.name;
+    if(ST.areaCurrent?.area?.wx==='clear'){const label=(matchLight7().alpha>.30?'🌙':'☀️')+' '+TOWER_WX.clear.name;if(el.dataset.gwWxLabel!==label){el.dataset.gwWxLabel=label;el.children[1].textContent=label;}}else delete el.dataset.gwWxLabel;
   }
   let uiRefreshTick = 0;
   function loop(now) {
     const realDt=Math.max(0,Math.min(.20,(now-ST.lastT)/1000));
     const dt = Math.min(.05,realDt);
     ST.lastT = now;
-    if (dt > 0.001) ST.fpsSmooth = ST.fpsSmooth * 0.9 + (1 / dt) * 0.1;
+    if (realDt > 0.001) ST.fpsSmooth = ST.fpsSmooth * 0.9 + (1 / realDt) * 0.1;
+    const map=getActiveMap(),loading=document.getElementById('gw-map-loading');
+    if(!map||!ChoirArt.prepared(map)){if(loading){const p=ChoirArt.progress();const label=p.error?'โหลดสนามไม่สำเร็จ · ออกจากสนามแล้วลองใหม่':map?'กำลังเตรียมสมรภูมิ… '+p.done+'/'+p.total:'กำลังเชื่อมต่อสมรภูมิ…';if(loading.textContent!==label)loading.textContent=label;loading.style.display='flex';}ST.raf=requestAnimationFrame(loop);return;}
+    if(loading&&loading.style.display!=='none')loading.style.display='none';
 
-    if (ST.mode === 'sandbox' && ST.sim && ST.sim.phase !== 'finished') {
-      ST.simAccum=Math.min(.25,ST.simAccum+realDt);while(ST.simAccum>=.05){ST.sim.step(.05);consumeVfxList(ST.sim.vfxQueue);ST.simAccum-=.05;}
+    if(ST.mode==='sandbox'&&ST.sim?.worker6&&sandboxHandle6&&!sandboxHandle6.started){sandboxHandle6.started=true;sandboxHandle6.worker.postMessage({type:'start'});}
+    if (ST.mode === 'sandbox' && ST.sim && !ST.sim.worker6 && ST.sim.phase !== 'finished') {
+      ST.simAccum=Math.min(.25,ST.simAccum+realDt);const simStart=performance.now();for(let n=0;ST.simAccum>=.05&&n<2;n++){ST.sim.step(.05);consumeVfxList(ST.sim.vfxQueue);ST.simAccum-=.05;if(performance.now()-simStart>12)break;}
     }else if(ST.mode==='live')for(const u of ST.liveUnits.values()){u.at=Math.max(0,(u.at||0)-dt);u.hit=Math.max(0,(u.hit||0)-dt);}
 
     ST.renderUnits=smoothUnits5(now,dt);
@@ -873,7 +919,7 @@ const fogT=s=>tex('fog'+s,192,(x,y)=>{const n=fbm(x/32,y/32,s,6),d=Math.max(0,Ma
   return [168+j,174+j,188+j,a]});
 // ---------- สถานะ (ชุดเดียวทั้งจอ) ----------
 const S={k:'',io:-1,W:0,H:0,p:[],sp:[],fl:0,nb:3,bolt:null,dbl:0,hit:null};
-let oc=null,g=null,lt=0,mask6=null,maskKey6='';
+let oc=null,g=null,lt=0,mask6=null,maskKey6='',lastPaint6=-Infinity,weatherSize6='';
 function reset(k,io,W,H){S.k=k;S.io=io;S.W=W;S.H=H;S.p=[];S.sp=[];S.fl=0;S.nb=rnd(2,5);S.bolt=null;S.hit=null}
 // ค่าฝน: n = หยดต่อพื้นที่ · v = ความเร็วตก (พิกเซล/วิ) · sl = ความเอียงตามลม · l = ความยาวเส้น
 const RAIN={rain:{d:1/700,v:270,sl:.22,l:7,c:['#5f6d8c','#aebfe0'],veil:.13},storm:{d:1/480,v:400,sl:.5,l:10,c:['#56648a','#c4d2f2'],veil:.2}};
@@ -927,6 +973,9 @@ return function(c,vx,vy,vw,vh,now,R,inf){
  const io=inf&&INDOOR[inf.map]?1:0,W=Math.max(120,Math.min(800,Math.round(vw/1.8))),H=Math.max(80,Math.min(1800,Math.round(W*vh/vw)));
  if(!oc){oc=document.createElement('canvas');g=oc.getContext('2d')}if(oc.width!==W||oc.height!==H){oc.width=W;oc.height=H}
  if(S.k!==k||S.io!==io)reset(k,io,W,H);else if(S.W!==W||S.H!==H){if(S.W>0&&S.H>0){const sx=W/S.W,sy=H/S.H;for(let j=0;j<S.p.length;j++){const p=S.p[j];p.x*=sx;p.y*=sy;if(p.ty!=null)p.ty*=sy;if(p.y0!=null)p.y0*=sy}for(let j=0;j<S.sp.length;j++){S.sp[j].x=Math.round(S.sp[j].x*sx);S.sp[j].y=Math.round(S.sp[j].y*sy)}}S.W=W;S.H=H}
+ const frameKey=k+'|'+io+'|'+W+'|'+H+'|'+vx+'|'+vy+'|'+vw+'|'+vh;
+ const redraw=frameKey!==weatherSize6||now-lastPaint6>=1000/30;
+ if(redraw){weatherSize6=frameKey;lastPaint6=now;
  const dt=Math.min(.05,Math.max(0,(now-(lt||now))/1000))||1/60;lt=now;
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
  try{
@@ -944,6 +993,7 @@ return function(c,vx,vy,vw,vh,now,R,inf){
      for(const [scale,alpha] of [[1,.25],[.982,.30],[.963,.40],[.94,.66],[.91,1]]){mc.fillStyle='rgba(255,255,255,'+alpha+')';mc.beginPath();ps.forEach((p,i)=>{const x=cx+(p[0]-cx)*scale,y=cy+(p[1]-cy)*scale;i?mc.lineTo(x,y):mc.moveTo(x,y);});mc.closePath();mc.fill();}
    }
    g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(mask6,0,0);g.globalCompositeOperation='source-over';
+ }
  }
  const sm=c.imageSmoothingEnabled,al=c.globalAlpha;c.imageSmoothingEnabled=false;c.globalAlpha=al*(k==='fog'?.72:k==='storm'?.78:.9);c.drawImage(oc,0,0,W,H,vx,vy,vw,vh);c.globalAlpha=al;c.imageSmoothingEnabled=sm;return true};
 
@@ -983,7 +1033,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
   }
 
   function npcVisual7(now,dt){
-    const src=ST.mode==='sandbox'&&ST.sim?ST.sim._npcWire(ST.mySide):(ST.liveMeta?.npcs||[]);
+    let src=ST.liveMeta?.npcs||[];if(ST.mode==='sandbox'&&ST.sim){let p=ST._npcWireCache7;if(!p||p.sim!==ST.sim||p.time!==ST.sim.time||p.side!==ST.mySide){p={sim:ST.sim,time:ST.sim.time,side:ST.mySide,src:ST.sim._npcWire(ST.mySide)};ST._npcWireCache7=p;}src=p.src;}
     ST._npcViews7??=new Map();const seen=new Set(),out=[];
     for(const n of src){
       seen.add(n.id);let v=ST._npcViews7.get(n.id);
@@ -1328,9 +1378,11 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     const speakers=visUnits.filter(u=>!u.dead&&!u.retreated&&u.x>=vx0&&u.x<=vx1&&u.y>=vy0&&u.y<=vy1&&(ST.mode==='sandbox'?u.speech&&ST.sim.time<u.speechUntil:u.spch)).sort((a,b)=>(b.uid===ST.myUid?1:0)-(a.uid===ST.myUid?1:0)||Math.hypot(a.x-ST.cam.x,a.y-ST.cam.y)-Math.hypot(b.x-ST.cam.x,b.y-ST.cam.y)).slice(0,3);
     for(const u of speakers)bubble5(c,u.x,u.y-68-10*Math.ceil(activeStatuses7(u).length/6),ST.mode==='sandbox'?u.speech:u.spch,10,u.side===ST.mySide);
     // 5. Projectiles & Real Tower/Arena VFX (SKX.drawZ + Weapon-specific combat + FCT)
+    const fxOff=(x,y,tx=x,ty=y,pad=400)=>[x,y,tx,ty].every(Number.isFinite)&&(Math.max(x,tx)+pad<vx0||Math.min(x,tx)-pad>vx1||Math.max(y,ty)+pad<vy0||Math.min(y,ty)-pad>vy1);
     for (let i = ST.slashFx.length - 1; i >= 0; i--) {
       const f = ST.slashFx[i]; f.t += dt;
       if (f.t >= f.life) { ST.slashFx.splice(i, 1); continue; }
+      if(fxOff(f.x,f.y,f.tx??f.x,f.ty??f.y))continue;
       const p = f.t / f.life;
       c.save(); c.globalAlpha = 1 - p;
       if(f.kind==='slash'){impact5(c,f,p);}
@@ -1344,6 +1396,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     for (let i = ST.zfx.length - 1; i >= 0; i--) {
       const f = ST.zfx[i]; f.Z.t += dt; f.life -= dt;
       if (f.life <= 0) { ST.zfx.splice(i, 1); continue; }
+      if(fxOff(f.Z.sx,f.Z.sy,f.Z.tx??f.Z.x,f.Z.ty??f.Z.y,Math.max(400,(f.Z.range||0)+120)))continue;
       if (f.Z.fk && G.SKX && typeof G.SKX.drawZ === 'function' && G.SKX.V && G.SKX.V[f.Z.fk]) {
         try { c.save(); G.SKX.drawZ(c, f.Z, 0.95); c.restore(); continue; } catch (_) {}
       }
@@ -1356,6 +1409,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     for (let i = ST.fcts.length - 1; i >= 0; i--) {
       const f = ST.fcts[i]; f.t += dt;
       if (f.t >= f.life) { ST.fcts.splice(i, 1); continue; }
+      if(fxOff(f.x,f.y,f.x,f.y,120))continue;
       const p = f.t / f.life;
       c.save();c.globalAlpha=1-p;
       if(G.FCT?.on&&typeof G.FCT.draw==='function'){try{if(G.FCT.draw(c,{x:f.x,y:f.y,text:f.txt,col:f.col,p,size:f.crit?12:f.sk?10:10.5,rise:f.sk?18:28,sk:!!f.sk,crit:!!f.crit,big:!!f.crit,kind:f.kind||(f.crit?'crit':f.sk?'sk':'dmg')})){c.restore();continue;}}catch(e){}}
@@ -1748,7 +1802,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
 
   // Export Public API (compatible with both window.GWAR.renderGuildTab() and window.GW)
   const GW_API = {
-    VERSION: '2.92.05-choir',
+    VERSION: '2.92.06-choir',
     renderView,
     renderGuildTab: renderView,
     reload: loadStatus,
