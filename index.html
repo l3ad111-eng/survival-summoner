@@ -138,7 +138,7 @@ function ellipsis(t){const a=graphemes(t);a.pop();return a.join('')+'…'}
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis});
 });
 
-</script><meta name="game-ver" content="2.92.08"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29208")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.09"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29209")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -1389,6 +1389,23 @@ body .altar-ui .alt-screen .alt-panel.card{background:linear-gradient(145deg,#25
 @media(hover:hover){#kitchen #k11seg.k11-tabs .k11-tab:hover:not([aria-pressed="true"]){border-color:#e2b989!important;filter:brightness(1.12)}}
 @media(max-width:620px){#kitchen #k11seg.k11-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#kitchen #k11seg.k11-tabs .k11-tab{transition:none!important;transform:none!important}}
+</style>
+<style id="ss-col-claim-29209">
+/* SS-COL-CLAIM-29209: scoped collection-only pixel reward cards. */
+#sheet .cbg .cbc.cbr-pending8{background:linear-gradient(160deg,#30253a,#161421);box-shadow:inset 0 0 0 1px #ae84ba44,0 2px 4px #0c0a15}
+#sheet .cbg .cbc.cbr-pending8 :is(.cbi,canvas,.cbn){filter:brightness(.76)}
+#sheet .cbg .cbc.cbr-pending8 .cbg2{opacity:.85}
+#sheet .cbg .cbr-claim8{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;min-height:43px;width:100%;box-sizing:border-box;margin:4px 0 0;padding:3px 2px;border:1px solid #6fbdcf;border-radius:4px;background:linear-gradient(#244456,#102a3e);box-shadow:inset 0 1px #a2f6fd55,inset 0 -2px #0b1d30;color:#d0fbff;line-height:1.05;pointer-events:none}
+#sheet .cbg .cbr-value8{display:flex;align-items:center;gap:3px;justify-content:center;white-space:nowrap}
+#sheet .cbg .cbr-value8 b{font:bold 17px/1 sans-serif;color:#ecffff;font-variant-numeric:tabular-nums}
+#sheet .cbg .cbr-label8{font-weight:800;font-size:13px;color:#a6f2ff;white-space:nowrap}
+#sheet .cbg .cbr-gem8{display:block;width:20px;height:20px;flex:0 0 20px;filter:drop-shadow(0 1px 1px #102030)}
+#sheet .cbg .cbc.cbr-pending8:focus-visible{outline:2px solid #d7fbff;outline-offset:1px}
+#sheet .cbg .cbc.cbr-pending8:active{filter:brightness(1.2)}
+#sheet .cbr-note8{display:flex;align-items:center;gap:7px;justify-content:space-between;margin:5px 0;padding:6px 8px;border:1px solid #476477;border-radius:4px;background:#172633;color:#d2edf5;font-size:12px}
+#sheet .cbr-note8 b{color:#9deeff;font-variant-numeric:tabular-nums}
+@media(max-width:400px){#sheet .cbg .cbr-value8 b{font-size:16px}#sheet .cbg .cbr-label8{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#sheet .cbg .cbc.cbr-pending8{animation:none!important;transition:none!important}}
 </style>
 </head><body>
 <style>[hidden]{display:none!important}
@@ -4481,6 +4498,7 @@ if(atab==='rank'){
         ${on?'<button type="button" class="btn g s" onclick="arenaPoll(true);toast(\'กำลังอัปเดตบอร์ด...\')">🔄</button>':''}
       </div>
     </div>
+    ${window.P2&&P2.arRows?`<details style="margin:6px 0 9px;border:1px solid #684a31;background:linear-gradient(160deg,#271d2b,#140e1b);padding:10px;border-radius:4px"><summary style="cursor:pointer;min-height:44px;box-sizing:border-box;padding:8px 0;color:#f6d899;font-weight:800;line-height:1.3">รางวัลอันดับ Top 100 เมื่อจบซีซัน</summary><p class="lg" style="margin:6px 0">รับอัตโนมัติหลังตัดรอบ · ไอดีละ 1 ครั้ง/ซีซัน (แยกจากรางวัลระดับแร้งค์)</p><div style="display:grid;gap:4px">${P2.arRows()}</div></details>`:''}
     ${window.ISOWN&&ISOWN()?'<div class="ar-defbar" style="border-left-color:#ffd86b;margin:4px 0 8px">👑 บัญชีผู้พัฒนา/แอดมินไม่ถูกจัดอันดับ · ผู้เล่นคนอื่นไม่เห็นท่านในบอร์ดนี้</div>':''}
     ${!on?'<p class="lg">บอร์ดอันดับใช้ได้เมื่อเข้าสู่ระบบด้วย Google (เมนู ☰)</p>':AB.length?`
       ${AB.length>=3?`<div class="ar-podium">
@@ -17462,12 +17480,70 @@ async function up(force){if(!ACC.full||!S||ACC.blocked||G.__SES_KICKED||ACC.busy
  if(S&&S.ct===c0)S.ct=t;
  if(!ACC.blocked&&!G.__SES_KICKED){try{const cur=rd(KEY);if(cur&&cur.ct===c0){cur.ct=t;wr(KEY,cur)}}catch(e){}}
  ACC.dirty=(ACC._saveRev||0)===rev?0:1;CLD.t=t;ack=true}catch(e){if(t&&ACC.lastW===t)ACC.lastW=prevW;if(/stale-save/.test(String(e&&(e.message||e.code)||e))){ACC._qf=0;setTimeout(accStaleFix,0)}}ACC.busy=0;if(ACC._qf&&ACC.dirty&&!ACC.blocked&&!G.__SES_KICKED){ACC._qf=0;setTimeout(()=>{if(!ACC.busy&&ACC.dirty&&!ACC.blocked&&!G.__SES_KICKED)up(true)},150)}return ack&&!ACC.dirty}
-async function accStaleFix(){if(ACC.blocked||G.__SES_KICKED||ACC._sf||!S)return;ACC._sf=1;try{const sn=await NET.db.doc('data/users/'+ACC.uid+'/save').get(),x=sn.exists?sn.data():null;
+async function accStaleFix(){if(ACC.blocked||G.__SES_KICKED||ACC._sf||!S)return;const state=S,uid=ACC.uid,ses=ACC.ses;ACC._sf=1;try{const sn=await NET.db.doc('data/users/'+uid+'/save').get(),x=sn.exists?sn.data():null;if(state!==S||uid!==ACC.uid||ses!==ACC.ses||ACC.blocked||G.__SES_KICKED)throw 0;
  if(!x){S.ct=0;ACC._bt=0;ACC.urg=1}
- else if(x.ses&&x.ses===ACC.ses){try{if(typeof x.d==='string')gwMergeClaims(JSON.parse(x.d).gwClaims)}catch(e){}const xt=+x.t||0;S.ct=xt;ACC._bt=xt;ACC.lastW=Math.max(ACC.lastW||0,xt);ACC.dirty=1;ACC.urg=1}
+ else if(x.ses&&x.ses===ACC.ses){try{if(typeof x.d==='string'){const d=JSON.parse(x.d);gwMergeClaims(d.gwClaims);arRankMerge(d.arRankClaims);G.COLmergeReceipts8?.(d.col);G.TWR09?.mergeReceipts?.(d);if(!arRankHasAll(d.arRankClaims)||(d.col?.cr2&&(!G.COLhasAllReceipts8||!G.COLhasAllReceipts8(d.col)))||(d.twmRewards09&&(!G.TWR09?.hasAll||!G.TWR09.hasAll(d)))){ACC._sf=0;return}}}catch(e){ACC._sf=0;return}const xt=+x.t||0;S.ct=xt;ACC._bt=xt;ACC.lastW=Math.max(ACC.lastW||0,xt);ACC.dirty=1;ACC.urg=1}
  else{kickSession('stale')}}catch(e){}ACC._sf=0}
 // GW 2.92.00: server-issued reward receipts, synchronized with the existing save/session barrier.
 function gwMergeClaims(claims){if(!S||!claims||typeof claims!=='object'||Array.isArray(claims))return false;let changed=false;if(!S.gwClaims||typeof S.gwClaims!=='object'||Array.isArray(S.gwClaims))S.gwClaims={};for(const [key,val] of Object.entries(claims)){if(!/^gw_[a-f0-9]{32}$/.test(key)||Object.prototype.hasOwnProperty.call(S.gwClaims,key)||!val)continue;const v={gold:Number(val.gold),gems:Number(val.gems),gwCoin:Number(val.gwCoin)};if(Object.values(v).some(n=>!Number.isSafeInteger(n)||n<0))continue;for(const k of Object.keys(v))S[k]=(Number(S[k])||0)+v[k];S.gwClaims[key]=v;changed=true;}if(changed)ACC.dirty=1;return changed;}
+// Arena seasonal rank receipts: marker and authoritative save updated together, never replay a legacy claim.
+function arRankValidReceipt(k,v){return /^\d{1,8}$/.test(String(k))&&v&&Number.isInteger(v.rank)&&v.rank>=1&&v.rank<=100&&Number.isSafeInteger(v.gems)&&v.gems>0&&v.gems<=10000000}
+function arRankReceipt(state,k){const bag=state&&state.arRankClaims,v=bag&&Object.prototype.hasOwnProperty.call(bag,k)?bag[k]:null;return arRankValidReceipt(k,v)?v:null}
+function arRankHasAll(claims){if(!claims||typeof claims!=='object'||Array.isArray(claims))return true;return Object.entries(claims).every(([k,v])=>!arRankValidReceipt(k,v)||(arRankReceipt(S,k)&&arRankReceipt(S,k).gems===v.gems&&arRankReceipt(S,k).rank===v.rank))}
+function arRankMerge(claims){
+ if(!S||!claims||typeof claims!=='object'||Array.isArray(claims))return false;
+ let changed=false;for(const [k,v] of Object.entries(claims)){if(!arRankValidReceipt(k,v))continue;
+  if(arRankReceipt(S,k)){S.ark=Math.max(Number(S.ark)||0,Number(k)+1);continue}
+  const balance=Number(S.gems);if(!Number.isSafeInteger(balance)||!Number.isSafeInteger(balance+v.gems))continue;
+  if(!S.arRankClaims||typeof S.arRankClaims!=='object'||Array.isArray(S.arRankClaims))S.arRankClaims={};
+  S.gems=balance+v.gems;S.arRankClaims[k]={rank:v.rank,gems:v.gems};S.ark=Math.max(Number(S.ark)||0,Number(k)+1);changed=true;
+ }
+ if(changed)ACC.dirty=1;return changed}
+G.AR_RANK_BRIDGE={async claim(W,cur,rank,amount){
+ if(!S||!ACC.full||ACC.blocked||G.__SES_KICKED||ACC.gwClaimLock||ACC.busy||NET.owner||(typeof IS_STAFF_UID==='function'&&IS_STAFF_UID(NET.uid))||!NET.db||typeof NET.db.runTransaction!=='function'||!arRankValidReceipt(W,{rank,gems:amount})||G.P2?.rwOf?.(rank)?.gems!==amount||W!==cur-1||aSeason()!==cur)return{retry:true};
+ const state=S,uid=ACC.uid,ses=ACC.ses,db=NET.db,key=String(W),valid=()=>state===S&&uid===ACC.uid&&uid===NET.uid&&ses===ACC.ses&&db===NET.db&&scr==='game'&&!ACC.blocked&&!G.__SES_KICKED;
+ if(!valid())return{retry:true};try{if(!(await up(true))||!valid()||ACC.busy||ACC.gwClaimLock||aSeason()!==cur)return{retry:true}}catch(e){return{retry:true}}
+ const base=Number(S.ct);if(!Number.isSafeInteger(base)||base<=0)return{retry:true};
+ const marker=db.doc('data/users/'+uid+'/arena'),ref=db.doc('data/users/'+uid+'/save'),rankRef=db.doc('arena_s/'+W);
+ const lock={uid,ses,key};ACC.gwClaimLock=lock;let ok=false;
+ const receiptOf=x=>{if(!x||x.ses!==ses||typeof x.d!=='string')return null;const d=JSON.parse(x.d);if(d.uid!==uid)return null;return{d,receipt:arRankReceipt(d,key),t:Number(x.t)}};
+ const reconcile=(r,kind)=>{if(!valid()||!r||!r.receipt||!Number.isSafeInteger(r.t)||r.t<base)return{retry:true};
+  const before=!!arRankReceipt(S,key);arRankMerge(r.d.arRankClaims);const local=arRankReceipt(S,key);if(!local||local.rank!==r.receipt.rank||local.gems!==r.receipt.gems)return{retry:true};
+  S.ark=Math.max(Number(S.ark)||0,cur);S.ct=Math.max(Number(S.ct)||0,r.t);ACC._bt=S.ct;ACC.lastW=Math.max(ACC.lastW||0,S.ct);ACC.dirty=1;ok=true;try{save(true);hdr()}catch(e){}
+  return{ok:true,amount:r.receipt.gems,rank:r.receipt.rank,announce:!before,kind}};
+ try{
+  let result;
+  try{
+   result=await db.runTransaction(async tx=>{
+    if(!valid()||aSeason()!==cur)throw Error('arena-context-changed');const [ms,ss]=await Promise.all([tx.get(marker),tx.get(ref)]);if(!valid()||aSeason()!==cur)throw Error('arena-context-changed');
+    const x=ss.exists?ss.data():null,r=receiptOf(x);if(!r||r.t!==base)throw Error('arena-save-stale');
+    const md=ms.exists?ms.data():null,c=md&&Array.isArray(md.c)?md.c.filter(x=>Number.isInteger(x)&&x>=0).slice(-60):[];
+    if(r.receipt)return{kind:'receipt',r};
+    if(c.includes(W))return{kind:'legacy'};
+    // Re-read the existing authoritative season snapshot within the same
+    // transaction; don't grant on a caller-supplied mismatched rank or amount.
+    const rs=await tx.get(rankRef),snap=rs?.exists?rs.data():null;
+    if(!valid()||aSeason()!==cur||!snap||Number(snap.w)!==W||!Array.isArray(snap.L)||snap.L.findIndex(v=>v&&v.u===uid)+1!==rank||G.P2?.rwOf?.(rank)?.gems!==amount)throw Error('arena-rank-mismatch');
+    const d=r.d,balance=Number(d.gems);if(!Number.isSafeInteger(balance)||!Number.isSafeInteger(balance+amount))throw Error('arena-balance');
+    if(!d.arRankClaims||typeof d.arRankClaims!=='object'||Array.isArray(d.arRankClaims))d.arRankClaims={};
+    d.gems=balance+amount;d.arRankClaims[key]={rank,gems:amount};d.ark=Math.max(Number(d.ark)||0,cur);
+    const t=Math.max(Date.now(),base+1,Number(ACC.lastW||0)+1);d.ct=t;const packed=pack(d);if(!packed)throw Error('arena-save-size');
+    tx.set(marker,{c:[...c,W].slice(-60),t},{merge:true});
+    tx.set(ref,{...x,d:packed,t,bt:base,dev:ACC.dev,ses,name:SSUTF8.clip(String(d.name||''),24),tower:TWM.on?(d.dgf|0):(d['tower']|0),heroes:(d.h||[]).length,ver:GAME_VER});
+    return{kind:'granted',r:{d,receipt:d.arRankClaims[key],t}};
+   });
+  }catch(e){
+   // Unknown commit outcome: never grant based on an error alone. Read authoritative receipt.
+   if(valid())try{const sn=await ref.get(),r=sn.exists?receiptOf(sn.data()):null;if(r&&r.receipt)return reconcile(r,'recovered')}catch(_){}
+   return{retry:true};
+  }
+  if(!valid())return{retry:true};
+  if(result.kind==='legacy'){ok=true;S.ark=Math.max(Number(S.ark)||0,cur);save(true);return{ok:true,legacy:true,announce:false}}
+  return reconcile(result.r,result.kind);
+ }finally{
+  if(ACC.gwClaimLock===lock)ACC.gwClaimLock=false;if(valid()){if(ok){try{save(true);ACC.soon()}catch(e){}}else{try{await accStaleFix()}catch(e){}}}
+ }
+}};
 G.GW_BRIDGE={getSave:()=>S,heroPower:h=>cpw(h),getNet:()=>({uid:NET.uid,dev:!!NET.dev,full:!!ACC.full}),toast:m=>toast(m),async claim(call){if(!S||!ACC.full||ACC.blocked||G.__SES_KICKED||ACC.gwClaimLock)return{ok:false,error:'save_sync_required'};let result;const state=S,uid=ACC.uid;try{
   const until=Date.now()+12000;while(ACC.busy&&Date.now()<until)await new Promise(r=>setTimeout(r,100));if(ACC.busy)return{ok:false,error:'save_busy'};await up(true);if(ACC.busy||ACC.blocked||state!==S||uid!==ACC.uid)return{ok:false,error:'save_sync_required'};ACC.gwClaimLock=true;
   result=await call({saveTs:Number(S.ct||0),sessionId:ACC.ses});if(state!==S||uid!==ACC.uid||ACC.blocked)return{ok:false,error:'session_changed'};
@@ -23073,7 +23149,7 @@ const BOXG=[[6,50],[7,35],[8,15]];// กล่องคัมภีร์อา�
 const RNR=[47.445,28,16,5.5,2.5,.5,.05,.004,.001];// กล่องรูน F–SSS (อัตราเดียวกับอัญเชิญฮีโร่)
 const JNEED=25;
 const BAIT=[null,{n:'เหยื่อไส้เดือน',ic:'🪱',b:.04,p:20,q:10},{n:'เหยื่อกุ้งเรืองแสง',ic:'🦐',b:.10,p:80,q:10},{n:'เหยื่อวิญญาณมิติ',ic:'✨',b:.18,p:200,q:10}];
-const RKRW=[[1,1,{gems:10000}],[2,2,{gems:6000}],[3,3,{gems:2500}],[4,10,{gems:1500}],[11,50,{gems:800}],[51,100,{gems:300}]];
+const RKRW=[[1,1,{gems:100000}],[2,2,{gems:70000}],[3,3,{gems:45000}],[4,10,{gems:25000}],[11,50,{gems:12000}],[51,100,{gems:6000}]];
 const wpick2=a=>{let t=0;for(const x of a)t+=x[1];let r=Math.random()*t;for(const x of a){r-=x[1];if(r<0)return x[0]}return a[a.length-1][0]};
 const runesArr=()=>{if(!S.runes||S.runes.length!==9)S.runes=[0,0,0,0,0,0,0,0,0].map((v,i)=>(S.runes&&+S.runes[i])||0);return S.runes};
 const bait=()=>{const b=S.bait||(S.bait={1:0,2:0,3:0,u:1});for(const k of[1,2,3])b[k]=Math.max(0,b[k]|0);if(!BAIT[b.u])b.u=1;return b};
@@ -23135,13 +23211,18 @@ async function arSnap(W){const db=NET.db,ref=db.doc('arena_s/'+W);try{const s0=a
  const snap={w:W,at:Date.now(),by:NET.uid,full:L.length>=ARS?1:0,L};let out=snap;
  try{const fs=firebase.firestore(),r2=fs.doc('arena_s/'+W);await fs.runTransaction(async tx=>{const s2=await tx.get(r2);if(s2.exists){out=s2.data();return}tx.set(r2,snap)})}catch(e){try{const s3=await ref.get();out=s3.exists?s3.data():null}catch(e2){out=null}}
  return out}
-async function arClaim(){if(!S||scr!=='game'||!NET.db||!NET.uid||arBusy)return;const cur=aSeason();if(S.ark==null){S.ark=cur;return}if(S.ark>=cur)return;if(NET.owner||IS_STAFF_UID(NET.uid)){S.ark=cur;return}if(!netFull())return;try{if(Date.now()<+(localStorage.getItem('pmu_arrt')||0))return;localStorage.setItem('pmu_arrt',Date.now()+18e5)}catch(e){if(Date.now()<(G.P2._rt||0))return;G.P2._rt=Date.now()+18e5}arBusy=1;
- try{const W=cur-1,sn=await arSnap(W);if(!sn){try{localStorage.setItem('pmu_arrt',Date.now()+72e5)}catch(e){}arBusy=0;return}const i=(sn.L||[]).findIndex(x=>x&&x.u===NET.uid),r=i>=0?i+1:0;
-  const ref=NET.db.doc('data/users/'+NET.uid+'/arena'),cs=await ref.get(),c=cs.exists&&Array.isArray(cs.data().c)?cs.data().c.filter(x=>typeof x==='number').slice(-60):[];
-  if(!r||c.includes(W)){S.ark=cur;save();arBusy=0;return}
-  await ref.set({c:[...c,W].slice(-60),t:Date.now()});S.ark=cur;const g=P2.rankGrant(P2.rwOf(r));const m=`🏟️ อันดับอารีน่าซีซันที่แล้ว: อันดับ #${r} · ได้รับ ${g}`;log(m);try{sfx('coin')}catch(e){}save();try{hdr()}catch(e){}setTimeout(()=>toast(m),1500)}catch(e){}arBusy=0}
+async function arClaim(){if(!S||scr!=='game'||!NET.db||!NET.uid||arBusy)return;const cur=aSeason();if(S.ark==null){S.ark=cur;return}if(S.ark>=cur)return;if(NET.owner||IS_STAFF_UID(NET.uid)){S.ark=cur;return}if(!netFull()||!G.AR_RANK_BRIDGE)return;
+ const state=S,uid=NET.uid,db=NET.db,valid=()=>S===state&&NET.uid===uid&&NET.db===db&&scr==='game'&&!G.__SES_KICKED&&!(G.ACC&&ACC.blocked);
+ const key='pmu_arrt_'+uid;try{if(Date.now()<+(localStorage.getItem(key)||0))return;localStorage.setItem(key,Date.now()+18e5)}catch(e){if(Date.now()<(G.P2._rt||0))return;G.P2._rt=Date.now()+18e5}arBusy=1;
+ try{const W=cur-1,sn=await arSnap(W);if(!valid()||aSeason()!==cur)return;if(!sn){try{localStorage.setItem(key,Date.now()+72e5)}catch(e){}return}
+ const i=(sn.L||[]).findIndex(x=>x&&x.u===uid),r=i>=0?i+1:0;
+ if(!r){S.ark=cur;save(true);return}
+ const o=P2.rwOf(r);if(!o||!Number.isSafeInteger(o.gems)||o.gems<=0){S.ark=cur;save(true);return}
+ const result=await G.AR_RANK_BRIDGE.claim(W,cur,r,o.gems);if(!valid())return;
+ if(result?.ok){if(result.announce){const m=`🏟️ อันดับอารีน่าซีซันที่แล้ว: อันดับ #${result.rank} · ได้รับ 💎 ${result.amount.toLocaleString('en-US')}`;log(m);try{sfx('coin')}catch(e){}save(true);try{hdr()}catch(e){}setTimeout(()=>{if(valid())toast(m)},1500)}}else{try{localStorage.setItem(key,Date.now()+6e4)}catch(e){}G.P2._rt=Date.now()+6e4}
+ }catch(e){}finally{arBusy=0}}
 setInterval(()=>{try{arClaim()}catch(e){}},9000);
-P2.arRows=()=>RKRW.map(x=>`<div class="row" style="padding:2px 0"><small>${x[0]===x[1]?'#'+x[0]:'#'+x[0]+'–'+x[1]}</small><small>${P2.rwTx(x[2])}</small></div>`).join('');
+P2.arRows=()=>RKRW.map((x,i)=>`<div class="row" style="padding:6px 8px;border:1px solid #42334a;background:#17101f;gap:8px"><b style="color:${['#ffdc89','#d5d9e7','#dba57e'][i]||'#d9cde6'};font-size:12px">${x[0]===x[1]?'#'+x[0]:'#'+x[0]+'–'+x[1]}</b><b style="color:#9cd8ff;font-size:13px;display:flex;align-items:center;gap:5px"><svg width="18" height="18" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#172d41" d="M4 1h8v1h2v2h1v5h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1V4h1V2h2z"/><path fill="#6af4ff" d="M4 3h8v2h2v3h-2v2h-2v2H8v2h-1v-2H5v-2H3V8H2V5h2z"/><path fill="#ddffff" d="M4 3h8v2H4zM3 5h3v3H3z"/><path fill="#1b83bf" d="M8 8h6v1h-2v2h-2v2H8z"/></svg>${x[2].gems.toLocaleString('en-US')}</b></div>`).join('');
 })();
 
 // =====================================================================
@@ -27272,7 +27353,8 @@ const dayR=()=>Math.floor((Date.now()+252e5)/864e5);
 
 // ===================================================================== สมุดสะสม
 // รางวัลค้นพบครั้งแรก (เพชร) ตามเกรด F…EX — เล็กน้อย ขยับตามเกรด
-const GEM=[1,1,1,1,2,2,3,5,8,12,20];
+const GEM=[10,15,25,35,50,65,80,90,100,115,130];
+const GEM_HERO=[10,15,25,35,50,65,80,90,115,130];
 const MSP=[.25,.5,.75,1];
 const CATS={
  mon:{n:'มอนสเตอร์',i:'👾',bn:'EXP ที่ได้รับ',st:.5,how:'ปราบมอนสเตอร์ชนิดใหม่ (หอคอยเนื้อเรื่อง หอคอยเดิม มิติพิเศษ)'},
@@ -27322,15 +27404,154 @@ function cnt(ct){const C=cat()[ct];let n=0;for(const e of C)if(has(ct,e.k))n++;r
 const msOf=ct=>{const[n,t]=cnt(ct);if(!t)return 0;let m=0;for(const p of MSP)if(n>=Math.ceil(t*p))m++;return m};
 let BCACHE={},BT=0;
 G.COLB=function(ct){const now=Date.now();if(now-BT>5000){BT=now;BCACHE={};if(CS())for(const c of CK)BCACHE[c]=Math.max(msOf(c),((CS().ms||{})[c])|0)}return 1+(CATS[ct]?CATS[ct].st*(BCACHE[ct]||0)/100:0)};
-function mark(ct,k,quiet,acc){const c=CS();if(!c)return;const e=cat()[ct].by[k];if(!e||has(ct,k))return;
- if(ct==='mon'){mset().add(k);c.m=(c.m?c.m+' ':'')+k}else(c[ct]=c[ct]||{})[k]=1;
- if(!quiet&&acc)acc.push([ct,e])}
-function award(acc){if(!acc.length)return;let gm=0;for(const[ct,e]of acc)gm+=GEM[e.g]||1;try{gain({gems:gm})}catch(e){S.gems=(S.gems||0)+gm}
- const t=acc.length===1?`📖 บันทึกใหม่: ${acc[0][1].n} (${GN[acc[0][1].g]}) +${gm}💎`:`📖 บันทึกใหม่ ${acc.length} รายการ +${gm}💎`;
- try{toast(t);log(t+(acc.length>1?' · '+acc.slice(0,6).map(x=>x[1].n).join(', ')+(acc.length>6?'…':''):''))}catch(e){}
- try{hdr()}catch(e){}chkMs(false)}
+// 2.92.09 collection claim ledger: positive=pending, negative=paid. Absent + discovered=legacy settled.
+// Never infer historical payments. Existing saves are initialized according to the approved migration policy.
+const COL_OLD_POLICY='grandfather';
+const colOwn8=(o,k)=>!!o&&Object.prototype.hasOwnProperty.call(o,k);
+const colObj8=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+const colSafeKey8=k=>typeof k==='string'&&k.length>0&&k.length<=240&&!['__proto__','constructor','prototype'].includes(k);
+const colRates8=(ct,g)=>{const a=ct==='hero'||ct==='pet'?GEM_HERO:GEM;return Number.isInteger(g)&&g>=0&&g<a.length?a[g]:0};
+G.COL_REWARD_RATES8=colRates8;
+const colOldGem8=[1,1,1,1,2,2,3,5,8,12,20];
+let colLegacySeen8=null,colLegacyCatalog8=null;
+function colLedger8(c){
+ if(!colObj8(c))return null;
+ if(!colObj8(c.cr2)||c.cr2.v!==1||!colObj8(c.cr2.q)){
+  c.cr2={v:1,q:Object.create(null),legacy:COL_OLD_POLICY};
+ }
+ return c.cr2;
+}
+function colMap8(c,ct,create=false){
+ const l=colLedger8(c);if(!l||!CK.includes(ct))return null;
+ if(!colObj8(l.q[ct])){if(!create)return null;l.q[ct]=Object.create(null)}
+ return l.q[ct];
+}
+function colKnown8(c,ct,k){
+ if(!c||!colSafeKey8(k)||!CK.includes(ct))return false;
+ return ct==='mon'?String(c.m||'').split(' ').includes(k):colOwn8(c[ct],k)&&!!c[ct][k];
+}
+function colSetKnown8(c,ct,k){
+ if(has(ct,k))return;
+ if(ct==='mon'){mset().add(k);c.m=(c.m?c.m+' ':'')+k}
+ else{if(!colObj8(c[ct]))c[ct]=Object.create(null);c[ct][k]=1}
+}
+function colLegacySeed8(c){
+ const l=colLedger8(c);if(!l||l.legacy==='grandfather'||l.legacy==='new')return;
+ const C=cat();if(colLegacySeen8===c&&colLegacyCatalog8===C)return;
+ colLegacySeen8=c;colLegacyCatalog8=C;
+ for(const ct of CK){const q=colMap8(c,ct,true);
+  for(const e of C[ct]||[]){if(!colSafeKey8(e.k)||!has(ct,e.k)||colOwn8(q,e.k))continue;
+   const full=colRates8(ct,e.g);const v=l.legacy==='difference'?Math.max(0,full-(colOldGem8[e.g]||1)):full;
+   // Mark explicit zero settled so re-cataloguing cannot convert it into a second claim.
+   q[e.k]=v;
+  }
+ }
+}
+function colPending8(ct,k){
+ const c=CS(),q=c&&colMap8(c,ct);const n=q&&colOwn8(q,k)?Number(q[k]):0;
+ return Number.isSafeInteger(n)&&n>0&&n<=130&&has(ct,k)?n:0;
+}
+function colPendingTotal8(ct){
+ const c=CS(),q=c&&colMap8(c,ct);if(!q)return 0;
+ let n=0;for(const k of Object.keys(q))if(colPending8(ct,k))n++;
+ return n;
+}
+function colViewContext8(){
+ if(!S||scr!=='game'||!Array.isArray(S.h)||G.__SES_KICKED)return null;
+ const a=G.ACC;if(a&&(a.blocked||a.gwClaimLock||a.ready===false||
+  (S.uid&&a.uid&&String(S.uid)!==String(a.uid))))return null;
+ return {state:S,uid:String(a?.uid||S.uid||''),sid:String(S.sid||''),session:String(a?.ses||'')};
+}
+function colClaimContext8(){const x=colViewContext8(),a=G.ACC;if(!x||a?.full&&(!a.claimed||a.cloudFail||navigator.onLine===false))return null;return x}
+let colView8=null,colViewSeq8=0;
+function colViewValid8(token){const x=colViewContext8(),v=colView8;return !!x&&!!v&&String(token)===String(v.token)&&v.state===x.state&&v.uid===x.uid&&v.sid===x.sid&&v.session===x.session}
+function colViewRefresh8(){const x=colViewContext8();colView8=x?{...x,token:++colViewSeq8}:null;return colView8?.token||0}
+function colDurable8(ct,k,n){
+ try{if(typeof G.saveNow==='function')G.saveNow();else save(true);
+  if(G.SS64OPT?.on&&!G.SS64OPT.flush())return false;
+  const local=typeof rdLS==='function'?rdLS(KEY):null;
+  return !!local&&local.uid===S.uid&&local.gems===S.gems&&local.col?.cr2?.q?.[ct]?.[k]===-n;
+ }catch(e){return false}
+}
+const colDiamond8='<svg class="cbr-gem8" viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#172d41" d="M4 1h8v1h2v2h1v5h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1V4h1V2h2z"/><path fill="#6af4ff" d="M4 3h8v2h2v3h-2v2h-2v2H8v2h-1v-2H5v-2H3V8H2V5h2z"/><path fill="#ddffff" d="M4 3h8v2H4zM3 5h3v3H3z"/><path fill="#1b83bf" d="M8 8h6v1h-2v2h-2v2H8z"/><path fill="#a6ffff" d="M6 5h4v3H6z"/></svg>';
+function colCardMarkup8(ct,e,kn,token){
+ const amount=kn?colPending8(ct,e.k):0,grade=G.COLGN?G.COLGN(ct,e.g):GN[e.g],color=G.COLGC?G.COLGC(ct,e.g):GCL[e.g];
+ const label=amount?'รับ '+amount+' เพชร · '+e.n+' · '+grade:kn?e.n+' · '+grade:'ยังไม่พบ · '+grade;
+ const thumbHTML=thumb(ct,e,kn);
+ return `<button type="button" class="cbc ${kn?'':'lk'}${amount?' cbr-pending8':''}" style="border-color:${color}" data-cbr-ct="${esc3(ct)}" data-cbr-key="${esc3(e.k)}" data-cbr-token="${token}" aria-label="${esc3(label)}" onclick="COLcard8(this)">${thumbHTML}<span class="cbn">${kn?esc3(e.n):'???'}</span><span class="cbg2" style="background:${color}">${grade}</span>${amount?`<span class="cbr-claim8"><span class="cbr-value8">${colDiamond8}<b>${amount}</b></span><span class="cbr-label8">กดรับ</span></span>`:''}</button>`;
+}
+function colCardSettled8(btn,ct,e){
+ if(!btn?.isConnected)return;
+ btn.classList.remove('cbr-pending8');btn.querySelector('.cbr-claim8')?.remove();
+ btn.setAttribute('aria-label',e.n+' · '+(G.COLGN?G.COLGN(ct,e.g):GN[e.g]));
+ const note=document.querySelector('#sheet [data-cbr-count8]');
+ if(note)note.textContent=String(colPendingTotal8(ct));
+}
+G.COLcard8=function(btn){
+ if(!btn||!btn.dataset||!colViewValid8(btn.dataset.cbrToken)){try{toast('เซฟหรือการเชื่อมต่อเปลี่ยนแล้ว กรุณาเปิดสมุดใหม่')}catch(e){}return false}
+ const ct=btn.dataset.cbrCt,k=btn.dataset.cbrKey;
+ if(!CK.includes(ct)||!colSafeKey8(k))return false;
+ const C=cat()[ct]?.by,e=colOwn8(C,k)?C[k]:null;if(!e)return false;
+ const amount=colPending8(ct,k);if(!amount){
+  if(btn.classList.contains('cbr-pending8')){colCardSettled8(btn,ct,e);return false}
+  return G.COLinfo(ct,k)
+ }
+ if(!colClaimContext8()){try{toast('กรุณาเชื่อมต่อเซฟก่อนรับเพชร')}catch(e){}return false}
+ const c=CS(),q=colMap8(c,ct),old=Number(S.gems);
+ if(!q||!Number.isFinite(old)||old<0||old>Number.MAX_SAFE_INTEGER-amount)return false;
+ // One synchronous mutation: both reward and its negative receipt are persisted together.
+ // No gameplay yield or network call occurs before the local durable snapshot.
+ q[k]=-amount;S.gems=old+amount;
+ if(!colDurable8(ct,k,amount)){
+  q[k]=amount;S.gems=old;
+  try{if(typeof G.saveNow==='function')G.saveNow();if(G.SS64OPT?.on)G.SS64OPT.flush()}catch(e){}
+  try{toast('บันทึกไม่สำเร็จ ยังไม่ได้รับรางวัล กรุณาลองใหม่')}catch(e){}
+  return false
+ }
+ colCardSettled8(btn,ct,e);
+ try{hdr()}catch(e){}try{toast('ได้รับ '+amount+' เพชร');log('รับเพชรจากสมุดสะสม: '+e.n+' +'+amount)}catch(e){}
+ // Existing account CAS/autosave: a lost network response never reopens the claim.
+ try{if(G.ACC?.soon)G.ACC.soon()}catch(e){}
+ return true;
+};
+// Existing stale-save repair only calls this for the same authenticated session.
+// Credit missing remote receipts once, suppress stale pending, and preserve original collection/milestone data.
+const colValidReceipt8=(c,ct,k,n)=>colSafeKey8(k)&&Number.isSafeInteger(n)&&n!==0&&Math.abs(n)<=130&&colKnown8(c,ct,k);
+G.COLmergeReceipts8=function(remote){
+ const c=CS(),r=remote?.cr2;if(!c||!colObj8(r)||r.v!==1||!colObj8(r.q))return false;
+ let changed=false;
+ for(const ct of CK){const rq=r.q[ct];if(!colObj8(rq))continue;const q=colMap8(c,ct,true);
+  for(const [k,n] of Object.entries(rq)){
+   if(!colValidReceipt8(remote,ct,k,n))continue;
+   const own=colOwn8(q,k),local=own?q[k]:undefined;
+   if(Number.isSafeInteger(local)&&local<0&&local>=-130){if(!colKnown8(c,ct,k)){colSetKnown8(c,ct,k);changed=true}continue}
+   if(n>0){if(own)continue;colSetKnown8(c,ct,k);q[k]=n;changed=true;continue}
+   const old=Number(S.gems);if(!Number.isFinite(old)||old<0||old>Number.MAX_SAFE_INTEGER+n)continue;
+   colSetKnown8(c,ct,k);q[k]=n;S.gems=old-n;changed=true;
+  }
+ }
+ if(changed){BT=0;try{hdr()}catch(e){}}
+ return changed
+};
+G.COLhasAllReceipts8=function(remote){
+ const c=CS(),r=remote?.cr2;
+ if(!colObj8(r)||r.v!==1||!colObj8(r.q))return true;
+ for(const ct of CK){const rq=r.q[ct];if(!colObj8(rq))continue;const q=c?.cr2?.q?.[ct];
+  for(const [k,n] of Object.entries(rq)){if(!colValidReceipt8(remote,ct,k,n))continue;const x=colOwn8(q,k)?q[k]:undefined;
+   if(!Number.isSafeInteger(x)||x===0||Math.abs(x)>130||!colKnown8(c,ct,k)||(n<0&&x>=0)||(x>0&&x!==n))return false;
+  }
+ }return true
+};
+function mark(ct,k,quiet,acc){const c=CS();if(!c||!colSafeKey8(k)||!CK.includes(ct))return;const C=cat()[ct]?.by,e=colOwn8(C,k)?C[k]:null;if(!e||has(ct,k))return;
+ colLegacySeed8(c);colSetKnown8(c,ct,k);
+ const q=colMap8(c,ct,true),amount=colRates8(ct,e.g);if(!colOwn8(q,k))q[k]=amount;
+ if(!quiet&&acc)acc.push([ct,e]);
+}
+function award(acc){if(!acc.length)return;
+ const t=acc.length===1?'บันทึกใหม่: '+acc[0][1].n+' · รับเพชรได้ที่สมุดสะสม':'บันทึกใหม่ '+acc.length+' รายการ · รับเพชรได้ที่สมุดสะสม';
+ try{toast(t);log(t)}catch(e){}try{save()}catch(e){}chkMs(false)}
 function chkMs(quiet){const c=CS();if(!c)return;c.ms=c.ms||{};BT=0;for(const ct of CK){const m=msOf(ct),o=c.ms[ct]|0;if(m>o){c.ms[ct]=m;if(!quiet){const C=CATS[ct],t=`🏅 สมุดสะสม${C.n} ครบ ${MSP[m-1]*100}% · ${C.bn} +${+(C.st*m).toFixed(2)}%`;try{toast(t);log(t);sfx('lv')}catch(e){}}}}}
-function scan(quiet,force){const c=CS();if(!c)return;const acc=[];
+function scan(quiet,force){const c=CS();if(!c)return;colLegacySeed8(c);const acc=[];
  for(const k in S.mats||{})if(S.mats[k]>0)mark('mat',k,quiet,acc);
  for(const k in S.foods||{})if(S.foods[k]>0)mark('dish',String(k).split('|')[0],quiet,acc);
  const FI=G.FMINFO;if(FI&&S.farm){const f=S.farm;for(const a of f.an||[]){const x=FI.AN[a.t];if(x)mark('farm','a_'+x.k,quiet,acc)}for(const p of f.pl||[]){if(p.c==null)continue;const x=FI.CR[p.c];if(x)mark('farm','c_'+x.k,quiet,acc)}}
@@ -27339,7 +27560,7 @@ function scan(quiet,force){const c=CS();if(!c)return;const acc=[];
 G.COLg=(ct,k)=>{try{const C=cat()[ct],e=C&&C.by[k];return e?e.g:null}catch(x){return null}};
 G.COLsum=function(){let n=0,t=0;for(const c of CK){const[a,b]=cnt(c);n+=a;t+=b}return{n,t}};
 G.COLmon=function(u){const c=CS();if(!c||!u||!u.sh)return;const acc=[];mark('mon',u.sh,false,acc);award(acc)};
-function ensure(){if(!S||!Array.isArray(S.h))return 0;if(!S.col){S.col={v:1,m:'',mat:{},dish:{},farm:{},ms:{}};scan(true);try{save()}catch(e){}}return 1}
+function ensure(){if(!S||!Array.isArray(S.h))return 0;if(!S.col){S.col={v:1,m:'',mat:{},dish:{},farm:{},ms:{},cr2:{v:1,q:Object.create(null),legacy:'new'}};scan(true);try{save()}catch(e){}}else colLedger8(S.col);return 1}
 setInterval(()=>{try{if(typeof scr==='undefined'||scr!=='game')return;if(ensure())scan(false)}catch(e){}},4000);
 // มอนสเตอร์: บันทึกตอนปราบ (ไม่นับดวล/อารีน่าที่ศัตรูเป็นฮีโร่)
 {const _x=xpKill;xpKill=function(b,x){try{if(b&&x&&!/^(arena|pvp)$/.test(b.mode||'')&&ensure())COLmon(x)}catch(e){}return _x.apply(this,arguments)}}
@@ -27385,12 +27606,12 @@ G.COLopen=function(t,g,eqs,eqz){if(!ensure())return;scan(false,true);if(t){CO.t=
  if(CO.g>=0&&!gcnt[CO.g])CO.g=-1;
  const gf=`<div class="cbf"><button class="${CO.g<0?'on':''}" onclick="COLopen(null,-1)">ทั้งหมด (${baseL.length})</button>${Object.keys(gcnt).map(Number).sort((a,b)=>a-b).map(g=>`<button class="${CO.g===g?'on':''}" style="color:${window.COLGC?COLGC(ct,g):GCL[g]}" onclick="COLopen(null,${g})">${window.COLGN?COLGN(ct,g):GN[g]}</button>`).join('')}</div>`;
  const L=baseL.filter(e=>CO.g<0||e.g===CO.g);
- const cells=L.map(e=>{const kn=has(ct,e.k);return`<button class="cbc ${kn?'':'lk'}" style="border-color:${window.COLGC?COLGC(ct,e.g):GCL[e.g]}" onclick="COLinfo('${ct}','${e.k}')">${thumb(ct,e,kn)}<span class="cbn">${kn?esc3(e.n):'???'}</span><span class="cbg2" style="background:${window.COLGC?COLGC(ct,e.g):GCL[e.g]}">${window.COLGN?COLGN(ct,e.g):GN[e.g]}</span></button>`}).join('');
+ const viewToken=colViewRefresh8();const cells=L.map(e=>colCardMarkup8(ct,e,has(ct,e.k),viewToken)).join('');
  openSheet(shead('📖 สมุดสะสม')+`<div class="cbt">${tabs}</div>
  <div class="card" style="margin:6px 0"><div class="row"><b>${CT.i} ${CT.n} ${n}/${tot}</b><span class="lg">${tot?Math.floor(n/tot*100):0}%</span></div><div class="cbbar"><i style="width:${tot?n/tot*100:0}%"></i></div>
- <p class="lg" style="margin:4px 0">วิธีเพิ่ม: ${CT.how} · ค้นพบครั้งแรกได้เพชร ${window.COLGEM?COLGEM(ct):'F–C 1 · B–A 2 · S 3 · SS 5 · SSS 8 · SSS+ 12 · EX 20'}</p>
+ <p class="lg" style="margin:4px 0">วิธีเพิ่ม: ${CT.how} · ค้นพบแล้วกดรับเพชรตามเกรด</p>
  <div class="cbms">${mrow}</div><p style="margin:4px 0 0;font-size:13px">โบนัสตอนนี้: <b style="color:#ffd27a">${CT.bn} +${+(CT.st*ms).toFixed(2)}%</b></p></div>${eqBar}${eqInfo}${zoneBar}${gf}
- <div class="cbg">${cells||'<p class="lg">ไม่มีรายการ</p>'}</div>`);setTimeout(lazy,30)};
+ <div class="cbr-note8"><span>รางวัลที่ยังไม่ได้รับในหมวดนี้</span><b><span data-cbr-count8>${colPendingTotal8(ct)}</span> รายการ</b></div><div class="cbg">${cells||'<p class="lg">ไม่มีรายการ</p>'}</div>`);setTimeout(lazy,30)};
 G.COLinfo=function(ct,k){const e=cat()[ct].by[k];if(!e)return;const kn=has(ct,k);const gTx=window.COLGN?COLGN(ct,e.g):GN[e.g];
  if(!kn)return toast(`❔ ยังไม่พบ (${gTx}) · ${e.how||CATS[ct].how}`);
  if(ct==='mat'&&G.m51_mInfo)return m51_mInfo(k);
@@ -29168,7 +29389,7 @@ function draw(c, o){
 
 G.FCT={on:1, draw, classify};
 })(window);
-</script><script src="tower.js?v=29208"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
+</script><script src="tower.js?v=29209"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
 <!-- ===== PXC: เอนจินตัวละครพิกเซล (ปิดได้ด้วย ?pxc=0) ===== -->
 <script>
 /* =====================================================================
@@ -45516,7 +45737,7 @@ const NM=AF.nem={chance:.25,
  const RK=new Set(['pet','hero']);
  G.COLGN=(ct,g)=>RK.has(ct)?tr(()=>PETG.RNAME(g),null)||['Common','Uncommon','R','SR','SSR','SSR+','UR','UR+','LR','LR+'][g]||'':['F','E','D','C','B','A','S','SS','SSS','SSS+','EX'][g];
  G.COLGC=(ct,g)=>RK.has(ct)?tr(()=>PETG.RCOL(g),null)||'#9aa0a6':['#9aa0a6','#7ac08a','#5ab0e0','#5a8aff','#b05aff','#ff8a2a','#ffd24a','#ff5a8a','#ff3a3a','#ffd84a','#ff4fd8'][g];
- G.COLGEM=ct=>RK.has(ct)?'Common–SR 1 · SSR–SSR+ 2 · UR 3 · UR+ 5 · LR 8 · LR+ 12':'F–C 1 · B–A 2 · S 3 · SS 5 · SSS 8 · SSS+ 12 · EX 20';
+ G.COLGEM=ct=>(RK.has(ct)?['Common','Uncommon','R','SR','SSR','SSR+','UR','UR+','LR','LR+']:GN).map((n,i)=>n+' '+(G.COL_REWARD_RATES8?G.COL_REWARD_RATES8(ct,i):0)).join(' · ');
  // 2.47.1 สมุดสัตว์เลี้ยง: วาดตัวจริงของแต่ละชนิด (ท่านั่ง) บนวงกรอบสีเกรด · ยังไม่เคยได้ = เงาดำรูปร่างสัตว์ (ใช้สไตล์ .lk เดิมของสมุด) · เดิมเป็นไอคอนรอยเท้าเหมือนกันทุกชนิด
  function petIcon(k,D,kn){const key='pt'+k+(kn?1:0);if(FC[key])return FC[key];const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),g=Math.max(0,Math.min(9,(D.g&&D.g[0])|0)),col=tr(()=>PETG.RCOL(g),'#7ad07a');
   // ยังไม่พบ: วาดเฉพาะตัว (ไม่มีวงกรอบ) → สไตล์ .lk ของสมุดทำเป็นเงาดำรูปร่างสัตว์
@@ -61844,4 +62065,139 @@ html body.ss59.ui2 #dm.hdv .hd-sheet .hv-dmhead,html body #dm.hdv .hd-sheet .hv-
  const tm=Array.isArray(q.tm)?q.tm:[];if(!(await ask('warp',tm))||G.WSC!==q||!q.on||['ready','res','end'].includes(q.st)||(typeof B!=='undefined'&&B&&B.mode==='warp'&&B.ph!=='end')||!apply('warp',tm))return false;G.wscExit();return true}
  G.SSRET={valid,mins,left,plan,apply,block,ask,confirmText,safeWarpEnd,turnQuit,legacyWarpExit};
 })(window);</script>
+<script>
+/* TWR09 — manual, one-time tower milestone reward track. Existing tower
+ * completion high-water is S.dgf, not legacy S.tower or floor*10 TWQ(). */
+(function(G){
+'use strict';
+const cap=200,field='twmRewards09',policy='retroactive-manual';
+const types={ticket:'ตั๋วฮีโร่',wticket:'ตั๋วอาวุธ',aticket:'ตั๋วเกราะ',cticket:'ตั๋วประดับ',pticket:'ตั๋วสัตว์เลี้ยง',auticket:'ตั๋วออร่า',gems:'เพชร'};
+const floors=Object.freeze(Array.from({length:cap/5},(_,i)=>(i+1)*5));
+function reward(f){
+ if(!Number.isInteger(f)||f<5||f>cap||f%5)return null;
+ const r=f%20===5?{ticket:4,wticket:4,gems:300}:f%20===15?{aticket:3,cticket:3,pticket:2,gems:300}:f%20===10?{ticket:6,aticket:4,pticket:4,gems:500}:{wticket:6,cticket:4,pticket:4,gems:500};
+ if(f%50===0){r.pticket--;r.auticket=1;}
+ return r;
+}
+const own=(o,k)=>o!=null&&Object.prototype.hasOwnProperty.call(o,k);
+const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+const get=()=>typeof S==='undefined'?null:S;
+const number=n=>Number.isSafeInteger(n)&&n>=0;
+const passed=s=>s&&number(s.dgf)?Math.min(cap,s.dgf):0;
+function ledger(s){return !s||s[field]==null?{}:obj(s[field])?s[field]:null}
+const claimed=(s,f)=>{const l=ledger(s);return !!l&&own(l,String(f));};
+function status(s,f){return !reward(f)||!ledger(s)?'locked':claimed(s,f)?'claimed':passed(s)>=f?'ready':'locked';}
+function counts(s){let done=0,ready=0;for(const f of floors){const st=status(s,f);if(st==='claimed')done++;else if(st==='ready')ready++;}return{done,ready,total:floors.length};}
+let page=0,busy=false,syncPending=false,pendingState=null;
+const fmt=n=>Number(n).toLocaleString('en-US');
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function icon(k){try{const q=k==='gems'?'💎':POT[k]?.[0];if(q&&typeof icoE==='function')return icoE(q);}catch(e){}return '<svg aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#8d6b3e" d="M3 5h18v14H3z"/><path fill="#e6c783" d="M5 7h14v10H5z"/><path fill="#8d6b3e" d="M8 10h8v4H8z"/></svg>'}
+function icons(r){return Object.entries(r).map(([k,n])=>'<div class="twr09item" title="'+esc(types[k])+'"><span class="twr09ico">'+icon(k)+'</span><span class="twr09label">'+esc(types[k])+'</span><strong>×'+fmt(n)+'</strong></div>').join('');}
+function entryHTML(){const s=get(),c=counts(s);return '<button type="button" class="twr09entry" onclick="TWR09.open()" aria-label="รางวัลพิชิตหอคอย"><span class="twr09entryic">'+icon('ticket')+'</span><span class="twr09entrytext"><b>รางวัลพิชิตหอคอย</b><small>รับรางวัลทุก 5 ชั้น · '+c.done+'/'+c.total+' ขั้น</small></span><span class="twr09entryact">'+(c.ready?'<strong>รับได้ '+c.ready+'</strong>':'ดูรางวัล')+' <span aria-hidden="true">›</span></span></button>';}
+const css=`
+<style id="twr09style">
+.twr09entry{width:100%;min-height:62px;border:1px solid #a47b4b;background:linear-gradient(120deg,#35212b,#1b1628 70%);box-shadow:inset 0 0 0 2px #302539;color:#ffe5b2;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 11px;margin:0 0 11px;border-radius:6px;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.twr09entry:active,.twr09btn:active{transform:translateY(1px)}.twr09entryic{width:36px;height:36px;display:grid;place-items:center;border:1px solid #876841;background:#191424;flex:none}.twr09entryic img,.twr09entryic svg{width:28px;height:28px;image-rendering:pixelated}.twr09entrytext{display:grid;gap:3px;flex:1;min-width:0}.twr09entrytext b{font-size:15px}.twr09entrytext small{font-size:11px;color:#cabcd0}.twr09entryact{white-space:nowrap;color:#f9d886;font-size:11px}.twr09entryact strong{font-size:12px;color:#fbe5a9}
+#twr09panel{font-family:var(--fb,Sarabun),sans-serif;color:#efe6d9;max-width:720px;margin:auto}
+.twr09top{position:relative;border:1px solid #9b7950;box-shadow:inset 0 0 0 3px #2d2134;background:linear-gradient(135deg,#302337,#171323 65%);padding:13px 12px 11px;border-radius:6px;margin:5px 0 12px;overflow:hidden}
+.twr09top:before,.twr09top:after{position:absolute;content:"";width:12px;height:12px;border-color:#f2c778;border-style:solid;pointer-events:none}.twr09top:before{top:4px;left:4px;border-width:2px 0 0 2px}.twr09top:after{bottom:4px;right:4px;border-width:0 2px 2px 0}
+.twr09kicker{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#d5a771;font-weight:700}.twr09headline{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0 9px}.twr09headline b{color:#f8e8c0;font-size:21px;line-height:1.25}.twr09back{border:1px solid #70563f;border-radius:4px;color:#f6dcb6;background:#251c2b;padding:6px 10px;min-height:40px;font-family:inherit;cursor:pointer;flex:none}
+.twr09summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.twr09summary>div{padding:8px 2px;background:#151320;border:1px solid #48364d;text-align:center;min-width:0}.twr09summary span{display:block;color:#c5b5cb;font-size:10.5px}.twr09summary strong{display:block;font-size:18px;color:#f8d58b;margin-top:3px}.twr09summary .ready strong{color:#9be9b0}
+.twr09progress{height:7px;background:#100e1c;margin:10px 0 5px;border:1px solid #514055;border-radius:2px}.twr09progress i{display:block;height:100%;background:linear-gradient(90deg,#72533d,#dbb16d,#ffe3a3);border-right:2px solid #feefbc}
+.twr09note{color:#c9b9cd;font-size:11px;line-height:1.45;margin:6px 0 0}.twr09tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0 9px}
+.twr09tabs button{border:1px solid #514052;background:#1b1726;color:#bfb2c8;font-family:inherit;font-size:11px;line-height:1.3;padding:9px 3px;min-height:40px;border-radius:4px;cursor:pointer;touch-action:manipulation}.twr09tabs button[aria-selected=true]{background:linear-gradient(180deg,#5c3542,#31232f);color:#ffebb8;border-color:#d3a360}
+.twr09list{display:grid;gap:8px}.twr09row{position:relative;border:1px solid #4d3f51;background:linear-gradient(110deg,#211a2c,#171323);border-radius:5px;min-width:0;padding:10px}
+.twr09row.major{border-color:#916d4e;background:linear-gradient(110deg,#2a1d2b,#181525)}.twr09row.ready{border-color:#c3a36c;box-shadow:inset 3px 0 0 #d5b274}.twr09row.claimed{border-color:#455d53}.twr09row.locked{border-color:#433a49}
+.twr09rowhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.twr09num{display:grid;place-items:center;flex:none;width:42px;height:42px;background:#171321;border:1px solid #856a4a;color:#f3d99e;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.twr09floor{flex:1;min-width:0;display:grid;gap:1px}.twr09floor strong{color:#f7e8c9;font-size:14px}.twr09floor small{font-size:10px;color:#bba7c0}.twr09state{font-size:10px;line-height:1.2;white-space:nowrap;border:1px solid #544657;background:#1a1622;border-radius:3px;color:#c7bdd0;padding:5px 7px}.ready .twr09state{color:#ffe1a2;border-color:#987e50}.claimed .twr09state{color:#a5dcb5;border-color:#58765e}
+.twr09items{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:4px;margin-bottom:8px}.twr09item{min-width:0;display:grid;grid-template-rows:31px auto auto;gap:2px;align-items:center;text-align:center;border:1px solid #46394f;background:#14111e;padding:4px 2px 5px;border-radius:3px}.twr09ico{width:30px;height:30px;display:grid;place-items:center;margin:auto;color:#f1d197;font-size:23px}.twr09ico img,.twr09ico svg{width:28px!important;height:28px!important;object-fit:contain;image-rendering:pixelated}.twr09label{font-size:10px;color:#d8c9d9;line-height:1.18;min-width:0;overflow-wrap:anywhere}.twr09item strong{font-size:12px;color:#f6e3b3;font-variant-numeric:tabular-nums}
+.twr09btn{width:100%;font-family:inherit;min-height:42px;background:linear-gradient(180deg,#70443c,#492b34);border:1px solid #cfab6a;color:#ffe8bd;font-size:13px;font-weight:700;border-radius:4px;cursor:pointer;touch-action:manipulation}.twr09btn:disabled{cursor:default;background:#221c2b;border-color:#4c4150;color:#bcb0bf;box-shadow:none}.claimed .twr09btn:disabled{border-color:#3f6554;color:#a4d8b5;background:#182523}.twr09sync{border:1px solid #8b6b46;background:#30252a;color:#ffdf9f;padding:9px;border-radius:4px;font-size:12px;margin:7px 0}.twr09sync button{margin-top:7px}.twr09footer{color:#a99ab0;font-size:10px;line-height:1.5;text-align:center;padding:11px 4px}
+@media(max-width:360px){.twr09row{padding:8px}.twr09headline b{font-size:19px}.twr09entry{gap:6px;padding:7px}.twr09entrytext b{font-size:13px}.twr09entrytext small{font-size:10px}.twr09entryact{font-size:10px}.twr09label{font-size:9.5px}.twr09tabs button{font-size:10px}.twr09summary strong{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.twr09entry:active,.twr09btn:active{transform:none}}
+</style>`;
+function mountCSS(){if(!document.getElementById('twr09style'))document.head.insertAdjacentHTML('beforeend',css)}
+function refreshSync(s){if(pendingState!==s){pendingState=s;syncPending=false}}
+function body(){
+ const s=get(),c=counts(s),f=passed(s);refreshSync(s);
+ const visible=floors.slice(page*10,page*10+10);
+ const rows=visible.map(fl=>{const st=status(s,fl),major=fl%10===0;return '<article class="twr09row '+st+(major?' major':'')+'"><div class="twr09rowhead"><div class="twr09num">'+fl+'</div><div class="twr09floor"><strong>ชั้น '+fl+'</strong><small>'+(fl%50===0?'รางวัลขั้นสำคัญ · ตั๋วออร่า':major?'รางวัลพิชิตสิบชั้น':'รางวัลพิชิตห้าชั้น')+'</small></div><span class="twr09state">'+({ready:'พร้อมรับ',claimed:'รับแล้ว',locked:'ยังไม่ผ่าน'}[st])+'</span></div><div class="twr09items">'+icons(reward(fl))+'</div><button type="button" class="twr09btn" '+(st!=='ready'||busy||syncPending?'disabled':'')+' onclick="TWR09.claim('+fl+')">'+(st==='claimed'?'รับรางวัลแล้ว':st==='locked'?'ปลดล็อกเมื่อผ่านชั้น '+fl:busy?'กำลังบันทึก…':syncPending?'รอซิงก์เซฟ':'รับรางวัล')+'</button></article>'}).join('');
+ return '<div class="twr09top"><div class="twr09kicker">TOWER MILESTONES</div><div class="twr09headline"><b>รางวัลพิชิตหอคอย</b><button class="twr09back" type="button" onclick="TWR09.back()">กลับหอคอย</button></div><div class="twr09summary"><div><span>ชั้นที่ผ่าน</span><strong>'+f+'/'+cap+'</strong></div><div class="ready"><span>พร้อมรับ</span><strong>'+c.ready+'</strong></div><div><span>รับแล้ว</span><strong>'+c.done+'/'+c.total+'</strong></div></div><div class="twr09progress" role="progressbar" aria-valuemin="0" aria-valuemax="'+cap+'" aria-valuenow="'+f+'" aria-label="ความคืบหน้าหอคอย"><i style="width:'+f/cap*100+'%"></i></div><p class="twr09note">รางวัลทุก 5 ชั้น กดรับด้วยตนเองได้ชั้นละ 1 ครั้ง ผ่านชั้นเดิมซ้ำจะไม่เพิ่มสิทธิ์</p></div>'+
+ (syncPending?'<div class="twr09sync" role="status">รางวัลถูกบันทึกในเซฟเครื่องแล้ว กำลังรอซิงก์บัญชี กรุณาอย่าปิดเกมก่อนซิงก์สำเร็จ<button class="twr09btn" type="button" onclick="TWR09.retry()" '+(busy?'disabled':'')+'>'+(busy?'กำลังซิงก์…':'ลองซิงก์อีกครั้ง')+'</button></div>':'')+
+ '<nav class="twr09tabs" aria-label="ช่วงชั้นหอคอย">'+[0,1,2,3].map(i=>'<button type="button" aria-selected="'+(i===page)+'" onclick="TWR09.page('+i+')">'+(i*50+1)+'–'+(i+1)*50+'</button>').join('')+'</nav><div class="twr09list">'+rows+'</div><div class="twr09footer">ตั๋วและเพชรจะเข้าคลังโดยตรง · ไม่กระทบอันดับหรือรางวัลรายสัปดาห์</div>';
+}
+function draw(open=false){if(open){mountCSS();openSheet('<section id="twr09panel">'+body()+'</section>');}else{const n=document.getElementById('twr09panel');if(n){const card=n.closest('.card'),old=card?.scrollTop||0;n.innerHTML=body();if(card)card.scrollTop=old;}}}
+function open(){const s=get();if(!s)return;refreshSync(s);const next=floors.find(f=>status(s,f)==='ready')||floors.find(f=>status(s,f)==='locked')||cap;page=Math.min(3,Math.floor((next-1)/50));draw(true)}
+function back(){if(busy)return toast('กำลังบันทึกรางวัล กรุณารอสักครู่');if(G.DG?.open)G.DG.open();else closeSheet();}
+function access(s){return s&&typeof scr!=='undefined'&&scr==='game'&&!s.over&&!G.DG_TEST&&!G.__SES_KICKED&&!(G.ACC&&(ACC.blocked||ACC.gwClaimLock||(!ACC.full&&ACC.uid&&ACC.uid!=='offline'&&!ACC.guest)));}
+function localCommit(s,f,r){
+ // Atomically persist reward counters and receipt together in the existing whole save.
+ // No reward is granted asynchronously; synchronous rollback occurs before network work.
+ const oldLedger=s[field],oldPot=s.pot,oldG=s.gems,oldT=s.t,oldUid=s.uid;
+ if(!ledger(s)||!obj(oldPot)||!number(oldG)||oldG+r.gems>Number.MAX_SAFE_INTEGER)return false;
+ const nextPot={...oldPot};for(const [k,n] of Object.entries(r)){if(k==='gems')continue;
+ const v=nextPot[k]==null?0:nextPot[k];if(!own(types,k)||!number(v)||v+n>2147483647)return false;nextPot[k]=v+n}
+ s[field]={...ledger(s),[f]:1};s.pot=nextPot;s.gems=oldG+r.gems;
+ try{
+  save(true);
+  if(G.SS64OPT&&G.SS64OPT.on&&!G.SS64OPT.flush())throw Error('local flush failed');
+  const L=rdLS(KEY),ok=L&&L[field]?.[f]===1&&L.gems===s.gems&&Object.entries(r).every(([k])=>k==='gems'||L.pot?.[k]===s.pot[k])&&L.t===s.t&&L.uid===s.uid;
+  if(!ok)throw Error('local receipt missing');
+  return true;
+ }catch(e){
+  if(oldLedger===undefined)delete s[field];else s[field]=oldLedger;s.pot=oldPot;s.gems=oldG;s.t=oldT;if(oldUid===undefined)delete s.uid;else s.uid=oldUid;
+  // Clear any queued snapshot and re-persist restored state when possible.
+  try{save(true);if(G.SS64OPT&&G.SS64OPT.on)G.SS64OPT.flush();}catch(e){}
+  return false;
+ }
+}
+async function sync(s){
+ refreshSync(s);
+ if(!G.ACC?.full){syncPending=false;return true}
+ let ok=false;
+ try{ok=typeof ACC.flushForUpdate==='function'&&await ACC.flushForUpdate()===true}catch(e){}
+ if(get()!==s)return false;
+ syncPending=!ok;
+ if(!ok&&!ACC.blocked&&!G.__SES_KICKED)try{ACC.soon()}catch(e){}
+ return ok;
+}
+async function claim(f){
+ const s=get();refreshSync(s);if(busy||syncPending||!access(s))return toast('ยังรับรางวัลไม่ได้ กรุณาตรวจสอบการเชื่อมต่อ');
+ if(status(s,f)!=='ready')return toast('รางวัลนี้รับไม่ได้หรือรับไปแล้ว');
+ // Guard a stale in-memory copy of the same save against a durable prior receipt.
+ try{const l=rdLS(KEY);if(l&&l.uid===s.uid&&l.sid===s.sid&&own(l[field],f))return toast('พบประวัติรับรางวัลในเซฟแล้ว กรุณาโหลดเกมใหม่')}catch(e){}
+ const r=reward(f);
+ busy=true;draw();
+ try{
+  if(!localCommit(s,f,r)){toast('บันทึกรางวัลไม่สำเร็จ ยังไม่ได้รับรางวัล กรุณาลองใหม่');return}
+  try{hdr()}catch(e){}
+  const ok=await sync(s);
+  if(get()===s){try{toast(ok?'รับรางวัลชั้น '+f+' สำเร็จ':'บันทึกรางวัลชั้น '+f+' ในเครื่องแล้ว รอซิงก์บัญชี')}catch(e){}}
+ }finally{busy=false;if(get()===s)draw();}
+}
+async function retry(){const s=get();if(busy||!syncPending||!access(s))return;busy=true;draw();try{const ok=await sync(s);if(get()===s)toast(ok?'ซิงก์รางวัลสำเร็จ':'ยังซิงก์ไม่สำเร็จ กรุณาลองใหม่')}finally{busy=false;if(get()===s)draw()}}
+// Same-session stale save resolution: durable remote receipts must survive
+// a later local snapshot. The immutable floor table, not remote quantities,
+// determines the delta. No remote claim may exceed its own proven highwater.
+function remoteFloors(remote,s){
+ if(!obj(remote)||!s||remote.uid!==s.uid||remote.sid!==s.sid)return null;
+ const l=ledger(remote);if(!l)return null;if(!Object.keys(l).length)return [];if(!number(remote.dgf))return null;
+ const ids=[];for(const [key,v] of Object.entries(l)){
+  const f=Number(key);if(String(f)!==key||!reward(f)||v!==1||f>passed(remote))return null;ids.push(f);
+ }return ids;
+}
+function hasAll(remote){const s=get(),ids=remoteFloors(remote,s);return !!ids&&!!ledger(s)&&ids.every(f=>claimed(s,f));}
+function mergeReceipts(remote){
+ const s=get(),ids=remoteFloors(remote,s);if(!ids||!ledger(s)||!obj(s.pot)||!number(s.gems)||G.__SES_KICKED||G.ACC?.blocked)return false;
+ const missing=ids.filter(f=>!claimed(s,f));if(!missing.length)return false;
+ const pot={...s.pot},l={...ledger(s)};let gems=s.gems;
+ for(const f of missing){const r=reward(f);gems+=r.gems;if(!number(gems))return false;
+  for(const [k,n] of Object.entries(r)){if(k==='gems')continue;const v=pot[k]==null?0:pot[k];if(!number(v)||v+n>2147483647)return false;pot[k]=v+n;}l[f]=1;
+ }
+ s.pot=pot;s.gems=gems;s[field]=l;if(G.ACC)ACC.dirty=1;try{if(typeof BT!=='undefined')BT=0}catch(e){}try{hdr()}catch(e){}return true;
+}
+G.TWR09=Object.freeze({policy,cap,reward,status,counts,passed,entryHTML,open,back,mergeReceipts,hasAll,page(n){if(Number.isInteger(n)&&n>=0&&n<4&&!busy){page=n;draw()}},claim,retry});
+mountCSS();
+})(window);
+
+</script>
 </body></html>
