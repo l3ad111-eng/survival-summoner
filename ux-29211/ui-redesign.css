@@ -130,11 +130,11 @@ html body #gldi .gdon-grid :is(.gdon-btn,.gem,.gold){display:flex!important;alig
 #pn .gxu-extra :is(table,td,th){font-size:13px;white-space:normal!important;max-width:100%;word-break:normal}
 #pn .gxu-extra table{width:100%;table-layout:fixed}
 #gxaO :is(.gxa-skip,.gxa-btn button){min-height:44px!important}
-#gxaO .gxa-btn.on{max-height:28%;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
-#gxaO .gxa-grid:not(:empty){max-height:58%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:6px;box-sizing:border-box}
+
+
 #gxaO .gxa-nm{white-space:normal!important;overflow-wrap:anywhere}
 #gxaO .gxa-cd{min-width:0;min-height:44px}
-@media(max-width:430px){#gxaO .gxa-grid:not(.few){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
 .ux-ritual{display:none;pointer-events:none;--light:#f2bf7d}
 #gxaO.charge .ux-ritual{display:grid;position:absolute;left:5%;right:5%;top:50%;transform:translateY(-50%);place-items:center;z-index:2;text-align:center}
 .ux-portal{position:relative;overflow:hidden;width:min(100%,480px,86vh);aspect-ratio:1.9;background:#201725 var(--scene) 12% center/cover;image-rendering:pixelated;border:1px solid #d7ab75;box-shadow:0 0 23px #0f0919;animation:ux-in var(--span) ease-out both}
@@ -249,7 +249,7 @@ html body #dm.hdv[data-ux-hero] .h8bar button.on{background:var(--ruby)!importan
  #gxaO.charge .ux-ritual{display:none}
  #gxaO :is(.gxa-cd,.gxa-btn,.gxa-plate),.ux-ritual *,[data-ux-menu] button,.ux-icon{animation:none!important;transition:none!important}
 }
-@media(max-height:440px){#gxaO .gxa-grid:not(:empty){max-height:46%;top:44%}#gxaO .gxa-btn.on{max-height:29%;bottom:5px}#dm.hdv .h8bar{position:static!important}}
+@media(max-height:440px){#dm.hdv .h8bar{position:static!important}}
 
 
 #pn .ux-rates p>span{display:inline-block;margin:2px;padding:4px 7px;border-radius:4px;background:#140f1e;font-size:14px}
@@ -311,10 +311,7 @@ html body #gldi .gemb-btn{width:100%!important;max-width:60px!important;height:a
 #gldi .gxu-hero .gxu-title{font-size:17px!important}
 .ch69-panel:has(#ch69-glist) .cm-btn,#sheet .row:has([onclick*="gldTut"]) button,#sheet .row:has([onclick*="TWM.rMake"]) button{min-height:44px!important;height:auto!important;white-space:normal!important}
 #sheet :is(.row:has([onclick*="gldTut"]),.row:has([onclick*="TWM.rMake"])){flex-wrap:wrap}
-#gxaO.done .gxa-grid .gxa-fc :is(b,small){font-size:clamp(12px,2.3vw,14px)}
-@media(max-width:430px){
- html body #gxaO.done .gxa-grid:has(.gxa-cd[data-i]){grid-template-columns:repeat(3,minmax(0,1fr))!important;width:min(94vw,38dvh)!important;max-height:59dvh;gap:4px}
-}
+
 @media(prefers-reduced-motion:reduce){
  html body #gxaO :is(.gxa-plate.on .gxa-gr,.gxa-plate.on .gxa-nm,.gxa-plate.on .gxa-sub,.gxa-cd .gxa-in){animation:none!important;transition:none!important}
 }
@@ -351,3 +348,65 @@ html body #pn[data-ux-page] .gxu-wrap[data-ux-cab] .gxu-dock .btn.gxu-b1:not(:di
 html body #pn[data-ux-page] .gxu-wrap[data-ux-cab] .gxu-dock .btn.gxu-b10:not(:disabled){background:var(--ruby)!important;border-color:var(--brass)!important}
 html body #pn[data-ux-page] .gxu-wrap[data-ux-cab] .gxu-dock .btn:is(.gxu-btk,.gxu-btk10):not(:disabled){background:linear-gradient(#254246,#172b31)!important;border-color:#789d92!important}
 html body #pn[data-ux-page] .gxu-wrap[data-ux-cab] .gxu-dock .btn:disabled{background:#211d29!important;border-color:#534853!important;opacity:.7!important;color:#b4aab7!important}
+
+/* 2.92.12 · gacha reveal: intrinsic rows in an independent result scroll region.
+   Prior max-height/implicit grid rows allowed aspect-ratio cards to overlap.
+   Existing grade art, native portraits, particles and all finish/re-pull callbacks remain. */
+html body #gxaO .gxa-grid:not(:empty){
+ position:absolute;inset-inline:0;top:var(--gxa-grid-top,64px);bottom:var(--gxa-grid-bottom,12px);
+ transform:none!important;width:min(1090px,calc(100% - 16px))!important;max-width:100%;margin-inline:auto;
+ max-height:none!important;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+ align-content:start;align-items:stretch;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:max-content!important;
+ padding:8px 5px 12px;gap:12px;box-sizing:border-box;touch-action:pan-y;-webkit-overflow-scrolling:touch;
+ scrollbar-width:thin;scrollbar-color:#7b5b98 #201429
+}
+@media(max-width:680px){html body #gxaO .gxa-grid:not(:empty){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:430px){html body #gxaO .gxa-grid:not(:empty){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;padding-inline:3px}}
+@media(max-height:440px) and (min-aspect-ratio:6/5){html body #gxaO .gxa-grid:not(:empty){grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+/* Single-pull uses native portrait/plate rather than grid. Small multi sets remain responsive. */
+html body #gxaO .gxa-grid.few:not(:empty){width:min(720px,calc(100% - 16px))!important}
+html body #gxaO .gxa-grid .gxa-cd{aspect-ratio:auto!important;min-height:0!important;min-width:0;box-sizing:border-box;height:auto}
+html body #gxaO .gxa-grid .gxa-in{display:grid;grid-template-areas:"face";grid-template-columns:minmax(0,1fr);height:100%;min-width:0}
+html body #gxaO .gxa-grid :is(.gxa-bk,.gxa-fc){grid-area:face;position:relative;inset:auto;min-width:0;box-sizing:border-box;height:100%}
+html body #gxaO .gxa-grid .gxa-fc{justify-content:flex-start;padding:7px;gap:4px;text-align:center;min-height:150px}
+html body #gxaO .gxa-grid .gxa-meta{display:flex;justify-content:space-between;align-items:center;width:100%;gap:4px;min-width:0;position:relative;z-index:1}
+html body #gxaO .gxa-grid .gxa-g{position:static;font-size:14px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-align:left}
+html body #gxaO .gxa-grid .gxa-pos{font-size:10px;color:#d9cbe8;white-space:nowrap}
+html body #gxaO .gxa-grid .gxa-pic{width:100%;height:clamp(58px,12vh,100px);flex:0 0 clamp(58px,12vh,100px);align-items:center}
+html body #gxaO .gxa-grid .gxa-fc b{font-size:14px;line-height:1.35;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;flex:0 0 auto}
+html body #gxaO .gxa-grid .gxa-preview{display:grid;gap:3px;width:100%;min-width:0;position:relative;text-align:center}
+html body #gxaO .gxa-grid .gxa-fc small{font-size:12px;line-height:1.4;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;color:#eadfc9;display:block}
+html body #gxaO .gxa-grid .gxa-fc small+small{color:#ffd88a}
+html body #gxaO .gxa-grid .gxa-ht{font-size:10px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+html body #gxaO .gxa-grid .gxa-more{color:#dcb9ff;font-size:11px;margin-top:auto;padding-top:4px;position:relative}
+html body #gxaO .gxa-grid .gxa-bk svg{width:min(65%,108px)}
+html body #gxaO .gxa-grid .gxa-cd:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}
+html body #gxaO .gxa-grid .gxa-cd.pre .gxa-in{animation:gxaSafePre .26s ease-out}
+html body #gxaO .gxa-grid .gxa-cd.shk .gxa-in{animation:gxaSafeShk .5s linear}
+@keyframes gxaSafePre{50%{transform:scale(1.015)}}
+@keyframes gxaSafeShk{0%,100%{transform:none}20%,60%{transform:translateX(-2px)}40%,80%{transform:translateX(2px)}}
+html body #gxaO .gxa-cap{top:var(--gxa-head,60px);font-size:16px;line-height:1.25;letter-spacing:0;overflow-wrap:anywhere}
+html body #gxaO .gxa-cap .gxa-cue{display:block;font-size:12px;line-height:1.4;font-weight:600;color:#d8c8ff}
+html body #gxaO .gxa-btn{width:min(680px,100%);margin-inline:auto;box-sizing:border-box;gap:6px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:0 10px;max-height:35%;overflow:auto;overscroll-behavior:contain}
+html body #gxaO .gxa-btn button{flex:1 1 105px;min-height:44px!important;max-width:100%;white-space:normal;text-align:center}
+html body #gxaO .gxa-plate{bottom:var(--gxa-grid-bottom,12px);max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;box-sizing:border-box;padding:6px 12px 10px}
+html body #gxaO.done .gxa-plate.on{pointer-events:auto;touch-action:pan-y}
+html body #gxaO .gxa-plate .gxa-sub{display:grid;gap:4px;justify-content:center;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+html body #gxaO .gxa-plate .gxa-sub>div{background:#171021d9;border:1px solid #574164;border-radius:5px;padding:3px 9px}
+html body #gxaO .gxa-plate .gxa-back{display:block;position:sticky;top:0;margin:0 auto 5px;min-height:44px;min-width:44px;padding:5px 12px;color:#ead6ff;background:#261638;border:1px solid #8267a0;border-radius:5px;z-index:2}
+html body #gxaO .gxa-plate .gxa-back[hidden]{display:none!important}
+html body #gxaO .gxa-plate .gxa-nm{font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+@media(max-height:440px) and (min-aspect-ratio:6/5){
+ html body #gxaO .gxa-plate{left:51%;right:8px;top:var(--gxa-head,58px)!important;padding:6px 9px 8px}
+ html body #gxaO .gxa-grid .gxa-pic{height:53px;flex-basis:53px}
+ html body #gxaO .gxa-gr{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+ html body #gxaO .gxa-grid .gxa-cd,html body #gxaO .gxa-grid .gxa-in{animation:none!important;transition:none!important}
+}
+/* Preserve the native outer modal shell; UX card styles are for content cards. */
+html body #sheet>.card.card{margin:0;max-width:560px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){html body #sheet>.card.card{max-width:620px}}
+@media(min-width:1100px){html body #sheet>.card.card{max-width:680px}}
+html body #dm.hdv>.card{margin:0}
+/* Existing #dm full-height / wide rules and modal overflow are untouched. */

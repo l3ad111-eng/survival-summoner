@@ -90,7 +90,14 @@
   function rerenderGuildUI() {
     try {
       const root = document.querySelector('#gldi .gw-wrap');
-      if(root) root.outerHTML = renderView();
+      if(root) {
+        const list=root.querySelector('.gw-hero-list'),scroll=list?.scrollTop;
+        const focused=list?.contains(document.activeElement)?document.activeElement?.closest('.gw-hero-pick')?.dataset.heroId:null;
+        root.outerHTML=renderView();
+        const next=document.querySelector('#gldi .gw-wrap .gw-hero-list');
+        if(next&&scroll!=null){next.dataset.gwScrollRestored='1';next.scrollTop=scroll;}
+        if(next&&focused!=null){const card=Array.from(next.querySelectorAll('.gw-hero-pick')).find(e=>e.dataset.heroId===focused);card?.focus({preventScroll:true});}
+      }
     } catch (err) { console.error('[GW] rendering failed',err); toast('ไม่สามารถแสดงหน้าสงครามกิลด์ กรุณารีเฟรช'); }
   }
 
@@ -131,7 +138,7 @@
     }
   }
 
-  function injectStyles(){if(document.getElementById('gw-choir-css'))return;const l=document.createElement('link');l.id='gw-choir-css';l.rel='stylesheet';l.href='gw-choir/choir.css?v=29208';document.head.appendChild(l);}
+  function injectStyles(){if(document.getElementById('gw-choir-css'))return;const l=document.createElement('link');l.id='gw-choir-css';l.rel='stylesheet';l.href='gw-choir/choir.css?v=29212';document.head.appendChild(l);}
 
   // ---------- 1. Real Arena/Tower Hero Visual Reconstruction (pvpHero97 + TWEQ + arOf) ----------
   const equipSlotLabel8={w:'อาวุธ',a:'ชุดเกราะ',hd:'ศีรษะ',pt:'กางเกง',bt:'รองเท้า',bl:'เข็มขัด',n:'สร้อย',r:'แหวน',e:'ต่างหู',b:'กำไล',c:'เครื่องประดับ'};
@@ -293,7 +300,33 @@
 
   // ---------- 3. Status Refresh & Registration / Strategy / Claim Actions ----------
 // Paste into the Guild War closure. Both optional hooks point to host-owned render/audio code.
-const choirHooks={portrait(canvas,id){const h=(getSave()?.h||[]).find(h=>String(h.id)===String(id)&&!h.dead);if(!h||typeof G.chibi!=='function')return false;const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);G.chibi(c,74,140,3.1,h,{dir:1,noDir:true,glow:false});canvas.parentElement.style.backgroundImage='radial-gradient(#413651,#171322)';return true;},sound:null};
+// Fit the original native portrait into a static registration frame; never synthesize a model.
+let choirPortraitScratch;
+const choirHooks={portrait(canvas,id){
+ const h=(getSave()?.h||[]).find(h=>String(h.id)===String(id)&&!h.dead);if(!h||typeof G.chibi!=='function')return false;
+ const W=canvas.width,H=canvas.height,c=canvas.getContext('2d');if(!c)return false;
+ const scratch=choirPortraitScratch||(choirPortraitScratch=document.createElement('canvas'));
+ if(scratch.width!==W||scratch.height!==H){scratch.width=W;scratch.height=H;}
+ const sc=scratch.getContext('2d',{willReadFrequently:true});if(!sc)return false;
+ sc.clearRect(0,0,W,H);sc.imageSmoothingEnabled=false;
+ sc.save();try{G.chibi(sc,74,140,3.1,h,{dir:1,noDir:true,glow:false});}finally{sc.restore();}
+ let x0=0,y0=0,x1=W-1,y1=H-1;
+ try{
+  const a=sc.getImageData(0,0,W,H).data;let l=W,t=H,r=-1,b=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>0){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y;}
+  if(r<0||b<0)return false; // Native V2H is still loading, retry only this pending canvas.
+  x0=Math.max(0,l-2);y0=Math.max(0,t-2);x1=Math.min(W-1,r+2);y1=Math.min(H-1,b+2);
+ }catch(_){/* retain the original native framing if pixel readback is unavailable */}
+ const w=x1-x0+1,hg=y1-y0+1,z=Math.min((W-14)/w,(H-14)/hg,2.3),dw=Math.max(1,Math.round(w*z)),dh=Math.max(1,Math.round(hg*z));
+ c.clearRect(0,0,W,H);c.imageSmoothingEnabled=false;c.drawImage(scratch,x0,y0,w,hg,Math.round((W-dw)/2),Math.round((H-dh)/2),dw,dh);
+ canvas.parentElement.style.backgroundImage='radial-gradient(#413651,#171322)';return true;
+},sound:null};
+function choirWeaponLabel(w){
+ const key=String(w||'sword');
+ try{if(typeof WT!=='undefined'&&Array.isArray(WT[key])&&WT[key][0])return String(WT[key][0]);}catch(_){}
+ const fallback={sword:'ดาบ',spear:'หอก',bow:'ธนู',axe:'ขวาน',staff:'ไม้เท้า',dagger:'มีดสั้น',hammer:'ค้อน',fist:'หมัด',gun:'ปืน',scythe:'เคียว',whip:'แส้',tome:'ตำราเวท',shield:'โล่',scepter:'คทาศักดิ์สิทธิ์',crossbow:'หน้าไม้',gun0:'ปืนพก',gun1:'ปืนกลเบา',gun2:'ปืนกลหนัก',gun3:'สไนเปอร์'};
+ return Object.prototype.hasOwnProperty.call(fallback,key)?fallback[key]:key;
+}
 function choirText(v){return esc(String(v||'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim())}
 function choirIcon(k){
  const d={
@@ -308,25 +341,37 @@ function choirIcon(k){
  return '<svg aria-hidden="true" class="choir-icon" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="'+(d[k]||d.plan)+'"/></svg>'
 }
 function choirClock(ms){let n=Math.max(0,Math.ceil(ms/1000));return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':')}
-let choirTicker;
+let choirTicker,choirPortraitTimer;
 function choirMount(){
  injectStyles();
- clearTimeout(choirTicker);
+ clearTimeout(choirTicker);clearTimeout(choirPortraitTimer);
  queueMicrotask(()=>{
  const root=document.querySelector('#gldi .gw-wrap');if(!root||document.getElementById('gw-fullscreen-root'))return;
  const time=root.querySelector('[data-clock]');
  function tick(){if(!time?.isConnected||document.getElementById('gw-fullscreen-root'))return;
  const ms=Number(time.dataset.clock)-gwNow10();time.textContent=choirClock(ms);
  if(ms>0)choirTicker=setTimeout(tick,1000);
- else {time.textContent='รีเฟรช';root.querySelectorAll('[onclick*="GWAR.register("],[onclick*="GWAR.unregister("],[onclick*="GWAR.saveStrategy("]').forEach(b=>b.disabled=true)}
+ else {if(root.dataset.page==='reg'){
+   time.textContent='กดรีเฟรชด้านบน';const phase=time.closest('.choir-phase');
+   if(phase){phase.dataset.needsRefresh='1';const label=phase.querySelector('b');if(label)label.textContent='กรุณารีเฟรชสถานะ';}
+  }else time.textContent='รีเฟรช';
+  root.querySelectorAll('[onclick*="GWAR.register("],[onclick*="GWAR.unregister("],[onclick*="GWAR.saveStrategy("]').forEach(b=>b.disabled=true)}
  }
  tick();
  root.addEventListener('keydown',e=>{if(e.target.matches('.gw-hero-pick')&&[' ','Enter'].includes(e.key)){e.preventDefault();e.target.click()}});
- if(choirHooks.portrait)for(const c of root.querySelectorAll('[data-portrait]')){
- try{const ok=choirHooks.portrait(c,c.dataset.portrait);if(ok!==false)c.hidden=false}catch(_){}
+ let attempts=0;
+ function paintPending(){
+  if(!root.isConnected||document.getElementById('gw-fullscreen-root')||!choirHooks.portrait)return;
+  let pending=0;
+  for(const c of root.querySelectorAll('[data-portrait][hidden]')){try{const ok=choirHooks.portrait(c,c.dataset.portrait);if(ok!==false)c.hidden=false;else pending++;}catch(_){pending++;}}
+  if(pending&&++attempts<25)choirPortraitTimer=setTimeout(paintPending,500);
  }
- const wrap=root.querySelector('.gw-grid'),sel=wrap?.querySelector('.on');
- if(sel&&wrap.scrollHeight>wrap.clientHeight)wrap.scrollTop=sel.offsetTop-wrap.offsetTop-6;
+ paintPending();
+ const wrap=root.querySelector('.gw-hero-list'),sel=wrap?.querySelector('.on');
+ if(sel&&wrap.scrollHeight>wrap.clientHeight&&!wrap.hasAttribute('data-gw-scroll-restored')){
+  const wr=wrap.getBoundingClientRect(),sr=sel.getBoundingClientRect();
+  if(sr.top<wr.top||sr.bottom>wr.bottom)wrap.scrollTop+=sr.top-wr.top-6;
+ }
  root.addEventListener('click',e=>{let b=e.target.closest('.gw-tab,.gw-hero-pick');if(b&&!b.classList.contains('on'))choirHooks.sound?.('select')},{capture:true});
  })
 }
@@ -1733,28 +1778,26 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       const myReg = st && st.myReg;
       const roster = (st && st.roster) || [];
       body = `
-        <div class="gw-card">
+        <div class="gw-card gw-reg-card">
           <b>เลือกฮีโร่ประจำทัพ</b><span class="choir-policy"> 1 บัญชี · 1 ฮีโร่</span><div class="choir-note">คำนวณค่าสถานะบนเซิร์ฟเวอร์</div>
           ${!canReg?`<p class="lg" style="color:#ffd7a2">${!st?.guild?'ต้องเป็นสมาชิกกิลด์ก่อนลงทะเบียน':'ยังไม่อยู่ในช่วงสมัคร หรือทัพถูกล็อกแล้ว'} · สมัครได้เฉพาะวันจันทร์</p>`:''}
           ${myReg ? `<div style="margin:6px 0;padding:8px;border-radius:8px;background:rgba(46,160,96,.18);border:1px solid #52d688;font-size:12px">
              ลงทะเบียนแล้ว: <b>${esc(myReg.hero_name)}</b> · พลังยืนยัน ${fmtN(myReg.hero_power)} · ${choirText(ROLE_LABEL[myReg.squad_role] || myReg.squad_role)} · ${choirText(SECTOR_LABEL[myReg.deploy_sector] || myReg.deploy_sector)}
             <button class="btn s" style="margin-left:8px;background:#722436" ${canReg?"":"disabled"} onclick="window.GWAR.unregister()">ถอนชื่อ</button>
           </div>` : ''}
-          <div class="gw-grid" aria-label="เลือกฮีโร่" style="margin-top:6px">
+          <div class="gw-reg-list-note"><span>แสดง ${Math.min(heroes.length,ST.heroLimit)}/${heroes.length} ฮีโร่</span><span>เลื่อนดูรายการทั้งหมด</span></div>
+          <div class="gw-grid gw-hero-list" aria-label="เลือกฮีโร่">
             ${heroes.slice(0,ST.heroLimit).map(h => {
-              const p=power.get(h.id)||0;
-              return `<div role="button" tabindex="0" aria-pressed="${ST.selHeroId===h.id}" class="gw-hero-pick ${ST.selHeroId === h.id ? 'on' : ''}" data-hero-id="${esc(h.id)}" onclick="window.GWAR.pickHeroByKey(this.dataset.heroId)">
-                <span class="choir-face"><canvas hidden width="148" height="152" data-portrait="${esc(h.id)}"></canvas></span>
-                <div style="display:flex;justify-content:space-between;font-size:12px">
-                  <b style="color:${GRADE_COL[h.r | 0] || '#fff'}">[${(['Common','Uncommon','R','SR','SSR','SSR+','UR','UR+','LR','LR+'][h.r|0]||'?')}] ${esc(h.n)}</b>
-                  <span>Lv.${h.lv | 0}</span>
-                </div>
-                <div style="font-size:10.5px;color:#b8c7e4;margin-top:3px">${choirIcon('offense')} ${fmtN(p)} · ${esc(h.wp || 'sword')} · ★${h.star || 1}</div>
+              const p=power.get(h.id)||0,selected=ST.selHeroId===h.id;
+              return `<div role="button" tabindex="0" aria-pressed="${selected}" class="gw-hero-pick ${selected?'on':''}" data-hero-id="${esc(h.id)}" onclick="window.GWAR.pickHeroByKey(this.dataset.heroId)">
+                <span class="choir-face" aria-hidden="true"><canvas hidden width="148" height="152" data-portrait="${esc(h.id)}"></canvas></span>
+                <span class="gw-reg-ident"><span class="gw-reg-grade" style="color:${GRADE_COL[h.r | 0] || '#fff'}">${(['Common','Uncommon','R','SR','SSR','SSR+','UR','UR+','LR','LR+'][h.r|0]||'?')}</span><b class="gw-reg-name">${esc(h.n)}</b><span class="gw-reg-level">Lv.${h.lv | 0}</span></span>
+                <span class="gw-reg-stats"><span class="gw-reg-power" title="พลังต่อสู้">${choirIcon('offense')} ${fmtN(p)}</span><span class="gw-reg-weapon">${esc(choirWeaponLabel(h.wp))}</span><span class="gw-reg-stars" aria-label="${esc(h.star||1)} ดาว">★ ${esc(h.star||1)}</span></span>
               </div>`;
             }).join('') || '<p class="lg">ยังไม่มีฮีโร่ที่พร้อมรบในบัญชี</p>'}
           </div>
-          ${heroes.length>ST.heroLimit?`<button class="btn s" onclick="window.GWAR.moreHeroes()">แสดงฮีโร่เพิ่ม (${heroes.length-ST.heroLimit} ตัว)</button>`:""}
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center">
+          ${heroes.length>ST.heroLimit?`<button class="btn s gw-reg-more" onclick="window.GWAR.moreHeroes()">แสดงฮีโร่เพิ่ม (${heroes.length-ST.heroLimit} ตัว)</button>`:""}
+          <div class="gw-reg-controls">
             <select aria-label="บทบาท" class="inp" style="flex:1;min-width:130px" onchange="window.GWAR.setRole(this.value)">
               ${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${ST.selRole === k ? 'selected' : ''}>${choirText(v)}</option>`).join('')}
             </select>

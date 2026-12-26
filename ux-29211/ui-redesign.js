@@ -224,7 +224,7 @@
      for(const b of all(o,'.gxa-cd[data-i]:not([tabindex])')){
        b.tabIndex=0;b.setAttribute('role','button');
        b.setAttribute('aria-label','ดูผลลำดับ '+(Number(b.dataset.i)+1)+' '+b.textContent.trim());
-       b.onkeydown=e=>{if(!e.repeat&&['Enter',' '].includes(e.key)){e.preventDefault();b.dispatchEvent(new Event('pointerdown',{bubbles:true}))}};
+       b.onkeydown=e=>{if(!e.repeat&&['Enter',' '].includes(e.key)){e.preventDefault();b.click()}};
      }
    }
  }
