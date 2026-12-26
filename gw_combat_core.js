@@ -1366,6 +1366,18 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
       const u = this.units.find(x => x.uid === uid && x.side === side && !x.dead && !x.retreated);
       if (!u) return { ok: false, error: 'hero_unavailable' };
       if (this.phase === 'finished') return { ok: false, error: 'match_finished' };
+      if (this.phase !== 'live') return {ok:false,error:'command_live_only'};
+      const need=CMD_MAP[cmdId].needTarget;
+      if(target!=null){
+        if(typeof target!=='object'||Array.isArray(target))return {ok:false,error:'invalid_command_target'};
+        if(need==='obj'){
+          if(typeof target.objId!=='string'||!this.map.objectives.some(o=>o.id===target.objId))return {ok:false,error:'invalid_objective_target'};
+          target={objId:target.objId};
+        }else if(need==='ally'){
+          if(typeof target.allyId!=='string'||!this.units.some(a=>a.id===target.allyId&&a!==u&&a.side===u.side&&alive7(a)))return {ok:false,error:'invalid_ally_target'};
+          target={allyId:target.allyId};
+        }else return {ok:false,error:'unexpected_command_target'};
+      }
 
       const hpPct = u.hp / u.mx;
       const nearbyEnemies = this.grid.query(u.x, u.y, 260).filter(e => e.side !== u.side && !e.dead && !e.retreated && this.fow[u.side].has(e.id)).length;
@@ -1785,6 +1797,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
 
     _thinkUnit(u, allowPath) {
       if (u.cmd && this.tick > u.cmd.untilTick) { u.cmd = null; u.cmdState = 'idle'; }
+      if(u.recovering&&u.cmd?.id!=='recover_base')u.recovering=false;
       const base = this.map.bases[u.side];
       const oppBase = this.map.bases[u.side === 'west' ? 'east' : 'west'];
       if(u.cmd?.id==='recover_base'){
@@ -1821,7 +1834,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
         Math.hypot(a.cx - u.x, a.cy - u.y) - Math.hypot(b.cx - u.x, b.cy - u.y)
       )[0];
 
-      if (u.rout) {
+      if (u.rout&&u.cmd?.id!=='rally') {
         u.intent = 'rout'; u.targetId = null;
         return this._setDest(u, base.cx, base.cy, allowPath, { avoidMud: true });
       }
@@ -1904,14 +1917,18 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
           return this._setDest(u, u.side === 'west' ? 2850 : 1950, laneY, allowPath, { preferForest: true });
         }
         if (cid === 'lure') {
-          u.intent = 'lure';
+          u.intent = 'lure';u.lureWithdraw=false;
           const e = pickEnemy();
           if (e) {
             u.targetId = e.id;
             const d = Math.hypot(e.x - u.x, e.y - u.y);
             if (d < Math.max(180, u.rng * 0.85)) {
-              const fav = this._bestWeatherZoneFor(u);
-              return this._setDest(u, fav.x + fav.w * 0.5, fav.y + fav.h * 0.5, allowPath);
+              u.lureWithdraw=true;
+              const fav = this._bestWeatherZoneFor(u),fx=fav.x+fav.w*.5,fy=fav.y+fav.h*.5,dx=u.x-e.x,dy=u.y-e.y,len=Math.hypot(dx,dy)||1;
+              // Prefer the favorable zone when it takes us away from the pursuer.
+              // Otherwise move outward, not toward the enemy, between attacks.
+              if((fx-u.x)*dx+(fy-u.y)*dy>0)return this._setDest(u,fx,fy,allowPath);
+              return this._setDest(u,u.x+dx/len*260,u.y+dy/len*260,allowPath);
             }
             return this._setDest(u, e.x, e.y, allowPath);
           }
@@ -1926,23 +1943,24 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
         }
         if (cid === 'escort') {
           u.intent = 'escort';
-          const vip = (c.target && c.target.allyId && allies.find(a => a.id === c.target.allyId))
-            || allies.find(a => a.isHealer || a.isRanged) || allies[0];
+          const vip = c.target?.allyId?allies.find(a=>a.id===c.target.allyId):(allies.find(a => a.isHealer || a.isRanged) || allies[0]);
           if (vip) {
             const threat = pickEnemy(e => Math.hypot(e.x - vip.x, e.y - vip.y) < 220 ? 500 : -1000);
             u.targetId = threat && Math.hypot(threat.x - vip.x, threat.y - vip.y) < 220 ? threat.id : null;
             return this._setDest(u, vip.x + (u.side === 'west' ? 42 : -42), vip.y, allowPath);
           }
+          u.cmd=null;u.cmdState='idle';u.targetId=null;
         }
         if (cid === 'rescue_ally') {
           u.intent = 'rescue_ally';
-          const hurt = allies.slice().sort((a, b) => (a.hp / a.mx) - (b.hp / b.mx))[0];
+          const hurt = c.target?.allyId?allies.find(a=>a.id===c.target.allyId):allies.slice().sort((a, b) => (a.hp / a.mx) - (b.hp / b.mx))[0];
           if (hurt) {
             const threat = pickEnemy(e => Math.hypot(e.x - hurt.x, e.y - hurt.y) < 200 ? 600 : -800);
             u.targetId = threat && Math.hypot(threat.x - hurt.x, threat.y - hurt.y) < 200 ? threat.id : null;
             if (Math.hypot(hurt.x - u.x, hurt.y - u.y) < 120) u.stats.rescues += 0.1;
             return this._setDest(u, hurt.x, hurt.y, allowPath);
           }
+          u.cmd=null;u.cmdState='idle';u.targetId=null;
         }
         if (cid === 'rally') {
           u.intent = 'rally';
@@ -2583,7 +2601,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
       if (tg && u.intent !== 'hide' && u.intent !== 'observe' && u.intent!=='recover_base'&&u.intent!=='recovering'&&u.intent !== 'retreat' && u.intent !== 'rout' && u.intent!=='kite_back') {
         const effRng = u.rng * (u.isRanged && !u.isScout ? w.rangeMul : 1) * (u.isRanged && u.onHighGround ? 1.22 : 1);
         const d = Math.hypot(tg.x - u.x, tg.y - u.y);
-        if (d <= effRng && hasLOS(this.map, u.x, u.y, tg.x, tg.y)) {
+        if (d <= effRng && hasLOS(this.map, u.x, u.y, tg.x, tg.y)&&!(u.intent==='lure'&&u.lureWithdraw&&u.cd>0&&u.at<=.04)) {
           u.mv = 0;
           if (u.cd <= 0) {
             const aspdBonus = 1 + (u.mods.aspd || 0) / 100 + (u.asb > 0 ? 0.2 : 0);
@@ -2835,7 +2853,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
   }
 
   return {
-    VERSION: '2.92.06-choir',
+    VERSION: '2.92.08-choir',
     B95_BANDS, B95_GROWTH, STARM, DGST, ASPD, GUNS, SRK,
     TOWER_WX, ELK, elemAdvMul, TR_CBT, TRAIT_GRP, traitGroup,SKILL_CATALOG7,realSkillList7,demoSkills7,newBag7,statusList7,unpackStatus7,statusLabels7,nightFactor7,lightRadius7,itemVisual8,equipVisual8,VIS_SLOTS8,gunFamily7,
     GW_AURA8,auraVal8,auraDuration8,auraCooldown8,equippedAura8,COMMANDS, CMD_MAP, VALID_COMMANDS, CMD_SPEECH,

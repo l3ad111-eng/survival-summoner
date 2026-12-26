@@ -10,14 +10,26 @@ globalThis.ChoirArt=(()=>{
  ready.catch(()=>{});
  const reduced=workerContext?{matches:false}:matchMedia('(prefers-reduced-motion:reduce)');
  const cache=new Map(),stride=480,S=2,N=stride/S;
- let scene,grid,mini,terrainWorker=null,watchdog=null,token=0,building=false,readyCount=0,total=70,lastError='';
+ let scene,grid,mini,rejectedMap=null,terrainWorker=null,watchdog=null,token=0,building=false,readyCount=0,total=70,lastError='';
  const propMeta=new WeakMap();
  function clean(){clearTimeout(watchdog);watchdog=null;if(terrainWorker){terrainWorker.terminate();terrainWorker=null;}token++;for(const b of cache.values()){if(typeof b.close==='function')b.close();else{b.width=1;b.height=1;}}cache.clear();building=false;readyCount=0;lastError='';mini=null;}
- function release(){clean();scene=null;grid=null;}
+ // An old or partially cached map must never be layered into Choir Reach.
+ // Only semantic prop identifiers present in the new atlas are accepted.
+ function compatibleMap(m){return !!(m&&m.id==='choir-1'&&m.W===4800&&m.H===3200&&
+   Array.isArray(m.props)&&Array.isArray(m.walls)&&Array.isArray(m.roads)&&Array.isArray(m.forests)&&
+   Array.isArray(m.highGrounds)&&Array.isArray(m.objectives)&&Array.isArray(m.crossings)&&Array.isArray(m.weatherZones)&&
+   m.bases&&m.props.every(p=>p&&Object.prototype.hasOwnProperty.call(ChoirAtlas,p.id))&&
+   m.walls.every(w=>w&&Object.prototype.hasOwnProperty.call(ChoirAtlas,w.skin))&&
+   m.crossings.every(b=>b&&Object.prototype.hasOwnProperty.call(ChoirAtlas,'bridge_'+b.kind)));
+ }
+ function release(){clean();scene=null;grid=null;rejectedMap=null;}
  function use(m){
- if(m===scene)return;
- clean();scene=m;grid=new Map();
+ if(m===scene&&scene)return true;
+ if(m===rejectedMap&&lastError)return false;
+ if(!compatibleMap(m)){release();rejectedMap=m;lastError='incompatible Choir Reach map';return false;}
+ clean();scene=m;rejectedMap=null;grid=new Map();
  for(const p of m.props){const key=(p.x>>8)+32*(p.y>>8);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(p)}
+ return true;
  }
  function visibleProps6(x,y,X,Y){
  let arr=[];for(let j=Math.max(0,y>>8);j<=Y>>8;j++)for(let i=Math.max(0,x>>8);i<=X>>8;i++)for(let p of grid.get(i+j*32)||[])if(p.x>=x&&p.x<=X&&p.y>=y&&p.y<=Y)arr.push(p);return arr
@@ -95,7 +107,7 @@ globalThis.ChoirArt=(()=>{
  cache.set(key,g);return g
  }
  function drawArt4(c,m,x,y,X,Y){
- use(m);c.save();c.imageSmoothingEnabled=false;c.fillStyle='#131421';c.fillRect(x,y,X-x,Y-y);
+ if(!use(m))return;c.save();c.imageSmoothingEnabled=false;c.fillStyle='#131421';c.fillRect(x,y,X-x,Y-y);
  c.beginPath();c.rect(0,0,m.W,m.H);c.clip();for(let j=Math.max(0,Math.floor(y/stride));j<=Math.min(6,Y/stride);j++)for(let i=Math.max(0,Math.floor(x/stride));i<=Math.min(9,X/stride);i++){const tile=cache.get(i+16*j);if(tile)c.drawImage(tile,i*stride,j*stride,stride,stride);}
  c.restore()
  }
@@ -113,7 +125,7 @@ globalThis.ChoirArt=(()=>{
  c.restore()
  }
  function minimap(c,m,x,y,w,h){
- use(m);if(!mini){mini=cv(360,240);let a=mini.getContext('2d');a.scale(.075,.075);a.fillStyle='#394338';a.fillRect(0,0,4800,3200);
+ if(!use(m))return;if(!mini){mini=cv(360,240);let a=mini.getContext('2d');a.scale(.075,.075);a.fillStyle='#394338';a.fillRect(0,0,4800,3200);
  for(let q of m.forests){a.beginPath();a.ellipse(q.x+q.w/2,q.y+q.h/2,q.w/2,q.h/2,0,0,7);a.fillStyle='#1a3029';a.fill()}
  paths(a,m);a.lineWidth=46;a.strokeStyle='#927962';a.stroke();
  a.fillStyle='#194767';for(let y=0;y<3200;y+=8)for(let i=0;i<2;i++){let [x,r]=geo.channel(i,y);a.fillRect(x-r,y,2*r,9)}
@@ -125,7 +137,7 @@ globalThis.ChoirArt=(()=>{
  // OffscreenCanvas workers isolate expensive pixels/noise from input and hero animation.
  const jobs=()=>Array.from({length:70},(_,k)=>[k%10,Math.floor(k/10)]);
  function prepare(m){
-   use(m);
+   if(!use(m))return;
    if(workerContext||building||readyCount===total||lastError)return;
    building=true;const id=token;let fallingBack=false;
    function fallback(){
@@ -144,7 +156,7 @@ globalThis.ChoirArt=(()=>{
      if(id!==token)return;
      if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined'){fallback();return;}
      try{
-       terrainWorker=new Worker(new URL('terrain-worker.js?v=29206',origin));
+       terrainWorker=new Worker(new URL('terrain-worker.js?v=29208',origin));
        const resetWatchdog=()=>{clearTimeout(watchdog);watchdog=setTimeout(fallback,20000)};resetWatchdog();
        terrainWorker.onmessage=({data:d})=>{
          if(id!==token){d.tile?.close?.();return;}
@@ -156,7 +168,7 @@ globalThis.ChoirArt=(()=>{
          }
        };
        terrainWorker.onerror=()=>fallback();
-       const snapshot={};for(const key of ['W','H','props','roads','forests','highGrounds','objectives','bases','crossings','walls','weatherZones'])snapshot[key]=m[key];
+       const snapshot={};for(const key of ['id','W','H','props','roads','forests','highGrounds','objectives','bases','crossings','walls','weatherZones'])snapshot[key]=m[key];
        terrainWorker.postMessage({map:snapshot});
      }catch(e){fallback();}
    }).catch(e=>{if(id===token){lastError=String(e?.message||e);building=false}});
@@ -165,7 +177,7 @@ globalThis.ChoirArt=(()=>{
  function progress(){return {done:readyCount,total,error:lastError};}
  if(workerContext){
    self.onmessage=async({data})=>{try{
-     await ready;const m=data.map;use(m);
+     await ready;const m=data.map;if(!use(m))throw Error(lastError);
      for(const [i,j] of jobs()){
        const tile=chunk(m,i,j).transferToImageBitmap();
        cache.delete(i+16*j);
@@ -181,5 +193,5 @@ globalThis.ChoirArt=(()=>{
  let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fff7b9');g.addColorStop(.2,'#ff952f6a');g.addColorStop(1,'#ff612200');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
  c.restore()
  }
- return {torchlight,drawArt4,water5,propDraw5,wall5,visibleProps6,sprite,minimap,boundaries,ready,image:im,prepare,prepared,progress,release,cacheSize:()=>cache.size}
+ return {sceneFormat:'choir-1',compatibleMap,torchlight,drawArt4,water5,propDraw5,wall5,visibleProps6,sprite,minimap,boundaries,ready,image:im,prepare,prepared,progress,release,cacheSize:()=>cache.size}
 })();

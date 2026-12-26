@@ -693,8 +693,10 @@ const _IM_MAX=_V2H_MOB?160:220,_CH_MAX=_V2H_MOB?44:64,_WIC_MAX=_V2H_MOB?160:320;
 const _IM_LRU=new Map();
 function _freeCv(c){try{if(c&&c.tagName==='CANVAS'&&!c._keep){c.width=0;c.height=0}}catch(e){}}
 function _freeChar(ch){try{if(!ch)return;if(ch.fing)_freeCv(ch.fing.c);if(ch.v)for(const vk in ch.v){const V=ch.v[vk];if(!V||!V.sp)continue;const S=V.sp;for(const k in S){const p=S[k];if(!p)continue;if(p.c)_freeCv(p.c);else if(Array.isArray(p))for(const x of p)if(x&&x.c)_freeCv(x.c);else if(k==='hp'){for(const sd of['B','M','F'])if(p[sd])for(const sg of p[sd]){if(sg.sp)_freeCv(sg.sp.c);if(sg.links)for(const l of sg.links)if(l.sp)_freeCv(l.sp.c)}}else if(k==='skp'&&p.parts){for(const pk in p.parts)if(Array.isArray(p.parts[pk]))for(const r of p.parts[pk])if(r&&r.c)_freeCv(r.c)}else if(k==='cape'&&p.seg){for(const r of p.seg)if(r&&r.c)_freeCv(r.c)}}}}catch(e){}}
-function im(i){if(i==null||i<0||i>=DATA.imgCount)return null;let o=IM[i];if(o){if(!o._keep&&_IM_LRU.has(i)){_IM_LRU.delete(i);_IM_LRU.set(i,o)}return o}const a=DATA.atlas&&DATA.atlas[i];if(!a)return null;const S=sh(a[0]);if(!S)return null;const c=document.createElement('canvas');c.width=a[3];c.height=a[4];c.getContext('2d').drawImage(S,a[1],a[2],a[3],a[4],0,0,a[3],a[4]);IM[i]=c;_IM_LRU.set(i,c);if(_IM_LRU.size>_IM_MAX){const k0=_IM_LRU.keys().next().value;const old=_IM_LRU.get(k0);_IM_LRU.delete(k0);if(old&&!old._keep){_freeCv(old);IM[k0]=null}}return c}
-const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
+function im(i){if(i==null||i<0||i>=DATA.imgCount)return null;let o=IM[i];if(o){if(!o._keep&&_IM_LRU.has(i)){_IM_LRU.delete(i);_IM_LRU.set(i,o)}return o}const a=DATA.atlas&&DATA.atlas[i];if(!a)return null;const S=sh(a[0]);if(!S)return null;const c=document.createElement('canvas');c.width=a[3];c.height=a[4];c.getContext('2d',GW_BAKE8?{willReadFrequently:true}:undefined).drawImage(S,a[1],a[2],a[3],a[4],0,0,a[3],a[4]);IM[i]=c;_IM_LRU.set(i,c);if(_IM_LRU.size>_IM_MAX){const k0=_IM_LRU.keys().next().value;const old=_IM_LRU.get(k0);_IM_LRU.delete(k0);if(old&&!old._keep){_freeCv(old);IM[k0]=null}}return c}
+let GW_BAKE8=false,GW_DRAW8=false;
+function gwBake8(fn){if(!GW_DRAW8)return fn();const old=GW_BAKE8;GW_BAKE8=true;try{return fn()}finally{GW_BAKE8=old}}
+const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);if(GW_BAKE8)c.getContext('2d',{willReadFrequently:true});return c};
 const hexRGB=h=>{h=String(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h.slice(0,6),16)||0;return[(n>>16)&255,(n>>8)&255,n&255]};
 const okHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:null;
 function skinPal(hx){const b=hexRGB(hx),m=k=>b.map((v,i)=>Math.min(255,Math.floor(v*k[i])));return[m([.4,.26,.27]),m([.74,.58,.58]),m([.89,.79,.77]),b,b.map((v,i)=>Math.floor(v+([255,248,230][i]-v)*.32))]}
@@ -1895,7 +1897,7 @@ function charOf(h){const sig=_hSig(h),fc=_CH_FAST.get(h);if(fc&&fc.sig===sig){co
  const pal=skinPal(sp.sk),rg=DATA.rig[sp.sx+'_'+sp.bd],D3={front:{pivots:rg.front.pv,hand:rg.front.hand},side:{pivots:rg.side.pv,hand:rg.side.hand}};
  c={sp,pal,R3:rig3(D3),v:{},w:sp.w?wReg(sp.w):null,fing:pxSp(4,4,0,0,g=>{const o=`rgb(${pal[0]})`,m=`rgb(${pal[3]})`,s=`rgb(${pal[2]})`;g.fillStyle=o;g.fillRect(0,0,4,4);g.fillStyle=m;g.fillRect(1,1,2,2);g.fillStyle=s;g.fillRect(1,2,2,1);g.clearRect(0,0,1,1);g.clearRect(3,3,1,1)})};
  CH.set(key,c);if(CH.size>_CH_MAX){const k0=CH.keys().next().value;_freeChar(CH.get(k0));CH.delete(k0)}_CH_FAST.set(h,{sig,key});return c}
-function _baseView(ch,v){if(!ch)return null;const bv=v==='fr'?'front':v==='br'?'back':(v==='front'||v==='side'||v==='back'?v:'front');if(!ch.v[bv])ch.v[bv]=buildView(ch.sp,bv,ch.pal);return ch.v[bv]}
+function _baseView(ch,v){if(!ch)return null;const bv=v==='fr'?'front':v==='br'?'back':(v==='front'||v==='side'||v==='back'?v:'front');if(!ch.v[bv])ch.v[bv]=GW_DRAW8?gwBake8(()=>buildView(ch.sp,bv,ch.pal)):buildView(ch.sp,bv,ch.pal);return ch.v[bv]}
 // ---------- อาวุธ ----------
 const mirP=(P,w)=>Object.fromEntries(Object.entries(P).map(([k,v])=>[k,[w-v[0],v[1]]]));
 function wCrop(a,r,mir,clip){const I=im(a);const c=mkC(r[2],r[3]),g=c.getContext('2d');if(mir){g.translate(r[2],0);g.scale(-1,1)}g.drawImage(I,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);if(clip){g.setTransform(1,0,0,1,0,0);g.clearRect(0,clip[0],r[2],clip[1]-clip[0])}return{c,x:0,y:0,w:r[2],h:r[3]}}
@@ -2348,7 +2350,51 @@ function skillClip93(ch,p,time){
  return{an,u:cl(u,0,1)}
 }
 
-function figure(h,o,now){let ch=charOf(h);if(!ch)return null;const sd=side();const HDg=sd?['side',o.dir||1]:heading(h,o.__x,o.__y,now,o);if(HDg[2]&&o.step==null&&o.__wx!=null&&!o.lie&&!o.dead)o.step=now/90+(+h.id||0);let view=HDg[0],dd=HDg[1],an=null,u=0,face=null,S=null,wi=null;RT=now/1000;
+// GW pose scheduler: exact native pixels, separate from full-rate movement and FX.
+const GWFRAME8=new WeakMap();
+function gwFrame8(cv,heroes,own,now){
+ if(!cv||cv.id!=='gw-canvas')return;
+ let st=GWFRAME8.get(cv);if(!st){st={frames:new Map(),cost:1.8,spent:0,updated:0,reused:0,framesN:0};GWFRAME8.set(cv,st)}
+ const wasBusy=st.busy&&heroes.length>2;st.spent=0;st.nativeN=0;st.reuseN=0;st.newN=0;st.now=now;st.own=own;st.framesN++;
+ // Native image draw remains unrestricted when previous frames fit the budget.
+ const live=new Set(heroes);for(const [h,r] of st.frames){if(!live.has(h)&&st.frames.size>48&&now-r.lastSeen>5000){r.cv.width=0;st.frames.delete(h)}}
+ const list=heroes.slice().sort((a,b)=>(a===own?-1:b===own?1:(st.frames.get(a)?.t??-Infinity)-(st.frames.get(b)?.t??-Infinity)));
+ st.oldest=list.find(h=>h!==own&&st.frames.has(h));st.allowed=null;
+ if(wasBusy){st.allowed=new Set();let budget=12;
+  for(const h of list){const r=st.frames.get(h);if(h===own||!r||now-r.t>=130&&st.allowed.size<2||budget>0&&now-r.t>=25){st.allowed.add(h);budget-=Math.max(.5,r?.cost||st.cost);}}
+ }
+ st.busy=!!(wasBusy&&heroes.reduce((n,h)=>n+(st.frames.get(h)?.cost||st.cost),0)>12);
+}
+function gwHas8(cv,h){return !!GWFRAME8.get(cv)?.frames.get(h)}
+// Attack usually turns a hero to the side. Build that exact base view during
+// the loading screen instead of letting dozens of first attacks decode it together.
+function gwPrepare8(h){const old=GW_DRAW8;GW_DRAW8=true;try{const ch=gwBake8(()=>charOf(h));if(!ch)return false;
+ // Prepare one exact base view per loading frame; later directional transitions
+ // reuse the same art parts. No reduced-resolution or replacement sprites.
+ for(const view of ['side','front','back'])if(!ch.v[view]){_baseView(ch,view);return false}
+ return true}finally{GW_DRAW8=old}}
+function gwRelease8(cv){const s=GWFRAME8.get(cv);if(!s)return;for(const r of s.frames.values())r.cv.width=0;GWFRAME8.delete(cv)}
+function gwStats8(cv){const s=GWFRAME8.get(cv);return s?{native:s.nativeN,reused:s.reuseN,totalNative:s.updated,totalReused:s.reused,ms:s.spent,entries:s.frames.size,busy:s.busy}:null}
+function figure(h,o,now){
+ const st=GWFRAME8.get(o.__cv);
+ if(!st||o.__cv?.id!=='gw-canvas')return figureNative(h,o,now);
+ const old=st.frames.get(h);if(old)old.lastSeen=now;
+ // Keep actual native motion samples, mirroring, hands, and effect pixels; only
+ // reuse a completed pose when expensive actors would overrun the frame.
+ const own=h===st.own;
+ if(!old&&!own&&(st.newN>=1||st.spent>=12))return null;if(!old)st.newN++;
+ if(old&&!own&&(st.allowed&&!st.allowed.has(h)||st.spent>=12&&!(h===st.oldest&&now-old.t>=140))){
+  st.reused++;st.reuseN++;if(st.spent>=12)st.busy=true;return old.f;
+ }
+ const t=performance.now(),scope=GW_DRAW8;let f;GW_DRAW8=true;try{f=figureNative(h,o,now)}finally{GW_DRAW8=scope}const cost=performance.now()-t;
+ st.spent+=cost;st.cost=st.cost*.85+cost*.15;st.updated++;st.nativeN++;if(st.spent>=12)st.busy=true;
+ if(!f?.cv)return old?.f||f;
+ // The native SCR scratch canvas is shared; copy at its exact native pixel dimensions.
+ const r=old||{cv:mkC(f.cv.width,f.cv.height)};if(r.cv.width!==f.cv.width||r.cv.height!==f.cv.height){r.cv.width=f.cv.width;r.cv.height=f.cv.height}
+ const c=r.cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,r.cv.width,r.cv.height);c.drawImage(f.cv,0,0);
+ r.f={...f,cv:r.cv};r.t=now;r.lastSeen=now;r.cost=(old?.cost||cost)*.7+cost*.3;st.frames.set(h,r);return r.f;
+}
+function figureNative(h,o,now){let ch=GW_DRAW8?gwBake8(()=>charOf(h)):charOf(h);if(!ch)return null;const sd=side();const HDg=sd?['side',o.dir||1]:heading(h,o.__x,o.__y,now,o);if(HDg[2]&&o.step==null&&o.__wx!=null&&!o.lie&&!o.dead)o.step=now/90+(+h.id||0);let view=HDg[0],dd=HDg[1],an=null,u=0,face=null,S=null,wi=null;RT=now/1000;
  const bs=BT.get(h),id=+h.id||0;
  const small=(o.__k||1)<.5,RCm=cvMap(o.__cv,'rc');
  const cached=(key,make)=>{let r=RCm.get(h);if(r&&r.key===key&&r.ch===ch)return r.cv;const src=make();if(!r){r={cv:mkC(SCW,SCH)};r.g=r.cv.getContext('2d');RCm.set(h,r)}r.key=key;r.ch=ch;r.g.clearRect(0,0,SCW,SCH);r.g.drawImage(src,0,0);return r.cv};
@@ -2380,7 +2426,7 @@ if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][(
   const atk=!!an.__skill93||!!(an.hits&&an.hits.length)||!!o._an||!!(bs&&bs.hit>0),mov=o.step!=null;
  if(turn8){
  if(diag8(view)||view==='side'&&dd<0){
- const left=dd<0&&[9,10,11].includes(ch.sp.ey),V=buildTurn8(ch,view,left);
+ const left=dd<0&&[9,10,11].includes(ch.sp.ey),V=GW_DRAW8?gwBake8(()=>buildTurn8(ch,view,left)):buildTurn8(ch,view,left);
  if(left)ch=V.unit8||(V.unit8={...ch,v:{...ch.v,[view]:V}})
  }
 }
@@ -2476,7 +2522,7 @@ function wIconURL(it,bg){const k=wKeyOfItem(it);if(!k)return null;const ck=k+'|'
 try{const _wi=wIcon;wIcon=function(it){try{const u=it&&wIconURL(it,true);if(u){const g=it.g|0,SG=typeof SGC!=='undefined'?SGC:['#8a8a8a'],C=SG[g]||'#888';
   return`<img src="${u}" alt="" style="width:40px;height:40px;vertical-align:middle;border-radius:8px;background:#0007;border:1.5px solid ${C};box-shadow:0 0 ${g>=4?6+g:0}px ${C}88;margin-right:4px">`}}catch(e){}return _wi.apply(this,arguments)}}catch(e){}
 G.V2H_wIcon=(c,it,x,y,size)=>{const u=wIconURL(it,false);if(!u)return false;let I=WIC2.get('img|'+u);if(!I){I=new Image();I.src=u;WIC2.set('img|'+u,I)}if(!I.complete)return false;c.save();c.imageSmoothingEnabled=false;c.drawImage(I,x-size/2,y-size/2,size,size);c.restore();return true};
-G.V2H={DATA,charOf,specOf,figure,deathDraw,PS,on:true,turn8,ready:()=>READY};
+G.V2H={DATA,charOf,specOf,figure,deathDraw,PS,on:true,turn8,ready:()=>READY,gwFrame:gwFrame8,gwHas:gwHas8,gwPrepare:gwPrepare8,gwRelease:gwRelease8,gwStats:gwStats8};
 
 // ===================== v2h: ของสวมหัว/เครื่องประดับ/รอยบนหน้า (พิกเซลอาร์ตเส้นเดียวกับร่าง v2 · 3 มุม) =====================
 // ทุกชิ้นวาดเป็นพิกเซลจริง (ไม่มีเส้นเบลอ) ขอบเข้ม 1 พิกเซล + เงา/ไฮไลต์ 3 โทน · ผูกกับกระดูกหัว · หมวกที่คลุมหัวซ่อนผมส่วนที่ทับ

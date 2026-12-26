@@ -3308,8 +3308,9 @@ MW._wxInfo=()=>{
   try{if(typeof toast==='function')toast(`${w[1]} ${w[2]}: ${w[3]}`)}catch(e){}
 };
 MW._skipBreak=skipBreak;
-MW._retreat=()=>{
+MW._retreat=async()=>{
   if(!RUN||RUN.ended)return;
+  const run=RUN;if(!(G.SSRET?await G.SSRET.ask('mwave',null):true)||RUN!==run||RUN.ended)return;
   finishRun('retreat');
 };
 MW._R=()=>{

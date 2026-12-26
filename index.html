@@ -138,7 +138,7 @@ function ellipsis(t){const a=graphemes(t);a.pop();return a.join('')+'…'}
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis});
 });
 
-</script><meta name="game-ver" content="2.92.07"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29207")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.08"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29208")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -3266,7 +3266,7 @@ function mkUnit(spec,kind,hp,atk){return{n:spec[0],sh:spec[1],col:spec[2],kind,h
 function newBattle(c){const b=Object.assign({wi:0,en:[],fx:[],lines:[],buff:1,loot:1,ph:'walk',pt:.8,evDone:false,retreat:0,shield:0,endT:0},c);
 b.hs=c.team.map((h,i)=>{const a=gear(h,'a'),hp=Math.max(10,cpw0(h)*1.15*(1+(a?a.v/700:0)));return{h,hp,mx:hp,cd:{},x:HPOS[i%8][0]-40,y:HPOS[i%8][1],hx:HPOS[i%8][0],lunge:0,hit:0,ko:0}});B=b;if(!c.keepMin)btMin=false;btUI();return b}
 function enemyLayout(b){b.en.forEach((u,i)=>{const p=u.kind==='boss'?[300,206]:u.kind==='mini'?[296,204]:EPOS[(i+(b.en.some(x=>x.kind!=='n')?1:0))%6];u.ex=p[0];u.y=p[1];u.x=430+i*20})}
-function startFloor(fr){if(TWM.on){try{DG.open()}catch(e){toast('หอคอยเก่าถูกนำออกแล้ว')}return}if(B)return toast('กำลังต่อสู้อยู่');fr=fr>0&&fr<=TWQ()?fr:0;if(!fr&&TWQ()>=(window.PROG?PROG.TMAX:1000))return toast('จบเนื้อหาเบต้าแล้ว');const tm=team();if(!tm.length)return toast('ไม่มีฮีโร่ประจำการ');{const _wb=tm.filter(h=>window.w3Busy&&w3Busy(h));if(_wb.length)return toast(`🌀 ${_wb.map(h=>h.n).join(', ')} กำลังทำงานในมิติวาร์ป ใช้ลงต่อสู้ไม่ได้`)}const f=fr||TWQ()+1,th=thFor(f),e=en(f)*(1+.25*twTier(f)),nW=3+(Math.random()*3|0),boss=f%25===0,mini=!boss&&f%10===0;
+function startFloor(fr){if(TWM.on){try{DG.open()}catch(e){toast('หอคอยเก่าถูกนำออกแล้ว')}return}if(B)return toast('กำลังต่อสู้อยู่');fr=fr>0&&fr<=TWQ()?fr:0;if(!fr&&TWQ()>=(window.PROG?PROG.TMAX:1000))return toast('จบเนื้อหาเบต้าแล้ว');const tm=team();if(!tm.length)return toast('ไม่มีฮีโร่ประจำการ');if(window.SSRET&&SSRET.block('tower',tm))return;{const _wb=tm.filter(h=>window.w3Busy&&w3Busy(h));if(_wb.length)return toast(`🌀 ${_wb.map(h=>h.n).join(', ')} กำลังทำงานในมิติวาร์ป ใช้ลงต่อสู้ไม่ได้`)}const f=fr||TWQ()+1,th=thFor(f),e=en(f)*(1+.25*twTier(f)),nW=3+(Math.random()*3|0),boss=f%25===0,mini=!boss&&f%10===0;
 const mb=monB(f),hpTot=e*mb*HPK*(boss?1.35:mini?1.15:1),wsh=[];for(let i=0;i<nW;i++)wsh.push(i===nW-1&&(boss||mini)?1.8:1);const sw=wsh.reduce((a,v)=>a+v,0);
 const waves=wsh.map((w,i)=>{const last=i===nW-1,U=[];if(last&&boss)U.push({s:th[6],k:'boss',w:6},{s:rnd(th[4]),k:'n',w:1});else if(last&&mini)U.push({s:th[5],k:'mini',w:3.5},{s:rnd(th[4]),k:'n',w:1},{s:rnd(th[4]),k:'n',w:1});else{const n=2+(Math.random()*3|0);for(let j=0;j<n;j++)U.push({s:rnd(th[4]),k:'n',w:1})}
 const tw=U.reduce((a,u)=>a+u.w,0);return U.map(u=>mkUnit(u.s,u.k,hpTot*w/sw*u.w/tw,(e*mb/ATKK)*u.w/tw))});
@@ -3320,7 +3320,7 @@ if(b.ph==='event'){if(auto&&b.mode==='tower'&&(btEvT-=dt/btSpeed)<=0)btPick(b.ev
 b.pt-=dt;if(b.ph==='walk'){if(b.pt<=0){if(b.wi>=b.waves.length)return endBattle(true);b.en=b.waves[b.wi];enemyLayout(b);b.ph='fight';b.pt=.7;const bs=b.en.find(u=>u.kind!=='n'&&u.sh!=='hero');btLine(`⚔️ เวฟ ${b.wi+1}/${b.waves.length}${bs?` — ${bs.kind==='boss'?'บอส':'มินิบอส'} ${bs.n}!`:''}`);if(bs&&bs.kind==='boss')btLine(`${bs.n}: ${b.th[7][1]}`)}return}
 if(b.ph==='fight')tbStep(b,dt)}
 function endBattle(win){const b=B;if(!b||b.ph==='end')return;b.ph='end';b.endT=2.6;const ok=win&&!b.retreat;b.result=b.retreat?'retreat':ok?'win':'lose';
-if(b.mode==='tower'){if(b.retreat){log(`🏳️ ถอยทัพจากหอคอยชั้น ${b.f}`);auto=false}else if(ok)towerWin(b);else towerLose(b)}else if(b.onEnd)b.onEnd(ok,b);b.hs.forEach(u=>{if(u.ko&&b.mode!=='arena'&&S.h.includes(u.h))addSts(u.h,'injured',.6)});save();btUI();if(tab==='tower'||tab==='arena')refresh();if(WP.on)warpUI()}
+if(b.mode==='tower'){if(b.retreat){log(`🏳️ ถอยทัพจากหอคอยชั้น ${b.f}`);auto=false}else if(ok)towerWin(b);else towerLose(b)}else if(b.onEnd)b.onEnd(ok,b);b.hs.forEach(u=>{if(u.ko&&b.mode!=='arena'&&!b._retreatExplicit&&S.h.includes(u.h))addSts(u.h,'injured',.6)});save();btUI();if(tab==='tower'||tab==='arena')refresh();if(WP.on)warpUI()}
 function towerWin(b){const f=b.f,tm=b.team,nw=f>TWQ();S.tower=Math.max(TWQ(),f);{const nu=Object.keys(UNL).filter(k=>nw&&UNL[k]===f&&!S.b[k]);if(nu.length){log(`🔓 ปลดล็อกการสร้าง ${nu.map(k=>BL[k][0]).join(', ')}`);setTimeout(()=>unlockPop(nu),2800)}}tm.forEach(h=>h.st.tw++);const sc=1+Math.max(0,...tm.map(h=>h.sk==='scout'?.08*(h.sg+1):0)),L2=b.loot*sc,bb=Math.floor(f/40)+twTier(f);let x='';
 if(Math.random()<.16*sc||f%10===0){const it=addItem(tItem(rnd(['w','a','c']),f,f%10?'n':'mini'));x+=` 🎁${SSUTF8.itemName(it)}[${SG[it.g]}]`}if(f%10===0){const bk=addBook(bb+1);x+=` 📕${SSUTF8.skillName(bk.sk)}[${SG[bk.sk.g]}]`}
 if(b.boss){tm.forEach(h=>addSts(h,'inspired',.5));const it=addItem(tItem(rnd(['w','a','c']),f,'boss'));addPot('ticket');x+=` 👑${SSUTF8.itemName(it)}[${SG[it.g]}]`;const nx=thFor(f+1);log(`👑 ปราบ${b.th[6][0]}! ${b.th[7][2]}`);toast(`👑 ปราบบอสชั้น ${f}! หอคอยเปลี่ยนเป็น ${nx[0]}`)}
@@ -3387,7 +3387,7 @@ if(b.ph==='walk'&&b.wi<b.waves.length&&b.en.every(u=>u.dead||!b.en.length)){c.fo
 if(b.ph==='end'){c.fillStyle='rgba(5,3,9,.55)';c.fillRect(0,0,400,240);c.font='800 22px Cinzel,Taviraj,serif';c.textAlign='center';c.fillStyle=b.result==='win'?'#e8c46a':b.result==='retreat'?'#c9bfe0':'#e0505e';c.fillText(b.result==='win'?'ชัยชนะ':b.result==='retreat'?'ถอยทัพ':'พ่ายแพ้',200,120)}}
 function btUI(){const p=$('bt'),m=$('btmini');if(!p)return;if(!B||scr!=='game'){p.hidden=true;m.hidden=true;return}const b=B,w=Math.min(b.wi+1,b.waves.length);
 if(btMin){p.hidden=true;m.hidden=false;m.className=b.ph==='event'?'alert':'';m.textContent=`⚔️ ${b.title} · เวฟ ${w}/${b.waves.length}${b.ph==='event'?' · รอตัดสินใจ':''} ▴`;return}
-p.hidden=false;m.hidden=true;$('bth').innerHTML=`<div style="min-width:0;flex:1"><b style="font:700 15px var(--fh)">${b.title}</b><div class="lg" style="margin:0">เวฟ ${w}/${b.waves.length} · ทีม ${b.hs.filter(u=>!u.ko).length}/${b.hs.length}${b.boss?' · 👑 ชั้นบอส':b.mini?' · ⚔️ ชั้นมินิบอส':''}</div></div><span style="display:flex;gap:4px">${[1,2,4].map(s=>`<button class="btn s ${btSpeed===s?'':'g'}" onclick="btSpeed=${s};btUI()">×${s}</button>`).join('')}<button class="btn g s" onclick="btMin=true;btUI()" aria-label="ย่อจอต่อสู้">▾</button></span>`;
+p.hidden=false;m.hidden=true;$('bth').innerHTML=`<div style="min-width:0;flex:1"><b style="font:700 15px var(--fh)">${b.title}</b><div class="lg" style="margin:0">เวฟ ${w}/${b.waves.length} · ทีม ${b.hs.filter(u=>!u.ko).length}/${b.hs.length}${b.boss?' · 👑 ชั้นบอส':b.mini?' · ⚔️ ชั้นมินิบอส':''}</div></div><span style="display:flex;gap:4px">${[1,2,4].map(s=>`<button class="btn s ${btSpeed===s?'':'g'}" onclick="btSpeed=${s};btUI()">×${s}</button>`).join('')}${b.ph!=='end'&&['tower','arena','warp'].includes(b.mode)?`<button class="btn r s" onclick="SSRET.turnQuit()">${b.mode==='arena'?'ยอมแพ้':'ถอนตัว'}</button>`:''}<button class="btn g s" onclick="btMin=true;btUI()" aria-label="ย่อจอต่อสู้">▾</button></span>`;
 $('btev').innerHTML=b.ph==='event'&&b.ev?`<div class="card ev" style="margin:8px 0 0"><b>✦ ${b.ev.ti}</b><p class="lg">${b.ev.tx}</p>${b.ev.ch.map((c,i)=>`<button class="btn g" style="width:100%;margin:3px 0;text-align:left" onclick="btPick(${i})">${c[0]}</button>`).join('')}${auto&&b.mode==='tower'?'<p class="lg">โหมดอัตโนมัติจะเลือกทางที่ปลอดภัยใน 15 วินาที</p>':''}</div>`:'';
 $('btlog').innerHTML=b.lines.slice(0,3).map((l,i)=>`<div class="lg" style="margin:2px 0;${i?'opacity:.6':''}">${l}</div>`).join('')}
 setInterval(()=>{if(!B||scr!=='game')return;btStep(.05*btSpeed)},50);
@@ -4013,7 +4013,7 @@ c.shadowColor='#b07aff';c.shadowBlur=12;c.strokeStyle='#c49aff';c.lineWidth=1.1;
 for(let i=0;i<6;i++){const p=(t/1500+i/6)%1;c.fillStyle=`rgba(220,190,255,${1-p})`;c.fillRect(x-8+((i*37)%16),y-4-p*32,1,1)}lbl('ประตูวาร์ป',x,y-45,6,'#e6d4ff')}
 function openWarp(){if(scr!=='game')return;if(window.W3open)return W3open();WP.on=1;WP.ph='enter';WP.t0=performance.now();$('warp').hidden=false;warpUI();window.scrollTo(0,0)}
 function closeWarp(){if(WP.ph==='act'||(B&&B.mode==='warp'))return toast('รอให้กิจกรรมจบก่อน');WP.on=0;$('warp').hidden=true;refresh()}
-function warpAct(k){if(WP.ph!=='idle')return;const tm=wteam();if(!tm.length)return toast('ไม่มีฮีโร่ประจำการ');if(B)return toast('กำลังต่อสู้อยู่');{const rk=warpRisk(tm);if(rk.ex.length&&wArm!==k){wArm=k;warpUI();return toast(`⚠️ ${rk.ex.map(h=>h.n).join(', ')} อ่อนล้า (เสี่ยงตาย 12%–60%) แนะนำสลับฮีโร่หรือพักให้หายก่อน — แตะอีกครั้งเพื่อยืนยัน`)}}wArm='';const f=window.WEN?WEN.fold():Math.max(1,TWQ());
+function warpAct(k){if(WP.ph!=='idle')return;const tm=wteam();if(!tm.length)return toast('ไม่มีฮีโร่ประจำการ');if(window.SSRET&&SSRET.block('warp',tm))return;if(B)return toast('กำลังต่อสู้อยู่');{const rk=warpRisk(tm);if(rk.ex.length&&wArm!==k){wArm=k;warpUI();return toast(`⚠️ ${rk.ex.map(h=>h.n).join(', ')} อ่อนล้า (เสี่ยงตาย 12%–60%) แนะนำสลับฮีโร่หรือพักให้หายก่อน — แตะอีกครั้งเพื่อยืนยัน`)}}wArm='';const f=window.WEN?WEN.fold():Math.max(1,TWQ());
 if(k==='farm'){WP.ph='battle';const th=thFor(f),e=window.WEN?WEN.e(f)*.55:en(f)*(1+.25*twTier(f))*.55*monB(f),W2=[];for(let i=0;i<3;i++){const n=2+(Math.random()*2|0),U=[];for(let j=0;j<n;j++)U.push(mkUnit(rnd(th[4]),'n',e*HPK/3/n,e/ATKK/n));if(i===2&&Math.random()<.35)U.push(mkUnit(th[5],'mini',e*HPK/3*.7,e/ATKK*.5));W2.push(U)}
 newBattle({mode:'warp',th,waves:W2,title:`ฟาร์มมอนสเตอร์ · ${th[0]}`,team:tm,f,onEnd:win=>{WP.ph='idle';const g=win?gain({gold:20+f*6}):'',ft=warpFatigue(tm,'farm');WP.res=(win?`ชนะ! ${g}`:'ทีมถอยกลับมาอย่างบอบช้ำ')+(ft?' · '+ft:'');WP.hist.unshift(`⚔️ ฟาร์มมอนสเตอร์: ${WP.res}`);WP.hist.length=Math.min(6,WP.hist.length);log(`🌀 ฟาร์มมอนสเตอร์: ${WP.res}`);warpUI()}});btLine(`🌀 มอนสเตอร์ในมิติวาร์ประดับหอคอยชั้น ${f} ปรากฏตัว!`);warpUI();return}
 WP.ph='act';WP.act=k;WP.t0=performance.now();warpUI();setTimeout(()=>warpDone(k,tm),4800)}
@@ -4733,7 +4733,7 @@ openSheet(shead('📅 ภารกิจประจำวัน')+`<div class="
 const dailyCard=()=>{if(!S.dly||!S.dly.m)return'';const n=S.dly.m.filter(m=>m.n>=m.g&&!m.c).length+(S.lg&&S.lg.pend?1:0)+(S.lg30&&S.lg30.pend?1:0);return`<div class="card row" ${n?'style="border-color:var(--ac2)"':''}><span>📅 <b>ภารกิจประจำวัน</b> ${S.dly.m.filter(m=>m.c).length}/${S.dly.m.length}${n?` · <b style="color:var(--ac2)">มีรางวัลรอรับ ${n}</b>`:''}</span><button class="btn s" onclick="openDaily()">เปิด</button></div>`};
 // ================= กวาดชั้น & ทบทวนชั้นเก่า =================
 const SWQ=5,swLeft=()=>S.swp&&S.swp.d===wday()?SWQ-S.swp.n:SWQ;let rpF=0,rpArm=0,rpT=0;function rpGo(){if(B)return;if(!rpArm){rpArm=1;clearTimeout(rpT);rpT=setTimeout(()=>{rpArm=0;try{refresh()}catch(e){}},4000);toast('🔁 ทบทวนชั้นคือการสู้จริง แพ้แล้วฮีโร่มีโอกาสตาย — แตะอีกครั้งเพื่อยืนยัน');refresh();return}rpArm=0;clearTimeout(rpT);startFloor(rpF||TWQ());refresh()}
-function sweep(fl){const maxF=TWM.on?(S.dgf|0):TWQ();if(maxF<1)return toast('ยังไม่มีชั้นที่ผ่าน');const selF=Math.max(1,Math.min(maxF,(fl|0)||(window._swF|0)||maxF));window._swF=selF;const f=TWM.on?(selF===maxF?Math.max(selF*10,TWQ()):selF*10):selF,f0=selF;window._swLastF=f;if(B)return toast('กำลังต่อสู้อยู่');if(swLeft()<=0)return toast('กวาดครบโควตาวันนี้แล้ว');const tm=team(),need=(TWM.on&&window.DG&&typeof DG.tpmin==='function')?Math.round(DG.tpmin(selF)*1.2):en(f)*(1+.25*twTier(f))*1.2;{const _wb=tm.filter(h=>window.w3Busy&&w3Busy(h));if(_wb.length)return toast(`🌀 ${_wb.map(h=>h.n).join(', ')} กำลังทำงานในมิติวาร์ป ไม่สามารถกวาดชั้นด้วยฮีโร่นี้ได้`)}if(tPow(tm)<need)return toast(`ทีมต้องแกร่งกว่าชั้น ${f0} อย่างน้อย 20% (ต้องการ ⚔️${fmtN(need)})`);
+function sweep(fl){const maxF=TWM.on?(S.dgf|0):TWQ();if(maxF<1)return toast('ยังไม่มีชั้นที่ผ่าน');const selF=Math.max(1,Math.min(maxF,(fl|0)||(window._swF|0)||maxF));window._swF=selF;const f=TWM.on?(selF===maxF?Math.max(selF*10,TWQ()):selF*10):selF,f0=selF;window._swLastF=f;if(B)return toast('กำลังต่อสู้อยู่');if(swLeft()<=0)return toast('กวาดครบโควตาวันนี้แล้ว');const tm=team(),need=(TWM.on&&window.DG&&typeof DG.tpmin==='function')?Math.round(DG.tpmin(selF)*1.2):en(f)*(1+.25*twTier(f))*1.2;{const _wb=tm.filter(h=>window.w3Busy&&w3Busy(h));if(_wb.length)return toast(`🌀 ${_wb.map(h=>h.n).join(', ')} กำลังทำงานในมิติวาร์ป ไม่สามารถกวาดชั้นด้วยฮีโร่นี้ได้`)}if(window.SSRET&&SSRET.block('tower',tm))return;if(tPow(tm)<need)return toast(`ทีมต้องแกร่งกว่าชั้น ${f0} อย่างน้อย 20% (ต้องการ ⚔️${fmtN(need)})`);
 S.swp={d:wday(),n:SWQ-swLeft()+1};const L2=.6,g=gain({gold:10*f*L2,mat:(2+(f/5|0))*L2,ore:(3+(f/2|0))*L2}),xp=Math.round(10*(8+2*f)*.7);tm.forEach(h=>gainXp(h,xp));let x='';if(Math.random()<.1){const it=addItem(tItem(rnd(['w','a','c']),f,'n'));x=` 🎁${SSUTF8.itemName(it)}[${SG[it.g]}]`}dc('floor');dc('kill',10);sfx('coin');const m=`⚡ กวาดชั้น ${f0}: ${g} · ทีม +${fmtN(xp)} EXP${x}`;log(m);toast(m);save();refresh()}
 const sweepCard=()=>TWQ()<1?'':`<div class="card"><b>⚡ กวาดชั้น & 🔁 ทบทวนชั้นเก่า</b><p class="lg">⚡ <b>กวาดชั้น ${TWQ()}</b>: ไม่ต้องสู้ · <b style="color:#7ae08a">ไม่มีใครตาย</b> · รางวัล 60% · ทีมต้องแกร่งกว่าชั้นนั้น 20% · เหลือ ${swLeft()}/${SWQ} ครั้งวันนี้<br>🔁 <b>ทบทวนชั้นเก่า</b>: สู้จริงอีกครั้ง · รางวัล 60% · <b style="color:#ff7a7a">แพ้แล้วมีโอกาสตายเหมือนปีนหอคอยปกติ</b></p><div class="row"><button class="btn g s" ${swLeft()>0&&!B?'':'disabled'} onclick="sweep()">⚡ กวาดชั้น ${TWQ()}</button><span style="display:flex;gap:6px;align-items:center"><select onchange="rpF=+this.value">${Array.from({length:Math.min(TWQ(),40)},(_,i)=>TWQ()-i).map(f=>`<option value="${f}" ${rpF===f?'selected':''}>ชั้น ${f}${f%25===0?' 👑':f%10===0?' ⚔️':''}</option>`).join('')}</select><button class="btn ${rpArm?'r ':''}s" ${B?'disabled':''} onclick="rpGo()">${rpArm?'⚠️ แตะอีกครั้ง · เสี่ยงตาย':'🔁 สู้ชั้นนี้'}</button></span></div></div>`;
 // ================= อารีน่า: ซีซันและบันทึกป้องกัน =================
@@ -5166,14 +5166,37 @@ function rdSub(db){try{db.doc('raid/cur').onSnapshot(sn=>rdSet(sn&&sn.exists?sn.
 async function rdLoad(){const rid=RD.cur.rid;RD.load=1;try{const qs=await NET.db.collection('raid_p/'+rid+'/p').get();if(!RD.cur||RD.cur.rid!==rid)return;RD.parts=qs.docs.map(x=>rdPSan(x.id,x.data())).filter(Boolean).sort((a,b)=>a.id<b.id?-1:1);RD.sim=rdSim(rid,RD.parts);RD.lastT=-1;RD.jk='';if(RD.open)rdUI()}catch(e){setTimeout(()=>{RD.load=0},5000)}}
 async function rdJoin(){const c=RD.cur;if(!c||rdPhase()!=='join')return toast('ปิดรับสมัครแล้ว');if(!S||scr!=='game')return toast('เข้าเกมก่อนจึงเข้าร่วมได้');if(!NET.db||!NET.uid)return toast('ต้องเชื่อมต่อเซิร์ฟเวอร์ก่อน');const h=S.h.find(x=>x.id===+$('rdh').value);if(!h)return toast('เลือกฮีโร่ก่อน');if(window.w3Busy&&w3Busy(h))return toast(`🌀 ${h.n} กำลังทำงานในมิติวาร์ป ใช้ลง Raid ไม่ได้`);
  const b=$('rdjb');if(b){b.disabled=true;b.textContent='กำลังส่ง…'}try{await NET.db.doc('raid_p/'+c.rid+'/p/'+NET.uid).set({name:((window.pubName?pubName():acctName())||'มาสเตอร์').slice(0,40),hid:h.id,h:(window.RDSNAP?RDSNAP(h):snapHero(h)),at:Date.now()});sfx('lv');toast(`⚔️ ส่ง ${h.n} เข้าร่วม Raid แล้ว`);try{dc('raid')}catch(e){}}catch(e){toast('เข้าร่วมไม่สำเร็จ อาจหมดเวลารับสมัครแล้ว')}RD.jk='';rdUI()}
+// Raid reward forfeiture: the same immutable server marker as claim; never alter participant snapshots.
+let RDF97={k:'',status:'unknown',at:0,seq:0,loading:false,pending:false};
+function rdFContext(){const c=RD.cur,u=NET.uid;return c&&u&&S?{state:S,rid:c.rid,uid:u,db:NET.db}:null}
+function rdFValid(x,active=false){if(!x||!x.db||x.state!==S||x.uid!==NET.uid||x.db!==NET.db||!RD.cur||RD.cur.rid!==x.rid||scr!=='game'||window.__SES_KICKED||(window.ACC&&(ACC.blocked||ACC.gwClaimLock)))return false;
+ return !active||(['join','prep','fight'].includes(rdPhase())&&RD.parts.some(p=>p.id===x.uid))}
+function rdFKey(x){return x?x.rid+'|'+x.uid:''}
+function rdFEntry(x){const k=rdFKey(x);if(RDF97.k!==k)RDF97={k,status:'unknown',at:0,seq:0,loading:false,pending:false};return RDF97}
+function rdFStatus(sn){return sn&&sn.exists?(sn.data()?.forfeit===1?'forfeit':'claimed'):'none'}
+function rdFRef(x){return x.db.doc('raid_p/'+x.rid+'/got/'+x.uid)}
+function rdFSet(x,status){if(!rdFValid(x))return;const e=rdFEntry(x);const changed=e.status!==status;e.seq++;e.loading=false;e.status=status;e.at=Date.now();if(changed)RD.jk='';}
+function rdFRead(){const x=rdFContext();if(!RD.open||!rdFValid(x)||!RD.parts.some(p=>p.id===x.uid))return;const e=rdFEntry(x);
+ if(e.loading||e.pending||e.status==='forfeit'||e.status==='claimed'||Date.now()-e.at<60000)return;
+ const seq=++e.seq;e.loading=true;e.at=Date.now();rdFRef(x).get().then(sn=>{if(rdFValid(x)&&RDF97===e&&seq===e.seq)rdFSet(x,rdFStatus(sn))}).catch(()=>{if(RDF97===e&&seq===e.seq)e.loading=false})}
+function rdForfeited(){const x=rdFContext();return !!(x&&rdFEntry(x).status==='forfeit')}
+function rdFRemember(x,status){if(!rdFValid(x))return;rdFSet(x,status);if(status==='forfeit'||status==='claimed'){S.rdGot=S.rdGot||[];if(!S.rdGot.includes(x.rid)){S.rdGot=[...S.rdGot,x.rid].slice(-30);save()}}}
+async function rdFCreate(x,forfeit){const ref=rdFRef(x);return x.db.runTransaction(async tx=>{if(!rdFValid(x,forfeit))throw Error('raid-context-changed');const sn=await tx.get(ref);const status=rdFStatus(sn);if(status!=='none')return {status,created:false};if(!rdFValid(x,forfeit))throw Error('raid-context-changed');tx.set(ref,forfeit?{t:Date.now(),forfeit:1}:{t:Date.now()});return{status:forfeit?'forfeit':'claimed',created:true}})}
+async function rdForfeit(){const x=rdFContext();if(!rdFValid(x,true)||!x.db||typeof x.db.runTransaction!=='function')return toast('สละรางวัลไม่ได้: ต้องเข้าร่วม Raid ที่กำลังดำเนินอยู่');
+ const e=rdFEntry(x);if(e.pending||RD.claiming97)return;if(e.status==='forfeit'||e.status==='claimed')return toast(e.status==='forfeit'?'สละรางวัล Raid นี้แล้ว':'รับรางวัลไปแล้ว');
+ const msg='จะไม่ได้รับรางวัลหรือ EXP ของ Raid รอบนี้ทุกชนิด สิทธิ์นี้คืนไม่ได้ ฮีโร่ไม่เสียชีวิต และยังคงอยู่ในผลการต่อสู้ร่วมตามเดิม ปิดหน้ารับชมอย่างเดียวไม่เสียสิทธิ์';if(!(window.SSRET?await SSRET.confirmText('ถอนตัวจาก Raid Boss',msg,'สละรางวัล'):window.confirm(msg))||!rdFValid(x,true)||e.pending||RD.claiming97)return;
+ e.pending=true;RD.jk='';rdUI();let status='unknown';try{status=(await rdFCreate(x,true)).status}catch(err){try{if(rdFValid(x))status=rdFStatus(await rdFRef(x).get())}catch(_){}}
+ finally{e.pending=false}
+ if(!rdFValid(x))return;rdFRemember(x,status);RD.jk='';rdUI();
+ if(status==='forfeit'){toast('สละรางวัล Raid รอบนี้เรียบร้อย');rdClose()}else if(status==='claimed')toast('รับรางวัล Raid นี้ไปแล้ว จึงสละไม่ได้');else toast('ยังยืนยันการสละรางวัลไม่ได้ ตรวจสอบเน็ตแล้วลองใหม่')}
 async function rdClaim(){
- if(RD.claiming97)return;
+ if(RD.claiming97||rdFEntry(rdFContext()).pending)return;
  RD.claiming97=true;
  try{return await rdClaimOnce97()}finally{RD.claiming97=false}
 }
-async function rdClaimOnce97(){const c=RD.cur,s=RD.sim;if(!c||!s||rdPhase()!=='done')return;const i=RD.parts.findIndex(p=>p.id===NET.uid);if(i<0)return toast('ไอดีนี้ไม่ได้เข้าร่วม Raid นี้');S.rdGot=S.rdGot||[];if(S.rdGot.includes(c.rid))return toast('รับรางวัลไปแล้ว');
+async function rdClaimOnce97(){const c=RD.cur,s=RD.sim;if(!c||!s||rdPhase()!=='done')return;const x=rdFContext();if(!rdFValid(x))return;const i=RD.parts.findIndex(p=>p.id===x.uid);if(i<0)return toast('ไอดีนี้ไม่ได้เข้าร่วม Raid นี้');S.rdGot=S.rdGot||[];if(rdForfeited())return toast('สละรางวัล Raid นี้แล้ว');if(S.rdGot.includes(c.rid))return toast('รับรางวัลไปแล้ว');
  const b=$('rdcb');if(b){b.disabled=true;b.textContent='กำลังรับ…'}
- try{const ref=NET.db.doc('raid_p/'+c.rid+'/got/'+NET.uid),sn=await ref.get();if(sn.exists){S.rdGot.push(c.rid);save();RD.jk='';rdUI();return toast('ไอดีนี้รับรางวัล Raid นี้ไปแล้ว')}await ref.set({t:Date.now()})}catch(e){RD.jk='';rdUI();return toast('รับรางวัลไม่สำเร็จ ลองใหม่อีกครั้ง')}
+ try{const mark=await rdFCreate(x,false);if(!rdFValid(x))return;if(!mark.created){rdFRemember(x,mark.status);RD.jk='';rdUI();return toast(mark.status==='forfeit'?'สละรางวัล Raid นี้แล้ว':'ไอดีนี้รับรางวัล Raid นี้ไปแล้ว')}}catch(e){if(!rdFValid(x))return;try{if(rdFStatus(await rdFRef(x).get())==='forfeit'&&rdFValid(x)){rdFRemember(x,'forfeit');RD.jk='';rdUI();return toast('สละรางวัล Raid นี้แล้ว')}}catch(_){}if(!rdFValid(x))return;RD.jk='';rdUI();return toast('รับรางวัลไม่สำเร็จ ลองใหม่อีกครั้ง')}
  const rk=rdRank(i),rw=rdReward(c.rid,NET.uid,rk,s.n,s.win);S.rdGot=[...S.rdGot,c.rid].slice(-30);let g=window.gainOK(rw.g);
  if(rw.it){const it=rdItem(rw.it);g+=` · ${iIcon(it)} ${SSUTF8.itemName(it)} [${SG[it.g]}]`;setTimeout(()=>toast(`🎁 ได้รับไอเทมบอส: ${SSUTF8.itemName(it)} [${SG[it.g]}]!`),400)}
  {const em=window.m51_raidMats&&s.win?m51_raidMats(rk,s.win):'';if(em)g+=' · 🎒 '+em;if(s.win&&Math.random()<0.000025){addPot('elixir');g+=' · 🧪 ยาเสริมพลัง!!';setTimeout(()=>toast('🧪 โชคมหาศาล! ได้ยาเสริมพลังจาก Raid Boss'),900)}}const h=S.h.find(x=>x.id===RD.parts[i].hid);if(h)gainXp(h,rw.xp);RD.got=`${g}${h?` · ${esc(h.n)} +${rw.xp} EXP`:''}`;log(`👑 รางวัล Raid ${RBK().elite?'อีลิท ':''}${RBK().n} (อันดับ ${rk}): ${g}`);sfx('coin');save();refresh();RD.jk='';rdUI()}
@@ -5196,16 +5219,17 @@ function rdOpen(){if(!RD.cur)return toast('ตอนนี้ไม่มีอ�
 function rdClose(){RD.open=0;if(RD.raf){cancelAnimationFrame(RD.raf);RD.raf=0}const o=$('rd');if(o)o.hidden=true;const _rc=$('rdc');if(_rc){_rc.width=0;_rc.height=0}if(RD.sil){RD.sil.width=0;RD.sil.height=0;RD.sil=null}const _rj=$('rdjoin');if(_rj)_rj.innerHTML='';const _rl=$('rdlb');if(_rl)_rl.innerHTML='';RD.jk='';rdTick()}
 function rdView(v){RD.view=v;try{localStorage.setItem('pmu_rdv',v)}catch(e){}rdUI()}
 function rdHeroOpts(){return[...S.h].sort((a,b)=>cpw(b)-cpw(a)).map(h=>{const wb=!!(window.w3Busy&&w3Busy(h));return`<option value="${h.id}"${wb?' disabled':''}>${wb?'🌀 [กำลังทำงาน] ':''}${h.bx?'📦 ':''}${esc(h.n)} [${R[h.r]}] Lv.${h.lv||1} · ⚔️${fmtN(cpw(h))}</option>`}).join('')}
-function rdUI(){const o=$('rd');if(!o||!RD.open)return;const c=RD.cur,ph=rdPhase(),s=RD.sim,B=RBK(),me=RD.parts.find(p=>p.id===NET.uid),done=ph==='done',got=c&&S&&(S.rdGot||[]).includes(c.rid);
+function rdUI(){const o=$('rd');if(!o||!RD.open)return;rdFRead();const c=RD.cur,ph=rdPhase(),s=RD.sim,B=RBK(),me=RD.parts.find(p=>p.id===NET.uid),done=ph==='done',got=c&&S&&(S.rdGot||[]).includes(c.rid),lost=rdForfeited(),rf=rdFEntry(rdFContext());
  $('rdv0').className=RD.view==='2d'?'on':'';$('rdv1').className=RD.view!=='2d'?'on':'';
  $('rdph').textContent=!c?'ไม่มีอีเว้นท์':ph==='join'?`รับสมัคร ${mmss(c.joinUntil-Date.now())} · ${RD.parts.length} คน`:ph==='prep'?'ปิดรับสมัคร · บอสกำลังปรากฏตัว!':ph==='fight'?`กำลังต่อสู้ · ${RD.parts.length} คน`:done?(s&&s.win?'🏆 ปราบบอสสำเร็จ':'⌛ จบการต่อสู้'):'';
- const jk=[c&&c.rid,ph,me?me.hid:0,!!s,got,RD.got,(window.W3&&W3.busyIds?[...W3.busyIds()].join(','):'')].join('|');
+ const jk=[c&&c.rid,ph,me?me.hid:0,!!s,got,lost,rf.pending,rf.status,RD.got,(window.W3&&W3.busyIds?[...W3.busyIds()].join(','):'')].join('|');
  if(jk!==RD.jk){RD.jk=jk;let h='';
   if(ph==='join'){h=`<div class="card"><b>⚔️ ส่งฮีโร่เข้าร่วม</b><p class="lg" style="margin:4px 0">บอส: <b>??? ไม่ทราบชนิด</b> · ${esc(B.area)} · ส่งได้คนละ 1 ตน เปลี่ยนตัวได้จนกว่าจะปิดรับสมัคร · ฮีโร่จะไม่เสียชีวิต</p>${S&&scr==='game'?`<div style="display:flex;gap:6px;flex-wrap:wrap"><select id="rdh" style="flex:1;min-width:180px">${rdHeroOpts()}</select><button class="btn" id="rdjb" onclick="rdJoin()">${me?'เปลี่ยนตัว':'ส่งเข้าร่วม'}</button></div>${me?`<p style="margin:6px 0 0;color:var(--ok)">✓ ส่ง <b>${esc(me.h.n)}</b> [${R[me.h.r]}] เข้าร่วมแล้ว</p>`:''}`:'<p class="lg">เข้าเกมก่อนจึงส่งฮีโร่ได้</p>'}</div>`}
   else{h=`<div class="card"><b>${B.elite?'<span style="color:#ffd27a">⭐ อีลิท</span> · ':''}${B.ic} ${B.n} · ${B.t}</b> <small class="lg">Lv.${B.lv} · HP ${fmtN((s&&s.bmx)||B.hp)}${window.STX&&STX.rbTx?STX.rbTx(B):''}${B.elite?' · รางวัล ×2':''}</small><div style="display:grid;gap:3px;margin-top:6px">${B.sk.map(x=>`<small><b>${x[0]}</b> <span class="lg">${x[1]}</span></small>`).join('')}</div></div>`;
    if(done&&s){const i=RD.parts.findIndex(p=>p.id===NET.uid);h+=`<div class="card ev"><b style="font:800 18px var(--fh)">${s.win?`🏆 ชัยชนะ! ปราบ${B.elite?'อีลิท ':''}${B.n}สำเร็จ`:`⌛ หมดเวลา · ${B.n}ยังไม่ล้ม`}</b><p class="lg" style="margin:4px 0">${s.n?`ผู้เข้าร่วม ${s.n} คน · ใช้เวลา ${s.T} วินาที`:'ไม่มีผู้เข้าร่วม บอสจากไปแล้ว'}</p>`;
-    if(i>=0){const rk=rdRank(i),rw=rdReward(c.rid,NET.uid,rk,s.n,s.win);h+=got?`<p style="color:var(--ok);margin:4px 0">✓ รับรางวัลแล้ว${RD.got?` · ${RD.got}`:''}</p>`:`<p style="margin:4px 0">อันดับของคุณ <b>#${rk}</b> · รางวัล ${rewTx(rw.g)} · โอกาสได้ไอเทมบอส ${Math.round(rw.ch*100)}%</p><button class="btn" id="rdcb" style="width:100%" onclick="rdClaim()">🎁 รับรางวัล</button>`}
+    if(i>=0){const rk=rdRank(i),rw=rdReward(c.rid,NET.uid,rk,s.n,s.win);h+=lost?`<p style="color:var(--bad);margin:4px 0">🏳️ สละรางวัล Raid รอบนี้แล้ว</p>`:got?`<p style="color:var(--ok);margin:4px 0">✓ รับรางวัลแล้ว${RD.got?` · ${RD.got}`:''}</p>`:`<p style="margin:4px 0">อันดับของคุณ <b>#${rk}</b> · รางวัล ${rewTx(rw.g)} · โอกาสได้ไอเทมบอส ${Math.round(rw.ch*100)}%</p><button class="btn" id="rdcb" style="width:100%" onclick="rdClaim()">🎁 รับรางวัล</button>`}
     else h+='<p class="lg">ไอดีนี้ไม่ได้เข้าร่วม Raid ครั้งนี้</p>';h+='</div>'}}
+  if(me&&['join','prep','fight'].includes(ph)){h+=lost?`<p class="lg">🏳️ สละรางวัลรอบนี้แล้ว (รับชมได้)</p>`:rf.status==='claimed'?'':`<button class="btn r" style="width:100%;margin-top:8px" onclick="rdForfeit()" ${rf.pending?'disabled':''}>${rf.pending?'กำลังยืนยัน…':'🏳️ ถอนตัวและสละรางวัล'}</button><p class="lg">ปิดหน้ารับชมเฉย ๆ ไม่เสียสิทธิ์</p>`;}
   $('rdjoin').innerHTML=h}
  const pc=$('rdpc');if(pc)pc.textContent=RD.parts.length;rdLB()}
 function rdLB(){const el=$('rdlb'),s=RD.sim,ph=rdPhase();if(!el)return;const row=(rk,p,a,b,mine)=>`<div class="row" style="padding:5px 6px;border-radius:4px;flex-wrap:nowrap;gap:6px;${mine?'background:rgba(154,108,255,.18);':''}"><span style="font:700 14px var(--fd);width:32px;flex:none;color:${rk<=3?['#e8c46a','#c9c4d0','#c98a5a'][rk-1]:'var(--mu)'}">#${rk}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(p.name)}</b>${mine?' (ท่าน)':''}<br><small class="lg"><span class="tag" style="background:${RC[p.h.r]}">${R[p.h.r]}</span> ${esc(p.h.n)} Lv.${p.h.lv}</small></span>${a}${b}</div>`;
@@ -17162,7 +17186,7 @@ function fxShot(x,y){const t=performance.now(),hs=heroPos();const h=hs[Math.floo
 // ---------------------------------------------------------------- ฉากหลัก
 let cv=null,cx=null,raf=0,lt=0;
 function el(){let o=$('wsc');if(o)return o;o=document.createElement('div');o.id='wsc';o.hidden=true;
- o.innerHTML=`<div class="fbar"><b id="wscn"></b><span id="wscs"></span><button class="btn g s" onclick="wscHelp()" aria-label="วิธีเล่น">?</button><button class="btn g s" onclick="wscExit()" aria-label="ออก">✕</button></div><div class="fwrap"><canvas id="wscc" width="${W}" height="${H}"></canvas><div id="wscp" class="fprompt"></div><div id="wscr" class="fres" hidden></div><div id="wsct" class="ftut" hidden></div></div>`;
+ o.innerHTML=`<div class="fbar"><b id="wscn"></b><span id="wscs"></span><button class="btn g s" onclick="wscHelp()" aria-label="วิธีเล่น">?</button><button class="btn g s" onclick="SSRET.legacyWarpExit()" aria-label="ออก">✕</button></div><div class="fwrap"><canvas id="wscc" width="${W}" height="${H}"></canvas><div id="wscp" class="fprompt"></div><div id="wscr" class="fres" hidden></div><div id="wsct" class="ftut" hidden></div></div>`;
  document.body.append(o);cv=$('wscc');cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
  cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!$('wsct').hidden)return;WS.down=1;const[x,y]=pos(e);tap(x,y)});
@@ -17187,7 +17211,7 @@ function prompt(t,hot){const p=$('wscp');if(p){p.textContent=t||'';p.className='
 function setSt(s){WS.st=s;WS.t0=performance.now()}
 function stat(){const L=Object.entries(WS.got||{}).map(([k,v])=>`${(PXMAT.MATS[k]||{}).n||k}×${v}`).join(' ');$('wscs').textContent=`รอบที่ ${WS.n||0}${L?' · '+L.slice(0,60):''}`}
 let arm='';
-G.wscOpen=function(id){const l=(D().LOCI||{})[id],cf=CFG[id];if(!l||!cf)return;if(B)return toast('กำลังต่อสู้อยู่');if(WP.ph!=='idle')return toast('ทีมกำลังทำกิจกรรมอื่นในมิติวาร์ปอยู่');const tm=wteam();if(!tm.length)return toast('ไม่มีฮีโร่ในทีมฟาร์มวาร์ป');
+G.wscOpen=function(id){const l=(D().LOCI||{})[id],cf=CFG[id];if(!l||!cf)return;if(B)return toast('กำลังต่อสู้อยู่');if(WP.ph!=='idle')return toast('ทีมกำลังทำกิจกรรมอื่นในมิติวาร์ปอยู่');const tm=wteam();if(!tm.length)return toast('ไม่มีฮีโร่ในทีมฟาร์มวาร์ป');if(G.SSRET&&G.SSRET.block('warp',tm))return;
  const rk=warpRisk(tm),need=D().locNeed(l),pw=(window.WEN&&WEN.rd)?WEN.spw(tm,need):tPow(tm),weak=pw<need*.8;if((rk.ex.length||weak||l.rk>=4)&&arm!==id){arm=id;try{warpUI()}catch(e){}return toast(rk.ex.length?`⚠️ ${rk.ex.map(h=>h.n).join(', ')} อ่อนล้า (เสี่ยงตาย 12%–60%) แนะนำสลับฮีโร่หรือพักให้หายก่อน — แตะอีกครั้งเพื่อยืนยัน`:weak?'⚠️ ทีมอ่อนกว่าระดับที่แนะนำ อาจมีคนบาดเจ็บหรือตาย — แตะอีกครั้งเพื่อยืนยัน':'⚠️ พื้นที่อันตราย — แตะอีกครั้งเพื่อยืนยัน')}arm='';
  el().hidden=false;if(cv&&(cv.width!==W||cv.height!==H)){cv.width=W;cv.height=H;if(cx)cx.imageSmoothingEnabled=false}Object.assign(WS,{on:1,id,cf,l,tm:tm.slice(),n:0,got:{},fx:[],shake:0,flash:0,M:null,down:0});WP.ph='scene';$('wscn').textContent=`${cf.ic} ${l.n}`;$('wscr').hidden=true;$('wsct').hidden=true;stat();toReady();
  S.wscTut=S.wscTut||{};if(!S.wscTut[cf.mg])setTimeout(()=>{if(WS.on)wscHelp(1)},350);if(!raf){lt=performance.now();raf=requestAnimationFrame(loop)}};
@@ -17197,7 +17221,7 @@ G.wscHelpOk=function(){$('wsct').hidden=true;S.wscTut=S.wscTut||{};if(WS.cf)S.ws
 G.wscExit=function(){WS.on=0;const o=$('wsc');if(o)o.hidden=true;if(raf){cancelAnimationFrame(raf);raf=0}if(cv){cv.width=0;cv.height=0}if(WP.ph==='scene')WP.ph='idle';if(WS.n){const L=Object.entries(WS.got).map(([k,v])=>`${(PXMAT.MATS[k]||{}).n||k}×${v}`).join(' ');log(`🌀 ${WS.l.n}: ${WS.cf.ti} ${WS.n} รอบ${L?' · ได้ '+L:''}`)}try{save()}catch(e){}try{refresh()}catch(e){}try{warpUI()}catch(e){}};
 function toReady(){$('wscr').hidden=true;if(!team().length){prompt('ไม่มีฮีโร่เหลือในทีม');return}setSt('ready');prompt(`แตะเพื่อเริ่ม: ${WS.cf.ti}`,0)}
 function again(){toReady()}
-function tap(x,y){const now=performance.now();if(WS.st==='res'&&now-WS.t0>800)return again();if(WS.st==='ready'&&WS.cf.mg==='boss'){bossStart();return}if(WS.st==='ready'){WS.M={pts:0,hits:0,miss:0,hurt:0,t0:now};MG[WS.cf.mg].init(WS.M);WS.M.t0=now;setSt('count');prompt('');return}
+function tap(x,y){const now=performance.now();if(WS.st==='res'&&now-WS.t0>800)return again();if(WS.st==='ready'&&G.SSRET&&G.SSRET.block('warp',team()))return;if(WS.st==='ready'&&WS.cf.mg==='boss'){bossStart();return}if(WS.st==='ready'){WS.M={pts:0,hits:0,miss:0,hurt:0,t0:now};MG[WS.cf.mg].init(WS.M);WS.M.t0=now;setSt('count');prompt('');return}
  if(WS.st==='play'){const ok=MG[WS.cf.mg].tap(WS.M,x,y,now);if(ok){WS.swing=now;try{AU.mg(WS.cf.mg,1)}catch(e){}}else if(WS.cf.mg!=='catch'){try{AU.mg(WS.cf.mg,0)}catch(e){}}}}
 function loop(t){if(!WS.on){raf=0;return}raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-lt)/1000);lt=t;try{update(t,dt);draw(t)}catch(e){console.warn('wsc',e)}}
 function update(t,dt){const e=t-WS.t0;
@@ -26636,7 +26660,7 @@ function bail(why){let did=0;try{const b=wb();
 let arm=0,armT=0;
 function btn(){let b=$$('wEsc');if(b)return b;b=document.createElement('button');b.id='wEsc';b.type='button';b.hidden=true;
  b.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483000;padding:9px 14px;min-height:40px;border-radius:10px;border:1px solid #ff9a9a;background:rgba(60,8,16,.92);color:#fff;font:700 14px Kanit,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.6);touch-action:manipulation';
- b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!arm){arm=1;clearTimeout(armT);armT=setTimeout(()=>{arm=0;upd()},3500);upd();return}arm=0;clearTimeout(armT);bail('กดออก')});
+ b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(G.SSRET){G.SSRET.legacyWarpExit().finally(upd);return}if(!arm){arm=1;clearTimeout(armT);armT=setTimeout(()=>{arm=0;upd()},3500);upd();return}arm=0;clearTimeout(armT);bail('กดออก')});
  document.body.append(b);return b}
 function upd(){const b=btn(),on=inWarp();if(b.hidden!==!on)b.hidden=!on;if(!on)arm=0;const tx=arm?'⚠️ แตะอีกครั้งเพื่อออก (ถอยทัพ ไม่มีใครตาย)':'✕ ออกจากมิติวาร์ป';if(b.dataset.t!==tx){b.dataset.t=tx;b.textContent=tx}}
 setInterval(upd,400);
@@ -27174,7 +27198,7 @@ try{CHANGES['1.72.0']=['🧬 เผ่ามีนิสัยต่อกัน
  '📷 เอากล้องวงจรปิดออกจากหน้าล็อบบี้']}catch(e){}
 })();
 </script><script>try{CHANGES['1.72.1']=['🗺️ แมพลอบบี้โฉมใหม่ "ค่ายผู้รอดชีวิต" แบบพิกเซลอาร์ต: รั้วไม้แหลม หลักกะโหลก กองไฟ เต็นท์ สุสาน ตะแลงแกง','⛰️ เทือกเขาหิมะด้านบนและภูเขาหินกลางป่า มีน้ำตกไหลลงจากหน้าผา แม่น้ำ ทะเลสาบ และสะพานไม้','ถนน แปลงอาคาร และทางเดินของฮีโร่อยู่ตำแหน่งเดิมทั้งหมด']}catch(e){}</script>
-<script src="warp.js?v=29104"></script><script>try{CHANGES['1.73.0']=['🌀 มิติพิเศษโฉมใหม่: แมพใหญ่มุมมองเดียวกับลอบบี้ ลากและซูมได้ แบ่ง 3 เขต — มิติชั้นใน · มิติชั้นนอก · ✨ แดนปฐมกาล (ใหม่ แหล่งแร่อมตะ ผลึกปฐมกาล ผ้าไหมนิรันดร์ หัวใจอเวจี)','🚶 แตะจุดแล้วกด "เข้าเขต" ทีม 3 คนจะเดินตามถนนไปทำงานจริงบนแมพ: ขุดแร่ ตัดไม้ เก็บของ ล่าสัตว์ แทงปลา ขุดค้นซาก · ใช้เวลาหลายนาทีตามความหายาก · ระหว่างทำงานฮีโร่คุยกันตามเผ่าและนิสัย','📋 ทุกจุดบอกชื่อ ATK/DEF ขั้นต่ำ และธาตุแนะนำ · ทีมต่ำกว่าเกณฑ์เข้าได้แต่มอนสเตอร์บุกบ่อยและแรงขึ้น อาจมีคนตาย · ทีมธาตุตรงได้ของเพิ่ม','⚔️ ระหว่างทำงานมีโอกาสมอนสเตอร์บุกแล้วเข้าฉากต่อสู้ ชนะได้ของจากซากแล้วทำงานต่อ แพ้ถอยกลับพร้อมของที่เก็บได้','👑 เขตบอส: เดินย่องเข้ารังไม่ถึง 1 นาทีแล้วสู้บอส เข้าได้เขตละ 2 ครั้งต่อวัน · เขตเก็บของไม่จำกัดครั้ง แต่ของระดับสูงออกยากมาก','👾 มอนสเตอร์เดินเพ่นพ่านทั่วแมพตามเขตของมัน · 🎣 บึงตกปลามิติยังอยู่ (ตกปลาแบบเดิม)','🗑️ เอามินิเกมเก็บของแบบแตะและหน้าเลือกจุดแบบเดิมออก · ⚠️ ต้องเปิดหน้ามิติพิเศษค้างไว้ ถ้าออกหรือสลับแอป งานจะหยุดแต่ของที่ได้แล้วไม่หาย']}catch(e){}</script>
+<script src="warp.js?v=29208"></script><script>try{CHANGES['1.73.0']=['🌀 มิติพิเศษโฉมใหม่: แมพใหญ่มุมมองเดียวกับลอบบี้ ลากและซูมได้ แบ่ง 3 เขต — มิติชั้นใน · มิติชั้นนอก · ✨ แดนปฐมกาล (ใหม่ แหล่งแร่อมตะ ผลึกปฐมกาล ผ้าไหมนิรันดร์ หัวใจอเวจี)','🚶 แตะจุดแล้วกด "เข้าเขต" ทีม 3 คนจะเดินตามถนนไปทำงานจริงบนแมพ: ขุดแร่ ตัดไม้ เก็บของ ล่าสัตว์ แทงปลา ขุดค้นซาก · ใช้เวลาหลายนาทีตามความหายาก · ระหว่างทำงานฮีโร่คุยกันตามเผ่าและนิสัย','📋 ทุกจุดบอกชื่อ ATK/DEF ขั้นต่ำ และธาตุแนะนำ · ทีมต่ำกว่าเกณฑ์เข้าได้แต่มอนสเตอร์บุกบ่อยและแรงขึ้น อาจมีคนตาย · ทีมธาตุตรงได้ของเพิ่ม','⚔️ ระหว่างทำงานมีโอกาสมอนสเตอร์บุกแล้วเข้าฉากต่อสู้ ชนะได้ของจากซากแล้วทำงานต่อ แพ้ถอยกลับพร้อมของที่เก็บได้','👑 เขตบอส: เดินย่องเข้ารังไม่ถึง 1 นาทีแล้วสู้บอส เข้าได้เขตละ 2 ครั้งต่อวัน · เขตเก็บของไม่จำกัดครั้ง แต่ของระดับสูงออกยากมาก','👾 มอนสเตอร์เดินเพ่นพ่านทั่วแมพตามเขตของมัน · 🎣 บึงตกปลามิติยังอยู่ (ตกปลาแบบเดิม)','🗑️ เอามินิเกมเก็บของแบบแตะและหน้าเลือกจุดแบบเดิมออก · ⚠️ ต้องเปิดหน้ามิติพิเศษค้างไว้ ถ้าออกหรือสลับแอป งานจะหยุดแต่ของที่ได้แล้วไม่หาย']}catch(e){}</script>
 <script>// =====================================================================
 //  1.74.0 · โรงฝึกค้นพบสกิล (กดรับฮีโร่ → จอแอนิเมชันเมื่อได้สกิล) · ห้ามสกิลซ้ำ · ลดผลผลิตโรงเตี๊ยม/คลัง · หน้าแอดมินอัปเดตสด
 // =====================================================================
@@ -29144,7 +29168,7 @@ function draw(c, o){
 
 G.FCT={on:1, draw, classify};
 })(window);
-</script><script src="tower.js?v=29202"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
+</script><script src="tower.js?v=29208"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
 <!-- ===== PXC: เอนจินตัวละครพิกเซล (ปิดได้ด้วย ?pxc=0) ===== -->
 <script>
 /* =====================================================================
@@ -39949,7 +39973,7 @@ TWM.kill=(m,boss,F,R)=>{if(!TWM.on||G.DG_TEST)return;tr(()=>dc('kill'));if(!R||!
  for(const a of R.hs||[])if(a.h&&!a.dead&&S.h.includes(a.h))tr(()=>gainXp(a.h,n));R._twxp=(R._twxp||0)+n};
 // จบชั้น: ฮีโร่ที่ล้ม = ตายจริง · หมดเวลา: เลือด <30% ตาย 50% (คู่มือหอคอย) · แจ้งการตายรอหน้าผลหอคอยปิดก่อน
 TWM.end=(win,R,F,lg)=>{if(!TWM.on||G.DG_TEST||!R)return;const hs=R.hs||[];
- if(R.timeout)for(const a of hs)if(a.h&&!a.dead&&a.mx&&a.hp/a.mx<.3&&Math.random()<.5){a.dead=1;tr(()=>lg(`${a.h.n} เลือดเหลือน้อยเกินไป ตายเพราะหอคอยลงโทษ`))}
+ if(R.timeout&&!R._retreatExplicit)for(const a of hs)if(a.h&&!a.dead&&a.mx&&a.hp/a.mx<.3&&Math.random()<.5){a.dead=1;tr(()=>lg(`${a.h.n} เลือดเหลือน้อยเกินไป ตายเพราะหอคอยลงโทษ`))}
  const D=hs.filter(a=>a.h&&a.dead===1&&S.h.includes(a.h));
  if(D.length){tr(()=>{KCTX=`ล้มในหอคอยชั้น ${F}`});for(const a of D)tr(()=>kill(a.h,'tower'));tr(()=>{KCTX=''});tr(()=>{clearTimeout(dqT)});TWM.qa(()=>showDeaths());tr(()=>log(`💀 หอคอยชั้น ${F}: เสียชีวิต ${D.map(a=>a.h.n).join(', ')}`))}
  if(R._twxp)tr(()=>log(`✨ หอคอยชั้น ${F}: ทีมได้ EXP คนละ ${fmtN(R._twxp)}`));tr(()=>save())};
@@ -42435,15 +42459,17 @@ function lay(){const dr=$$('rdDr'),hud=$$('rdHud');if(!dr||!hud)return;dr.classL
  F.bot=land?0:Math.round($$('rdHd').getBoundingClientRect().height+tr(()=>parseFloat(getComputedStyle(dr).paddingBottom)||0,0))}
 const me=()=>RD.parts.find(p=>p.id===(typeof NET!=='undefined'&&NET.uid));
 function act(){const ph=rdPhase(),m=me(),c=RD.cur;
+ if((ph==='prep'||ph==='fight')&&m&&!rdForfeited()){rdForfeit();return}
  if(ph==='join'){F.ex=true;F.tab='f';tabs();lay();const s=$$('rdh');if(s)setTimeout(()=>tr(()=>s.focus()),300);return}
  if(ph==='done'){const b=document.querySelector('#rdjoin [onclick^="rdClaim"]');if(b){b.click();return}F.ex=true;F.tab='f';tabs();lay()}}
-function summary(){const ph=rdPhase(),m=me(),c=RD.cur,s=RD.sim,got=c&&tr(()=>(S.rdGot||[]).includes(c.rid),false);let h='',a='',gold=0;
+function summary(){const ph=rdPhase(),m=me(),c=RD.cur,s=RD.sim,got=c&&tr(()=>(S.rdGot||[]).includes(c.rid),false),lost=rdForfeited();let h='',a='',gold=0;
  if(!c)h='ตอนนี้ไม่มีอีเว้นท์ Raid';
  else if(ph==='join'){h=m?`✓ ส่ง <b>${ES(m.h.n)}</b> เข้าร่วมแล้ว<small>เปลี่ยนตัวได้จนกว่าจะปิดรับสมัคร · ${RD.parts.length} คน</small>`:`ยังไม่ได้ส่งฮีโร่<small>ส่งได้คนละ 1 ตน · ฮีโร่ไม่เสียชีวิต · ${RD.parts.length} คน</small>`;a=m?'เปลี่ยนตัว':'⚔️ ส่งฮีโร่'}
  else if(ph==='prep')h=`<b>บอสกำลังปรากฏตัว…</b><small>${m?'ฮีโร่ของท่านกำลังเข้าประจำตำแหน่ง':'ท่านไม่ได้ร่วม Raid นี้'}</small>`;
  else if(ph==='fight')h=m?`<b>${ES(m.h.n)}</b> กำลังต่อสู้<small>ผู้เข้าร่วม ${RD.parts.length} คน · ดูอันดับสดที่ 🏆 บอร์ด</small>`:`กำลังต่อสู้ · ${RD.parts.length} คน<small>ท่านไม่ได้ร่วม Raid นี้ · ดูการต่อสู้ได้</small>`;
  else if(ph==='done'){let rk='';if(m&&s&&s.H){const i=RD.parts.indexOf(m),o=s.H.map((x,k)=>[x.d||0,k]).sort((x,y)=>y[0]-x[0]),r=o.findIndex(x=>x[1]===i)+1;if(r>0)rk=`อันดับ <b>#${r}</b> · ดาเมจ <b>${tr(()=>fmtN(Math.round(s.H[i].d||0)),'')}</b>`}
   h=`<b>${s&&s.win?'🏆 ปราบบอสสำเร็จ':'⌛ จบการต่อสู้'}</b><small>${m?rk||'ร่วมต่อสู้แล้ว':'ท่านไม่ได้ร่วม Raid นี้'}</small>`;if(m&&!got&&document.querySelector('#rdjoin [onclick^="rdClaim"]')){a='🎁 รับรางวัล';gold=1}}
+ if(lost){h='<b>🏳️ สละรางวัลรอบนี้แล้ว</b><small>รับชมการต่อสู้ได้ตามปกติ</small>';a=''}else if(m&&(ph==='prep'||ph==='fight'))a='🏳️ ถอนตัว';
  const e=$$('rdSum');if(e&&e.innerHTML!==h)e.innerHTML=h;const b=$$('rdAct');if(b){b.hidden=!a;if(b.textContent!==a)b.textContent=a;b.classList.toggle('gold',!!gold)}
  // เปิด/ปิดลิ้นชักอัตโนมัติเมื่อเปลี่ยนช่วง (ผู้เล่นกดเองแล้วคงไว้จนกว่าเปลี่ยนช่วง)
  const k=(c&&c.rid)+'|'+ph+'|'+!!m;if(k!==F.exK.split('#')[0]){F.exK=k;F.ex=ph==='join'&&!m;if(ph==='done'&&m&&!got)F.ex=false;F.tab='f';tabs();lay()}}
@@ -48789,7 +48815,7 @@ if(G.DG&&typeof G.DG.open==='function'){
 }
 })();
 </script>
-<script src="v2h.js?v=29107"></script>
+<script src="v2h.js?v=29208"></script>
 <script>
 (function(){const G=window;if(!G.V2H||typeof chibi!=='function')return;
 const mkLook=(h,o)=>{const c=(o&&o.col)||'#5a5068';return{sk:'#e7c09c',hc:(o&&o.hair)||'#3a2a1a',ec:'#ddd',ot:'tunic',cl:[c,c],hs:'short',ac:(o&&o.hood)?'hood':'none'}};
@@ -60457,10 +60483,10 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
 })();
 </script>
 <script src="htalent.js?v=29095"></script>
-<script src="mwave.js?v=29202"></script>
-<script src="gw_combat_core.js?v=29206"></script>
-<script src="gw-choir/renderer.js?v=29206"></script>
-<script src="gwar.js?v=29207"></script>
+<script src="mwave.js?v=29208"></script>
+<script src="gw_combat_core.js?v=29208"></script>
+<script src="gw-choir/renderer.js?v=29208"></script>
+<script src="gwar.js?v=29208"></script>
 <style id="grimoire72-css">
 /* =====================================================================
  *  GRIMOIRE72 · ยูนิฟายธีมทั้งเกม (Obsidian Enamel · Aged Brass · Garnet)
@@ -61773,4 +61799,49 @@ html body.ss59.ui2 #dm.hdv .hd-sheet .hv-dmhead,html body #dm.hdv .hd-sheet .hv-
 })(window);
 
 </script>
+<script>(function(G){
+ 'use strict';
+ const modes=['tower','warp'],label={tower:'หอคอย',warp:'มิติวาร์ป'};
+ function valid(){return typeof S!=='undefined'&&S&&Array.isArray(S.h)&&scr==='game'&&!G.__SES_KICKED&&!(G.ACC&&(ACC.blocked||ACC.gwClaimLock||(S.uid&&ACC.uid&&String(S.uid)!==String(ACC.uid))))}
+ function mins(u){if(!u||u.mx==null||u.hp==null)return 10;const hp=Number(u.hp),mx=Number(u.mx),p=Number.isFinite(hp)&&Number.isFinite(mx)&&mx>0?hp/mx:1;return p<.3?30:p<=.6?20:10}
+ function left(h,mode,now=Date.now()){const n=Number(h&&h.retreatRest&&h.retreatRest[mode]);return Number.isFinite(n)?Math.max(0,Math.ceil((n-now)/60000)):0}
+ function plan(mode,units){const seen=new Set(),out=[];for(const u of units||[]){const h=S.h.includes(u)?u:u&&u.h;if(!h||h._trial||!S.h.includes(h)||seen.has(h)||(mode==='tower'&&u.dead===1))continue;seen.add(h);out.push({h,min:mins(u)})}return out}
+ function apply(mode,units){if(!valid()||!modes.includes(mode))return false;const now=Date.now();for(const p of plan(mode,units)){if(!p.h.retreatRest||typeof p.h.retreatRest!=='object'||Array.isArray(p.h.retreatRest))p.h.retreatRest={};const prev=Number(p.h.retreatRest[mode]);p.h.retreatRest[mode]=Math.max(now+p.min*60000,Number.isFinite(prev)?prev:0)}return true}
+ function block(mode,heroes){const L=(heroes||[]).filter(h=>h&&left(h,mode));if(!L.length)return false;toast('⏳ ฮีโร่ต้องพักฟื้น: '+L.map(h=>h.n+' '+left(h,mode)+' นาที').join(', ')+' · เปลี่ยนทีมได้');return true}
+ let promptActive=false;
+ async function confirmText(title,msg,action='ยืนยัน'){
+  if(!valid()||promptActive)return false;const state=S,uid=G.ACC&&ACC.uid;promptActive=true;
+  try{
+   if(typeof document==='undefined'||!document.body)return !!G.confirm(msg)&&state===S&&valid()&&(G.ACC&&ACC.uid)===uid;
+   const oldFocus=document.activeElement,el=document.createElement('div');el.id='ss-retreat-modal';el.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(6,3,12,.88);display:grid;place-items:center;padding:16px;box-sizing:border-box;touch-action:manipulation';
+   const dialog=document.createElement('section');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','ss-retreat-title');dialog.setAttribute('aria-describedby','ss-retreat-copy');
+   dialog.style.cssText='width:min(100%,420px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:17px;background:linear-gradient(180deg,#261b32,#100c18);border:2px solid #8e6538;box-shadow:0 0 0 2px #211726,0 12px 36px #000;border-radius:3px;color:#eee4f4;font:500 14px var(--fb,Kanit,sans-serif);line-height:1.55';
+   const mark=document.createElement('div');mark.textContent='◆  คำเตือนก่อนถอนตัว  ◆';mark.style.cssText='color:#d3aa66;font-size:11px;letter-spacing:.05em;text-align:center;margin-bottom:8px';
+   const h=document.createElement('h2');h.id='ss-retreat-title';h.textContent=title;h.style.cssText='font:800 20px var(--fh,Kanit,sans-serif);margin:0 0 10px;text-align:center;color:#ffe3ac';
+   const copy=document.createElement('div');copy.id='ss-retreat-copy';copy.textContent=msg;copy.style.cssText='white-space:pre-line;overflow-wrap:anywhere;background:#100a18;border:1px solid #533849;padding:12px;margin:0 0 14px;color:#eedfed;font-size:14px;line-height:1.6';
+   const bar=document.createElement('div');bar.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:9px';
+   const no=document.createElement('button'),yes=document.createElement('button');for(const b of [no,yes]){b.type='button';b.className='btn';b.style.cssText='min-height:46px;padding:8px 4px;font:700 14px var(--fb,Kanit,sans-serif);border-radius:3px;touch-action:manipulation;cursor:pointer'}
+   no.textContent='ยกเลิก';no.style.background='#241d32';no.style.color='#e2d4eb';no.style.border='1px solid #705c83';
+   yes.textContent=action;yes.style.background='linear-gradient(#8e303d,#601c29)';yes.style.color='#ffe6d5';yes.style.border='1px solid #d18a61';yes.disabled=true;yes.style.opacity='.55';
+   bar.append(no,yes);dialog.append(mark,h,copy,bar);el.append(dialog);document.body.append(el);
+   const ok=await new Promise(resolve=>{let done=false;let timer;const finish=v=>{if(done)return;done=true;clearTimeout(timer);document.removeEventListener('keydown',key,true);el.remove();if(oldFocus&&oldFocus.isConnected)try{oldFocus.focus({preventScroll:true})}catch(e){}resolve(v)};
+    const key=e=>{if(e.key==='Escape'){e.preventDefault();finish(false)}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===no&&!yes.disabled?yes:no).focus()}};
+    document.addEventListener('keydown',key,true);no.onclick=()=>finish(false);yes.onclick=()=>{if(!yes.disabled)finish(true)};el.onclick=e=>{if(e.target===el)finish(false)};timer=setTimeout(()=>{if(!done){yes.disabled=false;yes.style.opacity='1'}},450);no.focus({preventScroll:true})});
+   return ok&&state===S&&valid()&&(G.ACC&&ACC.uid)===uid
+  }catch(e){return false}finally{promptActive=false}}
+ async function ask(mode,units,custom){if(!valid())return false;let title='ยืนยันถอนตัว',msg=custom||'',action='ถอนตัว';if(modes.includes(mode)){title='ถอนตัวจาก'+label[mode];msg=(mode==='warp'&&!(units||[]).some(u=>u&&u.mx!=null)?'ฮีโร่ที่ออกจากงานวาร์ปพัก 10 นาที':`ฮีโร่ที่รอดต้องพัก 10 / 20 / 30 นาที ตาม HP ขณะยืนยัน (มากกว่า 60% / 30–60% / ต่ำกว่า 30%)`)+`
+ของที่ได้รับและใช้ไปแล้วคงเดิม แต่จะไม่ได้รางวัลผ่านรอบนี้`+(mode==='tower'?`
+ฮีโร่ที่เสียชีวิตไปแล้วในสนามจะไม่ฟื้นคืนชีพ`:`
+ไม่สุ่มให้ฮีโร่เสียชีวิตจากการถอนตัว`);}
+ if(mode==='arena'){title='ยอมแพ้ในอารีน่า';action='ยอมแพ้';msg='นับเป็นแพ้ 1 ครั้งและลดชื่อเสียงตามกติกาปกติ ฮีโร่ไม่เสียชีวิต'}
+ if(mode==='mwave'){title='ถอนตัวจาก Monster Wave';msg='ใช้สิทธิ์รอบนี้และไม่ได้รางวัลเวฟถัดไป รางวัลหลักไมล์ที่ได้รับแล้วคงเดิม'}
+ if(mode==='gboss'){title='จบศึกบอสกิลด์';action='จบศึก'}
+ return confirmText(title,msg,action)}
+ function safeWarpEnd(){try{if(G.W3&&G.W3.retreatBattle&&G.W3.retreatBattle())return true}catch(e){}try{if(G.WSC&&G.WSC.on&&G.wscExit)G.wscExit()}catch(e){}try{WP.ph='idle'}catch(e){}return true}
+ async function turnQuit(){const b=typeof B!=='undefined'&&B;if(!b||b.ph==='end'||!['tower','arena','warp'].includes(b.mode)||!(await ask(b.mode,b.hs))||B!==b||b.ph==='end')return false;if(b.mode==='tower'||b.mode==='warp'){if(!apply(b.mode,b.hs))return false;b._retreatExplicit=1;b.retreat=1;}if(b.mode==='warp'){b.onEnd=null;safeWarpEnd()}endBattle(false);return true}
+ async function legacyWarpExit(){const b=typeof B!=='undefined'&&B;if(b&&b.mode==='warp'&&b.ph!=='end')return turnQuit();const q=G.WSC;if(!q||!q.on)return false;
+ if(q.st==='ready'||q.st==='res'||q.st==='end'){G.wscExit();return true}
+ const tm=Array.isArray(q.tm)?q.tm:[];if(!(await ask('warp',tm))||G.WSC!==q||!q.on||['ready','res','end'].includes(q.st)||(typeof B!=='undefined'&&B&&B.mode==='warp'&&B.ph!=='end')||!apply('warp',tm))return false;G.wscExit();return true}
+ G.SSRET={valid,mins,left,plan,apply,block,ask,confirmText,safeWarpEnd,turnQuit,legacyWarpExit};
+})(window);</script>
 </body></html>

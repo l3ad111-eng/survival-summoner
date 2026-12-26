@@ -159,3 +159,30 @@
 #gw-fullscreen-root .gw-cmd-dock .gw-cmd-btn .choir-icon{margin-right:5px}
 #gw-fullscreen-root .gw-hud-tr:has(.gw-mini-hud8){width:auto}
 @media(max-width:380px){#gldi .choir-policy{font-size:11px}}
+
+/* GW 2.92.08 edge supply strip and collision-aware minimap support */
+#gw-fullscreen-root #gw-cmd-toggle8,#gw-fullscreen-root .gw-hero-head8 .gw-hud-toggle8{flex:0 0 auto;white-space:nowrap;min-width:48px}
+#gw-fullscreen-root #gw-supplies8{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto;white-space:nowrap;min-width:0;font-size:11px;line-height:1.1}
+#gw-fullscreen-root #gw-supplies8[hidden]{display:none!important}
+#gw-fullscreen-root .gw-supply-title8{font-size:10px;color:#d5bda5}
+#gw-fullscreen-root .gw-supply-count8{display:flex;align-items:center;gap:4px;border:1px solid #705a65;background:linear-gradient(#2c2238,#181222);border-radius:3px;padding:3px 5px;min-height:24px;color:var(--supply)}
+#gw-fullscreen-root .gw-supply-count8 svg{width:14px;height:14px;flex:0 0 14px;color:var(--supply)}
+#gw-fullscreen-root .gw-supply-count8 b{font-size:15px;line-height:1;font-weight:800;color:#fff2d3;margin-left:1px;min-width:9px;text-align:center}
+#gw-fullscreen-root .gw-supply-count8.empty{opacity:.70;color:#c5b3ae}
+#gw-fullscreen-root .gw-supply-count8.empty b{color:#f5c2c2}
+#gw-fullscreen-root .gw-no-mp8 i{background:#39333d!important;box-shadow:inset 0 1px #69627055}
+#gw-fullscreen-root .gw-no-mp8 b{color:#c1bac4}
+@media(max-width:760px){
+ #gw-fullscreen-root #gw-supplies8{flex:1 0 auto;justify-content:flex-end;margin-left:auto}
+}
+@media(max-width:350px){
+ #gw-fullscreen-root #gw-supplies8{gap:3px;justify-content:space-between;flex-basis:100%}
+ #gw-fullscreen-root .gw-supply-count8{padding:3px 5px;gap:3px}
+}
+@media(max-width:620px) and (orientation:portrait){
+ #gw-stage:has(#gw-cmd-toggle8[aria-expanded=true]) #gw-hud-tr{max-height:min(47%,max(42px,calc(100% - var(--gw-cmd-h8,0px) - var(--gw-mini-h8,80px) - 28px)))}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #gw-fullscreen-root #gw-supplies8{flex-wrap:wrap;flex:0 1 135px;white-space:normal}
+ #gw-fullscreen-root .gw-supply-title8{display:none}
+}

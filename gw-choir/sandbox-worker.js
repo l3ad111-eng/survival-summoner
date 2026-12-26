@@ -1,5 +1,5 @@
 /* DEV sandbox only: exact authoritative battle core off the UI thread. */
-importScripts('../gear_affix60.js?v=29201','../gw_combat_core.js?v=29206');
+importScripts('../gear_affix60.js?v=29201','../gw_combat_core.js?v=29208');
 let sim=null,side='west',timer=null,previous=0,accum=0,closed=false;
 function state(vfx=[],initial=false){
  // DEV mirror is presentation-only; path plans, skill catalogs and combat internals stay in the worker.
