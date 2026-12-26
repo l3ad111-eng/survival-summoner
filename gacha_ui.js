@@ -87,7 +87,7 @@
         }else if(activeKey === 'rune' && typeof R22_PITY_N !== 'undefined'){
           pMax = R22_PITY_N; pt = (typeof R22_PITY_GET === 'function' ? R22_PITY_GET() : 0); pTag = 'เกรด S ขึ้นไป'; pFull = 'เกรด S ขึ้นไป';
         }else if(activeKey === 'aura' && typeof AU22_PITY_N !== 'undefined'){
-          pMax = AU22_PITY_N; pt = (typeof AU22_PITY_GET === 'function' ? AU22_PITY_GET() : 0); pTag = 'เกรด A+'; pFull = 'เกรด A ขึ้นไป';
+          pMax = AU22_PITY_N; pt = (typeof AU22_PITY_GET === 'function' ? AU22_PITY_GET() : 0); pTag = 'เกรด S ขึ้นไป'; pFull = 'เกรด S ขึ้นไป';
         }
         if(pMax > 0){
           pt = Math.max(0, Math.min(pMax, pt));
