@@ -708,10 +708,22 @@ function ramp6(hx){const c=hexRGB(hx).map(v=>v/255);let[H,L,S]=hls(...c);L=cl(L,
  return[C(co*1.2,L*.2,S*.55),C(co,L*.42,S*.75),C(co*.6,L*.62,S*.85),C(co*.25,L*.82,S*.95),C(0,L,S),C(-co*.4,L+(1-L)*.24,S*.92),C(-co*.7,L+(1-L)*.5,S*.7)]}
 function iris(hx){const c=hexRGB(hx).map(v=>v/255);const[H,L,S]=hls(...c),f=(l,s,dh)=>hlsRGB(((H+(dh||0))%1+1)%1,cl(l,0,1),cl(s,0,1)).map(v=>Math.floor(v*255));return[f(L*.5,S*.95,.02),f(L*.88,S),f(Math.min(.86,L*1.25+.08),S*.9,-.03),f(L*.24,S*.7,.03)]}
 // เปลี่ยนสีแบบเทียบอัตราส่วนกับโทนอ้างอิงที่ใกล้ที่สุด (โทนไกล/เงาเพี้ยนได้ตามสัดส่วน)
-function recolor(g,w,h,rc){const id=g.getImageData(0,0,w,h),d=id.data,S=rc.src,T=rc.dst,th=rc.thr||0;
+function recolorPixels(d,rc){const S=rc.src,T=rc.dst,th=rc.thr||0;
  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;let bi=0,bd=1e9;for(let j=0;j<S.length;j++){const a=d[i]-S[j][0],b=d[i+1]-S[j][1],c=d[i+2]-S[j][2],q=a*a+b*b+c*c;if(q<bd){bd=q;bi=j}}
-  if(th&&bd>th)continue;const s=S[bi],t=T[bi];for(let k=0;k<3;k++)d[i+k]=Math.min(255,Math.round(d[i+k]*(t[k]+1)/(s[k]+1)))}g.putImageData(id,0,0)}
-function crop(ii,p,rc){const I=im(ii);if(!I||!p)return null;const c=mkC(p[2],p[3]),g=c.getContext('2d');g.drawImage(I,p[0],p[1],p[2],p[3],0,0,p[2],p[3]);if(rc)recolor(g,p[2],p[3],rc);return{c,x:p[4],y:p[5],w:p[2],h:p[3]}}
+  if(th&&bd>th)continue;const s=S[bi],t=T[bi];for(let k=0;k<3;k++)d[i+k]=Math.min(255,Math.round(d[i+k]*(t[k]+1)/(s[k]+1)))}}
+function recolor(g,w,h,rc){const id=g.getImageData(0,0,w,h);recolorPixels(id.data,rc);g.putImageData(id,0,0)}
+// Exact uncolored source pixels: reuse the immutable atlas readback across the tower's
+// heroes/NPCs. Each output gets its own canvas and original recolor; never share mutable art.
+let _towerCropScope=false,_towerCropBytes=0;const _towerCropRaw=new Map(),_towerCropBudget=2*1024*1024;
+function _towerCropClear(){_towerCropRaw.clear();_towerCropBytes=0}
+function crop(ii,p,rc){const I=im(ii);if(!I||!p)return null;const w=p[2],h=p[3],c=mkC(w,h),g=c.getContext('2d');
+ if(_towerCropScope&&rc&&DATA.atlas?.[ii]&&Number.isInteger(w)&&Number.isInteger(h)&&w>0&&h>0&&w*h*4<=_towerCropBudget){
+  const key=ii+'|'+p[0]+'|'+p[1]+'|'+w+'|'+h;let raw=_towerCropRaw.get(key),id;
+  if(raw){_towerCropRaw.delete(key);_towerCropRaw.set(key,raw);id=g.createImageData(w,h);id.data.set(raw)}
+  else{g.drawImage(I,p[0],p[1],w,h,0,0,w,h);id=g.getImageData(0,0,w,h);raw=new Uint8ClampedArray(id.data);while(_towerCropRaw.size&&(_towerCropBytes+raw.byteLength>_towerCropBudget||_towerCropRaw.size>=240)){const k=_towerCropRaw.keys().next().value;_towerCropBytes-=_towerCropRaw.get(k).byteLength;_towerCropRaw.delete(k)}_towerCropRaw.set(key,raw);_towerCropBytes+=raw.byteLength}
+  recolorPixels(id.data,rc);g.putImageData(id,0,0)
+ }else{g.drawImage(I,p[0],p[1],w,h,0,0,w,h);if(rc)recolor(g,w,h,rc)}
+ return{c,x:p[4],y:p[5],w,h}}
 function ov(...L){L=L.filter(Boolean);if(L.length<2)return L[0]||null;const x0=Math.min(...L.map(s=>s.x)),y0=Math.min(...L.map(s=>s.y)),x1=Math.max(...L.map(s=>s.x+s.w)),y1=Math.max(...L.map(s=>s.y+s.h));
  const c=mkC(x1-x0,y1-y0),g=c.getContext('2d');for(const s of L)g.drawImage(s.c,s.x-x0,s.y-y0);return{c,x:x0,y:y0,w:x1-x0,h:y1-y0}}
 function cut(sp,y0,y1){if(!sp)return null;const a=Math.max(0,Math.round(y0-sp.y)),b=Math.min(sp.h,Math.round(y1-sp.y));if(b<=a)return null;const c=mkC(sp.w,b-a);c.getContext('2d').drawImage(sp.c,0,a,sp.w,b-a,0,0,sp.w,b-a);return{c,x:sp.x,y:sp.y+a,w:sp.w,h:b-a}}
@@ -2391,7 +2403,10 @@ function gwRelease8(cv){const s=GWFRAME8.get(cv);if(!s)return;for(const r of s.f
 function gwStats8(cv){const s=GWFRAME8.get(cv);return s?{native:s.nativeN,reused:s.reuseN,totalNative:s.updated,totalReused:s.reused,ms:s.spent,entries:s.frames.size,busy:s.busy}:null}
 function figure(h,o,now){
  const st=GWFRAME8.get(o.__cv);
- if(!st||o.__cv?.id!=='gw-canvas')return figureNative(h,o,now);
+ if(!st||o.__cv?.id!=='gw-canvas'){
+  if(o.__cv?.id==='dgcv'&&G.DG?._R()&&!G.DG._R().fb){const old=_towerCropScope;_towerCropScope=true;try{return figureNative(h,o,now)}finally{_towerCropScope=old}}
+  return figureNative(h,o,now)
+ }
  const old=st.frames.get(h);if(old)old.lastSeen=now;
  // Keep actual native motion samples, mirroring, hands, and effect pixels; only
  // reuse a completed pose when expensive actors would overrun the frame.
@@ -2647,7 +2662,7 @@ for(const [name,rows] of Object.entries({freckle:['a..a.','..a..'],plaster:['..b
 
 G.V2H.getCanvas=i=>IM[i];
 G.V2H.addCanvas=cv=>{if(cv)cv._keep=1;const i=DATA.imgCount!=null?DATA.imgCount++:(DATA.img?DATA.img.length:0);if(DATA.img)DATA.img.push('');IM[i]=cv;return i};
-G.V2H.trim=function(keep){try{const lim=keep==null?(_V2H_MOB?10:24):keep;while(CH.size>lim){const k0=CH.keys().next().value;_freeChar(CH.get(k0));CH.delete(k0)}for(const[k,cv]of _IM_LRU){if(cv&&!cv._keep){_freeCv(cv);IM[k]=null}}_IM_LRU.clear();while(WIC2.size>Math.min(60,_WIC_MAX))WIC2.delete(WIC2.keys().next().value);return{ch:CH.size,im:_IM_LRU.size,wic:WIC2.size}}catch(e){return null}};
+G.V2H.trim=function(keep){try{if(document.hidden||!G.DG?.busy?.()){_towerCropClear();G.SSFashionRender?.releaseTowerCache?.()}const lim=keep==null?(_V2H_MOB?10:24):keep;while(CH.size>lim){const k0=CH.keys().next().value;_freeChar(CH.get(k0));CH.delete(k0)}for(const[k,cv]of _IM_LRU){if(cv&&!cv._keep){_freeCv(cv);IM[k]=null}}_IM_LRU.clear();while(WIC2.size>Math.min(60,_WIC_MAX))WIC2.delete(WIC2.keys().next().value);return{ch:CH.size,im:_IM_LRU.size,wic:WIC2.size}}catch(e){return null}};
 try{document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.V2H&&G.V2H.trim)G.V2H.trim(_V2H_MOB?8:20)})}catch(e){}
 G.V2H.regArmor=(k,def,names)=>{DATA.armor[k]=def;if(names)for(const n of names)ANAME[n]=k;CH.clear()};
 G.V2H.regHat=(k,fn,names)=>{ACC[k]=fn;ACK[k]=k;if(names)for(const n of names)HNAME[n]=k;CH.clear()};

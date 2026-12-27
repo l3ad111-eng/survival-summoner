@@ -2,6 +2,11 @@
 (function(G){'use strict';
  const BASE='assets/fashion/', catalog=()=>G.SSFashionCatalog, metas=new Map(), imgs=new Map(), crops=new Map();
  const MAX_IMAGE_BYTES=24*1024*1024, MAX_CROP_BYTES=8*1024*1024, MAX_PENDING=4;
+ // Five fully equipped tower heroes can need >24 MiB of decoded active pages.
+ // A bounded tower-only allowance stops eviction/redecode loops; no change to art.
+ const MAX_TOWER_IMAGE_BYTES=32*1024*1024;
+ function imageBudget(){try{const r=G.DG?._R?.();return r&&!r.over&&!r.fb&&G.DG?.busy?.()?MAX_TOWER_IMAGE_BYTES:MAX_IMAGE_BYTES}catch(_){return MAX_IMAGE_BYTES}}
+ function releaseTowerCache(){imageBytes=evict(imgs,MAX_IMAGE_BYTES,imageBytes)}
  let imageBytes=0,cropBytes=0,pending=0,rig=null,rigStarted=false,generation=0;
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const reduced=()=>!!(G.matchMedia&&G.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -21,7 +26,7 @@
   let e=imgs.get(path);if(e){imgs.delete(path);imgs.set(path,e);return e.ready?e.im:null}
   if(pending>=MAX_PENDING)return null;
   const im=new Image();im.decoding='async';e={im,ready:false,pending:true,bytes:0};imgs.set(path,e);pending++;
-  im.onload=()=>{pending--;e.pending=false;e.ready=true;e.bytes=im.naturalWidth*im.naturalHeight*4;imageBytes+=e.bytes;generation++;imageBytes=evict(imgs,MAX_IMAGE_BYTES,imageBytes);};
+  im.onload=()=>{pending--;e.pending=false;e.ready=true;e.bytes=im.naturalWidth*im.naturalHeight*4;imageBytes+=e.bytes;generation++;imageBytes=evict(imgs,imageBudget(),imageBytes);};
   im.onerror=()=>{pending--;e.pending=false;};im.src=path;return null;
  }
  function frame(set,group,key){
@@ -234,6 +239,6 @@
   const fas=prepare(h,ch.sp,'front',1,performance.now());if(!fas)return true;
   const o=outfit(fas,ch.v.front);return (!fas.eq.head||!!o?.acc)&&(!fas.eq.body||!!o?.torso_upper)&&(!fas.eq.back||!!o?.back||!!o?.tail)
  }catch(_){return false}}
- G.SSFashionRender={prepare,outfit,weapon,aura,portraitKey,portraitReady,exportVisual:h=>{const eq=visual(h);return eq?Object.fromEntries(Object.entries(eq).map(([k,x])=>[k,x.id])):null},drawAuraFor:(h,g,x,y,k,t)=>{try{const eq=visual(h);if(!eq?.effect)return false;return aura({eq,fr:reduced()?0:Math.floor(t/125)%8},g,x,y,k)}catch(_){return false}},trim,stats:()=>({imageBytes,cropBytes,pending,sets:metas.size,generation})};
+ G.SSFashionRender={prepare,outfit,weapon,aura,portraitKey,portraitReady,exportVisual:h=>{const eq=visual(h);return eq?Object.fromEntries(Object.entries(eq).map(([k,x])=>[k,x.id])):null},drawAuraFor:(h,g,x,y,k,t)=>{try{const eq=visual(h);if(!eq?.effect)return false;return aura({eq,fr:reduced()?0:Math.floor(t/125)%8},g,x,y,k)}catch(_){return false}},trim,releaseTowerCache,stats:()=>({imageBytes,cropBytes,pending,sets:metas.size,generation})};
  try{document.addEventListener('visibilitychange',()=>{if(document.hidden)trim()})}catch(_){}
 })(window);

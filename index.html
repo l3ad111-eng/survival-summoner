@@ -179,7 +179,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.16"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29217")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.18"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29218")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -43575,7 +43575,10 @@ const eo=t=>{t=cl(t,0,1);return 1-(1-t)*(1-t)*(1-t)},ei=t=>{t=cl(t,0,1);return t
 // ---------------------------------------------------------------- เลเยอร์: วาดพิกเซลในกรอบโลก แล้วขยายลงฉาก
 function layer(R,x0,y0,x1,y1,fn){const u=R.u;let ox=Math.floor(Math.min(x0,x1)/u)*u,oy=Math.floor(Math.min(y0,y1)/u)*u;let w=Math.ceil((Math.max(x0,x1)-ox)/u)+2,h=Math.ceil((Math.max(y0,y1)-oy)/u)+2;
  if(w<2||h<2)return;if(w>640||h>420)return;const B=getBuf(w,h),P=Pen(B),q=(x,y)=>[(x-ox)/u,(y-oy)/u];try{fn(P,q,R.hu)}catch(e){if(!R.err){R.err=1;console.warn('skv',e)}}
- const c=R.c,cv=K._cv||(K._cv=document.createElement('canvas'));if(cv.width<B.w||cv.height<B.h){cv.width=Math.max(cv.width,B.w);cv.height=Math.max(cv.height,B.h)}const g=K._cx||(K._cx=cv.getContext('2d'));
+ const c=R.c,tower=c.canvas?.id==='dgcv'&&G.DG?._R()&&!G.DG._R().fb;
+ // Tower pixel effects originate in CPU ImageData. Keep their staging canvas CPU-backed,
+ // separate from every other scene; dimensions, layer order, alpha and pixels are unchanged.
+ const cv=tower?(K._dgCv||(K._dgCv=document.createElement('canvas'))):(K._cv||(K._cv=document.createElement('canvas')));if(cv.width<B.w||cv.height<B.h){cv.width=Math.max(cv.width,B.w);cv.height=Math.max(cv.height,B.h)}const g=tower?(K._dgCx||(K._dgCx=cv.getContext('2d',{willReadFrequently:true}))):(K._cx||(K._cx=cv.getContext('2d')));
  g.putImageData(B.I,0,0,0,0,B.w,B.h);c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(cv,0,0,B.w,B.h,ox,oy,B.w*u,B.h*u);c.imageSmoothingEnabled=sm;c.restore()}
 // กรอบรอบจุด (หน่วย s)
 const box=(R,x,y,rx,ry,fn,dy=0)=>layer(R,x-rx*R.s,y-ry*R.s+dy*R.s,x+rx*R.s,y+ry*R.s+dy*R.s,fn);
@@ -49243,7 +49246,7 @@ if(G.DG&&typeof G.DG.open==='function'){
 }
 })();
 </script>
-<script src="v2h.js?v=29213"></script>
+<script src="v2h.js?v=29218"></script>
 <script>
 (function(){const G=window;if(!G.V2H||typeof chibi!=='function')return;
 const mkLook=(h,o)=>{const c=(o&&o.col)||'#5a5068';return{sk:'#e7c09c',hc:(o&&o.hair)||'#3a2a1a',ec:'#ddd',ot:'tunic',cl:[c,c],hs:'short',ac:(o&&o.hood)?'hood':'none'}};
@@ -62533,5 +62536,5 @@ mountCSS();
 <script src="fashion.js?v=29214"></script>
 <link rel="stylesheet" href="shop.css?v=29213">
 <script src="shop.js?v=29213"></script>
-<script src="fashion-render.js?v=29215head"></script>
+<script src="fashion-render.js?v=29218head"></script>
 </body></html>
