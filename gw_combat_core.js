@@ -497,8 +497,8 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid, opts) {
    atk(read(()=>100*(G.RUNE_M(h)-1)));
    pct.pa+=100*num(fx.atk);pct.ma+=100*(num(fx.matk)+.3*num(fx.atk));
    pct.hp+=100*num(fx.hp);pct.pd+=100*num(fx.def);pct.md+=100*(num(fx.mdef)+.35*num(fx.def));
-   const role=({guard:[25,30,12],assassin:[-8,-5,0],ranged:[-5,-5,0],magic:[-8,-8,20],support:[0,6,14]})[h.cs];
-   if(role){pct.hp+=role[0];pct.pd+=role[1];pct.md+=role[2]}
+   const role=AX.STYLE.role(h.cs);
+   if(role){pct.pa+=role[0];pct.ma+=role[0];pct.hp+=role[1];pct.pd+=role[2];pct.md+=role[3]}
    for(const k of keys){const s=map[k];pct[k]=rd(pct[k]+all+num(gearP[s])+num(pet[s])+read(()=>num(stsBon(h,s)))+100*num(team&&team[s]))}
    const o=apply(raw,pct);o.dual=h.dual?1:0;o.mag=!!origin.ma&&!o.dual;
    if(detail)Object.assign(o,{origin,raw,pct,lv});
@@ -596,9 +596,9 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid, opts) {
     if(d&&u.dayPhase7!==phase){const st=d[phase],guard=u.isGuard,old=Math.max(1,u.mx),mx=Math.max(120,Math.round(DGST.KH*(st.hp||900)*(guard?1.6:1)))+(u.auraAct8?.m?.hp||0);
       u.hp=Math.max(0,Math.min(mx,u.hp/old*mx));u.mx=mx;u.atk=Math.max(10,DGST.KA*((st.pa||0)+(st.ma||0))*(guard?.55:1));u.pa=st.pa;u.ma=st.ma;u.pdU=DGST.KA*(st.pd||40);u.mdU=DGST.KA*(st.md||40);u.atk+=u.auraAct8?.m?.atk||0;u.pdU+=u.auraAct8?.m?.pd||0;u.mdU+=u.auraAct8?.m?.md||0;u.dayPhase7=phase;}
     const assassin=u.cs==='assassin'&&(night||u.wx==='fog'),beast=u.race==='beast'&&(night||u.wx==='fog');
-    u.nightAtk7=(assassin?1.25:1)*(beast?1.12:1);
+    u.nightFogStyle=night||u.wx==='fog';u.nightAtk7=(assassin&&u.styleV!==1?1.25:1)*(beast?1.12:1);
     const v=factor>.005?1-factor*(.32-.23*lightNear7(sim.map,u)):1;u.nightVision7=v;
-    const info=[];if(assassin)info.push('ลอบสังหาร +25% โจมตี');if(beast)info.push('เผ่าสัตว์ +12% โจมตี');
+    const info=[];if(assassin)info.push(u.styleV===1?'ลอบสังหาร +15% โจมตีโดยตรง':'ลอบสังหาร +25% โจมตี');if(beast)info.push('เผ่าสัตว์ +12% โจมตี');
     const talent=night?d?.nightTalent:d?.dayTalent,other=night?d?.dayTalent:d?.nightTalent;
     if(talent)info.push('พรสวรรค์ '+(night?'กลางคืน':'กลางวัน')+' +'+Math.round(talent*100)+' จุด% ค่าสถานะ');
     if(other&&!talent)info.push('หมดโบนัสพรสวรรค์ '+(night?'กลางวัน':'กลางคืน'));
@@ -752,8 +752,8 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid, opts) {
     // Trait & Combat Style role modifiers (exact index.html L1729, L1734)
     const trMul = (TR_CBT[h.tr] || 1) - 1;
     pct.pa += trMul * 100; pct.ma += trMul * 100;
-    const roleMod = ({ guard: [25, 30, 12], assassin: [-8, -5, 0], ranged: [-5, -5, 0], magic: [-8, -8, 20], support: [0, 6, 14] })[h.cs];
-    if (roleMod) { pct.hp += roleMod[0]; pct.pd += roleMod[1]; pct.md += roleMod[2]; }
+    const roleMod = AX.STYLE.role(h.cs);
+    if (roleMod) { pct.pa += roleMod[0]; pct.ma += roleMod[0]; pct.hp += roleMod[1]; pct.pd += roleMod[2]; pct.md += roleMod[3]; }
 
     const calculation=calculateGameB95(saveObj,h,guildDoc,uid,opts);
     const st=calculation.stats;
@@ -800,7 +800,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid, opts) {
       wtw: weapon ? (weapon.tw || null) : null,
       weaponVisual:eqv8.w||null, arm:eqv8.a||null,hlm:eqv8.hd||null,eqv8,...(Object.keys(fashionVisual8).length?{fashionVisual8}:{}),visualAge8:h.age!=null&&Number.isFinite(+h.age)?+h.age:null,visualAw8:clamp(h.aw|0||aw,0,3),
       gunSub, aspd,
-      cs: h.cs || 'rush', sk: h.sk || 'none',
+      cs: h.cs || 'rush', styleV:1, sk: h.sk || 'none',
       race: h.race || (h.look && h.look.race) || 'human',
       elm: h.elm && ELK.includes(h.elm) ? h.elm : ELK[Math.abs((h.id | 0) * 2654435761 >>> 0) % 8],
       look: h.look || null,
@@ -1354,7 +1354,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
           loy: clamp(num(snap.loy ?? 65), 0, 100),
           wp, wt97: snap.wt97===null?null:snap.wt97||wp, wv: snap.wv | 0, wgl: snap.wgl ?? -1, wtw: snap.wtw || null,
           weaponVisual:snap.weaponVisual||null,arm: snap.arm || null, hlm: snap.hlm || null,eqv8:snap.eqv8||null,...(snap.fashionVisual8?{fashionVisual8:snap.fashionVisual8}:{}),visualAge8:snap.visualAge8??null,visualAw8:snap.visualAw8||0, ak: AK_MAP[wp] || 'sw',
-          cs: snap.cs || 'rush', race: snap.race || 'human', elm: snap.elm || 'fire',
+          cs: snap.cs || 'rush', styleV:snap.styleV===1?1:0, race: snap.race || 'human', elm: snap.elm || 'fire',
           look: snap.look || null, aura: snap.aura || null, pet: snap.pet || null,
           intraRels: snap.intraRels || {},
           role, sector,
@@ -2219,6 +2219,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
       if(!att||!tg||tg.dead||tg.retreated||tg.protectedUntil>this.time||!Number.isFinite(rawV)||rawV<=0)return 0;
       const fx = att.fx || {};
       const aa=att.auraAct8,ta=tg.auraAct8;
+      if(att.styleV===1&&!flags.direct&&!flags.aura&&!flags.affixed&&!flags.periodic)rawV*=AX.STYLE.attack(att.cs,isSkill?'skill':'normal',att.nightFogStyle===true);
       if(!flags.direct&&!flags.aura&&!flags.affixed)rawV*=AX.outgoing(att.ax60,{skill:!!isSkill,dot:!!flags.periodic,targetLow:axLow(tg),selfLow:axLow(att)});
       if(!flags.direct&&tg.isBoss&&att.ax60?.bdmg)rawV*=1+ax(att,'bdmg');
       if(!flags.periodic&&!flags.direct&&att.auraConfuseUntil8>this.time&&this.rng()<(att.auraConfuse8||0)){this.vfxQueue.push({k:'fct',x:att.x,y:att.y-30,txt:'มึนงง · พลาด',col:'#e066ff',kind:'miss'});return 0;}
@@ -2260,6 +2261,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
       const mit = Math.max(0.2, Math.min(2.0, 2 / (1 + Math.max(0, rawDef) / Math.max(1e-6, rawV))));
       let dmg=flags.direct?Math.max(0,Math.round(rawV)):Math.max(5,Math.round(rawV*mit*(tg.blsD>0?.85:1)*(tg.hprt>this.time?1-(tg.hprv||0):1)*(tg.bsk>this.time?1.2:1)));
       if(!flags.direct&&att.isBoss&&tg.ax60?.boss)dmg*=1-ax(tg,'boss');
+      if(tg.styleV===1&&tg.cs==='ranged'&&!flags.direct&&!flags.periodic&&!flags.aura&&!flags.affixed)dmg=Math.round(dmg*AX.STYLE.incoming(tg.cs,'direct'));
       if(!flags.direct)dmg=Math.round(dmg*AX.incoming(tg.ax60,{magic:!!isMagic,element:flags.element||((isSkill||isMagic)?axElement(att.elm):null),aoe:!!flags.aoe,dot:!!flags.periodic}));
       if(!flags.direct&&tg.covUntil>this.time&&!tg.isNpc){const cover=combatLookup7(this,tg.covById);if(alive7(cover)&&cover!==tg&&cover.side===tg.side&&skillNear7(cover,tg,95)&&hasLOS(this.map,cover.x,cover.y,tg.x,tg.y)){const v=Math.floor(dmg*.5);if(v>0){dmg-=v;this._applyDamage(att,cover,v,isMagic,isSkill,false,skName,true,{direct:true,periodic:true});}}}
       if(tg.hshT>this.time&&tg.hshd>0){const ab=axAbsorb(tg,"hshd",dmg,att);dmg-=ab;if(ab>0)this.vfxQueue.push({k:'fct',x:tg.x,y:tg.y-22,txt:'🛡️-'+Math.round(ab),col:'#bfe8ff',kind:'shield'});}
@@ -2470,7 +2472,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
       const now=this.time,g=s.g|0,kind=plan.kind,w=TOWER_WX[u.wx]||TOWER_WX.clear;
       let target=valid[0],tx=target.x,ty=target.y,zk='hit',changed=0;
       const boom=(k)=>{zk=k;tx=u.x;ty=u.y;};
-      const heal=(a,n,clean=false)=>{n*= (1+ax(u,"healout"))*axHeal(a,now,kind!=='heal');if(!alive7(a))return false;const v=Math.max(0,Math.min(n,a.mx-a.hp));if(clean){for(const k of ['bld','poi','burn','slw','para','wk','mk','armorBreakUntil','armorBreakV'])a[k]=0;a.dots7=[];}
+      const heal=(a,n,clean=false)=>{n*= (1+ax(u,"healout"))*axHeal(a,now,kind!=='heal')*(u.styleV===1?AX.STYLE.heal(u.cs):1);if(!alive7(a))return false;const v=Math.max(0,Math.min(n,a.mx-a.hp));if(clean){for(const k of ['bld','poi','burn','slw','para','wk','mk','armorBreakUntil','armorBreakV'])a[k]=0;a.dots7=[];}
         if(v>0){a.hp+=v;u.stats.heal+=v;if(a!==u)a.supportBy[u.id]=now;this.vfxQueue.push({k:'fct',x:a.x,y:a.y-26,txt:'+'+Math.round(v),col:'#7dff9a',kind:'heal'});}if(v>0||clean)changed++;return v>0;};
       const amt=(a,p)=>Math.min(Math.max(0,u.atk)*25*p,a.mx*p*1.6);
       const buff=(a,k,d,v)=>{d*=1+ax(u,'buffdur');if(a[k]>d-1.5)return false;a[k]=d;if(v!=null)a[k+'v']=v;if(a!==u)a.supportBy[u.id]=now;changed++;this.vfxQueue.push({k:'fct',x:a.x,y:a.y-24,txt:k==='bf'||k==='blsA'?'ATK ↑':k==='asb'?'SPD ↑':'DEF ↑',col:'#ffe3a0',kind:'buff'});return true;};

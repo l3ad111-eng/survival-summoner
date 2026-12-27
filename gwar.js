@@ -593,7 +593,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
     if(typeof Worker==='undefined')return Promise.reject(Error('worker unavailable'));
     stopSandboxWorker6();
     return new Promise((resolve,reject)=>{
-      let worker;try{worker=new Worker('gw-choir/sandbox-worker.js?v=29214');}catch(e){reject(e);return;}
+      let worker;try{worker=new Worker('gw-choir/sandbox-worker.js?v=29216');}catch(e){reject(e);return;}
       const h={worker,pending:new Map(),seq:0,mirror:null,started:false};sandboxHandle6=h;
       const timeout=setTimeout(()=>{if(!h.mirror){if(sandboxHandle6===h)stopSandboxWorker6();reject(Error('worker init timeout'));}},20000);
       function fail(e){clearTimeout(timeout);if(sandboxHandle6!==h)return;stopSandboxWorker6();if(!h.mirror)reject(e);else{closeFullscreenBattle();toast('สมรภูมิจำลองขัดข้อง กรุณาเปิดใหม่');}}

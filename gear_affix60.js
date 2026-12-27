@@ -72,7 +72,18 @@ function cost(base,st,k){return Math.max(0,base*(1-fraction(st,k)))}
 function duration(base,st,k,reduce=false){return Math.max(0,base*(1+(reduce?-1:1)*fraction(st,k)))}
 function chance(base,st,k,increase=false){return clamp(base*(1+(increase?1:-1)*fraction(st,k)),0,1)}
 function regen(maximum,st,k,dt){return Math.max(0,maximum*fraction(st,k)*dt/10)}
+// Independent style identity, not a gear affix. No RNG or hidden mutation.
+const STYLE_ROLE=Object.freeze({rush:Object.freeze([0,-5,-5,-5]),guard:Object.freeze([-8,20,22,12]),assassin:Object.freeze([0,-8,-5,-5]),ranged:Object.freeze([0,0,5,5]),magic:Object.freeze([0,-8,-8,16]),support:Object.freeze([-6,5,8,12])});
+function styleKey(cs){return typeof cs==='string'&&Object.prototype.hasOwnProperty.call(STYLE_ROLE,cs)?cs:null}
+function styleAttack(cs,kind,nightFog=false){
+ cs=styleKey(cs);if(kind!=='normal'&&kind!=='skill')return 1;
+ return cs==='rush'&&kind==='normal'?1.10:cs==='magic'&&kind==='skill'?1.12:cs==='assassin'?(nightFog===true?1.15:1.05):1;
+}
+function styleSkillKind(s){const t=s?.t,ct=String(s?.ct||'');return ['heal','guard','buff','sbuff','dot'].includes(t)||ct.startsWith('h_')||['mheal','hot','cleanse','haste','bless','hex','taunt','cover','tguard','berserk','aim','mark','trap'].includes(ct)?'none':'skill'}
+function styleHeal(cs){return styleKey(cs)==='support'?1.10:1}
+function styleIncoming(cs,kind){return styleKey(cs)==='ranged'&&kind==='direct'?.95:1}
+const STYLE=Object.freeze({role:cs=>STYLE_ROLE[styleKey(cs)]||null,key:styleKey,attack:styleAttack,heal:styleHeal,skillKind:styleSkillKind,incoming:styleIncoming});
 for(const x of Object.values(D))Object.freeze(x);
 if(Object.keys(D).length!==60)throw Error('AX60 registry is not 60');
-return Object.freeze({grades:Object.freeze(grades),slotKeys:Object.freeze(slotKeys),D:Object.freeze(D),pools:Object.freeze(pools),slot,eligible,value,normalize,rollNew,text,aggregate,fraction,outgoing,incoming,max,cost,duration,chance,regen});
+return Object.freeze({grades:Object.freeze(grades),slotKeys:Object.freeze(slotKeys),D:Object.freeze(D),pools:Object.freeze(pools),slot,eligible,value,normalize,rollNew,text,aggregate,fraction,outgoing,incoming,max,cost,duration,chance,regen,STYLE});
 });

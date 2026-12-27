@@ -1692,7 +1692,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
       const hurt=aliveAllies.filter(o=>o.hp<o.mx*0.78 && dist(u,o)<260);
       if(hurt.length){
         hurt.slice(0,5).forEach((o,i)=>{
-          const v=u.atk*(1.8+(s.g||0)*0.22)*(1+mwAx(u,"healout"));
+          const v=u.atk*(1.8+(s.g||0)*0.22)*(1+mwAx(u,"healout"))*window.AX60.STYLE.heal(u.h?.cs);
           o.hp=mwGain(o,v);
           addFloat(o.x,o.y-30,`+${fmtK(v)}`,'#7dff9a');
           if(!pushTowerZfx(s,o,'heal',{x:o.x,y:o.y-14},i*0.06)){
@@ -1820,7 +1820,7 @@ const mwAx=(u,k)=>G.AX60?G.AX60.fraction(u&&u.ax60,k):0;
 const mwMax=(a,k)=>G.AX60?G.AX60.max(100,a,k):100;
 const mwCost=(u,n,k)=>n*(1-mwAx(u,k));
 const mwGain=(u,n)=>Math.min(u.mx,u.hp+n*(1+mwAx(u,'hrec'))*(1-(u._axAntiUntil>RUN.t?u._axAnti:0)));
-function mwDamageOut(u,m,n,skill=false,dot=false){if(!u||!G.AX60)return n;return n*G.AX60.outgoing(u.ax60,{skill,dot,selfLow:u.hp<u.mx*.3,targetLow:m.hp<m.mx*.3})*((skill||dot)&&(m.boss||m.mini)?1+(u.bdmgSkill||0):1)}
+function mwDamageOut(u,m,n,skill=false,dot=false){if(!u||!G.AX60)return n;return n*window.AX60.STYLE.attack(u.h?.cs,dot?'dot':skill?'skill':'normal',RUN?.wx==='fog')*G.AX60.outgoing(u.ax60,{skill,dot,selfLow:u.hp<u.mx*.3,targetLow:m.hp<m.mx*.3})*((skill||dot)&&(m.boss||m.mini)?1+(u.bdmgSkill||0):1)}
 
 function applyMobHit(m, target, rawDmg,ctx={}){
   if(!RUN||RUN.ended||!target||target.down)return;
@@ -1831,7 +1831,7 @@ function applyMobHit(m, target, rawDmg,ctx={}){
   let dmg=Math.max(1,rawDmg*defMit*target.defMul*gdMul);
   if(mwAx(target,"dodge")&&Math.random()<mwAx(target,"dodge")){addFloat(target.x,target.y-24,'หลบ!','#d8edff',false,{kind:'miss'});return}
   if(!m.rng&&mwAx(target,"parry")&&Math.random()<mwAx(target,"parry"))dmg*=.5;
-  if(G.AX60)dmg*=AX60.incoming(target.ax60,{magic:ctx.magic,aoe:ctx.aoe,element:ctx.element});
+  if(G.AX60){dmg*=AX60.incoming(target.ax60,{magic:ctx.magic,aoe:ctx.aoe,element:ctx.element});if(!ctx.dot&&!ctx.periodic&&!ctx.aura&&!ctx.reflect)dmg*=G.AX60.STYLE.incoming(target.h?.cs,'direct');}
   if(m.boss||m.mini)dmg*=1-mwAx(target,"boss");
   if(target._axShield>0){const ab=Math.min(target._axShield,dmg);target._axShield-=ab;dmg-=ab}
   const axReal=Math.min(target.hp,Math.max(0,dmg));target.hp-=dmg;

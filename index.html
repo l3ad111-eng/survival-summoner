@@ -179,7 +179,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.15"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29215")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.16"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29216")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -2160,8 +2160,8 @@ window.B95=(()=>{
    atk(read(()=>100*(G.RUNE_M(h)-1)));
    pct.pa+=100*num(fx.atk);pct.ma+=100*(num(fx.matk)+.3*num(fx.atk));
    pct.hp+=100*num(fx.hp);pct.pd+=100*num(fx.def);pct.md+=100*(num(fx.mdef)+.35*num(fx.def));
-   const role=({guard:[25,30,12],assassin:[-8,-5,0],ranged:[-5,-5,0],magic:[-8,-8,20],support:[0,6,14]})[h.cs];
-   if(role){pct.hp+=role[0];pct.pd+=role[1];pct.md+=role[2]}
+   const role=G.AX60.STYLE.role(h.cs);
+   if(role){pct.pa+=role[0];pct.ma+=role[0];pct.hp+=role[1];pct.pd+=role[2];pct.md+=role[3]}
    for(const k of keys){const s=map[k];pct[k]=rd(pct[k]+all+num(gearP[s])+num(pet[s])+read(()=>num(stsBon(h,s)))+100*num(team&&team[s]))}
    const o=apply(raw,pct);const ap=G.AX60Stats?G.AX60Stats(h):{};if(ap.maxhp){o.hp=G.AX60.max(o.hp,ap,'maxhp');o.tp=power(o)}o.dual=h.dual?1:0;o.mag=!!origin.ma&&!o.dual;
    if(detail)Object.assign(o,{origin,raw,pct,lv});
@@ -2211,7 +2211,7 @@ const SN={restaurant:'พ่อครัว',store:'ผู้จัดการ�
 const SD={restaurant:'เหมาะกับร้านอาหาร',store:'เหมาะกับคลังเสบียง',inn:'เหมาะกับโรงเตี๊ยม',lobby:'เหมาะกับล็อบบี้หลัก',smith:'เหมาะกับโรงตีเหล็ก',mine:'เหมาะกับฟาร์ม (เลี้ยงสัตว์ ปลูกพืช)',warrior:'เพิ่มพลังในหอคอย · ฝึกได้เร็ว',mage:'เพิ่มพลังเวทในหอคอย · ฝึกได้เร็ว',healer:'ลดโอกาสตายในหอคอย · เหมาะกับโบสถ์',scout:'ได้ของมากขึ้น · ฝึกได้เร็ว',none:'ยังไม่มีงานถนัด · ระดับที่เห็นคือพรสวรรค์แฝง: เมื่อได้ความสามารถ (ขอเป็นศิษย์ · พรสวรรค์ซ่อนเร้น) จะได้ระดับนี้ทันที'};
 const SKW={restaurant:12,store:12,inn:12,lobby:10,smith:10,mine:8,warrior:10,mage:7,healer:6,scout:7,none:14},CBT=['warrior','mage','healer','scout'];
 const WT={sword:['ดาบ','🗡️'],spear:['หอก','🔱'],bow:['ธนู','🏹'],axe:['ขวาน','🪓'],staff:['ไม้เท้า','🪄'],dagger:['มีดสั้น','🔪'],hammer:['ค้อน','🔨'],fist:['หมัด','🥊']},WTK=Object.keys(WT);
-const CS={rush:['บุกตะลุย','โจมตีรุนแรง แต่เสี่ยงตายมากขึ้น',()=>1.12,1.3],guard:['ตั้งรับ','พลังลดเล็กน้อย แต่รอดง่ายมาก',()=>.95,.5],assassin:['ลอบสังหาร','แกร่งขึ้น 25% ตอนกลางคืนและในหมอก',()=>isNight()||S.wx==='fog'?1.25:1,1],ranged:['ระยะไกล','อยู่แนวหลัง ปลอดภัยกว่า',()=>1.03,.7],magic:['เวทมนตร์','สกิลโจมตีแรงขึ้น 15%',()=>1,1],support:['สนับสนุน','เพิ่มพลังทั้งทีม 5%',()=>.9,.8]},CSK=Object.keys(CS);
+const CS={rush:['บุกตะลุย','พลังโจมตีปกติ +10% · HP/P.Def/M.Def −5 จุด%',()=>1.12,1.3],guard:['ตั้งรับ','ATK −8 · HP +20 · P.Def +22 · M.Def +12 จุด%',()=>.95,.5],assassin:['ลอบสังหาร','โจมตีโดยตรง +5% (+15% ตอนกลางคืนหรือหมอก) · HP −8 · P.Def/M.Def −5 จุด%',()=>isNight()||S.wx==='fog'?1.25:1,1],ranged:['ระยะไกล','รับดาเมจโจมตีโดยตรง −5% · P.Def/M.Def +5 จุด% · ระยะขึ้นกับอาวุธ',()=>1.03,.7],magic:['เวทมนตร์','พลังสกิลโจมตีโดยตรง +12% · HP/P.Def −8 · M.Def +16 จุด%',()=>1,1],support:['สนับสนุน','ฮีลโดยตรง +10% · ATK −6 · HP +5 · P.Def +8 · M.Def +12 จุด% · เสริม HP/ป้องกันทีมในโหมดที่รองรับ',()=>.9,.8]},CSK=Object.keys(CS);
 const PT={single:['โจมตีเดี่ยว',1],aoe:['โจมตีวงกว้าง',1.6],multi:['โจมตีต่อเนื่อง',1.3],dot:['ความเสียหายต่อเนื่อง',1.2],pierce:['เจาะเกราะ',1.25],exec:['ประหาร',1.4],heal:['ฟื้นฟู',0],buff:['เสริมพลังทีม',0],guard:['ป้องกัน',0]},SUP=['heal','buff','guard'];
 const WPAT={sword:{single:3,multi:2,aoe:1,pierce:1,exec:1},spear:{pierce:3,single:2,multi:1,aoe:1},bow:{multi:3,aoe:2,single:2,pierce:1},axe:{aoe:3,single:2,exec:1},staff:{aoe:3,dot:3,single:1},dagger:{exec:3,multi:2,dot:2},hammer:{aoe:2,pierce:2,single:2},fist:{multi:4,single:2}};
 const FORM={sword:['ฟันเฉือน','คมดาบพันสาย','ลีลาดาบ','ดาบสะบั้นฟ้า','วงเวียนใบมีด'],spear:['แทงทะลวง','หอกพายุ','ทวนพิฆาต','ร้อยแทง','หอกสวรรค์'],bow:['ศรทะลุใจ','ฝนธนู','ศรติดตาม','ลูกศรระเบิด','ธนูดาวตก'],axe:['ขวานผ่าปฐพี','หมุนติ้วผ่าศึก','ขวานคลั่ง','สับกระดูก','ขวานบดขยี้'],staff:['ลูกไฟ','ห่าฝนเวท','วงเวทล้างผลาญ','คำสาปเวท','หอกเวท'],dagger:['แทงลอบหลัง','เงาเพชฌฆาต','มีดพิษ','ฟันพริบตา','ประหารเงียบ'],hammer:['ค้อนทลายภูผา','คลื่นกระแทก','ทุบเกราะ','ค้อนฟ้าผ่า','บดขยี้'],fist:['หมัดพันครั้ง','เตะพายุ','หมัดสะท้านฟ้า','ฝ่ามือทะลวง','หมัดมังกร'],heal:['ลมหายใจแห่งชีวิต','แสงฟื้นฟู','พรแห่งการรักษา'],buff:['เสียงร้องศึก','ปลุกพลัง','ออร่าผู้นำ'],guard:['โล่เหล็ก','ปราการ','ผิวหิน']};
@@ -4105,7 +4105,7 @@ for(let x=0;x<400;x+=50){c.fillStyle='#120c18';c.beginPath();c.moveTo(x,70);c.li
 [60,200,340].forEach((x,i)=>banner(c,x,40,30,t,i%2?'#5a1f2e':'#4b2a6e'));c.fillStyle='#4a3a2a';c.fillRect(0,160,400,9);c.fillStyle='#6a5236';c.fillRect(0,168,400,72);c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=1;for(let y=178;y<240;y+=10){c.beginPath();c.moveTo(0,y);c.lineTo(400,y);c.stroke()}[22,378].forEach(x=>brazier(c,x,166,t))}
 const hexOk=v=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:null;
 function lookSan(L2){const d=genLook();if(!L2||typeof L2!=='object')return d;return{sk:hexOk(L2.sk)||d.sk,hc:hexOk(L2.hc)||d.hc,ec:hexOk(L2.ec)||d.ec,ec2:hexOk(L2.ec2)||d.ec2,ot:OUTF.includes(L2.ot)?L2.ot:d.ot,hs:HST.includes(L2.hs)?L2.hs:d.hs,ac:ACCS.includes(L2.ac)?L2.ac:d.ac,ey:EYT.includes(L2.ey)?L2.ey:d.ey,mo:MOU.includes(L2.mo)?L2.mo:d.mo,mk:MRK.includes(L2.mk)?L2.mk:d.mk,cl:Array.isArray(L2.cl)&&hexOk(L2.cl[0])&&hexOk(L2.cl[1])?[L2.cl[0],L2.cl[1]]:d.cl}}
-function arSan(id,d){if(!/^[\w-]{1,64}$/.test(id)||!d||typeof d!=='object')return null;const tm=Array.isArray(d.team)?d.team.slice(0,5).map(x=>x&&typeof x==='object'?{n:String(x.n||'ฮีโร่').replace(/[<>&"'`\\]/g,'').slice(0,16)||'ฮีโร่',r:cl(+x.r|0,0,9),lv:cl(+x.lv|0,1,100),tr:TR[x.tr]?x.tr:'calm',wp:WTK.includes(x.wp)?x.wp:'sword',wt97:x.wt97===null?null:WTK.includes(x.wt97)?x.wt97:undefined,wv:pvpWv97(x.wv),cs:CS[x.cs]?x.cs:'rush',look:lookSan(x.look),star:cl(+x.star||1,1,5),P:B95.online(x),st:STX.san(x.st,B95.online(x)),pen:(x.pen&&typeof x.pen==='object'?{pp:cl(+x.pen.pp||0,0,.6),mp:cl(+x.pen.mp||0,0,.6)}:null),fx:(x.fx&&typeof x.fx==='object'?x.fx:null),sks:(Array.isArray(x.sks)?x.sks.slice(0,5).filter(s=>s&&typeof s==='object'&&s.n&&s.eq!==false&&s.eq!==0).map(s=>({n:String(s.n).replace(/[<>&]/g,'').slice(0,32),t:String(s.t||'single').slice(0,12),d:cl(+s.d||100,10,5000),h:cl(+s.h|0||1,1,10),g:cl(+s.g|0,0,10),cd:cl(+s.cd||3,1,30),ck:s.ck?String(s.ck).slice(0,24):null,lv:cl(+s.lv|0||1,1,50),eq:1})):[])}:null).filter(Boolean):[];if(!tm.length)return null;
+function arSan(id,d){if(!/^[\w-]{1,64}$/.test(id)||!d||typeof d!=='object')return null;const tm=Array.isArray(d.team)?d.team.slice(0,5).map(x=>x&&typeof x==='object'?{n:String(x.n||'ฮีโร่').replace(/[<>&"'`\\]/g,'').slice(0,16)||'ฮีโร่',r:cl(+x.r|0,0,9),lv:cl(+x.lv|0,1,100),tr:TR[x.tr]?x.tr:'calm',wp:WTK.includes(x.wp)?x.wp:'sword',wt97:x.wt97===null?null:WTK.includes(x.wt97)?x.wt97:undefined,wv:pvpWv97(x.wv),cs:CS[x.cs]?x.cs:'rush',styleV:x.styleV===1?1:0,look:lookSan(x.look),star:cl(+x.star||1,1,5),P:B95.online(x),st:STX.san(x.st,B95.online(x)),pen:(x.pen&&typeof x.pen==='object'?{pp:cl(+x.pen.pp||0,0,.6),mp:cl(+x.pen.mp||0,0,.6)}:null),fx:(x.fx&&typeof x.fx==='object'?x.fx:null),sks:(Array.isArray(x.sks)?x.sks.slice(0,5).filter(s=>s&&typeof s==='object'&&s.n&&s.eq!==false&&s.eq!==0).map(s=>({n:String(s.n).replace(/[<>&]/g,'').slice(0,32),t:String(s.t||'single').slice(0,12),d:cl(+s.d||100,10,5000),h:cl(+s.h|0||1,1,10),g:cl(+s.g|0,0,10),cd:cl(+s.cd||3,1,30),ck:s.ck?String(s.ck).slice(0,24):null,lv:cl(+s.lv|0||1,1,50),eq:1})):[])}:null).filter(Boolean):[];if(!tm.length)return null;
 return{id,season:+d.season|0,name:String(d.name||'มาสเตอร์').replace(/[<>&"'`\\]/g,'').slice(0,16)||'มาสเตอร์',fame:cl(Math.round(+d.fame||0),0,1e7),power:tm.reduce((t,x)=>t+x.P,0),w:cl(+d.w|0,0,1e6),l:cl(+d.l|0,0,1e6),team:tm,me:id===NET.uid}}
 // An opponent has no local inventory. Supply only the equipped weapon's public fields.
 function pvpWv97(v){
@@ -4131,10 +4131,10 @@ function pvpHero97(x,i){
   // Rebuild skill definitions locally. Never allocate an inventory ID or take damage values from the wire.
   sks.push(SK170.mkInst(C.ck,{id:-(sks.length+1),eq:1,lv:cl(raw.lv|0,1,50)}));
  }
- return {id:-(i+1)-Math.floor(Math.random()*1e6),n:x.n,r:x.r,star:cl(+x.star||1,1,5),tr:TR[x.tr]?x.tr:'calm',look:x.look,cs:x.cs,wp,wv,wgl:x.wgl,pen:x.pen||null,
+ return {id:-(i+1)-Math.floor(Math.random()*1e6),n:x.n,r:x.r,star:cl(+x.star||1,1,5),tr:TR[x.tr]?x.tr:'calm',look:x.look,cs:x.cs,styleV:x.styleV===1?1:0,wp,wv,wgl:x.wgl,pen:x.pen||null,
    eqp:{w,a:null,c:null},sks,lv:x.lv,_pvp97:true};
 }
-const snapHero=h=>({wt97:wpOf(h),n:h.n,r:h.r,star:h.star||1,lv:h.lv||1,tr:h.tr,wp:h.wp,wv:(()=>{try{const e=gear(h,'w');return e&&e.wv!=null?e.wv:(h.wv||0)}catch(x){return h.wv||0}})(),wgl:(()=>{try{const e=gear(h,'w');return e?Math.max(0,Math.min(10,e.g|0)):-1}catch(x){return -1}})(),cs:h.cs,look:h.look,P:Math.round(cpw(h)),st:STX.snap(h),pen:(window.PEN&&PEN.on&&PEN.hero?PEN.hero(h):{pp:0,mp:0}),fx:window.SRFX?SRFX(h):{},sks:(h.sks||[]).filter(s=>s&&s.eq).slice(0,5).map(s=>({n:s.n,t:s.t,d:s.d,h:s.h||1,g:s.g|0,cd:s.cd||3,ck:s.ck||null,lv:s.lv||1,eq:1}))});
+const snapHero=h=>({wt97:wpOf(h),n:h.n,r:h.r,star:h.star||1,lv:h.lv||1,tr:h.tr,wp:h.wp,wv:(()=>{try{const e=gear(h,'w');return e&&e.wv!=null?e.wv:(h.wv||0)}catch(x){return h.wv||0}})(),wgl:(()=>{try{const e=gear(h,'w');return e?Math.max(0,Math.min(10,e.g|0)):-1}catch(x){return -1}})(),cs:h.cs,styleV:1,look:h.look,P:Math.round(cpw(h)),st:STX.snap(h),pen:(window.PEN&&PEN.on&&PEN.hero?PEN.hero(h):{pp:0,mp:0}),fx:window.SRFX?SRFX(h):{},sks:(h.sks||[]).filter(s=>s&&s.eq).slice(0,5).map(s=>({n:s.n,t:s.t,d:s.d,h:s.h||1,g:s.g|0,cd:s.cd||3,ck:s.ck||null,lv:s.lv||1,eq:1}))});
 async function arenaPub(force){if(!NET.db||!NET.uid||!S||scr!=='game')return;if(!netFull())return;if(typeof ADM!=='undefined'&&ADM&&(ADM.ban||ADM.banhw)&&!NET.owner){try{const b=ADM.ban;if(b&&b.all&&(!(+b.until)||+b.until>Date.now()))return}catch(e){}}if(NET.owner||IS_STAFF_UID(NET.uid)){if(!ARN.ownDel){ARN.ownDel=1;try{await NET.db.doc('arena/'+NET.uid).delete()}catch(e){}}return}if(!force&&Date.now()-ARN.pub<600000)return;ARN.pub=Date.now();const tm=ateam();if(!tm.length)return;const d={season:aSeason(),name:SSUTF8.clip(((window.pubName?pubName():acctName())||'มาสเตอร์ไร้นาม'),40),fame:Math.round(S.fame||0),power:Math.round(tPow(tm)),w:S.aw||0,l:S.al||0,team:TBS.on?TBS.with(tm,()=>tm.map(snapHero)):tm.map(snapHero),ver:GAME_VER,...(S.afp&&S.afp.s===aSeason()-1?{ps:S.afp.s,pf:S.afp.f}:{})},js=JSON.stringify(d);if(js===ARN.last)return;try{await NET.db.doc('arena/'+NET.uid).set({...d,at:new Date().toISOString()});ARN.last=js}catch(e){}}
 function arenaSub(db){let fx=null;try{if(window.firebase&&firebase.firestore&&NET.uid)fx=firebase.firestore()}catch(e){}ARN.db=fx||db;arenaSub0()}
 function arenaPoll(force){if(!ARN.db)return;if(!ARN.qAt&&!force){try{const c=JSON.parse(localStorage.getItem('ss_arb2')||'null');if(c&&c.u===NET.uid&&Date.now()-c.at<600000&&Array.isArray(c.D)){ARN.qAt=c.at;ARN.list=c.D.filter(x=>!IS_STAFF_UID(x[0])).map(x=>arSan(x[0],x[1])).filter(Boolean);ARN.ready=true}}catch(e){}}if(ARN.qing||(Date.now()-(ARN.qAt||0)<(force?15000:600000)))return;ARN.qAt=Date.now();ARN.qing=1;ARN.db.collection('arena').orderBy('fame','desc').limit(100).get().then(qs=>{ARN.qing=0;const rows=qs.docs.filter(d=>!IS_STAFF_UID(d.id)).map(d=>[d.id,d.data()]);try{localStorage.setItem('ss_arb2',JSON.stringify({u:NET.uid,at:ARN.qAt,D:rows}))}catch(e){}ARN.list=rows.map(x=>arSan(x[0],x[1])).filter(Boolean);ARN.ready=true;if(ARN.list.some(x=>!x.me)&&ARN.opp.every(o=>o.bot)&&S)arenaOpps();if(tab==='arena'&&scr==='game')refresh()}).catch(()=>{ARN.qing=0})}
@@ -5195,14 +5195,14 @@ function rdPhase(){const c=RD.cur;if(!c)return'none';const n=Date.now();if(n<c.j
 const rdClean=v=>String(v||'').replace(/[<>&"'`\\]/g,'');
 function rdFxSan(f){const o={};if(f&&typeof f==='object'&&window.SRK)for(const k in f)if(SRK[k]&&f[k]&&typeof f[k]==='object'){o[k]={c:Math.max(0,Math.min(75,+f[k].c||0)),v:Math.max(0,Math.min(200,+f[k].v||0))}}const a=ax60San(f?.ax60);if(Object.keys(a).length)o.ax60=a;return o}
 function rdPSan(id,d){if(!/^[\w-]{1,64}$/.test(id)||!d||typeof d!=='object')return null;const h=d.h&&typeof d.h==='object'?d.h:{};
- return{id,name:rdClean(d.name).slice(0,40)||'มาสเตอร์',hid:+d.hid||0,h:{n:rdClean(h.n).slice(0,16)||'ฮีโร่',r:cl(+h.r|0,0,9),lv:cl(+h.lv|0,1,100),wp:WTK.includes(h.wp)?h.wp:'sword',wv:(+h.wv>=100&&+h.wv<=108)?+h.wv:cl(+h.wv|0,0,6),look:lookSan(h.look),P:B95.online(h),fx:rdFxSan(h.fx)}}}
+ return{id,name:rdClean(d.name).slice(0,40)||'มาสเตอร์',hid:+d.hid||0,h:{n:rdClean(h.n).slice(0,16)||'ฮีโร่',r:cl(+h.r|0,0,9),lv:cl(+h.lv|0,1,100),wp:WTK.includes(h.wp)?h.wp:'sword',wv:(+h.wv>=100&&+h.wv<=108)?+h.wv:cl(+h.wv|0,0,6),look:lookSan(h.look),P:B95.online(h),cs:window.AX60.STYLE.key(h.cs),styleV:h.styleV===1?1:0,fx:rdFxSan(h.fx)}}}
 // ---------- จำลองการต่อสู้ (ผลเหมือนกันทุกเครื่อง) ----------
-function rdSim(rid,parts){const B=RBK(),rr=abRng(hstr(rid)),n=parts.length,H=parts.map(p=>{const mx=Math.round(600+p.h.P*.6),o={P:p.h.P,mx,hp:mx,dn:0,d:0,tk:0,ko:0,fx:(p.h&&p.h.fx)||{}};if(window.SRS)SRS.init(o);AX60RES.init(o,p.h,parts.every(q=>q.h?.resV===1)?"raid":"legacy");return o}),BS=window.SRS?SRS.st():null,ticks=[],cd=H.map(()=>[]),ct=H.map(()=>[]);let bh=B.hp,win=false;
+function rdSim(rid,parts){const B=RBK(),rr=abRng(hstr(rid)),n=parts.length,H=parts.map(p=>{const mx=Math.round(600+p.h.P*.6),o={cs:parts.every(q=>q.h?.styleV===1)?p.h.cs:null,P:p.h.P,mx,hp:mx,dn:0,d:0,tk:0,ko:0,fx:(p.h&&p.h.fx)||{}};if(window.SRS)SRS.init(o);AX60RES.init(o,p.h,parts.every(q=>q.h?.resV===1)?"raid":"legacy");return o}),BS=window.SRS?SRS.st():null,ticks=[],cd=H.map(()=>[]),ct=H.map(()=>[]);let bh=B.hp,win=false;
  if(!n)return{T:0,win,n,H,ticks,cd,ct,bmx:B.hp};
  const hit=(i,d,tg,axctx={})=>{const h=H[i];if(BS){const q=SRS.hurt(h,d,rr,axctx);d=q.d;if(q.ref>0&&bh>0){bh-=q.ref;h.d+=q.ref}}h.hp-=d;h.tk+=d;let ko=0;if(h.hp<=0){h.hp=0;h.dn=6;h.ko++;ko=1}tg.push([i,d,ko])};
  for(let t=0;t<RD_T;t++){const ev={a:[],b:null,rv:[]};
   for(let i=0;i<n;i++){const h=H[i];if(h.dn>0){if(--h.dn===0){h.hp=Math.round(h.mx*.6);AX60RES.recover(h);ev.rv.push(i)}continue}if(bh<=0)continue;AX60RES.gain(h,1);
-   if(!AX60RES.pay(h,null)){AX60RES.rest(h);continue}if(BS)SRS.regen(h);if(rr()<.06*(1-ax60F(h,"accuracy"))){ev.a.push([i,0,0]);continue}let cr=rr()<.12,d=Math.max(1,Math.round((h.st?h.st.pa+h.st.ma:h.P*.25)*(.8+.4*rr())));if(BS){const q=SRS.hit(h.fx,d,rr,BS,h.hp<h.mx*.3,bh<B.hp*.3,cr);d=q.d;if(q.cr)cr=1;h.hp=Math.min(h.mx,h.hp+q.heal)}h.d+=d;bh-=d;ev.a.push([i,d,cr?1:0])}
+   if(!AX60RES.pay(h,null)){AX60RES.rest(h);continue}if(BS)SRS.regen(h);if(rr()<.06*(1-ax60F(h,"accuracy"))){ev.a.push([i,0,0]);continue}let cr=rr()<.12,d=Math.max(1,Math.round((h.st?h.st.pa+h.st.ma:h.P*.25)*(.8+.4*rr())));d=Math.max(1,Math.round(d*window.AX60.STYLE.attack(h.cs,'normal')));if(BS){const q=SRS.hit(h.fx,d,rr,BS,h.hp<h.mx*.3,bh<B.hp*.3,cr);d=q.d;if(q.cr)cr=1;h.hp=Math.min(h.mx,h.hp+q.heal)}h.d+=d;bh-=d;ev.a.push([i,d,cr?1:0])}
   if(BS&&bh>0){const dd=SRS.dot(BS);if(dd>0){bh-=dd;const sh=dd/n;H.forEach(x=>x.d+=sh)}}
   if(bh<=0){bh=0;win=true}
   if(!win){const en=bh<B.hp*.3,al=[];for(let i=0;i<n;i++)if(!H[i].dn)al.push(i);
@@ -11923,7 +11923,7 @@ function duelSim(seed,A,B){const newDuel60=A.resV===1&&B.resV===1,r=mulb(seed),d
  const hp=Math.round(q?Math.max(300,q.hp):P*2.2+300),atk=q?Math.max(q.pa||0,q.ma||0):P*.32,def=q?(q.pa>=q.ma?(q.pd||0):(q.md||0)):P*.12;
  const wp=(s.veq&&s.veq.w&&s.veq.w.wt)||s.wp||'sword',ak=duelAk(wp),ranged=DUEL_RNG_WP.test(String(wp).toLowerCase());
  const sk=(s.sk||[]).filter(Boolean).map(sk=>duelHydrateSk(sk,newDuel60)).filter(Boolean);
- const ax60=(A.resV===1&&B.resV===1)?ax60San(s.st?.ax60||s.fx?.ax60):{};return{hp,mx:hp,shd:hp*(ax60.startshield||0)/100*(1+(ax60.shieldpower||0)/100),bf:0,atk:Math.max(10,atk),def:Math.max(0,def),wp,ak,ranged,sk,cs:s.cs,ax60,magic:!!(q&&q.ma>q.pa),element:s.elm||s.elx||null,anti:0,antiT:0,next:0,ready:{},dots:[],stunT:0,slowT:0,breakT:0,curseT:0}};
+ const ax60=(A.resV===1&&B.resV===1)?ax60San(s.st?.ax60||s.fx?.ax60):{};return{hp,mx:hp,shd:hp*(ax60.startshield||0)/100*(1+(ax60.shieldpower||0)/100),bf:0,atk:Math.max(10,atk),def:Math.max(0,def),wp,ak,ranged,sk,cs:A.styleV===1&&B.styleV===1?s.cs:null,ax60,magic:!!(q&&q.ma>q.pa),element:s.elm||s.elx||null,anti:0,antiT:0,next:0,ready:{},dots:[],stunT:0,slowT:0,breakT:0,curseT:0}};
  const U=[st(A),st(B)],out=[],resV=(A.resV===1&&B.resV===1);if(resV){AX60RES.init(U[0],A,"turn");AX60RES.init(U[1],B,"turn")}let turn=r()<.5?0:1,time60=0;const next60=()=>{if(!newDuel60)return 1-turn;U[turn].next=time60+(1/(1+ax60F(U[turn],'aspd')))*(U[turn].slowT>0?1.35:1);return U[0].next===U[1].next?1-turn:U[0].next<U[1].next?0:1;};
  for(let i=0;i<28&&U[0].hp>0&&U[1].hp>0;i++){
   const a=U[turn],b=U[1-turn];if(resV)AX60RES.gain(a);if(newDuel60)time60=a.next;let dot60=0;if(newDuel60&&a.dots.length){for(const d of a.dots){const raw=d.n*Math.min(1,d.t);dot60+=Math.max(0,raw*AX60.incoming(a.ax60,{dot:true,magic:d.magic,element:d.el}));d.t--}a.dots=a.dots.filter(d=>d.t>0);a.hp=Math.max(0,a.hp-dot60)}if(newDuel60&&a.stunT>0||a.hp<=0){a.stunT=Math.max(0,a.stunT-1);out.push({a:turn,dmg:0,dot60,skip60:1,crit:0,miss:0,sk:null,h:1,ak:a.ak,ranged:a.ranged,hp:[U[0].hp,U[1].hp],shd:[U[0].shd,U[1].shd],...(resV?{mp:U.map(z=>z.resMp),sta:U.map(z=>z.resSta)}:{})});turn=next60();continue}if(newDuel60){a.stunT=Math.max(0,a.stunT-1);a.slowT=Math.max(0,a.slowT-1);a.breakT=Math.max(0,a.breakT-1);a.curseT=Math.max(0,a.curseT-1)}if(a.bf>0)a.bf--;if(a.antiT>0&&!--a.antiT)a.anti=0;if(ax60F(a,"regen"))a.hp=Math.min(a.mx,a.hp+a.mx*ax60F(a,"regen")*.1*(1+ax60F(a,"hrec"))*(1-a.anti));
@@ -11934,7 +11934,7 @@ function duelSim(seed,A,B){const newDuel60=A.resV===1&&B.resV===1,r=mulb(seed),d
   else if(atkSk.length&&r()<.58)sk=atkSk[Math.floor(r()*atkSk.length)];
   else if(ready60.length&&r()<.42)sk=ready60[Math.floor(r()*ready60.length)];
   if(resV){if(sk&&!AX60RES.can(a,sk))sk=null;if(!AX60RES.pay(a,sk)){AX60RES.rest(a);out.push({a:turn,dmg:0,crit:0,miss:0,rest:1,sk:null,h:1,ak:"cast",ranged:0,hp:U.map(z=>z.hp),shd:U.map(z=>z.shd),mp:U.map(z=>z.resMp),sta:U.map(z=>z.resSta)});turn=1-turn;continue}}const isHeal=sk&&(sk.t==='heal'||/heal|hot/.test(sk.ct||'')),isGuard=sk&&(sk.t==='guard'||/shield|guard|wall/.test(sk.ct||'')),isBuff=sk&&(sk.t==='buff'||sk.t==='sbuff'||/bless|haste|berserk|aim/.test(sk.ct||''));
-  if(newDuel60&&sk)a.ready[sk.ck||sk.n]=time60+Math.max(.6,(sk.cd||3)*(1-ax60F(a,'cdr')));if(isHeal){const v=Math.max(15,Math.round(a.mx*(.14+Math.min(.14,(sk.g|0)*.015))*(.9+r()*.2)*(1+ax60F(a,"healout"))*(1+ax60F(a,"hrec"))*(1-a.anti)));a.hp=Math.min(a.mx,a.hp+v);
+  if(newDuel60&&sk)a.ready[sk.ck||sk.n]=time60+Math.max(.6,(sk.cd||3)*(1-ax60F(a,'cdr')));if(isHeal){const v=Math.max(15,Math.round(a.mx*(.14+Math.min(.14,(sk.g|0)*.015))*(.9+r()*.2)*(1+ax60F(a,"healout"))*window.AX60.STYLE.heal(a.cs)*(1+ax60F(a,"hrec"))*(1-a.anti)));a.hp=Math.min(a.mx,a.hp+v);
    out.push({a:turn,dmg:0,...(newDuel60?{dot60}:{}),heal:v,crit:0,miss:0,sk,h:1,ak:'cast',ranged:1,hp:[U[0].hp,U[1].hp],shd:[U[0].shd,U[1].shd],...(resV?{mp:U.map(z=>z.resMp),sta:U.map(z=>z.resSta)}:{})});turn=next60();continue}
   if(isGuard){const sh=Math.max(20,Math.round(a.mx*(.16+Math.min(.14,(sk.g|0)*.015))*(1+ax60F(a,"shieldpower"))));a.shd=Math.min(Math.round(a.mx*.5),a.shd+sh);
    out.push({a:turn,dmg:0,...(newDuel60?{dot60}:{}),guard:sh,crit:0,miss:0,sk,h:1,ak:'cast',ranged:1,hp:[U[0].hp,U[1].hp],shd:[U[0].shd,U[1].shd],...(resV?{mp:U.map(z=>z.resMp),sta:U.map(z=>z.resSta)}:{})});turn=next60();continue}
@@ -11943,7 +11943,7 @@ function duelSim(seed,A,B){const newDuel60=A.resV===1&&B.resV===1,r=mulb(seed),d
   const miss=r()<Math.min(.85,.06*(1-ax60F(a,"accuracy"))+ax60F(b,"dodge")*(1-ax60F(a,"accuracy"))),crit=!miss&&r()<Math.min(.85,((a.bf>0?.32:.16)+ax60F(a,"crit"))*(1-ax60F(b,"anticrit"))),hits=sk&&sk.h>1?Math.min(5,sk.h|0):1;
   const atkEff=a.atk*(a.bf>0?1.28:1)*(a.curseT>0?.85:1),base=atkEff*(atkEff/(atkEff+b.def*.65*(b.breakT>0?.8:1)));
   const skM=sk?Math.max(.65,((window.SKST&&SKST.on)?SKST.D(sk)/100:(sk.d||100)/100)*(hits>1?(1+(hits-1)*.18):1)):1;
-  let dmg=miss?0:Math.max(1,Math.round(base*skM*(.86+r()*.28)*(crit?1.6+ax60F(a,"cdmg"):1)));if(dmg>0){if(window.AX60)dmg=Math.round(dmg*AX60.outgoing(a.ax60,{skill:!!sk,selfLow:a.hp<a.mx*.3,targetLow:b.hp<b.mx*.3})*AX60.incoming(b.ax60,{magic:a.magic,aoe:sk?.t==="aoe",element:newDuel60&&sk?duelEl60(sk.el||(['ebolt','enova'].includes(sk.ct)?a.element:null)):null}));if(!a.ranged&&ax60F(b,"parry")&&r()<ax60F(b,"parry"))dmg=Math.round(dmg*.5)}
+  let dmg=miss?0:Math.max(1,Math.round(base*skM*window.AX60.STYLE.attack(a.cs,sk?'skill':'normal')*(.86+r()*.28)*(crit?1.6+ax60F(a,"cdmg"):1)));if(dmg>0){if(window.AX60)dmg=Math.round(dmg*AX60.outgoing(a.ax60,{skill:!!sk,selfLow:a.hp<a.mx*.3,targetLow:b.hp<b.mx*.3})*AX60.incoming(b.ax60,{magic:a.magic,aoe:sk?.t==="aoe",element:newDuel60&&sk?duelEl60(sk.el||(['ebolt','enova'].includes(sk.ct)?a.element:null)):null}));if(!a.ranged&&ax60F(b,"parry")&&r()<ax60F(b,"parry"))dmg=Math.round(dmg*.5);dmg=Math.round(dmg*window.AX60.STYLE.incoming(b.cs,'direct'))}
   if(newDuel60&&dmg>0&&sk){const ef=sk.ef||{},p=(v,k)=>r()<Math.min(1,Math.max(0,v*(1+ax60F(a,'statuschance'))*(1-ax60F(b,k))));const duration=d=>d*(1+ax60F(a,'debuffdur'))*(1-ax60F(b,'statusdur'));const el=a.element==='ice'?'water':a.element;if(sk.t==='dot'&&p(ef.p||.8,el==='fire'?'fire':'poi'))b.dots.push({t:duration(3),n:dmg*.16*(1+ax60F(a,'dotdmg')),magic:a.magic,el});if(ef.s&&p(ef.s,'stun'))b.stunT=Math.max(b.stunT,duration(1));if(ef.w&&p(Math.min(.7,ef.w/100),'rslow'))b.slowT=Math.max(b.slowT,duration(2));if(ef.b&&p(ef.b,'rbreak'))b.breakT=Math.max(b.breakT,duration(2));if((sk.ct==='hex'||/คำสาปเวท|คำสาปอักษร|คำสาปทัณฑ์/.test(sk.n||''))&&p(.6,'rcurse'))b.curseT=Math.max(b.curseT,duration(2));}let rem=dmg;if(b.shd>0&&rem>0){const sm=1+ax60F(a,"shielddmg"),ab=Math.min(b.shd,rem*sm);b.shd-=ab;rem-=ab/sm}
   const real=Math.min(b.hp,Math.max(0,rem));b.hp=Math.max(0,b.hp-rem);if(real>0){if(ax60F(a,"lifesteal"))a.hp=Math.min(a.mx,a.hp+real*ax60F(a,"lifesteal")*(1+ax60F(a,"hrec"))*(1-a.anti));if(ax60F(b,"reflect"))a.hp=Math.max(0,a.hp-real*ax60F(b,"reflect"));if(ax60F(a,"antiheal")){b.anti=Math.max(b.anti,ax60F(a,"antiheal"));b.antiT=3}}
   const burn=resV&&rem>0&&b.hp>0&&AX60RES.isDrain(sk)?AX60RES.burn(b,AX60RES.drainCost(sk)):0;const ak=sk&&a.ranged?'cast':a.ak;
@@ -14839,7 +14839,7 @@ async function gBossFinishFB(res,tm,prevBest){const dmg=Math.max(0,Math.round((r
 // จำลองการต่อสู้ 180 วินาที (ผลตายตัวตามเมล็ดสุ่ม)
 function bSim(tm,seed){if((window.GBX&&GBX.on))return GBX.sim(tm,seed,{abRng,T:BOSS_T,lv:(G.d&&G.d.lv)||1});const rr=abRng(seed),H=tm.map(h=>{const P=Math.max(1,tpw(h)),mx=Math.round(600+P*.6),o={h,P,mx,hp:mx,dn:0,d:0,fx:window.SRFX?SRFX(h):{}};if(window.SRS)SRS.init(o);AX60RES.init(o,h,"raid");return o}),BS=window.SRS?SRS.st():null,avg=H.reduce((a,x)=>a+x.mx,0)/H.length,BA=avg*.22*Math.min(1,.35+.13*H.length),T=[];let tot=0;
  for(let t=0;t<BOSS_T;t++){const ev={a:[],b:null,rv:[]};const rage=t>=120?1.3:1;
-  for(let i=0;i<H.length;i++){const x=H[i];if(x.dn>0){if(--x.dn===0){x.hp=Math.round(x.mx*.6);AX60RES.recover(x);ev.rv.push(i)}continue}x.hp=Math.min(x.mx,x.hp+Math.round(x.mx*.04));AX60RES.gain(x);if(!AX60RES.pay(x,null)){AX60RES.rest(x);continue}if(BS)SRS.regen(x);if(rr()<.06*(1-ax60F(x,"accuracy"))){ev.a.push([i,0,0]);continue}let cr=rr()<.14,d=Math.max(1,Math.round((x.st?x.st.pa+x.st.ma:x.P*.25)*(.8+.4*rr())));if(BS){const q=SRS.hit(x.fx,d,rr,BS,x.hp<x.mx*.3,false,cr);d=q.d;if(q.cr)cr=1;x.hp=Math.min(x.mx,x.hp+q.heal)}x.d+=d;tot+=d;ev.a.push([i,d,cr?1:0])}
+  for(let i=0;i<H.length;i++){const x=H[i];if(x.dn>0){if(--x.dn===0){x.hp=Math.round(x.mx*.6);AX60RES.recover(x);ev.rv.push(i)}continue}x.hp=Math.min(x.mx,x.hp+Math.round(x.mx*.04));AX60RES.gain(x);if(!AX60RES.pay(x,null)){AX60RES.rest(x);continue}if(BS)SRS.regen(x);if(rr()<.06*(1-ax60F(x,"accuracy"))){ev.a.push([i,0,0]);continue}let cr=rr()<.14,d=Math.max(1,Math.round((x.st?x.st.pa+x.st.ma:x.P*.25)*(.8+.4*rr())));d=Math.max(1,Math.round(d*window.AX60.STYLE.attack(x.h?.cs,'normal')));if(BS){const q=SRS.hit(x.fx,d,rr,BS,x.hp<x.mx*.3,false,cr);d=q.d;if(q.cr)cr=1;x.hp=Math.min(x.mx,x.hp+q.heal)}x.d+=d;tot+=d;ev.a.push([i,d,cr?1:0])}
   if(BS){const dd=SRS.dot(BS);if(dd>0){tot+=dd;const share=dd/Math.max(1,H.length);H.forEach(x=>x.d+=share);ev.a.push([0,dd,0])}}
   const al=[];for(let i=0;i<H.length;i++)if(!H[i].dn)al.push(i);
   const bhit=(i,d,axctx={})=>{if(!BS)return d;const q=SRS.hurt(H[i],d,rr,axctx);if(q.ref>0){tot+=q.ref;H[i].d+=q.ref}return q.d};
@@ -15079,7 +15079,7 @@ window.SRS={
   x=Math.round(x);return{d:x,cr,heal:(F.ls?x*F.ls.v/100:0)+x*ax60SF(F,"lifesteal")}},
  dot(st){let s=0;for(const q of st.rd)if(q.t>0){s+=q.d;q.t--}st.rd=st.rd.filter(q=>q.t>0);if(st.rb&&st.rb.t>0)st.rb.t--;return Math.round(s)},
  skip(st,rr){if(st.rs>0){st.rs--;return true}if(st.rw&&st.rw.t>0){st.rw.t--;if(rr()*100<st.rw.v)return true}return false},
- hurt(H,d,rr,ctx={}){const F=H.fx||{};if(window.AX60)d*=AX60.incoming(F.ax60,ctx);if(F.dodge&&rr()*100<F.dodge.v)return{d:0,ref:0,miss:1};if(F.parry&&rr()*100<F.parry.c)return{d:Math.round(d*.5),ref:0,par:1};let x=d;if(F.bossR)x*=1-F.bossR.v/100;if(H.shd>0){const a=Math.min(H.shd,x);H.shd-=a;x-=a}return{d:Math.round(x),ref:ax60SF(F,"reflect")?(F.thorn?Math.round(d*F.thorn.v/100):0)+Math.round(x*ax60SF(F,"reflect")):(F.thorn?Math.round(d*F.thorn.v/100):0)}},
+ hurt(H,d,rr,ctx={}){const F=H.fx||{};if(window.AX60){d*=AX60.incoming(F.ax60,ctx);if(!ctx.dot&&!ctx.periodic&&!ctx.aura&&!ctx.reflect)d*=AX60.STYLE.incoming(H.cs||H.h?.cs,'direct')}if(F.dodge&&rr()*100<F.dodge.v)return{d:0,ref:0,miss:1};if(F.parry&&rr()*100<F.parry.c)return{d:Math.round(d*.5),ref:0,par:1};let x=d;if(F.bossR)x*=1-F.bossR.v/100;if(H.shd>0){const a=Math.min(H.shd,x);H.shd-=a;x-=a}return{d:Math.round(x),ref:ax60SF(F,"reflect")?(F.thorn?Math.round(d*F.thorn.v/100):0)+Math.round(x*ax60SF(F,"reflect")):(F.thorn?Math.round(d*F.thorn.v/100):0)}},
  regen(H){const F=H.fx||{};if(F.regen&&H.hp>0)H.hp=Math.min(H.mx,H.hp+H.mx*F.regen.v/100)},
  init(H){const F=H.fx||{};if(window.AX60&&ax60SF(F,"maxhp")&&!H._axHpApplied){H.mx=AX60.max(H.mx,F.ax60,"maxhp");H.hp=H.mx}H.shd=(F.shd?H.mx*F.shd.v/100:0)*(1+ax60SF(F,"shieldpower"))+H.mx*ax60SF(F,"startshield")*(1+ax60SF(F,"shieldpower"))}};
 // ---------- การต่อสู้แบบเทิร์น (หอคอย มิติวาร์ป อารีน่า): 1 เทิร์น = 1 วินาที ----------
@@ -16743,7 +16743,7 @@ for(const [k,f] of Object.entries({goblin:25,cyclops:50,lucifer:110,succubus:170
 const TY={p:'กายภาพ',m:'เวท'};
 STX.rbTx=B=>{const e=B.elite?2:1,dk=B.elite?1.5:1;return` · พลังบอส ${fmtN(B.pw*e)} · ATK ${fmtN(B.atk)} · P.Def ${fmtN(B.pd*dk)} · M.Def ${fmtN(B.md*dk)}<br>⚔️ ท่าเดี่ยว: ${TY[B.smt]||'กายภาพ'} · 💥 ท่าหมู่: ${TY[B.cst]||'เวท'} · แนะนำฮีโร่พลัง ≥ ${fmtN(B.rp*e)} ต่อคน (ฐาน 8 คน · สเกลตามผู้เข้าร่วม)`};
 rdSim=function(rid,parts){const B=RBK(),rr=abRng(hstr(rid)),n=parts.length,EK=B.elite?2:1,sc=STX.rbScale(n),effHp=Math.round(B.hp*sc.hpMul),effAtk=Math.round(B.atk*sc.atkMul),ref=Math.round((B.ref||B.atk)*EK*sc.atkMul),bpd0=(B.pd||ref)*(B.elite?1.5:1)*sc.defMul,bmd0=(B.md||ref)*(B.elite?1.5:1)*sc.defMul,
- H=parts.map(p=>{const st=p.h.st||der(p.h.P),mx=Math.round(Math.max(50,st.hp)),o={P:p.h.P,mx,hp:mx,dn:0,d:0,tk:0,ko:0,fx:(p.h&&p.h.fx)||{},pa:st.pa,ma:st.ma,pd:st.pd,md:st.md,race:p.h.race||'human',r:p.h.r|0,sk:(p.h.sk||[]).map(s=>({...s,cdT:s.cd+4,cdL:0})),sb:0,sbT:0};o._axHpApplied=true;if(G.SRS)SRS.init(o);AX60RES.init(o,p.h,parts.every(q=>q.h?.resV===1)?"raid":"legacy");return o}),BS=G.SRS?SRS.st():null,ticks=[],cd=H.map(()=>[]),ct=H.map(()=>[]);let bh=effHp,win=false,tb=0,tbT=0;
+ H=parts.map(p=>{const st=p.h.st||der(p.h.P),mx=Math.round(Math.max(50,st.hp)),o={cs:parts.every(q=>q.h?.styleV===1)?p.h.cs:null,P:p.h.P,mx,hp:mx,dn:0,d:0,tk:0,ko:0,fx:(p.h&&p.h.fx)||{},pa:st.pa,ma:st.ma,pd:st.pd,md:st.md,race:p.h.race||'human',r:p.h.r|0,sk:(p.h.sk||[]).map(s=>({...s,cdT:s.cd+4,cdL:0})),sb:0,sbT:0};o._axHpApplied=true;if(G.SRS)SRS.init(o);AX60RES.init(o,p.h,parts.every(q=>q.h?.resV===1)?"raid":"legacy");return o}),BS=G.SRS?SRS.st():null,ticks=[],cd=H.map(()=>[]),ct=H.map(()=>[]);let bh=effHp,win=false,tb=0,tbT=0;
  // 1.78.1: สกิล + โบนัสเผ่าใน Raid (สุ่มด้วย rr ลำดับคงที่ ผลตรงกันทุกเครื่อง)
  for(const h of H)for(const s of h.sk)s.cdL=1+Math.floor(rr()*s.cdT);
  const RB=(G.RACE&&RACE.RB)||{beast:r=>.04*((r|0)+1),demon:r=>.035*((r|0)+1),human:r=>.004*((r|0)+1)},SDM=SDMG,SUPT={heal:1,buff:1,guard:1,sbuff:1};
@@ -16758,12 +16758,12 @@ rdSim=function(rid,parts){const B=RBK(),rr=abRng(hstr(rid)),n=parts.length,EK=B.
    if(!AX60RES.pay(h,K>=0?h.sk[K]:null)){AX60RES.rest(h);continue}if(K<0&&rr()<.06){ev.a.push([i,0,0]);continue}let cr=rr()<.12,base=(h.pa*F(h.pa,bpd)+h.ma*F(h.ma,bmd))*(.8+.4*rr());
    const mulF=()=>hum+tb+h.sb+(h.race==='beast'&&h.hp<h.mx*.6?RB.beast(h.r):0);let mul=mulF(),atk=0;
    if(K>=0){const s=h.sk[K],g=s.g;s.cdL=s.cdT;
-    if(s.t==='heal'){let lo=-1,lv=2;for(let j=0;j<n;j++){const x=H[j];if(x.dn)continue;const f=x.hp/x.mx;if(f<lv){lv=f;lo=j}}const amt=Math.round(h.mx*(.08+.015*g)*(1+ax60F(h,"healout")));h.hp=Math.min(h.mx,h.hp+amt);if(lo>=0&&lo!==i){const x=H[lo];x.hp=Math.min(x.mx,x.hp+amt)}ev.s.push([i,K,'heal',amt])}
+    if(s.t==='heal'){let lo=-1,lv=2;for(let j=0;j<n;j++){const x=H[j];if(x.dn)continue;const f=x.hp/x.mx;if(f<lv){lv=f;lo=j}}const amt=Math.round(h.mx*(.08+.015*g)*(1+ax60F(h,"healout"))*window.AX60.STYLE.heal(h.cs));h.hp=Math.min(h.mx,h.hp+amt);if(lo>=0&&lo!==i){const x=H[lo];x.hp=Math.min(x.mx,x.hp+amt)}ev.s.push([i,K,'heal',amt])}
     else if(s.t==='guard'){const amt=Math.round(h.mx*(.12+.02*g)*(1+ax60F(h,"shieldpower")));h.shd=(h.shd||0)+amt;ev.s.push([i,K,'guard',amt])}
     else if(s.t==='buff'){const v=.03*(g+1);if(v>=tb){tb=v;tbT=4*(1+ax60F(h,"buffdur"))}ev.s.push([i,K,'buff',Math.round(v*100)]);mul=mulF()}
     else if(s.t==='sbuff'){h.sb=.05+.02*g;h.sbT=4*(1+ax60F(h,"buffdur"));ev.s.push([i,K,'sbuff',Math.round(h.sb*100)]);mul=mulF()}
     else{atk=1;mul+=SDM[g]/600;if(s.t==='exec'&&bh<effHp*.3)mul+=.5;if(h.race==='demon')mul+=RB.demon(h.r)}}
-   let d=Math.max(1,Math.round(base));if(BS){const q=SRS.hit(h.fx,d,rr,BS,h.hp<h.mx*.3,bh<effHp*.3,cr,mul,"skill");d=q.d;if(q.cr)cr=1;h.hp=Math.min(h.mx,h.hp+q.heal)}
+   let d=Math.max(1,Math.round(base));d=Math.max(1,Math.round(d*window.AX60.STYLE.attack(h.cs,atk?'skill':'normal')));if(BS){const q=SRS.hit(h.fx,d,rr,BS,h.hp<h.mx*.3,bh<effHp*.3,cr,mul,"skill");d=q.d;if(q.cr)cr=1;h.hp=Math.min(h.mx,h.hp+q.heal)}
    if(atk){const s=h.sk[K];if(s.t==='dot'&&BS)BS.rd.push({d:d*.25*(1+ax60SF(h.fx,"dotdmg")),t:3*(1+ax60SF(h.fx,"debuffdur"))});if(h.race==='demon')h.hp=Math.min(h.mx,h.hp+Math.round(d*.04));ev.s.push([i,K,'atk',d])}
    h.d+=d;bh-=d;ev.a.push([i,d,cr?1:0])}
   if(BS&&bh>0){const dd=SRS.dot(BS);if(dd>0){bh-=dd;const sh=dd/n;H.forEach(x=>x.d+=sh)}}
@@ -29520,7 +29520,7 @@ function draw(c, o){
 
 G.FCT={on:1, draw, classify};
 })(window);
-</script><script src="tower.js?v=29209"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
+</script><script src="tower.js?v=29216"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
 <!-- ===== PXC: เอนจินตัวละครพิกเซล (ปิดได้ด้วย ?pxc=0) ===== -->
 <script>
 /* =====================================================================
@@ -35968,7 +35968,7 @@ rdSim=function(rid,parts){if(!G.RDSIM3.on)return _rs.apply(this,arguments);
   const B=RBK(),rr=abRng(hstr(rid)),n=parts.length,EK=B.elite?2:1,sc=STX.rbScale(n),effHp=Math.round(B.hp*sc.hpMul),effAtk=Math.round(B.atk*sc.atkMul),ref=Math.round((B.ref||B.atk)*EK*sc.atkMul),bpd0=(B.pd||ref)*(B.elite?1.5:1)*sc.defMul,bmd0=(B.md||ref)*(B.elite?1.5:1)*sc.defMul,F=STX.F,der=STX.der,key=(RD.cur&&RD.cur.boss)||'goblin',sg0=SIG[key]||SIG.goblin;
   const H=parts.map(p=>{const st=p.h.st||der(p.h.P),mx=Math.round(Math.max(50,st.hp)),wt=p.h.wt||p.h.wp,ai=wt==='gun'?GUNS[(p.h.wf|0)&3]:(ASPD[wt]||.8);
     let sk=(p.h.sk||[]).map(s=>({...s,cdT:Math.max(3,(s.cd||3)*2.5),cdL:0}));const def=!sk.length;if(def){const t=RLD(wt);sk=[{n:{heal:'แสงฟื้นฟู',aoe:'ลูกไฟระเบิด',multi:'ยิงรัว',single:'ฟันหนัก'}[t],t:t==='heal'?'heal':t,g:0,h:t==='multi'?3:1,cdT:6,cdL:0,def:1}]}
-    const o={P:p.h.P,mx,hp:mx,dn:0,d:0,tk:0,ko:0,fx:(p.h&&p.h.fx)||{},pa:st.pa,ma:st.ma,pd:st.pd,md:st.md,race:p.h.race||'human',r:p.h.r|0,sk,def,sb:0,sbT:0,ai,at:0,cast:0,pk:-1,stun:0};o._axHpApplied=true;if(G.SRS)SRS.init(o);AX60RES.init(o,p.h,parts.every(q=>q.h?.resV===1)?"raid":"legacy");return o}),
+    const o={cs:parts.every(q=>q.h?.styleV===1)?p.h.cs:null,P:p.h.P,mx,hp:mx,dn:0,d:0,tk:0,ko:0,fx:(p.h&&p.h.fx)||{},pa:st.pa,ma:st.ma,pd:st.pd,md:st.md,race:p.h.race||'human',r:p.h.r|0,sk,def,sb:0,sbT:0,ai,at:0,cast:0,pk:-1,stun:0};o._axHpApplied=true;if(G.SRS)SRS.init(o);AX60RES.init(o,p.h,parts.every(q=>q.h?.resV===1)?"raid":"legacy");return o}),
     BS=G.SRS?SRS.st():null,ticks=[],cd=H.map(()=>[]),ct=H.map(()=>[]);let bh=effHp,win=false,tb=0,tbT=0,bpd=bpd0,bmd=bmd0;
   for(const h of H){h.at=rr()*h.ai;for(const s of h.sk)s.cdL=1+rr()*3}
   const RB=(G.RACE&&RACE.RB)||{beast:r=>.04*((r|0)+1),demon:r=>.035*((r|0)+1),human:r=>.004*((r|0)+1)};
@@ -35985,12 +35985,12 @@ rdSim=function(rid,parts){if(!G.RDSIM3.on)return _rs.apply(this,arguments);
     for(let i=0;i<n;i++){const h=H[i];if(h.dn>0){h.dn-=DT;if(h.dn<=1e-6){h.dn=0;h.hp=Math.round(h.mx*.6);AX60RES.recover(h);ev.rv.push(i)}continue}if(bh<=0)continue;AX60RES.gain(h,DT);if(h.stun>0){h.stun-=DT;continue}
       for(const s of h.sk)if(s.cdL>0)s.cdL-=DT;
       if(h.cast>0){h.cast-=DT;if(h.cast>1e-6)continue;/* ร่ายเสร็จ */h.cast=0;const K=h.pk,s=h.sk[K];h.pk=-1;if(!s)continue;const g=s.g|0;let mul=mulF(h);const base=baseOf(h);let cr=rr()<.12;
-        if(s.t==='heal'){let lo=-1,lv=2;for(let j=0;j<n;j++){const x=H[j];if(x.dn)continue;const f=x.hp/x.mx;if(f<lv){lv=f;lo=j}}const amt=Math.round(h.mx*(.08+.015*g)*(1+ax60F(h,"healout")));h.hp=Math.min(h.mx,h.hp+amt);/* 2.13.2 ฮีลคนอื่นตามนิสัย (HW13) · เลือดต่ำกว่า 25% มีโอกาสจำใจฮีล */if(lo>=0&&lo!==i&&(()=>{const W=G.HW13;if(!W||!W.on)return true;const x=H[lo],tr=parts[i]&&parts[i].h&&parts[i].h.tr;return rr()<W.base(tr)||(x.hp<x.mx*.25&&rr()<W.rel(tr))})()){const x=H[lo];x.hp=Math.min(x.mx,x.hp+amt)}else lo=-1;ev.s.push([i,K,'heal',amt,ts,lo]);continue}
+        if(s.t==='heal'){let lo=-1,lv=2;for(let j=0;j<n;j++){const x=H[j];if(x.dn)continue;const f=x.hp/x.mx;if(f<lv){lv=f;lo=j}}const amt=Math.round(h.mx*(.08+.015*g)*(1+ax60F(h,"healout"))*window.AX60.STYLE.heal(h.cs));h.hp=Math.min(h.mx,h.hp+amt);/* 2.13.2 ฮีลคนอื่นตามนิสัย (HW13) · เลือดต่ำกว่า 25% มีโอกาสจำใจฮีล */if(lo>=0&&lo!==i&&(()=>{const W=G.HW13;if(!W||!W.on)return true;const x=H[lo],tr=parts[i]&&parts[i].h&&parts[i].h.tr;return rr()<W.base(tr)||(x.hp<x.mx*.25&&rr()<W.rel(tr))})()){const x=H[lo];x.hp=Math.min(x.mx,x.hp+amt)}else lo=-1;ev.s.push([i,K,'heal',amt,ts,lo]);continue}
         if(s.t==='guard'){const amt=Math.round(h.mx*(.12+.02*g)*(1+ax60F(h,"shieldpower")));h.shd=(h.shd||0)+amt;ev.s.push([i,K,'guard',amt,ts]);continue}
         if(s.t==='buff'){const v=.03*(g+1);if(v>=tb){tb=v;tbT=4*(1+ax60F(h,"buffdur"))}ev.s.push([i,K,'buff',Math.round(v*100),ts]);continue}
         if(s.t==='sbuff'){h.sb=.05+.02*g;h.sbT=4*(1+ax60F(h,"buffdur"));ev.s.push([i,K,'sbuff',Math.round(h.sb*100),ts]);continue}
         mul+=s.def?.5:SDM[g]/600;if(s.t==='exec'&&bh<effHp*.3)mul+=.5;if(h.race==='demon')mul+=RB.demon(h.r);
-        let d=Math.max(1,Math.round(base));if(BS){const q=SRS.hit(h.fx,d,rr,BS,h.hp<h.mx*.3,bh<effHp*.3,cr,mul,"skill");d=q.d;if(q.cr)cr=true;h.hp=Math.min(h.mx,h.hp+q.heal)}
+        let d=Math.max(1,Math.round(base));d=Math.max(1,Math.round(d*window.AX60.STYLE.attack(h.cs,'skill')));if(BS){const q=SRS.hit(h.fx,d,rr,BS,h.hp<h.mx*.3,bh<effHp*.3,cr,mul,"skill");d=q.d;if(q.cr)cr=true;h.hp=Math.min(h.mx,h.hp+q.heal)}
         if(s.t==='dot'&&BS)BS.rd.push({d:d*.25*(1+ax60SF(h.fx,"dotdmg")),t:3*(1+ax60SF(h.fx,"debuffdur"))});if(h.race==='demon')h.hp=Math.min(h.mx,h.hp+Math.round(d*.04));
         h.d+=d;bh-=d;ev.a.push([i,d,cr?1:0,ts,K]);ev.s.push([i,K,'atk',d,ts]);continue}
       // สกิลพร้อม → เริ่มร่าย (ใช้แทนการตีปกติครั้งถัดไป)
@@ -35998,7 +35998,7 @@ rdSim=function(rid,parts){if(!G.RDSIM3.on)return _rs.apply(this,arguments);
       if(K>=0){const s=h.sk[K];AX60RES.pay(h,s);s.cdL=s.cdT;h.cast=.5;h.pk=K;h.at=h.ai;ev.s.push([i,K,'cast',0,ts]);continue}
       h.at-=DT;if(h.at>1e-6)continue;h.at+=h.ai;if(!AX60RES.pay(h,null,h.ai)){AX60RES.rest(h);continue}
       if(rr()<.06*(1-ax60F(h,"accuracy"))){ev.a.push([i,0,0,ts,-1]);continue}
-      let cr=rr()<.12,d=Math.max(1,Math.round(baseOf(h)*h.ai));if(BS){const q=SRS.hit(h.fx,d,rr,BS,h.hp<h.mx*.3,bh<effHp*.3,cr,mulF(h));d=q.d;if(q.cr)cr=true;h.hp=Math.min(h.mx,h.hp+q.heal)}
+      let cr=rr()<.12,d=Math.max(1,Math.round(baseOf(h)*h.ai));d=Math.max(1,Math.round(d*window.AX60.STYLE.attack(h.cs,'normal')));if(BS){const q=SRS.hit(h.fx,d,rr,BS,h.hp<h.mx*.3,bh<effHp*.3,cr,mulF(h));d=q.d;if(q.cr)cr=true;h.hp=Math.min(h.mx,h.hp+q.heal)}
       h.d+=d;bh-=d;ev.a.push([i,d,cr?1:0,ts,-1])}
     if(bh<=0){bh=0;win=true}
     // บอส
@@ -39780,7 +39780,7 @@ function toBurst(J){J.ph='burst';J.t=0;O.classList.remove('charge');const X=W/2,
   SFX.burst(J)}
 function toDeal(J){J.ph='deal';J.t=0;mkCards(J,true);SFX.deal(J.list.length);J.dealDur=.6+J.list.length*.045}
 function mkCards(J,anim){const n=J.list.length,g=EL.grid;g.style.setProperty('--n',Math.min(5,n));g.classList.toggle('few',n<=5);if(n<=5)g.style.setProperty('--fw',(n*128)+'px');
-  g.innerHTML=J.list.map((e,i)=>{const vals=(e.sub||[]).filter(Boolean),preview=e.kind==='hero'?vals.slice(0,2):vals;return `<div class="gxa-cd t${e.lv}" data-i="${i}" style="--c:${e.col}"><div class="gxa-in"><div class="gxa-bk">${EMB}</div><div class="gxa-fc"><span class="gxa-rim" aria-hidden="true"></span><div class="gxa-meta"><span class="gxa-g">${esc(e.gn||'')}</span><span class="gxa-pos">${i+1}/${n}</span></div><div class="gxa-pic"></div><b>${esc(e.nm)}</b>${e.ht?(window.HTAL&&HTAL.badge&&e.o?HTAL.badge(e.o,{gacha:1,noClick:1}):`<span class="gxa-ht">ฮีโร่พรสวรรค์${e.ht>1?' ×'+e.ht:''}</span>`):''}<div class="gxa-preview${e.kind==='hero'?' gxa-hero-preview':''}">${preview.flatMap(v=>String(v).split(/\s+·\s+/)).map(v=>`<small>${esc(v)}</small>`).join('')}</div><span class="gxa-more">แตะดูทั้งหมด ›</span></div></div></div>`}).join('');
+  g.innerHTML=J.list.map((e,i)=>{const vals=(e.sub||[]).filter(Boolean),preview=e.kind==='hero'?vals.slice(0,2):vals;return `<div class="gxa-cd t${e.lv}" data-i="${i}" style="--c:${e.col}"><div class="gxa-in"><div class="gxa-bk" aria-hidden="false">${EMB}</div><div class="gxa-fc" aria-hidden="true"><span class="gxa-rim" aria-hidden="true"></span><div class="gxa-meta"><span class="gxa-g">${esc(e.gn||'')}</span><span class="gxa-pos">${i+1}/${n}</span></div><div class="gxa-pic"></div><b>${esc(e.nm)}</b>${e.ht?(window.HTAL&&HTAL.badge&&e.o?HTAL.badge(e.o,{gacha:1,noClick:1}):`<span class="gxa-ht">ฮีโร่พรสวรรค์${e.ht>1?' ×'+e.ht:''}</span>`):''}<div class="gxa-preview${e.kind==='hero'?' gxa-hero-preview':''}">${preview.flatMap(v=>String(v).split(/\s+·\s+/)).map(v=>`<small>${esc(v)}</small>`).join('')}</div><span class="gxa-more">แตะดูทั้งหมด ›</span></div></div></div>`}).join('');
   g.scrollTop=0;resultLayout();
   J.cards=[...g.children];J.cards.forEach((el,i)=>{try{el.querySelector('.gxa-pic').appendChild(portrait(J.list[i]))}catch(e){}});resultLayout();if(document.fonts?.ready)document.fonts.ready.then(()=>{if(GX.cur===J)resultLayout()});
   if(!anim){J.cards.forEach(el=>el.classList.add('in'));return}
@@ -39795,11 +39795,24 @@ const preD=e=>e.lv>=3?.5:e.lv>=2?.28:.12;
 function revealCard(el){const g=EL.grid,r=el.getBoundingClientRect(),a=g.getBoundingClientRect();
  if(r.height>a.height-12||r.top<a.top+6)g.scrollTop+=r.top-a.top-6;else if(r.bottom>a.bottom-6)g.scrollTop+=r.bottom-a.bottom+6;
 }
+// Explicit face ownership: WebKit can composite back-face pseudo-elements even after
+// a parent 3-D transform is hidden. A flat 2-D fold uses one paintable face at a time.
+function setGachaFace(el,front){
+ el.classList.toggle('gxa-face',!!front);
+ el.querySelector('.gxa-bk')?.setAttribute('aria-hidden',front?'true':'false');
+ el.querySelector('.gxa-fc')?.setAttribute('aria-hidden',front?'false':'true');
+}
+function flipGachaFace(J,el){
+ el.classList.add('f','gxa-turn');
+ setGachaFace(el,false);
+ setTimeout(()=>{if(GX.cur===J&&el.isConnected)setGachaFace(el,true)},250);
+ setTimeout(()=>{if(GX.cur===J&&el.isConnected)el.classList.remove('gxa-turn')},520);
+}
 function preCard(J){const el=J.cards[J.fi],e=J.list[J.fi];if(!el)return;revealCard(el);SFX.pre(e.lv);if(e.lv>=3)el.classList.add('shk');else if(e.lv>=2)el.classList.add('pre')}
 function toFlip(J){J.ph='flip';J.t=0;J.fi=0;J.sub='';J.cards.forEach(el=>{el.style.transitionDelay=''});preCard(J);J.fw=preD(J.list[0])+.08}
 function flipStep(J,dt){J.fw-=dt*(J.fast?3:1);if(J.fw>0)return;if(J.fi>=J.list.length){toDone(J);return}
   const i=J.fi,e=J.list[i],el=J.cards[i];
-  if(J.sub!=='f'){el.classList.remove('shk','pre');el.classList.add('f');SFX.flip(e,i);cardFx(el,e);J.sub='f';J.fw=e.lv>=3?.42:.05;return}
+  if(J.sub!=='f'){el.classList.remove('shk','pre');flipGachaFace(J,el);SFX.flip(e,i);cardFx(el,e);J.sub='f';J.fw=e.lv>=3?.42:.05;return}
   J.sub='';J.fi++;if(e.lv>=3){toSpot(J,e,false);return}
   if(J.fi<J.list.length){preCard(J);J.fw=preD(J.list[J.fi])}else J.fw=.2}
 function plateSet(e){const p=EL.plate;p.style.setProperty('--c',e.col);EL.gr.textContent=e.gn;EL.gr.className='gxa-gr l'+e.lv;EL.nm.textContent=e.nm;EL.sub.replaceChildren(...(e.sub||[]).filter(Boolean).map(v=>{const d=document.createElement('div');d.textContent=v;return d}));p.scrollTop=0;p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}
@@ -39807,7 +39820,7 @@ function toSpot(J,e,final){J.ph='spot';J.t=0;J.spot={e,final,turn:true,dur:J.fas
   const X=SX(),cy=SY()-stageH(e)*.5;burst(X,cy,e.col,18+e.lv*10,360+e.lv*50,150);ring(X,SY(),e.col,Math.min(W,H)*.6,.7,3);
   if(!final){GX.flash=Math.max(GX.flash,e.lv>=4?.7:.4);if(e.lv>=4)GX.shk=Math.max(GX.shk,RM?0:10)}SFX.reveal(e,final);J.tint=e.lv>=5?'prism':e.col}
 function endSpot(J){J.spot=null;EL.plate.classList.remove('on');EL.grid.classList.remove('dim');J.ph='flip';J.t=0;J.sub='';if(J.fi<J.list.length){preCard(J);J.fw=preD(J.list[J.fi])+.15}else J.fw=.2}
-function toDone(J){J.ph='done';J.t=0;O.classList.add('done');window.SSUX10?.finishRitual(O);O.classList.remove('charge');EL.cap.textContent=J.cap||'';if(J.list.length>1){const cue=document.createElement('small');cue.className='gxa-cue';cue.textContent='ผลการสุ่ม '+J.list.length+' ชิ้น · เลื่อนดูทั้งหมด';EL.cap.append(cue)}
+function toDone(J){J.ph='done';J.t=0;J.cards.forEach(el=>{el.classList.remove('gxa-turn');el.classList.add('f');setGachaFace(el,true)});O.classList.add('done');window.SSUX10?.finishRitual(O);O.classList.remove('charge');EL.cap.textContent=J.cap||'';if(J.list.length>1){const cue=document.createElement('small');cue.className='gxa-cue';cue.textContent='ผลการสุ่ม '+J.list.length+' ชิ้น · เลื่อนดูทั้งหมด';EL.cap.append(cue)}
   const b=['<button class="btn" type="button" data-a="ok">ตกลง</button>'];(J.again||[]).forEach((x,i)=>b.push(`<button class="btn g" type="button" data-a="ag${i}">${esc(x[0])}</button>`));EL.btn.innerHTML=b.join('');EL.btn.classList.add('on');EL.grid.scrollTop=0;EL.back.hidden=true;resultLayout()}
 function inspect(J,i){const e=J.list[i];if(!e)return;J.insp={e,final:true,turn:false,t0:performance.now(),i};EL.grid.classList.add('dim');EL.back.hidden=false;plateSet(e);SFX.inspect(e);burst(SX(),SY()-stageH(e)*.5,e.col,10+e.lv*6,260,120)}
 function closeInspect(J){const i=J.insp?.i;J.insp=null;EL.back.hidden=true;EL.plate.classList.remove('on');EL.grid.classList.remove('dim');if(i!=null&&J.cards[i])try{J.cards[i].focus({preventScroll:true})}catch(e){}}
@@ -39817,7 +39830,7 @@ function onResultClick(ev){const J=GX.cur;if(!J||J.ph!=='done'||ev.target.closes
 }
 function skipAll(){const J=GX.cur;if(!J||J.ph==='done')return;GX.IN.length=0;
   if(J.list.length===1){if(J.ph==='charge'){toBurst(J)}if(!J.spot)toSpot(J,J.list[0],true);toDone(J);return}
-  if(!J.cards.length)mkCards(J,false);J.cards.forEach(el=>{el.style.transition='none';el.style.transform='';el.style.transitionDelay='';el.classList.remove('shk','pre');el.classList.add('in','f')});void EL.grid.offsetWidth;J.cards.forEach(el=>{el.style.transition=''});
+  if(!J.cards.length)mkCards(J,false);J.cards.forEach(el=>{el.style.transition='none';el.style.transform='';el.style.transitionDelay='';el.classList.remove('shk','pre');el.classList.add('in','f');el.classList.remove('gxa-turn');setGachaFace(el,true)});void EL.grid.offsetWidth;J.cards.forEach(el=>{el.style.transition=''});
   J.spot=null;EL.plate.classList.remove('on');EL.grid.classList.remove('dim');GX.flash=Math.max(GX.flash,.35);SFX.stop();SFX.reveal(J.best,false);J.tint=J.blv>=5?'prism':J.best.col;toDone(J)}
 function onTap(ev){if(ev.target.closest&&ev.target.closest('button'))return;const J=GX.cur;if(!J)return;
   if(J.ph==='charge'){if(J.speed<3){J.speed=3.2;O.classList.remove('charge')}return}
@@ -40256,7 +40269,7 @@ G.GACHAFX={on:()=>!!GX.cur,skip:skipAll,close:()=>finish(null),_GX:GX,
   for(let t=0;t<o.T;t++){const ev={a:[],b:null,rv:[],fx:null},rage=t>=150?1.4:1,eyes=t>=60&&(t-60)%20<6;if(eyes&&(t-60)%20===0)ev.fx='eyes';if(t===150)ev.fx='nova';const DB=B.def*(eyes?1.5:1);
    for(let i=0;i<H.length;i++){const x=H[i];if(x.dbt>0)x.dbt--;if(x.dn>0){if(--x.dn===0){x.hp=Math.round(x.mx*.6);AX60RES.recover(x);ev.rv.push(i)}continue}x.hp=Math.min(x.mx,x.hp+Math.round(x.mx*.04));AX60RES.gain(x);if(BS)SRS.regen(x);
     if(rr()<.06*(1-ax60F(x,"accuracy"))){ev.a.push([i,0,0]);continue}let cr=rr()<.14;const A=Math.max(1e-9,x.A),hit=(1-x.s)*A*A/(A+DB*(1-x.pp))+x.s*A*A/(A+DB*(1-x.mp));let d=hit*(.8+.4*rr()),sk=0;
-    x.cd-=1;const skCost=x.cd<=0&&x.sk>0&&x.skCost&&AX60RES.can(x,x.skCost)?x.skCost:null;if(!AX60RES.pay(x,skCost)){AX60RES.rest(x);continue}if(skCost){d*=x.sk;x.cd=6;sk=1}d=Math.max(1,Math.round(d));if(BS){const q=SRS.hit(x.fx,d,rr,BS,x.hp<x.mx*.3,false,cr,0,sk?"skill":"normal");d=q.d;if(q.cr)cr=1;x.hp=Math.min(x.mx,x.hp+q.heal)}
+    x.cd-=1;const skCost=x.cd<=0&&x.sk>0&&x.skCost&&AX60RES.can(x,x.skCost)?x.skCost:null;if(!AX60RES.pay(x,skCost)){AX60RES.rest(x);continue}if(skCost){d*=x.sk;x.cd=6;sk=1}d=Math.max(1,Math.round(d));d=Math.max(1,Math.round(d*window.AX60.STYLE.attack(x.h?.cs,sk?'skill':'normal')));if(BS){const q=SRS.hit(x.fx,d,rr,BS,x.hp<x.mx*.3,false,cr,0,sk?"skill":"normal");d=q.d;if(q.cr)cr=1;x.hp=Math.min(x.mx,x.hp+q.heal)}
     x.d+=d;tot+=d;totR+=4*Math.sqrt(x.P)*(.8+.4*rr())*(cr?2.1:1);ev.a.push([i,d,cr||sk?1:0,sk?1:0])}
    if(BS){const dd=SRS.dot(BS);if(dd>0){tot+=dd;const share=dd/Math.max(1,H.length);H.forEach(x=>x.d+=share);ev.a.push([0,dd,0])}}
    const al=[];for(let i=0;i<H.length;i++)if(!H[i].dn)al.push(i);
@@ -50354,7 +50367,7 @@ if(G.PEN&&typeof G.PEN.hero==='function'){
 }
 })();
 </script>
-<script src="i18n.js?v=29200"></script>
+<script src="i18n.js?v=29216"></script>
 <!-- MH_GLOBAL_THEME_START -->
 <script>
 /* ========== Manhwa System Global UI Theme (อิงกรอบแจ้งเตือนหอคอย) ==========
@@ -60945,10 +60958,10 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
 })();
 </script>
 <script src="htalent.js?v=29095"></script>
-<script src="mwave.js?v=29208"></script>
-<script src="gw_combat_core.js?v=29214"></script>
-<script src="gw-choir/renderer.js?v=29208"></script>
-<script src="gwar.js?v=29214"></script>
+<script src="mwave.js?v=29216"></script>
+<script src="gw_combat_core.js?v=29216"></script>
+<script src="gw-choir/renderer.js?v=29216"></script>
+<script src="gwar.js?v=29216"></script>
 <style id="grimoire72-css">
 /* =====================================================================
  *  GRIMOIRE72 · ยูนิฟายธีมทั้งเกม (Obsidian Enamel · Aged Brass · Garnet)
@@ -61722,7 +61735,7 @@ html body.ss59.ui2 #sheet #mix94 .faders94 label:first-child{border-top:0}
 }
 
 </style>
-<link rel="stylesheet" href="ux-29211/ui-redesign.css?v=29215r3">
+<link rel="stylesheet" href="ux-29211/ui-redesign.css?v=29216flip">
 <script src="ux-29211/ui-redesign.js?v=29212"></script>
 <script>
 (function(G){

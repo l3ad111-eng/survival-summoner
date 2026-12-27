@@ -156,7 +156,7 @@ globalThis.ChoirArt=(()=>{
      if(id!==token)return;
      if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined'){fallback();return;}
      try{
-       terrainWorker=new Worker(new URL('terrain-worker.js?v=29208',origin));
+       terrainWorker=new Worker(new URL('terrain-worker.js?v=29216',origin));
        const resetWatchdog=()=>{clearTimeout(watchdog);watchdog=setTimeout(fallback,20000)};resetWatchdog();
        terrainWorker.onmessage=({data:d})=>{
          if(id!==token){d.tile?.close?.();return;}
