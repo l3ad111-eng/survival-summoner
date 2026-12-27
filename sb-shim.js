@@ -28,7 +28,7 @@
 (function(){
   if(window.__MOVING)return;
   var C=window.SB_CFG;if(window.claude||!C||!C.url||!C.key)return;
-  var SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+  var SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
   var IDD='@id.survival-summoner.app',sb=null,me=null,sess=null,off=0,DONE=false,conn=false,LIVE=90000;
   function load(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
   function say(m){try{if(typeof toast==='function')return toast(m)}catch(e){}alert(m)}
@@ -449,7 +449,7 @@
   // ---------- เริ่มระบบ ----------
   var ready=(async function(){try{
     if(!window.supabase||!window.supabase.createClient)await load(SDK);
-    sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{params:{eventsPerSecond:20}}});
+    sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{vsn:'1.0.0',params:{eventsPerSecond:20}}});
     window.SB=sb;
     var g=await sb.auth.getSession();sess=g.data&&g.data.session||null;if(g&&g.error&&!sess)throw g.error;bootU=sess&&sess.user&&sess.user.id||null;
     sb.auth.onAuthStateChange(function(ev,s){sess=s||null;try{if(s&&s.access_token)sb.realtime.setAuth(s.access_token)}catch(e){}
