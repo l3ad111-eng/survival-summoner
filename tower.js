@@ -1732,7 +1732,12 @@ const TK={
    if(t.w.dead){t.ok=1;R.xt=[];return}if(nr.length){t.p+=dt;FXq(t).n=Math.min(t.T,Math.floor(t.p));const a=nr[0];if(a){a.sw=Math.max(a.sw,.4)}}
    if(R.t>=t.ns){t.ns=R.t+t.iv;const [k,c]=pick(t.sp),r=pick(t.from);for(let i=0;i<c;i++){const m=fxMob(k,r[0]+rnd(-30,30),r[1]+rnd(-20,20));m.path=[[m.x,m.y],[t.x,t.y]];m.ch=0;R.mobs.push(m)}}
    if(t.p>=t.T){t.ok=1;R.xt=[];FXq(t).n=t.T;t.fin&&t.fin(t)}}},
- carry:{todo:t=>t.pts.filter(p=>p.n>0),
+ carry:{todo:t=>t.pts.filter(p=>p.n>0).map(p=>{
+  // A carry point blocked by a dormant guard cannot be collected. Route the party to
+  // that same guard first, otherwise it may wait outside the guard's aggro radius.
+  // Leave the original guard radius, pickup eligibility, combat, and counts unchanged.
+  let guard=null,near=150;for(const m of R.mobs){if(m.dead||!m.gd||m.ch)continue;const d=dist(m,p);if(d<near){near=d;guard=m}}return guard||p;
+ }),
   step(t,dt,al,live){R.cat2=(R.cat2||0)-dt;if(R.cat2>0)return;R.cat2=.8;for(const p of t.pts){if(p.tk&&(p.tk.dead||!p.tk.carry||p.tk.carry.c!==p))p.tk=0;if(p.n<=0||p.tk)continue;if(live.some(m=>m.gd&&!m.ch&&dist(m,p)<150))continue;const fr=al.filter(a=>!a.hide&&!a.carry&&dist(a,p)<170),c=(fr.filter(a=>!a.lead).sort((x,y)=>dist(x,p)-dist(y,p))[0]||fr.sort((x,y)=>dist(x,p)-dist(y,p))[0]);if(c){c.carry={c:p,go:0,t};p.tk=c;bub(c.h,'ข้าแบกเอง',1.6)}}}},
 };
 TK.obj=TK.kill;
