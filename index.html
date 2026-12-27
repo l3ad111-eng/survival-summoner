@@ -179,7 +179,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.20"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29220")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.21"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29221")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -17612,7 +17612,12 @@ G.RAID_CLAIM20={hasReceipt:k=>raidHas(S,k),async claim(x,c,rk,rw,hid,win){
  const state=S,uid=ACC.uid,ses=ACC.ses,db=x.db,key=c.rid;
  const valid=()=>state===S&&uid===ACC.uid&&uid===NET.uid&&ses===ACC.ses&&db===NET.db&&scr==='game'&&!ACC.blocked&&!G.__SES_KICKED;
  let deadline=Date.now()+10000;while(ACC.busy&&valid()&&Date.now()<deadline)await new Promise(r=>setTimeout(r,80));if(!valid()||ACC.busy||ACC.gwClaimLock)return{kind:'retry'};
- try{if(!await up(true)||!valid()||ACC.busy||ACC.gwClaimLock)return{kind:'retry'}}catch(e){return{kind:'retry'}}
+ // up() returns false if ordinary gameplay dirties the local state while an acknowledged upload is in flight.
+ // Proof of upload is the advanced local timestamp and the exact acknowledged CLD.t, not the dirty flag.
+ // Keep local changes; later reconcile merges the receipt rather than replacing S.
+ const priorCt=Number(S.ct)||0;try{const cleanAck=await up(true);if(!valid()||ACC.busy||ACC.gwClaimLock)return{kind:'retry',error:'raid-save-context'};
+  const ackCt=Number(S.ct);if(!cleanAck&&!(Number.isSafeInteger(ackCt)&&ackCt>priorCt&&Number(CLD.t)===ackCt))return{kind:'retry',error:'raid-save-unacknowledged'};
+ }catch(e){return{kind:'retry',error:'raid-save-upload'}}
  const base=Number(S.ct);if(!Number.isSafeInteger(base)||base<=0)return{kind:'retry'};
  const lock={uid,ses,key};ACC.gwClaimLock=lock;
  const marker=db.doc('raid_p/'+key+'/got/'+uid),participant=db.doc('raid_p/'+key+'/p/'+uid),ref=db.doc('data/users/'+uid+'/save');
@@ -17655,7 +17660,8 @@ G.RAID_CLAIM20={hasReceipt:k=>raidHas(S,k),async claim(x,c,rk,rw,hid,win){
 // Existing game ranking/reward formulas are reused; no writes without participant
 // eligibility, no paid or forfeited markers touched, no reads of unrelated saves.
 (function(G){
- const RIDS=Object.freeze(['a1798380000000','a1798380600000','a1798381200000']);
+ // 2.92.21: pause retrospective auto-grant until separately mailed compensation is reconciled.
+ const RIDS=Object.freeze([]);
  const checked=new Set(),tries=new Map();let busy=false,notBefore=0;
  const now=()=>typeof G.__SB_NOW==='function'?G.__SB_NOW():Date.now();
  const valid=x=>x.state===S&&x.uid===NET.uid&&x.uid===ACC.uid&&x.db===NET.db&&scr==='game'&&ACC.full&&!ACC.blocked&&!G.__SES_KICKED;
