@@ -29,6 +29,16 @@
   const path=BASE+set+'/'+g.pages[f[0]],im=loadImage(path);if(!im)return null;
   return {im,rect:f.slice(1,5),xy:f.slice(5),id:set+'/'+group+'/'+key};
  }
+ // True direction-specific head art: each atlas contains separately projected/painted
+ // S, SE, E, NE, N, NW, W, SW views. Unlike the old atlas, rear views have their own
+ // rear material and clasps; frontal jewels no longer face the viewer from behind.
+ function headFrame(set,sourceDir){
+  const i=['S','SE','E','NE','N','NW','W','SW'].indexOf(sourceDir);
+  if(i<0||!validSet(set))return null;
+  const im=loadImage(BASE+'head-fit-29215/'+set+'.webp?v=29215');
+  if(!im||im.naturalWidth!==320||im.naturalHeight!==160)return null;
+  return {im,rect:[(i%4)*80,Math.floor(i/4)*80,80,80],xy:[64,38],id:set+'/head-fit-29215/'+sourceDir};
+ }
  function cachedSprite(f,cachekey,transform){
   const key=f.id+'|'+cachekey;let e=crops.get(key);if(e){crops.delete(key);crops.set(key,e);return e.sp}
   const [sx,sy,w,h]=f.rect, [a,b,c,d,tx,ty]=transform;
@@ -170,7 +180,19 @@
   // atlas originally placed several physical wings away from the shoulder. The shift is constant
   // for every animation phase; floating magic circles/orbs remain exactly as authored.
   const registration=rg.registration||{}, neck=V.pv?.neck;
-  if(eq.head){const f=frame(eq.head.setId,'head',sd),target=V.an?.head_center||[56,56],sp=reanchor(f,registration.head||[104,82],target,null,null,left);if(sp)out.acc=[sp]}
+  if(eq.head){
+   const set=eq.head.setId,f=headFrame(set,sd),center=V.an?.head_center||[56,56];
+   // The native front diagonal redraws the face toward +x; its rear counterpart folds
+   // the nape toward -x. This is the native bone's neutral space before final mirror.
+   const target=[center[0]+(dr==='SE'?1:dr==='NE'?-1:0),center[1]];
+   const sp=reanchor(f,registration.head||[104,82],target,null,null,left);
+   if(sp){
+    out.acc=[sp];
+    // The closed Soul Reaper hood is actual cloth covering the scalp. In contrast to
+    // open diadems, no native hair or spring segment should protrude through it.
+    if(set==='18-Soul-Reaper'){out.hp={B:[],M:[],F:[]};out.hair_front=null;out.hair_mid=null;out.hair_back=null;}
+   }
+  }
   if(eq.back&&neck){
    const set=eq.back.setId,f=frame(set,'back',sd+'/'+fr)||frame(set,'back',sd+'/static');
    const sp=fittedBack(f,V,{...fas,sourceDir:sd,left},set);if(sp){

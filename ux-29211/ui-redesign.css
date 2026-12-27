@@ -410,3 +410,146 @@ html body #sheet>.card.card{margin:0;max-width:560px;padding-bottom:calc(18px + 
 @media(min-width:1100px){html body #sheet>.card.card{max-width:680px}}
 html body #dm.hdv>.card{margin:0}
 /* Existing #dm full-height / wide rules and modal overflow are untouched. */
+
+/* 2.92.15 · Native portrait cards, no viewport-height clamp.
+   Restore narrow card silhouettes; scroll the board instead of shrinking faces. */
+html body #gxaO .gxa-grid:not(:empty){
+ width:min(690px,calc(100% - 20px))!important;max-width:none!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:auto!important;
+ align-items:stretch;align-content:start;gap:8px!important;padding:8px 6px 12px;
+}
+html body #gxaO .gxa-grid:not(.dim):not(:empty):after{display:none!important}
+@media(max-width:680px){html body #gxaO .gxa-grid:not(:empty){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:350px){html body #gxaO .gxa-grid:not(:empty){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-height:440px) and (min-aspect-ratio:6/5){html body #gxaO .gxa-grid:not(:empty){grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+html body #gxaO .gxa-grid .gxa-cd,
+html body.ui2.ss59 #gxaO .gxa-grid:not(.few) .gxa-cd{
+ display:grid;grid-template-columns:minmax(0,1fr);aspect-ratio:auto!important;
+ height:auto!important;min-height:clamp(185px,52vw,245px)!important;max-height:none!important;min-width:0;align-self:stretch;
+}
+html body #gxaO .gxa-grid .gxa-in{
+ height:auto!important;min-height:0;grid-template-rows:auto;
+}
+html body #gxaO .gxa-grid :is(.gxa-bk,.gxa-fc){
+ height:auto!important;min-height:0;align-self:stretch;border-radius:5px;
+}
+html body #gxaO .gxa-grid .gxa-fc{
+ padding:6px 5px 7px;gap:4px;justify-content:flex-start;overflow:hidden;
+}
+html body #gxaO .gxa-grid .gxa-fc>*{flex-shrink:0!important;min-width:0;max-width:100%}
+html body #gxaO .gxa-grid .gxa-meta{gap:2px;align-items:flex-start}
+html body #gxaO .gxa-grid .gxa-g{font-size:clamp(10px,3vw,13px)!important;letter-spacing:0;overflow-wrap:anywhere}
+html body #gxaO .gxa-grid .gxa-pos{font-size:9px!important;line-height:1.4}
+html body #gxaO .gxa-grid .gxa-pic{
+ flex:0 0 auto!important;height:clamp(94px,24vw,124px)!important;
+ min-height:0;align-items:center;justify-content:center;
+}
+html body #gxaO .gxa-grid .gxa-pic :is(img,canvas){max-height:100%;max-width:100%;object-fit:contain}
+html body #gxaO .gxa-grid .gxa-fc b{
+ display:block;font-size:12px!important;line-height:1.35!important;word-break:normal;overflow-wrap:anywhere;
+}
+html body #gxaO .gxa-grid .gxa-preview{
+ border-top:1px solid color-mix(in srgb,var(--c) 28%,transparent);
+ padding-top:4px;gap:3px;
+}
+html body #gxaO .gxa-grid .gxa-fc small{
+ font-size:11px!important;line-height:1.35!important;font-weight:500;white-space:normal!important;
+ word-break:normal;overflow-wrap:anywhere;
+}
+html body #gxaO .gxa-grid .gxa-fc .ht-gacha{
+ flex:0 0 auto!important;display:flex;flex-wrap:wrap;justify-content:center;
+ width:auto;min-height:18px;max-width:100%;box-sizing:border-box;
+ padding:2px 3px;margin:1px auto;gap:2px;font-size:9px!important;line-height:1.3;
+ white-space:normal!important;overflow:visible;
+}
+html body #gxaO .gxa-grid .gxa-fc .ht-gacha .ht-tx{white-space:normal;overflow-wrap:anywhere;min-width:0}
+html body #gxaO .gxa-grid .gxa-more{font-size:10px!important;line-height:1.4;margin-top:auto;padding-top:4px}
+html body.rite59 #gxaO .gxa-plate .gxa-sub{
+ max-height:none!important;overflow:visible!important;
+}
+html body.rite59 #gxaO:has(.gxa-grid.dim) .gxa-plate{top:var(--gxa-head,64px)!important}
+@media(max-height:440px) and (min-aspect-ratio:6/5){
+ html body #gxaO .gxa-grid .gxa-pic{height:78px!important}
+}
+
+html body #gxaO .gxa-grid .gxa-hero-preview{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 2px}
+html body #gxaO .gxa-grid .gxa-hero-preview small{font-size:10px!important;color:#eadfc9!important}
+html body #gxaO .gxa-grid .gxa-hero-preview small:nth-child(n+6){grid-column:1/-1;color:#ffd88a!important}
+/* Front face must stay in normal document flow; back overlays it for the native 3-D flip. */
+html body #gxaO .gxa-grid .gxa-cd,
+html body.ui2.ss59 #gxaO .gxa-grid:not(.few) .gxa-cd{
+ display:flex!important;align-items:stretch;min-height:0!important;aspect-ratio:auto!important;
+}
+html body #gxaO .gxa-grid .gxa-in{
+ display:flex!important;flex:1 1 auto;flex-direction:column;position:relative;height:auto!important;
+}
+html body #gxaO .gxa-grid .gxa-bk{
+ position:absolute!important;inset:0!important;height:auto!important;width:auto;
+}
+html body #gxaO .gxa-grid .gxa-fc{
+ position:relative!important;inset:auto!important;flex:1 0 auto;min-height:clamp(185px,52vw,245px)!important;
+}
+html body #gxaO .gxa-grid:not(:empty){grid-auto-rows:max-content!important}
+html body #gxaO .gxa-grid .gxa-cd,
+html body.ui2.ss59 #gxaO .gxa-grid:not(.few) .gxa-cd{min-height:var(--gxa-card-h,215px)!important}
+
+/* 2.92.15 R2 · Cabinet-specific engraved card backs + grade heraldry.
+   Only the native card surfaces; no new animation loop or result logic. */
+#gxaO[data-cabinet="hero"]{--sigil:url("assets/gacha-cardbacks/hero.svg");--card-ink:#15223b;--card-accent:#7b91ce;--card-metal:#d8ae69}
+#gxaO[data-cabinet="w"]{--sigil:url("assets/gacha-cardbacks/w.svg");--card-ink:#331722;--card-accent:#b75b49;--card-metal:#e2ad74}
+#gxaO[data-cabinet="a"]{--sigil:url("assets/gacha-cardbacks/a.svg");--card-ink:#18273b;--card-accent:#739bbf;--card-metal:#c2c3ba}
+#gxaO[data-cabinet="c"]{--sigil:url("assets/gacha-cardbacks/c.svg");--card-ink:#2d193d;--card-accent:#9b65c7;--card-metal:#d8ad75}
+#gxaO[data-cabinet="pet"]{--sigil:url("assets/gacha-cardbacks/pet.svg");--card-ink:#132c26;--card-accent:#6fac71;--card-metal:#c3aa6a}
+#gxaO[data-cabinet="rune"]{--sigil:url("assets/gacha-cardbacks/rune.svg");--card-ink:#251938;--card-accent:#8765cc;--card-metal:#bfa3e5}
+#gxaO[data-cabinet="aura"]{--sigil:url("assets/gacha-cardbacks/aura.svg");--card-ink:#0e2937;--card-accent:#4fbba9;--card-metal:#a9ded0}
+html body #gxaO[data-cabinet] .gxa-grid .gxa-bk{
+ border:2px solid var(--card-metal,#c8955a);
+ border-radius:5px;
+ background:
+  radial-gradient(ellipse at 50% 49%,color-mix(in srgb,var(--card-accent,#9863be) 30%,transparent),transparent 60%),
+  repeating-linear-gradient(45deg,transparent 0 8px,#d9b16b0c 8px 9px,transparent 9px 16px),
+  repeating-linear-gradient(-45deg,transparent 0 8px,#d9b16b0c 8px 9px,transparent 9px 16px),
+  linear-gradient(160deg,var(--card-ink,#281c3c),#0b0711 95%)!important;
+ box-shadow:inset 0 0 0 1px #120c17,inset 0 0 0 3px color-mix(in srgb,var(--card-metal,#c8955a) 45%,#120c17),inset 0 0 20px #08060ce6,0 2px 6px #0008;
+}
+html body #gxaO[data-cabinet] .gxa-grid .gxa-bk svg{display:none!important}
+html body #gxaO[data-cabinet] .gxa-grid .gxa-bk::before{
+ content:"";position:absolute;inset:2px;background:url("assets/gacha-cardbacks/frame.svg") center/100% 100% no-repeat;
+ pointer-events:none;z-index:2;
+}
+html body #gxaO[data-cabinet] .gxa-grid .gxa-bk::after{
+ content:"";position:absolute;left:50%;top:49%;width:73%;max-width:108px;aspect-ratio:1;transform:translate(-50%,-50%);
+ background:var(--sigil,url("assets/gacha-cardbacks/hero.svg")) center/100% 100% no-repeat;
+ filter:drop-shadow(0 0 5px color-mix(in srgb,var(--card-accent,#9863be) 45%,transparent)) drop-shadow(0 2px 3px #000);
+ image-rendering:pixelated;pointer-events:none;z-index:1;
+}
+/* Inset grade frame with pixel-cut corners. Geometry stays independent of content height. */
+html body #gxaO .gxa-grid .gxa-fc{
+ border:1.5px solid color-mix(in srgb,var(--c) 89%,#d3b07a)!important;
+ padding:9px 7px 10px!important;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--c) 13%,#1c1425),#100b18 62%,#100b16 100%)!important;
+ box-shadow:inset 0 0 0 1px #100c17,inset 0 0 0 2px color-mix(in srgb,var(--c) 35%,#211625),0 2px 5px #0007;
+}
+html body #gxaO .gxa-grid .gxa-fc .gxa-rim{
+ position:absolute!important;inset:1px;display:block;width:auto;height:auto;z-index:3;pointer-events:none;
+ background:linear-gradient(155deg,color-mix(in srgb,var(--c) 68%,#f7e0b7),var(--c) 70%,#cba56d);
+ -webkit-mask:url("assets/gacha-cardbacks/front.svg") center/100% 100% no-repeat;
+ mask:url("assets/gacha-cardbacks/front.svg") center/100% 100% no-repeat;
+}
+html body #gxaO .gxa-grid .gxa-cd:is(.t3,.t4,.t5) .gxa-fc{
+ box-shadow:inset 0 0 0 1px #291526,inset 0 0 0 2px color-mix(in srgb,var(--c) 55%,#b98d51),0 0 8px color-mix(in srgb,var(--c) 26%,transparent);
+}
+html body #gxaO .gxa-grid .gxa-cd:is(.t3,.t4,.t5) .gxa-rim{
+ background:linear-gradient(155deg,#ffe2a1,var(--c) 31%,#ffe1a5 72%,var(--c));
+}
+/* Still uses the native flip/rarity burst. A short moving reflection runs only during the actual flip.
+   Reduced-motion disables decorative motion, preserving existing accessibility behavior. */
+html body #gxaO .gxa-grid .gxa-cd.f .gxa-fc:after{animation:gxaFrameShine .58s .16s both!important}
+@keyframes gxaFrameShine{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){html body #gxaO .gxa-grid .gxa-cd.f .gxa-fc:after{animation:none!important;display:none!important}}
+html body.calm59 #gxaO .gxa-grid .gxa-cd.f .gxa-fc:after{animation:none!important;display:none!important}
+/* Rarity is hinted only at the original pre-reveal/shake moment, not while cards are dealt. */
+html body #gxaO[data-cabinet] .gxa-grid .gxa-cd:is(.pre,.shk) .gxa-bk{
+ border-color:var(--c)!important;
+ box-shadow:inset 0 0 0 2px #160b1b,inset 0 0 0 4px color-mix(in srgb,var(--c) 60%,#2d1a26),inset 0 0 18px color-mix(in srgb,var(--c) 35%,transparent),0 0 11px color-mix(in srgb,var(--c) 65%,transparent);
+}

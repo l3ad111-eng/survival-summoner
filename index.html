@@ -179,7 +179,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.14"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29214")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.15"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29215")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -39739,6 +39739,12 @@ function resultLayout(){if(!O||!EL||!O.classList.contains('vis'))return;
  O.style.setProperty('--gxa-head',head+'px');
  O.style.setProperty('--gxa-grid-top',top+'px');
  O.style.setProperty('--gxa-grid-bottom',Math.max(12,bottom)+'px');
+ // Measure real front content at the current card width, not an arbitrary fraction of viewport height.
+ const cards=[...EL.grid.querySelectorAll('.gxa-cd')];
+ cards.forEach(c=>c.style.removeProperty('--gxa-card-h'));
+ const heights=cards.map(c=>{const f=c.querySelector('.gxa-fc');return f?Math.ceil(Math.max(f.scrollHeight+2,f.offsetHeight,200)):200});
+ cards.forEach((c,i)=>c.style.setProperty('--gxa-card-h',heights[i]+'px'));
+
 }
 function size(){if(!O)return;W=Math.max(1,O.clientWidth||G.innerWidth);H=Math.max(1,O.clientHeight||G.innerHeight);DPR=LITE||GX.dpr===1?1:Math.min(2,G.devicePixelRatio||1);const w=Math.round(W*DPR),h=Math.round(H*DPR);if(CV.width!==w||CV.height!==h){CV.width=w;CV.height=h}
   BGC={};BGN=0;
@@ -39752,7 +39758,7 @@ function start(J){build();clearTimeout(GX.hideT);GX.cur=J;
   J.Dc=(RM?.8:1.35)+.3*J.blv;J.steps=[TEASE[0]];for(let i=1;i<=Math.min(4,J.blv-1);i++)J.steps.push(TEASE[i]);
   J.stepT=J.steps.map((_,i)=>i?lerp(.36,.88,J.steps.length>2?(i-1)/(J.steps.length-2):0)*J.Dc:0);J.tint=J.steps[0];prep(J);
   if(window.SS59?.seal)O.style.setProperty('--back59','url('+SS59.seal(J.type)+')');
-O.classList.add('vis','charge');O.classList.remove('done');EL.ttl.textContent=J.title||'';EL.cap.textContent='';EL.grid.innerHTML='';EL.grid.className='gxa-grid';EL.grid.scrollTop=0;EL.plate.classList.remove('on');EL.plate.scrollTop=0;EL.back.hidden=true;EL.btn.classList.remove('on');EL.btn.innerHTML='';
+O.dataset.cabinet=J.type;O.classList.add('vis','charge');O.classList.remove('done');EL.ttl.textContent=J.title||'';EL.cap.textContent='';EL.grid.innerHTML='';EL.grid.className='gxa-grid';EL.grid.scrollTop=0;EL.plate.classList.remove('on');EL.plate.scrollTop=0;EL.back.hidden=true;EL.btn.classList.remove('on');EL.btn.innerHTML='';
   document.body.classList.add('gxa-on');try{smOn=true}catch(e){}
   GX.P.length=0;GX.IN.length=0;GX.RG.length=0;GX.BL.length=0;GX.flash=0;GX.shk=0;size();
   requestAnimationFrame(()=>{if(GX.cur===J)O.classList.add('on')});
@@ -39774,9 +39780,9 @@ function toBurst(J){J.ph='burst';J.t=0;O.classList.remove('charge');const X=W/2,
   SFX.burst(J)}
 function toDeal(J){J.ph='deal';J.t=0;mkCards(J,true);SFX.deal(J.list.length);J.dealDur=.6+J.list.length*.045}
 function mkCards(J,anim){const n=J.list.length,g=EL.grid;g.style.setProperty('--n',Math.min(5,n));g.classList.toggle('few',n<=5);if(n<=5)g.style.setProperty('--fw',(n*128)+'px');
-  g.innerHTML=J.list.map((e,i)=>{const vals=(e.sub||[]).filter(Boolean),preview=['w','a','c'].includes(e.kind)?vals:vals.slice(0,2);return `<div class="gxa-cd t${e.lv}" data-i="${i}" style="--c:${e.col}"><div class="gxa-in"><div class="gxa-bk">${EMB}</div><div class="gxa-fc"><div class="gxa-meta"><span class="gxa-g">${esc(e.gn||'')}</span><span class="gxa-pos">${i+1}/${n}</span></div><div class="gxa-pic"></div><b>${esc(e.nm)}</b>${e.ht?(window.HTAL&&HTAL.badge&&e.o?HTAL.badge(e.o,{gacha:1,noClick:1}):`<span class="gxa-ht">ฮีโร่พรสวรรค์${e.ht>1?' ×'+e.ht:''}</span>`):''}<div class="gxa-preview">${preview.map(v=>`<small>${esc(v)}</small>`).join('')}</div><span class="gxa-more">แตะดูทั้งหมด ›</span></div></div></div>`}).join('');
+  g.innerHTML=J.list.map((e,i)=>{const vals=(e.sub||[]).filter(Boolean),preview=e.kind==='hero'?vals.slice(0,2):vals;return `<div class="gxa-cd t${e.lv}" data-i="${i}" style="--c:${e.col}"><div class="gxa-in"><div class="gxa-bk">${EMB}</div><div class="gxa-fc"><span class="gxa-rim" aria-hidden="true"></span><div class="gxa-meta"><span class="gxa-g">${esc(e.gn||'')}</span><span class="gxa-pos">${i+1}/${n}</span></div><div class="gxa-pic"></div><b>${esc(e.nm)}</b>${e.ht?(window.HTAL&&HTAL.badge&&e.o?HTAL.badge(e.o,{gacha:1,noClick:1}):`<span class="gxa-ht">ฮีโร่พรสวรรค์${e.ht>1?' ×'+e.ht:''}</span>`):''}<div class="gxa-preview${e.kind==='hero'?' gxa-hero-preview':''}">${preview.flatMap(v=>String(v).split(/\s+·\s+/)).map(v=>`<small>${esc(v)}</small>`).join('')}</div><span class="gxa-more">แตะดูทั้งหมด ›</span></div></div></div>`}).join('');
   g.scrollTop=0;resultLayout();
-  J.cards=[...g.children];J.cards.forEach((el,i)=>{try{el.querySelector('.gxa-pic').appendChild(portrait(J.list[i]))}catch(e){}});
+  J.cards=[...g.children];J.cards.forEach((el,i)=>{try{el.querySelector('.gxa-pic').appendChild(portrait(J.list[i]))}catch(e){}});resultLayout();if(document.fonts?.ready)document.fonts.ready.then(()=>{if(GX.cur===J)resultLayout()});
   if(!anim){J.cards.forEach(el=>el.classList.add('in'));return}
   const X=W/2,Y=H*.52;J.cards.forEach(el=>{el.style.transition='none';el.style.transform='scale(.78)'});
   void g.offsetWidth;
@@ -61716,7 +61722,7 @@ html body.ss59.ui2 #sheet #mix94 .faders94 label:first-child{border-top:0}
 }
 
 </style>
-<link rel="stylesheet" href="ux-29211/ui-redesign.css?v=29212">
+<link rel="stylesheet" href="ux-29211/ui-redesign.css?v=29215r3">
 <script src="ux-29211/ui-redesign.js?v=29212"></script>
 <script>
 (function(G){
@@ -62499,5 +62505,5 @@ mountCSS();
 <script src="fashion.js?v=29214"></script>
 <link rel="stylesheet" href="shop.css?v=29213">
 <script src="shop.js?v=29213"></script>
-<script src="fashion-render.js?v=29214"></script>
+<script src="fashion-render.js?v=29215head"></script>
 </body></html>
