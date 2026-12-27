@@ -39,14 +39,15 @@
   ctx.setTransform(a,b,c,d,tx-x,ty-y);ctx.drawImage(f.im,sx,sy,w,h,0,0,w,h);
   const sp={c:cv,x,y,w:W,h:H};e={sp,ready:true,bytes:W*H*4};crops.set(key,e);cropBytes+=e.bytes;cropBytes=evict(crops,MAX_CROP_BYTES,cropBytes);return sp;
  }
- function staticSprite(f,dx,dy){if(!f)return null;return cachedSprite(f,'pos:'+dx+','+dy,[1,0,0,1,f.xy[0]+dx,f.xy[1]+dy])}
  // Map the neutral supplied sprite's joint onto the native rig joint; the native bone applies its motion.
- function reanchor(f,source,target,sv,tv){
+ function reanchor(f,source,target,sv,tv,mirror=false){
   if(!f||!source||!target)return null;
+  const sign=mirror?-1:1;
   let c=1,s=0,k=1;
+  if(sv&&mirror)sv=[-sv[0],sv[1]];
   if(sv&&tv){const ls=Math.hypot(...sv),lt=Math.hypot(...tv);if(ls>0.1&&lt>0.1){const a=Math.atan2(tv[1],tv[0])-Math.atan2(sv[1],sv[0]);c=Math.cos(a);s=Math.sin(a);k=clamp(lt/ls,.55,1.65);}}
   const x=f.xy[0]-source[0],y=f.xy[1]-source[1];
-  return cachedSprite(f,'joint:'+JSON.stringify([source,target,sv,tv]),[c*k,s*k,-s*k,c*k,target[0]+k*(c*x-s*y),target[1]+k*(s*x+c*y)]);
+  return cachedSprite(f,'joint:'+JSON.stringify([source,target,sv,tv,sign]),[c*k*sign,s*k*sign,-s*k,c*k,target[0]+k*(c*x*sign-s*y),target[1]+k*(s*x*sign+c*y)]);
  }
  function difference(a,b){return a&&b?[a[0]-b[0],a[1]-b[1]]:null}
  const partMap={thigh:['leg_upper_','hip','knee'],boot:['shin_','knee','ankle'],shoe:['foot_','ankle',null],sleeve:['arm_upper_','shoulder','elbow'],cuff:['arm_lower_','elbow','hand']};
@@ -61,25 +62,101 @@
  }
  function prepare(h,sp,v,dd,now){
   if(!sp?.art||h?._npc||h?.look?.dgn||h?.look?.kid||h?.kid||h?.child||h?.isChild)return null;
-  const eq=visual(h);if(!eq)return null;const rg=getRig();const dr=dir(v),fit=sp.sx+'_'+sp.bd,fr=reduced()?0:Math.floor(now/125)%8;
-  const o={eq,rg,dr,fit,fr,dd,now,key:Object.values(eq).map(x=>x.id).join(';')+'|'+fr+'|'+generation};
+  const eq=visual(h);if(!eq)return null;const rg=getRig();const dr=dir(v),left=dd<0&&['E','SE','NE'].includes(dr),sourceDir=left?({E:'W',SE:'SW',NE:'NW'})[dr]:dr,fit=sp.sx+'_'+sp.bd,fr=reduced()?0:Math.floor(now/125)%8;
+  const o={eq,rg,dr,sourceDir,left,fit,fr,dd,now,key:Object.values(eq).map(x=>x.id).join(';')+'|'+sourceDir+'|'+fr+'|'+generation};
   for(const it of Object.values(eq))metadata(it.setId);
   return o;
  }
+ // Read actual root geometry from the authored 208x214 WebP sheets.  The first five
+ // entries are S,SE,E,NE,N; the final three are independently checked NW,W,SW.
+ // These are source pixels, not arbitrary world offsets.  Animated frames use a fixed
+ // root shared by their eight phases, preserving the artist's motion without jitter.
+ const BACK_DIRS=['S','SE','E','NE','N','NW','W','SW'];
+ const BACK_ROOTS=Object.freeze({
+  '01-Celestial-Emperor':{kind:'cloth',p:[[104,101],[100,101],[91,101],[100,101],[104,101],[108,101],[117,101],[108,101]]},
+  '02-Abyssal-Monarch':{kind:'wing',p:[[104,105],[104,105],[80,105],[104,105],[104,105],[104,105],[128,105],[104,105]]},
+  '03-Crimson-Blood-Moon':{kind:'float'},
+  '04-Frostborne-Sovereign':{kind:'mantle',p:[[104,94],[99,94],[85,94],[99,94],[104,94],[109,94],[123.5,94],[109,94]]},
+  '05-Solar-Phoenix':{kind:'wing',p:[[104,105],[104,105],[81,103],[104,105],[104,105],[104,105],[127,103],[104,105]]},
+  '06-Lunar-Eclipse':{kind:'float'},
+  '07-Ancient-Dragon':{kind:'wing',p:[[104,106],[104,106],[82,103],[104,106],[104,106],[104,106],[126,103],[104,106]]},
+  '08-Verdant-Fae':{kind:'wing',p:[[104,106],[104,106],[80,106],[104,106],[104,106],[104,106],[128,106],[104,106]]},
+  '09-Arcane-Chronomancer':{kind:'float'},
+  '10-Fallen-Cathedral':{kind:'flank',p:[[104,106],[104,106],[79,104],[104,106],[104,106],[104,106],[129,104],[104,106]]},
+  '11-Void-Astral':{kind:'float'},
+  '12-Thunderstorm':{kind:'float'},
+  '13-Desert-Seraph':{kind:'wing',p:[[104,105],[104,105],[80,103],[104,105],[104,105],[104,105],[128,103],[104,105]]},
+  '14-Deep-Sea-Leviathan':{kind:'float'},
+  '15-Imperial-Kitsune':{kind:'tail',p:[[104,128],[99,128],[84,128],[99,128],[104,128],[109,128],[124,128],[109,128]]},
+  '16-Obsidian-Forge':{kind:'pack',p:[[104,106],[104,105],[79,106],[104,105],[104,106],[104,105],[129,106],[104,105]]},
+  '17-Crystal-Oracle':{kind:'flank',p:[[104,106],[106,106],[78,104],[106,106],[104,106],[102,106],[130,104],[102,106]]},
+  '18-Soul-Reaper':{kind:'cloth',p:[[104,102],[100,102],[92,102],[100,102],[104,102],[108,102],[116,102],[108,102]]},
+  '19-Royal-Automaton':{kind:'float'},
+  '20-Dreamweaver':{kind:'wing',p:[[104,106],[104,106],[80,102],[104,106],[104,106],[104,106],[128,102],[104,106]]}
+ });
+ // Native front shoulder spacing was measured directly for all six V2H fits;
+ // profiles collapse both shoulders in screen space, so use the same fit's front width.
+ const FIT_WIDTH={m_slim:24.4,m_normal:26.8,m_broad:30.8,f_slim:22.2,f_normal:24.4,f_broad:25.4};
+ function fittedBack(f,V,fas,set){
+  const {dr,sourceDir,fit,left,rg}=fas,pv=V.pv,neck=pv.neck,reg=rg.registration||{};
+  if(!f||!neck)return null;
+  const model=BACK_ROOTS[set];if(!model)return null;
+  const kind=model.kind, profile=dr==='E', diagonal=dr==='SE'||dr==='NE';
+  const source=model.p?.[BACK_DIRS.indexOf(sourceDir)]||reg.back||[104,106],sign=left?-1:1;
+  let tx=neck[0],ty=neck[1]+13,sx=1,sy=1;
+  if(kind==='mantle'){
+   tx-=profile?5:diagonal?1:0;ty=neck[1];
+   sx=profile?(fit.endsWith('_slim')?.90:fit.endsWith('_broad')?1.13:1):clamp((FIT_WIDTH[fit]||26.8)/26.8,.82,1.20);
+   sy=clamp((V.an.foot_baseline-5-neck[1])/78,.82,1.20);
+  }else if(kind==='cloth'){
+   tx-=profile?4:diagonal?1:0;ty=neck[1]+6;
+   sx=profile?1:clamp((FIT_WIDTH[fit]||26.8)/26.8,.90,1.12);
+   sy=1;
+  }else if(kind==='wing'||kind==='pack'||kind==='flank'){
+   tx-=profile?2:diagonal?1:0;
+   // Physically paired wings/pack roots track the wearer width. Open flanking
+   // props retain a centre gap on front/rear views and never become glued armour.
+   sx=profile?1:clamp((FIT_WIDTH[fit]||26.8)/26.8,.90,1.12);
+  }else if(kind==='tail'){
+   const hL=pv.hip_L,hR=pv.hip_R;
+   tx=(hL[0]+hR[0])/2-(profile?3:0);ty=(hL[1]+hR[1])/2;
+   sx=profile?1:clamp((FIT_WIDTH[fit]||26.8)/26.8,.94,1.08);
+  }
+  return cachedSprite(f,'back-fit:'+JSON.stringify([kind,sign,sx,sy,tx,ty,source]),[sign*sx,0,0,sy,tx+(f.xy[0]-source[0])*sign*sx,ty+(f.xy[1]-source[1])*sy]);
+ }
+ // The source has an open two-sided white fur collar on the cape. Put only that
+ // collar in front of the chest on front/side views; the blue fabric stays behind.
+ // Without this separation the collar is hidden behind the armour of mixed sets.
+ function winterCollar(sp){
+  if(!sp)return null;const h=Math.min(sp.h,Math.ceil(sp.h*.36)),w=sp.w;
+  const k='winter-collar:'+sp.x+','+sp.y+':'+w+','+h+':'+(sp._winterKey||'');
+  // The crop is derived from the immutable source frame; never mutate the cached cape.
+  let e=crops.get(k);if(e){crops.delete(k);crops.set(k,e);return e.sp}
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.drawImage(sp.c,0,0);
+  const im=g.getImageData(0,0,w,h),p=im.data,mask=new Uint8Array(w*h);
+  for(let i=0;i<mask.length;i++){const a=i*4,r=p[a],gg=p[a+1],b=p[a+2];if(p[a+3]>0&&r>=122&&b-r<=45&&gg-r<=45)mask[i]=1}
+  for(let i=0;i<mask.length;i++){if(mask[i])continue;const x=i%w,y=(i/w)|0,a=i*4;
+    // Retain the immediate outline only, not the dark blue cloth.
+    const adjacent=(x>0&&mask[i-1])||(x+1<w&&mask[i+1])||(y>0&&mask[i-w])||(y+1<h&&mask[i+w]);
+    if(!adjacent)p[a+3]=0;
+  }
+  g.putImageData(im,0,0);const collar={c:cv,x:sp.x,y:sp.y,w,h};
+  e={sp:collar,ready:true,bytes:w*h*4};crops.set(k,e);cropBytes+=e.bytes;cropBytes=evict(crops,MAX_CROP_BYTES,cropBytes);return collar;
+ }
  const bodyRemoves=['torso_lower','front','skirt','skirtb','skp','capef','capeb','capeo','cape'];
  function outfit(fas,V){
-  const {eq,rg,dr,fit,fr}=fas;if(!rg)return null;
+  const {eq,rg,dr,fit,fr,left=false}=fas,sd=fas.sourceDir||dr;if(!rg)return null;
   const out={};
   if(eq.body){
-   const set=eq.body.setId,j=rg.poses?.[dr]?.[fit]?.joints,pv=V.pv,parts={};
+   const set=eq.body.setId,j=rg.poses?.[sd]?.[fit]?.joints,pv=V.pv,parts={};
    if(j&&pv){
-    const source=frame(set,'body-'+fit,dr+'/body'); const torso=reanchor(source,j.neck,pv.neck);
+    const source=frame(set,'body-'+fit,sd+'/body'); const torso=reanchor(source,j.neck,pv.neck,null,null,left);
     if(torso){parts.torso_upper=torso;
      for(const s of ['A','B']){
       const native=(dr==='N'||dr==='NE')?(s==='A'?'L':'R'):(s==='A'?'R':'L');
       for(const [p,[dest,start,end]] of Object.entries(partMap)){
-       const f=frame(set,'body-'+fit,dr+'/'+p+'_'+s),np=pv[start+'_'+native],nj=end==='hand'?V.hand[native]:pv[end+'_'+native],sp=j[start+'_'+s],sj=j[end+'_'+s];
-       const sprite=reanchor(f,sp,np,difference(sj,sp),difference(nj,np));
+       const f=frame(set,'body-'+fit,sd+'/'+p+'_'+s),np=pv[start+'_'+native],nj=end==='hand'?V.hand[native]:pv[end+'_'+native],sp=j[start+'_'+s],sj=j[end+'_'+s];
+       const sprite=reanchor(f,sp,np,difference(sj,sp),difference(nj,np),left);
        if(sprite)parts[dest+native]=sprite;
       }
      }
@@ -88,11 +165,24 @@
     }
    }
   }
-  if(eq.head){const f=frame(eq.head.setId,'head',dr),sp=staticSprite(f,-48,-26);if(sp)out.acc=[sp]}
-  if(eq.back){const f=frame(eq.back.setId,'back',dr+'/'+fr)||frame(eq.back.setId,'back',dr+'/static'),sp=staticSprite(f,-48,-26);if(sp){out.back=sp;for(const k of ['cape','capeb','capeo','capef'])out[k]=null;}}
+  // Authored head & back registration points are in the full 208x214 sheet, not the cropped rectangle.
+  // Keep the attachment on the native head/chest bones and correct side-profile contact, where the
+  // atlas originally placed several physical wings away from the shoulder. The shift is constant
+  // for every animation phase; floating magic circles/orbs remain exactly as authored.
+  const registration=rg.registration||{}, neck=V.pv?.neck;
+  if(eq.head){const f=frame(eq.head.setId,'head',sd),target=V.an?.head_center||[56,56],sp=reanchor(f,registration.head||[104,82],target,null,null,left);if(sp)out.acc=[sp]}
+  if(eq.back&&neck){
+   const set=eq.back.setId,f=frame(set,'back',sd+'/'+fr)||frame(set,'back',sd+'/static');
+   const sp=fittedBack(f,V,{...fas,sourceDir:sd,left},set);if(sp){
+    for(const k of ['cape','capeb','capeo','capef'])out[k]=null;
+    if(BACK_ROOTS[set]?.kind==='tail'){out.tail=sp;out.back=null;}else out.back=sp;
+    if(set==='04-Frostborne-Sovereign'&&dr!=='N'&&dr!=='NE')out.capef=winterCollar({...sp,_winterKey:sd+'|'+fit+'|'+fr});
+   }
+  }
   return Object.keys(out).length?out:null;
  }
  function weapon(fas,W,family){
+  family=({dagger:'dual_daggers',tome:'grimoire',book:'grimoire',rifle:'smg',heavy:'hmg'})[family]||family;
   if(!fas?.eq.weapon||!fas.rg||!W||!family||fas.eq.weapon.family!==family)return null;
   const set=fas.eq.weapon.setId,rg=fas.rg,variant=W.id?.endsWith('_open')?'grimoire_open':W.id?.endsWith('_L')&&family==='dual_daggers'?'dual_daggers_B':W.id?.endsWith('_L')&&family==='fist'?'fist_B':family;
   const f=frame(set,'weapon-'+family,'E/'+variant),src=rg.weaponAnchors?.E?.[variant];if(!f||!src||!W.points)return null;
@@ -120,7 +210,7 @@
   const q=portraitKey(h);if(!q||q==='||')return true;
   const ch=G.V2H?.charOf?.(h);if(!ch||!ch.v?.front)return false;
   const fas=prepare(h,ch.sp,'front',1,performance.now());if(!fas)return true;
-  const o=outfit(fas,ch.v.front);return (!fas.eq.head||!!o?.acc)&&(!fas.eq.body||!!o?.torso_upper)&&(!fas.eq.back||!!o?.back)
+  const o=outfit(fas,ch.v.front);return (!fas.eq.head||!!o?.acc)&&(!fas.eq.body||!!o?.torso_upper)&&(!fas.eq.back||!!o?.back||!!o?.tail)
  }catch(_){return false}}
  G.SSFashionRender={prepare,outfit,weapon,aura,portraitKey,portraitReady,exportVisual:h=>{const eq=visual(h);return eq?Object.fromEntries(Object.entries(eq).map(([k,x])=>[k,x.id])):null},drawAuraFor:(h,g,x,y,k,t)=>{try{const eq=visual(h);if(!eq?.effect)return false;return aura({eq,fr:reduced()?0:Math.floor(t/125)%8},g,x,y,k)}catch(_){return false}},trim,stats:()=>({imageBytes,cropBytes,pending,sets:metas.size,generation})};
  try{document.addEventListener('visibilitychange',()=>{if(document.hidden)trim()})}catch(_){}
