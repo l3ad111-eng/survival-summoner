@@ -179,7 +179,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.19"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29219")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.20"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29220")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -5246,8 +5246,8 @@ function rdFRead(){const x=rdFContext();if(!RD.open||!rdFValid(x)||!RD.parts.som
  if(e.loading||e.pending||e.status==='forfeit'||e.status==='claimed'||Date.now()-e.at<60000)return;
  const seq=++e.seq;e.loading=true;e.at=Date.now();rdFRef(x).get().then(sn=>{if(rdFValid(x)&&RDF97===e&&seq===e.seq)rdFSet(x,rdFStatus(sn))}).catch(()=>{if(RDF97===e&&seq===e.seq)e.loading=false})}
 function rdForfeited(){const x=rdFContext();return !!(x&&rdFEntry(x).status==='forfeit')}
-function rdFRemember(x,status){if(!rdFValid(x))return;rdFSet(x,status);if(status==='forfeit'||status==='claimed'){S.rdGot=S.rdGot||[];if(!S.rdGot.includes(x.rid)){S.rdGot=[...S.rdGot,x.rid].slice(-30);save()}}}
-async function rdFCreate(x,forfeit){const ref=rdFRef(x);return x.db.runTransaction(async tx=>{if(!rdFValid(x,forfeit))throw Error('raid-context-changed');const sn=await tx.get(ref);const status=rdFStatus(sn);if(status!=='none')return {status,created:false};if(!rdFValid(x,forfeit))throw Error('raid-context-changed');tx.set(ref,forfeit?{t:Date.now(),forfeit:1}:{t:Date.now()});return{status:forfeit?'forfeit':'claimed',created:true}})}
+function rdFRemember(x,status){if(!rdFValid(x))return;rdFSet(x,status);if(status==='forfeit'){S.rdGot=S.rdGot||[];if(!S.rdGot.includes(x.rid)){S.rdGot=[...S.rdGot,x.rid].slice(-30);save()}}}
+async function rdFCreate(x,forfeit){if(!forfeit||!rdFValid(x,true))throw Error('raid-context-changed');const ref=rdFRef(x),sn=await ref.get(),status=rdFStatus(sn);if(status!=='none')return{status,created:false};if(!rdFValid(x,true))throw Error('raid-context-changed');await ref.set({t:Date.now(),forfeit:1});return{status:'forfeit',created:true}}
 async function rdForfeit(){const x=rdFContext();if(!rdFValid(x,true)||!x.db||typeof x.db.runTransaction!=='function')return toast('สละรางวัลไม่ได้: ต้องเข้าร่วม Raid ที่กำลังดำเนินอยู่');
  const e=rdFEntry(x);if(e.pending||RD.claiming97)return;if(e.status==='forfeit'||e.status==='claimed')return toast(e.status==='forfeit'?'สละรางวัล Raid นี้แล้ว':'รับรางวัลไปแล้ว');
  const msg='จะไม่ได้รับรางวัลหรือ EXP ของ Raid รอบนี้ทุกชนิด สิทธิ์นี้คืนไม่ได้ ฮีโร่ไม่เสียชีวิต และยังคงอยู่ในผลการต่อสู้ร่วมตามเดิม ปิดหน้ารับชมอย่างเดียวไม่เสียสิทธิ์';if(!(window.SSRET?await SSRET.confirmText('ถอนตัวจาก Raid Boss',msg,'สละรางวัล'):window.confirm(msg))||!rdFValid(x,true)||e.pending||RD.claiming97)return;
@@ -5258,14 +5258,18 @@ async function rdForfeit(){const x=rdFContext();if(!rdFValid(x,true)||!x.db||typ
 async function rdClaim(){
  if(RD.claiming97||rdFEntry(rdFContext()).pending)return;
  RD.claiming97=true;
- try{return await rdClaimOnce97()}finally{RD.claiming97=false}
+ try{return await rdClaimOnce97()}finally{RD.claiming97=false;RD.jk='';if(RD.open)rdUI()}
 }
-async function rdClaimOnce97(){const c=RD.cur,s=RD.sim;if(!c||!s||rdPhase()!=='done')return;const x=rdFContext();if(!rdFValid(x))return;const i=RD.parts.findIndex(p=>p.id===x.uid);if(i<0)return toast('ไอดีนี้ไม่ได้เข้าร่วม Raid นี้');S.rdGot=S.rdGot||[];if(rdForfeited())return toast('สละรางวัล Raid นี้แล้ว');if(S.rdGot.includes(c.rid))return toast('รับรางวัลไปแล้ว');
- const b=$('rdcb');if(b){b.disabled=true;b.textContent='กำลังรับ…'}
- try{const mark=await rdFCreate(x,false);if(!rdFValid(x))return;if(!mark.created){rdFRemember(x,mark.status);RD.jk='';rdUI();return toast(mark.status==='forfeit'?'สละรางวัล Raid นี้แล้ว':'ไอดีนี้รับรางวัล Raid นี้ไปแล้ว')}}catch(e){if(!rdFValid(x))return;try{if(rdFStatus(await rdFRef(x).get())==='forfeit'&&rdFValid(x)){rdFRemember(x,'forfeit');RD.jk='';rdUI();return toast('สละรางวัล Raid นี้แล้ว')}}catch(_){}if(!rdFValid(x))return;RD.jk='';rdUI();return toast('รับรางวัลไม่สำเร็จ ลองใหม่อีกครั้ง')}
- const rk=rdRank(i),rw=rdReward(c.rid,NET.uid,rk,s.n,s.win);S.rdGot=[...S.rdGot,c.rid].slice(-30);let g=window.gainOK(rw.g);
- if(rw.it){const it=rdItem(rw.it);g+=` · ${iIcon(it)} ${SSUTF8.itemName(it)} [${SG[it.g]}]`;setTimeout(()=>toast(`🎁 ได้รับไอเทมบอส: ${SSUTF8.itemName(it)} [${SG[it.g]}]!`),400)}
- {const em=window.m51_raidMats&&s.win?m51_raidMats(rk,s.win):'';if(em)g+=' · 🎒 '+em;if(s.win&&Math.random()<0.000025){addPot('elixir');g+=' · 🧪 ยาเสริมพลัง!!';setTimeout(()=>toast('🧪 โชคมหาศาล! ได้ยาเสริมพลังจาก Raid Boss'),900)}}const h=S.h.find(x=>x.id===RD.parts[i].hid);if(h)gainXp(h,rw.xp);RD.got=`${g}${h?` · ${esc(h.n)} +${rw.xp} EXP`:''}`;log(`👑 รางวัล Raid ${RBK().elite?'อีลิท ':''}${RBK().n} (อันดับ ${rk}): ${g}`);sfx('coin');save();refresh();RD.jk='';rdUI()}
+async function rdClaimOnce97(){const c=RD.cur,s=RD.sim;if(!c||!s||rdPhase()!=='done')return;const x=rdFContext();if(!rdFValid(x))return;const i=RD.parts.findIndex(p=>p.id===x.uid);if(i<0)return toast('ไอดีนี้ไม่ได้เข้าร่วม Raid นี้');if(rdForfeited())return toast('สละรางวัล Raid นี้แล้ว');if(S.rdGot?.includes(c.rid))return toast('รับรางวัลไปแล้ว');
+ const rk=rdRank(i),rw=rdReward(c.rid,x.uid,rk,s.n,s.win),hid=RD.parts[i].hid,b=$('rdcb');if(b){b.disabled=true;b.textContent='กำลังยืนยันกับเซิร์ฟเวอร์…'}
+ let result;try{result=await window.RAID_CLAIM20.claim(x,c,rk,rw,hid,s.win)}catch(e){result={kind:'retry'}}
+ if(x.state!==S||NET.uid!==x.uid||scr!=='game')return;
+ const same=RD.cur?.rid===c.rid;if(result?.kind==='forfeit'){if(same)rdFRemember(x,'forfeit');toast('สละรางวัล Raid รอบนี้แล้ว')}
+ else if(['granted','existing','recovered'].includes(result?.kind)){if(same){RD.got=esc(result.receipt.summary||'');rdFSet(x,'claimed')}if(result.announce){sfx('coin');toast('รับรางวัล Raid สำเร็จ: '+(result.receipt.summary||''))}else toast('ยืนยันว่ารับรางวัล Raid แล้ว');refresh()}
+ else if(result?.kind==='legacy')toast('มีรายการรับเดิม แต่ยังยืนยันรางวัลไม่ได้ กรุณารอตรวจสอบย้อนหลัง');
+ else{console.warn('Raid claim failed',result?.error||result?.kind);toast('ยังยืนยันรางวัลไม่ได้ ลองอีกครั้งเมื่อเชื่อมต่อแล้ว')}
+ if(same){RD.jk='';rdUI()}
+}
 // ---------- ผู้พัฒนา ----------
 const RDPH={none:'ไม่มีอีเว้นท์',join:'กำลังรับสมัคร',prep:'กำลังเริ่ม',fight:'กำลังต่อสู้',done:'จบแล้ว (ดูผลได้ 24 ชม.)'};
 function rdDevHtml(){return`<div class="sec">👑 Raid Boss</div><p class="lg">สถานะ: ${RDPH[rdPhase()]}${RD.cur?` · ผู้เข้าร่วม ${RD.parts.length} คน`:''}</p><div style="display:grid;gap:6px;margin-bottom:10px"><select id="rdB">${typeof RB3_OPTS==='function'?RB3_OPTS():''}</select><small class="lg">⭐ ทุกครั้งที่เปิดมีโอกาส 10% เป็นบอสอีลิท: เลือด/พลังโจมตี ×2 · รางวัลและไอเทมดีขึ้น 2 เท่า</small><label class="lg">เวลารับสมัคร (นาที)<input type="number" id="rdMin" min="1" max="30" value="5"></label><button class="btn" onclick="rdStart()">👑 เปิดอีเว้นท์ Raid Boss</button>${RD.cur?'<button class="btn g" onclick="rdCancel()">ยกเลิกอีเว้นท์ปัจจุบัน</button>':''}<p class="lg" id="rdDM"></p></div>`}
@@ -5293,7 +5297,7 @@ function rdUI(){const o=$('rd');if(!o||!RD.open)return;rdFRead();const c=RD.cur,
   if(ph==='join'){h=`<div class="card"><b>⚔️ ส่งฮีโร่เข้าร่วม</b><p class="lg" style="margin:4px 0">บอส: <b>??? ไม่ทราบชนิด</b> · ${esc(B.area)} · ส่งได้คนละ 1 ตน เปลี่ยนตัวได้จนกว่าจะปิดรับสมัคร · ฮีโร่จะไม่เสียชีวิต</p>${S&&scr==='game'?`<div style="display:flex;gap:6px;flex-wrap:wrap"><select id="rdh" style="flex:1;min-width:180px">${rdHeroOpts()}</select><button class="btn" id="rdjb" onclick="rdJoin()">${me?'เปลี่ยนตัว':'ส่งเข้าร่วม'}</button></div>${me?`<p style="margin:6px 0 0;color:var(--ok)">✓ ส่ง <b>${esc(me.h.n)}</b> [${R[me.h.r]}] เข้าร่วมแล้ว</p>`:''}`:'<p class="lg">เข้าเกมก่อนจึงส่งฮีโร่ได้</p>'}</div>`}
   else{h=`<div class="card"><b>${B.elite?'<span style="color:#ffd27a">⭐ อีลิท</span> · ':''}${B.ic} ${B.n} · ${B.t}</b> <small class="lg">Lv.${B.lv} · HP ${fmtN((s&&s.bmx)||B.hp)}${window.STX&&STX.rbTx?STX.rbTx(B):''}${B.elite?' · รางวัล ×2':''}</small><div style="display:grid;gap:3px;margin-top:6px">${B.sk.map(x=>`<small><b>${x[0]}</b> <span class="lg">${x[1]}</span></small>`).join('')}</div></div>`;
    if(done&&s){const i=RD.parts.findIndex(p=>p.id===NET.uid);h+=`<div class="card ev"><b style="font:800 18px var(--fh)">${s.win?`🏆 ชัยชนะ! ปราบ${B.elite?'อีลิท ':''}${B.n}สำเร็จ`:`⌛ หมดเวลา · ${B.n}ยังไม่ล้ม`}</b><p class="lg" style="margin:4px 0">${s.n?`ผู้เข้าร่วม ${s.n} คน · ใช้เวลา ${s.T} วินาที`:'ไม่มีผู้เข้าร่วม บอสจากไปแล้ว'}</p>`;
-    if(i>=0){const rk=rdRank(i),rw=rdReward(c.rid,NET.uid,rk,s.n,s.win);h+=lost?`<p style="color:var(--bad);margin:4px 0">🏳️ สละรางวัล Raid รอบนี้แล้ว</p>`:got?`<p style="color:var(--ok);margin:4px 0">✓ รับรางวัลแล้ว${RD.got?` · ${RD.got}`:''}</p>`:`<p style="margin:4px 0">อันดับของคุณ <b>#${rk}</b> · รางวัล ${rewTx(rw.g)} · โอกาสได้ไอเทมบอส ${Math.round(rw.ch*100)}%</p><button class="btn" id="rdcb" style="width:100%" onclick="rdClaim()">🎁 รับรางวัล</button>`}
+    if(i>=0){const rk=rdRank(i),rw=rdReward(c.rid,NET.uid,rk,s.n,s.win);h+=lost?`<p style="color:var(--bad);margin:4px 0">🏳️ สละรางวัล Raid รอบนี้แล้ว</p>`:got?`<p style="color:var(--ok);margin:4px 0">✓ รับรางวัลแล้ว${RD.got?` · ${RD.got}`:''}</p>`:`<p style="margin:4px 0">อันดับของคุณ <b>#${rk}</b> · รางวัล ${rewTx(rw.g)} · โอกาสได้ไอเทมบอส ${Math.round(rw.ch*100)}%</p><button class="btn" id="rdcb" style="width:100%" onclick="rdClaim()" ${RD.claiming97?'disabled':''}>🎁 รับรางวัล</button>`}
     else h+='<p class="lg">ไอดีนี้ไม่ได้เข้าร่วม Raid ครั้งนี้</p>';h+='</div>'}}
   if(me&&['join','prep','fight'].includes(ph)){h+=lost?`<p class="lg">🏳️ สละรางวัลรอบนี้แล้ว (รับชมได้)</p>`:rf.status==='claimed'?'':`<button class="btn r" style="width:100%;margin-top:8px" onclick="rdForfeit()" ${rf.pending?'disabled':''}>${rf.pending?'กำลังยืนยัน…':'🏳️ ถอนตัวและสละรางวัล'}</button><p class="lg">ปิดหน้ารับชมเฉย ๆ ไม่เสียสิทธิ์</p>`;}
   $('rdjoin').innerHTML=h}
@@ -17549,8 +17553,155 @@ async function up(force){if(!ACC.full||!S||ACC.blocked||G.__SES_KICKED||ACC.busy
  ACC.dirty=(ACC._saveRev||0)===rev?0:1;CLD.t=t;ack=true}catch(e){if(t&&ACC.lastW===t)ACC.lastW=prevW;if(/stale-save/.test(String(e&&(e.message||e.code)||e))){ACC._qf=0;setTimeout(accStaleFix,0)}}ACC.busy=0;if(ACC._qf&&ACC.dirty&&!ACC.blocked&&!G.__SES_KICKED){ACC._qf=0;setTimeout(()=>{if(!ACC.busy&&ACC.dirty&&!ACC.blocked&&!G.__SES_KICKED)up(true)},150)}return ack&&!ACC.dirty}
 async function accStaleFix(){if(ACC.blocked||G.__SES_KICKED||ACC._sf||!S)return;const state=S,uid=ACC.uid,ses=ACC.ses;ACC._sf=1;try{const sn=await NET.db.doc('data/users/'+uid+'/save').get(),x=sn.exists?sn.data():null;if(state!==S||uid!==ACC.uid||ses!==ACC.ses||ACC.blocked||G.__SES_KICKED)throw 0;
  if(!x){S.ct=0;ACC._bt=0;ACC.urg=1}
- else if(x.ses&&x.ses===ACC.ses){try{if(typeof x.d==='string'){const d=JSON.parse(x.d);gwMergeClaims(d.gwClaims);arRankMerge(d.arRankClaims);G.COLmergeReceipts8?.(d.col);G.TWR09?.mergeReceipts?.(d);if(G.SSFashion&&!G.SSFashion.mergeReceipt(d)){ACC._sf=0;return}if(!arRankHasAll(d.arRankClaims)||(d.col?.cr2&&(!G.COLhasAllReceipts8||!G.COLhasAllReceipts8(d.col)))||(d.twmRewards09&&(!G.TWR09?.hasAll||!G.TWR09.hasAll(d)))){ACC._sf=0;return}}}catch(e){ACC._sf=0;return}const xt=+x.t||0;S.ct=xt;ACC._bt=xt;ACC.lastW=Math.max(ACC.lastW||0,xt);ACC.dirty=1;ACC.urg=1}
+ else if(x.ses&&x.ses===ACC.ses){try{if(typeof x.d==='string'){const d=JSON.parse(x.d);gwMergeClaims(d.gwClaims);arRankMerge(d.arRankClaims);if(!raidMerge(d)){ACC._sf=0;return}G.COLmergeReceipts8?.(d.col);G.TWR09?.mergeReceipts?.(d);if(G.SSFashion&&!G.SSFashion.mergeReceipt(d)){ACC._sf=0;return}if(!arRankHasAll(d.arRankClaims)||(d.col?.cr2&&(!G.COLhasAllReceipts8||!G.COLhasAllReceipts8(d.col)))||(d.twmRewards09&&(!G.TWR09?.hasAll||!G.TWR09.hasAll(d)))){ACC._sf=0;return}}}catch(e){ACC._sf=0;return}const xt=+x.t||0;S.ct=xt;ACC._bt=xt;ACC.lastW=Math.max(ACC.lastW||0,xt);ACC.dirty=1;ACC.urg=1}
  else{kickSession('stale')}}catch(e){}ACC._sf=0}
+// 2.92.20: raid settlements. Claim marker and full authoritative save commit together;
+// a missing ACK is reconciled from a durable receipt, never from a bare legacy marker.
+function raidReceiptValid(k,r){
+ return /^[arc][\w-]{0,39}$/.test(k)&&r&&r.rid===k&&Number.isSafeInteger(r.at)&&r.at>0&&Number.isSafeInteger(r.rank)&&r.rank>=1&&
+  Number.isSafeInteger(r.hid)&&r.hid>=0&&Number.isSafeInteger(r.xp)&&r.xp>=0&&r.xp<=10000000&&
+  ['gold','gems','elixir'].every(n=>Number.isSafeInteger(r[n])&&r[n]>=0&&r[n]<=100000000)&&
+  r.mats&&typeof r.mats==='object'&&!Array.isArray(r.mats)&&Object.entries(r.mats).every(([n,v])=>!!G.PXMAT?.MATS?.[n]&&Number.isSafeInteger(v)&&v>0&&v<=100)&&
+  (r.item===null||(r.item&&['w','a','c'].includes(r.item.k)&&Number.isInteger(r.item.g)&&r.item.g>=0&&r.item.g<=10&&typeof r.item.n==='string'))&&
+  typeof r.text==='string'&&r.text.length<=1200;
+}
+function raidIds(d){if(!d.raidClaimIds20||typeof d.raidClaimIds20!=='object'||Array.isArray(d.raidClaimIds20))d.raidClaimIds20={};return d.raidClaimIds20}
+function raidReceipts(d){if(!d.raidReceipts20||typeof d.raidReceipts20!=='object'||Array.isArray(d.raidReceipts20))d.raidReceipts20={};return d.raidReceipts20}
+function raidHas(d,k){return !!(d&&d.raidClaimIds20&&Object.prototype.hasOwnProperty.call(d.raidClaimIds20,k)&&d.raidClaimIds20[k]===1)}
+function raidRemember(d,r){raidIds(d)[r.rid]=1;const rs=raidReceipts(d);rs[r.rid]=r;
+ const ks=Object.keys(rs).sort((a,b)=>(rs[a]?.at||0)-(rs[b]?.at||0));while(ks.length>70)delete rs[ks.shift()];
+ d.rdGot=Array.isArray(d.rdGot)?d.rdGot:[];if(!d.rdGot.includes(r.rid))d.rdGot=[...d.rdGot,r.rid].slice(-30);
+}
+function raidApply(d,r){
+ if(!raidReceiptValid(r.rid,r))throw Error('raid-invalid-receipt');if(raidHas(d,r.rid))return false;
+ if(!Array.isArray(d.inv)||!Array.isArray(d.h)||!Array.isArray(d.log)||!Number.isSafeInteger(d.iid)||d.iid<0)throw Error('raid-invalid-save');
+ const balance={};for(const k of ['gold','gems']){const n=Number(d[k]);if(!Number.isFinite(n)||!Number.isFinite(n+r[k])||n+r[k]>Number.MAX_SAFE_INTEGER)throw Error('raid-balance');balance[k]=n+r[k]}
+ const mats={...(d.mats||{})};for(const [k,v] of Object.entries(r.mats)){const n=Number(mats[k]||0)+v;if(!Number.isSafeInteger(n)||n<0)throw Error('raid-mats');mats[k]=n}
+ const pot={...(d.pot||{})};if(r.elixir){const n=Number(pot.elixir||0)+r.elixir;if(!Number.isSafeInteger(n)||n<0)throw Error('raid-elixir');pot.elixir=n}
+ let item=null,next=d.iid;if(r.item){item=JSON.parse(JSON.stringify(r.item));while(d.inv.some(x=>x.id===next))next++;if(!Number.isSafeInteger(next+1))throw Error('raid-item-id');item.id=next;item.rdReceipt20=r.rid}
+ const before=S,h=d.h.find(x=>x.id===r.hid);let xp=null,lt='';try{S=d;if(h&&r.xp){xp=heroXPPreview(h,r.xp);if(xp&&!xp.blocked&&xp.effective){if(xp.lv>heroLvLevel(h)){if(xp.lv>=LVMAX)lt=h.n+' ถึง Lv.100 แล้ว';else if(xp.lv>=xp.cap)lt=h.n+' ถึง Lv.'+xp.lv+' แล้ว ต้องปลดล็อกเลเวลถัดไป';else if(Math.floor(xp.lv/10)>Math.floor(heroLvLevel(h)/10))lt=h.n+' เลเวลอัพเป็น Lv.'+xp.lv}}}
+  d.gold=balance.gold;d.gems=balance.gems;d.mats=mats;d.pot=pot;
+  if(item){d.inv.push(item);d.iid=next+1}
+  if(h&&xp&&!xp.blocked&&xp.effective){h.lv=xp.lv;h.lvCap20=xp.cap;h.xp=xp.xp;if(lt)log(lt)}
+  log(r.text);raidRemember(d,r);
+ }finally{S=before}
+ return true;
+}
+function raidMerge(d){
+ if(!d||!d.raidClaimIds20)return true;const ids=d.raidClaimIds20,rs=d.raidReceipts20||{};
+ // Fail closed for a stale client that lacks a receipt pruned on the server.
+ for(const k of Object.keys(ids)){if(ids[k]!==1||!/^[arc][\w-]{0,39}$/.test(k))continue;if(!raidHas(S,k)&&!raidReceiptValid(k,rs[k]))return false}
+ for(const k of Object.keys(ids)){if(ids[k]!==1||raidHas(S,k)||!raidReceiptValid(k,rs[k]))continue;raidApply(S,rs[k]);ACC.dirty=1}
+ return true;
+}
+function raidPlan(d,c,rk,rw,hid,win){
+ const oldS=S,oldCur=RD.cur,oldScr=scr,tmp=JSON.parse(JSON.stringify(d)),beforeM={...(tmp.mats||{})};
+ let g='',it=null,elixir=0;
+ try{S=tmp;RD.cur=c;scr='raid-plan';
+  g=G.gainOK(rw.g);if(rw.it){it=rdItem(rw.it);g+=' · '+iIcon(it)+' '+SSUTF8.itemName(it)+' ['+SG[it.g]+']'}
+  if(win){const em=G.m51_raidMats?m51_raidMats(rk,true):'';if(em)g+=' · 🎒 '+em;if(Math.random()<0.000025){elixir=1;g+=' · 🧪 ยาเสริมพลัง!!'}}
+ }finally{S=oldS;RD.cur=oldCur;scr=oldScr}
+ const mats={};for(const [k,n] of Object.entries(tmp.mats||{})){const v=n-(beforeM[k]||0);if(v>0)mats[k]=v}
+ const boss=RBOSS[c.boss];const r={rid:c.rid,at:Date.now(),rank:rk,hid:Number(hid),xp:Number(rw.xp)||0,
+  gold:Math.round(tmp.gold-d.gold),gems:Math.round(tmp.gems-d.gems),mats,elixir,item:it?JSON.parse(JSON.stringify(it)):null,
+  text:'👑 รางวัล Raid '+(c.elite?'อีลิท ':'')+boss.n+' (อันดับ '+rk+'): '+g,summary:g};
+ if(!raidReceiptValid(c.rid,r))throw Error('raid-plan-invalid');return r;
+}
+G.RAID_CLAIM20={hasReceipt:k=>raidHas(S,k),async claim(x,c,rk,rw,hid,win){
+ if(!S||!ACC.full||ACC.blocked||G.__SES_KICKED||ACC.gwClaimLock||!x?.db?.runTransaction||x.state!==S||x.uid!==ACC.uid||x.uid!==NET.uid)return{kind:'retry'};
+ const state=S,uid=ACC.uid,ses=ACC.ses,db=x.db,key=c.rid;
+ const valid=()=>state===S&&uid===ACC.uid&&uid===NET.uid&&ses===ACC.ses&&db===NET.db&&scr==='game'&&!ACC.blocked&&!G.__SES_KICKED;
+ let deadline=Date.now()+10000;while(ACC.busy&&valid()&&Date.now()<deadline)await new Promise(r=>setTimeout(r,80));if(!valid()||ACC.busy||ACC.gwClaimLock)return{kind:'retry'};
+ try{if(!await up(true)||!valid()||ACC.busy||ACC.gwClaimLock)return{kind:'retry'}}catch(e){return{kind:'retry'}}
+ const base=Number(S.ct);if(!Number.isSafeInteger(base)||base<=0)return{kind:'retry'};
+ const lock={uid,ses,key};ACC.gwClaimLock=lock;
+ const marker=db.doc('raid_p/'+key+'/got/'+uid),participant=db.doc('raid_p/'+key+'/p/'+uid),ref=db.doc('data/users/'+uid+'/save');
+ let plan=null,ok=false,attempted=false;
+ const unpack=v=>{if(!v||v.ses!==ses||typeof v.d!=='string')return null;const d=JSON.parse(v.d);return d.uid===uid?{d,t:Number(v.t),v}:null};
+ const receipt=r=>r&&raidHas(r.d,key)&&raidReceiptValid(key,r.d.raidReceipts20?.[key])?r.d.raidReceipts20[key]:null;
+ const reconcile=(r,kind)=>{if(!valid()||!r||!Number.isSafeInteger(r.t)||r.t<base||!receipt(r))return {kind:'retry'};
+  const got=receipt(r),ann=!raidHas(S,key);if(!raidMerge(r.d)||!raidHas(S,key))return{kind:'retry'};S.ct=Math.max(Number(S.ct)||0,r.t);ACC._bt=S.ct;ACC.lastW=Math.max(Number(ACC.lastW)||0,S.ct);ACC.dirty=1;ok=true;
+  try{save(true);hdr()}catch(e){}return{kind,receipt:got,announce:ann};
+ };
+ try{
+  let result;
+  try{
+   // The VPS can_write rule makes got paths create-only. Do not include a
+   // missing got document in optimistic reads (old Raid path regressed here).
+   const seen=await marker.get();if(!valid())throw Error('raid-context-changed');
+   if(seen.exists){const r0=await ref.get(),r=r0.exists?unpack(r0.data()):null;if(seen.data()?.forfeit===1)return{kind:'forfeit'};if(receipt(r))return reconcile(r,'existing');return{kind:'legacy'}}
+   result=await db.runTransaction(async tx=>{
+    if(!valid())throw Error('raid-context-changed');const [ss,ps]=await Promise.all([tx.get(ref),tx.get(participant)]);if(!valid())throw Error('raid-context-changed');if(!ps.exists||Number(ps.data()?.hid)!==Number(hid))throw Error('raid-participant-mismatch');
+    const r=ss.exists?unpack(ss.data()):null;if(!r||!Number.isSafeInteger(r.t))throw Error('raid-save-read');
+    if(receipt(r))return{kind:'existing',r};
+    if(r.d.rdGot?.includes(key)||raidHas(r.d,key))return{kind:'legacy'};
+    if(r.t!==base)throw Error('raid-save-stale');
+    if(!plan)plan=raidPlan(r.d,c,rk,rw,hid,win);
+    raidApply(r.d,plan);const t=Math.max(Date.now(),base+1,Number(ACC.lastW||0)+1);r.d.ct=t;const packed=pack(r.d);if(!packed)throw Error('raid-save-size');
+    tx.set(marker,{t:Date.now()});tx.set(ref,{...r.v,d:packed,t,bt:base,dev:ACC.dev,ses,name:SSUTF8.clip(String(r.d.name||''),24),tower:TWM.on?(r.d.dgf|0):(r.d['tower']|0),heroes:(r.d.h||[]).length,ver:GAME_VER});attempted=true;
+    return{kind:'granted',r:{d:r.d,t}};
+   });
+  }catch(e){
+   // A dropped response is indistinguishable from a committed write: inspect the save.
+   if(valid())try{const sn=await ref.get(),r=sn.exists?unpack(sn.data()):null;if(receipt(r))return reconcile(r,'recovered');const m=await marker.get();if(m.exists)return{kind:m.data()?.forfeit===1?'forfeit':'legacy'}}catch(_){}
+   return{kind:'retry',error:String(e?.code||e?.message||'raid-transaction').slice(0,120)};
+  }
+  if(result.kind==='granted'||result.kind==='existing')return reconcile(result.r,result.kind);
+  return{kind:result.kind};
+ }finally{if(ACC.gwClaimLock===lock)ACC.gwClaimLock=false;if(valid()){if(ok){try{save(true);ACC.soon()}catch(e){}}else if(attempted){try{await accStaleFix()}catch(e){}}}}
+}};
+
+// Owner-approved one-time incident recovery, exact 27 Dec 2026 auto rounds only.
+// Existing game ranking/reward formulas are reused; no writes without participant
+// eligibility, no paid or forfeited markers touched, no reads of unrelated saves.
+(function(G){
+ const RIDS=Object.freeze(['a1798380000000','a1798380600000','a1798381200000']);
+ const checked=new Set(),tries=new Map();let busy=false,notBefore=0;
+ const now=()=>typeof G.__SB_NOW==='function'?G.__SB_NOW():Date.now();
+ const valid=x=>x.state===S&&x.uid===NET.uid&&x.uid===ACC.uid&&x.db===NET.db&&scr==='game'&&ACC.full&&!ACC.blocked&&!G.__SES_KICKED;
+ function meta(rid){const t=Number(rid.slice(1)),m=G.RAID_AUTO?.slotNow(t);if(!m||m.rid!==rid||now()<m.joinUntil+189000)return null;return{rid,boss:m.boss,elite:m.el,at:m.at,joinUntil:m.joinUntil}}
+ function simulate(c,docs,uid,hid){
+  const old={cur:RD.cur,parts:RD.parts,sim:RD.sim};
+  try{const parts=docs.map(z=>rdPSan(z.id,z.data())).filter(Boolean).sort((a,b)=>a.id<b.id?-1:1);
+   if(parts.length!==docs.length||new Set(parts.map(p=>p.id)).size!==parts.length)throw Error('raid-snapshot-invalid');
+   const i=parts.findIndex(p=>p.id===uid&&Number(p.hid)===Number(hid));if(i<0)throw Error('raid-participant-missing');
+   RD.cur=c;RD.parts=parts;RD.sim=rdSim(c.rid,parts);if(!RD.sim||RD.sim.n!==parts.length||!RD.sim.T)throw Error('raid-sim');
+   const rank=rdRank(i);return{rank,reward:rdReward(c.rid,uid,rank,RD.sim.n,RD.sim.win),win:RD.sim.win};
+  }finally{RD.cur=old.cur;RD.parts=old.parts;RD.sim=old.sim}
+ }
+ async function work(){
+  if(busy||now()<notBefore||!S||scr!=='game'||!G.ACC?.full||ACC.blocked||ACC.gwClaimLock||ACC.busy||RD.open||RD.claiming97||!NET.db||!NET.uid||NET.uid!==ACC.uid||NET.uid!==S.uid||G.__SES_KICKED)return;
+  if(G.DG?.busy?.())return;
+  const x={state:S,uid:NET.uid,db:NET.db};busy=true;let n=0;
+  try{
+   for(const rid of RIDS){
+    if(!valid(x)||RD.open||RD.claiming97||ACC.gwClaimLock)break;
+    const k=x.uid+'|'+rid,c=meta(rid);if(!c||checked.has(k)||(tries.get(k)||0)>=5)continue;
+    if(G.RAID_CLAIM20.hasReceipt(rid)||S.rdGot?.includes(rid)){checked.add(k);continue}
+    // A cancelled current auto round must never be replayed. Other whitelisted
+    // rounds are explicitly approved after completion by the owner.
+    if(RD.cur?.rid===rid&&rdPhase()!=='done')continue;
+    try{const p=await x.db.doc('raid_p/'+rid+'/p/'+x.uid).get();if(!valid(x))break;
+     if(!p.exists){checked.add(k);continue}
+     const m=await x.db.doc('raid_p/'+rid+'/got/'+x.uid).get();if(!valid(x))break;
+     if(m.exists){checked.add(k);continue}
+     const hid=Number(p.data()?.hid);if(!Number.isSafeInteger(hid)||hid<0)throw Error('raid-participant');
+     const qs=await x.db.collection('raid_p/'+rid+'/p').get();if(!valid(x))break;
+     const plan=simulate(c,qs.docs,x.uid,hid);
+     const result=await G.RAID_CLAIM20.claim(x,c,plan.rank,plan.reward,hid,plan.win);
+     if(!valid(x))break;
+     if(['granted','existing','recovered','forfeit','legacy'].includes(result?.kind)){checked.add(k);if(result.announce)n++}
+     else tries.set(k,(tries.get(k)||0)+1);
+    }catch(e){tries.set(k,(tries.get(k)||0)+1);console.warn('Raid retrospective pending',rid,String(e?.code||e?.message||e).slice(0,100))}
+    await new Promise(r=>setTimeout(r,700));
+   }
+   if(n&&valid(x)){toast('คืนรางวัล Raid ย้อนหลังสำเร็จ '+n+' รอบ · ดูรายละเอียดในบันทึกเหตุการณ์');try{refresh()}catch(_){}}
+  }finally{busy=false;notBefore=now()+90000}
+ }
+ setTimeout(work,15000+Math.floor(Math.random()*15000));setInterval(work,90000);
+ G.RAID_RECOVERY20={run:work,rounds:RIDS};
+})(window);
+
 // GW 2.92.00: server-issued reward receipts, synchronized with the existing save/session barrier.
 function gwMergeClaims(claims){if(!S||!claims||typeof claims!=='object'||Array.isArray(claims))return false;let changed=false;if(!S.gwClaims||typeof S.gwClaims!=='object'||Array.isArray(S.gwClaims))S.gwClaims={};for(const [key,val] of Object.entries(claims)){if(!/^gw_[a-f0-9]{32}$/.test(key)||Object.prototype.hasOwnProperty.call(S.gwClaims,key)||!val)continue;const v={gold:Number(val.gold),gems:Number(val.gems),gwCoin:Number(val.gwCoin)};if(Object.values(v).some(n=>!Number.isSafeInteger(n)||n<0))continue;for(const k of Object.keys(v))S[k]=(Number(S[k])||0)+v[k];S.gwClaims[key]=v;changed=true;}if(changed)ACC.dirty=1;return changed;}
 // Arena seasonal rank receipts: marker and authoritative save updated together, never replay a legacy claim.
