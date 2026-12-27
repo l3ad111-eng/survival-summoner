@@ -1,0 +1,98 @@
+/* Scoped storefront styles. Native sheet overlay owns stacking and dismiss behavior. */
+html body #sheet>.card:has(>#ss-shop) {
+  box-sizing:border-box!important;width:min(100%,740px)!important;max-width:min(100%,740px)!important;
+  max-height:min(94vh,94dvh)!important;overflow:auto!important;overscroll-behavior:contain;
+  padding:0 0 env(safe-area-inset-bottom,0px)!important;margin:0!important;
+  background:#17131f!important;border:1px solid #92694d!important;
+  border-radius:8px 8px 0 0!important;box-shadow:0 -12px 54px #000b,inset 0 0 0 2px #261b30!important
+}
+#ss-shop, #ss-shop * {box-sizing:border-box}
+#ss-shop {
+ --shop-brass:#e7b978;--shop-light:#fff0d8;--shop-dim:#d1c1d2;--shop-ink:#17131f;
+ --shop-line:#685064;--shop-shadow:#090610;--shop-panel:#251b30;
+ color:var(--shop-light);font-family:inherit;position:relative;isolation:isolate;min-width:0;
+ background:radial-gradient(ellipse at 50% 0,#4a2d48 0,transparent 50%),linear-gradient(150deg,#231a2e,#17131f 65%);
+ padding:13px;outline:none;
+}
+#ss-shop .ss-shop-icon{display:block;flex:0 0 auto;width:24px;height:24px;color:var(--shop-brass)}
+#ss-shop .ss-shop-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:0 0 8px;position:relative;min-width:0;border-bottom:1px solid #8d654f}
+#ss-shop .ss-shop-header-label{display:flex;align-items:center;gap:10px;min-width:0;color:var(--shop-light)}
+#ss-shop .ss-shop-header-label>.ss-shop-icon{width:41px;height:41px;padding:6px;background:linear-gradient(140deg,#523048,#21172d);border:1px solid #b7854e;border-radius:4px;filter:drop-shadow(0 2px 1px #090610)}
+#ss-shop .ss-shop-header-label h2{margin:0;color:var(--shop-light);font-size:23px;font-weight:800;line-height:1.25}
+#ss-shop .ss-shop-eyebrow{display:block;font-size:10px;line-height:1.25;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#e1bb89}
+html body #sheet #ss-shop button{min-height:44px!important;min-width:0;line-height:1.15!important;font-size:13px!important;border:1px solid #70526b!important;border-radius:4px!important;color:var(--shop-light)!important;cursor:pointer;touch-action:manipulation;background:linear-gradient(158deg,#402c43,#251b30)!important;box-shadow:inset 0 1px #d5af8a28,inset 0 -3px #0b08134d!important;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;position:relative;overflow:hidden}
+html body #sheet #ss-shop button:active{transform:translateY(1px) scale(.978);filter:brightness(1.25);box-shadow:inset 0 0 14px #ffbb7944!important}
+html body #sheet #ss-shop button:focus-visible{outline:2px solid #ffcf88!important;outline-offset:-3px!important}
+html body #sheet #ss-shop button[aria-pressed=true]{background:linear-gradient(140deg,#8c384f 0,#5f263f 95%)!important;border-color:#eccb8a!important;box-shadow:inset 0 -2px #e3b57b,inset 0 0 12px #f2a27120!important}
+html body #sheet #ss-shop .ss-shop-close{width:44px!important;height:44px!important;padding:8px!important;display:grid;place-items:center;flex:0 0 44px}
+#ss-shop .ss-shop-close .ss-shop-icon{width:20px;height:20px}
+#ss-shop .ss-shop-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+html body #sheet #ss-shop .ss-shop-tab{display:flex;justify-content:center;align-items:center;gap:5px;padding:6px 5px!important;font-weight:750;white-space:normal!important}
+#ss-shop .ss-shop-tab>.ss-shop-icon{width:20px;height:20px}
+#ss-shop .ss-shop-tab span{min-width:0;text-align:center}
+#ss-shop .ss-shop-banner{margin:0 0 10px;min-width:0;overflow:hidden;border:1px solid #c3915d;border-radius:5px;background:#21192e;position:relative;box-shadow:0 4px 14px #09060db0}
+#ss-shop .ss-shop-fashion img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#100c21}
+#ss-shop .ss-shop-fashion figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:linear-gradient(125deg,#553047,#251d31 80%);border-top:1px solid #9f724c}
+#ss-shop .ss-shop-fashion figcaption>div{min-width:0}
+#ss-shop .ss-shop-fashion figcaption b{display:block;font-weight:800;font-size:17px;line-height:1.25;color:#fff1da;margin:3px 0 1px}
+#ss-shop .ss-shop-fashion figcaption small{display:block;color:#e9c38c!important;font-size:11px!important}
+html body #sheet #ss-shop .ss-shop-banner-btn{display:flex;align-items:center;gap:3px;justify-content:center;border-color:#c3915d!important;background:linear-gradient(#7f4250,#482b3f)!important;padding:6px!important;flex:0 0 auto}
+#ss-shop .ss-shop-banner-btn .ss-shop-icon{width:15px;height:15px}
+#ss-shop .ss-shop-category-art{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:13px;padding:14px 12px;background:radial-gradient(ellipse at 0 40%,#60404a,#352538 35%,#1a1526 80%)}
+#ss-shop .ss-shop-category-art b{display:block;font-size:21px;line-height:1.3;color:#ffebc8;margin:6px 0 4px}
+#ss-shop .ss-shop-category-art p{margin:0;color:var(--shop-dim);font-size:12px;line-height:1.45}
+#ss-shop .ss-shop-emblem{width:76px;height:76px;position:relative;display:grid;place-items:center;isolation:isolate}
+#ss-shop .ss-shop-emblem:before,#ss-shop .ss-shop-emblem:after{content:"";position:absolute;inset:7px;border:1px solid #c29561;transform:rotate(45deg);z-index:-1;background:#2c1d36;box-shadow:0 0 15px #f2bb6c24}
+#ss-shop .ss-shop-emblem:after{inset:14px;transform:rotate(0);border:1px solid #674860;background:#311f32}
+#ss-shop .ss-shop-emblem>.ss-shop-icon{width:43px;height:43px;filter:drop-shadow(0 0 3px #f1c98a66)}
+#ss-shop .ss-shop-selection{min-width:0}
+#ss-shop .ss-shop-subtabs{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 9px}
+html body #sheet #ss-shop .ss-shop-subtabs>button{flex:1 0 auto;padding:5px 9px!important;min-height:44px!important;font-size:12px!important}
+#ss-shop .ss-shop-stock{background:linear-gradient(150deg,#2c2137,#1f192a);border:1px solid #654d60;border-radius:5px;padding:9px 10px}
+#ss-shop .ss-shop-stockhead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 0 6px;border-bottom:1px solid #6f515e}
+html body #sheet #ss-shop .ss-shop-stockhead h3{margin:0!important;font-size:15px!important;color:#f1d095;line-height:1.4}
+#ss-shop .ss-shop-stockhead>span{font-size:11px;color:#d0b8cf;white-space:nowrap}
+#ss-shop .ss-shop-empty{display:flex;align-items:center;gap:12px;padding:13px 2px 6px}
+#ss-shop .ss-shop-seal{width:51px;height:51px;flex:0 0 51px;display:grid;place-items:center;border:1px solid #8a644d;background:radial-gradient(#583c49,#241c30 72%);border-radius:5px;position:relative}
+#ss-shop .ss-shop-seal>.ss-shop-icon{width:35px;height:35px}
+#ss-shop .ss-shop-seal>.ss-shop-seal-lock{position:absolute;bottom:-4px;right:-3px;width:19px;height:19px;padding:2px;background:#1e1927;border-radius:3px;border:1px solid #a9754c}
+#ss-shop .ss-shop-empty strong{font-size:15px;color:#fcdfaf}
+#ss-shop .ss-shop-empty p{margin:2px 0 0;color:#cfbed0;font-size:12px;line-height:1.48}
+#ss-shop .ss-shop-foot{display:flex;gap:7px;align-items:center;justify-content:center;color:#aa879b;margin:11px 0 0;white-space:nowrap;font-size:10px;letter-spacing:.04em}
+#ss-shop .ss-shop-foot span{width:35px;height:1px;background:linear-gradient(90deg,transparent,#b58a57)}
+#ss-shop .ss-shop-foot span:last-child{transform:scaleX(-1)}
+@media(max-width:365px){
+ #ss-shop{padding:9px}
+ html body #sheet #ss-shop .ss-shop-tab{padding:6px 3px!important;font-size:12px!important}
+ #ss-shop .ss-shop-tab>.ss-shop-icon{width:17px;height:17px}
+ #ss-shop .ss-shop-fashion figcaption{padding:7px 8px;gap:4px}
+ html body #sheet #ss-shop .ss-shop-banner-btn{font-size:11px!important}
+}
+@media(min-width:700px){
+ html body #sheet>.card:has(>#ss-shop){max-width:min(740px,94vw)!important;width:min(740px,94vw)!important;border-radius:7px!important}
+ #ss-shop{padding:18px}
+ #ss-shop .ss-shop-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+ html body #sheet #ss-shop .ss-shop-tab{flex-direction:column;gap:4px;min-height:58px!important}
+ #ss-shop .ss-shop-banner.ss-shop-fashion{display:grid;grid-template-columns:1.8fr 1fr}
+ #ss-shop .ss-shop-fashion figcaption{border-top:none;border-left:1px solid #9f724c;flex-direction:column;align-items:flex-start;justify-content:center;padding:14px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ html body #sheet>.card:has(>#ss-shop){max-width:min(710px,92vw)!important;width:min(710px,92vw)!important;max-height:94dvh!important;margin:auto!important}
+ #ss-shop .ss-shop-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #ss-shop .ss-shop-banner.ss-shop-fashion{display:grid;grid-template-columns:1.6fr 1fr}
+ #ss-shop .ss-shop-fashion figcaption{border-left:1px solid #9f724c;border-top:none;display:grid;align-content:center;justify-items:start}
+}
+@media(prefers-reduced-motion:reduce){html body #sheet #ss-shop *{transition:none!important;animation:none!important}html body #sheet #ss-shop button:active{transform:none}}
+body.calm59 #ss-shop *{transition:none!important;animation:none!important}
+/* On short screens the close control remains reachable while stock scrolls. */
+html body #sheet>.card:has(>#ss-shop){scroll-padding-top:62px}
+#ss-shop .ss-shop-header{position:sticky;top:0;z-index:2;background:linear-gradient(125deg,#382540,#241b31)}
+html body #sheet #ss-shop .ss-shop-subtabs>button{min-width:44px!important}
+@media(max-width:365px){#ss-shop .ss-shop-subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}html body #sheet #ss-shop .ss-shop-subtabs>button{padding-inline:4px!important}}
+/* Reserved display-only grid for a later, explicitly authorized catalog feed. */
+#ss-shop .ss-shop-product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:8px;padding-top:9px}
+#ss-shop .ss-shop-product-grid>article{min-width:0;background:#231c30;border:1px solid #71566a;border-radius:4px;padding:8px;overflow-wrap:anywhere}
+#ss-shop .ss-shop-product-grid>article>div{aspect-ratio:1.6;display:grid;place-items:center;background:radial-gradient(#57394f,#18121e)}
+#ss-shop .ss-shop-product-grid strong{display:block;margin-top:5px;font-size:14px;color:#ffe4bd}
+#ss-shop .ss-shop-product-grid p{margin:3px 0;color:#d2c1d4;font-size:12px}
+#ss-shop .ss-shop-product-grid small{display:block;color:#dbc49a;font-size:11px}

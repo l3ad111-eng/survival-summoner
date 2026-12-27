@@ -179,7 +179,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.12"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29212")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.13"><script src="gear_affix60.js?v=29201"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29213")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -2347,7 +2347,7 @@ function cpw0(h){return B95.stats(h).tp}
 
 const tpw=cpw,slots=k=>S.b[k]>0&&!['deco','altar'].includes(k)?Math.min(20,S.b[k])+1:0;const BMAX=40;
 const cost=k=>{const lv=S.b[k],e=Math.min(lv,10),x=Math.max(0,Math.min(lv,20)-10),y=Math.max(0,lv-20),f=k==='lobby'?1.6:['mine','infirmary','altar'].includes(k)?1.4:1;return{g:Math.round(70*1.75**e*1.45**x*1.17**y*f),o:Math.round(12*1.55**e*1.4**x*1.15**y),m:ST.includes(k)&&lv<2?0:Math.round(4*1.5**e*1.4**x*1.15**y),c:lv>=10?1+Math.floor((lv-10)/2):0}};
-const freeGear=h=>S.inv.forEach(i=>{if(i.by===h.id){i.by=null;if(i.c63&&i.c63.locked)i.c63.locked=0}});
+const freeGear=h=>{try{window.SSFashion?.releaseHero(h)}catch(e){};return S.inv.forEach(i=>{if(i.by===h.id){i.by=null;if(i.c63&&i.c63.locked)i.c63.locked=0}})};
 const kill=(h,cause)=>{try{window.HSTORY&&HSTORY.onDeath(h,cause)}catch(e){}try{window.TOMB&&TOMB.add(h,cause)}catch(e){}deathNote(h,cause);if(cause==='fled')fledAdd(h);freeGear(h);S.h=S.h.filter(x=>x!==h);S.dead++;S.gs.ld=S.time;delete Wk[h.id];if(cause!=='fled'){const g=JSON.parse(JSON.stringify(h));g.job=null;g.bx=true;g.pc=0;g.eqp={w:null,a:null,c:null};g.dt=S.time;S.grave.unshift(g);S.grave.length=Math.min(S.grave.length,60)}};
 const L=(h,d)=>{h.loy=Math.max(0,Math.min(100,h.loy+d))},spread=(d,ex)=>act().forEach(h=>{if(h!==ex)L(h,d)});
 const toBox=h=>{h.bx=true;h.job=null;h.pc=0},sacG=h=>Math.round(3*2**h.r),sacL=d=>Math.round(d*(1-Math.min(.75,.03*(S.b.altar||0)))*10)/10,sacBk=h=>{try{const lv=S.b.altar||0,c=Math.min(.6,.02*lv),K=(h.sks||[]).filter(s=>s&&s.n);if(!lv||!K.length||Math.random()>=c)return'';const sk=JSON.parse(JSON.stringify(K[Math.random()*K.length|0]));sk.eq=false;addItem({id:S.iid++,k:'b',sk});return ` · 📕 แท่นบูชาคืนคัมภีร์ “${SSUTF8.skillName(sk)}” ของ ${h.n}`}catch(e){return''}},nm=h=>`${h.n} (${R[h.r]} · ${TN[h.tr]})`;
@@ -2358,7 +2358,7 @@ const log=m=>{S.log.unshift(`<b>${dshort()}</b> ${m}`);S.log.length=Math.min(S.l
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',2600)};
 let _svLast=0,_svTm=0;
 window.__clearSvTm=()=>{if(_svTm){clearTimeout(_svTm);_svTm=0}};
-const _svDo=()=>{_svTm=0;if(scr!=='game'||!S)return;if(window.__SES_KICKED||(window.ACC&&ACC.blocked))return;_svLast=Date.now();S.t=_svLast;if(window.ACC_onSave)ACC_onSave();wrLS(KEY,S);arenaPub()};
+const _svDo=()=>{_svTm=0;if(scr!=='game'||!S)return;if(window.__SES_KICKED||(window.ACC&&ACC.blocked))return;_svLast=Date.now();S.t=_svLast;try{window.SSFashion?.reconcile()}catch(e){}if(window.ACC_onSave)ACC_onSave();wrLS(KEY,S);arenaPub()};
 const save=force=>{if(scr!=='game'||!S)return;if(window.__SES_KICKED||(window.ACC&&ACC.blocked))return;const dt=Date.now()-_svLast;if(force===true||dt>=300){if(_svTm){clearTimeout(_svTm);_svTm=0}_svDo()}else if(!_svTm){_svTm=setTimeout(_svDo,300-dt)}};
 window.saveNow=()=>{if(window.__SES_KICKED||(window.ACC&&ACC.blocked)){window.__clearSvTm();return}if(_svTm){clearTimeout(_svTm);_svTm=0}_svDo()};
 try{addEventListener('pagehide',()=>{if(_svTm&&!window.__SES_KICKED&&!(window.ACC&&ACC.blocked))window.saveNow()});addEventListener('beforeunload',()=>{if(_svTm&&!window.__SES_KICKED&&!(window.ACC&&ACC.blocked))window.saveNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&_svTm&&!window.__SES_KICKED&&!(window.ACC&&ACC.blocked))window.saveNow()})}catch(e){}
@@ -11551,7 +11551,7 @@ const meH=()=>S&&S.hub?S.h.find(h=>h.id===S.hub.hid):null;
 // ---------- ฮีโร่ที่ไปลอบบี้รวมไม่อยู่ในล็อบบี้หลัก ----------
 // (act() ถูกแก้ในซอร์สให้ข้าม h.hub)
 // ---------- สแนปช็อตสำหรับคนอื่น/ดวล ----------
-window.hubSnap=h=>{const s=snapHero(h),w=gear(h,'w'),a=gear(h,'a'),hd=gear(h,'hd');s.id=h.id;s.wp=wpOf(h)||h.wp;s.ar=arOf(h);s.aw=h.aw||0;s.sk=(h.sks||[]).filter(x=>x.eq).slice(0,5).map(x=>({n:SSUTF8.skillName(x),ck:x.ck||'',d:x.d,t:x.t,ct:x.ct||'',h:x.h||1,g:x.g|0,wt:x.wt||'',pk:x.pk||'',el:x.el||'',cd:x.cd||0}));s.wn=w?SSUTF8.itemName(w):'';s.wg=w?(w.g|0):-1;s.an=a?SSUTF8.itemName(a):'';s.ag=a?(a.g|0):-1;s.hn=hd?SSUTF8.itemName(hd):'';s.hg=hd?(hd.g|0):-1;s.veq={a:a?{n:SSUTF8.itemName(a),g:a.g|0,at:a.at||''}:null,w:w?{n:SSUTF8.itemName(w),g:w.g|0,wt:w.wt||h.wp||'',wv:w.wv!=null?w.wv|0:(h.wv|0)}:null,hd:hd?{n:SSUTF8.itemName(hd),g:hd.g|0}:null};s.elm=(typeof heroEl==='function'?heroEl(h):h.elm)||null;s.resV=1;return s};
+window.hubSnap=h=>{const s=snapHero(h),w=gear(h,'w'),a=gear(h,'a'),hd=gear(h,'hd');s.id=h.id;s.wp=wpOf(h)||h.wp;s.ar=arOf(h);s.aw=h.aw||0;s.sk=(h.sks||[]).filter(x=>x.eq).slice(0,5).map(x=>({n:SSUTF8.skillName(x),ck:x.ck||'',d:x.d,t:x.t,ct:x.ct||'',h:x.h||1,g:x.g|0,wt:x.wt||'',pk:x.pk||'',el:x.el||'',cd:x.cd||0}));s.wn=w?SSUTF8.itemName(w):'';s.wg=w?(w.g|0):-1;s.an=a?SSUTF8.itemName(a):'';s.ag=a?(a.g|0):-1;s.hn=hd?SSUTF8.itemName(hd):'';s.hg=hd?(hd.g|0):-1;s.veq={a:a?{n:SSUTF8.itemName(a),g:a.g|0,at:a.at||''}:null,w:w?{n:SSUTF8.itemName(w),g:w.g|0,wt:w.wt||h.wp||'',wv:w.wv!=null?w.wv|0:(h.wv|0)}:null,hd:hd?{n:SSUTF8.itemName(hd),g:hd.g|0}:null};s.elm=(typeof heroEl==='function'?heroEl(h):h.elm)||null;s.resV=1;const fashion=window.SSFashionRender?.exportVisual(h);if(fashion)s.fashionVisual8=fashion;return s};
 
 // =====================================================================
 //  1) ทางเข้า: คริสตัล ↔ ยานรบ
@@ -11754,11 +11754,11 @@ function walkTo(x,y){HUB.autoShop=0;if(S.hub.shop)return toast('ปิดร้�
 
 // ---- กล้อง/อินพุต
 const ptr=new Map();let pinch0=0,z0=1,drag=null,moved=0;
-function view(){const W=hc.clientWidth||360,H=hc.clientHeight||640,k=(W/320)*HUB.zoom;return{W,H,k,vw:W/k,vh:H/k}}
-function toWorld(cx,cy){const r=hc.getBoundingClientRect(),v=view();return[HUB.cam.x+(cx-r.left-v.W/2)/v.k,HUB.cam.y+(cy-r.top-v.H/2)/v.k]}
+function hubCameraView(){const W=hc.clientWidth||360,H=hc.clientHeight||640,k=(W/320)*HUB.zoom;return{W,H,k,vw:W/k,vh:H/k}}
+function toWorld(cx,cy){const r=hc.getBoundingClientRect(),v=hubCameraView();return[HUB.cam.x+(cx-r.left-v.W/2)/v.k,HUB.cam.y+(cy-r.top-v.H/2)/v.k]}
 hc.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);try{hc.setPointerCapture(e.pointerId)}catch(x){}if(ptr.size===2){const[a,b]=[...ptr.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=HUB.zoom;drag=null}else{drag={x:e.clientX,y:e.clientY,cx:HUB.cam.x,cy:HUB.cam.y};moved=0}});
 hc.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2&&pinch0){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);HUB.zoom=Math.max(.55,Math.min(2.6,z0*d/pinch0));moved=99;return}
- if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>8){moved=1;const v=view();HUB.cam.x=drag.cx-dx/v.k;HUB.cam.y=drag.cy-dy/v.k;HUB.cam.free=performance.now()}}});
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>8){moved=1;const v=hubCameraView();HUB.cam.x=drag.cx-dx/v.k;HUB.cam.y=drag.cy-dy/v.k;HUB.cam.free=performance.now()}}});
 const up=e=>{const was=ptr.size;ptr.delete(e.pointerId);if(ptr.size<2)pinch0=0;if(was===1&&drag&&!moved&&e.type==='pointerup')hubTapAt(e.clientX,e.clientY);if(!ptr.size)drag=null};
 hc.addEventListener('pointerup',up);hc.addEventListener('pointercancel',up);
 hc.addEventListener('wheel',e=>{e.preventDefault();HUB.zoom=Math.max(.55,Math.min(2.6,HUB.zoom*(e.deltaY>0?.9:1.1)))},{passive:false});
@@ -11771,7 +11771,7 @@ function walker8(key,a){if(a===undefined){a=key;key=a.id}
  else walked8.delete(key);
  walked8.set(key,q);return Object.assign(q,a)
 }
-function hubVisHero(e){const mh=e.me?meH():null;if(mh){const w=gear(mh,'w');return{id:mh.id,n:mh.n,r:mh.r,look:mh.look,eqp:mh.eqp,wp:wpOf(mh)||mh.wp,wv:w&&w.wv!=null?w.wv:(mh.wv||0),wgl:w?Math.max(0,Math.min(10,w.g|0)):-1,aw:mh.aw||0}}const sn=e.h||{};return{id:hubIdNum(sn.id,e.uid),n:e.n||sn.n||'?',r:sn.r|0,look:sn.look,eqp:sn.veq||{},wp:(sn.veq&&sn.veq.w&&sn.veq.w.wt)||sn.wp,wv:sn.wv||0,wgl:sn.wgl!=null?sn.wgl:-1,aw:sn.aw||0}}
+function hubVisHero(e){const mh=e.me?meH():null;if(mh){const w=gear(mh,'w');return{id:mh.id,n:mh.n,r:mh.r,look:mh.look,eqp:mh.eqp,wp:wpOf(mh)||mh.wp,wv:w&&w.wv!=null?w.wv:(mh.wv||0),wgl:w?Math.max(0,Math.min(10,w.g|0)):-1,aw:mh.aw||0,_fashionHubVisual8:true,_fashionVisual8:window.SSFashionRender?.exportVisual(mh)||null}}const sn=e.h||{};return{id:hubIdNum(sn.id,e.uid),n:e.n||sn.n||'?',r:sn.r|0,look:sn.look,eqp:sn.veq||{},wp:(sn.veq&&sn.veq.w&&sn.veq.w.wt)||sn.wp,wv:sn.wv||0,wgl:sn.wgl!=null?sn.wgl:-1,aw:sn.aw||0,_fashionHubVisual8:e.uid===window.GAME_OWNER_UID,_fashionVisual8:e.uid===window.GAME_OWNER_UID?sn.fashionVisual8||null:null}}
 
 function ents(){const o=[],mp=myPos(),h=meH();if(h)o.push({uid:NET.uid,me:1,x:mp.x,y:mp.y,dir:mp.dir,mv:mp.mv,h:hubSnap(h),n:h.n,a:(window.pubName?pubName():acctName()),sh:S.hub.shop?S.hub.title:''});
  for(const k in HUB.peers){const p=HUB.peers[k],q=posOf(k,p);o.push({uid:k,x:q.x,y:q.y,dir:q.dir,mv:q.mv,h:p.h,n:p.n,a:p.a,sh:p.sh,bz:p.bz,f:p.f})}
@@ -11783,7 +11783,7 @@ function hubTapAt(cx,cy){const[wx,wy]=toWorld(cx,cy);let best=null,bd=16;for(con
 // ---- วาด
 let raf=0,lt=0;function hubLoop(){if(raf)cancelAnimationFrame(raf);const f=t=>{if(!HUB.on){raf=0;return}raf=requestAnimationFrame(f);try{hubDraw(t)}catch(e){console.warn(e)}hubTick(t)};raf=requestAnimationFrame(f)}
 function hubDraw(t){const dpr=Math.min(2,window.devicePixelRatio||1),W=hc.clientWidth,H=hc.clientHeight;if(hc.width!==Math.round(W*dpr)||hc.height!==Math.round(H*dpr)){hc.width=Math.round(W*dpr);hc.height=Math.round(H*dpr)}
- const v=view(),M=M0(),mp=myPos(),_do=HUB.duel&&HUB.duel.o;
+ const v=hubCameraView(),M=M0(),mp=myPos(),_do=HUB.duel&&HUB.duel.o;
  if(_do){HUB.cam.free=0;HUB.cam.x+=(_do.cx-HUB.cam.x)*.16;HUB.cam.y+=(_do.cy-14-HUB.cam.y)*.16;if(HUB.zoom<1.45)HUB.zoom+=(1.45-HUB.zoom)*.08}
  else if(!HUB.cam.free||performance.now()-HUB.cam.free>6000){HUB.cam.free=0;HUB.cam.x+=(mp.x-HUB.cam.x)*.12;HUB.cam.y+=(mp.y-14-HUB.cam.y)*.12}
  HUB.cam.x=Math.max(v.vw/2,Math.min(HU.W-v.vw/2,HUB.cam.x));HUB.cam.y=Math.max(v.vh/2,Math.min(HU.H-v.vh/2,HUB.cam.y));if(v.vw>HU.W)HUB.cam.x=HU.W/2;if(v.vh>HU.H)HUB.cam.y=HU.H/2;
@@ -17542,7 +17542,7 @@ async function up(force){if(!ACC.full||!S||ACC.blocked||G.__SES_KICKED||ACC.busy
  ACC.dirty=(ACC._saveRev||0)===rev?0:1;CLD.t=t;ack=true}catch(e){if(t&&ACC.lastW===t)ACC.lastW=prevW;if(/stale-save/.test(String(e&&(e.message||e.code)||e))){ACC._qf=0;setTimeout(accStaleFix,0)}}ACC.busy=0;if(ACC._qf&&ACC.dirty&&!ACC.blocked&&!G.__SES_KICKED){ACC._qf=0;setTimeout(()=>{if(!ACC.busy&&ACC.dirty&&!ACC.blocked&&!G.__SES_KICKED)up(true)},150)}return ack&&!ACC.dirty}
 async function accStaleFix(){if(ACC.blocked||G.__SES_KICKED||ACC._sf||!S)return;const state=S,uid=ACC.uid,ses=ACC.ses;ACC._sf=1;try{const sn=await NET.db.doc('data/users/'+uid+'/save').get(),x=sn.exists?sn.data():null;if(state!==S||uid!==ACC.uid||ses!==ACC.ses||ACC.blocked||G.__SES_KICKED)throw 0;
  if(!x){S.ct=0;ACC._bt=0;ACC.urg=1}
- else if(x.ses&&x.ses===ACC.ses){try{if(typeof x.d==='string'){const d=JSON.parse(x.d);gwMergeClaims(d.gwClaims);arRankMerge(d.arRankClaims);G.COLmergeReceipts8?.(d.col);G.TWR09?.mergeReceipts?.(d);if(!arRankHasAll(d.arRankClaims)||(d.col?.cr2&&(!G.COLhasAllReceipts8||!G.COLhasAllReceipts8(d.col)))||(d.twmRewards09&&(!G.TWR09?.hasAll||!G.TWR09.hasAll(d)))){ACC._sf=0;return}}}catch(e){ACC._sf=0;return}const xt=+x.t||0;S.ct=xt;ACC._bt=xt;ACC.lastW=Math.max(ACC.lastW||0,xt);ACC.dirty=1;ACC.urg=1}
+ else if(x.ses&&x.ses===ACC.ses){try{if(typeof x.d==='string'){const d=JSON.parse(x.d);gwMergeClaims(d.gwClaims);arRankMerge(d.arRankClaims);G.COLmergeReceipts8?.(d.col);G.TWR09?.mergeReceipts?.(d);if(G.SSFashion&&!G.SSFashion.mergeReceipt(d)){ACC._sf=0;return}if(!arRankHasAll(d.arRankClaims)||(d.col?.cr2&&(!G.COLhasAllReceipts8||!G.COLhasAllReceipts8(d.col)))||(d.twmRewards09&&(!G.TWR09?.hasAll||!G.TWR09.hasAll(d)))){ACC._sf=0;return}}}catch(e){ACC._sf=0;return}const xt=+x.t||0;S.ct=xt;ACC._bt=xt;ACC.lastW=Math.max(ACC.lastW||0,xt);ACC.dirty=1;ACC.urg=1}
  else{kickSession('stale')}}catch(e){}ACC._sf=0}
 // GW 2.92.00: server-issued reward receipts, synchronized with the existing save/session barrier.
 function gwMergeClaims(claims){if(!S||!claims||typeof claims!=='object'||Array.isArray(claims))return false;let changed=false;if(!S.gwClaims||typeof S.gwClaims!=='object'||Array.isArray(S.gwClaims))S.gwClaims={};for(const [key,val] of Object.entries(claims)){if(!/^gw_[a-f0-9]{32}$/.test(key)||Object.prototype.hasOwnProperty.call(S.gwClaims,key)||!val)continue;const v={gold:Number(val.gold),gems:Number(val.gems),gwCoin:Number(val.gwCoin)};if(Object.values(v).some(n=>!Number.isSafeInteger(n)||n<0))continue;for(const k of Object.keys(v))S[k]=(Number(S[k])||0)+v[k];S.gwClaims[key]=v;changed=true;}if(changed)ACC.dirty=1;return changed;}
@@ -25899,7 +25899,7 @@ try{const _d=G.GEAR2&&GEAR2.desc;if(_d){GEAR2.desc=function(it){const t=_d.apply
 //  ส่วนหัว (เผ่า ชื่อ เกรด ปุ่มล็อก/ปิด) แสดงตลอด · จำแท็บที่เปิดล่าสุด
 // =====================================================================
 (function(){const G=window;if(G.HTAB8||typeof dmUI!=='function')return;G.HTAB8=1;
-const TN=['📋 ภาพรวม','🛡️ อุปกรณ์','✨ สกิล','💞 ความสัมพันธ์','📜 ประวัติ'];let TAB=0;
+const TN=['📋 ภาพรวม','🛡️ อุปกรณ์','✨ สกิล','💞 ความสัมพันธ์','📜 ประวัติ','แฟชั่น'];let TAB=0;
 try{const st=document.createElement('style');st.textContent='.h8x{display:none!important}.h8bar{display:flex;gap:4px;margin:8px 0 6px;overflow-x:auto;scrollbar-width:none}.h8bar button{flex:1 0 auto;padding:6px 8px;font-size:12px;border-radius:8px;border:1px solid var(--line,#444);background:#0003;color:inherit;white-space:nowrap}.h8bar button.on{background:var(--acc,#6a1420);border-color:var(--acc,#6a1420);color:#fff}';document.head.appendChild(st)}catch(e){}
 function tabOf(el,cur){const c=String(el.className||''),t=(el.textContent||'').slice(0,40);
  if(/rncard/.test(c))return 1;if(/srcard/.test(c))return 2;if(/hpetw/.test(c))return 3;if(/hmemw/.test(c))return 4;if(/elrow/.test(c))return 0;
@@ -27989,6 +27989,7 @@ const H={
   {t:'inv',v:'isub',x:'eq',n:'คลังไอเท็ม',i:'chest',d:'อุปกรณ์ คัมภีร์ ยา อาหาร วัสดุ'},
   {id:'inv_rune',n:'คลังรูน',i:'rune',d:'รูน รูนสกิล หลอม สลัก',need:()=>!!window.R22tab,go:()=>{isub='rune';UI.go('inv')}},
   {id:'inv_aura',n:'ออร่า',i:'aura',d:'ออร่าที่มี ใส่ให้ฮีโร่',need:()=>!!window.AU22tab,go:()=>{isub='aura';UI.go('inv')}},
+  {id:'fashion',n:'ตู้แฟชั่น',i:'box',d:'ชุด หมวก ประดับหลัง เอฟเฟกต์ และสกินอาวุธ',need:()=>!!window.SSFashion,go:()=>SSFashion.open()},
   
   {sec:'อัญเชิญ & ตู้สุ่ม'},
   {t:'gacha',id:'g_hero',n:'อัญเชิญฮีโร่',i:'summon',d:'อัญเชิญฮีโร่ใหม่',s:'gacha',go:()=>{UI.go('gacha');wgTab('hero')},pt:'อัญเชิญ & ตู้สุ่ม'},
@@ -27999,6 +28000,7 @@ const H={
   {t:'gacha',id:'g_rune',n:'สุ่มรูน',i:'rune',d:'รูนค่าสถานะ + รูนสกิล',need:()=>!!window.R22tab,go:()=>{UI.go('gacha');R22tab()},pt:'อัญเชิญ & ตู้สุ่ม'},
   {t:'gacha',id:'g_aura',n:'สุ่มออร่า',i:'aura',d:'สกิลออร่ากดใช้ บัฟฮีโร่ที่สวมใส่',need:()=>!!window.AU22tab,go:()=>{UI.go('gacha');AU22tab()},pt:'อัญเชิญ & ตู้สุ่ม'},
   {sec:'ซื้อขาย'},
+  {id:'ss_shop',n:'ร้านค้า',i:'box',d:'ดูหมวดสินค้า · เปิดจำหน่ายในภายหลัง',need:()=>!!window.SSShop,go:()=>window.SSShop.open()},
   {f:'market',i:'scale',d:'ซื้อขายกับผู้เล่นอื่น'},
   {f:'auction',i:'gavel',d:'ประมูลของหายากรายวัน'},
   {f:'bm',d:'พ่อค้าลึกลับ มาทุก 15 วัน'},
@@ -45010,10 +45012,11 @@ const NM=AF.nem={chance:.25,
  G.R22STAT=function(h){const o={};try{for(const it of worn(h)){for(const r of newOf(it))for(const k of FAM[r.t].s)o[k]=(o[k]||0)+r.v}
    // หินรูนเดิมในอาวุธ (เคยบวกพลังรวม) → บวกทุกค่าสถานะเท่ากัน
    const w=gear(h,'w'),B=tr(()=>RUNE.RBON,null);if(w&&B){const s=oldOf(w).reduce((a,g)=>a+(B[g]||0),0)*RF[Math.max(0,Math.min(9,h.r|0))];if(s>0)for(const k of ST5)o[k]=(o[k]||0)+s}
+   const fs=G.SSFashion?.runeTotals(h).stats||{};for(const k in fs)o[k]=(o[k]||0)+fs[k];
    for(const k in o)o[k]=Math.round(o[k]*100)/100}catch(e){}return o};
  G.R22ON=1;
  // 2.42.0 กันสถานะรวมของฮีโร่ (% ต่อคุณสมบัติ) จากรูนกันสถานะในช่องรูนของอุปกรณ์ที่สวม
- G.R22RS=function(h){const o={};try{for(const it of worn(h))for(const r of newOf(it))if(isRS(r.t)){const id=FAM[r.t].rs;o[id]=Math.round(((o[id]||0)+r.v)*100)/100}}catch(e){}return o};
+ G.R22RS=function(h){const o={};try{for(const it of worn(h))for(const r of newOf(it))if(isRS(r.t)){const id=FAM[r.t].rs;o[id]=Math.round(((o[id]||0)+r.v)*100)/100}const fs=G.SSFashion?.runeTotals(h).res||{};for(const id in fs)o[id]=Math.round(((o[id]||0)+fs[id])*100)/100}catch(e){}return o};
  G.R22RSGIVE=function(id,g){try{const t='x'+id;if(!FAM[t])return null;const r=mk(t,Math.max(0,Math.min(10,g|0)));R22().push(r);return r}catch(e){return null}};
  const sumTx=o=>ST5.filter(k=>o[k]).map(k=>`${STN[k]} +${(Math.round(o[k]*10)/10)}%`).join(' · ');
  // ใส่/ถอด
@@ -49215,7 +49218,7 @@ if(G.DG&&typeof G.DG.open==='function'){
 }
 })();
 </script>
-<script src="v2h.js?v=29208"></script>
+<script src="v2h.js?v=29213"></script>
 <script>
 (function(){const G=window;if(!G.V2H||typeof chibi!=='function')return;
 const mkLook=(h,o)=>{const c=(o&&o.col)||'#5a5068';return{sk:'#e7c09c',hc:(o&&o.hair)||'#3a2a1a',ec:'#ddd',ot:'tunic',cl:[c,c],hs:'short',ac:(o&&o.hood)?'hood':'none'}};
@@ -52307,9 +52310,9 @@ const F=U.fx59, groups={
  home:['ล็อบบี้','castle',['บริหารเมือง','cityup workers bbuff farm innbar'],['บันทึก','log col lore tomb'],['งานวันนี้','daily']],
  hero:['ฮีโร่','hero',['ทีมของฉัน','h_act h_box pets'],['อัญเชิญ','g_hero g_pet g_wpn g_arm g_acc g_rune g_aura'],['พัฒนา','train2 elem sac trauma63']],
  war:['ผจญภัย','war',['สำรวจ','dgt tower warp fish bounty63'],['ประลอง','arena invp ibot'],['ร่วมรบ','raid guild hub']],
- bag:['คลัง','chest',['ของที่มี','inv inv_rune inv_aura asalv'],['ผลิต','forge brew kitchen ration'],['ซื้อขาย','market auction bm']],
+ bag:['คลัง','chest',['ของที่มี','inv inv_rune inv_aura fashion asalv'],['ผลิต','forge brew kitchen ration'],['ซื้อขาย','ss_shop market auction bm']],
  more:['ระบบ','book',['ติดต่อ','mail chat code fb'],['คู่มือ','help tut2 devlog sup'],['ตั้งค่า','settings sound motion full title']]
-},icons={cityup:'castle',workers:'party',bbuff:'flame',farm:'leaf',innbar:'cup',log:'scroll',col:'book',lore:'rune',tomb:'skull',daily:'quest',h_act:'hero',h_box:'box',pets:'paw',g_hero:'crown',g_pet:'paw',g_wpn:'sword',g_arm:'shield',g_acc:'ring',g_rune:'rune',g_aura:'wing',train2:'sword',elem:'flame',sac:'blood',trauma63:'potion',bounty63:'skull',dgt:'tower',tower:'flag',warp:'warp',fish:'fish',arena:'war',invp:'castle',ibot:'skull',raid:'flame',guild:'guild',hub:'wing',inv:'bag',inv_rune:'rune',inv_aura:'wing',asalv:'anvil',forge:'anvil',brew:'potion',kitchen:'pot',ration:'leaf',market:'money',auction:'gem',bm:'skull',code:'box',help:'book',tut2:'quest',devlog:'scroll',sup:'heart',settings:'gear',sound:'sound',motion:'spark',full:'eye',title:'door',mail:'mail',chat:'chat',fb:'shield'};
+},icons={cityup:'castle',workers:'party',bbuff:'flame',farm:'leaf',innbar:'cup',log:'scroll',col:'book',lore:'rune',tomb:'skull',daily:'quest',h_act:'hero',h_box:'box',pets:'paw',g_hero:'crown',g_pet:'paw',g_wpn:'sword',g_arm:'shield',g_acc:'ring',g_rune:'rune',g_aura:'wing',train2:'sword',elem:'flame',sac:'blood',trauma63:'potion',bounty63:'skull',dgt:'tower',tower:'flag',warp:'warp',fish:'fish',arena:'war',invp:'castle',ibot:'skull',raid:'flame',guild:'guild',hub:'wing',inv:'bag',inv_rune:'rune',inv_aura:'wing',asalv:'anvil',forge:'anvil',brew:'potion',kitchen:'pot',ration:'leaf',ss_shop:'chest',market:'money',auction:'gem',bm:'skull',code:'box',help:'book',tut2:'quest',devlog:'scroll',sup:'heart',settings:'gear',sound:'sound',motion:'spark',full:'eye',title:'door',mail:'mail',chat:'chat',fb:'shield'};
 const pos={},at={},entries={},keys=Object.keys(groups);
 for(const g of keys){at[g]=0;groups[g].slice(2).forEach(([_,L],i)=>L.split(' ').forEach(k=>pos[k]=[g,i]))}
 function index(){
@@ -56992,7 +56995,7 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
 
   function cacheKey(h){
     const e=h.eqp||{};
-    return `${h.id}|${h.r|0}|${h.aw|0}|${h.race||''}|${e.a||''}|${e.hd||''}|${JSON.stringify(h.look||{})}`;
+    return `${h.id}|${h.r|0}|${h.aw|0}|${h.race||''}|${e.a||''}|${e.hd||''}|${JSON.stringify(h.look||{})}|${G.SSFashionRender?.portraitKey(h)||''}`;
   }
   function cacheGet(key){
     const v=CACHE.get(key);
@@ -57057,6 +57060,7 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
     }catch(e){ F=null; }
     finally{ if(pxm)pxm.side=prevSide; }
     if(!F||!F.cv)return 'wait';
+    if(G.SSFashionRender&&!G.SSFashionRender.portraitReady(h))return 'wait';
     const topY=scanTopY(F.cv);
     const srcX=67;
     const srcY=Math.min(54, Math.max(30, topY-5));
@@ -57153,6 +57157,7 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
         scheduleWaitFlush();
         return;
       }
+      if(G.SSFashionRender?.portraitKey(h)){if(stage)stage.classList.remove('hv-wait');return;}
     }
     const off=(res&&res!=='wait')?res:captureFallbackToOff(h);
     if(off){
@@ -60935,9 +60940,9 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
 </script>
 <script src="htalent.js?v=29095"></script>
 <script src="mwave.js?v=29208"></script>
-<script src="gw_combat_core.js?v=29208"></script>
+<script src="gw_combat_core.js?v=29213"></script>
 <script src="gw-choir/renderer.js?v=29208"></script>
-<script src="gwar.js?v=29212"></script>
+<script src="gwar.js?v=29213"></script>
 <style id="grimoire72-css">
 /* =====================================================================
  *  GRIMOIRE72 · ยูนิฟายธีมทั้งเกม (Obsidian Enamel · Aged Brass · Garnet)
@@ -62489,4 +62494,10 @@ mountCSS();
  G.SS29210Mix=Object.freeze({update,levels:()=>({sv:level('sv',.9),uv:level('uv',.7),cv:level('cv',.9),av:level('av',.8),gv:level('gv',.86),rv:level('rv',.86),mv:level('mv',.8)})});
 })(window);
 </script>
+<link rel="stylesheet" href="fashion.css?v=29213">
+<script src="fashion-catalog.js?v=29213"></script>
+<script src="fashion.js?v=29213"></script>
+<link rel="stylesheet" href="shop.css?v=29213">
+<script src="shop.js?v=29213"></script>
+<script src="fashion-render.js?v=29213"></script>
 </body></html>

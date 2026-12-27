@@ -171,12 +171,12 @@
     return eq;
   }
   function getVisualHero(u) {
-    const key=[u.wp,u.wv,u.wgl,u.wt97,u.r,u.star,u.visualAw8,u.visualAge8,u.cs8||u.cs,visualFingerprint8(u.eqv8||u.weaponVisual),visualFingerprint8(u.arm),visualFingerprint8(u.hlm),visualFingerprint8(u.look)].join('|');
+    const key=[u.wp,u.wv,u.wgl,u.wt97,u.r,u.star,u.visualAw8,u.visualAge8,u.cs8||u.cs,visualFingerprint8(u.eqv8||u.weaponVisual),visualFingerprint8(u.arm),visualFingerprint8(u.hlm),visualFingerprint8(u.look),visualFingerprint8(u.fashionVisual8)].join('|');
     let rec=ST.heroCache.get(u.id);if(rec&&rec.key===key)return rec;
     const eqp=resolvedVisualGear8(u),held=eqp.w?.wt||null;
     const h={id:Number(u.heroId)||-(Math.abs([...String(u.id)].reduce((n,c)=>((n*31+c.charCodeAt(0))|0),0))||1),
       n:u.n,r:u.r||0,lv:u.lv||1,star:u.star||1,tr:u.tr||'calm',cs:u.cs8||u.cs||'rush',
-      wp:held,wv:eqp.w?.wv??0,wgl:eqp.w?.g??-1,look:u.look?{...u.look}:{sk:'#e7c09c',hc:'#2a2230',ec:'#5fb3ff',hs:'short',ot:'tunic'},eqp,sks:[],_pvp97:true,aw:u.visualAw8||0};
+      wp:held,wv:eqp.w?.wv??0,wgl:eqp.w?.g??-1,look:u.look?{...u.look}:{sk:'#e7c09c',hc:'#2a2230',ec:'#5fb3ff',hs:'short',ot:'tunic'},eqp,sks:[],_pvp97:true,aw:u.visualAw8||0,_fashionVisual8:u.fashionVisual8||null};
     if(u.visualAge8!=null)h.age=u.visualAge8;
     if(!h.look.race&&u.race)h.look.race=u.race;
     let ar=eqp.a?.g??null;try{const f=G.DG?._mw?.()?.arOf||G.arOf;if(typeof f==='function')ar=f(h);}catch(_){}
@@ -602,7 +602,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
         let m=h.mirror;if(!m)return;
         const map=m.map,previous=new Map(m.units.map(u=>[u.id,u]));
         // Immutable registered equipment/appearance references remain stable for the native render cache.
-        if(p.units)for(const u of p.units){const old=previous.get(u.id);if(old)for(const k of ['eqv8','look','weaponVisual','arm','hlm'])if(!(k in u))u[k]=old[k];}
+        if(p.units)for(const u of p.units){const old=previous.get(u.id);if(old)for(const k of ['eqv8','look','weaponVisual','arm','hlm','fashionVisual8'])if(!(k in u))u[k]=old[k];}
         for(const k of ['time','phase','rules','prepLeft','battleLeft','score','units','fow','traps7','npcNotice','events'])if(k in p)m[k]=p[k];
         m.npcWire=p.npcs||[];
         for(const a of p.objectives||[]){const o=map.objectives.find(x=>x.id===a.id);if(o){o.owner=a.owner;o.cap=a.cap}}
@@ -661,7 +661,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
     ST.mySide = 'west';
     const westRoster = [], eastRoster = [];
     if (myHero) {
-      const mySnap = computeAuthoritativeSnapshot(save, myHero.id, G.GLD?.d || {lv:1}, myUid);
+      const mySnap = computeAuthoritativeSnapshot(save, myHero.id, G.GLD?.d || {lv:1}, myUid,{fashionDev:getNet().dev===true});
       westRoster.push({ uid: myUid, snapshot: mySnap ? mySnap.snapshot : makeBotSnap(0, 'west'), squad_role: ST.selRole, deploy_sector: ST.selSector, master_name: (save.name || 'ท่าน') });
     } else {
       westRoster.push({ uid: myUid, snapshot: makeBotSnap(0, 'west'), squad_role: ST.selRole, deploy_sector: ST.selSector, master_name: 'ท่าน' });
@@ -1934,7 +1934,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     const save=getSave(),h=save?.h?.find(h=>h.id===ST.selHeroId)||save?.h?.[0];
     if(!h||!G.B95?.stats)return toast('เลือกฮีโร่ก่อนตรวจ');
     try{
-      const actual=G.B95.stats(h,true),calc=computeAuthoritativeSnapshot(save,h.id,G.GLD?.d,getNet().uid);
+      const actual=G.B95.stats(h,true),calc=computeAuthoritativeSnapshot(save,h.id,G.GLD?.d,getNet().uid,{fashionDev:getNet().dev===true});
       if(!calc)return toast('ไม่พบข้อมูลฮีโร่');
       const war=calc.snapshot.st,audit=calc.statAudit;
       ST.parity={name:h.n,rows:['pa','ma','pd','md','hp','tp'].map(k=>({k,tower:actual[k],war:war[k],raw:actual.raw?.[k],warRaw:audit?.raw?.[k],pct:actual.pct?.[k],warPct:audit?.pct?.[k]})),warnings:audit?.warnings||[],pending:true};

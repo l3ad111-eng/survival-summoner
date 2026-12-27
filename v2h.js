@@ -2026,7 +2026,21 @@ function drawBow(g,ch,view,O,S){const W=WP[AN.w];if(!W||!W.spT)return;const bw=O
  const P=p3=>{const d=PV(view,V3.sub(p3,bw.grip3));return[h[0]+d[0],h[1]+d[1]]};const top=P(V3.add(V3.add(bw.grip3,V3.mul(dT,24)),V3.mul(F,-1.8))),bot=P(V3.add(V3.sub(bw.grip3,V3.mul(dB,24)),V3.mul(F,-1.8))),nk=P(bw.nock3);
  if(bw.arrow>.5){const tip=P(V3.add(bw.nock3,V3.mul(F,26)));lineP(g,nk,tip,'#d8cfb4',1);pxl(g,tip[0],tip[1],'#dfe6ee')}lineP(g,top,nk,'#efe6cc',1);lineP(g,nk,bot,'#efe6cc',1);fing(g,ch,h)}
 // ตัวละครทั้งตัว (ลำดับความลึกเหมือนหน้าทดสอบ) · cut = ชิ้นที่ขาดออก (ไม่วาดติดตัว)
-function renderFig(g,ch,view,O,an,S,face,vis){g_=g;AN=an;const V=ch.v[view]||_baseView(ch,view),k=O.k,hide=n=>vis?vis[n]===false:false;
+function renderFig(g,ch,view,O,an,S,face,vis,fas){
+ if(!fas||!G.SSFashionRender)return renderFigBase(g,ch,view,O,an,S,face,vis);
+ const V=ch.v[view]||_baseView(ch,view),old=V.sp,restore=[];
+ try{
+  const sp=G.SSFashionRender.outfit(fas,V);if(sp)V.sp={...old,...sp};
+  const family=ch.w&&WP[ch.w]?.it?.anim;
+  const seen=new Set();for(const W of [O.W,O.W2,WP[an.w],WP[an.w2],WP[an.book],WP[an.bookOpen],WP[an.shield]]){
+   if(!W||seen.has(W))continue;seen.add(W);
+   const skin=G.SSFashionRender.weapon(fas,W,family);if(!skin)continue;
+   for(const k of Object.keys(skin)){restore.push([W,k,W[k]]);W[k]=skin[k]}
+  }
+ }catch(_){V.sp=old;for(const [W,k,v] of restore)W[k]=v;restore.length=0}
+ try{return renderFigBase(g,ch,view,O,an,S,face,vis)}finally{V.sp=old;for(const [W,k,v] of restore)W[k]=v}
+}
+function renderFigBase(g,ch,view,O,an,S,face,vis){g_=g;AN=an;const V=ch.v[view]||_baseView(ch,view),k=O.k,hide=n=>vis?vis[n]===false:false;
  const ho=null,fc=face||k.face||'n',mo=fc==='hp'?'mouth_hp':fc==='o'?'mouth_o':'mouth_n',eyes=rear8(view)?[]:(view==='front'||view==='fr')?[mo,'facial','eyes_'+fc]:[mo,'facial',fc==='z'||fc==='hp'?'eyes_z':'eyes_n'];
  const AC=V.sp.acc||[],hb=V.S.bones.head,clipY=AC.reduce((m,a)=>a.clip!=null?Math.max(m,a.clip):m,-1e9),cw=clipY>-1e9?clipY+(hb.wy-hb.ry):null;
  const crownClip=y=>{
@@ -2430,8 +2444,9 @@ if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][(
  if(left)ch=V.unit8||(V.unit8={...ch,v:{...ch.v,[view]:V}})
  }
 }
+const _fashion=G.SSFashionRender?.prepare(h,ch.sp,view,dd,now);
 {const _fm0=atk&&small&&!o.sh?cvMap(o.__cv,'fx').get(h):null,_st0=_fm0&&_fm0[view],_canAtk=atk&&small&&!o.sh&&!an.whip&&!an.bow&&!an.gun&&!(_st0&&_st0.fx&&_st0.fx.length);
- if((!atk&&small&&!o.sh)||_canAtk){const Q=atk?20:ch.sp.art&&!o.pose&&!o.pk&&!o.kneel?(mov?12:16):(mov?(turn8?36:16):an.n?an.n*6:12),uq=Math.floor(u*Q),key=(an.__id||(an.__id=++ANID))+'|'+uq+'|'+view+'|'+(face||'')+'|'+(small?1:0)+(atk?'|a':'');const r=RCm.get(h);
+ if((!atk&&small&&!o.sh)||_canAtk){const Q=atk?20:ch.sp.art&&!o.pose&&!o.pk&&!o.kneel?(mov?12:16):(mov?(turn8?36:16):an.n?an.n*6:12),uq=Math.floor(u*Q),key=(an.__id||(an.__id=++ANID))+'|'+uq+'|'+view+'|'+(face||'')+'|'+(small?1:0)+(atk?'|a':'')+(_fashion?'|fashion:'+_fashion.key:'');const r=RCm.get(h);
   if(r&&r.key===key&&r.ch===ch)return{cv:r.cv,top:H2+4,d:dd};o.__ck=key}}
   if(an.__pk&&!an.k){const data=ch.sp.art?lifeKey(ch,o.pk,String(o.pkKey||''),view):o.pk;const kk=lobbyFrame(ch,data,o.pose||'');an.k=[[0,kk,'lin'],[1,kk]]}
   S=ch.v[view]||_baseView(ch,view);const O=pose(ch,view,an,u);if(O.k.nod){S.S.bones.head.dy+=O.k.nod;solve(S.S)}
@@ -2453,7 +2468,7 @@ if(o.dead||o.lie){const v6=['fall','decap','armoff','halved','kneel','legoff'][(
   const vx=(ST1.hx!=null?bh.wx-ST1.hx:0)+wx/Math.max(.1,sc)*dd,vy=(ST1.hy!=null?bh.wy-ST1.hy:0)+wy/Math.max(.1,sc);ST1.hx=bh.wx;ST1.hy=bh.wy;const ax=cl(vx-(ST1.vx||0),-3.5,3.5),ay=cl(vy-(ST1.vy||0),-3.5,3.5);ST1.vx=vx;ST1.vy=vy;
   if(small){ST1.cl=null;ST1.hs=null}else if(dt>0){const cl0=ST1.cl||(ST1.cl={cape:{},sk:{}}),env={phys:true,wind:cl(-(wx/Math.max(.1,sc))*dd*.08,-1.2,1.2)+.04*Math.sin(now/1700),t:now/1000};
    if(V.sp.cape)capeStep(V.sp.cape,cl0.cape,V.S.bones,env,Math.min(dt,.05));if(V.sp.skp)skirtStep(V.sp.skp,cl0.sk,V.pv,V.S.bones,env,Math.min(dt,.05));hairStep(V,ST1,[ax,ay],dt,now/1000);const sw=ST1.sw||(ST1.sw={o:0,v:0,f:0});sw.v+=(-sw.o*.22-cl(vx,-6,6)*.5)*Math.min(2,dt*30);sw.v*=Math.pow(.8,dt*30);sw.o=cl(sw.o+sw.v*Math.min(2,dt*30),-7,7);sw.f=o.step!=null?1.2:Math.max(0,sw.f*.9)}}
- const g=clr(0);g.save();g.beginPath();g.rect(-OXs,-OYs,SCW,151+3+OYs);g.clip();renderFig(g,ch,view,O,an,ST1,face);g.restore();
+ const g=clr(0);g.save();g.beginPath();g.rect(-OXs,-OYs,SCW,151+3+OYs);g.clip();renderFig(g,ch,view,O,an,ST1,face,null,_fashion);g.restore();
  // แสงปะทะ (ระหว่างหยุดภาพ)
  if(o.__ck){let r=RCm.get(h);if(!r){r={cv:mkC(SCW,SCH)};r.g=r.cv.getContext('2d');RCm.set(h,r)}r.key=o.__ck;r.ch=ch;r.g.clearRect(0,0,SCW,SCH);r.g.drawImage(SCR[0],0,0);delete o.__ck;return{cv:r.cv,top:H2+4,d:dd}}
  return{cv:SCR[0],top:H2+4,d:dd}}
@@ -2496,6 +2511,7 @@ chibi=function(c,x,y,s,h,o){o=o||{};if(!h&&(o.col||o.hood)&&!G.PX_OFF&&FAIL<=200
   WAIT.delete(h);G.V2H_LAST='v2';
   const cm=1,k=22*s*cm/H2,ur=h.r>=6&&!o.lie&&!o.dead;
   {const hp=HPF.get(h);if(hp&&!o.lie&&!o.dead){const dd=F.d||d,W=q=>[xx+dd*(q[0]-56)*k,y+(q[1]-151)*k];HW.set(h,{A:W(hp.A),B:W(hp.B),EA:W(hp.EA),EB:W(hp.EB),H:W(hp.H),view:hp.view,d:dd,k,t:now,x:xx,y})}else HW.delete(h)}if(!o.lie&&!o.dead)drawShadow(c,xx,y,s);
+  if(!o.lie&&!o.dead)G.SSFashionRender?.drawAuraFor(h,c,xx,y,k,now);
   if(h.aw&&!o.lie&&typeof awAura==='function'){c.save();c.translate(xx,y);try{awAura(c,s,h.aw,now,awCol(h))}catch(e){}c.restore()}
   if(ur&&typeof urBack==='function')try{urBack(c,xx,y,s,h,now,o)}catch(e){}
   if(o.pose&&!side()&&G.PXPROP&&G.PXPROP[o.pose+'_b'])try{G.PXPROP[o.pose+'_b'](c,xx,y,22*s/55,d,now,h,pfi(o.pose,now,h))}catch(e){}
@@ -2635,7 +2651,7 @@ G.V2H.trim=function(keep){try{const lim=keep==null?(_V2H_MOB?10:24):keep;while(C
 try{document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.V2H&&G.V2H.trim)G.V2H.trim(_V2H_MOB?8:20)})}catch(e){}
 G.V2H.regArmor=(k,def,names)=>{DATA.armor[k]=def;if(names)for(const n of names)ANAME[n]=k;CH.clear()};
 G.V2H.regHat=(k,fn,names)=>{ACC[k]=fn;ACK[k]=k;if(names)for(const n of names)HNAME[n]=k;CH.clear()};
-G.V2H.renderView=(h,view,dir)=>{const ch=charOf(h);if(!ch)return null;const V=turn8?buildTurn8(ch,view,false):_baseView(ch,view);if(!V)return null;const an=step8(ch,{});const O=pose(ch,view,an,0);const S={mir:{}};const c=mkC(SCW,SCH),g=c.getContext('2d');g.imageSmoothingEnabled=false;renderFig(g,ch,view,O,an,S,'n',null);return {cv:c,d:dir||1};};
+G.V2H.renderView=(h,view,dir)=>{const ch=charOf(h);if(!ch)return null;const V=turn8?buildTurn8(ch,view,false):_baseView(ch,view);if(!V)return null;const an=step8(ch,{});const O=pose(ch,view,an,0);const S={mir:{}};const c=mkC(SCW,SCH),g=c.getContext('2d');g.imageSmoothingEnabled=false;const fas=G.SSFashionRender?.prepare(h,ch.sp,view,dir||1,performance.now());if(fas)G.SSFashionRender.aura(fas,g,56,151,1);renderFig(g,ch,view,O,an,S,'n',null,fas);return {cv:c,d:dir||1};};
 G.V2H.regWeapon=(k,def,names)=>{DATA.wi[k]=def;if(names)for(const n of names)WNAME[n]=k;CH.clear()};
 G.V2H.AP=AP;G.V2H.PXC=PXC;
 // Each tier keeps the colour and heraldry of its equipment set. Coordinates are relative
