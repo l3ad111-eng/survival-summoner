@@ -1,1 +1,1 @@
-var GAME_VER = '2.92.16';
+var GAME_VER = '2.92.17';
