@@ -121,21 +121,22 @@
     return '';
   }
 
+  const authValid=()=>!G.__SES_KICKED&&(!G.__SB_AUTH_VALID||G.__SB_AUTH_VALID());
+  const authFail=()=>({status:0,data:{ok:false,error:'auth_changed'}});
   async function api(path, method, body) {
-    try{
-      const base = getApiBase();
-      const tok = await getAuthToken();
-      const res = await fetch(base + path, {
-        method: method || 'GET',
-        headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}),
-        body: body ? JSON.stringify(body) : undefined
-      });
-      const data = await res.json().catch(() => ({ ok: false, error: 'bad_json' }));
-      return { status: res.status, data };
-    }catch(err){
-      console.error('[GW] API request failed',path,err);
-      return {status:0,data:{ok:false,error:'network_unavailable'}};
-    }
+    if(!authValid())return authFail();
+    const ctrl=typeof AbortController==='function'?new AbortController():null;let timer=0,expired=false;
+    const deadline=new Promise(resolve=>{timer=setTimeout(()=>{expired=true;try{ctrl?.abort()}catch(_){}resolve({status:0,data:{ok:false,error:'network_timeout'}})},15000)});
+    const work=(async()=>{try{
+      const base=getApiBase(),tok=await getAuthToken();
+      if(expired)return {status:0,data:{ok:false,error:'network_timeout'}};
+      if(!authValid())return authFail();
+      const res=await fetch(base+path,{method:method||'GET',headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:body?JSON.stringify(body):undefined,...(ctrl?{signal:ctrl.signal}:{})});
+      const data=await res.json().catch(()=>({ok:false,error:'bad_json'}));
+      if(!authValid())return authFail();
+      return {status:res.status,data};
+    }catch(err){if(!expired)console.error('[GW] API request failed',path,err);return{status:0,data:{ok:false,error:expired?'network_timeout':'network_unavailable'}}}})();
+    try{return await Promise.race([work,deadline])}finally{clearTimeout(timer)}
   }
 
   function injectStyles(){if(document.getElementById('gw-choir-css'))return;const l=document.createElement('link');l.id='gw-choir-css';l.rel='stylesheet';l.href='gw-choir/choir.css?v=29212';document.head.appendChild(l);}
@@ -416,22 +417,36 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
   }
 
   async function registerSelectedHero() {
-    const st = ST.status;
-    if (!st || !st.season||!regOpen10(st)) return toast('ลงทะเบียนได้เฉพาะช่วงเปิดรับสมัคร');
-    if (!ST.selHeroId) return toast('กรุณาเลือกฮีโร่ 1 ตัวก่อนลงทะเบียน');
-    if (typeof G.cloudSave === 'function') { try { await G.cloudSave(false); } catch (_) {} }
-    const { data } = await api('/gw/register-hero', 'POST', {
-      seasonId: st.season.season_id,
-      heroId: ST.selHeroId,
-      squadRole: ST.selRole,
-      deploySector: ST.selSector
-    });
-    if (!data.ok) return toast('ลงทะเบียนไม่สำเร็จ: ' + (data.error || 'unknown'));
-    toast(`✅ ลงทะเบียนฮีโร่สำเร็จ! พลังรบยืนยันจากเซิร์ฟเวอร์: ${fmtN(data.heroPower)}`);
-    await loadStatus();
+    if(ST.registerBusy31)return;
+    const st=ST.status,state=getSave(),net=getNet(),heroId=ST.selHeroId,role=ST.selRole,sector=ST.selSector,season=st?.season?.season_id,hero=state?.h?.find(h=>h&&!h.dead&&h.id===heroId);
+    if(!st||!season||!regOpen10(st))return toast('ลงทะเบียนได้เฉพาะช่วงเปิดรับสมัคร');
+    if(!hero)return toast('กรุณาเลือกฮีโร่ 1 ตัวก่อนลงทะเบียน');
+    if(!net.full||!net.uid||typeof G.cloudSave!=='function'||!authValid())return toast('กรุณาเชื่อมต่อบัญชีและบันทึกเซฟก่อน');
+    const valid=()=>{const n=getNet();return authValid()&&n.full&&n.uid===net.uid&&n.ses===net.ses&&n.ep===net.ep&&getSave()===state};
+    const current=()=>valid()&&ST.status?.season?.season_id===season&&regOpen10(ST.status)&&ST.selHeroId===heroId&&ST.selRole===role&&ST.selSector===sector&&state.h?.includes(hero)&&!hero.dead;
+    const wanted={seasonId:season,heroId,squadRole:role,deploySector:sector},old=st.myReg?{...st.myReg}:null;
+    const match=m=>m&&String(m.hero_id)===String(heroId)&&m.squad_role===role&&m.deploy_sector===sector;
+    ST.registerBusy31=true;rerenderGuildUI();let timer=0;
+    try{
+      let ack=false;try{ack=await Promise.race([G.cloudSave(false),new Promise(r=>{timer=setTimeout(()=>r(false),15000)})])}catch(_){}finally{clearTimeout(timer)}
+      if(!valid())return;if(ack!==true)return toast('ยังยืนยันการบันทึกเซฟไม่ได้ ไม่ได้ส่งคำขอลงทะเบียน');
+      if(!current())return toast('ข้อมูลหรือช่วงสมัครเปลี่ยนแปลง กรุณาตรวจสอบอีกครั้ง');
+      const r=await api('/gw/register-hero','POST',wanted);if(!valid())return;
+      const data=r.data||{};
+      if(data.ok===true&&data.heroPower!=null&&Number.isFinite(Number(data.heroPower))){toast('ลงทะเบียนฮีโร่สำเร็จ! พลังรบยืนยันจากเซิร์ฟเวอร์: '+fmtN(data.heroPower));await loadStatus();return}
+      if(r.status===0||data.error==='bad_json'||data.ok===true){
+        const check=await api('/gw/status','GET');if(!valid())return;
+        const z=check.data,m=z?.ok&&z?.season?.season_id===season?z.myReg:null;
+        if(match(m)){const changed=!match(old)||m.hero_power!==old.hero_power||m.updated_at!=null&&m.updated_at!==old.updated_at;toast(changed?'พบรายชื่อที่ลงทะเบียนแล้ว · พลังรบจากเซิร์ฟเวอร์ '+fmtN(m.hero_power):'พบรายชื่อเดิม แต่ยังยืนยันการอัปเดตพลังครั้งล่าสุดไม่ได้');ST.status=z;ST.statusError='';}
+        else toast('ยังยืนยันผลการลงทะเบียนไม่ได้ กรุณาตรวจสอบรายชื่ออีกครั้ง');
+        return
+      }
+      toast('ลงทะเบียนไม่สำเร็จ: '+(data.error||'unknown'))
+    }finally{ST.registerBusy31=false;rerenderGuildUI()}
   }
 
   async function unregisterHero() {
+    if(ST.registerBusy31)return;
     if (!regOpen10(ST.status)) return toast('แก้ไขรายชื่อหรือแผนได้เฉพาะช่วงเปิดรับสมัคร');
     const { data } = await api('/gw/unregister-hero', 'POST', { seasonId: ST.status.season.season_id });
     if (!data.ok) return toast('ถอนชื่อไม่สำเร็จ: ' + (data.error || 'unknown'));
@@ -465,7 +480,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
     if(ST.claiming)return;ST.claiming=true;
     try{if(!G.GW_BRIDGE)return toast('ยังไม่พร้อมซิงก์เซฟ กรุณาอัปเดตเกม');
       const data=await G.GW_BRIDGE.claim(async payload=>(await api('/gw/claim-reward','POST',{matchId,...payload})).data);
-      if(!data.ok)return toast('รับรางวัลไม่ได้: '+(data.error||'unknown'));
+      if(!data.ok){if(['claim_confirmation_pending','claim_sync_pending','claim_reconcile_required'].includes(data.error)){toast('ยังยืนยันผลการรับรางวัลไม่ได้ กรุณาตรวจสอบรายชื่อรางวัล');await loadStatus();return}return toast(data.error==='save_sync_required'?'ยังยืนยันเซฟไม่ได้ ไม่ได้ส่งคำขอรับรางวัล':'รับรางวัลไม่ได้: '+(data.error||'unknown'))}
       toast(data.alreadyClaimed?'รางวัลนี้ได้รับแล้ว':'ได้รับรางวัลสงครามกิลด์แล้ว '+fmtN(data.reward.gold)+' ทอง · '+fmtN(data.reward.gem)+' เพชร · '+fmtN(data.reward.gwCoin)+' เหรียญสงคราม');
       await loadStatus();
     }finally{ST.claiming=false;}
@@ -504,20 +519,23 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
   }
 
   async function connectMatchWS(matchId) {
+    if(!authValid())return;
     if (ST.ws) { try { ST.ws.close(); } catch (_) {} ST.ws = null; }
     const base = (getApiBase() || location.origin).replace(/^http/, 'ws').replace(/\/$/, '');
     const tok = await getAuthToken();
+    if(!authValid())return;
     try {
       const ws = new WebSocket(base + '/gw/ws');
       ST.ws = ws;
       ws.onopen = () => {
+        if(!authValid()){ws.close();return}
         ST.wsRetry = 0;
         ST.connState = 'connected';
         ws.send(JSON.stringify({ type: 'gw_join', matchId, token: tok }));
         updateTopbarDom();
       };
       ws.onmessage = (ev) => {
-        if(ST.ws!==ws)return;try {
+        if(ST.ws!==ws||!authValid())return;try {
           const msg = JSON.parse(ev.data);
           if (msg.type === 'gw_joined') {
             if(msg.keyframe?.mapSchema!=='choir-1'){closeFullscreenBattle();return toast('เวอร์ชันสนามไม่ตรงกัน กรุณารีเฟรช');}
@@ -531,7 +549,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
         } catch (_) {}
       };
       ws.onclose = () => {
-        if (ST.mode !== 'live'||ST.ws!==ws) return;
+        if (ST.mode !== 'live'||ST.ws!==ws||!authValid()) return;
         ST.connState = 'reconnecting';
         updateTopbarDom();
         const delay = Math.min(8000, 1000 * Math.pow(1.6, ST.wsRetry++));
@@ -1804,7 +1822,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
             <select aria-label="ปีก" class="inp" style="flex:1;min-width:130px" onchange="window.GWAR.setSector(this.value)">
               ${Object.entries(SECTOR_LABEL).map(([k, v]) => `<option value="${k}" ${ST.selSector === k ? 'selected' : ''}>${choirText(v)}</option>`).join('')}
             </select>
-            <button class="btn" ${canReg&&heroes.some(h=>h.id===ST.selHeroId)?"":"disabled"} onclick="window.GWAR.register()">${choirIcon('offense')} ยืนยันส่งฮีโร่ลงทัพ</button>
+            <button class="btn" ${canReg&&!ST.registerBusy31&&heroes.some(h=>h.id===ST.selHeroId)?"":"disabled"} onclick="window.GWAR.register()">${choirIcon('offense')} ${ST.registerBusy31?'กำลังยืนยันเซฟและลงทะเบียน…':'ยืนยันส่งฮีโร่ลงทัพ'}</button>
           </div>
         </div>
         <div class="gw-card">
@@ -1995,7 +2013,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     zoom(f) { ST.cam.z = Math.max(1.0, Math.min(2.25, ST.cam.z * (Number(f) || 1))); },
     jumpCenter() { ST.cam.x = 2400; ST.cam.y = 1600; ST.cam.follow = false; },
     togglePerf() { ST.showPerf = !ST.showPerf; updateTopbarDom(); },
-    exitBattle: requestExplicitExit,
+    exitBattle: requestExplicitExit,authFreeze(){if(ST.mode==='live'||ST.mode==='sandbox'||ST.ws)closeFullscreenBattle()},
     adminAction,parityCheck
   };
   G.GW = GW_API;

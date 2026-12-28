@@ -3,27 +3,42 @@
    - ข้อมูล: ตาราง docs (เก็บแบบ Firestore) ผ่าน rpc dget / q / qcount / tx · ฟังสดด้วย Realtime
    - ล็อกอิน: ไอดี+รหัส (อีเมลภายใน @id.survival-summoner.app) · Google · Guest (เล่นในเครื่อง)
    - ลอบบี้รวม: Realtime presence + broadcast แทน Realtime Database */
-/* ---------- ย้ายเว็บ: เว็บเก่า (github.io) ส่งเซฟในเครื่องไปเว็บใหม่ทางลิงก์ แล้วเว็บใหม่รับเซฟ ---------- */
+/* One-way migration from the two official old game origins. Saves only; never auth/session keys. */
 (function(){
-  var NEW='https://survivalsummoner.com/';
-  function keys(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(pmu|ss_)/.test(k))o[k]=localStorage.getItem(k)}return o}
+  var NEW='https://survivalsummoner.com/',oldHost=/^(l3ad111-eng\.github\.io|survival-summoner\.pages\.dev)$/i,newHost=/^(www\.)?survivalsummoner\.com$/i,MAX=8000000,TOKEN=2500000;
+  var saveKey=k=>/^pmu_s_[-A-Za-z0-9_]{1,128}$/.test(k)||/^(pmu_idle_v2|pmu_slot_[1-3]|pmu_backup)$/.test(k);
+  function validSave(k,v){try{if(!saveKey(k)||typeof v!=='string'||v.length>2000000)return null;var d=JSON.parse(v);if(!d||!Array.isArray(d.h)||!Number.isFinite(Number(d.t||0)))return null;if(k.startsWith('pmu_s_')&&d.uid&&d.uid!==k.slice(6))return null;return d}catch(e){return null}}
+  function select(k){var o=Object.create(null),g=null;for(var x of Object.keys(k||{})){if(saveKey(x)&&validSave(x,k[x]))o[x]=k[x]}
+    if(typeof k?.pmu_gk==='string'&&/^[-A-Za-z0-9_]{1,128}$/.test(k.pmu_gk)&&o['pmu_s_'+k.pmu_gk])o.pmu_gk=k.pmu_gk;return o}
+  function keys(){var raw=Object.create(null);for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(saveKey(k)||k==='pmu_gk')raw[k]=localStorage.getItem(k)}return select(raw)}
   function b64u(u8){var s='';for(var i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-  function ub64(t){var s=atob(t.replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
-  async function gz(str,de){var cs=de?new DecompressionStream('gzip'):new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(de?str:new TextEncoder().encode(str));w.close();var b=await new Response(cs.readable).arrayBuffer();return de?new TextDecoder().decode(b):new Uint8Array(b)}
+  function ub64(t){if(!t||t.length>TOKEN)throw Error('migration-too-large');var s=atob(t.replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+  async function streamBytes(input,kind,max){var stream=new Blob([input]).stream().pipeThrough(kind==='de'?new DecompressionStream('gzip'):new CompressionStream('gzip')),r=stream.getReader(),chunks=[],n=0;
+    try{for(;;){var v=await r.read();if(v.done)break;n+=v.value.byteLength;if(n>max){await r.cancel();throw Error('migration-too-large')}chunks.push(v.value)}}finally{try{r.releaseLock()}catch(e){}}
+    var out=new Uint8Array(n),pos=0;for(var c of chunks){out.set(c,pos);pos+=c.byteLength}return out}
+  function move(){window.__MOVING=1;document.documentElement.style.visibility='hidden'}
+  function blocked(payload){document.documentElement.style.visibility='';
+    const draw=()=>{const box=document.getElementById('ss-boot-screen');if(!box)return;box.replaceChildren();const c=document.createElement('div'),m=document.createElement('p'),a=document.createElement('a'),b=document.createElement('button');m.textContent='ไม่สามารถย้ายเซฟเก่าอัตโนมัติได้ เซฟเดิมยังอยู่ในเบราว์เซอร์นี้';a.textContent='ดาวน์โหลดเฉพาะข้อมูลเซฟ';a.download='survival-summoner-legacy-save.json';a.href=URL.createObjectURL(new Blob([payload],{type:'application/json'}));b.textContent='เปิดเว็บใหม่โดยไม่ย้ายเซฟ';b.addEventListener('click',()=>location.replace(NEW));c.append(m,a,document.createElement('br'),b);box.append(c)};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',draw,{once:true});else draw()
+  }
+  function finish(){try{var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem;Storage.prototype.setItem=function(a,b){if(/^(pmu|ss_)/.test(a))return;return si.call(this,a,b)};Storage.prototype.removeItem=function(a){if(/^(pmu|ss_)/.test(a))return;return ri.call(this,a)}}catch(e){}location.replace(location.pathname)}
+  function importSaves(k){var n=0,keys=Object.keys(k).filter(saveKey);
+    if(!keys.length)return n;if(!confirm('พบเซฟจากเว็บเก่า '+keys.length+' รายการ ต้องการนำเข้าเฉพาะข้อมูลเซฟหรือไม่? (เซฟที่ใหม่กว่าจะไม่ถูกเขียนทับ และไม่ย้ายข้อมูลเข้าสู่ระบบ)'))return n;
+    for(var x of keys){var incoming=validSave(x,k[x]),prior=validSave(x,localStorage.getItem(x));if(!incoming||prior&&Number(prior.t||0)>=Number(incoming.t||0))continue;try{localStorage.setItem(x,k[x]);if(localStorage.getItem(x)===k[x])n++}catch(e){}}
+    var g=k.pmu_gk;if(g&&!localStorage.getItem('pmu_gk')&&validSave('pmu_s_'+g,localStorage.getItem('pmu_s_'+g)))try{localStorage.setItem('pmu_gk',g)}catch(e){}
+    if(n)try{localStorage.setItem('pmu_moved',String(Date.now()))}catch(e){}return n
+  }
   try{
-    if(/(github\.io|pages\.dev)$/i.test(location.hostname)){window.__MOVING=1;document.documentElement.style.visibility='hidden';
-      var o=keys(),n=Object.keys(o).length;
-      if(!n||!window.CompressionStream){location.replace(NEW);return}
-      gz(JSON.stringify({v:1,t:Date.now(),k:o})).then(function(u){location.replace(NEW+'#mv='+b64u(u))}).catch(function(){location.replace(NEW)});return}
+    if(location.protocol==='https:'&&oldHost.test(location.hostname)){move();var o=keys(),payload=JSON.stringify({v:1,t:Date.now(),k:o});
+      if(!Object.keys(o).some(saveKey)){location.replace(NEW);return}if(!window.CompressionStream||payload.length>MAX){blocked(payload);return}
+      streamBytes(new TextEncoder().encode(payload),'en',TOKEN).then(function(u){var token=b64u(u);if(token.length<=TOKEN)location.replace(NEW+'#mv='+token);else blocked(payload)}).catch(function(){blocked(payload)});return}
     var m=/[#&]mv=([\w-]+)/.exec(location.hash);
-    if(m&&window.DecompressionStream){window.__MOVING=1;document.documentElement.style.visibility='hidden';
-      gz(ub64(m[1]),1).then(function(js){var d=JSON.parse(js),k=d&&d.k||{},have=false;for(var i=0;i<localStorage.length;i++){if(/^pmu_s_/.test(localStorage.key(i)))have=true};
-        var ok=!have||confirm('พบเซฟจากเว็บเก่า ต้องการนำมาใช้แทนเซฟในเครื่องนี้หรือไม่?\n(กด “ยกเลิก” = ใช้เซฟเดิมในเครื่องนี้)');
-        if(ok){for(var x in k){try{localStorage.setItem(x,k[x])}catch(e){}}try{localStorage.setItem('pmu_moved',String(Date.now()))}catch(e){}}
-        /* กันเกมที่บูตอยู่ข้างหลังเขียนทับเซฟที่เพิ่งรับมา ระหว่างโหลดหน้าใหม่ */
-        try{var _si=Storage.prototype.setItem,_ri=Storage.prototype.removeItem;Storage.prototype.setItem=function(a,b){if(/^(pmu|ss_)/.test(a))return;return _si.call(this,a,b)};Storage.prototype.removeItem=function(a){if(/^(pmu|ss_)/.test(a))return;return _ri.call(this,a)}}catch(e){}
-        location.replace(location.pathname)}).catch(function(){location.replace(location.pathname)})}
-  }catch(e){}
+    if(m&&location.protocol==='https:'&&newHost.test(location.hostname)){move();
+      if(!window.DecompressionStream||m[1].length>TOKEN){finish();return}
+      (async function(){try{var u=await streamBytes(ub64(m[1]),'de',MAX),d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(u));
+        if(d&&d.v===1&&d.k&&typeof d.k==='object'&&!Array.isArray(d.k))importSaves(select(d.k))}catch(e){}finally{finish()}})()
+    }
+  }catch(e){if(window.__MOVING)try{location.replace(NEW)}catch(_){}}
 })();
 (function(){
   if(window.__MOVING)return;
@@ -43,9 +58,14 @@
   var CB={f:0,until:0};
   function cbBad(r){var st=r&&r.status|0,m=String((r&&r.error&&r.error.message)||'');return st>=500||st===0||/Failed to fetch|NetworkError|network|timeout|Load failed/i.test(m)}
   function cbFail(){CB.f++;if(CB.f>=3)CB.until=Date.now()+Math.min(60000,2000*Math.pow(2,CB.f-3))}
-  async function rpc(fn,args,noCb){if(fn==='tx'&&((typeof swd!=='undefined'&&swd)||window.__SES_KICKED)){var e1=new Error('permission-denied: '+(window.__SES_KICKED?'session-kicked':'auth-changed'));e1.code='permission-denied';throw e1}/* 1.81.8+2.90.65: ไอดีเปลี่ยนหรือโดนตัดการเชื่อมต่อจากอุปกรณ์อื่น → ห้ามเขียนทุกชนิด */
+  function authDeny(){var e=new Error('permission-denied: '+(window.__SES_KICKED?'session-kicked':'auth-changed'));e.code='permission-denied';return e}
+  function rpcAllowed(registerRaw){return !window.__SES_KICKED&&!swd&&(!frozen&&!authMismatch()||!!(registerRaw&&selfAuth&&authIdentity(sess)===registerRaw))}
+  async function rpc(fn,args,noCb,registerRaw){
+    if(!rpcAllowed(registerRaw))throw authDeny();
+    var before=authIdentity(sess);
     if(!noCb&&Date.now()<CB.until){var e0=new Error('server unavailable');e0.code='unavailable';throw e0}
     var r;try{r=await sb.rpc(fn,args)}catch(x){if(!noCb)cbFail();throw ferr(x)}
+    if(before!==authIdentity(sess)||!rpcAllowed(registerRaw))throw authDeny();
     if(r.error){if(!noCb){if(cbBad(r))cbFail();else CB.f=0}throw ferr(r.error)}CB.f=0;CB.until=0;return r.data}
   /* 1.81.4: ตอนเข้าเกม ถ้าเซิร์ฟช้า/สะดุดชั่วคราว ลองถามตัวตนซ้ำ 4 ครั้ง (ไม่ติดตัวพักคำขอ) ก่อนยอมเป็นออฟไลน์ */
   async function rpcInit(fn){var e0;for(var i=0;i<4;i++){try{return await rpc(fn,{},true)}catch(e){e0=e;if(i<3)await new Promise(function(r){setTimeout(r,1000*(i+1))})}}throw e0}
@@ -68,9 +88,9 @@
     return 60000}
   var BAD={CHANNEL_ERROR:1,TIMED_OUT:1,CLOSED:1};
   function rtBackoff(st,tries){var base=st==='CLOSED'?4000:12000;return Math.min(90000,Math.round(base*Math.pow(1.8,Math.min(Math.max(0,(tries|0)-1),5))))+Math.round(Math.random()*4000)}
-  function chKick(c){c.subs.slice().forEach(function(s){try{s({_re:1})}catch(e){}})}
-  function chDeliver(col,pl){var p=PO[col]||CH[col];if(p&&!p.dead)p.subs.slice().forEach(function(s){try{s(pl)}catch(e){}})}
-  function chBuild(col,c){var x=sb.channel('docs:'+col+':'+(++c.gen)).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'col=eq.'+col},function(pl){c.subs.slice().forEach(function(s){try{s(pl)}catch(e){}})});c.ch=x;
+  function chKick(c){if(!window.__SB_AUTH_VALID())return;c.subs.slice().forEach(function(s){try{s({_re:1})}catch(e){}})}
+  function chDeliver(col,pl){if(!window.__SB_AUTH_VALID())return;var p=PO[col]||CH[col];if(p&&!p.dead)p.subs.slice().forEach(function(s){try{s(pl)}catch(e){}})}
+  function chBuild(col,c){if(!window.__SB_AUTH_VALID())return;var x=sb.channel('docs:'+col+':'+(++c.gen)).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'col=eq.'+col},function(pl){if(!window.__SB_AUTH_VALID()||c.dead)return;c.subs.slice().forEach(function(s){try{s(pl)}catch(e){}})});c.ch=x;
     x.subscribe(function(st){if(c.ch!==x||c.dead)return;if(st==='SUBSCRIBED'){c.ok=true;c.tr=0;if(c.down){c.down=false;chKick(c)}clearTimeout(c.rt)}
       else if(BAD[st]){c.ok=false;c.down=true;c.tr=(c.tr||0)+1;clearTimeout(c.rt);
         if(document.visibilityState==='hidden')return;/* พับจออยู่ไม่ต้องยิงต่อใหม่ซ้ำเติมเซิร์ฟ รอตอนกลับมาเปิดจอ */
@@ -81,7 +101,7 @@
         p.t=setTimeout(function(){if(p.dead)return;if(!window.__SES_KICKED&&document.visibilityState==='visible'&&Date.now()>=CB.until)chKick(p);sched(false)},ms+jit)};
       sched(true)}
     p.subs.push(f);return function(){var i=p.subs.indexOf(f);if(i>=0)p.subs.splice(i,1);if(!p.subs.length){p.dead=true;clearTimeout(p.t);delete PO[col]}}}
-  function chOn(col,f){var pm=pollMs(col);if(pm)return pollOn(col,pm,f);
+  function chOn(col,f){if(!window.__SB_AUTH_VALID())return function(){};var pm=pollMs(col);if(pm)return pollOn(col,pm,f);
     var c=CH[col];if(!c){c=CH[col]={subs:[],ch:null,gen:0,ok:false,down:false,tr:0};chBuild(col,c)}
     c.subs.push(f);return function(){var i=c.subs.indexOf(f);if(i>=0)c.subs.splice(i,1);if(!c.subs.length){c.dead=true;clearTimeout(c.rt);try{sb.removeChannel(c.ch)}catch(e){}delete CH[col]}}}
   /* 2.88.2 + IO-opt: ลดการยิง dget/q ซ้ำซ้อน — โหลดซ้ำเฉพาะตอนช่องหลุด เน็ตกลับมา หรือพับแอปเกิน 60 วิ · งดยิงถล่มระหว่างเซิร์ฟเวอร์ติด CB */
@@ -92,7 +112,7 @@
   /* โควตาสถานะออนไลน์ของ Supabase: เครื่องละไม่เกิน 5 ครั้งต่อ 30 วิ (เกินแล้วเซิร์ฟปิดช่องทิ้ง) → คุมไว้ 4 ครั้ง รวมทุกช่อง · ส่งค่าล่าสุดเท่านั้น */
   var PQ={h:[],q:[],t:null};
   function presCall(key,fn){var i;for(i=0;i<PQ.q.length;i++)if(PQ.q[i].k===key){PQ.q[i].f=fn;break}if(i===PQ.q.length)PQ.q.push({k:key,f:fn});presPump()}
-  function presPump(){clearTimeout(PQ.t);var now=Date.now();PQ.h=PQ.h.filter(function(t){return now-t<31000});
+  function presPump(){clearTimeout(PQ.t);if(!window.__SB_AUTH_VALID()){PQ.q=[];return}var now=Date.now();PQ.h=PQ.h.filter(function(t){return now-t<31000});
     while(PQ.q.length&&PQ.h.length<4){var x=PQ.q.shift();PQ.h.push(Date.now());try{Promise.resolve(x.f()).catch(function(){})}catch(e){}}
     if(PQ.q.length)PQ.t=setTimeout(presPump,Math.max(250,31000-(now-PQ.h[0])+60))}
   var ROOMX=null;
@@ -109,7 +129,12 @@
         run();var un=chOn(parentOf(p),function(pl){if(pl&&pl._re)return run();var row=pl.new&&pl.new.path?pl.new:pl.old;if(row&&row.path===p){if(pl.eventType==='DELETE')cb(DSnap(p,{exists:false}));else if(pl.new&&pl.new.data)cb(DSnap(p,{exists:true,data:pl.new.data,ver:pl.new.ver}));else run()}});
         return function(){alive=false;un()}}};
     return r}
-  async function write(ops){await rpc('tx',{reads:[],ops:ops})}
+  async function seasonWrite(reads,ops){var a=window.ACC,ep=a&&a.ep;
+    try{if(a?.epochRpc31){if(!Number.isSafeInteger(ep)||ep<0||a.resetReadFail)throw Error('season-epoch-required');return await rpc('ss_tx_epoch31',{reads:reads,ops:ops,epoch:ep})}
+      return await rpc('tx',{reads:reads,ops:ops})}
+    catch(e){if(/season-epoch-(required|changed)/.test(String(e?.message||e)))try{window.__SS_EPOCH_REJECT?.()}catch(_){}throw e}
+  }
+  async function write(ops){await seasonWrite([],ops)}
   // ---------- คอลเลกชัน / ค้นหา ----------
   function newId(){var a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',s='';var r=new Uint8Array(20);crypto.getRandomValues(r);for(var i=0;i<20;i++)s+=a[r[i]%62];return s}
   /* 1.81.7: ตัวคำนวณผลค้นหาจากแถวที่เปลี่ยน (ตรรกะเดียวกับ q/qwhere บนเซิร์ฟเวอร์) · คืน false = ไม่แน่ใจ ให้ค้นใหม่ */
@@ -176,7 +201,7 @@
         update:function(ref,d){ops.push({t:'update',p:ref.path,d:clean(d)});return tx},
         delete:function(ref){ops.push({t:'delete',p:ref.path});return tx}};
       var out=await fn(tx);
-      try{await rpc('tx',{reads:Object.keys(reads).map(function(p){return{p:p,v:reads[p]}}),ops:ops});return out}
+      try{await seasonWrite(Object.keys(reads).map(function(p){return{p:p,v:reads[p]}}),ops);return out}
       catch(e){last=e;if(e.code!=='aborted')throw e;await new Promise(function(r){setTimeout(r,80+Math.random()*250*(k+1))})}}
     throw last}
   function batch(){var ops=[];var b={set:function(r,d,o){ops.push({t:'set',p:r.path,d:clean(d),m:!!(o&&o.merge)});return b},update:function(r,d){ops.push({t:'update',p:r.path,d:clean(d)});return b},
@@ -195,7 +220,7 @@
   function colObj(qs){var o=null;qs.docs.forEach(function(d){(o=o||{})[d.id]=d.data()});return o}
   var RM={};
   function room(r){var R=RM[r];if(R)return R;R=RM[r]={subs:[],mine:null,state:{},pk:{},bc:{},synced:false,joined:false,w:[],lt:0,gen:0};hubBuild(R,r);return R}
-  function hubBuild(R,r){var ch=sb.channel('hub-'+r+':'+(++R.gen),{config:{presence:{key:me},broadcast:{self:false}}});R.ch=ch;R.joined=false;
+  function hubBuild(R,r){if(!window.__SB_AUTH_VALID())return;var ch=sb.channel('hub-'+r+':'+(++R.gen),{config:{presence:{key:me},broadcast:{self:false}}});R.ch=ch;R.joined=false;
     ch.on('presence',{event:'sync'},function(){if(R.ch!==ch)return;var st=ch.presenceState(),o={};for(var k in st){var a=st[k]||[],best=null;a.forEach(function(m){if(m&&m.d&&(!best||(+m.d.hb||0)>=(+best.hb||0)))best=m.d});if(best)o[k]=best}
       R.pk=o;R.synced=true;hubEmit(R);var w=R.w;R.w=[];w.forEach(function(f){f()})})
       .on('presence',{event:'join'},function(e){if(R.ch===ch&&e&&e.key!==me&&R.mine)setTimeout(function(){hubSay(R,1)},200+Math.random()*600)})
@@ -262,10 +287,6 @@
   window.firebase.firestore.FieldValue={delete:function(){return null},serverTimestamp:function(){return snow()}};
   window.firebase.database=function(){return RT};
   // ---------- คอลเลกชันพิเศษที่เกมเดิมทำผ่านตัวเชื่อม ----------
-  function wrapDoc(p){var r=docRef(p);
-    if(/^arena_hits\/[^\/]+$/.test(p)){var s0=r.set;r.set=function(d,x){var h=d&&Array.isArray(d.hits)?d.hits[d.hits.length-1]:null;
-      if(h&&h.d&&/^[\w-]{1,128}$/.test(h.d))colRef('arena_in/'+h.d+'/h').add({by:uid(),w:h.w?1:0,t:+h.t||Date.now(),n:String(h.n||'').slice(0,16)}).catch(function(){});return s0(d,x)}}
-    return r}
   function accountsColl(){var c=colRef('accounts');
     async function getAll(){
       var rows=await rpc('q',{c:'accounts',filters:[],ord:null,dir:'asc',lim:5000});
@@ -288,10 +309,9 @@
     }
     return{get:getAll,orderBy:c.orderBy,limit:c.limit,where:c.where,doc:c.doc,count:c.count,
     onSnapshot:function(cb,err){var run=function(){c.count().get().then(function(s){var n=s.data().count;cb({size:n,docs:[],empty:!n})}).catch(err||function(){})};run();var t=setInterval(run,600000);return function(){clearInterval(t)}}}}
-  function arenaColl(){var lim=60,q=function(){return colRef('arena').orderBy('fame','desc').limit(lim)};var api={orderBy:function(){return api},limit:function(n){lim=Math.min(60,n);return api},get:function(){return q().get()},
+  function arenaColl(){var lim=60,q=function(){return colRef('arena').orderBy('fame','desc').limit(lim)};var api={orderBy:function(){return api},limit:function(n){lim=Number.isFinite(Number(n))?Math.max(1,Math.min(100,Math.floor(Number(n)))):60;return api},get:function(){return q().get()},
     onSnapshot:function(cb,err){var last=0,run=function(){last=Date.now();q().get().then(cb).catch(err||function(){})};run();var t=setInterval(function(){var onA=false;try{onA=(typeof tab!=='undefined'&&tab==='arena')}catch(e){}if((onA&&Date.now()-last>90000)||Date.now()-last>1200000)run()},15000);return function(){clearInterval(t)}}};return api}
-  function hitsColl(){var api={orderBy:function(){return api},limit:function(){return api},onSnapshot:function(cb,err){var m=uid();return colRef('arena_in/'+m+'/h').orderBy('t','desc').limit(20).onSnapshot(function(qs){cb({docs:qs.docs.map(function(d){var x=d.data()||{};return{id:String(x.by||'x').replace(/[^\w-]/g,'').slice(0,64)||'x',data:function(){return{hits:[{d:m,w:x.w,t:x.t,n:x.n}]}}}})})},err)}};return api}
-  function mkDb(){return{doc:function(p){return wrapDoc(p)},collection:function(p){if(p==='accounts')return accountsColl();if(p==='arena')return arenaColl();if(p==='arena_hits')return hitsColl();return colRef(p)},runTransaction:runTransaction,batch:batch}}
+  function mkDb(){return{doc:function(p){return docRef(p)},collection:function(p){if(p==='accounts')return accountsColl();if(p==='arena')return arenaColl();return colRef(p)},runTransaction:runTransaction,batch:batch}}
   function isDevUid(u){return !!window.GAME_OWNER_UID&&u===window.GAME_OWNER_UID}
   function isAdminUid(u){return Array.isArray(window.GAME_ADMIN_UIDS)&&window.GAME_ADMIN_UIDS.indexOf(u)>=0}
   function mkUser(){return{id:async function(){return uid()},isDev:async function(){return isDevUid(uid())},isAdmin:async function(){return !isDevUid(uid())&&isAdminUid(uid())},isOwner:async function(){var u=uid();return isDevUid(u)||isAdminUid(u)},canEdit:async function(){var u=uid();return isDevUid(u)||isAdminUid(u)},can:async function(){return true}}}
@@ -301,7 +321,7 @@
     // over that account's title/watch tab. Unknown/malformed state is not a player.
     var norm=function(p){var o=Object.assign({},p||{});delete o.g;if(o.st!=='play'&&o.st!=='watch')delete o.st;return o};
     var online=function(){return typeof navigator==='undefined'||navigator.onLine!==false};
-    var aliveRoom=function(){return !killed&&!window.__SES_KICKED&&!swd&&online()};
+    var aliveRoom=function(){return !killed&&window.__SB_AUTH_VALID()&&online()};
     var connected=function(){if(!conn||!ch||!aliveRoom())return false;try{return !sb.realtime||typeof sb.realtime.isConnected!=='function'||sb.realtime.isConnected()}catch(e){return false}};
     var readyRoom=function(){return connected()&&synced};
     var resetPresence=function(){synced=false;sent='';pending=null;op++};
@@ -397,31 +417,39 @@
   function idEmail(id){return String(id||'').trim().toLowerCase()+IDD}
   function idOk(id){return /^[a-z0-9_]{4,16}$/.test(String(id||'').trim().toLowerCase())}
   function gkey(){try{return localStorage.getItem('pmu_gk')||'offline'}catch(e){return'offline'}}
-  var bootU=null,selfAuth=0,swd=0;
-  function authSw(){if(swd)return;swd=1;window.__AUTHSW=1;
+  var bootU=null,selfAuth=0,swd=0,authKnown=false,frozen=0;
+  function authIdentity(x){return x&&x.user&&x.user.id||null}
+  function authMismatch(){return authIdentity(sess)!==bootU}
+  window.__SB_AUTH_VALID=function(){return !swd&&!frozen&&!window.__SES_KICKED&&!authMismatch()};
+  function haltIdentity(){if(frozen)return;frozen=1;
+    try{Object.values(CH).forEach(function(c){c.dead=true;clearTimeout(c.rt)});Object.values(PO).forEach(function(c){c.dead=true;clearTimeout(c.t)});Object.values(RM).forEach(function(c){c.dead=true;clearTimeout(c.rt);c.ch=null});clearTimeout(PQ.t);PQ.q=[]}catch(e){}
+    try{if(sb&&sb.removeAllChannels)Promise.resolve(sb.removeAllChannels()).catch(function(){})}catch(e){}try{window.__AUTH_FREEZE&&window.__AUTH_FREEZE()}catch(e){}try{if(ROOMX&&ROOMX.kill)ROOMX.kill()}catch(e){}try{window.GWAR&&window.GWAR.authFreeze&&window.GWAR.authFreeze()}catch(e){}}
+  function endAuthAttempt(){selfAuth=Math.max(0,selfAuth-1);if(!selfAuth&&(frozen||authMismatch()))authSw()}
+  function fbIdentity(){if(!DONE)return {state:"pending"};if(!authKnown||initErr||swd||frozen||window.__AUTHSW||authMismatch())return {state:"unavailable"};if(!sess)return {state:"guest"};return typeof me==="string"&&me.trim()?{state:"account",uid:me}:{state:"unavailable"}}
+  function authSw(){if(swd)return;haltIdentity();swd=1;window.__AUTHSW=1;
     try{var d=document.createElement('div');d.id='authsw';d.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit');
-      d.innerHTML='<div style="background:#1b1f2a;color:#fff;border-radius:14px;padding:20px;max-width:340px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)"><div style="font-size:18px;font-weight:700;margin-bottom:8px">🔑 ไอดีของแท็บนี้เปลี่ยนไป</div><div style="font-size:14px;line-height:1.5;opacity:.9;margin-bottom:14px">มีการเปลี่ยนไอดีหรือออกจากระบบจากแท็บ/หน้าต่างอื่น แท็บนี้หยุดบันทึกแล้วเพื่อไม่ให้เซฟไปผิดไอดี · ความคืบหน้าล่าสุดยังเก็บไว้ในเครื่อง</div><button style="width:100%;padding:12px;border:0;border-radius:10px;background:#f5b942;color:#000;font-weight:700;font-size:15px" onclick="location.reload()">โหลดเกมใหม่</button></div>';
+      d.innerHTML='<div style="background:#1b1f2a;color:#fff;border-radius:14px;padding:20px;max-width:340px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)"><div style="font-size:18px;font-weight:700;margin-bottom:8px">🔑 ไอดีของแท็บนี้เปลี่ยนไป</div><div style="font-size:14px;line-height:1.5;opacity:.9;margin-bottom:14px">มีการเปลี่ยนไอดีหรือออกจากระบบจากแท็บ/หน้าต่างอื่น แท็บนี้หยุดบันทึกแล้วเพื่อไม่ให้เซฟไปผิดไอดี · เซฟที่บันทึกไว้ยังเก็บอยู่ในเครื่อง</div><button style="width:100%;padding:12px;border:0;border-radius:10px;background:#f5b942;color:#000;font-weight:700;font-size:15px" onclick="location.reload()">โหลดเกมใหม่</button></div>';
       (document.body||document.documentElement).appendChild(d)}catch(e){}}
-  function markPrev(){selfAuth=1;try{if(!sess)localStorage.setItem('pmu_prev_anon',gkey())}catch(e){}}
+  function markPrev(){selfAuth++;try{if(!sess)localStorage.setItem('pmu_prev_anon',gkey())}catch(e){}}
   function emailOf(){return sess&&sess.user&&sess.user.email||''}
   async function fbLogin(){try{markPrev();var r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)throw r.error}
-    catch(e){say('เข้าสู่ระบบไม่สำเร็จ: '+((e&&(e.code||e.message))||'unknown'))}}
-  async function fbRegister(id,pw){if(!idOk(id))throw{code:'id/bad'};if(String(pw||'').length<6)throw{code:'auth/weak-password'};markPrev();
+    catch(e){say('เข้าสู่ระบบไม่สำเร็จ: '+((e&&(e.code||e.message))||'unknown'))}finally{endAuthAttempt()}}
+  async function fbRegister(id,pw){if(!idOk(id))throw{code:'id/bad'};if(String(pw||'').length<6)throw{code:'auth/weak-password'};markPrev();try{
     var r=await sb.auth.signUp({email:idEmail(id),password:pw});
     if(r.error){var m=String(r.error.message||'');throw{code:/registered|exists|Database error|เจ้าของ/i.test(m)?'auth/email-already-in-use':/password/i.test(m)?'auth/weak-password':'auth/'+(r.error.code||'error')}}
-    if(!r.data||!r.data.session){var s2=await sb.auth.signInWithPassword({email:idEmail(id),password:pw});if(s2.error)throw{code:'auth/'+(s2.error.code||'error')}}
-    try{var u=await rpc('app_uid',{});await write([{t:'set',p:'accounts/'+u,d:{idn:String(id).trim().toLowerCase(),reg:new Date().toISOString()},m:true}])}catch(e){}
-    location.reload()}
-  async function fbLoginPw(id,pw){if(!idOk(id))throw{code:'id/bad'};markPrev();
+    var reg=r.data&&r.data.session;if(!reg){var s2=await sb.auth.signInWithPassword({email:idEmail(id),password:pw});if(s2.error)throw{code:'auth/'+(s2.error.code||'error')};reg=s2.data&&s2.data.session}
+    try{var raw=authIdentity(reg);if(raw&&authIdentity(sess)===raw){var u=await rpc('app_uid',{},false,raw);if(typeof u==='string'&&u&&authIdentity(sess)===raw)await rpc('tx',{reads:[],ops:[{t:'set',p:'accounts/'+u,d:{idn:String(id).trim().toLowerCase(),reg:new Date().toISOString()},m:true}]},false,raw)}}catch(e){}
+    location.reload()}finally{endAuthAttempt()}}
+  async function fbLoginPw(id,pw){if(!idOk(id))throw{code:'id/bad'};markPrev();try{
     var r=await sb.auth.signInWithPassword({email:idEmail(id),password:pw});
     if(r.error){/* บัญชีจาก Firebase เดิม: ให้ฟังก์ชันย้ายบัญชีตรวจรหัสกับระบบเดิมแล้วสร้างบัญชีใหม่ด้วยรหัสเดิม */
       var mv=null;try{mv=await sb.functions.invoke('migrate-account',{body:{kind:'pw',id:String(id).trim().toLowerCase(),pw:pw}})}catch(e){}
       if(mv&&mv.data&&mv.data.ok){r=await sb.auth.signInWithPassword({email:idEmail(id),password:pw});if(!r.error){location.reload();return}}
       throw{code:/invalid|credentials/i.test(String(r.error.message))?'auth/wrong-password':'auth/'+(r.error.code||'error')}}
-    location.reload()}
+    location.reload()}finally{endAuthAttempt()}}
   function fbEmail(){var e=emailOf();if(!e)return'';return e.slice(-IDD.length)===IDD?'ไอดี '+e.slice(0,-IDD.length):e}
   function fbProv(){if(!sess)return'';var e=emailOf();return e&&e.slice(-IDD.length)===IDD?'id':'google'}
-  async function fbLogout(){selfAuth=1;try{await sb.auth.signOut()}catch(e){}location.reload()}
+  async function fbLogout(){selfAuth++;try{await sb.auth.signOut();location.reload()}catch(e){location.reload()}finally{endAuthAttempt()}}
   // ---------- นำเข้าข้อมูลจาก Firebase (เจ้าของเกมกดครั้งเดียว) ----------
   // นำเข้าเฉพาะไอดีที่เล่นจริง (เซฟคลาวด์ผ่านหอคอยชั้น 1 ขึ้นไป หรือมีชื่อบนบอร์ดหอคอย) · ไอดีที่สมัครแล้วไม่เล่นไม่ดึงมา
   var UIDC=['accounts','arena','arena_hits','stats','lobby','flags','gmem','redeem'];/* คอลเลกชันที่ชื่อเอกสาร = ไอดี */
@@ -452,10 +480,10 @@
     if(!window.supabase||!window.supabase.createClient)await load(SDK);
     sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{vsn:'1.0.0',params:{eventsPerSecond:20}}});
     window.SB=sb;
-    var g=await sb.auth.getSession();sess=g.data&&g.data.session||null;if(g&&g.error&&!sess)throw g.error;bootU=sess&&sess.user&&sess.user.id||null;
-    sb.auth.onAuthStateChange(function(ev,s){sess=s||null;try{if(s&&s.access_token)sb.realtime.setAuth(s.access_token)}catch(e){}
+    var g=await sb.auth.getSession();sess=g.data&&g.data.session||null;if(g&&g.error&&!sess)throw g.error;authKnown=true;bootU=sess&&sess.user&&sess.user.id||null;
+    sb.auth.onAuthStateChange(function(ev,s){sess=s||null;try{if(!authMismatch()&&!frozen&&s&&s.access_token)sb.realtime.setAuth(s.access_token)}catch(e){}
       /* 1.81.8: ไอดีของแท็บนี้ถูกเปลี่ยน/ออกจากระบบจากแท็บอื่น (หรือเซสชันหมดอายุถาวร) → หยุดบันทึก + ให้โหลดใหม่ กันเซฟผิดไอดี */
-      try{var nu=s&&s.user&&s.user.id||null;if(bootU&&nu!==bootU&&!selfAuth)authSw()}catch(e){}});
+      try{if(authMismatch()){haltIdentity();if(!selfAuth)authSw()}}catch(e){}});
     if(!sess){DONE=true;return null}/* Guest: ไม่เชื่อมฐานข้อมูล เซฟอยู่ในเครื่อง */
     try{sb.realtime.setAuth(sess.access_token)}catch(e){}
     /* ล็อกอิน Google ครั้งแรก: จับคู่กับบัญชี Firebase เดิมด้วยอีเมล (ถ้ามี) */
@@ -464,7 +492,7 @@
       if(mv&&mv.data&&mv.data.e==='none'&&!localStorage.getItem('sb_me_'+sess.user.id)){var me0=await sb.functions.invoke('fb-import',{body:{act:'me'}}),dd=me0.data;
         if(!dd&&me0.error&&me0.error.context&&me0.error.context.json){try{dd=await me0.error.context.json()}catch(e){}}
         if(dd&&(dd.ok||/owner|mapped/.test(dd.e||'')))localStorage.setItem('sb_me_'+sess.user.id,'1')}}}catch(e){}
-    me=await rpcInit('app_uid');
+    me=await rpcInit('app_uid');if(typeof me!=='string'||!me.trim())throw Error('identity-unresolved');
     try{var t0=Date.now(),sv=await rpc('server_ms',{},true);off=+sv-Math.round((Date.now()+t0)/2)}catch(e){}
     DONE=true;return{db:mkDb(),user:mkUser(),room:mkRoom(),downloads:null};
   }catch(e){console.warn('Supabase init failed',e);initErr=true;window.__SB_OUTAGE=1;DONE=true;showOutageBanner();return null}})();
@@ -483,7 +511,9 @@
     if(window.OUTG&&typeof OUTG.chk==='function')setTimeout(function(){OUTG.chk()},400);
   }catch(x){}}
   window.claude={fb:true,sb:true,use:async function(n){var x=await ready;return x&&x[n]||null},fbAnon:function(){return !sess},fbOutage:function(){return initErr||Date.now()<CB.until},fbEmail:fbEmail,fbProv:fbProv,fbRegister:fbRegister,fbLoginPw:fbLoginPw,fbIdOk:idOk,fbUid:function(){return uid()||''},fbLogin:fbLogin,fbLogout:fbLogout,
-    fbDone:function(){return DONE},fbGuestKey:gkey,
+    fbDone:function(){return DONE},fbGuestKey:gkey,fbIdentity:fbIdentity,
+    fbPMUnlock:function(target,proof){return rpc('ss_pm_unlock31',{target_uid:target,proof:proof})},
+    fbSeasonReset:function(epoch,nonce){if(!window.GAME_OWNER_UID||uid()!==window.GAME_OWNER_UID||!rpcAllowed())return Promise.reject(authDeny());return rpc('ss_reset_season31',{expected_epoch:epoch,nonce:nonce})},
     fbRaw:function(){return window.GAME_OWNER_UID&&uid()===window.GAME_OWNER_UID?{fs:FS,rt:RT}:null},
     fbImport:fbImport,fbMigrateMe:async function(){var r=await sb.functions.invoke('fb-import',{body:{act:'me'}});return r.data}};
 })();

@@ -57,8 +57,8 @@ async function buy(type,shopSeller,lid,hooks){
  if((typeof B!=='undefined'&&B)||G.DG?.busy?.()||G.__MW_ACTIVE||G.GBF?.on||(G.W3?.J&&G.W3.J.ph!=='done'&&(!G.W3.bg||G.W3.on||G.W3.J.ph==='battle')))return{kind:'retry',error:'busy'};
  if(type==='shop'&&shopSeller===ACC.uid)return{kind:'retry',error:'own'};
  busy=true;
- const state=S,uid=ACC.uid,ses=ACC.ses,db=NET.db,key=keyOf(type,shopSeller,lid),saveRef=db.doc('data/users/'+uid+'/save'),lotRef=db.doc(type==='market'?'mkt/'+lid:'shops/'+shopSeller+'/l/'+lid);
- const valid=()=>S===state&&ACC.uid===uid&&NET.uid===uid&&ACC.ses===ses&&NET.db===db&&!ACC.blocked&&!G.__SES_KICKED&&scr==='market-purchase';
+ const state=S,uid=ACC.uid,ses=ACC.ses,ep=ACC.ep,db=NET.db,key=keyOf(type,shopSeller,lid),saveRef=db.doc('data/users/'+uid+'/save'),lotRef=db.doc(type==='market'?'mkt/'+lid:'shops/'+shopSeller+'/l/'+lid);
+ const valid=()=>S===state&&ACC.uid===uid&&NET.uid===uid&&ACC.ses===ses&&ACC.ep===ep&&NET.db===db&&!ACC.blocked&&!G.__SES_KICKED&&scr==='market-purchase';
  let ov=null,lock=null,uncertain=false,attempted=false,base=0,baseline=null,plan=null;
  const unchanged=()=>valid()&&JSON.stringify(state)===baseline;
  const apply=r=>{if(!unchanged()||!r||r.t<base)error('local-state-changed');reconcile(state,r.d);state.ct=r.t;ACC._bt=r.t;ACC.lastW=Math.max(ACC.lastW||0,r.t);CLD.t=r.t;ACC.dirty=0};
@@ -119,7 +119,7 @@ async function buy(type,shopSeller,lid,hooks){
    const ls=await tx.get(lotRef);if(!unchanged())error('local-state-changed');if(!ls.exists)error('gone');
    const l=ls.data(),seller=type==='market'?l.by:shopSeller;
    if(!plain(l)||!pathid(seller)||seller===uid||(l.by!=null&&l.by!==seller)||!Number.isSafeInteger(l.p)||l.p<1||l.p>9999999||!['gold','gems'].includes(l.cur))error('item-data');
-   if((G.RSAT||0)>(Number(l.t)||0))error('gone');
+   if(G.SSSeason?.legacyOld(l)??((G.RSAT||0)>(Number(l.t)||0)))error('legacy-season-review');
    if(plan&&!same(plan.lot,l))error('lot-changed');
    if(!plan)plan=mkPlan(l,seller);
    if(!unchanged())error('local-state-changed');
@@ -131,7 +131,7 @@ async function buy(type,shopSeller,lid,hooks){
    for(const x of keys.slice(2000))delete d.marketClaims30[x];
    const sold=db.doc(type==='market'?'mkt_sold/'+seller+'/s/'+lid:'shops/'+seller+'/sold/'+lid);
    // Seller-side ACL needs source record here and delete ACL needs sold receipt.
-   tx.set(sold,{by:uid,bn:String(acctName()||'').slice(0,16),p:l.p,cur:l.cur,nm:info.nm,t:Date.now()});
+   tx.set(sold,{by:uid,bn:String(acctName()||'').slice(0,16),p:l.p,cur:l.cur,nm:info.nm,t:G.SSSeason?.now()||Date.now()});
    tx.delete(lotRef);
    const v=stamp(r.v,t,base,d);tx.set(saveRef,v);attempted=true;
    return{kind:'granted',r:{d:JSON.parse(v.d),t},meta:info}

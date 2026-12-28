@@ -15,7 +15,7 @@ function canonical(raw,kind='mail'){
  const out={};
  for(const k of Object.keys(raw)){
   if(allowed.includes(k)){const n=Number(raw[k]);if(!cap(n)||n>(kind==='code'?1e6:1e7))fail('invalid-count:'+k);out[k]=n}
-  else if(k==='pot'){if(!plain(raw.pot))fail('invalid-pot');const p={};for(const [key,v] of Object.entries(raw.pot)){const n=Number(v);if(!POT[key]||!cap(n)||n>(kind==='code'?50:99999))fail('invalid-pot:'+key);p[key]=n}if(count(p))out.pot=p}
+  else if(k==='pot'){if(!plain(raw.pot))fail('invalid-pot');const p={};for(const [key,v] of Object.entries(raw.pot)){const n=Number(v);if(!Object.prototype.hasOwnProperty.call(POT,key)||!cap(n)||n>(kind==='code'?50:99999))fail('invalid-pot:'+key);p[key]=n}if(count(p))out.pot=p}
   else if(k==='hero'){if(!plain(raw.hero))fail('invalid-hero');const h={};for(const [key,v] of Object.entries(raw.hero)){const n=Number(v);if(!/^\d+$/.test(key)||Number(key)>=R.length||!cap(n)||n>10)fail('invalid-hero:'+key);h[key]=n}if(count(h))out.hero=h}
   else if(k==='x'){
    if(!Array.isArray(raw.x)||raw.x.length>40)fail('invalid-attachment-list');
@@ -90,13 +90,31 @@ const stamp=(v,t,base,d)=>({...v,d:pack(d),t,bt:base,dev:ACC.dev,ses:ACC.ses,nam
 let busy=false;
 function freezeUI(){const el=document.createElement('div');el.id='ss-reward-lock';el.setAttribute('role','status');el.style.cssText='position:fixed;inset:0;z-index:2147483645;background:#100a18d9;display:grid;place-items:center;padding:24px;color:#ffe7ad;text-align:center';el.textContent='กำลังบันทึกรางวัลเข้าคลัง กรุณารอสักครู่';document.body.append(el);return el}
 function recovery(el){el.replaceChildren();const body=document.createElement('div');body.textContent='ยังยืนยันผลการบันทึกไม่ได้ เพื่อป้องกันไอเทมสูญหาย กรุณาโหลดเซฟล่าสุดจากเซิร์ฟเวอร์';const b=document.createElement('button');b.textContent='โหลดเซฟล่าสุด';b.className='btn';b.addEventListener('click',()=>{try{sessionStorage.setItem('ss_fc_'+ACC.uid,'1')}catch(_){}location.reload()});body.append(b);el.append(body)}
+const sysMailId=id=>id==='welcome'||/^fix_lg30_29043_[-\w]{1,32}$/.test(id);
+function sourcePath(kind,id){if(!['mail','code'].includes(kind)||typeof id!=='string'||!/^[-\w]{1,64}$/.test(id))fail('invalid-reward-id');return kind==='mail'&&sysMailId(id)?null:(kind==='mail'?'mail/':'codes/')+id}
+function rewardTime(){const t=typeof G.__SB_NOW==='function'?Number(G.__SB_NOW()):Date.now();return Number.isFinite(t)?t:Date.now()}
+async function verifySource(tx,db,kind,id,a,uid,ep){
+ const path=sourcePath(kind,id),rs=await tx.get(db.doc('meta/reset')),reset=rs.exists?rs.data():null,epoch=Number(reset?.ep??0);
+ if(!Number.isSafeInteger(epoch)||epoch<0||epoch!==ep||reset&&(!Number.isFinite(Number(reset.at||0))||Number(reset.at||0)<0))fail('reward-epoch-changed');
+ let raw=null,title='โค้ดรางวัล';
+ if(path){const sn=await tx.get(db.doc(path));if(!sn.exists)fail('reward-source-gone');raw=sn.data()}
+ if(kind==='code'){if(!plain(raw))fail('reward-source-invalid');if(raw.until){const until=Date.parse(raw.until);if(!Number.isFinite(until)||rewardTime()>until)fail('reward-expired')}}
+ else if(path){const m=mailSan(id,raw);if(!m||m.rewardInvalid||!mailMine(m)||m.until&&m.until<=rewardTime()||reset?.guard31!==true&&Number(reset?.at||0)>Number(m.at||0))fail('reward-mail-unavailable');raw=m.att;title=m.ti}
+ else{const m=id==='welcome'?WELCOME:lg30FixMail();if(!m||m.id!==id||!m.sys)fail('reward-source-gone');raw=m.att;title=m.ti}
+ const checked=canonical(kind==='code'?(raw.r||{}):raw,kind);if(!same(checked,a))fail('reward-source-changed');return title
+}
+async function readEmptyMail(id){
+ if(!ACC.full||ACC.blocked||ACC.resetReadFail||NET.uid!==ACC.uid||S?.uid!==ACC.uid||scr!=='game'||!NET.db?.runTransaction)return{kind:'retry'};
+ const state=S,uid=NET.uid,ep=ACC.ep,ses=ACC.ses,db=NET.db,ref=db.doc('data/users/'+uid+'/mail'),valid=()=>S===state&&NET.uid===uid&&ACC.uid===uid&&ACC.ep===ep&&ACC.ses===ses&&!ACC.blocked&&!G.__SES_KICKED;
+ try{return await db.runTransaction(async tx=>{const sn=await tx.get(ref),d=sn.exists?sn.data():{},u=Array.isArray(d.c)?d.c:[];if(!valid())fail('session-changed');if(u.includes(id))return{kind:'existing',used:u};await verifySource(tx,db,'mail',id,{},uid,ep);if(!valid())fail('session-changed');const used=[...u,id].slice(-500);tx.set(ref,{...d,c:used,t:Date.now()});return{kind:'read',used}})}catch(e){try{const sn=await ref.get(),u=sn.exists?sn.data()?.c:null;if(valid()&&Array.isArray(u)&&u.includes(id))return{kind:'existing',used:u}}catch(_){}return{kind:'retry',error:String(e.message||e)}}
+}
 async function claim(kind,id,raw,title){
  if(busy||!G.ACC?.full||ACC.blocked||ACC.bindBlocked||ACC.resetReadFail||ACC.gwClaimLock||G.__SES_KICKED||!NET.db?.runTransaction||scr!=='game'||!S||S.uid!==ACC.uid||NET.uid!==ACC.uid)return{kind:'retry'};
- const a=canonical(raw,kind);if(!count(a))return{kind:'empty'};
+ const a=canonical(raw,kind);sourcePath(kind,id);if(!count(a))return{kind:'empty'};
  // Do not freeze an ongoing field encounter or minigame to claim a reward.
  if((typeof B!=='undefined'&&B)||G.DG?.busy?.()||G.__MW_ACTIVE||G.GBF?.on||(G.W3?.J&&G.W3.J.ph!=='done'&&(!G.W3.bg||G.W3.on||G.W3.J.ph==='battle')))return{kind:'busy'};
- busy=true;const state=S,uid=ACC.uid,ses=ACC.ses,db=NET.db;let ov=null,locked=false,uncertain=false,attempted=false,plan=null,baseline=null,base=0,key=kind+':'+id;
- const valid=()=>S===state&&ACC.uid===uid&&NET.uid===uid&&ACC.ses===ses&&NET.db===db&&!ACC.blocked&&!G.__SES_KICKED&&scr==='reward-claim';
+ busy=true;const state=S,uid=ACC.uid,ses=ACC.ses,ep=ACC.ep,db=NET.db;let ov=null,lock=null,uncertain=false,attempted=false,plan=null,baseline=null,base=0,key=kind+':'+id;
+ const valid=()=>S===state&&ACC.uid===uid&&NET.uid===uid&&ACC.ses===ses&&ACC.ep===ep&&NET.db===db&&!ACC.blocked&&!G.__SES_KICKED&&scr==='reward-claim';
  const ref=db.doc('data/users/'+uid+'/save'),marker=db.doc(kind==='mail'?'data/users/'+uid+'/mail':'redeem/'+uid);
  const getReceipt=v=>{if(!v||v.ses!==ses||typeof v.d!=='string')return null;const d=JSON.parse(v.d);return d.uid===uid&&d.rewardClaims30?.[key]===1?{d,t:Number(v.t)}:null};
  const apply=(d,t)=>{
@@ -109,7 +127,7 @@ async function claim(kind,id,raw,title){
   if(!valid()||ACC.busy||ACC.gwClaimLock)return{kind:'retry'};
   if(JSON.stringify(S).length>900000)return{kind:'retry',error:'save-too-large'};const ack=await ACC.flush();if(!valid()||!ack||ACC.busy||ACC.gwClaimLock)return{kind:'retry'};
   base=Number(state.ct);if(!cap(base)||Number(CLD.t)!==base)return{kind:'retry'};
-  ACC.gwClaimLock={key,ses};locked=true;baseline=JSON.stringify(state);
+  lock={key,ses};ACC.gwClaimLock=lock;baseline=JSON.stringify(state);
   let result;
   try{
    result=await db.runTransaction(async tx=>{
@@ -118,7 +136,8 @@ async function claim(kind,id,raw,title){
     const v=rs.exists?rs.data():null,m=ms.exists?ms.data():{},used=Array.isArray(m?.c)?m.c:[];
     if(used.includes(id)||state.rewardClaims30?.[key]===1||(kind==='code'&&state.codes?.includes(id)))return{kind:'existing',v,used};
     if(!v||v.ses!==ses||Number(v.t)!==base)fail('save-stale');
-    if(!plan){const draft=copy(state),old=S;try{S=draft;G.__SS_REWARD_PLAN=true;const meta=grant(a,kind,id,title);draft.rewardClaims30=plain(draft.rewardClaims30)?draft.rewardClaims30:{};draft.rewardClaims30[key]=1;plan={draft,meta}}finally{S=old;G.__SS_REWARD_PLAN=false}}
+    const verifiedTitle=await verifySource(tx,db,kind,id,a,uid,ep);if(!valid()||JSON.stringify(state)!==baseline)fail('local-state-changed');
+    if(!plan){const draft=copy(state),old=S;try{S=draft;G.__SS_REWARD_PLAN=true;const meta=grant(a,kind,id,verifiedTitle||title);draft.rewardClaims30=plain(draft.rewardClaims30)?draft.rewardClaims30:{};draft.rewardClaims30[key]=1;plan={draft,meta}}finally{S=old;G.__SS_REWARD_PLAN=false}}
     const t=Math.max(Date.now(),base+1,Number(ACC.lastW||0)+1);const d=plan.draft;d.ct=t;
     const values={...m,c:[...used,id].slice(kind==='mail'?-500:-200)};if(kind==='mail')values.t=Date.now();else values.at=new Date().toISOString();
     tx.set(ref,stamp(v,t,base,d));tx.set(marker,values);attempted=true;
@@ -151,7 +170,7 @@ async function claim(kind,id,raw,title){
   return{kind:'granted',used:result.used,summary:result.meta.summary,hs:state.h.filter(h=>result.meta.ids.includes(h.id))};
  }catch(e){return{kind:'retry',error:String(e.message||e)}}
  finally{
-  if(!uncertain){if(locked&&ACC.gwClaimLock?.key===key)ACC.gwClaimLock=false;if(valid()&&scr==='reward-claim'){scr='game';try{save(true);hdr()}catch(_){}}else if(scr==='reward-claim'&&S===state)scr='game';ov?.remove();busy=false}
+  if(!uncertain){if(lock&&ACC.gwClaimLock===lock)ACC.gwClaimLock=false;if(valid()&&scr==='reward-claim'){scr='game';try{save(true);hdr()}catch(_){}}else if(scr==='reward-claim'&&S===state)scr='game';ov?.remove();busy=false}
  }
 }
 const pending={md:false,dc:false};
@@ -160,7 +179,7 @@ const prevUI=X.ui,prevAdd=X.add;
 X.ui=function(p){const h=prevUI.apply(this,arguments);if(!(p in pending))return h;pending[p]=false;return h+'<p id="'+p+'_reward_confirm" class="lg" aria-live="polite">รายการแนบจริง 0 รายการ</p>'};
 X.add=function(p){if(!(p in pending))return prevAdd.apply(this,arguments);const n=X.take(p).length;const r=prevAdd.apply(this,arguments);if(X.take(p).length>n)setPending(p,false);return r};
 for(const type of ['input','change'])document.addEventListener(type,e=>{const id=e.target.id||'';for(const p of ['md','dc'])if(id===p+'_k'||(id.startsWith(p+'_')&&e.target.closest('#'+p+'_f')))setPending(p,true)});
-G.SSReward={validate,render,claim,pending:p=>!!pending[p],rows,same,hasAll:(remote,local)=>Object.keys(remote?.rewardClaims30||{}).every(k=>remote.rewardClaims30[k]===1&&local?.rewardClaims30?.[k]===1)};
+G.SSReward={validate,render,claim,readEmptyMail,pending:p=>!!pending[p],rows,same,hasAll:(remote,local)=>Object.keys(remote?.rewardClaims30||{}).every(k=>remote.rewardClaims30[k]===1&&local?.rewardClaims30?.[k]===1)};
 try{if(typeof MCH!=='undefined'&&MCH.old&&typeof MAIL!=='undefined'&&MAIL.ready){MAIL.list=Object.entries(MCH.old).map(([id,d])=>mailSan(id,d)).filter(Boolean);mailBadge()}}catch(_){}
 const style=document.createElement('style');style.textContent='.ss-reward-chip{display:inline-flex;align-items:center;gap:5px;margin:3px 5px 3px 0;padding:4px 7px;border:1px solid #514766;border-radius:7px;background:#211b2c;color:#e8ddf1}.ss-reward-chip img{height:26px;width:26px;object-fit:contain;image-rendering:pixelated}.ss-reward-chip span{overflow-wrap:anywhere}';document.head.append(style);
 })(window);

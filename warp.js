@@ -230,7 +230,7 @@ function startBg(){stopBg();ST.bgLast=performance.now();bgPT=0;ST.bgIv=setInterv
  if(!ST.bg||ST.on){stopBg();return}
  // A reward/purchase transaction pauses the game for a durable save; it
  // must not cancel an existing background warp assignment or free its quota.
- if(typeof scr!=='undefined'&&['reward-claim','market-purchase','online-purchase'].includes(scr)){
+ if(typeof scr!=='undefined'&&['reward-claim','market-purchase','online-purchase','inv-defense'].includes(scr)){
   const now=performance.now(),elapsed=Math.max(0,now-ST.bgLast);ST.bgLast=now;
   const J=ST.J;if(!document.hidden&&J&&(J.ph==='work'||J.ph==='appr')){J.pause=(J.pause||0)+elapsed;if(J.tick)J.tick+=elapsed;if(J.amb)J.amb+=elapsed;if(J.talk)J.talk+=elapsed}
   return;
