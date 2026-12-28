@@ -545,7 +545,7 @@ function mob(k,road){const _m=mob0(k,road);try{window.DGSFX&&DGSFX.spawn(_m,k,!!
  const mm={n:s[0],sh:s[1],col:s[2],k,x,y,hp,mx:hp,atk:R.avg*.036*s[4]*dfo()[1]*(R.wx==='blood'?1.2:1)*(R.fb?1:((window.TWM&&TWM.MH)||1)*dgScAtk(FLOOR,_isB)),sp:s[5]*rnd(.85,1.1),cd:rnd(.3,1.2),hit:0,dead:0,f:0,dir:1,poi:k==='spider',big:k==='treant'||k==='knight',path,pi:0,ox:rnd(-26,26),oy:rnd(-16,16),ch:0};if(FO()&&FO().cs&&road>=0&&road<FO().cs)mm.cs=1;const X=SPX[k];if(X){if(X.big)mm.big=1;if(X.rng)mm.rng=X.rng;if(X.bk)mm.bk=X.bk;if(X.burn)mm.burn=1;if(X.tk)mm.tick=X.tk;if(X.poi)mm.poi=1;if(X.asn)mm.asn=1;if(X.fc)mm.fc=1;if(X.obj){mm.obj=1;mm.sp=0;mm.ch=1;mm.gd=0;mm.od=X.od;mm.big=1}}if(ASN.includes(k))mm.asn=1;elRoll(mm);return mm}
 function wave(n){try{window.DGSFX&&DGSFX.wave()}catch(e){}const W=WV()[n];R.mobs.forEach(m=>{if(m.gd)m.ch=1});R.wave=n+1;R.ph='wave';R.q=[];let t=0;const L=[];W.list.forEach(([k,r,c])=>{for(let i=0;i<Math.round(c*(G.DG_WN||1));i++)L.push([k,r])});
  const tail=L.filter(e=>e[0]==='knight'||e[0]==='treant'||(SPX[e[0]]&&SPX[e[0]].big)),body=L.filter(e=>!tail.includes(e)).sort(()=>Math.random()-.5);
- [...body,...tail].forEach(e=>{R.q.push({t,k:e[0],r:e[1]});t+=W.gap*(e[0]==='knight'||(SPX[e[0]]&&SPX[e[0]].big)?6:1)});R.wt=0;R.wtot=L.length;cap(W.cap,2.4);lg(W.cap[0]+` (${L.length} ตัว)`);
+ [...body,...tail].forEach(e=>{R.q.push({t,k:e[0],r:e[1]});t+=W.gap*(e[0]==='knight'||(SPX[e[0]]&&SPX[e[0]].big)?6:1)});R.wt=0;R.wtot=L.length;if(!R.fb?.inlineWarp)cap(W.cap,2.4);lg(W.cap[0]+` (${L.length} ตัว)`);
  const L0=leadA();if(L0)bub(L0.h,n===2?'ทุกคน ยืนให้มั่น!':say0(L0.h,'go'),2.2);if(FO()&&FO().wline)FO().wline(n);if(n===2&&FLOOR===2)after(18,()=>{const k=R.mobs.find(m=>m.k==='knight'&&!m.dead);if(k){cap(['อัศวินซากศพ','อีกหนึ่งผู้พิทักษ์ที่ยังไม่ได้หลับใหล'],2);const c=spk('กัปตันเกรเวน');if(c)bub(c,'เกราะนั่น... กองทหารของท่านโรแลนด์',2.6)}});if(n===2&&FLOOR===1)after(16,()=>{const k=R.mobs.find(m=>m.k==='knight'&&!m.dead);if(k){cap(['อัศวินซากศพ','อดีตอัศวินผู้พิทักษ์ประตูเหนือ'],2);bub(R.npc[0],'นั่นมัน... ท่านอัศวินเซอร์โรแลนด์',2.6)}})}
 const LOST=[['นายพรานบรอม','#4a7a3a',1000,430,'ช่วยด้วย! พวกมันล้อมข้าไว้'],['ลิเซีย','#6a3a5a',1820,420,'ใครก็ได้... ช่วยที!'],['ช่างฮาร์กัน','#7a5a3a',1280,880,'ข้าติดอยู่ใต้ซากบ้าน!']];
 const GC=[[1560,880],[780,520]];
@@ -1046,7 +1046,14 @@ function mWeapon(c,m,p,now){const W=(m.sh==="imp"||m.sh==="skel")?null:MW[m.k];i
  if(p>=.45&&p<.75){c.save();c.globalAlpha=1-Math.abs(p-.6)/.15;c.strokeStyle=m.k==='knight'?'#b07aff':'#e8e0d0';c.lineWidth=m.k==='knight'?1.6:1;c.beginPath();c.arc(hx-2,hy+1,W.k*9,Math.PI*.75,Math.PI*1.35);c.stroke();c.restore()}}
 function clawFx(c,m,p){if(p<.4||p>.8)return;const a=1-Math.abs(p-.6)/.2;c.save();c.globalAlpha=a;c.strokeStyle=m.k==='spider'?'#b0ff7a':'#f0e6d8';c.lineWidth=.8;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-9-i*1.6,-12+i*1.2);c.quadraticCurveTo(-13-i,-7+i,-10-i*1.4,-2+i*1.2);c.stroke()}c.restore()}
 function mobDraw(c,m,now){
- const result=mobDrawBase62.apply(this,arguments);
+ let result;
+ if(R?.fb?.inlineWarp&&G.WarpMap?.beast&&SPX[m.k]?.u&&!m.od){
+  const u=SPX[m.k].u,sc=MSC(m),q={n:u.n,sh:u.sh,col:u.col,kind:u.kind,x:m.x,y:m.y,dir:m.dir,mv:m.mv,dead:m.dead,hit:m.hit,dodge:m.dodge,d0:m._wrDeath,lunge:m.lunge,cast:m.cast};
+  if(m.dead&&!m._wrDeath)m._wrDeath=performance.now();q.d0=m._wrDeath;
+  const liveTarget=m.ag&&!m.ag.dead?m.ag:(R.hs||[]).find(a=>!a.dead),dur=.3,elapsed=Math.max(0,dur-(m.lunge||0));
+  const ctx=(m.lunge>0||m.cast>0)&&liveTarget?{hs:R.hs,cur:{a:{u:q},t:elapsed,hit:dur*.6,mode:m.cast?'cast':'attack',T:liveTarget}}:null;
+  if(!G.WarpMap.beast(c,q,now,ctx,sc))result=mobDrawBase62.apply(this,arguments);
+ }else result=mobDrawBase62.apply(this,arguments);
  if(!m.dead&&!m.od&&window.SSE62?.tell)SSE62.tell(c,m,now,visualHeight(m)||22,m._mw?m._rt:R?.t);
  if(window.SSE62&&!m.dead&&!m._mw&&R&&!R.fb)SSE62.strike(c,m,now,R.t);
  return result}
@@ -1631,7 +1638,7 @@ function draw(now){const cv=R.cv,c=R.c;if(!cv||!c)return;const dpr=Math.min(_dgP
  if(R.defs)for(let i=0;i<R.defs.length;i++){const q=R.defs[i];if(q!==R.cry&&!q.dead&&propVisible(q.x,q.y))E.push({y:q.y,cr:q})}
  if(R.cry&&!R.cry.dead)E.push({y:R.cry.y,cr:R.cry});
  E.sort((p,q)=>p.y-q.y);
- for(const e of E){if(e.crt){F2.crate(c,e.crt);continue}if(e.fxo){e.fxo(c,now);continue}if(e.oc!=null){const sp=occSpr(e.oc);if(sp){const o=OCC[e.oc];c.drawImage(sp,o[4],o[5],o[2]*(MD.ms||2),o[3]*(MD.ms||2))}continue}if(e.cr){crystal(c,e.cr,now);continue}
+ for(const e of E){if(e.crt){F2.crate(c,e.crt);continue}if(e.fxo){e.fxo(c,now);continue}if(e.oc!=null){const o=OCC[e.oc],ms=MD.ms||2;if(R?.fb?.inlineWarp&&OCCI&&o){c.drawImage(OCCI,o[0],o[1],o[2],o[3],o[4],o[5],o[2]*ms,o[3]*ms)}else{const sp=occSpr(e.oc);if(sp)c.drawImage(sp,o[4],o[5],o[2]*ms,o[3]*ms)}continue}if(e.cr){crystal(c,e.cr,now);continue}
   if(e.n){const n=e.n;if(n.lk&&typeof n.lk==='object')n.lo=n.lk;if(!n.lo&&window.V2H)try{n.lo=nlk(n)}catch(er){}if(n.dead){if(n.gore)try{drawDeath(c,n.gore.ty,n.lo||n.lk,Math.min(6,R.t-n.gore.t0),n.x,n.y,n.kid?.8:1)}catch(er){}continue}const _nh=n.hit>0&&!_dgPerf.noFlt;if(_nh)c.filter='brightness(2)';try{chibi(c,Math.round(n.x),Math.round(n.y)-(n.climb>R.t?18:0),n.kid?.8:1,n.lo||(n.lk&&typeof n.lk==='object'?n.lk:null),{name:n.n,col:n.col,hood:false,step:n.mv?now/110:null,dir:n.dir,sw:n.sw>0?Math.sin(n.sw*Math.PI)*.9:0,wp:n.lo?.wp||undefined});if(!window.V2H)helm(c,Math.round(n.x),Math.round(n.y),n.kid?.8:1,n.dir||1,n.helm,now)}catch(er){}if(_nh)c.filter='none';if(n.role==='lost'&&!n.st){c.fillStyle='#ffd34a';c.font='bold 9px Sarabun';c.textAlign='center';c.fillText('!',n.x,n.y-34+Math.sin(now/200)*2)}if(n.mx&&n.hp<n.mx){c.fillStyle='#000a';c.fillRect(n.x-8,n.y+3,16,2);c.fillStyle='#e8a84a';c.fillRect(n.x-8,n.y+3,16*n.hp/n.mx,2)}}
   else if(e.m){mobDraw(c,e.m,now);continue}
   else{const a=e.a;if(a.dead){try{drawDeath(c,a.gore.ty,a.h,Math.min(6,R.t-a.gore.t0),a.x,a.y,1)}catch(er){}continue}let wp=a.wt||wpo(a.h),ar=a._ar;if(ar===undefined){try{ar=arOf(a.h)}catch(er){ar=null}a._ar=ar}
@@ -10127,7 +10134,7 @@ function fbLobbyMap(lv,atk){fbPos();const W=800,H=640,{cv,c,B}=fbCapture(lv);
 // ---------- เฟส 4: มิติวาร์ป (มิติพิเศษ W3) → สนามรบบนแมพมิติพิเศษ ณ จุดที่ทีมอยู่ ----------
 // สีพื้นทาง/ลานของแมพมิติพิเศษ (วัดจากพิกเซลบนเส้นทางและลานทุกจุด: ครอบคลุมเส้นทาง 93–95% ทุกเขต)
 const FB_W3GR=new Set([9725278,6445927,11048040,9851693,6502230,4537141,5524290,3879723,4932408,4338988,6973029,5589307,5722699,6380891,7826260,6510919,6709595,8416599,8878428,7824453,8547139,7367274,5584963,7031108,7031380,6569028,7490131,7684971,4543045,9593957,7233598,7689795,10059092,7951189]);
-function fbWarpMap(cfg){const W3=G.W3,IM=W3&&W3.IMG,WD=W3&&W3.WD;if(!IM||!IM.complete||!IM.naturalWidth||!WD)throw new Error('ไม่มีแมพมิติพิเศษ');
+function fbWarpMap(cfg){if(cfg.inlineWarp&&G.WarpField)return G.WarpField.build(cfg);const W3=G.W3,IM=W3&&W3.IMG,WD=W3&&W3.WD;if(!IM||!IM.complete||!IM.naturalWidth||!WD)throw new Error('ไม่มีแมพมิติพิเศษ');
  const T=(W3.T||[]).filter(t=>t&&isFinite(t.x)&&isFinite(t.y));let cx=0,cy=0;if(W3.on&&T.length){for(const t of T){cx+=t.x;cy+=t.y}cx/=T.length;cy/=T.length}else{const p=(W3.J&&(WD.land[W3.J.id]||WD.nodes[W3.J.id]))||WD.nodes.portal;cx=p[0];cy=p[1]}
  const W=800,H=640,NC=8,CW=W/NC,CH=H/NC,ox=Math.max(0,Math.min(WD.W-W,Math.round((cx-W/2)/8)*8)),oy=Math.max(0,Math.min(WD.H-H,Math.round((cy-H/2)/8)*8));
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(IM,ox/2,oy/2,W/2,H/2,0,0,W,H);
@@ -10154,7 +10161,7 @@ function fbWarpMap(cfg){const W3=G.W3,IM=W3&&W3.IMG,WD=W3&&W3.WD;if(!IM||!IM.com
  const navS=[];for(let j=0;j<CH;j++){let r='';for(let i=0;i<CW;i++)r+=cm[j*CW+i]?'0':'1';navS.push(r)}
  cfg._w={ox,oy,cx:K.x,cy:K.y,sp:SPN.map(p=>({x:p.x,y:p.y})),hp:T.map(t=>({x:t.x-ox,y:t.y-oy}))};
  return{d:{W,H,ms:1,navc:NC,nav:navS,occ:SO.occ,zones:{},fires:[],torches:[],glow,lobby:1},img:cv,occ:SO.atl}}
-function fbWarpFloor(cfg,U){const w=cfg._w,K={x:w.cx,y:w.cy},ns=w.sp.length,roads=w.sp.map(p=>[[p.x,p.y],[(p.x*2+K.x)/3,(p.y*2+K.y)/3],[K.x,K.y]]);
+function fbWarpFloor(cfg,U){const w=cfg._w,K={x:w.cx,y:w.cy},ns=w.sp.length,roads=w.roads||w.sp.map(p=>[[p.x,p.y],[(p.x*2+K.x)/3,(p.y*2+K.y)/3],[K.x,K.y]]);
  const defs=[{x:K.x,y:K.y,hp:40,nm:'จุดตั้งรับ',dr:'fbgate',ftx:''}];
  const C={map:FBF,camp0:0,camp:[K.x,K.y],pan:[K.x,K.y],hide:[[K.x-24,K.y-6],[K.x+24,K.y-6]],exit:[K.x,K.y],roads,ring:w.sp.map(p=>[p.x,p.y]),sub:cfg.sub||'',gtx:'',
   qs:[{t:'ขับไล่มอนสเตอร์',need:U.W.length,w:1}],tasks:[],defs,dayN:'ก่อนปะทะ',dcap:['',''],ncap:['',''],dwcap:['',''],dusk:()=>[],dawn:[],talk:[],talk2:[],
@@ -10165,7 +10172,7 @@ function fbWarpFloor(cfg,U){const w=cfg._w,K={x:w.cx,y:w.cy},ns=w.sp.length,road
   return{x:K.x+Math.cos(an)*r*1.4,y:K.y+Math.sin(an)*r*.8}};
  return F}
 // แมพมิติพิเศษหยุดวาด/อัปเดตระหว่างสนามรบ (ประหยัดเครื่อง) แล้วกลับมาทำงานต่อเมื่อจบ
-const fbW3Hold=v=>{try{if(G.W3)G.W3.hold=v?1:0}catch(e){}};
+const fbW3Hold=v=>{try{if(G.W3?.holdField)G.W3.holdField(!!v);else if(G.W3)G.W3.hold=v?1:0}catch(e){}};
 // ---------- เฟส 5: อารีน่า → ลานประลองทรงรี ทีมเราฝั่งล่าง ฝ่ายตรงข้ามฝั่งบน ตีกันจนอีกฝ่ายหมดสนาม ----------
 // วาดแบบพิกเซล (ครึ่งความละเอียดแล้วขยาย ×2) · ลานทราย กำแพงหิน อัฒจันทร์คนดู ประตูสองฝั่ง คบไฟ · เดินได้เฉพาะในลาน
 function fbArenaMap(cfg){const W=640,H=520,w=W/2,h=H/2,cx=160,cy=140,rx=125,ry=82,wx=137,wy=94,t=document.createElement('canvas');t.width=w;t.height=h;const c=t.getContext('2d'),I=c.createImageData(w,h),D=I.data;
@@ -10524,14 +10531,14 @@ function fbStart(cfg){if(!FBS.on||fbBusy())return false;const team=(cfg.team||[]
   ui();try{const t=document.querySelector('#dgov .tt');if(t)t.innerHTML=`<b>${esc(cfg.title)}</b><small>${esc(cfg.sub||'สนามรบล็อบบี้')}${!wp?` · ${_wxD[1]} ${_ntI}`:''}</small>`;const q=document.querySelector('#dgov .pb.r');if(q)q.textContent=cfg.quitT||'ถอยหนี'}catch(e){}
   try{if(window.AU26WX)AU26WX(R.wx==='clear'?null:R.wx)}catch(e){}
   if(!wp&&WX[R.wx]){after(.8,()=>{if(R&&!R.over&&WX[R.wx])note('w',WX[R.wx][2])});after(.2,()=>{if(R&&!R.over&&WX[R.wx])lg(`${WX[R.wx][1]} สภาพอากาศ (${_ntI}): ${WX[R.wx][2]}`)})}
-  if(wp){R.bt=3;fbW3Hold(1);cap([cfg.title,cfg.sub||'มอนสเตอร์กำลังเข้ามา! ตั้งรับ!'],2.6)}else if(cfg.watch){R.bt=1e9;cap([cfg.wT||'รอฝ่ายตั้งรับตอบสนอง',cfg.wS||'ทีมของเรายืนรออยู่หน้าประตูวาร์ปของล็อบบี้นี้'],4)}else fbCount();
+  if(wp){R.bt=cfg.inlineWarp?.1:3;fbW3Hold(1);if(cfg.inlineWarp){R.cam={x:wp.cam.x,y:wp.cam.y};R.zw=wp.zoom;document.getElementById('dgov')?.classList.add('warp-field-live');document.getElementById('dgov')?.setAttribute('data-zone',G.W3.zone)}else cap([cfg.title,cfg.sub||'มอนสเตอร์กำลังเข้ามา! ตั้งรับ!'],2.6)}else if(cfg.watch){R.bt=1e9;cap([cfg.wT||'รอฝ่ายตั้งรับตอบสนอง',cfg.wS||'ทีมของเรายืนรออยู่หน้าประตูวาร์ปของล็อบบี้นี้'],4)}else fbCount();
   lg(`${cfg.title} · ฝ่ายเรา ${team.length} ตน (พลัง ${fmtN?fmtN(Math.round(tp)):Math.round(tp)}) · ${ar?`ฝ่ายตรงข้าม ${R.mobs.length} ตน`:wp?`มอนสเตอร์ ${U.W.length} ระลอกกำลังเข้ามา`:atk?`ฝ่ายตั้งรับ ${R.mobs.length} ตนยืนรอบผลึก`:`ศัตรู ${R.mobs.length} ตนออกมาจากประตูวาร์ป`}`);
-  return true}catch(e){console.error('FB start',e);fbW3Hold(0);try{const d=document.getElementById('dgov');if(d)d.remove()}catch(_){}R=null;FLOOR=cfg._fl||1;MAPID=null;return false}}
+  return true}catch(e){console.error('FB start',e);fbW3Hold(0);try{const d=document.getElementById('dgov');if(d)d.remove();if(cfg.inlineWarp){const m=MAPS[FBF];if(m?.img)m.img.width=m.img.height=0;delete MAPS[FBF];_freeOtherMaps(null);MAP=null;OCCI=null}}catch(_){}R=null;FLOOR=cfg._fl||1;MAPID=null;return false}}
 // นับถอยหลัง 10 วิ (เรียกตอนเริ่ม หรือเมื่อได้ผลจากฝ่ายตั้งรับในโหมดบุกผู้เล่น)
 function fbCount(){const cfg=R.fb,atk=!!cfg.atk;R.bt=cfg.mode==='gboss'?3:10;const _n=R.bt;for(const m of R.mobs)if(!m.dead&&m.gd&&!m.ch){m.para=10.2;m.fbP=1}
  for(let i=0;i<_n;i++)after(i,()=>{if(R&&R.fb&&R.ph==='break'&&R.wave===0)cap([`${_n-i}`,i<3?(atk?`${cfg.title} · ทีมเราออกจากประตูวาร์ป ฝ่ายตั้งรับยืนรอบผลึก`:`${cfg.title} · ทั้งสองฝ่ายยืนประจำตำแหน่ง`):atk?'เตรียมบุก!':cfg.ar?'เตรียมประลอง!':'เตรียมรับมือ!'],1.05)})}
 // คลื่นถัดไป: พักสั้น (6 วิ) ไม่ใช่ 14 วิ แบบหอคอย
-{const _b=brk;brk=function(){if(R&&R.fb){unhide();R.ph='break';R.bt=6;cap([`ผ่านคลื่นที่ ${R.wave}`,R.fb.wp?'มอนสเตอร์ระลอกถัดไปกำลังเข้ามา':'ศัตรูระลอกถัดไปกำลังออกจากประตูวาร์ป'],2.2);return}return _b.apply(this,arguments)}}
+{const _b=brk;brk=function(){if(R&&R.fb){unhide();R.ph='break';R.bt=6;if(!R.fb.inlineWarp)cap([`ผ่านคลื่นที่ ${R.wave}`,R.fb.wp?'มอนสเตอร์ระลอกถัดไปกำลังเข้ามา':'ศัตรูระลอกถัดไปกำลังออกจากประตูวาร์ป'],2.2);return}return _b.apply(this,arguments)}}
 // โหมดบุก: เริ่มคลื่นแล้วฝ่ายตั้งรับยังยืนเฝ้าผลึก (ไม่วิ่งเข้าใส่ทันทีแบบหอคอย)
 {const _w=wave;wave=function(){const keep=R&&R.fb&&R.fb.atk?R.mobs.filter(m=>m.fbG&&!m.ch&&!m.dead):[];const r=_w.apply(this,arguments);for(const m of keep)m.ch=0;
  // 2.13.2 คลื่นเริ่ม = ปลดสถานะยืนนิ่งของช่วงนับถอยหลังทันที (เดิมค้างต่ออีก ~10 วิ เพราะ para ลดเฉพาะตอนคลื่นเริ่มแล้ว ฝ่ายตรงข้ามในอารีน่ายืนนิ่งให้ตี)
@@ -10588,7 +10595,7 @@ function fbEnd(win){if(R.over)return;R.over=1;cancelAnimationFrame(R.raf);const 
  // ศัตรูที่ไม่เคยออกจากประตู/ยังไม่ตาย = ยังมีชีวิต (หน่วยเดิมมีหลายตัวต่อหน่วย: หน่วยตายเมื่อตัวในหน่วยตายครบ)
  const by={};for(const m of R.mobs){const X=SPX[m.k];if(!X||!X.u)continue;const k=m.k;by[k]=by[k]||{n:0,d:0,u:X.u};by[k].n++;if(m.dead)by[k].d++}for(const k in by){const e=by[k];e.u.dead=e.d>=e.n&&e.n>0?1:0}
  const b={team:cfg.mode==='raid'?ko:cfg.team,hs:R.hs.map(a=>({h:a.h,ko:a.dead?1:0,hp:a.dead?0:a.hp,mx:a.mx,gbDmg:Math.round(a.gbDmg||0)})),gbDmg:Math.round(R.gbDmg||0),gbT:Math.round(R.gbT||R.t||0),en:(cfg.waves||[]).flat(),ph:'end',fb:1};
- const st={win:!!win,ko:ko.map(h=>h.n),kills:R.stat.kill,t:Math.round(R.t)};FLOOR=cfg._fl||1;MAPID=null;
+ if(cfg.inlineWarp){b.warpPositions=R.hs.map(a=>({id:a.h.id,x:a.x+cfg._w.ox,y:a.y+cfg._w.oy,ko:!!a.dead}));const _map=MAPS[FBF];if(_map){if(_map.img)_map.img.width=_map.img.height=0;if(_map.occ&&!_map.occShared)_map.occ.width=_map.occ.height=0;delete MAPS[FBF]}}const st={win:!!win,ko:ko.map(h=>h.n),kills:R.stat.kill,t:Math.round(R.t)};FLOOR=cfg._fl||1;MAPID=null;
  const msg=[],l0=S.log&&S.log[0];
  const qt=cfg.quiet&&cfg.quiet();
  try{cfg.onEnd&&cfg.onEnd(!!win,b)}catch(e){console.error('FB onEnd',e)}
@@ -10598,6 +10605,7 @@ function fbEnd(win){if(R.over)return;R.over=1;cancelAnimationFrame(R.raf);const 
  if(cfg.mode!=='arena'&&!cfg.noInj)try{for(const a of R.hs)if(a.dead&&S.h.includes(a.h)&&typeof addSts==='function')addSts(a.h,'injured',.6)}catch(e){}
  try{for(const x of S.log||[]){if(x===l0)break;msg.unshift(String(x).replace(/^<b>[^<]*<\/b>\s*/,''))}}catch(e){}
  try{save()}catch(e){}try{refresh()}catch(e){}
+ if(cfg.inlineWarp)return;
  try{openSheet(shead(win?'🛡️ '+(cfg.winH||'ชนะ'):'💀 '+(cfg.loseH||'พ่ายแพ้'))+`<div class="card"><div class="row"><span>${esc(cfg.title)}</span><b style="color:${win?'var(--ok,#7dd87a)':'var(--blood2,#ff6a6a)'}">${win?'ชนะ':'แพ้'}</b></div>
 <div class="lg2">เวลา ${Math.floor(st.t/60)}:${String(st.t%60).padStart(2,'0')} · ล้มศัตรู ${kills} ตน${st.ko.length?` · ฝ่ายเราหมดสติ ${st.ko.length} ตน: ${esc(st.ko.join(', '))}`:' · ฝ่ายเราไม่มีใครล้ม'}</div></div>
 ${msg.length?`<div class="card">${msg.map(m=>`<p style="margin:4px 0">${esc(String(m))}</p>`).join('')}</div>`:''}<button class="btn" style="width:100%" onclick="window.SSLOAD?SSLOAD.run('กำลังกลับสู่ล็อบบี้...',()=>closeSheet(),{mode:'lobby',minMs:850}):closeSheet()">ตกลง</button>`)}catch(e){}}
@@ -10611,14 +10619,15 @@ function fbBotLv(x){if(!x||!S||!S.b)return null;let h=7;for(const ch of String(x
  for(const k in S.b){if(typeof S.b[k]!=='number')continue;const base=k==='lobby'||k==='inn'||k==='store';b[k]=k==='lobby'?x.lv:Math.min(40,Math.max(base?1:0,r()<(base?0:.18)?0:Math.round(x.lv*(.45+r()*.65))))}return b}
 if(typeof newBattle==='function'){const _nb=newBattle;newBattle=function(c){
  if(FBS.on&&FB_MODE(c)&&!(typeof B!=='undefined'&&B)){
+  if(fbBusy()&&c.warpInline){c.onFieldError?.();return null}
   if(fbBusy()){// มีสนามรบ/หอคอยเปิดอยู่แล้ว: ตัดสินผลจากพลัง (แบบเดียวกับตอนไม่อยู่หน้าจอ)
    try{const U=fbUnits(c),tp=tPow(c.team||[]),w=U?tp*rnd(.85,1.15)>=U.Pe:true;c.onEnd&&c.onEnd(w,{team:c.team||[],hs:[],en:(c.waves||[]).flat(),ph:'end'});return null}catch(e){}}
   // เฟส 4: มิติวาร์ป → สนามรบบนแมพมิติพิเศษ ณ จุดที่ทีมยืน (ไม่มีแมพ = ฉากเดิม)
   // เฟส 5: อารีน่า → ลานประลอง ตีกันจนอีกฝ่ายหมดสนาม (ผู้แพ้แค่สลบ ไม่บาดเจ็บ ไม่ตาย)
   if(c.mode==='arena'){const cfg={mode:'arena',ar:1,waves:[(c.waves||[]).flat()],team:c.team,onEnd:c.onEnd,title:String(c.title||'อารีน่า').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&'),sub:'ลานประลอง · ตีกันจนอีกฝ่ายหมดสนาม',
     winT:'ชนะการประลอง!',winS:'ฝ่ายตรงข้ามหมดสนาม',winH:'ชนะการประลอง',loseH:'แพ้การประลอง',quitT:'ยอมแพ้'};if(fbStart(cfg))return null;return _nb.apply(this,arguments)}
-  if(c.mode==='warp'){const cfg={mode:'warp',wp:1,waves:c.waves,team:c.team,onEnd:c.onEnd,title:String(c.title||'มอนสเตอร์บุก!').replace(/<[^>]*>/g,''),sub:'มิติพิเศษ · มอนสเตอร์เข้ามาโจมตี',
-    winH:'ขับไล่มอนสเตอร์สำเร็จ',loseH:'ทีมพ่ายแพ้',quitT:'ถอยหนี'};if(fbStart(cfg))return null;return _nb.apply(this,arguments)}
+  if(c.mode==='warp'){const cfg={mode:'warp',wp:1,inlineWarp:!!c.warpInline,waves:c.waves,team:c.team,onEnd:c.onEnd,title:String(c.title||'มอนสเตอร์บุก!').replace(/<[^>]*>/g,''),sub:'มิติพิเศษ · มอนสเตอร์เข้ามาโจมตี',
+    winH:'ขับไล่มอนสเตอร์สำเร็จ',loseH:'ทีมพ่ายแพ้',quitT:'ถอยหนี'};if(fbStart(cfg))return null;if(c.warpInline){c.onFieldError?.();return null}return _nb.apply(this,arguments)}
   if(c.mode==='pvp'&&c.ib){let bx=null;try{bx=(G.IBBOTS||ibBots)().find(b=>c.title===`บุกล็อบบี้ · ${b.name}`)||null}catch(e){}
    // ระดับความเก่งของบอท: ระบบเดิมคาดโอกาสชนะ 1/(1+e^(25·(effB−1))) · สนามรบใหม่ไวต่อพลังน้อยกว่า (วัดได้ ~10) → เสริมพลังศัตรูตามระดับ effB^1.5 ให้โอกาสชนะแต่ละระดับใกล้ของเดิม
    const bk=1;
@@ -10629,7 +10638,7 @@ if(typeof newBattle==='function'){const _nb=newBattle;newBattle=function(c){
    sub:c.mode==='raid'?'ฝูงมอนสเตอร์ทะลักออกจากประตูวาร์ปกลางล็อบบี้':inv?'ทัพของมาสเตอร์อีกโลกเดินออกจากประตูวาร์ป':'ทัพคู่แข่งบุกเข้ามาทางประตูวาร์ป',
    core:'ผลึกล็อบบี้หลัก',winH:'ป้องกันล็อบบี้สำเร็จ',loseH:'ล็อบบี้แตก',quitT:'ทิ้งล็อบบี้'};
   FBS.bar=0;if(fbStart(cfg))return null}
- return _nb.apply(this,arguments)}}
+ if(c?.warpInline){c.onFieldError?.();return null}return _nb.apply(this,arguments)}}
 // เครื่องกีดขวางที่สร้างระหว่างนับถอยหลัง 5 นาที → วางเป็นสิ่งกีดขวางจริงบนสนาม
 if(typeof startRaid==='function'){const _sr=startRaid;startRaid=function(){try{FBS.bar=S&&S.raid?S.raid.bar|0:0}catch(e){FBS.bar=0}return _sr.apply(this,arguments)}}
 // ---------- เฟส 3: บุกล็อบบี้ผู้เล่น (จอฝ่ายบุก) ----------

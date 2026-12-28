@@ -5,8 +5,7 @@
 //  ระหว่างทำงานคุยกัน · สุ่มมอนสเตอร์บุก (เข้าฉากต่อสู้) · เขตบอสเดินเข้าไปแล้วสู้บอส (จำกัดต่อวัน)
 // =====================================================================
 (function(){const G=window;if(G.W3)return;
-const WD={"W": 1600, "H": 2400, "nodes": {"meadow": [281.6, 2203.8], "lake": [512.0, 2286.8], "forest": [396.8, 2023.8], "mine": [713.6, 2148.4], "crypt": [944.0, 2259.1], "steelc": [1001.6, 2093.0], "brood": [1260.8, 2203.8], "ember": [771.2, 1954.6], "keep": [1260.8, 2010.0], "frost": [540.8, 1830.1], "abyss": [1001.6, 1871.6], "hell": [1347.2, 1816.2], "roost": [828.8, 1747.0], "eden": [281.6, 1760.9], "bloodmarsh": [267.2, 1388.5], "bonedune": [555.2, 1415.4], "glowshroom": [339.2, 1213.8], "stormpeak": [684.8, 1267.5], "clocktower": [972.8, 1401.9], "sunkcity": [1289.6, 1401.9], "crystalcave": [1145.6, 1240.6], "warcamp": [857.6, 1133.1], "vampcastle": [512.0, 1079.4], "starfield": [252.8, 971.8], "titanforge": [684.8, 931.5], "wyrmgrave": [1001.6, 998.7], "celestial": [1318.4, 1106.2], "voidthrone": [1289.6, 904.6], "goldvein": [310.4, 496.9], "silkgrove": [598.4, 350.0], "primrift": [1030.4, 496.9], "timeruin": [1318.4, 362.2], "stonewood": [339.2, 203.1], "heartabyss": [828.8, 545.8], "primkeep": [1145.6, 178.6], "origin": [742.4, 117.4], "fish": [1376.0, 2093.0], "portal": [800.0, 2364.0], "io_s": [800.0, 1632.0], "io_n": [800.0, 1528.0], "op_s": [800.0, 792.0], "op_n": [800.0, 688.0]}, "land": {"meadow": [296.0, 2182.0], "lake": [528.0, 2266.0], "forest": [380.0, 2004.0], "mine": [696.0, 2128.0], "crypt": [960.0, 2234.0], "steelc": [1016.0, 2068.0], "brood": [1276.0, 2180.0], "ember": [754.0, 1934.0], "keep": [1244.0, 1986.0], "frost": [524.0, 1810.0], "abyss": [1016.0, 1848.0], "hell": [1362.0, 1792.0], "roost": [844.0, 1722.0], "eden": [264.0, 1740.0], "bloodmarsh": [250.0, 1368.0], "bonedune": [570.0, 1394.0], "glowshroom": [322.0, 1192.0], "stormpeak": [700.0, 1246.0], "clocktower": [988.0, 1378.0], "sunkcity": [1304.0, 1378.0], "crystalcave": [1128.0, 1220.0], "warcamp": [872.0, 1108.0], "vampcastle": [496.0, 1054.0], "starfield": [236.0, 952.0], "titanforge": [700.0, 908.0], "wyrmgrave": [1016.0, 974.0], "celestial": [1334.0, 1086.0], "voidthrone": [1272.0, 880.0], "goldvein": [326.0, 476.0], "silkgrove": [614.0, 330.0], "primrift": [1046.0, 476.0], "timeruin": [1302.0, 342.0], "stonewood": [322.0, 182.0], "heartabyss": [844.0, 522.0], "primkeep": [1128.0, 154.0], "origin": [758.0, 94.0]}, "edges": [["primkeep", "timeruin", [[1145.6, 178.6], [1157.2, 184.3], [1174.2, 191.8], [1193.2, 201.2], [1211.0, 212.5], [1224.4, 225.7], [1231.4, 242.4], [1234.4, 262.6], [1236.0, 283.9], [1238.8, 303.9], [1245.4, 320.2], [1257.8, 332.6], [1274.4, 342.8], [1292.0, 351.0], [1307.6, 357.4], [1318.4, 362.2], [1318.4, 362.2]]], ["origin", "silkgrove", [[742.4, 117.4], [730.3, 125.3], [712.4, 136.1], [692.6, 149.2], [674.4, 164.0], [661.7, 180.1], [656.3, 198.4], [655.8, 219.5], [657.2, 241.5], [657.7, 262.8], [654.3, 281.6], [645.3, 298.5], [632.7, 314.7], [619.1, 329.2], [606.8, 341.2], [598.4, 350.0], [598.4, 350.0]]], ["heartabyss", "op_n", [[828.8, 545.8], [823.6, 551.9], [815.8, 560.3], [807.3, 570.3], [800.0, 580.8], [795.8, 590.9], [795.6, 600.9], [798.4, 611.3], [802.5, 621.9], [806.2, 632.3], [808.1, 642.3], [807.7, 652.5], [805.9, 663.2], [803.6, 673.3], [801.4, 681.9], [800.0, 688.0], [800.0, 688.0]]], ["heartabyss", "silkgrove", [[828.8, 545.8], [820.0, 533.8], [807.9, 516.4], [793.3, 496.8], [777.1, 477.9], [760.3, 463.0], [741.8, 453.3], [720.9, 446.9], [699.3, 441.6], [678.6, 435.4], [660.6, 426.3], [644.7, 412.3], [630.0, 395.0], [617.0, 376.9], [606.3, 361.0], [598.4, 350.0], [598.4, 350.0]]], ["silkgrove", "stonewood", [[598.4, 350.0], [589.7, 336.4], [577.7, 316.5], [563.3, 294.3], [547.3, 273.7], [530.3, 258.6], [511.8, 250.5], [491.1, 246.9], [469.4, 245.4], [447.9, 243.9], [427.7, 240.2], [407.7, 233.4], [387.1, 225.0], [367.6, 216.2], [351.0, 208.5], [339.2, 203.1], [339.2, 203.1]]], ["goldvein", "stonewood", [[310.4, 496.9], [319.5, 483.6], [333.0, 464.8], [347.7, 442.8], [360.6, 420.0], [368.5, 398.8], [370.1, 378.9], [367.5, 359.0], [362.7, 339.0], [357.3, 319.1], [353.1, 299.4], [350.0, 278.4], [346.8, 256.0], [343.7, 234.5], [341.1, 216.2], [339.2, 203.1], [339.2, 203.1]]], ["heartabyss", "primrift", [[828.8, 545.8], [837.9, 541.2], [850.7, 534.4], [865.7, 526.8], [881.3, 519.8], [895.9, 514.5], [909.6, 511.5], [923.4, 509.9], [937.2, 509.0], [951.0, 508.2], [964.5, 507.0], [978.9, 504.9], [994.2, 502.6], [1008.9, 500.3], [1021.5, 498.3], [1030.4, 496.9], [1030.4, 496.9]]], ["primrift", "timeruin", [[1030.4, 496.9], [1041.7, 485.1], [1057.5, 468.0], [1076.2, 448.7], [1096.1, 430.4], [1115.5, 416.1], [1134.7, 406.5], [1154.8, 399.6], [1175.4, 394.4], [1196.2, 389.8], [1216.7, 384.9], [1238.6, 379.5], [1262.2, 374.1], [1285.0, 369.3], [1304.6, 365.2], [1318.4, 362.2], [1318.4, 362.2]]], ["voidthrone", "wyrmgrave", [[1289.6, 904.6], [1278.1, 916.3], [1262.2, 933.6], [1243.2, 952.6], [1223.0, 969.8], [1203.1, 981.4], [1183.1, 985.8], [1161.8, 985.5], [1140.0, 982.9], [1118.3, 980.3], [1097.5, 980.1], [1076.2, 982.8], [1053.8, 987.0], [1032.6, 991.6], [1014.5, 995.9], [1001.6, 998.7], [1001.6, 998.7]]], ["clocktower", "crystalcave", [[972.8, 1401.9], [982.3, 1395.5], [996.0, 1386.7], [1011.6, 1376.1], [1026.8, 1364.2], [1039.1, 1351.7], [1047.6, 1337.4], [1053.7, 1320.9], [1059.1, 1304.0], [1065.4, 1288.1], [1074.3, 1275.1], [1087.4, 1264.9], [1103.6, 1256.6], [1120.5, 1249.9], [1135.3, 1244.6], [1145.6, 1240.6], [1145.6, 1240.6]]], ["celestial", "sunkcity", [[1318.4, 1106.2], [1313.8, 1120.1], [1306.8, 1139.7], [1299.3, 1162.5], [1293.1, 1186.1], [1289.9, 1207.9], [1291.2, 1228.2], [1295.7, 1248.5], [1301.4, 1268.7], [1306.3, 1288.6], [1308.4, 1308.2], [1306.7, 1328.9], [1302.7, 1350.7], [1297.6, 1371.5], [1292.8, 1389.3], [1289.6, 1401.9], [1289.6, 1401.9]]], ["bonedune", "io_n", [[555.2, 1415.4], [568.3, 1417.8], [587.1, 1420.7], [608.6, 1424.8], [630.0, 1430.6], [648.4, 1438.5], [663.0, 1450.2], [675.8, 1465.1], [687.9, 1481.2], [700.5, 1496.1], [714.5, 1507.5], [731.7, 1515.1], [751.4, 1520.2], [771.0, 1523.6], [788.1, 1526.0], [800.0, 1528.0], [800.0, 1528.0]]], ["op_s", "titanforge", [[800.0, 792.0], [794.6, 798.7], [786.8, 808.3], [777.9, 819.4], [768.8, 830.9], [760.6, 841.6], [753.6, 851.7], [747.1, 861.9], [740.7, 872.0], [734.0, 881.8], [726.8, 891.1], [718.3, 900.4], [708.6, 909.9], [699.0, 918.7], [690.6, 926.2], [684.8, 931.5], [684.8, 931.5]]], ["clocktower", "warcamp", [[972.8, 1401.9], [966.8, 1389.2], [958.2, 1371.4], [948.4, 1350.5], [938.7, 1328.8], [930.7, 1308.6], [924.9, 1289.6], [920.5, 1270.4], [916.4, 1251.2], [911.7, 1232.4], [905.5, 1214.4], [896.6, 1196.0], [885.7, 1177.1], [874.4, 1159.2], [864.5, 1144.0], [857.6, 1133.1], [857.6, 1133.1]]], ["celestial", "crystalcave", [[1318.4, 1106.2], [1313.8, 1117.4], [1307.8, 1133.9], [1300.2, 1152.2], [1290.6, 1168.8], [1278.8, 1180.1], [1263.1, 1184.0], [1243.9, 1183.0], [1223.4, 1180.0], [1204.0, 1178.4], [1188.1, 1181.2], [1175.9, 1190.3], [1165.6, 1203.6], [1157.2, 1218.4], [1150.6, 1231.6], [1145.6, 1240.6], [1145.6, 1240.6]]], ["op_s", "wyrmgrave", [[800.0, 792.0], [815.6, 796.1], [838.5, 801.2], [864.0, 808.1], [887.7, 817.6], [905.1, 830.7], [913.9, 849.3], [917.2, 872.9], [918.3, 898.4], [920.4, 922.7], [926.8, 942.6], [939.5, 958.3], [956.5, 971.8], [974.5, 983.0], [990.6, 992.0], [1001.6, 998.7], [1001.6, 998.7]]], ["crystalcave", "sunkcity", [[1145.6, 1240.6], [1149.0, 1251.5], [1153.3, 1267.3], [1159.0, 1285.1], [1166.5, 1301.8], [1176.5, 1314.5], [1190.6, 1321.5], [1208.3, 1324.9], [1227.3, 1327.0], [1245.1, 1330.1], [1259.1, 1336.4], [1269.0, 1347.8], [1276.5, 1362.6], [1282.1, 1378.4], [1286.3, 1392.3], [1289.6, 1401.9], [1289.6, 1401.9]]], ["glowshroom", "vampcastle", [[339.2, 1213.8], [349.8, 1210.3], [365.1, 1205.8], [382.5, 1200.0], [399.4, 1192.9], [413.2, 1184.1], [423.1, 1172.8], [430.7, 1158.9], [437.4, 1144.0], [444.5, 1129.8], [453.1, 1117.7], [464.6, 1107.7], [478.1, 1098.5], [491.8, 1090.6], [503.7, 1084.1], [512.0, 1079.4], [512.0, 1079.4]]], ["titanforge", "warcamp", [[684.8, 931.5], [691.8, 942.2], [701.5, 957.7], [713.2, 975.3], [726.1, 992.5], [739.7, 1006.8], [755.2, 1017.2], [773.0, 1025.2], [791.2, 1032.5], [808.2, 1040.8], [822.1, 1051.6], [832.8, 1066.9], [841.4, 1085.5], [848.2, 1104.6], [853.5, 1121.5], [857.6, 1133.1], [857.6, 1133.1]]], ["bloodmarsh", "glowshroom", [[267.2, 1388.5], [266.2, 1378.3], [264.3, 1363.6], [262.7, 1346.9], [262.5, 1330.2], [264.7, 1315.9], [270.1, 1304.4], [278.0, 1294.0], [287.3, 1284.4], [296.7, 1274.9], [305.0, 1265.1], [312.8, 1254.0], [320.8, 1242.1], [328.3, 1230.6], [334.6, 1220.7], [339.2, 1213.8], [339.2, 1213.8]]], ["stormpeak", "warcamp", [[684.8, 1267.5], [696.8, 1265.9], [714.3, 1264.1], [733.9, 1261.3], [752.5, 1256.2], [766.7, 1248.0], [775.1, 1234.8], [779.9, 1217.2], [783.2, 1198.0], [787.2, 1179.9], [794.1, 1165.6], [805.5, 1155.4], [820.0, 1147.5], [835.1, 1141.4], [848.4, 1136.7], [857.6, 1133.1], [857.6, 1133.1]]], ["titanforge", "vampcastle", [[684.8, 931.5], [674.5, 936.2], [659.8, 942.8], [642.9, 950.6], [625.9, 959.1], [611.1, 967.8], [598.5, 976.6], [586.6, 986.0], [575.4, 995.9], [564.7, 1006.3], [554.6, 1017.2], [544.5, 1029.8], [534.5, 1044.1], [525.3, 1058.4], [517.6, 1070.7], [512.0, 1079.4], [512.0, 1079.4]]], ["crystalcave", "wyrmgrave", [[1145.6, 1240.6], [1145.1, 1225.2], [1145.2, 1203.0], [1144.2, 1177.7], [1140.5, 1153.3], [1132.6, 1133.7], [1118.4, 1120.1], [1098.8, 1110.0], [1077.1, 1101.3], [1056.5, 1092.2], [1040.2, 1080.6], [1028.4, 1064.8], [1019.0, 1046.0], [1011.7, 1027.0], [1006.0, 1010.3], [1001.6, 998.7], [1001.6, 998.7]]], ["celestial", "voidthrone", [[1318.4, 1106.2], [1315.3, 1096.8], [1310.7, 1083.5], [1305.6, 1068.0], [1301.1, 1052.0], [1298.1, 1037.1], [1297.2, 1023.4], [1297.8, 1009.6], [1298.9, 995.9], [1299.9, 982.4], [1299.8, 969.0], [1298.4, 954.9], [1296.1, 939.9], [1293.5, 925.6], [1291.2, 913.3], [1289.6, 904.6], [1289.6, 904.6]]], ["stormpeak", "vampcastle", [[684.8, 1267.5], [679.8, 1255.5], [673.2, 1238.0], [664.9, 1218.3], [654.7, 1199.6], [642.5, 1185.0], [626.7, 1176.0], [607.6, 1170.6], [587.2, 1166.5], [568.1, 1161.4], [552.5, 1153.1], [540.6, 1139.9], [530.8, 1123.1], [522.9, 1105.6], [516.7, 1090.1], [512.0, 1079.4], [512.0, 1079.4]]], ["clocktower", "io_n", [[972.8, 1401.9], [962.8, 1405.6], [948.5, 1410.6], [932.1, 1416.7], [915.6, 1423.6], [901.4, 1431.0], [889.4, 1439.1], [878.4, 1448.1], [868.0, 1457.7], [857.9, 1467.6], [847.8, 1477.4], [837.1, 1488.0], [826.0, 1499.8], [815.4, 1511.2], [806.4, 1521.0], [800.0, 1528.0], [800.0, 1528.0]]], ["glowshroom", "starfield", [[339.2, 1213.8], [340.5, 1200.2], [343.2, 1180.8], [345.2, 1158.5], [344.6, 1136.6], [339.4, 1118.2], [327.1, 1104.2], [309.1, 1092.5], [289.0, 1081.7], [270.7, 1070.5], [258.0, 1057.3], [252.0, 1040.4], [250.2, 1020.8], [250.9, 1001.0], [252.3, 983.8], [252.8, 971.8], [252.8, 971.8]]], ["warcamp", "wyrmgrave", [[857.6, 1133.1], [868.2, 1130.6], [883.7, 1127.7], [901.0, 1123.4], [917.1, 1117.3], [929.0, 1108.5], [935.0, 1095.5], [937.2, 1078.7], [938.0, 1060.6], [939.7, 1043.5], [944.5, 1030.0], [954.2, 1020.2], [967.1, 1012.6], [980.9, 1006.7], [993.2, 1002.2], [1001.6, 998.7], [1001.6, 998.7]]], ["bonedune", "stormpeak", [[555.2, 1415.4], [560.0, 1407.0], [566.6, 1395.0], [574.5, 1381.3], [583.2, 1367.8], [592.3, 1356.4], [602.3, 1347.5], [613.6, 1340.0], [625.2, 1333.0], [636.5, 1325.9], [646.6, 1317.7], [655.9, 1307.6], [664.9, 1296.0], [673.0, 1284.5], [679.9, 1274.5], [684.8, 1267.5], [684.8, 1267.5]]], ["forest", "frost", [[396.8, 2023.8], [408.6, 2018.2], [425.8, 2010.6], [445.0, 2001.1], [462.8, 1989.9], [475.6, 1977.1], [481.7, 1961.4], [483.6, 1942.8], [483.7, 1923.1], [484.5, 1904.0], [488.5, 1887.5], [497.3, 1873.0], [509.1, 1859.4], [521.8, 1847.4], [533.1, 1837.4], [540.8, 1830.1], [540.8, 1830.1]]], ["eden", "frost", [[281.6, 1760.9], [292.3, 1770.6], [307.3, 1785.1], [324.9, 1801.0], [343.7, 1814.9], [362.0, 1823.6], [380.3, 1825.3], [399.6, 1822.1], [419.3, 1816.9], [438.7, 1812.0], [457.2, 1810.3], [476.0, 1812.4], [495.5, 1816.8], [513.9, 1822.0], [529.6, 1826.9], [540.8, 1830.1], [540.8, 1830.1]]], ["forest", "lake", [[396.8, 2023.8], [405.1, 2035.2], [417.0, 2051.3], [430.5, 2070.1], [443.7, 2089.7], [454.4, 2108.3], [462.3, 2126.0], [468.6, 2144.0], [474.1, 2162.2], [479.3, 2180.4], [484.8, 2198.4], [490.9, 2217.6], [497.2, 2238.1], [503.2, 2257.9], [508.3, 2274.8], [512.0, 2286.8], [512.0, 2286.8]]], ["abyss", "roost", [[1001.6, 1871.6], [991.1, 1868.7], [976.1, 1864.8], [958.9, 1859.9], [941.8, 1854.1], [927.1, 1847.5], [914.9, 1839.8], [903.7, 1831.1], [893.3, 1821.5], [883.4, 1811.6], [873.6, 1801.5], [863.4, 1790.3], [852.9, 1777.7], [843.1, 1765.3], [834.8, 1754.6], [828.8, 1747.0], [828.8, 1747.0]]], ["abyss", "steelc", [[1001.6, 1871.6], [1006.3, 1882.2], [1013.5, 1897.2], [1021.1, 1914.7], [1027.0, 1932.6], [1028.8, 1949.1], [1025.0, 1964.0], [1017.0, 1978.8], [1007.3, 1993.3], [998.5, 2007.8], [993.2, 2022.2], [992.2, 2037.6], [993.8, 2054.1], [996.7, 2069.9], [999.8, 2083.4], [1001.6, 2093.0], [1001.6, 2093.0]]], ["ember", "mine", [[771.2, 1954.6], [762.6, 1962.2], [749.6, 1972.6], [735.6, 1985.1], [723.8, 1998.7], [717.4, 2012.4], [718.6, 2027.0], [725.4, 2043.1], [734.4, 2059.6], [742.1, 2075.7], [745.1, 2090.3], [742.1, 2104.1], [735.3, 2117.7], [726.8, 2130.3], [718.8, 2140.8], [713.6, 2148.4], [713.6, 2148.4]]], ["keep", "steelc", [[1260.8, 2010.0], [1250.7, 2021.3], [1236.7, 2038.2], [1220.1, 2056.5], [1201.8, 2071.9], [1183.2, 2080.0], [1163.2, 2077.8], [1141.1, 2068.0], [1118.3, 2055.5], [1096.2, 2044.9], [1076.5, 2041.2], [1058.3, 2046.6], [1040.6, 2057.9], [1024.6, 2071.7], [1011.3, 2084.5], [1001.6, 2093.0], [1001.6, 2093.0]]], ["hell", "keep", [[1347.2, 1816.2], [1342.6, 1825.3], [1336.1, 1838.2], [1328.5, 1853.1], [1321.1, 1868.6], [1314.7, 1883.0], [1309.7, 1896.5], [1305.4, 1910.0], [1301.3, 1923.4], [1297.0, 1936.7], [1292.1, 1949.6], [1285.9, 1963.1], [1278.7, 1977.1], [1271.5, 1990.5], [1265.2, 2001.9], [1260.8, 2010.0], [1260.8, 2010.0]]], ["lake", "portal", [[512.0, 2286.8], [527.0, 2286.0], [548.4, 2284.3], [573.1, 2283.0], [598.0, 2283.6], [619.9, 2287.3], [638.5, 2295.8], [655.7, 2308.0], [672.3, 2321.8], [689.0, 2334.8], [706.4, 2344.7], [726.2, 2351.3], [747.8, 2356.1], [769.0, 2359.5], [787.2, 2362.0], [800.0, 2364.0], [800.0, 2364.0]]], ["crypt", "steelc", [[944.0, 2259.1], [950.0, 2252.3], [958.8, 2242.7], [968.5, 2231.4], [977.3, 2219.4], [983.1, 2207.6], [985.1, 2195.7], [984.5, 2183.1], [982.7, 2170.3], [981.3, 2157.6], [981.7, 2145.7], [984.6, 2133.7], [989.1, 2121.4], [994.0, 2109.9], [998.6, 2100.1], [1001.6, 2093.0], [1001.6, 2093.0]]], ["brood", "keep", [[1260.8, 2203.8], [1260.2, 2194.5], [1259.4, 2181.3], [1258.3, 2166.0], [1257.1, 2150.3], [1255.5, 2135.9], [1253.1, 2122.9], [1249.8, 2110.0], [1246.6, 2097.3], [1244.2, 2084.6], [1243.6, 2072.0], [1245.4, 2058.5], [1249.2, 2044.1], [1253.8, 2030.2], [1258.0, 2018.4], [1260.8, 2010.0], [1260.8, 2010.0]]], ["mine", "portal", [[713.6, 2148.4], [712.1, 2161.0], [709.3, 2179.1], [707.1, 2199.7], [707.5, 2219.8], [712.4, 2236.4], [724.4, 2248.5], [742.1, 2258.1], [761.8, 2266.6], [779.8, 2275.7], [792.5, 2286.9], [798.8, 2301.9], [801.1, 2319.5], [801.0, 2337.4], [800.1, 2353.1], [800.0, 2364.0], [800.0, 2364.0]]], ["fish", "keep", [[1376.0, 2093.0], [1370.4, 2089.2], [1362.3, 2083.9], [1353.0, 2077.6], [1343.7, 2070.9], [1335.5, 2064.2], [1328.7, 2057.3], [1322.5, 2049.7], [1316.5, 2042.1], [1310.3, 2034.9], [1303.3, 2028.8], [1294.8, 2023.7], [1285.0, 2019.2], [1275.2, 2015.4], [1266.7, 2012.3], [1260.8, 2010.0], [1260.8, 2010.0]]], ["lake", "mine", [[512.0, 2286.8], [518.6, 2275.6], [527.4, 2259.3], [538.3, 2241.0], [550.8, 2224.3], [564.7, 2212.3], [580.9, 2206.8], [599.8, 2205.6], [619.7, 2206.2], [638.8, 2205.8], [655.5, 2202.0], [670.1, 2193.2], [683.9, 2181.1], [696.1, 2168.1], [706.2, 2156.4], [713.6, 2148.4], [713.6, 2148.4]]], ["crypt", "portal", [[944.0, 2259.1], [934.4, 2260.4], [920.5, 2261.8], [904.7, 2264.0], [889.4, 2267.6], [877.1, 2273.2], [868.4, 2281.6], [861.7, 2292.5], [855.9, 2304.5], [850.2, 2316.4], [843.3, 2326.7], [834.6, 2335.8], [824.6, 2344.6], [814.7, 2352.5], [806.0, 2359.2], [800.0, 2364.0], [800.0, 2364.0]]], ["abyss", "ember", [[1001.6, 1871.6], [989.0, 1871.4], [971.1, 1870.5], [950.5, 1870.3], [930.0, 1872.2], [912.6, 1877.4], [898.9, 1888.1], [887.0, 1903.3], [876.0, 1920.0], [864.5, 1935.3], [851.5, 1946.2], [835.3, 1951.9], [816.9, 1954.3], [798.4, 1954.8], [782.4, 1954.5], [771.2, 1954.6], [771.2, 1954.6]]], ["ember", "io_s", [[771.2, 1954.6], [771.7, 1939.1], [772.5, 1917.1], [773.3, 1891.5], [773.8, 1865.2], [773.9, 1841.1], [772.7, 1819.0], [770.4, 1797.2], [768.1, 1775.6], [767.0, 1754.3], [768.2, 1733.2], [772.6, 1710.9], [779.7, 1687.4], [787.7, 1664.9], [795.1, 1645.7], [800.0, 1632.0], [800.0, 1632.0]]], ["brood", "fish", [[1260.8, 2203.8], [1268.6, 2200.9], [1280.0, 2197.1], [1292.8, 2192.2], [1305.0, 2186.2], [1314.5, 2178.9], [1320.3, 2169.4], [1323.9, 2157.9], [1326.6, 2145.5], [1329.7, 2133.7], [1334.6, 2123.7], [1342.2, 2115.5], [1351.6, 2108.2], [1361.4, 2101.9], [1370.0, 2096.8], [1376.0, 2093.0], [1376.0, 2093.0]]], ["ember", "roost", [[771.2, 1954.6], [773.1, 1944.4], [775.4, 1929.9], [778.5, 1913.2], [782.6, 1896.2], [788.0, 1881.0], [795.6, 1868.1], [805.5, 1856.0], [815.8, 1844.1], [825.0, 1832.1], [831.1, 1819.2], [833.5, 1804.3], [833.3, 1787.6], [831.7, 1771.2], [829.8, 1757.0], [828.8, 1747.0], [828.8, 1747.0]]], ["lake", "meadow", [[512.0, 2286.8], [502.6, 2278.4], [489.3, 2266.2], [473.7, 2252.4], [457.3, 2239.4], [441.6, 2229.3], [426.5, 2222.5], [411.0, 2217.5], [395.2, 2213.8], [379.2, 2211.0], [363.2, 2208.4], [345.8, 2206.4], [326.9, 2205.1], [308.5, 2204.5], [292.8, 2204.1], [281.6, 2203.8], [281.6, 2203.8]]], ["fish", "hell", [[1376.0, 2093.0], [1373.9, 2079.9], [1370.8, 2061.2], [1367.3, 2039.5], [1364.0, 2017.2], [1361.4, 1996.6], [1359.8, 1977.9], [1358.7, 1959.4], [1357.8, 1941.1], [1356.9, 1923.0], [1355.8, 1904.9], [1354.1, 1885.5], [1352.1, 1864.9], [1350.1, 1845.2], [1348.4, 1828.2], [1347.2, 1816.2], [1347.2, 1816.2]]], ["forest", "meadow", [[396.8, 2023.8], [388.8, 2030.9], [377.3, 2040.7], [364.3, 2052.4], [351.8, 2065.0], [342.0, 2077.6], [335.7, 2090.6], [331.3, 2104.7], [327.9, 2119.2], [324.2, 2133.4], [319.2, 2146.7], [312.0, 2159.8], [303.4, 2173.1], [294.6, 2185.6], [287.0, 2196.2], [281.6, 2203.8], [281.6, 2203.8]]], ["io_s", "roost", [[800.0, 1632.0], [802.8, 1637.2], [806.8, 1644.5], [811.3, 1653.0], [815.5, 1661.8], [818.5, 1670.2], [820.1, 1678.0], [820.7, 1686.0], [820.9, 1694.0], [821.1, 1701.9], [821.8, 1709.7], [823.1, 1717.9], [824.7, 1726.6], [826.3, 1734.9], [827.8, 1742.0], [828.8, 1747.0], [828.8, 1747.0]]], ["eden", "forest", [[281.6, 1760.9], [292.5, 1771.1], [308.4, 1785.4], [326.2, 1802.3], [342.6, 1820.6], [354.5, 1838.7], [360.4, 1857.2], [362.7, 1877.0], [363.2, 1897.4], [363.8, 1917.6], [366.4, 1936.9], [371.8, 1956.4], [378.7, 1976.6], [385.9, 1995.8], [392.4, 2012.2], [396.8, 2023.8], [396.8, 2023.8]]], ["io_s", "io_n", [[800.0, 1632.0], [800.0, 1528.0]]], ["op_s", "op_n", [[800.0, 792.0], [800.0, 688.0]]]], "bands": {"prime": [0, 700], "outer": [780, 1540], "inner": [1620, 2400]}},WW=WD.W,WH=WD.H;
-const IMG=new Image();IMG.src=(TWI['ab4c37d45f']||'');
+const WD=WarpLayout,WW=WD.W,WH=WD.H,IMG=new Image();WD.nodes.portal=WD.zones.inner.portal
 const R01=Math.random,ri=(a,b)=>a+Math.floor(R01()*(b-a+1)),pick=a=>a[Math.floor(R01()*a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const PM=()=>G.PXMAT,DB=()=>G.m51_wDbg||{};
 // ---------------------------------------------------------------- จุดทั้งหมด
@@ -68,11 +67,6 @@ const elMatch=(n,tm)=>{const e=recEl(n);return tm.filter(h=>{try{return heroEl(h
 // โควตาบอส
 const bq=()=>{const d=wday();if(!S.w3b||S.w3b.d!==d)S.w3b={d,n:{}};return S.w3b},bLeft=id=>bQ(id)-((bq().n[id])|0);
 // ---------------------------------------------------------------- เส้นทาง
-const ADJ={};for(const[a,b,pts]of WD.edges){(ADJ[a]=ADJ[a]||[]).push([b,pts]);(ADJ[b]=ADJ[b]||[]).push([a,pts.slice().reverse()])}
-const plen=pts=>{let s=0;for(let i=1;i<pts.length;i++)s+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return s};
-function route(a,b){if(a===b)return[WD.nodes[a]];const dist={[a]:0},prev={},Q=new Set(Object.keys(WD.nodes));
- while(Q.size){let u=null;for(const k of Q)if(dist[k]!=null&&(u==null||dist[k]<dist[u]))u=k;if(u==null||u===b)break;Q.delete(u);for(const[v,pts]of ADJ[u]||[]){const d=dist[u]+plen(pts);if(dist[v]==null||d<dist[v]){dist[v]=d;prev[v]=[u,pts]}}}
- if(dist[b]==null)return null;const segs=[];let c=b;while(c!==a){const[p,pts]=prev[c];segs.unshift(pts);c=p}const out=[];for(const s of segs)for(const p of s)if(!out.length||Math.hypot(out[out.length-1][0]-p[0],out[out.length-1][1]-p[1])>.5)out.push(p);return out}
 // ---------------------------------------------------------------- สถานะ
 const ST={on:0,bg:0,bgDone:0,bgIv:0,bgLast:0,bgHidAt:0,armClose:0,armCloseT:0,z:.9,cx:WD.nodes.portal[0],cy:WD.nodes.portal[1]-80,drag:0,sel:null,arm:'',at:'portal',J:null,T:[],M:[],FX:[],POP:[],BUB:[],CRIT:[],last:0,raf:0,follow:1,pan:0,lastTalk:0};G.W3=ST;
 function isActive(){return !!(ST.J&&ST.J.ph!=='done')}
@@ -100,38 +94,6 @@ const RTALK={'human>demon':['อย่ายืนใกล้ข้า เจ�
 const RREP={human:['เงียบน่า ทำงานไป','ข้าไม่สนคำพูดเจ้าหรอก'],demon:['ฮึ ข้าแค่พูดเล่น','อ่อนไหวจังนะ'],beast:['ฮื่ออ…','ข้าได้ยินนะ']};
 // ---------------------------------------------------------------- DOM
 function css(){if($('w3css'))return;const st=document.createElement('style');st.id='w3css';st.textContent=`
-#w3{position:fixed;inset:0;z-index:21;background:#0a070e;touch-action:none;user-select:none;-webkit-user-select:none}
-#w3c{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
-#w3 .w3top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:max(6px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(14,10,18,.96) 0%,rgba(14,10,18,.78) 70%,rgba(14,10,18,0) 100%);color:#f4eadc;z-index:4}
-#w3 .w3top b{font:800 15px var(--fh);color:#f6e2b3;text-shadow:0 1px 4px #000;white-space:nowrap;flex:none}#w3 .w3top .sp{flex:1;min-width:0;font-size:11.5px;color:#d6c6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
-#w3 .w3top .btn{background:linear-gradient(180deg,#261b2a,#16101c)!important;border:1px solid #755b4e!important;border-radius:5px!important;color:#f5e4c0!important;text-shadow:0 1px 2px #000!important;box-shadow:0 2px 8px rgba(0,0,0,.55)!important;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none;min-height:32px;white-space:nowrap}
-#w3 .w3z{position:absolute;right:8px;top:calc(max(6px,env(safe-area-inset-top,0px)) + 44px);display:flex;flex-direction:column;gap:5px;z-index:2}
-#w3 .w3z button{background:linear-gradient(180deg,rgba(32,23,36,.92),rgba(16,11,20,.95));color:#f5e4c0;border:1px solid #7a5e4e;border-radius:5px;font:700 14px var(--fh,sans-serif);width:34px;height:32px;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.6)}
-#w3 .w3z button:active{border-color:#e0b260;background:#3a1826}
-#w3 .w3leg{position:absolute;left:8px;top:calc(max(6px,env(safe-area-inset-top,0px)) + 44px);z-index:2;display:flex;flex-direction:column;gap:5px}
-#w3 .w3leg button{background:linear-gradient(180deg,rgba(30,22,34,.92),rgba(15,11,20,.95));color:#f4eadc;border:1px solid #6e554a;border-radius:5px;font:700 11.5px var(--fb);padding:5px 9px;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.6)}
-#w3 .w3leg button:active{border-color:#e0b260;background:#3a1826;color:#ffe49c}
-#w3p{position:absolute;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;z-index:2;padding:0 8px calc(8px + env(safe-area-inset-bottom,0px))}
-#w3p .w3h{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;gap:5px;padding-top:4px}
-#w3p .w3h button,#w3p .w3mini button.w3t{background:linear-gradient(180deg,#251b2b,#140f1b);border:1px solid #755b4e;border-radius:5px;color:#f5e4c0;font:700 12px var(--fh,sans-serif);padding:4px 10px;box-shadow:0 2px 8px rgba(0,0,0,.55)}
-#w3p .w3mini{display:flex;align-items:center;gap:6px;margin:6px 0 0;background:linear-gradient(180deg,rgba(28,20,34,.96),rgba(16,11,22,.98));border:1px solid #6e554a;border-radius:6px;padding:6px 8px;font-size:12.5px;color:#f4eadc;box-shadow:0 4px 14px rgba(0,0,0,.6)}
-#w3p .w3mini span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#w3p .w3mini i{display:inline-block;height:5px;background:linear-gradient(90deg,#9e2438,#e0b260);vertical-align:middle;border-radius:3px}
-#w3p .w3anh{display:flex;width:100%;align-items:center;gap:6px;background:none;border:0;color:#f6e2b3;padding:0;text-align:left;font:inherit}
-#w3p .card{margin:6px 0 0;background:linear-gradient(180deg,rgba(28,20,34,.96),rgba(16,11,22,.98))!important;border:1.2px solid #6e554a!important;border-radius:6px!important;box-shadow:inset 0 1px 0 rgba(240,208,144,.12),0 6px 18px rgba(0,0,0,.7)!important;color:#f4eadc!important}
-#w3p .card::before{display:none!important;content:none!important;background:none!important}
-#w3p .card b{color:#f6e2b3!important;text-shadow:0 1px 2px #000!important}
-#w3p .btn{background:linear-gradient(180deg,#781e32,#44101d)!important;border:1.2px solid #cfa058!important;border-radius:5px!important;color:#fff2d6!important;text-shadow:0 1px 2px #000!important;box-shadow:none!important}
-#w3p .btn.g{background:linear-gradient(180deg,#241b2c,#15101d)!important;border-color:#614b4e!important;color:#eadfd4!important}
-#w3 .w3an{display:block;border:1px solid #6b5248;border-left:3px solid #e0b260;border-radius:5px;background:rgba(20,14,26,.85);padding:6px 8px;margin:5px 0;font-size:12.5px;color:#f4eadc;line-height:1.35}#w3 .w3an small{color:#cbbba8}
-#w3 .w3bar{height:8px;background:#140f1c;border:1px solid #59464e;border-radius:99px;overflow:hidden;margin:6px 0}#w3 .w3bar i{display:block;height:100%;background:linear-gradient(90deg,#9e2438,#e0b260)}
-#w3 .w3got{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}#w3 .w3got span{display:flex;align-items:center;gap:3px;font-size:12px}
-#w3 .w3top .btn.w3minb{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;background:linear-gradient(180deg,#372631,#201724 62%,#16101b)!important;border:1px solid #b38856!important;border-radius:4px!important;color:#f8e9d1!important;box-shadow:inset 0 1px 0 rgba(248,225,178,.22),inset 0 -1px 0 #100c15,0 2px 8px rgba(0,0,0,.62)!important}
-#w3 .w3top .btn.w3minb:active{background:linear-gradient(180deg,#682c3e,#381726)!important;border-color:#f1c583!important;color:#ffedc7!important}
-#w3 .w3top .btn.w3minb svg,#w3p .btn.w3minb2 svg{width:13px;height:13px;flex:none;color:#f1c583;display:block}
-#w3p .btn.w3minb2{display:inline-flex!important;align-items:center;justify-content:center;gap:6px}
-#w3 .w3top #w3x{min-width:36px;padding-inline:10px}
-#w3 .w3top .btn.w3arm{background:linear-gradient(180deg,#a82436,#661220)!important;border-color:#f1c583!important;color:#fff6e8!important;box-shadow:0 0 12px rgba(200,72,72,.45)!important;font-size:11.5px;padding-inline:8px}
 #w3mini{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:22;display:flex;align-items:center;gap:9px;max-width:min(310px,calc(100vw - 24px));padding:7px 10px 7px 9px;border-radius:5px;background:linear-gradient(115deg,#30242d,#211b26 56%,#17131e);border:1px solid #b38856;border-left:3px solid #e6bc74;color:#f8e9d1;font:600 12px/1.3 var(--fh,sans-serif);box-shadow:inset 0 0 0 2px #100c15,inset 0 0 0 3px rgba(241,198,136,.16),0 6px 18px rgba(7,5,12,.84);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #w3mini::after{content:"";position:absolute;inset:3px;pointer-events:none;background:linear-gradient(#edc47b,#edc47b) top right/8px 1.5px,linear-gradient(#edc47b,#edc47b) top right/1.5px 8px,linear-gradient(#edc47b,#edc47b) bottom right/8px 1.5px,linear-gradient(#edc47b,#edc47b) bottom right/1.5px 8px;background-repeat:no-repeat;opacity:.58}
 #w3mini:active{filter:brightness(1.16);border-color:#f5ce8a}
@@ -166,82 +128,95 @@ const W3_PORTAL_ICO='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" 
 const W3_ALERT_ICO='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.6 17.4 10 10 17.4 2.6 10Z" fill="rgba(168,36,54,.35)"/><path d="M10 6.4v4.4M10 13.7h.01"/></svg>';
 const W3_DONE_ICO='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 17.5 10 10 17.5 2.5 10Z" opacity=".48"/><path d="M6.4 10.3 9 12.9 14 7.4"/></svg>';
 function el(){let o=$('w3');if(o)return o;css();o=document.createElement('div');o.id='w3';o.hidden=true;
- o.innerHTML=`<canvas id="w3c"></canvas><div class="w3top"><b>🌀 มิติพิเศษ</b><span class="sp" id="w3s"></span><button type="button" class="btn g s w3minb" id="w3minb" onclick="W3.minimize()" title="พับหน้าจอไปเล่นโหมดอื่น (ทีมทำงานต่อเบื้องหลัง)">${W3_MIN_ICO}<span>พับจอ</span></button><button type="button" class="btn g s" onclick="W3.team()">👥 ทีม</button><button type="button" class="btn g s" id="w3x" onclick="W3.close()" aria-label="ออก">✕</button></div>
- <div class="w3z"><button onclick="W3.zoom(1)" aria-label="ซูมเข้า">＋</button><button onclick="W3.zoom(-1)" aria-label="ซูมออก">－</button><button onclick="W3.home()" title="กลับไปที่ทีม">🎯</button></div>
- <div class="w3leg"><button onclick="W3.go2('prime')">✨ แดนปฐมกาล</button><button onclick="W3.go2('outer')">🌌 ชั้นนอก</button><button onclick="W3.go2('inner')">🌀 ชั้นใน</button></div><div id="w3p"></div>`;
+ o.innerHTML=UI.shell()
  document.body.append(o);cv=$('w3c');cx=cv.getContext('2d');bind();return o}
 function size(){if(!cv)return;DPR=Math.min(2,G.devicePixelRatio||1);const r=cv.getBoundingClientRect(),w=Math.max(200,Math.round(r.width*DPR)),h=Math.max(200,Math.round(r.height*DPR));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
 // มุมกล้อง: 1 หน่วยโลก = k พิกเซล
-const K=()=>cv.width/380*ST.z;
+const K=()=>Math.min(cv.width/380,cv.height/345)*ST.z;
 function clampCam(){const k=K(),hw=cv.width/2/k,hh=cv.height/2/k;ST.cx=cl(ST.cx,Math.min(hw,WW/2),Math.max(WW-hw,WW/2));ST.cy=cl(ST.cy,Math.min(hh-60,WH/2),Math.max(WH-hh+120,WH/2))}
 const toW=(px,py)=>{const k=K();return[(px*DPR-cv.width/2)/k+ST.cx,(py*DPR-cv.height/2)/k+ST.cy]};
-function bind(){const P=new Map();let st=null,moved=0;
+function bind(){const P=new Map();ST.clearPointers=()=>{P.clear();st=null;moved=0};let st=null,moved=0;
  cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(P.size===1)st={x:e.clientX,y:e.clientY,cx:ST.cx,cy:ST.cy};else if(P.size===2){const a=[...P.values()];st={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z:ST.z}}});
  addEventListener('pointermove',e=>{if(!ST.on||!P.has(e.pointerId)||!st)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(P.size===1&&st.d==null){const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!moved&&Math.hypot(dx,dy)<7)return;moved=1;ST.follow=0;const k=K()/DPR;ST.cx=st.cx-dx/k;ST.cy=st.cy-dy/k;clampCam()}
-  else if(P.size===2&&st.d){const a=[...P.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);moved=1;ST.z=cl(st.z*d/st.d,.32,2.6);clampCam()}},{passive:true});
+  else if(P.size===2&&st.d){const a=[...P.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);moved=1;manual=true;ST.follow=0;ST.z=cl(st.z*d/st.d,.32,2.6);clampCam()}},{passive:true});
  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(!P.size){if(!moved&&st&&st.d==null){const r=cv.getBoundingClientRect();tapAt(...toW(e.clientX-r.left,e.clientY-r.top))}st=null}else{const a=[...P.values()][0];st={x:a.x,y:a.y,cx:ST.cx,cy:ST.cy}}};
  addEventListener('pointerup',up);addEventListener('pointercancel',up);
- cv.addEventListener('wheel',e=>{e.preventDefault();ST.z=cl(ST.z*(e.deltaY<0?1.12:1/1.12),.32,2.6);clampCam()},{passive:false});
+ cv.addEventListener('wheel',e=>{e.preventDefault();manual=true;ST.z=cl(ST.z*(e.deltaY<0?1.12:1/1.12),.32,2.6);clampCam()},{passive:false});
  addEventListener('resize',()=>{if(ST.on){size();clampCam()}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(isActive()){ST.bgHidAt=performance.now()}}else if(ST.bgHidAt){const dtHid=Math.max(0,performance.now()-ST.bgHidAt);ST.bgHidAt=0;const J=ST.J;if(J&&(J.ph==='work'||J.ph==='appr')){J.pause=(J.pause||0)+dtHid;if(J.tick)J.tick+=dtHid;if(J.amb)J.amb+=dtHid;if(J.talk)J.talk+=dtHid}ST.last=performance.now();ST.bgLast=ST.last}});addEventListener('pagehide',()=>{if(ST.on||ST.bg)leaveCut('ออกจากหน้าจอ')})}
-function tapAt(wx,wy){let best=null,bd=1e9;for(const n of NODES){const d=Math.hypot(wx-n.p[0],(wy-(n.p[1]-12))*1.2);if(d<bd){bd=d;best=n.id}}
- const fp=WD.nodes.fish;{const d=Math.hypot(wx-fp[0],wy-fp[1]+8);if(d<bd){bd=d;best='fish'}}
- if(bd<34){ST.sel=best;ST.arm='';try{sfx('click')}catch(e){}panel()}}
 // ---------------------------------------------------------------- ทีมบนแมพ
 function team(){try{return wteam().filter(h=>S.h.includes(h))}catch(e){return[]}}
-function syncTeam(){const tm=team(),old=ST.T;ST.T=tm.map((h,i)=>{const o=old.find(t=>t.h===h);if(o)return o;const b=WD.nodes[ST.at]||WD.nodes.portal;return{h,x:b[0]+(i-1)*12,y:b[1]+6+(i%2)*4,dir:1,path:null,pi:0,role:i,sw:0,kneel:0,ph:R01(),carry:0}})}
-function spotsAt(id){const n=NBY[id];const b=WD.nodes[id]||WD.nodes.portal;if(!n)return[[b[0]-12,b[1]+6],[b[0]+12,b[1]+6],[b[0],b[1]+14]];const l=n.ld;
- switch(n.act){case'mine':case'chop':case'dig':return[[l[0]-15,l[1]+6],[l[0]+15,l[1]+6],[b[0],b[1]+12]];
-  case'forage':return[[l[0]-12,l[1]+7],[l[0]+12,l[1]+7],[b[0]+4,b[1]+12]];
-  case'spear':return[[l[0]+8,l[1]+2],[l[0]-14,l[1]+10],[b[0],b[1]+12]];
-  case'hunt':return[[b[0]-14,b[1]+4],[b[0]+12,b[1]+8],[b[0],b[1]+14]];
-  default:return[[b[0]-14,b[1]+10],[b[0],b[1]+16],[b[0]+14,b[1]+10]]}}
+function repeatLeft(id,tm=team()){const n=NBY[id];if(!n||!tm.length||tm.some(h=>!S.h.includes(h)||h.dead||h.bx||hasSts(h,'exhausted')))return 0;const q=Math.min(...tm.map(h=>Math.max(0,WQ-wTrips(h))));return n.act==='boss'?Math.min(q,Math.max(0,bLeft(id))):q}
+function sameParty(tm,r){return tm.length===r.ids.length&&tm.every((h,i)=>h.id===r.ids[i])}
+function repeatOff(why){if(!ST.repeat)return;ST.repeat=null;if(why)toast(tr(why));if(ST.bg&&!isActive()&&!ST.bot){ST.bgDone=1;stopBg();renderMini()}if(ST.on)panel()}
+function repeatStart(id){
+ if(ST.repeat?.id===id){repeatOff('repeatStopped');return}
+ if(!ST.on||ST.loading||!NBY[id]||!local(NBY[id])||isActive()&&ST.J.id!==id)return
+ const tm=team(),left=repeatLeft(id,tm);if(!left){toast(tr('repeatEmpty'));return}
+ if(fit(NBY[id],tm).rr<1){toast(tr('repeatUnsafe'));return}
+ ST.bot=0;ST.repeat={id,day:wdR(),ids:tm.map(h=>h.id)};if(!isActive()){
+  ST.arm='';start(id,true);if(!isActive())repeatOff('repeatStopped')
+ }else panel()
+}
+function repeatTick(now){
+ const r=ST.repeat;if(!r)return;
+ if(wdR()!==r.day||!sameParty(team(),r)){repeatOff('repeatStopped');return}
+ if(isActive())return;if(ST.J&&!ST.J.ok){repeatOff('repeatStopped');return}
+ if(!repeatLeft(r.id)){repeatOff('repeatEmpty');return}
+ if(fit(NBY[r.id],team()).rr<1){repeatOff('repeatUnsafe');return}
+ if(otherBusy()||B||ST.J&&now-(ST.J.finished||0)<1200)return
+ ST.arm='';start(r.id,true);if(!isActive())repeatOff('repeatStopped')
+}
+function payFatigue(J,n,tm=J.tm){if(J.fatiguePaid)return '';J.fatiguePaid=1;return warpFatigue(tm,n.act==='hunt'?'hunt':n.act==='mine'?'mine':'farm')}
+function syncTeam(){const tm=team(),old=ST.T;ST.T=tm.map((h,i)=>{const o=old.find(t=>t.h===h);if(o)return o;const b=WD.nodes[ST.at]||WD.nodes.portal;let x=b[0]+(i-1)*24,y=b[1]+6+(i%2)*4;if(!WarpMap.safe(x,y)){x=b[0];y=b[1]}return{h,x,y,dir:1,path:null,pi:0,role:i,sw:0,kneel:0,ph:R01(),carry:0}})}
 // ---------------------------------------------------------------- 1.82 เฟส 7: NPC วาร์ป + สัตว์เดิน/พุ่มไม้บนแมพ
 // NPC: ทำงานเฉพาะตอนเปิดหน้าวาร์ป · เลือกจุดที่ทีมผ่านเกณฑ์ (ไม่เข้าบอส ไม่ตกปลา) ตามของที่ขาด · คลังอาหารน้อย = เน้นวัตถุดิบอาหาร/น้ำจืด
 function botNeed(k){const M=(S.mats||{})[k]|0,mt=(PM().MATS||{})[k]||{};let w=1/(1+M/12);try{const T=G.ND7?ND7.tot():{f:99,d:99},n=act().length;if((mt.cat==='ing'||k==='fwater')&&(T.f<n*2||T.d<n*2))w*=3}catch(e){}return w}
-function botPick(){const tm=team();if(!tm.length)return null;let best=null,bs=0;const rk=warpRisk(tm);if(rk.ex.length)return null;
- for(const n of NODES){if(n.act==='boss'||n.act==='fish')continue;const l=L(n.id);if(!l||!l.dr)continue;const F=fit(n,tm);if(F.rr<1)continue;let sc=0;for(const[k,a,b,ch]of l.dr)sc+=ch*(a+b)/2*botNeed(k);sc*=.9+R01()*.2;if(sc>bs){bs=sc;best=n.id}}return best}
+function botPick(){const tm=team();if(!tm.length)return null;let best=null,bs=0;const rk=warpRisk(tm);if(rk.ex.length||rk.over.length)return null;
+ for(const n of visible()){if(n.act==='boss'||n.act==='fish')continue;const l=L(n.id);if(!l||!l.dr||!repeatLeft(n.id,tm))continue;const F=fit(n,tm);if(F.rr<1)continue;let sc=0;for(const[k,a,b,ch]of l.dr)sc+=ch*(a+b)/2*botNeed(k);sc*=.9+R01()*.2;if(sc>bs){bs=sc;best=n.id}}return best}
 let botW=0;
-function botTick(dt){if(!ST.bot)return;const J=ST.J;if(B||(J&&J.ph!=='done')){botW=0;return}botW+=dt;if(botW<4)return;botW=0;const id=botPick();if(!id){ST.bot=0;toast('🤖 NPC หยุด: ไม่มีจุดที่ทีมผ่านเกณฑ์ หรือมีฮีโร่อ่อนล้า');panel();return}ST.arm='';start(id);if(ST.J&&ST.J.id===id)jlog('🤖 NPC เลือกที่นี่ ('+(L(id)||{}).n+')')}
-ST.botT=()=>{ST.bot=ST.bot?0:1;botW=3;toast(ST.bot?'🤖 เปิด NPC: ทีมจะเลือกจุดทำงานเองตามของที่ขาด (ไม่ตีบอส) · ออกจากหน้าวาร์ป = หยุด':'🤖 ปิด NPC แล้ว');panel()};
+function botTick(dt){if(!ST.bot||ST.repeat)return;const J=ST.J;if(B||(J&&J.ph!=='done')){botW=0;return}botW+=dt;if(botW<4)return;botW=0;const id=botPick();if(!id){ST.bot=0;toast('NPC หยุด: ไม่มีจุดที่ทีมผ่านเกณฑ์ หรือมีฮีโร่อ่อนล้า');panel();return}ST.arm='';start(id,true);if(ST.J&&ST.J.id===id)jlog('NPC เลือกที่นี่ ('+(L(id)||{}).n+')')}
+ST.botT=()=>{if(!ST.bot)repeatOff();ST.bot=ST.bot?0:1;botW=3;toast(ST.bot?'เปิด NPC: ทีมจะเลือกจุดทำงานเองตามของที่ขาด (ไม่ตีบอส) · ออกจากหน้าวาร์ป = หยุด':'ปิด NPC แล้ว');panel()};
 // สัตว์เดิน + พุ่มไม้/สมุนไพร
 const RLOOT={deer:{meat:[1,2],hide:[0,1]},boar:{meat:[2,3],hide:[1,1]},rab:{meat:[1,1]}},BLOOT={berry:{veg:[1,2]},herb:{herb:[1,2],moonf:[0,1]},spring:{fwater:[1,3]}};
 let roamT=0;
 function roamGive(o,x,y){for(const k in o){const v=o[k];if(v<=0)continue;if(ST.J&&ST.J.got){ST.J.got[k]=(ST.J.got[k]||0)+v}try{PXEC.add(k,v)}catch(e){try{S.mats[k]=(S.mats[k]||0)+v}catch(x){}}ST.POP.push({x:x+ri(-6,6),y:y-14,t0:performance.now(),k,v,tx:`+${v} ${mt(k)}`,rare:0})}}
 const rr2=r=>r[0]+Math.floor(R01()*(r[1]-r[0]+1));
-function roamTick(dt){if(!ST.on)return;roamT-=dt;ST.BU=ST.BU||[];const inner=NODES.filter(n=>n.band==='inner'&&n.act!=='boss');
+function roamTick(dt){if(!ST.on||ST.zone!=="inner")return;roamT-=dt;ST.BU=ST.BU||[];const inner=NODES.filter(n=>n.band==='inner'&&n.act!=='boss');
  if(roamT<=0&&inner.length){roamT=6+R01()*6;const live=ST.CRIT.filter(c=>c.roam&&!c.dead).length;if(live<6){const n=pick(inner),a=R01()*6.283,r=90+R01()*80;ST.CRIT.push({roam:1,x:cl(n.p[0]+Math.cos(a)*r,30,WW-30),y:n.p[1]+Math.sin(a)*r*.6,vx:(R01()-.5)*16,vy:(R01()-.5)*8,t:0,dead:0,f:3,k:pick(['rab','rab','deer','boar'])})}
   if(ST.BU.length<5){const n=pick(inner),a=R01()*6.283,r=70+R01()*90;ST.BU.push({x:cl(n.p[0]+Math.cos(a)*r,30,WW-30),y:n.p[1]+Math.sin(a)*r*.6,k:pick(['berry','berry','herb','spring']),t:0})}}
+ for(const a of [...ST.CRIT,...ST.BU])if(!WarpMap.safe(a.x,a.y)){
+ for(let r=8;r<=128;r+=8){let found=false;for(let d=0;d<6;d++){let x=a.x+Math.cos(d)*r,y=a.y+Math.sin(d)*r;if(WarpMap.safe(x,y)){a.x=x;a.y=y;found=true;break}}if(found)break}}
  for(const c of ST.CRIT){if(!c.roam||c.dead)continue;if(R01()<dt*.3){c.vx=(R01()-.5)*18;c.vy=(R01()-.5)*8}
   for(const t of ST.T){if(Math.hypot(t.x-c.x,t.y-c.y)<46){c.dead=1;c.f=1.5;const o={};for(const k in RLOOT[c.k])o[k]=rr2(RLOOT[c.k][k]);roamGive(o,c.x,c.y);burst(c.x,c.y-4,'#c84a3a',8);if(R01()<.4)say(t,pick(['ได้มื้อเย็นแล้ว!','จับได้!','เนื้อสดๆ เลย']),0);break}}}
  ST.BU=ST.BU.filter(b=>{b.t+=dt;for(const t of ST.T){if(Math.hypot(t.x-b.x,t.y-b.y)<34){const o={};for(const k in BLOOT[b.k])o[k]=rr2(BLOOT[b.k][k]);roamGive(o,b.x,b.y);return false}}return b.t<240})}
 function drawBush(b,now){const c=cx,x=Math.round(b.x),y=Math.round(b.y);c.save();c.fillStyle='#0004';c.beginPath();c.ellipse(x,y,6,2,0,0,7);c.fill();
  if(b.k==='spring'){c.fillStyle='#3a6a9a';c.beginPath();c.ellipse(x,y-1,6,2.5,0,0,7);c.fill();c.fillStyle='#a8d8ff';c.fillRect(x-2,y-2,3,1);if(((now/300)|0)%2)c.fillRect(x+1,y-3,1,1)}
  else{c.fillStyle=b.k==='herb'?'#3a8a4a':'#2a5a2a';c.beginPath();c.arc(x-2,y-3,3,0,7);c.arc(x+2,y-3,3,0,7);c.arc(x,y-5,3,0,7);c.fill();c.fillStyle=b.k==='herb'?'#a8f0a0':'#c8303a';c.fillRect(x-2,y-5,1,1);c.fillRect(x+1,y-4,1,1);c.fillRect(x,y-7,1,1)}c.restore()}
-function walkTo(id){const r=route(ST.at,id);if(!r)return false;ST.T.forEach((t,i)=>{t.path=r.map(p=>[p[0],p[1]]);t.pi=0;t.lag=i*16;t.d=-(i*16)});ST.walkTo=id;return true}
 // ---------------------------------------------------------------- มอนสเตอร์เดินสุ่ม
 const SPC={};function speciesOf(n){const l=L(n.id)||{};if(l.mon)return l.mon.map(m=>[m[0],m[1],m[2]||l.col]);const A=(G.WSC_AMB&&WSC_AMB[n.id]);if(A)return A[1].map(x=>[x[0],x[1],l.col||'#8a6aa8']);return[['สัตว์ประหลาดมิติ','wolf',l.col||'#8a6aa8']]}
-function spawnMons(){ST.M=[];for(const n of NODES){const sp=speciesOf(n),c=n.act==='boss'?3:2;for(let i=0;i<c;i++){const a=R01()*6.283,r=70+R01()*60,ax=cl(n.p[0]+Math.cos(a)*r,30,WW-30),ay=n.p[1]+Math.sin(a)*r*.7,s=pick(sp);
- ST.M.push({n:s[0],sh:s[1],col:s[2],kind:'n',x:ax,y:ay,ax,ay,tx:ax,ty:ay,wt:R01()*3,hit:0,dir:-1,band:n.band})}}}
+function spawnMons(){ST.M=[];for(const n of visible()){const sp=speciesOf(n),c=n.act==='boss'?3:2;for(let i=0;i<c;i++){const a=R01()*6.283,r=70+R01()*60,ax=cl(n.p[0]+Math.cos(a)*r,30,WW-30),ay=n.p[1]+Math.sin(a)*r*.7,s=pick(sp);
+ let x=ax,y=ay;if(!WarpMap.safe(x,y)){x=n.p[0]+(i-1)*40;y=n.p[1]+22}
+ ST.M.push({n:s[0],sh:s[1],col:s[2],kind:'n',x,y,ax:x,ay:y,tx:x,ty:y,wt:R01()*3,hit:0,dir:-1,band:n.band})}}}
 // ---------------------------------------------------------------- เปิด / ปิด
-function miniEl(){let m=$('w3mini');if(m)return m;css();m=document.createElement('div');m.id='w3mini';m.hidden=true;m.onclick=e=>{if(e.target&&e.target.classList&&e.target.classList.contains('w3m-x')){e.stopPropagation();dismissMini();return}restore()};document.body.append(m);return m}
+function miniEl(){let m=$('w3mini');if(m)return m;css();m=document.createElement('div');m.id='w3mini';m.hidden=true;m.tabIndex=0;m.setAttribute('role','button');m.setAttribute('aria-label',tr('more'));m.onkeydown=e=>{if(e.key==='Enter'&&e.target===m)restore()};m.onclick=e=>{if(e.target&&e.target.classList&&e.target.classList.contains('w3m-x')){e.stopPropagation();dismissMini();return}restore()};document.body.append(m);return m}
 function hideMini(){const m=$('w3mini');if(m)m.hidden=true}
 function dismissMini(){hideMini();if(!isActive()){stopBg();ST.bg=0;ST.bgDone=0;ST.J=null}}
 function renderMini(){const m=miniEl();if(ST.on||(typeof scr!=='undefined'&&scr!=='game')||(!ST.bg&&!ST.bgDone)||!ST.J){m.hidden=true;return}
  const J=ST.J,l=L(J.id)||{},gotN=Object.values(J.got||{}).reduce((a,b)=>a+b,0);
  const pr=(J.ph==='work'||J.ph==='appr')?cl(J.el/Math.max(1,J.dur),0,1):J.ph==='done'?1:0;
- const nm=l.n||'มิติพิเศษ';
- let mode='work',cls='w3m-work',ico=W3_PORTAL_ICO,tag=gotN>0?`+${gotN}`:'วาร์ป',sub='',showBar=0,showX=0;
- if(J.ph==='wait_bt'){mode='alert';cls='w3m-alert';ico=W3_ALERT_ICO;tag=J.pendBoss?'บอส':'มอนบุก';sub='แตะเพื่อเข้าสู่การต่อสู้'}
- else if(J.ph==='done'){mode='done';cls='w3m-done';ico=W3_DONE_ICO;tag=`${gotN} ชิ้น`;sub='วาร์ปเสร็จแล้ว · แตะเปิดดู';showX=1}
- else if(J.ph==='walk'||J.ph==='settle'){sub='กำลังเดินทางไปยังจุดหมาย…'}
- else if(J.ph==='appr'){tag='รังบอส';sub=`เข้ารัง ${fmtT(Math.max(0,J.dur-J.el))}`;showBar=1}
- else{sub=`เหลือ ${fmtT(Math.max(0,J.dur-J.el))}`;showBar=1}
+ const nm=G.I18N?.t(l.n)||l.n||tr('title');
+ let mode='work',cls='w3m-work',ico=W3_PORTAL_ICO,tag=gotN>0?`+${gotN}`:tr('warpShort'),sub='',showBar=0,showX=0;
+ if(J.ph==='wait_bt'){mode='alert';cls='w3m-alert';ico=W3_ALERT_ICO;tag=J.pendBoss?tr('boss'):tr('raidTag');sub=tr('fightNow')}
+ else if(J.ph==='done'){mode='done';cls='w3m-done';ico=W3_DONE_ICO;tag=`${gotN} ${tr("pieces")}`;sub=tr('finished');showX=1}
+ else if(J.ph==='walk'||J.ph==='settle'){sub=tr('travelling')}
+ else if(J.ph==='appr'){tag=tr('nest');sub=`${tr("towards")} ${fmtT(Math.max(0,J.dur-J.el))}`;showBar=1}
+ else{sub=`${tr("remaining")} ${fmtT(Math.max(0,J.dur-J.el))}`;showBar=1}
  if(m.dataset.mode!==mode){
   m.dataset.mode=mode;
   m.className=cls;
-  m.innerHTML=`<span class="w3m-ico">${ico}</span><span class="w3m-body"><span class="w3m-top"><span class="w3m-nm"></span><span class="w3m-tag"></span></span><span class="w3m-sub"><span class="w3m-st"></span><span class="w3m-bar" hidden><i></i></span></span></span>${showX?'<button type="button" class="w3m-x" title="ปิดป้าย" aria-label="ปิดป้าย">✕</button>':''}`;
+  m.innerHTML=`<span class="w3m-ico">${ico}</span><span class="w3m-body"><span class="w3m-top"><span class="w3m-nm"></span><span class="w3m-tag"></span></span><span class="w3m-sub"><span class="w3m-st"></span><span class="w3m-bar" hidden><i></i></span></span></span>${showX?'<button type="button" class="w3m-x" aria-label="'+tr("dismiss")+'" >✕</button>':''}`;
  }
  const nmEl=m.querySelector('.w3m-nm'),tagEl=m.querySelector('.w3m-tag'),stEl=m.querySelector('.w3m-st'),barEl=m.querySelector('.w3m-bar');
  if(nmEl)nmEl.textContent=nm;
@@ -258,16 +233,16 @@ function startBg(){stopBg();ST.bgLast=performance.now();bgPT=0;ST.bgIv=setInterv
  const now=performance.now();let rem=Math.min(.5,Math.max(0,(now-ST.bgLast)/1000));ST.bgLast=now;
  try{while(rem>0){const s=Math.min(.05,rem);update(s,now);rem-=s}}catch(e){console.warn('w3bg',e)}
  if(now-bgPT>=900){bgPT=now;renderMini()}
- if(!isActive()&&!ST.bot){stopBg();renderMini()}
+ if(!isActive()&&!ST.bot&&!ST.repeat){stopBg();renderMini()}
 },250);renderMini()}
-function open(){if(scr!=='game')return;
+function open(){if(ST.on||scr!=='game')return;
  if(otherBusy())return toast('รอให้การต่อสู้ปัจจุบันจบก่อนจึงเข้ามิติวาร์ปได้');
  const resuming=isActive()||(ST.bgDone&&ST.J);
  stopBg();ST.bg=0;hideMini();clearCloseArm();
  el().hidden=false;ST.on=1;syncCloseBtn();ST.pm=S.w3min?1:0;ST.lsel=ST.sel;size();
  try{WP.on=1;WP.ph=(ST.J&&ST.J.ph==='battle')?'battle':'idle'}catch(e){}
- if(!ST.M.length)spawnMons();
- if(resuming){
+ if(!resuming)clearMap();
+ if(resuming){UI.clear();
   ST.T=ST.T.filter(t=>t&&t.h&&S.h.includes(t.h));
   if(!ST.T.length)syncTeam();
   ST.sel=ST.J?ST.J.id:null;ST.follow=1;ST.bgDone=0;
@@ -280,81 +255,92 @@ function open(){if(scr!=='game')return;
    setTimeout(()=>{if(ST.on&&ST.J===J&&J.ph==='wait_bt_go'){if(typeof B!=='undefined'&&B&&B.ph==='end'){B=null;try{btUI()}catch(e){}}J.ph=isBoss?'appr':'work';ambush(isBoss)}},160);
   }
  }else{
-  ST.bgDone=0;ST.at='portal';ST.J=null;ST.T=[];syncTeam();const p=WD.nodes.portal;ST.cx=p[0];ST.cy=p[1]-120;ST.z=.9;ST.follow=1;clampCam();ST.sel=null;panel();hud();
+  ST.bgDone=0;ST.at='portal';ST.J=null;ST.T=[];const p=WD.nodes.portal;ST.cx=p[0];ST.cy=p[1]-120;ST.z=.9;ST.follow=1;clampCam();ST.sel=null;panel();hud();
  }
  if(!ST.raf){ST.last=performance.now();ST.raf=requestAnimationFrame(loop)}
- if(!S.w3tut){S.w3tut=1;try{save()}catch(e){}setTimeout(()=>openSheet(shead('🌀 มิติพิเศษโฉมใหม่')+`<p>มิติพิเศษเป็นแมพใหญ่ 3 เขต: <b style="color:#b8a0ff">มิติชั้นใน</b> (ล่างสุด) · <b style="color:#ff9a7a">มิติชั้นนอก</b> (กลาง) · <b style="color:#ffd27a">แดนปฐมกาล</b> (บนสุด) แหล่งแร่อมตะและผลึกปฐมกาล</p><div class="card"><p class="lg" style="margin:0">👆 ลากเพื่อเลื่อนแมพ · จีบนิ้ว/＋－ เพื่อซูม · แตะจุดบนแมพเพื่อดูรายละเอียด แล้วกด "เข้าเขต"<br>🚶 ทีม 3 คนจะเดินไปทำงานเองหลายนาทีตามความหายากของของ · ระหว่างนั้นอาจมีมอนสเตอร์บุก<br>👑 เขตบอสเดินเข้าไปไม่นานแล้วสู้บอส (เข้าได้เขตละ ${BOSSQ} ครั้งต่อวัน)<br>🗕 กด <b>พับจอ</b> เพื่อออกไปเล่นคอนเทนต์อื่นขณะทีมทำงานต่อเบื้องหลัง (ฮีโร่ที่กำลังทำงานในมิติวาร์ปจะไม่สามารถลงคอนเทนต์ต่อสู้อื่นได้จนกว่าจะเสร็จ)</p></div><button class="btn" style="width:100%" onclick="closeSheet()">เข้าใจแล้ว</button>`),400)}}
+ if(!S.w3tut){S.w3tut=1;try{save()}catch(e){}}}
 function restore(){open()}
 function minimize(silent){
- if(typeof B!=='undefined'&&B&&B.mode==='warp'&&B.ph!=='end')return toast('รอการต่อสู้ในมิติวาร์ปจบก่อน');
+ if(ST.J?.ph==='wait_bt_go')return;if(typeof B!=='undefined'&&B&&B.mode==='warp'&&B.ph!=='end')return toast('รอการต่อสู้ในมิติวาร์ปจบก่อน');
  if(!isActive()){close();return}
- clearCloseArm();ST.on=0;ST.bg=1;ST.bgDone=0;
+ ST.clearPointers?.();clearCloseArm();ST.on=0;ST.bg=1;ST.bgDone=0;
  const o=$('w3');if(o)o.hidden=true;
  if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}
  if(cv){cv.width=0;cv.height=0}
  try{WP.on=0;WP.ph='idle'}catch(e){}
  startBg();
  try{refresh()}catch(e){}
- if(!silent)toast('🌀 พับหน้าจอมิติวาร์ปแล้ว · ทีมทำงานต่อเบื้องหลัง (ฮีโร่ในทีมนี้จะลงต่อสู้อื่นไม่ได้จนกว่าจะเสร็จ)')}
-function syncCloseBtn(){const b=$('w3x');if(!b)return;const arm=ST.armClose===1&&isActive();b.classList.toggle('w3arm',arm);b.textContent=arm?'✕ ยืนยันออก':'✕';b.setAttribute('aria-label',arm?'ยืนยันถอนตัวและออก':'ออก')}
+ if(!silent)toast(tr('bgToast'))}
+function syncCloseBtn(){const b=$('w3x');if(!b)return;const arm=ST.armClose===1&&isActive();b.classList.toggle('w3arm',arm);b.textContent=arm?'ยืนยันออก':'×';b.setAttribute('aria-label',arm?'ยืนยันถอนตัวและออก':'ออก')}
 function clearCloseArm(){if(ST.armCloseT){clearTimeout(ST.armCloseT);ST.armCloseT=0}ST.armClose=0;syncCloseBtn()}
 function skipCloseLoad(){if(!ST.on)return true;if(typeof B!=='undefined'&&B&&B.mode==='warp'&&B.ph!=='end')return true;if(isActive()&&ST.armClose!==1)return true;return false}
 async function close(force){if(typeof B!=='undefined'&&B&&B.mode==='warp'&&B.ph!=='end')return toast('รอการต่อสู้จบก่อน');if(ST.J&&(ST.J.ph==='battle'||ST.J.ph==='alert'))return toast('ออกจากสนามรบด้วยปุ่มถอนตัว');if(ST.J&&ST.J.ph!=='done'){const J=ST.J;if(G.SSRET){if(!(await G.SSRET.ask('warp',J.tm))||ST.J!==J||['done','battle','alert'].includes(J.ph)||!G.SSRET.apply('warp',J.tm))return}else if(!force&&ST.armClose!==1){clearCloseArm();ST.armClose=1;syncCloseBtn();ST.armCloseT=setTimeout(()=>{ST.armCloseT=0;ST.armClose=0;syncCloseBtn()},4500);return toast('ทีมกำลังทำงานอยู่ — แตะพับจอหรือยืนยันออก')}ST.bot=0;clearCloseArm();endJob('ถอนตัวกลับล็อบบี้',0)}else{clearCloseArm()}ST.bot=0;
- stopBg();ST.bg=0;ST.bgDone=0;hideMini();ST.on=0;const o=$('w3');if(o)o.hidden=true;if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}if(cv){cv.width=0;cv.height=0}const _wp=$('w3p');if(_wp)_wp.innerHTML='';try{WP.on=0;WP.ph='enter'}catch(e){}ST.J=null;try{refresh()}catch(e){}}
-function reset(){clearCloseArm();stopBg();if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}ST.on=0;ST.bg=0;ST.bgDone=0;ST.bgHidAt=0;ST.bot=0;ST.J=null;ST.T=[];hideMini();const o=$('w3');if(o)o.hidden=true;if(cv){cv.width=0;cv.height=0}const _wp=$('w3p');if(_wp)_wp.innerHTML='';try{WP.on=0;WP.ph='enter'}catch(e){}}
+ stopBg();ST.bg=0;ST.bgDone=0;hideMini();ST.on=0;const o=$('w3');if(o)o.hidden=true;if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}if(cv){cv.width=0;cv.height=0}const _wp=$('w3p');if(_wp)_wp.innerHTML='';try{WP.on=0;WP.ph='enter'}catch(e){}ST.J=null;clearMap();try{refresh()}catch(e){}}
+function reset(){ST.hold=0;clearCloseArm();stopBg();if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}ST.on=0;ST.bg=0;ST.bgDone=0;ST.bgHidAt=0;ST.bot=0;ST.J=null;clearMap();cacheCam={};ST.T=[];hideMini();const o=$('w3');if(o)o.hidden=true;if(cv){cv.width=0;cv.height=0}const _wp=$('w3p');if(_wp)_wp.innerHTML='';try{WP.on=0;WP.ph='enter'}catch(e){}}
 function leaveCut(why){if(ST.J&&ST.J.ph!=='done'&&!(B&&B.mode==='warp'))endJob(why,0)}
 // ---------------------------------------------------------------- งาน
-function start(id){const n=NBY[id],l=L(id),tm=team();if(!n||!l)return;if(!tm.length)return toast('ยังไม่มีฮีโร่ในทีมฟาร์มวาร์ป · กด 👥 ทีม');if(G.SSRET&&G.SSRET.block('warp',tm))return;if(ST.J&&ST.J.ph!=='done')return toast('ทีมกำลังทำงานอยู่');if(B&&B.ph==='end'&&B.mode==='warp'){B=null;try{btUI()}catch(e){}}if(B)return toast('กำลังต่อสู้อยู่');
- if(n.act==='boss'&&bLeft(id)<=0)return toast(`👑 ${l.n}: วันนี้ล่าครบ ${bQ(id)} ครั้งแล้ว รอวันใหม่`);
- const F=fit(n,tm),rk=warpRisk(tm);if((F.rr<1||rk.ex.length)&&ST.arm!==id){ST.arm=id;panel();return toast(rk.ex.length?`⚠️ ${rk.ex.map(h=>h.n).join(', ')} อ่อนล้า (เสี่ยงตาย 12%–60%) แนะนำสลับฮีโร่หรือพักให้หายก่อน — แตะอีกครั้งเพื่อยืนยัน`:'⚠️ ATK/DEF ทีมต่ำกว่าเกณฑ์ เข้าได้แต่มอนสเตอร์จะบุกบ่อยและแรงขึ้น อาจมีคนตาย — แตะอีกครั้งเพื่อยืนยัน')}ST.arm='';
- CA.t=0;syncTeam();if(!walkTo(id))return toast('ไปจุดนั้นไม่ได้');
- ST.J={id,ph:'walk',tm,F,got:{},t0:0,dur:durMin(n)*60000,el:0,tick:0,amb:0,nAmb:0,log:[],em:elMatch(n,tm)};ST.follow=1;ST.sel=id;
- if(n.act==='boss'){const q=bq();q.n[id]=(q.n[id]|0)+1;try{save()}catch(e){}}
+function start(id,auto=false){if((!ST.on&&!(auto&&ST.bg&&(ST.bot||ST.repeat)))||ST.loading||!ST.zone||!NBY[id]||!local(NBY[id]))return;const n=NBY[id],l=L(id),tm=team();if(!n||!l)return;if(!tm.length)return toast(tr('noTeam'));if(G.SSRET&&G.SSRET.block('warp',tm))return;if(ST.J&&ST.J.ph!=='done')return toast('ทีมกำลังทำงานอยู่');if(B&&B.ph==='end'&&B.mode==='warp'){B=null;try{btUI()}catch(e){}}if(B)return toast('กำลังต่อสู้อยู่');
+ if(n.act==='boss'&&bLeft(id)<=0)return toast(`${l.n}: วันนี้ล่าครบ ${bQ(id)} ครั้งแล้ว รอวันใหม่`);
+ const F=fit(n,tm),rk=warpRisk(tm);if(auto&&(!repeatLeft(id,tm)||F.rr<1))return;if(!auto&&ST.repeat&&ST.repeat.id!==id)repeatOff();if((F.rr<1||rk.ex.length)&&ST.arm!==id){ST.arm=id;panel();return toast(rk.ex.length?`${rk.ex.map(h=>h.n).join(', ')} อ่อนล้า (เสี่ยงตาย 12%–60%) แนะนำสลับฮีโร่หรือพักให้หายก่อน — แตะอีกครั้งเพื่อยืนยัน`:'ATK/DEF ทีมต่ำกว่าเกณฑ์ เข้าได้แต่มอนสเตอร์จะบุกบ่อยและแรงขึ้น อาจมีคนตาย — แตะอีกครั้งเพื่อยืนยัน')}ST.arm='';
+ CA.t=0;syncTeam();if(!walkTo(id))return toast(tr('noPath'));
+ ST.J={id,ph:'walk',tm,F,got:{},t0:0,dur:durMin(n)*60000,el:0,tick:0,amb:0,nAmb:0,log:[],em:elMatch(n,tm)};ST.follow=1;ST.sel=id;ST.bgDone=0;
+ let charged=false;if(!rk.ex.length&&!rk.over.length){payFatigue(ST.J,n,tm);charged=true}
+ if(n.act==='boss'){const q=bq();q.n[id]=(q.n[id]|0)+1;charged=true}if(charged)try{save()}catch(e){}
  say(ST.T[0],pick(['ไปกันเลย!','ตามข้ามา','ออกเดินทาง!','เตรียมของให้พร้อมนะ']),0);panel();hud()}
 function jlog(t){const J=ST.J;if(!J)return;J.log.unshift(t);J.log.length=Math.min(5,J.log.length)}
 function lootRoll(l,mul){const o={},hm=ST.J?hiDropMul(NBY[ST.J.id]):1;mul*=(ST.J?anV(ST.J.id,'loot',1):1)*(G.COLB?G.COLB('mat'):1);for(const[k,a,b,ch]of l.dr){let p;try{p=DB().dropCh(ch)}catch(e){p=ch*.25}if(ch<.1)p*=.15;else if(ch<.3)p*=.35;p*=hm;if(R01()<Math.min(1,p*mul))o[k]=(o[k]||0)+Math.max(1,Math.round((a+R01()*(b-a))*Math.max(.6,Math.min(1.4,mul))))}return o}
 function give(o,at){const L2=[];const n=NBY[ST.J.id],l=L(ST.J.id);for(const k in o){const v=Math.round(o[k]);if(v<=0)continue;try{PXEC.add(k,v)}catch(e){}ST.J.got[k]=(ST.J.got[k]||0)+v;L2.push(k);
   const M=(PM().MATS||{})[k]||{},rare=(l.dr.find(d=>d[0]===k)||[0,0,0,1])[3]<.3;if(ST.on)ST.POP.push({x:at[0]+ri(-6,6),y:at[1]-14,t0:performance.now(),k,v,tx:`+${v} ${M.n||k}`,rare});
-  if(rare){if(ST.on)burst(at[0],at[1]-10,'#ffd27a',18);const h=pick(ST.T);if(h)say(h,pick(TALK.rare),1);jlog(`✨ ได้ของหายาก ${M.n||k}!`)}}
+  if(rare){if(ST.on)burst(at[0],at[1]-10,'#ffd27a',18);const h=pick(ST.T);if(h)say(h,pick(TALK.rare),1);jlog(`ได้ของหายาก ${M.n||k}!`)}}
  return L2}
 function tickWork(J,n,l){const mul=(1+.05*J.em)*(1+ST.T.reduce((s,t)=>s+(t.h.sk==='scout'?.1:0),0))*(J.F.rr<1?Math.max(.5,J.F.rr):1);const o=lootRoll(l,mul);const at=n.ld;give(o,at);
  const xp=Math.round((4+floorOf(n)*.25)*anV(n.id,'xp',1));for(const t of ST.T)try{gainXp(t.h,xp)}catch(e){}}
-function endJob(why,ok){const J=ST.J;if(!J)return;clearCloseArm();const n=NBY[J.id],l=L(J.id);J.ph='done';J.end=why;J.ok=ok;
+function endJob(why,ok){const J=ST.J;if(!J||J.ph==='done')return;$('w3')?.classList.remove('wrCombat');J.finished=performance.now();ST.pm=0;for(let t of ST.T){t.path=null;t.goHome=0;t.mv=0;t.anim=null}clearCloseArm();const n=NBY[J.id],l=L(J.id);const fatigue=payFatigue(J,n);if(fatigue)why+=' · '+fatigue;J.ph='done';J.end=why;J.ok=ok;if(!ok)repeatOff();
  const items=Object.entries(J.got).map(([k,v])=>`${((PM().MATS||{})[k]||{}).n||k}×${v}`).join(' ');
- const m=`🌀 ${l.n}: ${why}${items?' · ได้ '+items:' · ไม่ได้อะไรติดมือ'}`;log(m);if(ok||J.boss||J.nAmb){try{dc('warp')}catch(e){}try{dc('wch')}catch(e){}}if(ok)try{window.RQ12&&RQ12('wfull')}catch(e){}try{hdr()}catch(e){}try{save()}catch(e){}ST.at=J.id;
+ const m=`${tr("title")} · ${l.n}: ${why}${items?' · ได้ '+items:' · ไม่ได้อะไรติดมือ'}`;log(m);if(ok||J.boss||J.nAmb){try{dc('warp')}catch(e){}try{dc('wch')}catch(e){}}if(ok)try{window.RQ12&&RQ12('wfull')}catch(e){}try{hdr()}catch(e){}try{save()}catch(e){}ST.at=J.id;
  try{if(G.BONDadd)G.BONDadd(ST.T.map(t=>t.h),ok?4:2)}catch(e){}
  for(const t of ST.T){t.sw=0;t.kneel=0;t.carry=0}
- if(ST.bg){ST.bgDone=1;if(!ST.bot)stopBg();renderMini();try{toast(`✅ มิติวาร์ป (${l.n}): ${why}`)}catch(e){}try{if(!otherBusy()&&typeof refresh==='function')refresh()}catch(e){}}
+ if(ST.bg){ST.bgDone=1;if(!ST.bot&&!ST.repeat)stopBg();renderMini();try{toast(`${tr("title")} (${l.n}): ${why}`)}catch(e){}try{if(!otherBusy()&&typeof refresh==='function')refresh()}catch(e){}}
  else{panel();hud()}}
 // มอนสเตอร์บุก (ตัดเข้าฉากต่อสู้)
 function ambush(boss){const J=ST.J,n=NBY[J.id],l=L(J.id),tm=(J.tm||[]).filter(h=>S.h.includes(h)&&!h.dead);if(!tm.length)return endJob('ทีมไม่เหลือใคร',0);
- if(!ST.on||ST.bg||otherBusy()){J.ph='wait_bt';J.pendBoss=!!boss;J.bt0=performance.now();jlog(boss?'👑 ถึงรังบอสแล้ว! รอเข้ามิติวาร์ปเพื่อสู้บอส':'⚠️ มอนสเตอร์บุก! รอเข้ามิติวาร์ปเพื่อเข้าสู้');renderMini();try{toast(boss?`👑 มิติวาร์ป (${l.n}): ถึงรังบอสแล้ว! แตะป้ายมิติวาร์ปเพื่อเข้าสู้`:`⚠️ มิติวาร์ป (${l.n}): มอนสเตอร์บุก! แตะป้ายมิติวาร์ปเพื่อเข้าสู้`)}catch(e){}return}
+ if(!ST.on||ST.bg||otherBusy()){J.ph='wait_bt';J.pendBoss=!!boss;J.bt0=performance.now();jlog(boss?'ถึงรังบอสแล้ว! รอเข้ามิติวาร์ปเพื่อสู้บอส':'มอนสเตอร์บุก! รอเข้ามิติวาร์ปเพื่อเข้าสู้');renderMini();try{toast(boss?`มิติวาร์ป (${l.n}): ถึงรังบอสแล้ว! แตะป้ายมิติวาร์ปเพื่อเข้าสู้`:`มิติวาร์ป (${l.n}): มอนสเตอร์บุก! แตะป้ายมิติวาร์ปเพื่อเข้าสู้`)}catch(e){}return}
  const sp=speciesOf(n),deficit=Math.max(0,1-J.F.rr),e=need(n)*(boss?1.05*anV(n.id,'boss',1):.85+R01()*.25)*(1+deficit*.6),W2=[];
  const nw=boss?3:2;for(let i=0;i<nw;i++){const U=[],k=boss&&i===nw-1;const cnt=k?1:2+(R01()*2|0);for(let j=0;j<cnt;j++)U.push(mkUnit(pick(sp),'n',e*HPK/nw/cnt*(k?.5:1),e/ATKK/cnt*(k?.6:1)));
   if(k){const bs=l.boss||[`เจ้าแห่ง${l.n}`,sp[1%sp.length][1],l.col||sp[0][2]];U.push(mkUnit(bs,'boss',e*HPK/nw*1.4,e/ATKK*.75))}else if(!boss&&i===nw-1&&(l.rk||1)>=3)U.push(mkUnit([`จ่าฝูง${sp[0][0]}`,sp[0][1],sp[0][2]],'mini',e*HPK/nw*.6,e/ATKK*.45));W2.push(U)}
  const th=[l.n,l.env||(G.WSC_AMB&&WSC_AMB[n.id]&&WSC_AMB[n.id][0])||'thorns',['#120c22','#3a2a58'],'#2a2433',sp,[`จ่าฝูง${sp[0][0]}`,sp[0][1],sp[0][2]],l.boss||[`เจ้าแห่ง${l.n}`,sp[1%sp.length][1],sp[0][2]],[['','',''],['','',''],['','','']]];
- J.ph='battle';J.bt0=performance.now();J.nAmb++;try{WP.ph='battle'}catch(x){}
- newBattle({mode:'warp',th,f:floorOf(n),welx:elN(n),waves:W2,title:boss?`👑 ${l.n}`:'⚠️ มอนสเตอร์บุก!',team:tm,onEnd:win=>{try{WP.ph='idle'}catch(x){}const J2=ST.J;if(!J2||J2!==J)return;J.pause=(J.pause||0)+(performance.now()-J.bt0);
+ J.ph='battle';$('w3').classList.add('wrCombat');panel();J.bt0=performance.now();J.nAmb++;try{WP.ph='battle'}catch(x){}
+ newBattle({mode:'warp',warpInline:true,onFieldError:()=>{if(ST.J!==J||J.ph!=='battle')return;J.nAmb=Math.max(0,J.nAmb-1);J.ph='wait_bt';J.pendBoss=!!boss;ST.pm=0;ST.M=ST.M.filter(m=>!m.raid);ST.holdField(false);$('w3')?.classList.remove('wrCombat');panel();toast(tr('retry'))},th,f:floorOf(n),welx:elN(n),waves:W2,title:boss?`${l.n}`:'มอนสเตอร์บุก!',team:tm,onEnd:(win,result)=>{try{WP.ph='idle'}catch(x){}const J2=ST.J;if(!J2||J2!==J||J.ph!=="battle")return;$('w3')?.classList.remove('wrCombat');J.pause=(J.pause||0)+(performance.now()-J.bt0);
+  if(Array.isArray(result?.warpPositions))for(const t of ST.T){const a=result.warpPositions.find(a=>a.id===t.h.id);if(a&&!a.ko&&WarpMap.safe(a.x,a.y)){t.x=a.x;t.y=a.y}}
   if(boss){if(win){const o={},hm=hiDropMul(n),RN=anOf(n.id)&&anOf(n.id).bl?(R01()<.5?4:5):3,cb=G.COLB?G.COLB('mat'):1;for(let r=0;r<RN;r++)for(const[k,a1,b1,ch]of l.dr){let p;try{p=DB().dropCh(ch)}catch(x){p=ch*.25}p*=hm;if(R01()<Math.min(1,p*1.6*cb))o[k]=(o[k]||0)+Math.max(1,Math.round(a1+R01()*(b1-a1)))}if(!Object.keys(o).length){const d0=l.dr.slice().sort((a,b)=>b[3]-a[3])[0];o[d0[0]]=ri(d0[1],d0[2])}try{G.P5boss&&G.P5boss(n,o)}catch(x){}give(o,n.ld);try{gain({gold:200+floorOf(n)*20})}catch(x){}for(const t of ST.T)try{gainXp(t.h,(40+floorOf(n))*anV(n.id,'xp',1))}catch(x){}
-    const ft=warpFatigue(tm,'farm');J.boss='win';ST.T.forEach(t=>say(t,pick(['ชนะแล้ว!!','มันล้มแล้ว!','เราทำได้!']),0));endJob(`โค่นบอสสำเร็จ!${ft?' · '+ft:''}`,1)}
-   else{const x=hurt(tm,J,1.4);const ft=warpFatigue(tm,'farm');endJob(`พ่ายแพ้บอส ถอยกลับ${x?' · '+x:''}${ft?' · '+ft:''}`,0)}return}
-  if(win){const o=lootRoll(l,.8);give(o,n.ld);const h=pick(ST.T);if(h)say(h,pick(TALK.win),1);jlog('⚔️ ขับไล่มอนสเตอร์ที่บุกได้');J.ph='work';panel()}
+    const ft=payFatigue(J,n,tm);J.boss='win';ST.T.forEach(t=>say(t,pick(['ชนะแล้ว!!','มันล้มแล้ว!','เราทำได้!']),0));endJob(`โค่นบอสสำเร็จ!${ft?' · '+ft:''}`,1)}
+   else{const x=hurt(tm,J,1.4);const ft=payFatigue(J,n,tm);endJob(`พ่ายแพ้บอส ถอยกลับ${x?' · '+x:''}${ft?' · '+ft:''}`,0)}return}
+  if(win){const o=lootRoll(l,.8);give(o,n.ld);const h=pick(ST.T);if(h)say(h,pick(TALK.win),1);jlog('⚔️ ขับไล่มอนสเตอร์ที่บุกได้');returnToWork(J,n);panel()}
   else{const x=hurt(tm,J,1);endJob(`แพ้มอนสเตอร์ที่บุก ต้องถอยกลับ${x?' · '+x:''}`,0)}}});
- try{btLine(boss?`👑 ${l.n}: ${l.boss?l.boss[0]:'เจ้าถิ่น'}ปรากฏตัว!`:`⚠️ ${l.n}: ${sp[0][0]}และพวกพ้องกระโจนออกมา!`);sfx('ev')}catch(x){}}
-function hurt(tm,J,mul){mul*=anV(J.id,'hurt',1);const x=[],n=NBY[J.id],l=L(J.id),r=J.F.rr;for(const h of tm){if(!S.h.includes(h))continue;if(R01()<(.25+.04*(l.rk||1))*mul*(r<1?2-r:.6)){addSts(h,'injured',.5);x.push(`🩹 ${h.n} บาดเจ็บ`)}
-  if(r<.8&&R01()<(.8-r)*.35*mul){KCTX=`ถูกมอนสเตอร์ใน${l.n}ขย้ำ (มิติพิเศษ)`;try{kill(h)}catch(e){}KCTX='';x.push(`💀 ${h.n} เสียชีวิตใน${l.n}`)}}return x.join(' ')}
+ try{btLine(boss?`${l.n}: ${l.boss?l.boss[0]:'เจ้าถิ่น'}ปรากฏตัว!`:`${l.n}: ${sp[0][0]}และพวกพ้องกระโจนออกมา!`);sfx('ev')}catch(x){}}
+function returnToWork(J,n){
+ const sp=spotsAt(n.id);let walking=false;
+ for(let i=0;i<ST.T.length;i++){const t=ST.T[i],target=sp[i%sp.length],r=WarpMap.path([t.x,t.y],target);t.anim=null;t.carry=0;if(r&&r.length>1&&Math.hypot(t.x-target[0],t.y-target[1])>2){t.path=r;t.d=0;t.pi=0;t.goHome=0;walking=true}}
+ J.ph=walking?'return_work':'work';J.returnAt=performance.now()
+}
+function hurt(tm,J,mul){mul*=anV(J.id,'hurt',1);const x=[],n=NBY[J.id],l=L(J.id),r=J.F.rr;for(const h of tm){if(!S.h.includes(h))continue;if(R01()<(.25+.04*(l.rk||1))*mul*(r<1?2-r:.6)){addSts(h,'injured',.5);x.push(`${h.n} บาดเจ็บ`)}
+  if(r<.8&&R01()<(.8-r)*.35*mul){KCTX=`ถูกมอนสเตอร์ใน${l.n}ขย้ำ (มิติพิเศษ)`;try{kill(h)}catch(e){}KCTX='';x.push(`${h.n} เสียชีวิตใน${l.n}`)}}return x.join(' ')}
 // ---------------------------------------------------------------- บทพูด
-function say(t,tx,rep){if(!t||!ST.on)return;ST.BUB=ST.BUB.filter(b=>b.t!==t);ST.BUB.push({t,tx,t0:performance.now(),dur:3600});if(rep&&ST.T.length>1&&R01()<.5){const o=pick(ST.T.filter(x=>x!==t));setTimeout(()=>{if(ST.on)say(o,pick(['จริงด้วย','ใช่ ๆ','อย่าเพิ่งดีใจไป','ข้าก็ว่างั้น','เงียบแล้วทำงานเถอะ']),0)},1800)}}
+function say(t,tx,rep){if(!t||!ST.on)return;ST.BUB=ST.BUB.filter(b=>b.t!==t);ST.BUB.push({t,tx,t0:performance.now(),dur:3600});if(rep&&ST.T.length>1&&R01()<.5){const o=pick(ST.T.filter(x=>x!==t));const j=ST.J;setTimeout(()=>{if(ST.on&&ST.J===j&&ST.T.includes(o))say(o,pick(['จริงด้วย','ใช่ ๆ','อย่าเพิ่งดีใจไป','ข้าก็ว่างั้น','เงียบแล้วทำงานเถอะ']),0)},1800)}}
 function chatter(J,n){const T=ST.T;if(!T.length)return;
  if(T.length>1&&R01()<.22&&G.BONDtalk){const a=pick(T),b=pick(T.filter(x=>x!==a)),q=G.BONDtalk(a.h,b.h);if(q){say(a,q[0],0);setTimeout(()=>{if(ST.on)say(b,q[1],0)},2000);return}}const a=pick(T);let tx;const r=R01();
  if(J.F.rr<1&&r<.18)tx=pick(TALK.weak);else if(r<.55)tx=pick(TALK[n.act]||TALK.mine);else if(r<.68)tx=pick(TALK[n.band]);
  else if(T.length>1){const b=pick(T.filter(x=>x!==a)),k=RC(a.h)+'>'+RC(b.h),pool=RTALK[k];if(pool){say(a,pick(pool),0);setTimeout(()=>{if(ST.on)say(b,pick(RREP[RC(b.h)]||['…']),0)},2000);return}tx=pick(TALK[n.act]||TALK.mine)}else tx=pick(TALK[n.act]||TALK.mine);
  say(a,tx,1)}
 // ---------------------------------------------------------------- อัปเดต
-function update(dt,now){const J=ST.J;try{botTick(dt);roamTick(dt)}catch(e){}
+function update(dt,now){const J=ST.J;
+ if(J?.ph==='done'&&now-J.finished<2500&&!J.ok)for(const t of ST.T){
+  if(!t.path){const y=t.y+dt*14;if(WarpMap.safe(t.x,y)){t.y=y;t.dir=1}}
+ }try{repeatTick(now);botTick(dt);roamTick(dt)}catch(e){}
  // เดิน
  for(const t of ST.T){if(t.path){t.d+=dt*72;if(t.d<0)continue;let rem=t.d;let i=0,px=t.path[0][0],py=t.path[0][1];for(i=1;i<t.path.length;i++){const sx=t.path[i][0]-t.path[i-1][0],sy=t.path[i][1]-t.path[i-1][1],sl=Math.hypot(sx,sy);if(rem<=sl){px=t.path[i-1][0]+sx*rem/sl;py=t.path[i-1][1]+sy*rem/sl;break}rem-=sl;px=t.path[i][0];py=t.path[i][1]}
-  t.dir=px<t.x?-1:px>t.x?1:t.dir;t.x=px;t.y=py;t.mv=1;if(i>=t.path.length){t.path=null;t.mv=0;t.home=null}}else t.mv=0}
+  t.facing=WarpMotion.direction(px-t.x,py-t.y);t.dir=px<t.x?-1:px>t.x?1:t.dir;t.x=px;t.y=py;t.mv=1;if(i>=t.path.length){t.path=null;t.mv=0;t.home=null}}else t.mv=J?.ph==="done"&&!J.ok&&now-J.finished<2500}
+ if(J&&J.ph==='return_work'&&ST.T.every(t=>!t.path)){const elapsed=now-J.returnAt;J.pause=(J.pause||0)+elapsed;J.tick+=elapsed;J.amb+=elapsed;J.talk+=elapsed;J.ph='work';panel()}
  if(J&&J.ph==='walk'&&ST.T.every(t=>!t.path)){const n=NBY[J.id],sp=spotsAt(J.id);ST.T.forEach((t,i)=>{t.home=sp[i%sp.length];t.goHome=1});J.ph='settle';J.st=now}
  for(const t of ST.T)if(t.goHome&&t.home){const dx=t.home[0]-t.x,dy=t.home[1]-t.y,d=Math.hypot(dx,dy);if(d<1.2){t.goHome=0;t.mv=0}else{const s=Math.min(d,dt*40);t.x+=dx/d*s;t.y+=dy/d*s;t.dir=dx<0?-1:1;t.mv=1}}
  if(J&&J.ph==='settle'&&ST.T.every(t=>!t.goHome)){const n=NBY[J.id];J.ph=n.act==='boss'?'appr':'work';J.t0=now;J.tick=now;J.amb=now;J.talk=now+1500;ST.T.forEach((t,i)=>{t.dir=n.ld[0]<t.x?-1:1});if(n.act==='boss'){J.dur=(45+R01()*25)*1000;say(ST.T[0],pick(TALK.boss),0)}else say(ST.T[1]||ST.T[0],pick(['เริ่มงานกันเลย','ลงมือ!','ใครเหนื่อยก่อนแพ้นะ']),0);panel()}
@@ -368,136 +354,141 @@ function update(dt,now){const J=ST.J;try{botTick(dt);roamTick(dt)}catch(e){}
    if(el>=J.dur){tickWork(J,n,l);const x=[];for(const t of ST.T)if(S.h.includes(t.h)&&R01()<.04*(l.rk||1)*(J.F.rr<1?2-J.F.rr:.5)){addSts(t.h,'injured',.5);x.push(`🩹 ${t.h.n} บาดเจ็บเล็กน้อย`)}ST.T.forEach(t=>say(t,pick(['เสร็จแล้ว!','กลับบ้านกัน','เหนื่อยแต่คุ้ม']),0));endJob(`ทำงานครบ ${Math.round(J.dur/60000)} นาที${x.length?' · '+x.join(' '):''}`,1)}}}
  if(J&&J.ph==='alert'&&now-J.at>1800){ST.CRIT=ST.CRIT.filter(c=>!c.raid);ambush(false)}
  // มอนสเตอร์เดินสุ่ม
- for(const m of ST.M){if(m.raid){const t=ST.T[0];if(t){const dx=t.x-m.x,dy=t.y-m.y,d=Math.hypot(dx,dy);if(d>14){m.x+=dx/d*dt*70;m.y+=dy/d*dt*70;m.dir=dx<0?-1:1}}continue}
+ for(const m of ST.M){if(m.raid){const t=ST.T[0];if(t&&Math.hypot(t.x-m.x,t.y-m.y)>14){let target=m.raidPath?.[m.raidPi];if(target){let dx=target[0]-m.x,dy=target[1]-m.y,d=Math.hypot(dx,dy);if(d<.8){m.raidPi++;target=m.raidPath?.[m.raidPi];if(target){dx=target[0]-m.x;dy=target[1]-m.y;d=Math.hypot(dx,dy)}}if(d>.8){const step=Math.min(d,dt*70);m.x+=dx/d*step;m.y+=dy/d*step;m.dir=dx<0?-1:1}}}continue}
   m.wt-=dt;if(m.wt<=0){const a=R01()*6.283,r=R01()*36;m.tx=m.ax+Math.cos(a)*r;m.ty=m.ay+Math.sin(a)*r*.7;m.wt=3+R01()*5}
-  const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy);if(d>1){const s=Math.min(d,dt*14);m.x+=dx/d*s;m.y+=dy/d*s;m.dir=dx<0?-1:1;m.mv=1}else m.mv=0}
+  const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy);if(d>1&&WarpMap.line([m.x,m.y],[m.tx,m.ty])){const s=Math.min(d,dt*14);m.x+=dx/d*s;m.y+=dy/d*s;m.dir=dx<0?-1:1;m.mv=1}else m.mv=0}
  ST.M=ST.M.filter(m=>!m.raid||(J&&(J.ph==='alert'||J.ph==='battle')));
  // ฉากทำงาน: ท่าทาง + เอฟเฟกต์
- if(ST.on&&J&&J.ph==='work'){const n=NBY[J.id];workAnim(n,now,dt)}
- else if(J&&J.ph==='appr'){const n=NBY[J.id],pr=cl(J.el/J.dur,0,1),sp=spotsAt(J.id);ST.T.forEach((t,i)=>{const ph=(now/1800+i*.33)%1,s0=sp[i%3],g=[s0[0]+(n.ld[0]+(i-1)*11-s0[0])*pr*.85,s0[1]+(n.ld[1]+14-s0[1])*pr*.85];t.kneel=ph<.35;t.sw=Math.sin(now/400+i)*.25;t.wp=undefined;
+ if(ST.on&&J&&J.ph==='work'){const n=NBY[J.id];WarpMotion.work(ST,n,dt,burst)}
+ else if(J&&J.ph==='appr'){const n=NBY[J.id],pr=cl(J.el/J.dur,0,1),sp=spotsAt(J.id);ST.T.forEach((t,i)=>{const ph=(now/1800+i*.33)%1,s0=sp[i%3],g=[s0[0]+(n.ld[0]+(i-1)*24-s0[0])*pr*.85,s0[1]+(n.ld[1]+14-s0[1])*pr*.85];t.kneel=ph<.35;t.sw=Math.sin(now/400+i)*.25;t.wp=undefined;
   if(ph>=.35){const dx=g[0]-t.x,dy=g[1]-t.y,d=Math.hypot(dx,dy);if(d>.8){t.x+=dx/d*Math.min(d,dt*10);t.y+=dy/d*Math.min(d,dt*10);t.mv=1}else t.mv=0}else t.mv=0;t.dir=n.ld[0]<t.x?-1:1})}
  // อนุภาค
  for(const f of ST.FX){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=f.g*dt;f.l-=dt}ST.FX=ST.FX.filter(f=>f.l>0);
- for(const c of ST.CRIT){c.t+=dt;if(!c.dead){c.x+=c.vx*dt;c.y+=c.vy*dt}else c.f-=dt}ST.CRIT=ST.CRIT.filter(c=>(c.roam?c.t<120:c.t<9)&&(!c.dead||c.f>0));
+ for(const c of ST.CRIT){c.t+=dt;if(!c.dead){if(WarpMap.safe(c.x+c.vx*dt,c.y+c.vy*dt)){c.x+=c.vx*dt;c.y+=c.vy*dt}else{c.vx*=-1;c.vy*=-1}}else c.f-=dt}ST.CRIT=ST.CRIT.filter(c=>(c.roam?c.t<120:c.t<9)&&(!c.dead||c.f>0));
  ST.POP=ST.POP.filter(p=>now-p.t0<2200);ST.BUB=ST.BUB.filter(b=>now-b.t0<b.dur);if(ST.shake>0)ST.shake=Math.max(0,ST.shake-dt*1.5);
  // กล้องตามทีม
- if(ST.on&&ST.follow&&ST.T.length){const t=ST.T[0],tz=J&&(J.ph==='work'||J.ph==='appr'||J.ph==='settle'||J.ph==='alert')?1.7:J&&J.ph==='walk'?1.15:ST.z;ST.cx+=(t.x-ST.cx)*Math.min(1,dt*2.5);const ph_=$('w3p'),off=ph_?(ph_.offsetHeight*DPR/K())/2:0;ST.cy+=(t.y-20+off-ST.cy)*Math.min(1,dt*2.5);if(J&&J.ph!=='done')ST.z+=(tz-ST.z)*Math.min(1,dt*1.5);clampCam()}}
-function spawnRaid(n){const sp=speciesOf(n),t=ST.T[0];for(let i=0;i<3;i++){const a=(i-1)*.6+(R01()<.5?0:Math.PI),s=pick(sp);ST.M.push({n:s[0],sh:s[1],col:s[2],kind:'n',x:t.x+Math.cos(a)*90,y:t.y+Math.sin(a)*50,ax:0,ay:0,raid:1,dir:-1,hit:0,wt:0})}}
-function burst(x,y,col,nn,k){if(!ST.on)return;for(let i=0;i<(nn||8);i++)ST.FX.push({x,y,vx:(R01()-.5)*60,vy:-20-R01()*50,g:120,l:.5+R01()*.6,col,s:R01()<.3?2:1,k})}
+ if(ST.on&&ST.follow&&ST.T.length){const t=J&&J.ph==="work"?{x:NBY[J.id].p[0],y:NBY[J.id].p[1]}:ST.T[0],tz=J&&(J.ph==='work'||J.ph==='appr'||J.ph==='settle'||J.ph==='alert')?2.18:J&&J.ph==='walk'?1.15:ST.z;const wide=cv.width>cv.height&&cv.height/DPR<581;ST.cx+=(t.x+(wide?cv.width/K()*.17:0)-ST.cx)*Math.min(1,dt*2.5);const ph_=$('w3p'),off=ph_&&!wide?(ph_.offsetHeight*DPR/K())/2:0;ST.cy+=(t.y-20+off-ST.cy)*Math.min(1,dt*2.5);if(J&&J.ph!=='done')if(!manual)ST.z+=(tz-ST.z)*Math.min(1,dt*1.5);clampCam()}}
+function spawnRaid(n){const sp=speciesOf(n),t=ST.T[0];if(!t)return;for(let i=0;i<3;i++){const a=(i-1)*.6+(R01()<.5?0:Math.PI),s=pick(sp),x0=t.x+Math.cos(a)*90,y0=t.y+Math.sin(a)*50;let pos=[x0,y0],route=WarpMap.path(pos,[t.x,t.y]);for(let r=8;!route&&r<=128;r+=8){for(let q=0;q<8;q++){pos=[x0+Math.cos(q*Math.PI/4)*r,y0+Math.sin(q*Math.PI/4)*r];route=WarpMap.path(pos,[t.x,t.y]);if(route)break}}if(!route)continue;ST.M.push({n:s[0],sh:s[1],col:s[2],kind:'n',x:pos[0],y:pos[1],ax:0,ay:0,raid:1,raidPath:route,raidPi:1,dir:-1,hit:0,wt:0})}}
+function burst(x,y,col,nn,k){if(!ST.on||ST.FX.length>128)return;for(let i=0;i<(nn||8);i++)ST.FX.push({x,y,vx:(R01()-.5)*60,vy:-20-R01()*50,g:120,l:.5+R01()*.6,col,s:R01()<.3?2:1,k})}
 // ท่าทำงานแต่ละแบบ
-function workAnim(n,now,dt){const l=n.ld,T=ST.T;
- T.forEach((t,i)=>{const sp=spotsAt(n.id)[i%3];t.kneel=0;t.carry=0;
-  if(i<2||n.act==='hunt'){const per=n.act==='forage'?900:n.act==='spear'?1300:760,ph=((now+i*per*.47)%per)/per,hit=ph>.62&&ph<.74;
-   if(n.act==='hunt'&&i===0){t.wp='bow';t.sw=ph<.6?-.4-ph*.6:-.9;if(ph>.6&&!t.shot){t.shot=1;shoot(t)}if(ph<.6)t.shot=0}
-   else if(n.act==='hunt'){// คนไล่ต้อน / คนเก็บ
-    t.wp=null;if(!t.goHome&&!t.path){const c=ST.CRIT.find(c=>c.dead&&!c.taken);if(c&&i===2){const dx=c.x-t.x,dy=c.y-t.y,d=Math.hypot(dx,dy);if(d<3){c.taken=1;c.f=0;t.carry=1}else{t.x+=dx/d*Math.min(d,dt*45);t.y+=dy/d*Math.min(d,dt*45);t.dir=dx<0?-1:1;t.mv=1}}
-     else{const dx=sp[0]-t.x,dy=sp[1]-t.y,d=Math.hypot(dx,dy);if(d>1.5){t.x+=dx/d*Math.min(d,dt*40);t.y+=dy/d*Math.min(d,dt*40);t.dir=dx<0?-1:1;t.mv=1}else{t.mv=0;t.dir=Math.sin(now/1500+i)>0?1:-1}}}}
-   else{t.wp=ACT[n.act][2];t.kneel=n.act==='forage'||n.act==='dig';t.sw=n.act==='forage'?(hit?.5:Math.sin(now/200+i)*.2):(ph<.62?-.85+ph*.25:1.1);
-    if(hit&&!t.hitF){t.hitF=1;const fx=l[0]+(t.x<l[0]?-4:4),fy=l[1]-6;
-     if(n.act==='mine'){burst(fx,fy,'#9a96a0',6);if(R01()<.5)burst(fx,fy-2,'#ffe08a',3)}else if(n.act==='chop'){burst(fx,fy-4,'#c8a070',6);if(R01()<.3)burst(l[0],l[1]-18,'#4a7a4a',4)}
-     else if(n.act==='dig'){burst(t.x+t.dir*5,t.y,'#6a5040',7)}else if(n.act==='spear'){burst(t.x+t.dir*8,t.y+6,'#a8d0e8',8);if(R01()<.25)ST.FX.push({x:t.x+t.dir*8,y:t.y+4,vx:0,vy:-60,g:160,l:.7,col:'#c8d8e0',s:2,k:'fish'})}
-     else if(n.act==='forage'){if(R01()<.4)ST.FX.push({x:t.x+t.dir*4,y:t.y-6,vx:-t.dir*20,vy:-30,g:100,l:.6,col:L(n.id).col||'#e85a5a',s:2})}}
-    if(!hit)t.hitF=0}}
-  else{// คนขนของ: เดินไป-กลับระหว่างจุดงานกับกองของ
-   t.wp=null;const ph=((now/9000)+.3)%1,a=[l[0]+(i%2?6:-6),l[1]+10],b=[WD.nodes[n.id][0]+16,WD.nodes[n.id][1]+12],g=ph<.5?b:a;t.carry=ph<.5;
-   if(!t.goHome){const dx=g[0]-t.x,dy=g[1]-t.y,d=Math.hypot(dx,dy);if(d>1){t.x+=dx/d*Math.min(d,dt*24);t.y+=dy/d*Math.min(d,dt*24);t.dir=dx<0?-1:1;t.mv=1}else t.mv=0}}});
- if(n.act==='hunt'&&ST.CRIT.filter(c=>!c.dead).length<2&&R01()<dt*.5){const s=R01()<.5?-1:1,b=WD.nodes[n.id];ST.CRIT.push({x:b[0]+s*70,y:b[1]-20+R01()*40,vx:-s*(10+R01()*10),vy:(R01()-.5)*6,t:0,dead:0,f:3,k:pick(['rab','deer','boar'])})}}
-function shoot(t){const c=ST.CRIT.find(c=>!c.dead);if(!c){ST.FX.push({x:t.x+t.dir*6,y:t.y-9,vx:t.dir*160,vy:-10,g:20,l:.4,col:'#e8dcc0',s:1,k:'arrow'});return}
- t.dir=c.x<t.x?-1:1;const dx=c.x-t.x,dy=c.y-6-(t.y-9),d=Math.hypot(dx,dy),sp=200;ST.FX.push({x:t.x+t.dir*5,y:t.y-9,vx:dx/d*sp,vy:dy/d*sp,g:0,l:d/sp,col:'#e8dcc0',s:1,k:'arrow'});
- setTimeout(()=>{if(R01()<.7){c.dead=1;c.f=4;burst(c.x,c.y-3,'#8a1a1a',6)}else{c.vx*=-1.6}},d/sp*1000)}
-// ---------------------------------------------------------------- วาด
 function drawAll(now){const c=cx,k=K(),W0=cv.width,H0=cv.height;c.setTransform(1,0,0,1,0,0);c.fillStyle='#07050c';c.fillRect(0,0,W0,H0);
  const sh=ST.shake?(R01()-.5)*ST.shake*6:0;c.setTransform(k,0,0,k,W0/2-ST.cx*k+sh,H0/2-ST.cy*k);c.imageSmoothingEnabled=false;
  const vx0=ST.cx-W0/2/k,vy0=ST.cy-H0/2/k,vw=W0/k,vh=H0/k;
- if(IMG.complete&&IMG.naturalWidth){const sx=cl(Math.floor(vx0/2)-1,0,799),sy=cl(Math.floor(vy0/2)-1,0,1199),sw=Math.min(800-sx,Math.ceil(vw/2)+3),shh=Math.min(1200-sy,Math.ceil(vh/2)+3);c.drawImage(IMG,sx,sy,sw,shh,sx*2,sy*2,sw*2,shh*2)}
- if(window.NOCTFIELD)NOCTFIELD.air(c,0,0,WD.W,WD.H,now,11);
  const vis=(x,y,m=40)=>x>vx0-m&&x<vx0+vw+m&&y>vy0-m&&y<vy0+vh+m;
- // จุดหมาย (วงแหวนบนพื้น)
- for(const n of NODES){if(!vis(n.p[0],n.p[1],80))continue;const l=L(n.id);if(!l)continue;const on=ST.sel===n.id,col=BANDN[n.band][2];if(window.NOCTFIELD)NOCTFIELD.seal(c,n.p[0],n.p[1],now/1000,on?'#ffdc97':col,n.act==='boss'?32:24);c.save();c.globalAlpha=on?.95:.45+.15*Math.sin(now/600+n.p[0]);c.strokeStyle=on?'#ffe14d':col;c.lineWidth=on?1.6:1;c.setLineDash([3,2]);c.beginPath();c.ellipse(n.p[0],n.p[1]+2,n.act==='boss'?30:26,n.act==='boss'?19:16,0,0,7);c.stroke();c.restore()}
+ const E=[];WarpMap.world(c,vx0,vy0,vw,vh,now,E,vis,ST.T)
+ for(const n of visible()){if(!vis(n.p[0],n.p[1],80))continue;const l=L(n.id);if(!l)continue;const on=ST.sel===n.id,col=BANDN[n.band][2];if(window.NOCTFIELD)NOCTFIELD.seal(c,n.p[0],n.p[1],now/1000,on?'#ffdc97':col,n.act==='boss'?32:24);c.save();c.globalAlpha=on?.95:.45+.15*Math.sin(now/600+n.p[0]);c.strokeStyle=on?'#ffe14d':col;c.lineWidth=on?1.6:1;c.setLineDash([3,2]);c.beginPath();c.ellipse(n.p[0],n.p[1]+2,n.act==='boss'?30:26,n.act==='boss'?19:16,0,0,7);c.stroke();c.restore()}
  // เอนทิตีเรียงตาม y
- const E=[];
+ // จุดหมาย (วงแหวนบนพื้น)
+ if(ST.J?.ph==='work'&&ST.J.prey&&!ST.J.prey.hide)E.push([ST.J.prey.y,()=>drawCrit(ST.J.prey,now)])
+ for(let t of ST.T)if(t.path&&t===ST.T[0]){c.save();c.strokeStyle='#ffe6a690';c.lineWidth=1.5;c.setLineDash([4,5]);c.beginPath();c.moveTo(t.x,t.y);let left=Math.max(0,t.d);for(let i=1;i<t.path.length;i++){let a=t.path[i-1],b=t.path[i];left-=Math.hypot(b[0]-a[0],b[1]-a[1]);if(left<0)c.lineTo(...b)}c.stroke();c.restore()}
  for(const m of ST.M)if(vis(m.x,m.y))E.push([m.y,()=>drawMon(m,now)]);
  for(const t of ST.T)E.push([t.y,()=>drawHero(t,now)]);
  for(const cr of ST.CRIT)if(vis(cr.x,cr.y))E.push([cr.y,()=>drawCrit(cr,now)]);
  for(const bu of (ST.BU||[]))if(vis(bu.x,bu.y))E.push([bu.y,()=>drawBush(bu,now)]);
- E.sort((a,b)=>a[0]-b[0]);for(const e of E)try{e[1]()}catch(x){}
+ E.sort((a,b)=>a[0]-b[0]);for(const e of E)e[1]();WarpMap.air(c,now,vis);if(!ST.miniAt||now-ST.miniAt>100){UI.mini(vw,vh);ST.miniAt=now}
  for(const f of ST.FX){c.fillStyle=f.col;if(f.k==='arrow'){c.strokeStyle=f.col;c.lineWidth=1;c.beginPath();c.moveTo(f.x,f.y);c.lineTo(f.x-f.vx*.03,f.y-f.vy*.03);c.stroke()}else if(f.k==='fish'){c.fillStyle='#c8d8e0';c.fillRect(Math.round(f.x)-2,Math.round(f.y),4,2);c.fillStyle='#5a7a9a';c.fillRect(Math.round(f.x)+2,Math.round(f.y),1,2)}else c.fillRect(Math.round(f.x),Math.round(f.y),f.s,f.s)}
  // ป้ายจุด
- const fz=cl(1/ST.z,.75,2.2);
- for(const n of NODES){if(!vis(n.p[0],n.p[1],120))continue;if(ST.J&&ST.J.id===n.id&&/work|appr|settle|alert/.test(ST.J.ph))continue;drawNodeLabel(n,now,fz)}
- {const p=WD.nodes.fish;if(vis(p[0],p[1],100)){tag(p[0],p[1]-30,'🎣 บึงตกปลามิติ',7*fz,'#7ad8ff',ST.sel==='fish')}}
- {const p=WD.nodes.portal;if(vis(p[0],p[1],100))tag(p[0],p[1]-62,'ประตูกลับล็อบบี้',6.5*fz,'#d8c8ff')}
- // ป้ายเขต
- for(const b in WD.bands){const[y0]=WD.bands[b];if(vis(WW/2,y0+30,200)){const B2=BANDN[b];tag(WW/2,y0+22,`${B2[0]} ${B2[1]}`,11*fz,B2[2])}}
+ const fz=cl(DPR/K(),.48,3)
+ for(let n of visible())if(vis(...n.p,95)&&!(ST.J?.id===n.id&&isActive()))tag(n.p[0],n.p[1]-62,UI.html(L(n.id).n)+(anOf(n.id)?' ✦':''),12*fz,n.act==='boss'?'#ffb684':'#cffff3',ST.sel===n.id)
+ if(ST.zone==='inner')tag(WD.nodes.fish[0],WD.nodes.fish[1]-62,tr('fish'),12*fz,'#afeaff',ST.sel==='fish')
+ tag(WD.nodes.portal[0],WD.nodes.portal[1]-62,tr('exit'),12*fz,'#fff1ce',false)
  // ของที่เก็บได้ลอยขึ้น
  for(const p of ST.POP){const u=(now-p.t0)/2200;c.globalAlpha=1-u*u;const y=p.y-u*26;try{const im=icon(p.k);if(im&&im.complete)c.drawImage(im,p.x-6,y-12,12,12)}catch(e){}text(p.tx,p.x,y+6,6*fz,p.rare?'#ffd27a':'#ffffff');c.globalAlpha=1}
  // บับเบิ้ลพูด
- for(const b of ST.BUB){const t=b.t;if(!ST.T.includes(t))continue;const u=(now-b.t0)/b.dur;c.globalAlpha=u>.85?(1-u)/.15:1;bubble(t.x,t.y-30,b.tx,7*cl(1/ST.z,.8,1.6));c.globalAlpha=1}}
+ for(const b of ST.BUB){const t=b.t;if(!ST.T.includes(t))continue;const u=(now-b.t0)/b.dur;c.globalAlpha=u>.85?(1-u)/.15:1;bubble(t.x,t.y-30,UI.html(b.tx),10*fz);c.globalAlpha=1}}
 const ICO={};function icon(k){if(ICO[k])return ICO[k];const i=new Image();try{i.src=PM().iconURL(k)}catch(e){}return ICO[k]=i}
 function text(s,x,y,f,col){const c=cx;c.font=`bold ${f}px Kanit,sans-serif`;c.textAlign='center';c.lineWidth=f/3.2;c.strokeStyle='rgba(8,5,12,.95)';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
 function tag(x,y,s,f,col,on){const c=cx;c.font=`bold ${f}px Kanit,sans-serif`;const w=c.measureText(s).width+f*1.2,h=f*1.5;c.fillStyle=on?'rgba(60,40,10,.92)':'rgba(10,6,16,.82)';c.fillRect(x-w/2,y-h*.78,w,h);c.strokeStyle=on?'#ffe14d':col;c.lineWidth=Math.max(.6,f/9);c.strokeRect(x-w/2,y-h*.78,w,h);c.fillStyle=col;c.textAlign='center';c.fillText(s,x,y)}
 function bubble(x,y,s,f){const c=cx;c.font=`bold ${f}px Kanit,sans-serif`;const w=c.measureText(s).width+f*1.1,h=f*1.55;c.fillStyle='rgba(250,246,236,.96)';c.fillRect(x-w/2,y-h,w,h);c.beginPath();c.moveTo(x-2,y);c.lineTo(x+2,y);c.lineTo(x,y+3);c.fill();c.strokeStyle='#2a1c2a';c.lineWidth=f/10;c.strokeRect(x-w/2,y-h,w,h);c.fillStyle='#1a1018';c.textAlign='center';c.fillText(s,x,y-h*.28)}
-function drawNodeLabel(n,now,fz){const l=L(n.id);if(!l)return;const tm=ST.T.map(t=>t.h),F=tm.length?fit(n,tm):{rr:1},a=ACT[n.act],boss=n.act==='boss';
- let col=F.rr>=1?'#f4ecff':F.rr>=.8?'#ffd27a':'#ff8a8a';if(boss&&bLeft(n.id)<=0)col='#8a7a9a';
- const y=Math.min(n.p[1]-(boss?44:38),n.ld[1]-(boss?30:24)),an=anOf(n.id);
- if(an){const c=cx,pu=.5+.5*Math.sin(now/320);c.save();c.globalAlpha=.3+.4*pu;c.strokeStyle=an.col;c.lineWidth=1.6;c.beginPath();c.ellipse(n.ld[0],n.ld[1],18+pu*7,8+pu*3,0,0,6.283);c.stroke();c.globalAlpha=.12+.1*pu;c.fillStyle=an.col;c.fill();c.restore()}
- tag(n.p[0],y,`${a[0]} ${l.n}`,7*fz,col,ST.sel===n.id);if(an)text(`${an.i} ${an.n}`,n.p[0],y-9*fz,5.5*fz,an.col);
- if(ST.z>.75)text(boss?`ล่าได้อีก ${Math.max(0,bLeft(n.id))}/${bQ(n.id)} วันนี้`:`${a[1]} ~${Math.round(durMin(n))} นาที`,n.p[0],y+8*fz,5*fz,'#cfc2e8')}
-function drawHero(t,now){const h=t.h,c=cx;const o={name:h.n,fs:5,wp:t.wp!==undefined&&ST.J&&ST.J.ph!=='walk'?t.wp:(()=>{try{return wpOf(h)}catch(e){return h.wp}})(),ar:(()=>{try{return arOf(h)}catch(e){return null}})(),glow:h.r>=5,step:t.mv?now/90+h.id:null,dir:t.dir,sw:t.sw||0,kneel:!!t.kneel};
- if(o.wp===null)delete o.wp;if(window.V2H?.turn8)chibi(c,t.x,t.y,1,h,o);else chibi(c,Math.round(t.x),Math.round(t.y),1,h,o);
- if(t.carry){c.fillStyle='#8a6a42';c.fillRect(Math.round(t.x)-3,Math.round(t.y)-24,6,5);c.fillStyle='#5a4228';c.fillRect(Math.round(t.x)-3,Math.round(t.y)-20,6,1)}}
-function drawMon(m,now){const c=cx;c.save();c.translate(Math.round(m.x),Math.round(m.y));if(m.dir>0)c.scale(-1,1);c.fillStyle='#0005';c.beginPath();c.ellipse(0,0,6,2.2,0,0,7);c.fill();const u={sh:m.sh,col:m.col,kind:'n',x:m.x,y:m.y,hit:0};try{monBody(c,u,now,.38,{})}catch(e){}c.restore()}
-function drawCrit(cr,now){const c=cx,x=Math.round(cr.x),y=Math.round(cr.y);c.save();c.translate(x,y);if(cr.vx>0)c.scale(-1,1);c.globalAlpha=cr.dead?cl(cr.f/1.5,0,1):1;const hop=cr.dead?0:Math.abs(Math.sin(cr.t*14))*2;
- const col=cr.k==='deer'?'#9a7048':cr.k==='boar'?'#5a4a40':'#c8c0b0';if(cr.dead){c.fillStyle=col;c.fillRect(-4,-2,8,3);c.fillStyle='#8a1a1a';c.fillRect(-1,-1,2,1)}
- else{c.fillStyle='#0004';c.fillRect(-4,0,8,1);c.fillStyle=col;c.fillRect(-4,-4-hop,7,3);c.fillRect(-5,-6-hop,3,3);if(cr.k==='deer'){c.fillRect(-1,-1-hop,1,2);c.fillRect(2,-1-hop,1,2);c.fillStyle='#d8c8a0';c.fillRect(-5,-8-hop,1,2);c.fillRect(-3,-8-hop,1,2)}else if(cr.k==='rab'){c.fillRect(-5,-8-hop,1,2);c.fillRect(-4,-8-hop,1,2)}else{c.fillStyle='#e8e0d0';c.fillRect(-6,-4-hop,1,1)}c.fillStyle='#000';c.fillRect(-5,-5-hop,1,1)}c.restore()}
-// ---------------------------------------------------------------- แผง
-function hud(){const s=$('w3s');if(!s)return;const tm=team();s.textContent=tm.length?`ทีม: ${tm.map(h=>h.n).join(', ')} · ⚔️${fmtN(Math.round(tATK(tm)))} 🛡️${fmtN(Math.round(tDEF(tm)))}`:'ยังไม่มีฮีโร่ในทีม — กด 👥 ทีม'}
 const mt=k=>((PM().MATS||{})[k]||{}).n||k;
-function panel(){const p=$('w3p');if(!p)return;const J=ST.J;let h='';
- if(ST.sel&&ST.sel!==ST.lsel)ST.pm=0;ST.lsel=ST.sel;
- if(ST.pm){let t='แตะจุดบนแมพเพื่อดูรายละเอียด',bar='';if(J){const l=L(J.id)||{},pr=J.ph==='work'||J.ph==='appr'?cl(J.el/J.dur,0,1):J.ph==='done'?1:0;
-   t=`<b style="color:${l.col||'#fff'}">${l.n||''}</b> · ${J.ph==='walk'||J.ph==='settle'?'🚶 เดินทาง':J.ph==='appr'?'👣 เข้ารังบอส':J.ph==='work'?'⛏️ ทำงาน '+Math.round(pr*100)+'%':J.ph==='alert'||J.ph==='battle'?'⚔️ ต่อสู้!':'✅ เสร็จแล้ว'} · ได้ของ ${Object.values(J.got).reduce((a,b)=>a+b,0)} ชิ้น`;if(J.ph==='work'||J.ph==='appr')bar=`<i style="width:${Math.round(pr*60)}px"></i>`}
-  else if(ST.sel&&NBY[ST.sel]){const l=L(ST.sel)||{};t=`${(ACT[NBY[ST.sel].act]||['📍'])[0]} <b>${l.n||ST.sel}</b>`}
-  else if(ST.sel==='fish')t='🎣 บึงตกปลามิติ';
-  p.innerHTML=`<div class="w3mini"><span>${t}</span>${bar}<button class="w3t" onclick="W3.pmin(0)">▲ ขยาย</button></div>`;return}
- h+=`<div class="w3h"><button onclick="W3.botT()" style="margin-right:6px">🤖 NPC: ${ST.bot?'เปิด':'ปิด'}</button><button onclick="W3.pmin(1)">▼ ย่อแผง</button></div>`;
- if(J){const n=NBY[J.id],l=L(J.id),a=ACT[n.act];const busy=J.ph!=='done';const pr=J.ph==='work'||J.ph==='appr'?cl(J.el/J.dur,0,1):J.ph==='done'?1:0;
-  const st=J.ph==='walk'||J.ph==='settle'?`🚶 กำลังเดินทางไป${l.n}…`:J.ph==='appr'?'👣 ย่องเข้าใกล้รังบอส…':J.ph==='work'?`${a[0]} กำลัง${a[1]}…`:J.ph==='wait_bt'||J.ph==='wait_bt_go'?'⚠️ เตรียมเข้าสู่การต่อสู้…':J.ph==='alert'||J.ph==='battle'?'⚔️ มอนสเตอร์บุก! กำลังต่อสู้':`✅ ${J.end}`;
-  const got=Object.entries(J.got);h+=`<div class="card"><div class="row"><b style="font:800 15px var(--fh);color:${l.col||'#fff'}">${l.n}</b><span class="lg">${BANDN[n.band][1]}</span></div><p style="margin:4px 0 0;font-size:13px">${st}</p>${anOf(J.id)?`<p style="margin:2px 0 0;font-size:12px;color:${anOf(J.id).col}">${anOf(J.id).i} ${anOf(J.id).n}: ${anOf(J.id).d}</p>`:''}
-  ${busy&&(J.ph==='work'||J.ph==='appr')?`<div class="w3bar"><i style="width:${(pr*100).toFixed(1)}%"></i></div><p class="lg" style="margin:0">เหลืออีก ${fmtT(Math.max(0,J.dur-J.el))} · ${J.ph==='appr'?'จากนั้นสู้บอส':'ได้ของทุก ~45 วินาที'}${J.F.rr<1?' · <b style="color:#ff8a8a">⚠️ ทีมต่ำกว่าเกณฑ์</b>':''}</p>`:''}
-  <div class="w3got">${got.length?got.map(([k,v])=>`<span>${mIco3(k)} ${mt(k)} ×${v}</span>`).join(''):'<span class="lg">ยังไม่ได้ของ</span>'}</div>
-  ${J.log.length?`<p class="lg" style="margin:6px 0 0">${J.log.join('<br>')}</p>`:''}
-  ${busy?`<div style="display:flex;gap:6px;margin-top:8px"><button class="btn w3minb2" style="flex:1" ${J.ph==='battle'||J.ph==='alert'?'disabled':''} onclick="W3.minimize()">${W3_MIN_ICO}<span>พับจอ (ทำต่อเบื้องหลัง)</span></button><button class="btn g" style="flex:1" ${J.ph==='battle'||J.ph==='alert'?'disabled':''} onclick="W3.stop()">🏳️ ถอนตัว</button></div>`:`<button class="btn" style="width:100%;margin-top:8px" onclick="W3.again()">🔁 ทำต่อที่เดิม</button>`}</div>`}
- if(ST.sel&&(!J||J.ph==='done'||ST.sel!==J.id)){if(ST.sel==='fish')h+=`<div class="card"><div class="row"><b style="font:800 15px var(--fh);color:#7ad8ff">🎣 บึงตกปลามิติ</b><span class="lg">ปลอดภัย</span></div><p class="lg" style="margin:4px 0">บึงน้ำใสใต้ดวงจันทร์คู่ ส่งฮีโร่ 1 คนไปตกปลาแบบเดิม · ผ่าท้องปลาได้หินรูน</p><button class="btn" style="width:100%" onclick="fishPick()">🎣 เลือกฮีโร่ไปตกปลา</button></div>`;
-  else{const n=NBY[ST.sel],l=L(ST.sel);if(n&&l){const tm=team(),F=fit(n,tm),rk=warpRisk(tm),a=ACT[n.act],e=recEl(n),em=elMatch(n,tm),boss=n.act==='boss',ok=v=>v>=1?'#7ae0a0':v>=.8?'#e8c04a':'#ff7a8a';
-   h+=`<div class="card"><div class="row"><b style="font:800 16px var(--fh);color:${l.col||'#fff'}">${a[0]} ${l.n}</b><span class="skl">${'☠'.repeat(l.rk||1)}<span style="color:#4a3a48">${'☠'.repeat(5-(l.rk||1))}</span></span></div>
-   <p class="lg" style="margin:4px 0">${l.d||''}</p>${(()=>{const an=anOf(n.id);return an?`<div class="w3an" style="border-color:${an.col}"><b style="color:${an.col}">${an.i} ความผิดปกติสัปดาห์นี้: ${an.n}</b><br><small>${an.d}${an.el?` (ธาตุ ${elTx(n.el)} → ${elTx(an.el)})`:''} · หมดเขตในอีก ${fmtD(wkLeft())}</small></div>`:''})()}
-   <p style="margin:4px 0;font-size:13px">${BANDN[n.band][0]} ${BANDN[n.band][1]} · เทียบหอคอย${window.WEN?'ใหม่':''}ชั้น ${window.WEN?WEN.nf(floorOf(n)):floorOf(n)} · ${boss?`👑 เดินเข้ารัง ~1 นาที แล้วสู้บอส · ล่าได้อีก <b>${Math.max(0,bLeft(n.id))}/${bQ(n.id)}</b> วันนี้`:`${a[1]} ~${Math.round(durMin(n))} นาที`}</p>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px;margin:4px 0">
-    <span>⚔️ ATK ขั้นต่ำ <b>${fmtN(F.r.atk)}</b><br><small style="color:${ok(F.ra)}">ทีม ${fmtN(Math.round(F.a))}</small></span>
-    <span>🛡️ DEF ขั้นต่ำ <b>${fmtN(F.r.def)}</b><br><small style="color:${ok(F.rd)}">ทีม ${fmtN(Math.round(F.d))}</small></span></div>
-   <p style="margin:2px 0 4px;font-size:13px">ศัตรูธาตุ ${elTx(elN(n))} · <b>ธาตุแนะนำ</b> ${elTx(e)} <small class="lg">(ทีมตรงธาตุ ${em}/${tm.length} คน: ของออกเพิ่ม มอนบุกน้อยลง)</small></p>
-   ${rk.ex.length?`<div style="margin:0 0 6px;padding:6px 8px;border-radius:6px;background:rgba(196,40,58,.16);border:1px solid rgba(255,100,110,.55);color:#ffd0d6;font-size:12px;line-height:1.4">⚠️ <b>${rk.ex.map(h=>h.n).join(', ')} กำลังอ่อนล้า!</b> ฝืนลงเสี่ยงเสียชีวิต <b>12%–60%</b><br>💡 แนะนำกด <b>👥 ทีม</b> เพื่อสลับฮีโร่ตัวอื่น (โควตาปลอดภัย 4 รอบ/คน/วัน), ใช้ <b>🩹 ยารักษาบาดแผล</b> / <b>🧪 ยาล้างพิษสารพัด</b> ล้างอ่อนล้า (ปรุงได้ที่โบสถ์), หรือพักให้หายก่อน</div>`:rk.over.length?`<p style="margin:0 0 4px;font-size:12px;color:#ffe09a">💡 ${rk.over.map(h=>h.n).join(', ')} ครบโควตาปลอดภัย 4 รอบ/วันแล้ว แนะนำสลับฮีโร่เพื่อเลี่ยงสถานะอ่อนล้า</p>`:''}
-   ${F.rr<1?`<p style="margin:0 0 4px;font-size:12.5px;color:#ff8a8a">⚠️ ทีมต่ำกว่าเกณฑ์: เข้าได้ แต่มอนสเตอร์บุกบ่อยและแรงขึ้น และอาจมีคนตาย</p>`:''}
-   <div class="req">${l.dr.map(([k,a1,b1,ch])=>{let p;try{p=DB().dropCh(ch)}catch(x){p=ch}if(ch<.1)p*=.15;else if(ch<.3)p*=.35;p*=hiDropMul(n);return`<span onclick="m51_mInfo&&m51_mInfo('${k}')">${mIco3(k)} ${mt(k)} <small class="lg">${pctT(p)}${boss?'':'/รอบ'}</small></span>`}).join('')}</div>
-   <button class="btn" style="width:100%;${ST.arm===n.id?'border-color:var(--bad)':''}" ${(J&&J.ph!=='done')||(boss&&bLeft(n.id)<=0)?'disabled':''} onclick="W3.go('${n.id}')">${ST.arm===n.id?'⚠️ แตะอีกครั้งเพื่อยืนยัน':boss?(bLeft(n.id)>0?`👑 บุกรัง${l.n}`:'วันนี้ล่าครบแล้ว'):`🚶 เข้าเขต · ${a[1]}`}</button></div>`}}}
- if(!J&&!ST.sel)h+=`<div class="card" style="padding:6px 9px"><p class="lg" style="margin:0;font-size:12.5px">แตะจุดบนแมพเพื่อส่งทีมไปทำงาน · ✨ แดนปฐมกาลอยู่บนสุด</p></div>`;
- if(!J||J.ph==='done')h+=anCard();
- p.innerHTML=h}
-function anCard(){const A=Object.values(anoms());if(!A.length)return'';const hd=`<button class="w3anh" onclick="W3.anx()"><b style="font:800 13.5px var(--fh);flex:1">⚡ ความผิดปกติสัปดาห์นี้ ${A.length} จุด</b><span class="lg" style="font-size:12px">เปลี่ยนใน ${fmtD(wkLeft())} ${ST.ax?'▾':'▸'}</span></button>`;if(!ST.ax)return`<div class="card" style="padding:6px 9px">${hd}</div>`;return`<div class="card" style="padding:6px 9px">${hd}${A.map(a=>{const n=NBY[a.id],l=L(a.id)||{};return`<button class="w3an" style="border-color:${a.col};width:100%;text-align:left;margin-top:5px" onclick="W3.focus('${a.id}')"><b style="color:${a.col}">${a.i} ${a.n}</b> · ${BANDN[n.band][0]} ${l.n||a.id}<br><small>${a.d}${a.el?` (ธาตุ ${elTx(n.el)} → ${elTx(a.el)})`:''}</small></button>`}).join('')}</div>`}
 const pctT=v=>{v*=100;return v>=10?Math.round(v)+'%':v>=1?v.toFixed(1)+'%':v>=.05?v.toFixed(2)+'%':v.toFixed(3)+'%'};
 const fmtT=ms=>{const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m?`${m} นาที ${s%60} วิ`:`${s} วิ`};
 const mIco3=k=>{try{return PXEC.ico(k,18)}catch(e){return''}};
-// ---------------------------------------------------------------- วนลูป
-let pT=0;function loop(now){ST.raf=0;if(!ST.on)return;if(ST.hold){ST.last=now;ST.raf=requestAnimationFrame(loop);return}const dt=Math.min(.05,(now-ST.last)/1000);ST.last=now;try{size();update(dt,now);drawAll(now)}catch(e){console.warn('w3',e)}
- if(now-pT>1000){pT=now;if(ST.J&&ST.J.ph!=='done')panel()}ST.raf=requestAnimationFrame(loop)}
+ 
+const UI=WarpUI({S:ST,L,nodes:NODES,by:NBY,team,fit,anoms,quota:bQ,left:bLeft,minutes:durMin,
+ floor:n=>G.WEN?WEN.nf(floorOf(n)):floorOf(n),el:elN,rec:recEl,match:elMatch,mt,ico:mIco3,foes:speciesOf,
+ remain:()=>Math.ceil(wkLeft()/3600000)+' h',clock:ms=>Math.floor(Math.ceil(ms/1000)/60)+':'+String(Math.ceil(ms/1000)%60).padStart(2,'0'),
+ rate(n,ch){let p;try{p=DB().dropCh(ch)}catch(x){p=ch}if(ch<.1)p*=.15;else if(ch<.3)p*=.35;return pctT(p*hiDropMul(n))}})
+const {hud,panel,tr}=UI
+let generation=0,cacheCam={},manual=false
+const local=n=>n.band===ST.zone,visible=()=>NODES.filter(local)
+function clearMap(){
+ $('w3')?.classList.remove('wrCombat');ST.clearPointers?.();generation++;WarpMap.release();UI.clear();ST.zone=null;ST.loading=false;ST.IMG=IMG;ST.bot=0;ST.repeat=null
+ ST.M=[];ST.BU=[];ST.CRIT=[];ST.FX=[];ST.POP=[];ST.BUB=[];ST.T=[];ST.sel=null;ST.manual=false;ST.pm=typeof S!=='undefined'&&S?.w3min?1:0;ST.arm='';ST.at='portal';ST.ax=false
+}
+function back(){
+ if(!ST.on)return
+ if(isActive()){toast(tr('lock'));return}
+ if(ST.sel||ST.J||ST.ax){ST.ax=false;ST.J=null;ST.sel=null;ST.arm='';ST.pm=0;ST.ax=false;panel();return}
+ if(ST.zone)cacheCam[ST.zone]=[ST.cx,ST.cy,ST.z]
+ clearMap();hud()
+}
+async function enter(id){
+ if(!ST.on||!Object.hasOwn(WD.zones,id)||ST.loading)return
+ if(isActive()){toast(tr('lock'));return}
+ if(!ST.zone)UI.record()
+ clearMap();ST.J=null;ST.loading=true;hud();let g=generation
+ try{
+  if(!await WarpMap.load(id)||g!==generation||!ST.on)return
+  ST.lang=G.I18N?.get();ST.zone=id;ST.miniAt=0;ST.pm=0;WD.nodes.portal=WD.zones[id].portal;ST.IMG=WarpMap.map.bg
+  syncTeam();spawnMons();ST.loading=false;ST.follow=0;manual=false
+  const [x,y]=WD.nodes.portal;[ST.cx,ST.cy,ST.z]=cacheCam[id]||[x,y+40,1.18]
+  size();clampCam();hud();panel()
+ }catch(e){if(g===generation){clearMap();hud();toast(tr('retry'));console.warn('w3 load',e)}}
+}
+async function focus(id){
+ let z=id==='fish'?'inner':NBY[id]?.band
+ if(!z||!ST.on||ST.loading)return
+ if(z!==ST.zone){await enter(z);if(ST.zone!==z)return}
+ if(ST.J?.ph==="done"&&ST.J.id!==id)ST.J=null;ST.sel=id;ST.arm='';ST.ax=false;ST.pm=0;ST.follow=0;ST.z=Math.max(ST.z,1)
+ let [x,y]=WD.nodes[id];const landscape=cv.width>cv.height&&cv.height/DPR<581;
+ if(!landscape){let low=WH-y;ST.z=Math.min(2.6,Math.max(ST.z,cv.height/(cv.width/380)*.46/low))}
+ ST.cx=x+(landscape?cv.width/K()*.17:0);ST.cy=y+(landscape?0:cv.height/K()*.13);clampCam();panel()
+}
+function tapAt(x,y){
+ if(!ST.zone)return
+ let ids=visible().map(n=>n.id);if(ST.zone==='inner')ids.push('fish')
+ for(let id of [...ids,'portal']){
+  const [u,v]=WD.nodes[id],r=22*DPR/K()
+  if(Math.hypot(x-u,y-v)<Math.max(45,r)||Math.abs(x-u)<Math.max(55,r*2.7)&&Math.abs(y-v+62)<Math.max(23,r)){
+   try{sfx('click')}catch(e){}
+   if(id==='portal'){if(isActive())toast(tr('lock'));else W3.close()}else focus(id)
+   return
+  }
+ }
+}
+function route(a,b){
+ const valid=id=>id==='portal'||id==='fish'&&ST.zone==='inner'||NBY[id]?.band===ST.zone
+ if(!valid(a)||!valid(b))return null
+ return WarpMap.path(WD.nodes[a],WD.nodes[b])
+}
+function walkTo(id){
+ let n=NBY[id];if(!route(ST.at,id))return false
+ const dest=spotsAt(id),paths=ST.T.map((t,i)=>WarpMap.path([t.x,t.y],dest[i]))
+ if(paths.some(p=>!p))return false
+ ST.T.forEach((t,i)=>{t.path=paths[i];t.d=-28*i;t.pi=0;t.goHome=0;t.strike=-1;t.anim=null;t.mv=false})
+ ST.walkTo=id;ST.ax=false;ST.follow=1;ST.pm=1;manual=false;return true
+}
+function spotsAt(id){return WarpMotion.spots(NBY[id])}
+function drawMon(m,now){WarpMap.beast(cx,m,now)}
+function drawHero(t,now){WarpMotion.draw(cx,t,now,ST,L)}
+function drawCrit(c,now){WarpMap.beast(cx,c,now)}
+Object.assign(ST,{back,focus,go2:enter,route,spotsAt,
+ sites(){ST.sel=null;ST.arm='';ST.ax=true;ST.pm=0;if(!isActive())ST.J=null;panel()},
+ panTo(u,v){ST.follow=0;ST.cx=u*WW;ST.cy=v*WH;clampCam()},
+ zoom(d){manual=true;ST.z=cl(ST.z*(d>0?1.3:1/1.3),.32,2.6);clampCam()},
+ home(){manual=false;ST.follow=1},NODES,data:WD,anoms,anOf})
+
+let pT=0;function loop(now){ST.raf=0;if(!ST.on)return;if(ST.hold){ST.last=now;return}if(!ST.zone||ST.loading||ST.J?.ph==="battle"){ST.last=now;ST.raf=requestAnimationFrame(loop);return}const dt=Math.min(.05,(now-ST.last)/1000);ST.last=now;try{size();update(dt,now);drawAll(now)}catch(e){console.warn('w3',e)}
+ if(now-pT>1000){pT=now;if(ST.lang!==G.I18N?.get()){ST.lang=G.I18N?.get();hud();panel()}if(ST.J&&ST.J.ph!=='done')panel()}if(ST.on&&!ST.hold)ST.raf=requestAnimationFrame(loop)}
 // ---------------------------------------------------------------- API
-Object.assign(ST,{open,close,go:id=>start(id),stop:async()=>{const J=ST.J;if(J&&J.ph!=='done'&&J.ph!=='battle'&&J.ph!=='alert'&&!(B&&B.mode==='warp')&&(G.SSRET?await G.SSRET.ask('warp',J.tm):true)&&ST.J===J&&!['done','battle','alert'].includes(J.ph)&&!(B&&B.mode==='warp')&&(!G.SSRET||G.SSRET.apply('warp',J.tm))){ST.bot=0;endJob('ถอนตัวกลางคัน · พักฟื้น 10 นาที',0)}},retreatBattle:()=>{if(!ST.J||ST.J.ph!=='battle')return false;ST.bot=0;ST.hold=0;try{WP.ph='idle'}catch(e){}endJob('ถอนตัวจากการต่อสู้ · พักฟื้นตาม HP',0);return true},again:()=>{const id=ST.J&&ST.J.id;ST.J=null;if(id){ST.sel=id;start(id)}},
+Object.assign(ST,{open,close,go:id=>start(id),repeatStart,repeatLeft,
+ holdField(v){ST.hold=v?1:0;if(v){if(ST.raf)cancelAnimationFrame(ST.raf);ST.raf=0}else if(ST.on&&!ST.raf){ST.last=performance.now();ST.raf=requestAnimationFrame(loop)}},
+ retryFight(){const J=ST.J;if(!ST.on||J?.ph!=='wait_bt'||otherBusy())return;const boss=!!J.pendBoss,dt=Math.max(0,performance.now()-(J.bt0||performance.now()));J.pause=(J.pause||0)+dt;if(J.tick)J.tick+=dt;if(J.amb)J.amb+=dt;if(J.talk)J.talk+=dt;J.pendBoss=0;J.ph=boss?'appr':'work';ambush(boss)},
+stop:async()=>{const J=ST.J;if(J&&J.ph!=='done'&&J.ph!=='battle'&&J.ph!=='alert'&&J.ph!=='wait_bt_go'&&!(B&&B.mode==='warp')&&(G.SSRET?await G.SSRET.ask('warp',J.tm):true)&&ST.J===J&&!['done','battle','alert'].includes(J.ph)&&!(B&&B.mode==='warp')&&(!G.SSRET||G.SSRET.apply('warp',J.tm))){ST.bot=0;repeatOff();endJob(tr('midExit'),0)}},retreatBattle:()=>{if(!ST.J||ST.J.ph!=='battle')return false;ST.bot=0;ST.hold=0;try{WP.ph='idle'}catch(e){}endJob(tr('battleExit'),0);return true},again:()=>{if(isActive()||!ST.on)return;const id=ST.J&&ST.J.id;if(id&&!repeatLeft(id))return toast(tr('repeatEmpty'));ST.J=null;if(id){ST.sel=id;start(id)}},
  minimize,restore,reset,isActive,busyIds,isBusy,jobInfo,renderMini,clearCloseArm,skipCloseLoad,syncCloseBtn,
- team:()=>{if(isActive())return toast('ทีมกำลังทำงานอยู่ · รอให้เสร็จหรือถอนตัวก่อนจึงเปลี่ยนทีมวาร์ปได้');openSheet(shead('🌀 ทีมฟาร์มวาร์ป (3 คน)')+teamCard('w')+`<button class="btn" style="width:100%;margin-top:8px" onclick="closeSheet();W3.sync()">เสร็จ</button>`)},sync:()=>{if(!ST.J||ST.J.ph==='done'){ST.T=[];syncTeam()}hud();panel()},
- zoom:d=>{ST.z=cl(ST.z*(d>0?1.3:1/1.3),.32,2.6);clampCam()},home:()=>{ST.follow=1},go2:b=>{ST.follow=0;const[y0,y1]=WD.bands[b];ST.cy=(y0+y1)/2;ST.cx=WW/2;ST.z=.45;clampCam()},NODES,data:WD,
+ team:()=>{if(isActive())return toast(tr('teamLock'));openSheet(shead(tr('team')+' (3)')+teamCard('w')+`<button class="btn" style="width:100%;margin-top:8px" onclick="closeSheet();W3.sync()">เสร็จ</button>`)},sync:()=>{if(!ST.J||ST.J.ph==='done'){syncTeam()}hud();panel()},
  pmin:v=>{ST.pm=v?1:0;try{S.w3min=ST.pm}catch(e){}panel()},anx:()=>{ST.ax=!ST.ax;panel()},
- focus:id=>{const n=NBY[id];if(!n)return;ST.follow=0;ST.sel=id;ST.arm='';ST.cx=n.p[0];ST.cy=n.p[1];ST.z=Math.max(ST.z,.9);clampCam();panel()},anoms,anOf,
  // 1.75.0 รายชื่อมอนสเตอร์ในมิติพิเศษ (ให้สมุดสะสม): [ชื่อ, รูปร่าง, สี, ชั้นเทียบ, ชนิด]
  cat:()=>{const o=[];for(const n of NODES){const l=L(n.id);if(!l)continue;const f=floorOf(n),sp=speciesOf(n);for(const x of sp)o.push([x[0],x[1],x[2],f,'n']);if(n.act==='boss'){const bs=l.boss||[`เจ้าแห่ง${l.n}`,sp[1%sp.length][1],l.col||sp[0][2]];o.push([bs[0],bs[1],bs[2],f,'boss'])}}return o}});
 // ปิดหน้าเก่า: ประตูวาร์ปเปิดหน้าใหม่แทน

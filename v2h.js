@@ -2468,7 +2468,7 @@ function gwStats8(cv){const s=GWFRAME8.get(cv);return s?{native:s.nativeN,reused
 function figure(h,o,now){
  const st=GWFRAME8.get(o.__cv);
  if(!st||o.__cv?.id!=='gw-canvas'){
-  if(o.__cv?.id==='dgcv'&&G.DG?._R()&&!G.DG._R().fb){const old=_towerCropScope;_towerCropScope=true;try{return figureNative(h,o,now)}finally{_towerCropScope=old}}
+  if(o.__cv?.id==='dgcv'&&G.DG?._R()&&(!G.DG._R().fb||G.DG._R().fb.inlineWarp)){const old=_towerCropScope;_towerCropScope=true;try{return figureNative(h,o,now)}finally{_towerCropScope=old}}
   return figureNative(h,o,now)
  }
  const old=st.frames.get(h);if(old)old.lastSeen=now;

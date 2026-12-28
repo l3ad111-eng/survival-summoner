@@ -1,0 +1,84 @@
+#w3{position:fixed;inset:0;z-index:21;touch-action:none;user-select:none;background:#090815;color:#efe8d6;font:14px/1.45 var(--fb,Kanit),sans-serif;--accent:#8ae4c6;--edge:#635040;--panel:linear-gradient(125deg,#241e2afa,#110f1afa);--safe:max(6px,env(safe-area-inset-top))}
+#w3[hidden],#wrGate[hidden]{display:none!important}
+#w3[data-zone=outer]{--accent:#ffa383}
+#w3[data-zone=prime]{--accent:#ffe696}
+#w3 *{box-sizing:border-box}
+#w3c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#w3 button,#w3 summary{cursor:pointer;touch-action:manipulation;min-height:44px;min-width:44px;font:600 14px/1.32 Kanit,sans-serif;color:#ffeac2}
+#w3 button{border:1px solid var(--edge);background:linear-gradient(#342938,#201925);border-radius:6px;padding:6px 10px;box-shadow:inset 0 0 0 2px #14111d;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#w3 button:active,#w3 button[aria-pressed=true]{background:#634435;border-color:#ffd384}
+#w3 button:disabled{opacity:.55;cursor:default}
+#w3 button:focus-visible,#w3 summary:focus-visible,#wrMap:focus-visible{outline:3px solid var(--accent)}
+#w3 svg{width:16px;height:16px;flex:none;color:var(--accent);shape-rendering:crispEdges}
+#w3 b,#w3 strong,#w3 h2{font-weight:700;color:#ffe6a8}
+#w3 header,#w3 .title,#w3 .actions{display:flex;align-items:center;gap:5px;justify-content:space-between}
+#w3 header b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+#w3 header button{flex-shrink:0}
+#wrGate,#w3p{touch-action:pan-y;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#wrGate{position:absolute;inset:0;background:radial-gradient(ellipse at top,#38283b,transparent 64%),#0f0c15;padding:var(--safe) 12px max(20px,env(safe-area-inset-bottom))}
+#wrGate>div{max-width:550px;margin:auto}
+#wrGate header{padding:8px 0;border-bottom:1px solid #b38d5b77}
+#wrGate h2{margin:22px 0 16px;text-align:center;letter-spacing:.04em;font-size:24px}
+#wrGate h2:before,#wrGate h2:after{content:"";display:inline-block;vertical-align:middle;width:10px;height:10px;margin:0 18px;background:#d49459;transform:rotate(45deg);box-shadow:0 0 12px #efb272}
+#w3 .realm{position:relative;isolation:isolate;margin:0 0 12px;display:flex;align-items:start;flex-direction:column;gap:5px;padding:18px 16px;width:100%;min-height:clamp(130px,21vh,185px);border-color:#a08459;background:#15111a;overflow:hidden;text-shadow:0 2px 4px #000;box-shadow:0 7px 12px #06040b66}
+#w3 .realm:before,#w3 .realm:after{position:absolute;inset:3px;content:"";z-index:-1;background:var(--scene) 60% center/cover;image-rendering:pixelated}
+#w3 .realm:after{background:linear-gradient(90deg,#090710f7,#100d21b5 43%,transparent 85%),linear-gradient(transparent 54%,#0c0921cc)}
+#w3 .realm:nth-of-type(2){--accent:#ff956e}
+#w3 .realm:nth-of-type(3){--accent:#ffe7a1}
+#w3 .realm strong{font-size:22px;color:var(--accent)}
+#w3 .realm span{color:#fff;font-size:14px}
+#w3 small{font-size:12px;color:#d8c1a2}
+#w3 .realm small{margin-top:10px;color:#ffe4b9}
+#w3 .realm svg{vertical-align:middle}
+#wrTop{position:absolute;top:0;left:0;right:0;background:linear-gradient(#0d0a18,#110e18ec 74%,transparent);padding:var(--safe) 8px 14px;pointer-events:none}
+#wrTop header{max-width:720px;margin:auto;pointer-events:auto}
+#w3s{max-width:720px;margin:4px auto 0;display:flex;justify-content:space-evenly;gap:4px}
+#w3s span{background:#120e1ee0;border:1px solid #b2987044;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:33%;font-size:12px;color:#fff}
+#wrMap,#wrTools aside{position:absolute;top:calc(86px + var(--safe));right:8px}
+#wrMap{left:8px;width:94px;height:70px;border:2px solid #be975f;outline:2px solid #181320;cursor:pointer}
+#wrTools aside{display:grid;gap:5px}
+#wrTools aside button,#w3 #w3x{font-size:21px}
+#w3p{position:absolute;bottom:max(6px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 12px));border:1px solid var(--edge);border-radius:8px;background:var(--panel);max-height:40%;box-shadow:0 4px 18px #06041299}
+#w3p header{position:sticky;top:0;z-index:1;background:#171320;padding:5px;border-bottom:1px solid #695540}
+#w3p article{padding:12px}
+#w3p strong{font-size:17px;color:var(--accent)}
+#w3 p{margin:6px 0;line-height:1.55;color:#d4c5cc}
+#w3p .stats,#w3p .places{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#w3p .places button{text-align:left;justify-content:start;font-size:13px}
+#w3p .stats div{background:#0e0d18;color:#beb1cb;padding:6px 9px;border-left:2px solid var(--accent)}
+#w3p .stats b{display:block}
+#w3p .low{color:#ff9c98}
+#w3p .go{width:100%;margin:8px 0;background:linear-gradient(#8b3946,#55192c);border-color:#eaae65}
+#w3p summary{padding:12px 0;color:var(--accent)}
+#w3p .loot{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#w3p .loot span{background:#100c19;padding:5px}
+#w3p .anomaly{padding-left:9px;border-left:2px solid #b28aed;color:#d6baff}
+#w3p progress{display:block;width:100%;height:10px;accent-color:var(--accent)}
+#w3mini .w3m-x{min-width:44px;min-height:44px}
+@media(max-width:360px){#w3 button{padding-inline:6px}#w3 header b{font-size:14px}#w3p .places{grid-template-columns:1fr}}
+@media(orientation:landscape) and (max-height:580px){#w3p{left:auto;right:6px;transform:none;width:36%;max-height:calc(100% - 99px - var(--safe))}#wrTools aside{left:8px;right:auto;top:auto;bottom:6px;display:flex}#w3p .places{grid-template-columns:1fr}#w3p header{flex-wrap:wrap}#w3p header button{padding-inline:5px;font-size:12px}}
+@media(min-width:960px){#wrGate>div{max-width:1120px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}#wrGate :is(header,h2,p){grid-column:1/-1}#w3 .realm{min-height:230px}#wrGate p{text-align:center}#wrMap{width:180px;height:133px}}
+#w3.wrCombat :is(#wrTop,#wrTools,#w3p){display:none!important}
+#w3.wrCombat{background:#0b0710}
+#w3.wrCombat #w3c{opacity:.5}
+body:has(#w3.wrCombat) #wEsc{min-height:44px!important}
+#wrGate p{font-size:14px}
+@media(prefers-reduced-motion:no-preference){#wrGate .realm{transition:filter .15s,transform .15s}#wrGate .realm:hover{filter:brightness(1.15);transform:translateY(-2px)}}
+body:has(#w3.wrCombat) #bt{border-color:#ba9063;background:linear-gradient(155deg,#251a2a,#0a0a14)}
+body:has(#w3.wrCombat) #bth{display:flex;flex-wrap:wrap;gap:4px}
+body:has(#w3.wrCombat) #bth>span{flex-wrap:wrap}
+body:has(#w3.wrCombat) #bt button,body:has(#w3:not([hidden])) #fsh button{min-height:44px!important;min-width:44px!important}
+#w3mini button.w3m-x{width:44px!important;height:44px!important}
+@media(orientation:portrait){#w3p:has(.places){max-height:30%}}
+/* Native field combat stays at the same warp location; live map and combat HUD share the realm palette. */
+#dgov.warp-field-live{--wr-accent:#8ae4c6;background:#0b1018}
+#dgov.warp-field-live[data-zone=outer]{--wr-accent:#ffa383;background:#160d12}
+#dgov.warp-field-live[data-zone=prime]{--wr-accent:#e9d1ff;background:#120d20}
+#dgov.warp-field-live .tb{padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid var(--wr-accent);background:linear-gradient(#252032,#100d17)}
+#dgov.warp-field-live .tt b{color:var(--wr-accent)}
+#dgov.warp-field-live .pb{min-height:44px;min-width:44px;touch-action:manipulation}
+#dgov.warp-field-live #dgbar{border-top:1px solid var(--wr-accent)}
+#dgov.warp-field-live #dglog{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+#w3 .repeat-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0;border-top:1px solid #65513f77;padding-top:6px}
+#w3 .repeat{color:#bff6e7;border-color:#66a88e;background:linear-gradient(#16423b,#15312e)}
+#w3 .repeat-row small{font-size:12px;color:#d5c7aa}
