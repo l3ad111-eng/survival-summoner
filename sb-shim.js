@@ -168,9 +168,10 @@
         return function(){alive=false;clearTimeout(t);clearTimeout(tE);un()}}};
     return q}
   // ---------- ทรานแซกชัน / batch ----------
-  async function runTransaction(fn){var last=null;
-    for(var k=0;k<6;k++){var reads={},ops=[];
+  async function runTransaction(fn,opts){var last=null,lim=opts&&opts.maxAttempts===1?1:6;
+    for(var k=0;k<lim;k++){var reads={},ops=[];
       var tx={get:async function(ref){var s=await ref.get();reads[ref.path]=s._v;return s},
+        expect:function(ref,s){if(!ref||!s||!s.exists||s.ref?.path!==ref.path||!Number.isSafeInteger(Number(s._v))||Number(s._v)<1)throw Error('invalid-snapshot');reads[ref.path]=Number(s._v);return s},
         set:function(ref,d,o){ops.push({t:'set',p:ref.path,d:clean(d),m:!!(o&&o.merge)});return tx},
         update:function(ref,d){ops.push({t:'update',p:ref.path,d:clean(d)});return tx},
         delete:function(ref){ops.push({t:'delete',p:ref.path});return tx}};
