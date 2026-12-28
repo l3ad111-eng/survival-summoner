@@ -95,7 +95,7 @@ function buildTurn8(ch,v,left){
   S=Object.assign({},BV.sp);
   if(S.hp)S.hp={B:S.hp.B,M:S.hp.M,F:S.hp.F.map(sg=>sg.sp?{...sg}:sg)};
   if(S.acc)S.acc=S.acc.map(a=>Object.assign({},a));
-  V={view:v,sp:S,S:makeSkeleton(BV.pv,BV.an),hand:BV.hand,pv:BV.pv,an:BV.an,mir:{}};
+  V={view:v,sp:S,S:makeSkeleton(BV.pv,BV.an),hand:BV.hand,pv:BV.pv,an:BV.an,mir:{},normalBare:BV.normalBare};
  }
  if(diag8(v)){
   const rear=rear8(v);
@@ -561,7 +561,7 @@ function whipStep(S,root,dir,dt){const L=LASH(),n=L.n,seg=L.seg;let W=S.whip;if(
  const at=j=>H[Math.max(0,H.length-1-j)];W.p=[root.slice()];let x=root[0],y=root[1];
  for(let i=1;i<=n;i++){const a=at(i),w=Math.abs(at(i)-at(i+1))/dt,dr=(.2+.6*i/n)*Math.max(0,1-w/7);let d=Math.PI/2-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
   const q=a+d*dr;x+=Math.cos(q)*seg;y=Math.min(151,y+Math.sin(q)*seg);W.p.push([x,y])}}
-function whipDraw(g,S){const W=S.whip,L=LASH();if(!W)return;const n=W.p.length-1,st=L.style||'leather';
+function whipDraw(g,S){const W=S.whip,L=LASH();if(!W)return;if(normalLash(g,WP[AN?.w]?._normalLash,W.p))return;const n=W.p.length-1,st=L.style||'leather';
  for(let i=0;i<n;i++)lineP(g,W.p[i],W.p[i+1],L.col2,(i<n*.4||(st==='serpent'&&i<n*.7))?2:1);
  for(let i=0;i<n;i++)lineP(g,W.p[i],W.p[i+1],st==='chain'&&i%2?L.col2:L.col,1);
  if(st==='thorn')for(let i=2;i<n;i+=2){const a=W.p[i],b=W.p[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;pxl(g,a[0]-dy/l*1.4,a[1]+dx/l*1.4,L.acc||'#c8d8a0')}
@@ -1900,7 +1900,25 @@ function buildView(sp,v,pal){const RG=DATA.rig[sp.sx+'_'+sp.bd][v],B=DATA.body[s
  if(sp.art)try{heroArt(S,sp,v,RG,bp,fp,mkSp)}catch(error){if(!heroArt.warned){heroArt.warned=true;console.warn("Hero artwork fallback",error)}return buildView({...sp,art:0},v,pal)}
  try{S.acc=buildAcc(S,{an:RG.an},v,sp)}catch(e){S.acc=[]}
  for(const s of['L','R']){const ll=S['leg_lower_'+s];if(!ll)continue;const ay=RG.pv['ankle_'+s][1];S['shin_'+s]=cut(ll,0,ay+(S.bootOverlap?1.5:-.5));S['foot_'+s]=cut(ll,ay-(S.bootOverlap?1.5:.5),400)}
- return{view:v,sp:S,S:makeSkeleton(RG.pv,RG.an),hand:RG.hand,pv:RG.pv,an:RG.an,mir:{}}}
+ // Fit4 obtains private unarmoured skin on demand from the same native atlas
+ // and race/mark palette. Never change the original armour/sprite cache.
+ let bare=null;
+ const normalBare=()=>{
+  if(bare)return bare;
+  const out={torso:ov(bp('torso'),fp('torso'))};
+  if(!out.torso)return null;
+  for(const n of ['L','R']){
+   for(const pre of ['arm_upper_','arm_lower_','leg_upper_']){
+    const k=pre+n;out[k]=ov(bp(k),fp(k));if(!out[k])return null;
+   }
+   const ll=ov(bp('leg_lower_'+n),fp('leg_lower_'+n));if(!ll)return null;
+   const ay=RG.pv['ankle_'+n][1];
+   out['shin_'+n]=cut(ll,0,ay+1.5);out['foot_'+n]=cut(ll,ay-1.5,400);
+   if(!out['shin_'+n]||!out['foot_'+n])return null;
+  }
+  return bare=out;
+ };
+ return{view:v,sp:S,S:makeSkeleton(RG.pv,RG.an),hand:RG.hand,pv:RG.pv,an:RG.an,mir:{},normalBare}}
 const CH=new Map(),_CH_FAST=new WeakMap();
 function _hSig(h){if(h._npc)return'N|'+h.id+'|'+(h.wp||'')+'|'+(h._npc.col||'')+'|'+(h._npc.hood?1:0);const L=h.look||{},e=h.eqp;return h.id+'|'+(h.r|0)+'|'+(h.wp||'')+'|'+(h.wgl??-1)+'|'+(h.wv|0)+'|'+(e?(e.w||'')+'|'+(e.a||'')+'|'+(e.hd||''):'')+'|'+(L.hv||'')+'|'+(L.sx||'')+'|'+(L.rcs??'')+'|'+(L.hs||'')+'|'+(L.rhx||'')+'|'+(L.sk||'')+'|'+(L.hc||'')+'|'+(L.ec||'')+'|'+(L.ec2||'')+'|'+(L.ey||'')+'|'+(L.mo||'')+'|'+(L.ac||'')+'|'+(L.mk||'')+'|'+(L.race||'')+'|'+(L.rk||'')+'|'+(L.rc1||'')+'|'+(L.rc2||'')+'|'+(L.bd||'')+'|'+(L.fh||'')+'|'+(L.ot||'')+'|'+(L.ar||'')+'|'+(L.kid?1:0)+'|'+(L.dgn||'')+'|'+(L.nid||'')+'|'+(h.kid||h.child||L.child||h.isChild||L.isChild?1:0)+'|'+(h.age??L.age??'')}
 function charOf(h){const sig=_hSig(h),fc=_CH_FAST.get(h);if(fc&&fc.sig===sig){const c0=CH.get(fc.key);if(c0){if(CH.size>=_CH_MAX-4){CH.delete(fc.key);CH.set(fc.key,c0)}return c0}}
@@ -1941,7 +1959,7 @@ function drawShin(g,V,O,s){const L=O.leg[s];if(!L)return;const n=L.bn,pv=V.pv;dr
   if(O.k.plank||O.k.folded){drawAt(g,f,O.k.plank?53:s==='A'?73:-73,a,L.an[0],L.an[1]);return}
   g.drawImage(f.c,Math.round(f.x+L.an[0]-a[0]),Math.round(f.y+L.an[1]-a[1]))}}
 function drawThigh(g,V,O,s){const L=O.leg[s];if(!L)return;const n=L.bn,pv=V.pv;drawLimb(g,V,'leg_upper_'+n,pv['hip_'+n],pv['knee_'+n],L.hip,L.kn)}
-const BONE2=Object.assign({},BONE_OF,{capef:'chest',skirt:'body',skirtb:'body',tail:'body',wings:'chest',ears:'head',horns:'head',mouth:'head',eyes_n:'head',eyes_z:'head',eyes_hp:'head',eyes_st:'head',eyes_o:'head',mouth_n:'head',mouth_hp:'head',mouth_o:'head',facial:'head',mane:'head'});
+const BONE2=Object.assign({},BONE_OF,{_normalHipCover:'body',_normalWaist:'body',_normalBackBody:'body',_normalBackChest:'chest',_normalStrap:'chest',_normalHatRear:'head',capef:'chest',skirt:'body',skirtb:'body',tail:'body',wings:'chest',ears:'head',horns:'head',mouth:'head',eyes_n:'head',eyes_z:'head',eyes_hp:'head',eyes_st:'head',eyes_o:'head',mouth_n:'head',mouth_hp:'head',mouth_o:'head',facial:'head',mane:'head'});
 function drawB(g,V,list,off){const B=V.S.bones;for(const n of list){const sp=V.sp[n];if(!sp)continue;const b=B[BONE2[n]];if(!b)continue;const o=off&&off[n]||[0,0];
  if(G.SSRender?.fast&&!Math.round(b.wa)){
  g.drawImage(sp.c,Math.round(b.wx+o[0])+Math.round(sp.x-b.rx),Math.round(b.wy+o[1])+Math.round(sp.y-b.ry));continue}
@@ -2033,16 +2051,52 @@ function circ(g,x,y,r,c){const n=Math.max(8,Math.round(r*6));for(let i=0;i<n;i++
 function flash(g,x,y,big){const C=['#fff8d0','#ffd84a','#ff8a2a'];pxl(g,x,y,C[0]);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])pxl(g,x+dx,y+dy,C[1]);for(const[dx,dy]of[[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,-2],[2,-2],[-2,2]])pxl(g,x+dx,y+dy,C[2]);if(big)for(const[dx,dy]of[[3,0],[-3,0],[0,3],[0,-3]])pxl(g,x+dx,y+dy,C[1])}
 let AN=null,RT=0;
 function LASH(){const w=AN&&WP[AN.w];return(w&&w.lash)||{n:10,seg:2.4,col:'#7a5434',col2:'#3a2414',style:'leather',tipshape:'cracker'}}
+// Fit4 arrow is a separate sprite. Its two authored points are mapped to
+// the native animated nock and tip; this does not change the projectile pose.
+function normalArrow(g,x,nock,tip){
+ const {sp,points}=x||{},p=points?.nock,q=points?.tip;if(!sp||!p||!q)return false;
+ const lens=Math.hypot(q[0]-p[0],q[1]-p[1]),dx=tip[0]-nock[0],dy=tip[1]-nock[1];if(lens<=0)return false;
+ g.save();g.translate(Math.round(nock[0]),Math.round(nock[1]));g.rotate(Math.atan2(dy,dx)-Math.atan2(q[1]-p[1],q[0]-p[0]));g.scale(Math.max(.05,Math.hypot(dx,dy)/lens),1);
+ g.imageSmoothingEnabled=false;g.drawImage(sp.c,Math.round(sp.x-p[0]),Math.round(sp.y-p[1]));g.restore();return true;
+}
+// Warp the authored vertical lash along the original native whip chain. The
+// chain still uses its original joints, physics, trajectory and damage logic.
+function normalLash(g,x,chain){
+ const {sp,points}=x||{},p=points?.lash_root,q=points?.tip,n=chain.length-1;if(!sp||!p||!q||n<1)return false;
+ const len=q[1]-p[1];if(!len)return false;
+ for(let y=sp.h-1;y>=0;y--){
+  const raw=(sp.y+y+.5-p[1])/len*n,u=Math.max(0,Math.min(n,raw)),j=Math.min(n-1,Math.floor(u)),t=raw-j,a=chain[j],b=chain[j+1];
+  const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(!d)continue;
+  g.save();g.translate(a[0]+dx*t,a[1]+dy*t);g.rotate(Math.atan2(dy,dx)+Math.PI/2);g.imageSmoothingEnabled=false;
+  g.drawImage(sp.c,0,y,sp.w,1,sp.x-p[0],-.5,sp.w,Math.max(1,d*n/Math.abs(len)+.65));g.restore();
+ }
+ return true;
+}
+function normalShoulderBridge(g,V,O,hide){
+ const x=V.sp._normalBridge;if(!x||hide('upper'))return;
+ for(const [bone,root,arm,radius] of x.entries){
+  if(hide(arm==='A'?'armA':'armB')||O.arm[arm]?.cut||!O.arm[arm]?.anc||!V.S.bones[bone])continue;
+  const p=boneXf(V.S.bones[bone])(root),q=O.arm[arm].anc,dx=q[0]-p[0],dy=q[1]-p[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)));
+  const colors=x.covered[arm]?x.lining:x.skin,C=colors.map(a=>'rgb('+a.join(',')+')');
+  for(let i=0;i<=n;i++){
+   const cx=Math.round(p[0]+dx*i/n),cy=Math.round(p[1]+dy*i/n);
+   for(let yy=-radius;yy<=radius;yy++){
+    const w=Math.round(Math.sqrt(Math.max(0,radius**2-yy**2)));
+    g.fillStyle=C[Math.abs(yy)===radius?1:yy<0?3:2];g.fillRect(cx-w,cy+yy,2*w+1,1);
+   }
+  }
+ }
+}
 function drawBow(g,ch,view,O,S){const W=WP[AN.w];if(!W||!W.spT)return;const bw=O.bow,B=O.arm.B,h=B.hd,bend=bw.draw*.22,F=bw.F;
  const dT=V3.nrm(V3.sub(bw.U,V3.mul(F,bend))),dB=V3.nrm(V3.add(bw.U,V3.mul(F,bend)));wSprite(view,W,W.spT,null,h,dT,F,S.mir,'bow');wSprite(view,W,W.spB,null,h,dB,F,S.mir,'bow');
  const P=p3=>{const d=PV(view,V3.sub(p3,bw.grip3));return[h[0]+d[0],h[1]+d[1]]};const top=P(V3.add(V3.add(bw.grip3,V3.mul(dT,24)),V3.mul(F,-1.8))),bot=P(V3.add(V3.sub(bw.grip3,V3.mul(dB,24)),V3.mul(F,-1.8))),nk=P(bw.nock3);
- if(bw.arrow>.5){const tip=P(V3.add(bw.nock3,V3.mul(F,26)));lineP(g,nk,tip,'#d8cfb4',1);pxl(g,tip[0],tip[1],'#dfe6ee')}lineP(g,top,nk,'#efe6cc',1);lineP(g,nk,bot,'#efe6cc',1);fing(g,ch,h)}
+ if(bw.arrow>.5){const tip=P(V3.add(bw.nock3,V3.mul(F,26)));if(!normalArrow(g,W._normalArrow,nk,tip)){lineP(g,nk,tip,'#d8cfb4',1);pxl(g,tip[0],tip[1],'#dfe6ee')}}lineP(g,top,nk,'#efe6cc',1);lineP(g,nk,bot,'#efe6cc',1);fing(g,ch,h)}
 // ตัวละครทั้งตัว (ลำดับความลึกเหมือนหน้าทดสอบ) · cut = ชิ้นที่ขาดออก (ไม่วาดติดตัว)
 function renderFig(g,ch,view,O,an,S,face,vis,fas){
  if(!fas||!G.SSFashionRender)return renderFigBase(g,ch,view,O,an,S,face,vis);
  const V=ch.v[view]||_baseView(ch,view),old=V.sp,restore=[];
  try{
-  const sp=G.SSFashionRender.outfit(fas,V);if(sp)V.sp={...old,...sp};
+  const sp=G.SSFashionRender.outfit(fas,V,ch);if(sp)V.sp={...old,...sp};
   const family=ch.w&&WP[ch.w]?.it?.anim;
   const seen=new Set();for(const W of [O.W,O.W2,WP[an.w],WP[an.w2],WP[an.book],WP[an.bookOpen],WP[an.shield]]){
    if(!W||seen.has(W))continue;seen.add(W);
@@ -2061,6 +2115,14 @@ function renderFigBase(g,ch,view,O,an,S,face,vis){g_=g;AN=an;const V=ch.v[view]|
   g.translate(x,cy);g.rotate(a);g.beginPath();g.rect(-SCW,y-hb.ry,2*SCW,2*SCH);g.clip();g.rotate(-a);g.translate(-x,-cy)
  };
  const hclip=f=>{if(cw==null)return f();g.save();crownClip(clipY);f();g.restore()};
+ // Clip scalp coverage exclusively while drawing native hair. A rotated head
+ // moves the mask with the same bone, never destination-out the skin or face.
+ const normalHairClip=f=>{
+  const m=V.sp._normalHairMask;if(!m?.length)return f();
+  g.save();const tf=g.getTransform();g.translate(Math.round(hb.wx),Math.round(hb.wy));if(hb.wa)g.rotate(Math.round(hb.wa)*D2R);
+  g.beginPath();g.rect(-SCW*2,-SCH*2,SCW*4,SCH*4);for(const [x,y,w,h] of m)g.rect(x-hb.rx,y-hb.ry,w,h);g.clip('evenodd');g.setTransform(tf);try{return f()}finally{g.restore()}
+ };
+
  const accD=()=>{for(const a of AC){
 if(G.SSRender?.fast&&!Math.round(hb.wa)){
  g.drawImage(a.c,Math.round(hb.wx)+Math.round(a.x-hb.rx),Math.round(hb.wy)+Math.round(a.y-hb.ry));continue}g.save();g.translate(Math.round(hb.wx),Math.round(hb.wy));if(hb.wa)g.rotate(Math.round(hb.wa)*D2R);g.drawImage(a.c,Math.round(a.x-hb.rx),Math.round(a.y-hb.ry));g.restore()}};
@@ -2071,7 +2133,7 @@ if(G.SSRender?.fast&&!Math.round(hb.wa)){
  const rearHero=pop&&rear8(view),oblique=rearHero&&view==='br';
  const beginHead=()=>{if(pop)g.save()};
  const endHead=()=>{if(pop)g.restore()};
- const head=()=>{if(hide('head'))return;drawB(g,V,['front']);beginHead();if(!rear8(view))drawB(g,V,['mane']);hclip(()=>hairDraw(g,V,S,'M'));drawB(g,V,['head',...eyes]);hclip(()=>{drawB(g,V,['hair_mid','hair_front'],ho);hairDraw(g,V,S,'F')});if(rear8(view))drawB(g,V,['mane']);drawB(g,V,['ears','horns'],ho);accD();endHead()};
+ const head=()=>{if(hide('head'))return;drawB(g,V,['front']);beginHead();if(!rear8(view))drawB(g,V,['mane']);hclip(()=>normalHairClip(()=>hairDraw(g,V,S,'M')));drawB(g,V,['head',...eyes]);hclip(()=>normalHairClip(()=>{drawB(g,V,['hair_mid','hair_front'],ho);hairDraw(g,V,S,'F')}));if(rear8(view))drawB(g,V,['mane']);drawB(g,V,['ears','horns'],ho);accD();endHead()};
  const tail=()=>{const q=V.sp.tail,p=q&&q.artPivot;
   if(!p)return drawB(g,V,['tail']);
   const xy=boneXf(V.S.bones.body)(p);g.save();g.translate(Math.round(xy[0]),Math.round(xy[1]));
@@ -2093,7 +2155,8 @@ if(G.SSRender?.fast&&!Math.round(hb.wa)){
   const bp=an.bow&&O.bow?O.bow.grip3:an.book&&O.book3?O.book3:O.d3b?V3.add(O.arm.B.hand3,V3.mul(O.d3b,8)):O.arm.B.hand3;behB=(an.bow||an.book||an.shield||O.W2)?depth(view,V3.sub(bp,O.chest3))<-3:false}
  const bFront=view==='side'&&(an.bow||an.shield||an.book||O.W2)&&(((an.book&&O.book3)?O.book3[0]:O.arm.B.hand3[0])-O.chest3[0])>3;
  if(S.fx&&(k.circle||0)>.02)magicCircle(g,view,O,k.circle,RT);if(S.fx&&rear8(view))fxDraw(g,S,O,view,1);
- if(!rear8(view)){if(!hide('upper'))drawB(g,V,['wings','back']);if(!hide('torso'))tail()}if(!rear8(view)&&!hide('upper')){if(V.sp.cape)drawCape(g,V.sp.cape,!k.plank&&S&&S.cl&&S.cl.cape,V.S.bones);else sway(g,V,'capeb','chest',S)}if(!hide('torso')){if(V.sp.skp)drawSkirt(g,V.sp.skp,!k.plank&&S&&S.cl&&S.cl.sk,V.S.bones,'back');sway(g,V,'skirtb','body',S)}if(!hide('head')){beginHead();const hb0=V.S.bones.head,AC0=V.sp.acc||[],cy0=AC0.reduce((m,a)=>a.clip!=null?Math.max(m,a.clip):m,-1e9);if(cy0>-1e9){g.save();crownClip(cy0)}drawB(g,V,['hair_back']);hairDraw(g,V,S,'B');if(cy0>-1e9)g.restore();endHead()}
+ if(!rear8(view)){if(!hide('upper'))drawB(g,V,['wings','back','_normalBackChest','_normalBackBody']);if(!hide('torso'))tail()}if(!rear8(view)&&!hide('upper')){if(V.sp.cape)drawCape(g,V.sp.cape,!k.plank&&S&&S.cl&&S.cl.cape,V.S.bones);else sway(g,V,'capeb','chest',S)}if(!hide('torso')){if(V.sp.skp)drawSkirt(g,V.sp.skp,!k.plank&&S&&S.cl&&S.cl.sk,V.S.bones,'back');sway(g,V,'skirtb','body',S)}if(!hide('head')){drawB(g,V,['_normalHatRear']);beginHead();const hb0=V.S.bones.head,AC0=V.sp.acc||[],cy0=AC0.reduce((m,a)=>a.clip!=null?Math.max(m,a.clip):m,-1e9);if(cy0>-1e9){g.save();crownClip(cy0)}normalHairClip(()=>{drawB(g,V,['hair_back']);hairDraw(g,V,S,'B')});if(cy0>-1e9)g.restore();endHead()}
+ normalShoulderBridge(g,V,O,hide);
  const behind=rear8(view)&&an.relaxed&&!rearHero;
  if(rearHero){
   // Far arm, plus both arms in straight back view. Equipment follows the grip.
@@ -2107,15 +2170,16 @@ if(G.SSRender?.fast&&!Math.round(hb.wa)){
   const near=diag8(view)?'B':O.leg.A.an[1]>O.leg.B.an[1]?'A':'B',far=near==='A'?'B':'A';
   shin(far);if(!hide('torso'))drawB(g,V,['torso_lower']);thigh(far);shin(near);thigh(near)
  }else{shin('A');shin('B');if(!hide('torso'))drawB(g,V,['torso_lower']);thigh('A');thigh('B')}
+ if(!hide('torso'))drawB(g,V,['_normalHipCover','_normalWaist']);
  if(!hide('torso')){if(V.sp.skp)drawSkirt(g,V.sp.skp,!k.plank&&S&&S.cl&&S.cl.sk,V.S.bones,'front');sway(g,V,'skirt','body',S)}if(k.folded){if(!hide('legB'))drawShin(g,V,O,'B');if(!hide('legA'))drawShin(g,V,O,'A')}
- if(!hide('upper'))drawB(g,V,['torso_upper']);
+ if(!hide('upper'))drawB(g,V,['torso_upper','_normalStrap']);
  // The near arm is on the visible side of the rib cage, under the cape and hair.
  if(oblique){arm('B');if(!behB)itemB()}
  if(!hide('upper')){if(rear8(view)){
   if(rearHero){g.save();g.translate(oblique?51:56,70);g.transform(oblique?.76:.88,0,oblique?-.07:0,1,0,0);g.translate(-56,-70)}
   if(V.sp.cape)drawCape(g,V.sp.cape,S&&S.cl&&S.cl.cape,V.S.bones);else sway(g,V,'capeo','chest',S);
   if(rearHero)g.restore()
- }drawB(g,V,['capef']);if(rear8(view))drawB(g,V,['back','wings']);drawB(g,V,['neck'])}if(rear8(view)&&!hide('torso'))tail();
+ }drawB(g,V,['capef']);if(rear8(view))drawB(g,V,['back','wings','_normalBackChest','_normalBackBody']);drawB(g,V,['neck'])}if(rear8(view)&&!hide('torso'))tail();
  if(view==='side'){head();if(bFront)itemB();arm('A');itemA()}
  else if(rearHero)head();
  else{const ord=['A','B'].sort((x,y)=>depth(view,O.arm[x].hand3)-depth(view,O.arm[y].hand3)),bh=s=>depth(view,V3.sub(O.arm[s].hand3,O.chest3))<-6;
@@ -2851,7 +2915,7 @@ G.V2H.hatSprite92=k=>artOn&&relic92(k,'front',{});
 
 function buildAcc(S,V,view,sp){const L=[];if(sp.ac&&ACK[sp.ac]){const fn=ACC[ACK[sp.ac]];const s=(sp.art&&relic92(sp.ac,view,sp))||accSprite(fn,{sp:S,an:V.an},view,sp.ac==='catears'?sp.hc:sp.acol);if(s)L.push(s)}
  if(sp.ac2&&ACK[sp.ac2]){const s=(sp.npcDye&&relic92(sp.ac2,view,sp))||accSprite(ACC[ACK[sp.ac2]],{sp:S,an:V.an},view,sp.acol2);if(s)L.push(s)}
- if(sp.mk2&&MKK[sp.mk2]){const s=accSprite(ACC[MKK[sp.mk2]],{sp:S,an:V.an},view);if(s)L.push(s)}return L}
+ if(sp.mk2&&MKK[sp.mk2]){const s=accSprite(ACC[MKK[sp.mk2]],{sp:S,an:V.an},view);if(s){s._nativeFaceAccessory=true;L.push(s)}}return L}
 // ---- อาวุธที่ยังวาดด้วยตัววาดเก่า (มอนสเตอร์ โครงกระดูก อัศวิน ฯลฯ): ใช้ภาพอาวุธ v2 ขนาดเท่าของเดิม จุดจับเดิม ----
 try{const _wpn=wpn,OL={sword:14,dagger:9,spear:17,axe:14,hammer:14,bow:15,staff:17,fist:6,gun:12,scythe:16,whip:12,tome:7,shield:9};
  wpn=function(c,wp,sw,v,gl){try{if(!wp||G.PX_OFF)return _wpn.apply(this,arguments);const g=Math.max(0,Math.min(10,gl|0)),key='d_'+wp+'_'+((v|0)%3)+'_'+g,it=DATA.wi[key]||DATA.wi['d_'+wp+'_0_0'],I=it&&im(it.a);if(!I)return _wpn.apply(this,arguments);

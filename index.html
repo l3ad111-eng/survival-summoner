@@ -179,7 +179,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.26"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29226")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.27"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29227")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -17598,7 +17598,7 @@ function checkCloudSes(){
   })().finally(()=>{_chkP=null});
   return _chkP;
 }
-async function up(force){if(!ACC.full||!S||ACC.blocked||G.__SES_KICKED||ACC.busy||ACC.gwClaimLock)return;if(!force&&!ACC.dirty)return;ACC.busy=1;const prevW=ACC.lastW;let t=0,rev=0,ack=false;try{
+async function up(force){if(!ACC.full||!S||ACC.bindBlocked||ACC.resetReadFail||ACC.blocked||G.__SES_KICKED||ACC.busy||ACC.gwClaimLock)return;if(!force&&!ACC.dirty)return;ACC.busy=1;const prevW=ACC.lastW;let t=0,rev=0,ack=false;try{
  if(_chkP){try{await _chkP}catch(e){}}
  if(ACC.blocked||G.__SES_KICKED){ACC.busy=0;return}
  if(S.fresh||ACC.cloudFail){const sn=await NET.db.doc('data/users/'+ACC.uid+'/save').get(),x=sn.exists?sn.data():null;let C=null;if(x&&typeof x.d==='string')try{C=JSON.parse(x.d)}catch(e){}
@@ -17957,10 +17957,143 @@ function watch(){try{NET.db.doc('data/users/'+ACC.uid+'/save').onSnapshot(sn=>{c
  if(x.ses&&x.ses===ACC.ses){if(xt>(ACC.lastW||0))ACC.lastW=xt;return}
  const curCt=(typeof S!=='undefined'&&S&&+S.ct)||(+(rd(KEY)||{}).ct||0);
  if(xt>Math.max(ACC.lastW||0,curCt)){kickSession('stale')}},()=>{})}catch(e){}}
+/* Guest binding journal. Deliberately no opt-out: the old diagnostic bypass was destructive. */
+(function(G){'use strict';
+const K_J='pmu_guest_bind_journal_v2',K_SNAP='pmu_guest_bind_snap',K_KEY='pmu_guest_bind_key',K_TS='pmu_guest_bind_ts',K_PREV='pmu_prev_anon';
+const live=o=>!!(o&&typeof o==='object'&&Array.isArray(o.h)&&o.h.length>0&&!o.over);
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const wr=(k,v)=>{try{const s=typeof v==='string'?v:JSON.stringify(v);localStorage.setItem(k,s);return localStorage.getItem(k)===s}catch(e){return false}};
+const rm=k=>{try{localStorage.removeItem(k);return localStorage.getItem(k)===null}catch(e){return false}};
+function guestKey(){try{return String(G.claude?.fbGuestKey?.()||'offline')}catch(e){return'offline'}}
+function admittedKey(k){const g=guestKey();return k==='pmu_s_'+g||k==='pmu_s_offline'}
+function validSource(k,o){return admittedKey(k)&&live(o)&&(!o.uid||o.uid===k.slice(6))}
+function token(){try{return Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('')}catch(e){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}}
+function journal(){const j=rd(K_J);return j&&typeof j.id==='string'&&admittedKey(j.src)&&typeof j.sid==='string'&&Number.isFinite(j.t)?j:null}
+function snapFor(j){const snap=rd(K_SNAP),src=rd(j.src);const good=o=>validSource(j.src,o)&&String(o.sid||'')===j.sid&&(+o.t||0)===j.t;
+ if(good(snap))return snap;if(good(src))return src;return null}
+function snapshotGuest(){
+ try{
+  const c=G.claude;
+  // A failed UID lookup on an authenticated account is not a Guest.
+  if(!c||!c.fbDone?.()||!c.fbAnon?.()||c.fbOutage?.()||!G.ACC?.ready||!G.ACC?.guest||G.ACC?.blocked||G.__SES_KICKED)return !c?.fbAnon?.()||false;
+  const k=typeof KEY==='string'?KEY:'pmu_s_'+guestKey();
+  if(!admittedKey(k))return false;
+  const j=journal();
+  // Retry after an ambiguous commit must not switch the payload or destination.
+  if(j&&j.target&&j.state==='pending')return !!snapFor(j);
+  if(j&&j.state==='done'&&String(rd(k)?.sid||'')===j.sid)return false;
+  if(typeof scr!=='undefined'&&scr==='game'&&typeof saveNow==='function'){saveNow();if(G.SS64OPT?.on&&G.SS64OPT.flush()===false)return false}
+  const stored=rd(k),running=(typeof scr!=='undefined'&&(scr==='game'||scr==='title')&&typeof S!=='undefined'&&validSource(k,S)&&(!stored||String(stored.sid||'')===String(S.sid||'')&&(+S.t||0)>=(+stored.t||0)))?S:null;
+  if(running&&(!validSource(k,stored)||JSON.stringify(running)!==JSON.stringify(stored))&&!wr(k,running))return false;
+  const P=rd(k);
+  if(!validSource(k,P)){
+    // No completed guest game: normal login is allowed, but corrupt data is not silently discarded.
+    if(running||get(k)!==null&&(!P||P.h==null))return false;
+    return true;
+  }
+  const q={id:token(),src:k,sid:String(P.sid||''),t:+P.t||0,target:'',state:'pending'};
+  if(!wr(K_J,q))return false;
+  // Snapshot is a redundant copy only. Quota exhaustion must not prevent the
+  // already durable source from being used, and must never authorize its deletion.
+  wr(K_SNAP,P);wr(K_KEY,k);wr(K_TS,String(Date.now()));wr(K_PREV,k.slice(6));
+  GB.stat.snapshots++;return true;
+ }catch(e){return false}
+}
+function legacyJournal(){
+ const src0=get(K_KEY),prev=get(K_PREV),k=admittedKey(src0)?src0:(prev&&admittedKey('pmu_s_'+prev)?'pmu_s_'+prev:null);
+ if(!k)return null;
+ const src=rd(k),snap=rd(K_SNAP);
+ // Only the actual guest key/explicit historical bind marker, never a signed account cache.
+ const c=[src,snap].filter(o=>validSource(k,o)).sort((a,b)=>(+b.t||0)-(+a.t||0));
+ if(!c.length)return null;
+ const P=c[0],q={id:token(),src:k,sid:String(P.sid||''),t:+P.t||0,target:'',state:'pending'};
+ if(!wr(K_J,q))return null;
+ wr(K_SNAP,P);return q;
+}
+function pending(){return journal()||legacyJournal()}
+function findGuestSave(uid){const j=pending();if(!j||j.state==='done'||j.target&&j.target!==uid||j.src==='pmu_s_'+uid)return null;const p=snapFor(j);return p?{data:p,srcKey:j.src,journal:j}:null}
+function pin(uid,j){const now=journal();if(!now||now.id!==j.id||now.state!=='pending'||now.target&&now.target!==uid)return false;now.target=uid;return wr(K_J,now)}
+function season(P,meta){
+ const ep=Number(meta?.ep??0),at=Number(meta?.at??0);
+ if(!Number.isSafeInteger(ep)||ep<0||ep>0&&(!Number.isFinite(at)||at<=0))return {status:'unknown'};
+ if(ep===0)return {status:'ok',ep};
+ // The preexisting Guest startNew creates a 14-character SID: 8 base-36 timestamp digits + 6 random.
+ // Trust creation time, not last autosave time. Unknown old files cannot cross season boundaries.
+ let born=Number(P.gbStartedAt||0);
+ if(!born&&typeof P.sid==='string'&&/^[a-z0-9]{14}$/.test(P.sid))born=parseInt(P.sid.slice(0,8),36);
+ // Prevent incorrect clock/unknown legacy metadata from migrating an old season.
+ if(!Number.isFinite(born)||born<=0||born>(+P.t||0)||born>Date.now()+300000)return {status:'old'};
+ return born>=at?{status:'ok',ep}:{status:'old'};
+}
+function prepareForAccount(P,uid,ep,j,t){
+ const q=JSON.parse(JSON.stringify(P));delete q.fresh;q.uid=uid;q.rep=ep;q.ct=t;q.t=t;q.gbBind26=j.id;GB.stat.migrations++;return q;
+}
+function confirm(uid,cloud){
+ const j=journal();
+ if(!j||j.state==='done'||!cloud||cloud.uid!==uid||j.target!==uid||cloud.gbBind26!==j.id||String(cloud.sid||'')!==j.sid)return false;
+ // Receipt is a verified server result. Mark consumed first to prevent copying into another UID
+ // if Safari storage deletion fails or another tab altered the source.
+ j.state='done';if(!wr(K_J,j))return false;
+ const o=rd(j.src);
+ if(validSource(j.src,o)&&String(o.sid||'')===j.sid&&(+o.t||0)===j.t)rm(j.src);
+ const s=rd(K_SNAP);
+ if(!s||(String(s.sid||'')===j.sid&&(+s.t||0)===j.t)){rm(K_SNAP);rm(K_KEY);rm(K_TS);rm(K_PREV)}
+ return true;
+}
+const GB={on:true,stat:{snapshots:0,migrations:0},snapshotGuest,pending,findGuestSave,pin,season,prepareForAccount,confirm};
+G.SS66GB=GB;
+function wrapAuth(){const c=G.claude;if(!c)return;for(const fn of ['fbLogin','fbRegister','fbLoginPw']){
+ if(typeof c[fn]!=='function'||c[fn]._gb66)continue;
+ const orig=c[fn];const wrapped=function(){
+  if(c.fbAnon?.()&&!snapshotGuest()){
+   const msg='ยังยืนยันการบันทึก Guest ในเครื่องไม่ได้ กรุณาลองใหม่ก่อนเข้าสู่ระบบ (ไม่ได้ลบเซฟ)';
+   try{toast(msg)}catch(e){}if(fn!=='fbLogin')return Promise.reject({code:'guest/save-pending'});return;
+  }
+  return orig.apply(this,arguments);
+ };
+ wrapped._gb66=1;c[fn]=wrapped;
+}}
+wrapAuth();setTimeout(wrapAuth,0);setTimeout(wrapAuth,800);
+})(window);
 // ---------- เริ่มต้นเมื่อรู้ตัวตนผู้เล่น ----------
+// Atomic Guest transfer: both the reset epoch and target-save absence are
+// version-checked by the existing NET.db.runTransaction/tx contract.
+async function gbTransfer(uid,found){
+ const gb=G.SS66GB,j=found.journal,p=found.data,db=NET.db,ref=db.doc('data/users/'+uid+'/save'),resetRef=db.doc('meta/reset');
+ if(!gb.pin(uid,j))return {status:'pending'};
+ try{
+  const result=await db.runTransaction(async tx=>{
+   // Retried transaction callbacks never overwrite an existing save.
+   const r=await tx.get(resetRef),d=await tx.get(ref);
+   const epoch=gb.season(p,r.exists?r.data():{ep:0,at:0});
+   if(d.exists){let c=null;try{c=JSON.parse(d.data().d)}catch(e){}
+    if(c&&c.uid===uid&&c.gbBind26===j.id&&String(c.sid||'')===j.sid)return {status:'receipt',c,x:d.data()};
+    return {status:'occupied',c,x:d.data()};
+   }
+   if(epoch.status!=='ok')return {status:epoch.status};
+   if(!ACC.full||ACC.uid!==uid||NET.uid!==uid||ACC.blocked||G.__AUTHSW||G.__SES_KICKED)throw Error('guest-bind-session');
+   const t=Math.max(Date.now(),+p.t||0),c=gb.prepareForAccount(p,uid,epoch.ep,j,t),js=JSON.stringify(c);
+   // Do not truncate a large Guest save just to fit the cloud budget.
+   if(js.length>900000)return {status:'too-large'};
+   tx.set(ref,{d:js,t,bt:0,dev:ACC.dev,ses:ACC.ses,name:SSUTF8.clip(String(c.name||''),24),tower:TWM.on?(c.dgf|0):(c.tower|0),heroes:c.h.length,ver:GAME_VER});
+   return {status:'written'};
+  });
+  if(result.status!=='written'&&result.status!=='receipt')return result;
+ }catch(e){
+  // Missing ACK can mean the server committed; verify receipt instead of blindly retrying/clearing.
+ }
+ try{
+  if(!ACC.full||ACC.uid!==uid||NET.uid!==uid||ACC.blocked||G.__AUTHSW||G.__SES_KICKED)return {status:'pending'};
+  const s=await ref.get(),x=s.exists?s.data():null,c=x&&typeof x.d==='string'?JSON.parse(x.d):null;
+  if(c&&c.uid===uid&&c.gbBind26===j.id&&String(c.sid||'')===j.sid&&Array.isArray(c.h))return {status:'receipt',c,x};
+  if(x)return {status:'occupied',c,x};
+ }catch(e){}
+ return {status:'pending'};
+}
 async function init(){if(!NETFB()){ACC.ready=true;return}
  // รอจนรู้ตัวตน: มีไอดี หรือยืนยันแล้วว่าเป็น Guest (1.66.0: Guest ไม่มีไอดีบนระบบ เซฟอยู่ในเครื่องอย่างเดียว)
- const C0=window.claude,gst=()=>!!(C0&&C0.fbDone&&C0.fbDone()&&!C0.fbUid());let t0=Date.now();while(!NET.uid&&!gst()&&Date.now()-t0<9000)await new Promise(r=>setTimeout(r,150));
+ const C0=window.claude,gst=()=>!!(C0&&C0.fbDone&&C0.fbDone()&&C0.fbAnon&&C0.fbAnon()&&!C0.fbUid());let t0=Date.now();while(!NET.uid&&!gst()&&Date.now()-t0<9000)await new Promise(r=>setTimeout(r,150));
  if(!NET.uid&&C0&&C0.fbUid&&C0.fbUid()){t0=Date.now();while(!NET.uid&&Date.now()-t0<3000)await new Promise(r=>setTimeout(r,100))}
  const uid=NET.uid||(gst()&&C0.fbGuestKey?C0.fbGuestKey():(()=>{try{return localStorage.getItem('pmu_last_uid')}catch(e){return null}})())||'offline';ACC.guest=!NET.uid&&gst();ACC.uid=uid;ACC.full=!!NET.uid&&netFull();try{if(NET.uid)localStorage.setItem('pmu_last_uid',uid)}catch(e){}
  KEY='pmu_s_'+uid;let L=rd(KEY);
@@ -17970,17 +18103,51 @@ async function init(){if(!NETFB()){ACC.ready=true;return}
  ACC.localT=L&&L.h?(+L.t||0):0;
  try{ACC._rp=NET.db?NET.db.doc('meta/reset').get():null;if(ACC._rp)ACC._rp.catch(()=>{})}catch(e){ACC._rp=null}if(ACC.full){let x=null;try{const sn=await NET.db.doc('data/users/'+uid+'/save').get();x=sn.exists?sn.data():null}catch(e){ACC.cloudFail=1}
   let C=null;if(x&&typeof x.d==='string')try{C=JSON.parse(x.d)}catch(e){}
-  const other=!!(C&&C.h&&!C.over&&L&&L.h&&(L.fresh||(L.sid&&C.sid&&L.sid!==C.sid)));
-  let _gbMigratedSrc='';
-  const _cloudLive=!!(C&&C.h&&!C.over);
-  let _fc=0;try{if(sessionStorage.getItem('ss_fc_'+uid)==='1'){_fc=1;sessionStorage.removeItem('ss_fc_'+uid)}}catch(e){}
-  if(_cloudLive&&(_fc||!L||!L.h||other||(+x.t||0)>=(+L.t||0)-2000)){if(L&&L.h&&!other&&(L.tower|0)>(C.tower|0))try{localStorage.setItem(KEY+'_bak',JSON.stringify(L))}catch(e){}C.uid=uid;C.ct=+x.t||0;L=C;wr(KEY,L);ACC.lastW=+x.t||0;ACC.msg='☁️ โหลดเซฟของไอดีนี้จากฐานข้อมูลแล้ว';if(G.SS66GB&&SS66GB.on)SS66GB.clearBindTemp('');}
-  else{if(!(L&&L.h&&!L.over)){// บัญชีใหม่ยังไม่มีเซฟ: รับเซฟ guest ที่เพิ่งเล่นบนเครื่องนี้ (ก่อนล็อกอิน/ผูกบัญชี) มาเป็นของไอดีนี้ครบทุกอย่าง
-    if(G.SS66GB&&SS66GB.on){const found=SS66GB.findGuestSave(uid);if(found&&found.data){L=SS66GB.prepareForAccount(found.data,uid);if(wr(KEY,L)){_gbMigratedSrc=found.srcKey||'';ACC.msg='✅ ผูกบัญชีสำเร็จ! ย้ายเซฟ Guest (ฮีโร่ '+(L.h||[]).length+' ตัว) เข้าไอดีนี้แล้ว'}}}
-    else{let pa=null;try{pa=localStorage.getItem('pmu_prev_anon')}catch(e){}const P=pa?rd('pmu_s_'+pa):null;if(P&&P.h){P.uid=uid;L=P;wr(KEY,L);rm('pmu_s_'+pa);ACC.msg='✅ ย้ายความคืบหน้าแบบ Guest เข้าไอดีนี้แล้ว'}}}
-   if(L&&L.h){if(_cloudLive&&(accStale(L,C,x)||(x.dev&&x.dev!==ACC.dev&&(+x.t||0)!==(+L.ct||0)))){try{localStorage.setItem(KEY+'_bak',JSON.stringify(L))}catch(e){}C.uid=uid;C.ct=+x.t||0;L=C;wr(KEY,L);ACC.lastW=+x.t||0;ACC.msg='☁️ เซฟบนเซิร์ฟเวอร์ใหม่กว่าเซฟในเครื่องนี้ จึงโหลดเซฟจากเซิร์ฟเวอร์ (เซฟในเครื่องเก็บสำรองไว้)'}else if(!ACC.cloudFail){await S0up(L,x?(+x.t||0):0);if(_gbMigratedSrc&&G.SS66GB&&SS66GB.on)SS66GB.clearBindTemp(_gbMigratedSrc)}else if(_gbMigratedSrc&&G.SS66GB&&SS66GB.on){SS66GB.clearBindTemp('')}}}
-  if(!(G.SS66GB&&SS66GB.on)){try{localStorage.removeItem('pmu_prev_anon')}catch(e){}}else if(!_gbMigratedSrc){SS66GB.clearBindTemp('')}watch();if(!ACC.cloudFail)claimSession()}
- try{await resetChk()}catch(e){}
+  const gb=G.SS66GB,pend=gb?.pending?.();let handled=false;
+  const awaiting=pend&&pend.state==='pending';
+  const suspend=reason=>{handled=true;ACC.cloudFail=1;ACC.bindBlocked=1;ACC.bindReason=reason;ACC.msg='ยังย้ายเซฟ Guest ไม่สำเร็จ เซฟเดิมยังเก็บไว้ในเครื่อง กรุณาลองใหม่'};
+  const loadBindCloud=(c,x,receipt)=>{handled=true;c.uid=uid;c.ct=+x.t||0;L=c;
+   if(!wr(KEY,L)){suspend('storage');return}
+   ACC.lastW=+x.t||0;ACC.cloudFail=0;
+   if(receipt){if(gb.confirm(uid,L))ACC.msg='✅ ผูกบัญชีสำเร็จ ย้ายเซฟ Guest เข้าไอดีนี้และยืนยันเซฟบนคลาวด์แล้ว';else {ACC.bindNotice='receipt';ACC.msg='เซฟบนคลาวด์ยืนยันแล้ว แต่ยังเก็บเซฟสำรอง Guest ไว้'}}
+   else{ACC.bindNotice='conflict';ACC.msg='บัญชีนี้มีเซฟเดิมอยู่แล้ว ใช้เซฟเดิมของบัญชีนี้ และเก็บเซฟ Guest แยกไว้ในเครื่อง'}
+  };
+  if(awaiting){
+   if(ACC.cloudFail)suspend('network');
+   else if(x){
+    if(C&&Array.isArray(C.h))loadBindCloud(C,x,C.uid===uid&&pend.target===uid&&C.gbBind26===pend.id&&String(C.sid||'')===pend.sid);
+    else suspend('occupied');
+   }else if(L&&Array.isArray(L.h)&&!L.over){
+    // A valid existing local save for the signed-in account must not be replaced by the Guest.
+    ACC.bindNotice='local';ACC.msg='บัญชีนี้มีเซฟเดิมในเครื่อง เซฟ Guest จะถูกเก็บแยกไว้';
+   }else{
+    const found=gb.findGuestSave(uid);
+    if(!found)suspend('pending-other');
+    else{
+     const tr=await gbTransfer(uid,found);
+     if(tr.status==='receipt')loadBindCloud(tr.c,tr.x,true);
+     else if(tr.status==='occupied'&&tr.c&&Array.isArray(tr.c.h))loadBindCloud(tr.c,tr.x,false);
+     else suspend(tr.status);
+    }
+   }
+  }
+  if(!handled){
+   // Reconcile with the authoritative epoch before any startup save write.
+   let bootEp=null;try{const rr=await (ACC._rp||NET.db.doc('meta/reset').get());const ep0=rr.exists?Number(rr.data()?.ep??0):0;if(!Number.isSafeInteger(ep0)||ep0<0)throw Error('reset-epoch');bootEp=ep0}catch(e){ACC.resetReadFail=1;ACC.cloudFail=1}
+   const forceEpochCloud=bootEp!==null&&C&&Array.isArray(C.h)&&(+C.rep||0)>=bootEp&&L&&(+L.rep||0)<bootEp;
+   const staleEpoch=bootEp!==null&&L&&(+L.rep||0)<bootEp;
+   const other=!!(C&&C.h&&!C.over&&L&&L.h&&(L.fresh||(L.sid&&C.sid&&L.sid!==C.sid)));
+   const _cloudLive=!!(C&&C.h&&!C.over);
+   let _fc=0;try{if(sessionStorage.getItem('ss_fc_'+uid)==='1'){_fc=1;sessionStorage.removeItem('ss_fc_'+uid)}}catch(e){}
+   if(_cloudLive&&(forceEpochCloud||_fc||!L||!L.h||other||(+x.t||0)>=(+L.t||0)-2000)){if(L&&L.h&&!other&&(L.tower|0)>(C.tower|0))try{localStorage.setItem(KEY+'_bak',JSON.stringify(L))}catch(e){}C.uid=uid;C.ct=+x.t||0;L=C;wr(KEY,L);ACC.lastW=+x.t||0;ACC.msg='☁️ โหลดเซฟของไอดีนี้จากฐานข้อมูลแล้ว'}
+   else if(L&&L.h){if(_cloudLive&&(accStale(L,C,x)||(x.dev&&x.dev!==ACC.dev&&(+x.t||0)!==(+L.ct||0)))){try{localStorage.setItem(KEY+'_bak',JSON.stringify(L))}catch(e){}C.uid=uid;C.ct=+x.t||0;L=C;wr(KEY,L);ACC.lastW=+x.t||0;ACC.msg='☁️ เซฟบนเซิร์ฟเวอร์ใหม่กว่าเซฟในเครื่องนี้ จึงโหลดเซฟจากเซิร์ฟเวอร์ (เซฟในเครื่องเก็บสำรองไว้)'}else if(!ACC.cloudFail&&!staleEpoch){await S0up(L,x?(+x.t||0):0)}}
+  }
+  // An earlier parallel reset read is not authoritative after the binding transaction.
+  if(awaiting)ACC._rp=null;
+  // Session monitoring starts only after reset validation below.
+ }else if(!ACC.guest&&G.SS66GB?.pending?.()?.state==='pending'){ACC.cloudFail=1;ACC.bindBlocked=1;ACC.bindReason='auth';ACC.msg='ยังยืนยันบัญชีใหม่ไม่ได้ กรุณาลองใหม่ เซฟ Guest ยังเก็บแยกไว้'}
+ try{await resetChk()}catch(e){if(ACC.full){ACC.resetReadFail=1;ACC.cloudFail=1}}
+ if(ACC.full&&!ACC.bindBlocked&&!ACC.resetReadFail&&!ACC.cloudFail&&!ACC.blocked){watch();claimSession()}
  ACC.ready=true;if(scr==='title')try{showTitle()}catch(e){}if(ACC.msg)setTimeout(()=>toast(ACC.msg),600)}
 // ---------- รีเซ็ตเซิร์ฟเวอร์ (ผู้พัฒนาสั่ง) ----------
 // meta/reset.ep เพิ่มขึ้น → ผู้เล่นทุกคน: ล้างเซฟ (ไอดียังอยู่) เริ่มใหม่ · ผู้พัฒนา: รีเซ็ตเฉพาะชั้นหอคอยและอันดับ
@@ -17991,8 +18158,34 @@ async function selfClean(own){const db=NET.db,u=ACC.uid;if(!db||!NET.uid)return;
  try{const col=db.collection('mkt');if(col.where){const qs=await col.where('by','==',u).get();for(const d of qs.docs)try{await d.ref.delete()}catch(e){}}}catch(e){}
  for(const lk of['ss_mlc','ss_arb','ss_arb2','ss_twb','ss_twb2','ss_twb3','ss_twl'])try{localStorage.removeItem(lk)}catch(e){}}
 function ownerReset(o){o.tower=0;o.fame=0;o.aw=0;o.al=0;delete o.twT;return o}
-async function resetChk(){if(!NET.db)return;let ep=0;try{const _rp=ACC._rp;ACC._rp=null;const sn=await (_rp||NET.db.doc('meta/reset').get());ep=sn.exists?+(sn.data()||{}).ep||0:0;window.RSAT=sn.exists?+(sn.data()||{}).at||0:0}catch(e){return}ACC.ep=ep;
- const L=rd(KEY);if(L&&L.h&&(+L.rep||0)<ep){{rm(KEY);if(ACC.full)try{await NET.db.doc('data/users/'+ACC.uid+'/save').delete()}catch(e){}await selfClean();ACC.msg='🔄 เซิร์ฟเวอร์เริ่มฤดูกาลใหม่ · ไอดียังอยู่ ความคืบหน้าทั้งหมดถูกรีเซ็ต เริ่มเกมใหม่ได้เลย'}}
+async function resetChk(){if(!NET.db)return;let ep=0;try{const _rp=ACC._rp;ACC._rp=null;const sn=await (_rp||NET.db.doc('meta/reset').get());ep=sn.exists?Number(sn.data()?.ep??0):0;if(!Number.isSafeInteger(ep)||ep<0)throw Error('reset-epoch');window.RSAT=sn.exists?+(sn.data()||{}).at||0:0}catch(e){if(ACC.full){ACC.resetReadFail=1;ACC.cloudFail=1}return}ACC.ep=ep;
+ const L=rd(KEY);
+ if(L&&L.h&&(+L.rep||0)<ep&&!ACC.cloudFail&&!ACC.bindBlocked){
+  // A stale local save is NOT evidence that the remote save is stale.
+  // Only remove an independently verified pre-reset cloud save with a versioned transaction.
+  if(ACC.full){
+   const db=NET.db,u=ACC.uid,ref=db.doc('data/users/'+u+'/save'),rr=db.doc('meta/reset');
+   let verdict=null;try{verdict=await db.runTransaction(async tx=>{const r=await tx.get(rr),ss=await tx.get(ref);const e=r.exists?Number(r.data()?.ep??0):0;if(e!==ep)throw Error('reset-changed');
+    if(!ss.exists)return 'absent';let c=null;try{c=JSON.parse(ss.data().d)}catch(e){}
+    if(!c||!Array.isArray(c.h))throw Error('reset-unknown-remote');
+    if((+c.rep||0)>=e)return 'current';
+    if(ACC.uid!==u||NET.uid!==u||ACC.blocked||G.__AUTHSW||G.__SES_KICKED)throw Error('reset-session');
+    tx.delete(ref);return 'old';
+   })}catch(e){}
+   // Read back before cleanup, including missing-ACK cases.
+   try{
+    const r=await rr.get(),ss=await ref.get(),e=r.exists?Number(r.data()?.ep??0):0;
+    if(e!==ep)throw Error('reset-changed');
+    if(ss.exists){const x=ss.data(),c=JSON.parse(x.d);if(!c||!Array.isArray(c.h)||(+c.rep||0)<ep)throw Error('reset-unconfirmed');
+      c.uid=u;c.ct=+x.t||0;if(!wr(KEY,c))throw Error('reset-storage');ACC.lastW=+x.t||0;ACC.msg='☁️ โหลดเซฟฤดูกาลปัจจุบันจากฐานข้อมูลแล้ว';
+    }else if(verdict==='absent'||verdict==='old'){
+      // Check that the local value did not change in another tab.
+      const now=rd(KEY);if(now&&JSON.stringify(now)===JSON.stringify(L)){rm(KEY);/* Owner reset handles shared collections. Never delete current-season ancillary docs based on local stale data. */ACC.msg='🔄 เซิร์ฟเวอร์เริ่มฤดูกาลใหม่ · ไอดียังอยู่ ความคืบหน้าทั้งหมดถูกรีเซ็ต เริ่มเกมใหม่ได้เลย'}
+      else throw Error('reset-local-changed');
+    }else throw Error('reset-ack-unknown');
+   }catch(e){ACC.resetReadFail=1;ACC.cloudFail=1}
+  }
+ }
  try{NET.db.doc('meta/reset').onSnapshot(sn=>{const e2=sn.exists?+(sn.data()||{}).ep||0:0;if(e2>ACC.ep&&!ACC.rsT){ACC.rsT=1;ACC.blocked=1;openSheet(`<div class="row"><b style="font:700 18px var(--fh)">🔄 เซิร์ฟเวอร์รีเซ็ต</b></div><p>ผู้พัฒนาเริ่มฤดูกาลใหม่ เกมจะโหลดใหม่ใน 5 วินาที</p><button class="btn" style="width:100%" onclick="location.reload()">โหลดใหม่ตอนนี้</button>`);setTimeout(()=>location.reload(),5000)}},()=>{})}catch(e){}}
 G.devReset=async function(step){if(!NET.owner||!NET.db)return;if(!(G.GAME_OWNER_UID&&NET.uid===G.GAME_OWNER_UID))return toast('⛔ คำสั่งรีเซ็ตเซิร์ฟเวอร์ใช้ได้เฉพาะ DEV เท่านั้น');
  if(!step)return openSheet(shead('🔄 รีเซ็ตเซิร์ฟเวอร์ (ล้างทั้งหมด)')+`<p><b style="color:var(--bad)">ล้างทั้งเซิร์ฟเวอร์แบบหมดจด:</b> บัญชี/ไอดียังอยู่ แต่ฮีโร่ ของ ทรัพยากร ค่าพลัง ชั้นหอคอย และความคืบหน้าทั้งหมดของทุกไอดีกลับไปจุดเริ่มต้น</p><p><b>ล้างระบบออนไลน์ทั้งหมด:</b> ยุบและลบกิลด์ทั้งหมด (รวมคลังกิลด์ สกิลกิลด์ สมาชิก) · ตลาดกลาง · ร้านลอบบี้รวม · ล็อบบี้ผู้เล่น · ประมูล · บอสเรด · จดหมายเก่า · โค้ดรางวัลเก่า · บอร์ดหอคอย และบอร์ดอารีน่า</p><p><b>ไอดีผู้พัฒนา:</b> ความคืบหน้าในเกมถูกล้างเหมือนทุกคน · สิทธิ์ผู้พัฒนา (ประกาศ โค้ด จดหมาย สถิติ รีเซ็ต) ยังอยู่ครบ</p><p class="lg">ผู้เล่นที่ออนไลน์อยู่จะถูกโหลดใหม่ทันที ผู้เล่นที่ออฟไลน์จะถูกรีเซ็ตเมื่อเปิดเกมครั้งถัดไป · <b>กู้คืนไม่ได้</b></p><label class="lg" for="rsI">พิมพ์ RESET เพื่อยืนยัน</label><input id="rsI" type="text" autocomplete="off" autocapitalize="characters"><button class="btn r" style="width:100%;margin-top:8px" onclick="if(($('rsI').value||'').trim()==='RESET')devReset(1);else toast('พิมพ์ RESET ให้ถูกต้อง')">รีเซ็ตเซิร์ฟเวอร์ (ล้างทั้งหมด)</button><p class="lg" id="rsM"></p>`);
@@ -18030,13 +18223,18 @@ G.exportSave=()=>toast('ระบบส่งออกเซฟถูกปิ�
 G.openLoad=()=>toast('เซฟผูกกับไอดีแล้ว · กด “เล่นต่อ” ได้เลย');G.impFile=G.impText=()=>{};G.cloudLoad=()=>{};G.cloudLoadUI=()=>{};
 G.cloudSave=function(manual){if(manual)toast(ACC.full?'☁️ เซฟบันทึกขึ้นฐานข้อมูลอัตโนมัติอยู่แล้ว':'👤 กำลังเล่นแบบ Guest · ผูกบัญชีที่หน้าแรกเพื่อเก็บเซฟถาวร');return up(true)};
 G.gmSlots=()=>toast('ระบบช่องบันทึกถูกปิดแล้ว · 1 ไอดี = 1 เซฟ');
-G.slotPick=function(){// 1.66.1: ถอดการเริ่มเกมใหม่ทับเซฟเดิม — เริ่มใหม่ได้เฉพาะเมื่อยังไม่มีเซฟ หรือเซฟเดิมจบแล้ว (ล็อบบี้ล่มสลาย)
+G.slotPick=function(){if(ACC.bindBlocked||ACC.resetReadFail)return toast('ยังยืนยันเซฟกับเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่'); // 1.66.1: ถอดการเริ่มเกมใหม่ทับเซฟเดิม — เริ่มใหม่ได้เฉพาะเมื่อยังไม่มีเซฟ หรือเซฟเดิมจบแล้ว (ล็อบบี้ล่มสลาย)
  if(hasSave()){openSheet(shead('⚔️ เริ่มเกมใหม่')+`<p>ไอดีนี้มีเซฟอยู่แล้ว · 1 ไอดีมีได้ 1 เซฟ และ<b>เริ่มเกมใหม่ทับเซฟเดิมไม่ได้</b></p><button class="btn" style="width:100%" onclick="closeSheet();contGame()">▶ เล่นต่อ</button>`);return}
  if(ACC.cloudFail){openSheet(shead('☁️ ยังโหลดเซฟของไอดีนี้ไม่ได้')+`<p>เชื่อมต่อฐานข้อมูลไม่สำเร็จ จึงยังตรวจไม่ได้ว่าไอดีนี้มีเซฟอยู่หรือไม่ เพื่อไม่ให้เซฟเดิมถูกทับ จึงยังเริ่มเกมใหม่ไม่ได้ในตอนนี้</p><p class="lg">ลองใหม่อีกครั้งภายหลัง (ถ้าโควตาเซิร์ฟเวอร์เต็ม จะกลับมาใช้ได้หลัง 15:00 น.)</p><button class="btn" style="width:100%" onclick="location.reload()">ลองโหลดใหม่</button>`);return}
  NET.slot=1;nameForm()};
-{const _st=showTitle;showTitle=function(){const r=_st.apply(this,arguments);try{if(NETFB()&&!ACC.ready){const m=$('tmenu');if(m)m.querySelectorAll('.tbtn').forEach(b=>{b.disabled=true;b.style.opacity=.5});const n=$('tnet');if(n)n.insertAdjacentHTML('afterend','<p class="lg" style="text-align:center;margin:0">⏳ กำลังเชื่อมต่อไอดีและโหลดเซฟ…</p>')}}catch(e){}return r}}
+{const _st=showTitle;showTitle=function(){if(scr==='game'&&ACC.guest&&!ACC.blocked)try{saveNow();G.SS64OPT?.flush?.()}catch(e){}const r=_st.apply(this,arguments);try{if(NETFB()&&!ACC.ready){const m=$('tmenu');if(m)m.querySelectorAll('.tbtn').forEach(b=>{b.disabled=true;b.style.opacity=.5});const n=$('tnet');if(n)n.insertAdjacentHTML('afterend','<p class="lg" style="text-align:center;margin:0">⏳ กำลังเชื่อมต่อไอดีและโหลดเซฟ…</p>')}
+ if(ACC.bindBlocked){const m=$('tmenu');if(m){m.querySelectorAll('.tbtn').forEach(b=>{b.disabled=true;b.style.opacity=.5});m.insertAdjacentHTML('afterbegin','<div class="card" style="padding:10px;margin-bottom:8px"><b>ยังยืนยันการย้ายเซฟ Guest ไม่ได้</b><p class="lg">'+(ACC.bindReason==='old'?'เซฟ Guest นี้เริ่มก่อนฤดูกาลปัจจุบัน จึงไม่สามารถย้ายข้ามฤดูกาลได้ เซฟเดิมไม่ถูกลบ':ACC.bindReason==='too-large'?'เซฟ Guest ใหญ่เกินขนาดที่คลาวด์รองรับ เซฟเดิมยังเก็บไว้':'เซฟ Guest ยังเก็บแยกไว้ในเครื่อง โปรดลองเชื่อมบัญชีเดิมอีกครั้ง')+'</p><button class="btn" style="width:100%" onclick="location.reload()">ลองเชื่อมต่อใหม่</button><button class="btn g" style="width:100%;margin-top:5px" onclick="window.claude.fbLogout()">ออกจากระบบกลับไป Guest</button></div>')}}
+ else if(ACC.resetReadFail){const m=$('tmenu');if(m){m.querySelectorAll('.tbtn').forEach(b=>{b.disabled=true;b.style.opacity=.5});m.insertAdjacentHTML('afterbegin','<div class="card"><b>ยังยืนยันเซฟฤดูกาลปัจจุบันไม่ได้</b><p>ระบบยังเก็บเซฟไว้ กรุณาลองเชื่อมต่ออีกครั้ง</p><button class="btn" style="width:100%" onclick="location.reload()">ลองเชื่อมต่อใหม่</button></div>')}}
+ else if(ACC.bindNotice){const n=$('tnet');if(n)n.insertAdjacentHTML('afterend','<p class="lg" style="text-align:center">เซฟ Guest สำรองยังเก็บแยกไว้ในเครื่อง</p>')}
+ }catch(e){}return r}}
+{const _ct=contGame;contGame=function(){if(ACC.bindBlocked||ACC.resetReadFail)return toast('ยังยืนยันเซฟกับเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่');return _ct.apply(this,arguments)}}
 {const _lo=loadObj;loadObj=function(o){const r=_lo.apply(this,arguments);try{if(S&&S.acct){if(NSYNC_ON){if(!NET.uid||NET.acctCloudUid!==NET.uid)syncAcctLocal(S.acct,false)}else if(!acctName())setAcct(S.acct)}}catch(e){}return r}}
-{const _sn=startNew;startNew=function(){const r=_sn.apply(this,arguments);try{if(S&&scr==='first'){S.uid=ACC.uid;S.slot=0;S.rep=ACC.ep||0;S.sid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(ACC.full)S.fresh=1}}catch(e){}return r}}
+{const _sn=startNew;startNew=function(){if(ACC.bindBlocked||ACC.resetReadFail)return toast('ยังยืนยันเซฟกับเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่');const r=_sn.apply(this,arguments);try{if(S&&scr==='first'){S.uid=ACC.uid;S.slot=0;S.rep=ACC.ep||0;const born=Date.now();S.sid=born.toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0');if(ACC.guest)S.gbStartedAt=born;if(ACC.full)S.fresh=1}}catch(e){}return r}}
 // ---------- ป้าย OPEN BETA หน้าแรก ----------
 try{const st=document.createElement('style');st.textContent=`#tart .tbeta{position:absolute;top:10px;right:10px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none}
 #tart .tbeta b{font:900 15px/1 Kanit,sans-serif;letter-spacing:2px;color:#fff;padding:6px 10px 5px;background:linear-gradient(135deg,#b0123a,#6a0a2a);border:1px solid #ff6a8a;box-shadow:0 0 14px rgba(255,60,100,.55),inset 0 1px 0 rgba(255,255,255,.25);text-shadow:0 1px 0 #000;animation:tbP 2.4s ease-in-out infinite}
@@ -18045,7 +18243,7 @@ try{const st=document.createElement('style');st.textContent=`#tart .tbeta{positi
  const put=()=>{const a=$('tart');if(!a||a.querySelector('.tbeta'))return;if(getComputedStyle(a).position==='static')a.style.position='relative';a.insertAdjacentHTML('beforeend','<div class="tbeta"><b>CLOSED BETA</b><small>ทดสอบปิด · ข้อมูลอาจถูกรีเซ็ต</small></div>')};put();
  const _st2=showTitle;showTitle=function(){const r=_st2.apply(this,arguments);try{put()}catch(e){}return r}}catch(e){}
 // ---------- หน้าต่างไอดี / รหัสผ่าน ----------
-const ERR={'id/bad':'ไอดีต้องเป็นภาษาอังกฤษตัวเล็ก ตัวเลข หรือ _ ยาว 4–16 ตัว','auth/weak-password':'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร','auth/email-already-in-use':'ไอดีนี้มีผู้ใช้แล้ว ลองชื่ออื่น','auth/credential-already-in-use':'ไอดีนี้มีผู้ใช้แล้ว ลองชื่ออื่น',
+const ERR={'guest/save-pending':'ยังยืนยันเซฟ Guest ไม่ได้ กรุณาลองใหม่ (ไม่ได้ลบเซฟ)','id/bad':'ไอดีต้องเป็นภาษาอังกฤษตัวเล็ก ตัวเลข หรือ _ ยาว 4–16 ตัว','auth/weak-password':'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร','auth/email-already-in-use':'ไอดีนี้มีผู้ใช้แล้ว ลองชื่ออื่น','auth/credential-already-in-use':'ไอดีนี้มีผู้ใช้แล้ว ลองชื่ออื่น',
  'auth/wrong-password':'ไอดีหรือรหัสผ่านไม่ถูกต้อง','auth/user-not-found':'ไอดีหรือรหัสผ่านไม่ถูกต้อง','auth/invalid-credential':'ไอดีหรือรหัสผ่านไม่ถูกต้อง','auth/invalid-login-credentials':'ไอดีหรือรหัสผ่านไม่ถูกต้อง','auth/too-many-requests':'ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่',
  'auth/operation-not-allowed':'ผู้พัฒนายังไม่ได้เปิดระบบไอดี/รหัสผ่านใน Firebase','auth/network-request-failed':'เชื่อมต่ออินเทอร์เน็ตไม่ได้','auth/provider-already-linked':'บัญชีนี้ผูกไอดีไว้แล้ว'};
 G.accIdOpen=function(mode){const c=window.claude;if(!c||!c.fbRegister)return toast('ต้องเปิดเกมจากเว็บหลักและอัปเดตไฟล์ fb-shim.js');const reg=mode==='reg';
@@ -18056,7 +18254,7 @@ G.accIdOpen=function(mode){const c=window.claude;if(!c||!c.fbRegister)return toa
  <p class="lg" style="margin:8px 0 0;font-size:12px">${reg?'ความคืบหน้าที่เล่นแบบ Guest อยู่ตอนนี้จะกลายเป็นเซฟของไอดีใหม่ทันที · ไอดีนี้เล่นได้ทุกอย่างเหมือนบัญชี Google':'เข้าสู่ระบบแล้วจะโหลดเซฟของไอดีนั้นทันที · ถ้าไอดีนั้นยังไม่มีเซฟ ความคืบหน้า Guest บนเครื่องนี้จะย้ายเข้าไอดีนั้น'}</p>`);setTimeout(()=>{const i=$('aiI');if(i)i.focus()},50)};
 G.accIdGo=async function(reg){const c=window.claude,id=($('aiI').value||'').trim().toLowerCase(),pw=$('aiP').value||'',E=$('aiE'),b=$('aiB');E.textContent='';
  if(!c.fbIdOk(id))return E.textContent=ERR['id/bad'];if(pw.length<6)return E.textContent=ERR['auth/weak-password'];if(reg&&pw!==($('aiC').value||''))return E.textContent='ยืนยันรหัสผ่านไม่ตรงกัน';
- b.disabled=true;b.textContent='กำลังดำเนินการ…';try{if(scr==='game')save();if(G.SS66GB&&SS66GB.on)SS66GB.snapshotGuest();if(reg)await c.fbRegister(id,pw);else{if(NSYNC_ON)try{localStorage.removeItem('pmu_acct')}catch(e){}await c.fbLoginPw(id,pw)}}catch(e){E.textContent=ERR[e&&e.code]||('ไม่สำเร็จ: '+((e&&e.code)||'unknown'));b.disabled=false;b.textContent=reg?'สมัครไอดี':'เข้าสู่ระบบ'}};
+ b.disabled=true;b.textContent='กำลังดำเนินการ…';try{if(scr==='game')save();if(reg)await c.fbRegister(id,pw);else{if(NSYNC_ON)try{localStorage.removeItem('pmu_acct')}catch(e){}await c.fbLoginPw(id,pw)}}catch(e){E.textContent=ERR[e&&e.code]||('ไม่สำเร็จ: '+((e&&e.code)||'unknown'));b.disabled=false;b.textContent=reg?'สมัครไอดี':'เข้าสู่ระบบ'}};
 // ---------- แชทแบบ Guest ----------
 {const _oc=openChat;openChat=function(){const r=_oc.apply(this,arguments);try{if(!netFull()&&NET.uid){$('chatn').textContent=guestName()+' (Guest)'}}catch(e){}return r}}
 try{CHANGES['1.42.0']=['🏷️ หน้าแรกแสดงป้าย OPEN BETA',
@@ -44918,7 +45116,7 @@ if(on)G.UMB=function(g,x,y,h,wx,t){
    ปิด ?ttl=0 (localStorage ttl_off) → กลับฉายาแบบเดิมทั้งหมด · เปิดคืน ?ttl=1 */
 (function(){'use strict';const G=window;
  // ห่อ GEARSTAT ที่เดียว (ทำก่อนสวิตช์ปิดฉายา เพื่อให้ค่าจากช่องอุปกรณ์ใหม่ยังนับแม้ปิดฉายา)
- const _gs=G.GEARSTAT;G.GEARSTAT=function(h){const o=_gs?_gs.apply(this,arguments)||{}:{};if(h&&h._bot95)return o;try{if(G.TTLSTAT){const t=G.TTLSTAT(h);for(const k in t)o[k]=(o[k]||0)+t[k]}}catch(e){}try{if(G.G21STAT){const t=G.G21STAT(h);for(const k in t)o[k]=Math.round(((o[k]||0)+t[k])*10)/10}}catch(e){}try{if(G.R22ON&&G.R22STAT){const t=G.R22STAT(h);for(const k in t)o[k]=Math.round(((o[k]||0)+t[k])*10)/10}}catch(e){}try{if(G.COLSTAT){const t=G.COLSTAT(h);for(const k in t)o[k]=Math.round(((o[k]||0)+t[k])*10)/10}}catch(e){}try{if(G.GLDSTAT){const t=G.GLDSTAT(h);for(const k in t)if(t[k])o[k]=Math.round(((o[k]||0)+t[k])*10)/10}}catch(e){}return o};
+ const _gs=G.GEARSTAT;G.GEARSTAT=function(h){const o=_gs?_gs.apply(this,arguments)||{}:{};if(h&&h._bot95)return o;try{if(G.TTLSTAT){const t=G.TTLSTAT(h);for(const k in t)o[k]=(o[k]||0)+t[k]}}catch(e){}try{if(G.G21STAT){const t=G.G21STAT(h);for(const k in t)o[k]=Math.round(((o[k]||0)+t[k])*10)/10}}catch(e){}try{if(G.R22ON&&G.R22STAT){const t=G.R22STAT(h);for(const k in t)o[k]=Math.round(((o[k]||0)+t[k])*10)/10}}catch(e){}try{if(G.SSFashion?.bonusTotals){const t=G.SSFashion.bonusTotals(h);for(const k in t)o[k]=Math.round(((o[k]||0)+t[k])*10)/10}}catch(e){}try{if(G.COLSTAT){const t=G.COLSTAT(h);for(const k in t)o[k]=Math.round(((o[k]||0)+t[k])*10)/10}}catch(e){}try{if(G.GLDSTAT){const t=G.GLDSTAT(h);for(const k in t)if(t[k])o[k]=Math.round(((o[k]||0)+t[k])*10)/10}}catch(e){}return o};
  try{const q=new URLSearchParams(location.search).get('ttl');if(q==='0')localStorage.setItem('ttl_off','1');if(q==='1')localStorage.removeItem('ttl_off');if(localStorage.getItem('ttl_off')==='1')return}catch(e){}
  if(typeof HT==='undefined'||typeof MT==='undefined'||typeof BN==='undefined')return;
  const GN=['F','E','D','C','B','A','S','SS','SSS','SSS+','EX'],GCL=['#8a8a8a','#a0784e','#4caf6a','#3d8bff','#a45cff','#ff9f1c','#ff3b3b','#e0218a','#00b8aa','#ffc93a','#ff4fd8'];
@@ -49607,7 +49805,7 @@ if(G.DG&&typeof G.DG.open==='function'){
 }
 })();
 </script>
-<script src="v2h.js?v=29218"></script>
+<script src="v2h.js?v=29227"></script>
 <script>
 (function(){const G=window;if(!G.V2H||typeof chibi!=='function')return;
 const mkLook=(h,o)=>{const c=(o&&o.col)||'#5a5068';return{sk:'#e7c09c',hc:(o&&o.hair)||'#3a2a1a',ec:'#ddd',ot:'tunic',cl:[c,c],hs:'short',ac:(o&&o.hood)?'hood':'none'}};
@@ -50737,7 +50935,7 @@ if(G.PEN&&typeof G.PEN.hero==='function'){
 }
 })();
 </script>
-<script src="i18n.js?v=29226"></script>
+<script src="i18n.js?v=29227"></script>
 <!-- MH_GLOBAL_THEME_START -->
 <script>
 /* ========== Manhwa System Global UI Theme (อิงกรอบแจ้งเตือนหอคอย) ==========
@@ -54875,193 +55073,7 @@ setTimeout(wrapSceneClose,0);
 try{CHANGES['2.66.0']=['🔗 แก้ปัญหาผูกบัญชีจากโหมด Guest แล้วเซฟเดิมหาย: เมื่อกดผูก Google หรือสมัครไอดีใหม่ ความคืบหน้า ฮีโร่ SSR ไอเท็ม และทรัพยากรทั้งหมดจากโหมด Guest จะถูกย้ายเข้าบัญชีใหม่และบันทึกขึ้นคลาวด์ให้อัตโนมัติทันที (ไม่ลบไอดี Guest ทิ้งเพื่อสร้างใหม่)','🛡️ ระบบสแนปช็อตกันเซฟหายระหว่างสลับหน้าล็อกอิน: หากบัญชีที่เข้าสู่ระบบมีเซฟเดิมอยู่แล้ว เซฟ Guest ในเครื่องจะไม่ถูกลบทิ้ง · ปิดชั่วคราวด้วย ?gb66=0'];}catch(e){}
 </script>
 <script>
-/* 2.66.0 (gemini) ผูกบัญชีจากโหมด Guest แล้วย้ายเซฟเดิมเข้าไอดีใหม่อัตโนมัติ (ของ/ฮีโร่/SSR อยู่ครบ) · ปิด ?gb66=0 */
-(function(G){'use strict';
-let off=false;
-try{
-  const q=new URLSearchParams(location.search).get('gb66');
-  if(q==='0')localStorage.setItem('ss_gb66_off','1');
-  if(q==='1')localStorage.removeItem('ss_gb66_off');
-  off=localStorage.getItem('ss_gb66_off')==='1';
-}catch(e){}
-
-const K_SNAP='pmu_guest_bind_snap';
-const K_KEY='pmu_guest_bind_key';
-const K_TS='pmu_guest_bind_ts';
-const MAX_AGE=86400000; // 24 ชั่วโมง
-
-function rd(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
-function wr(k,v){try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}}
-function rm(k){try{localStorage.removeItem(k)}catch(e){}}
-function isLiveSave(o){return !!(o&&typeof o==='object'&&Array.isArray(o.h)&&o.h.length>0&&!o.over)}
-
-function currentGuestKey(){
-  try{
-    const c=G.claude;
-    if(c&&typeof c.fbGuestKey==='function'){
-      const gk=c.fbGuestKey();
-      if(gk)return String(gk);
-    }
-  }catch(e){}
-  return null;
-}
-
-function isGuestNow(){
-  try{
-    if(G.ACC&&G.ACC.full)return false;
-    if(G.ACC&&G.ACC.guest)return true;
-    if(typeof G.GUEST_ON==='function'&&G.GUEST_ON())return true;
-    const c=G.claude;
-    if(c&&typeof c.fbAnon==='function'&&c.fbAnon())return true;
-    if(typeof NET!=='undefined'&&!NET.uid)return true;
-  }catch(e){}
-  return false;
-}
-
-// บันทึกสแนปช็อตเซฟ Guest ก่อนเริ่มล็อกอิน/สมัครไอดี (กันเซฟหายตอนเปลี่ยนหน้าหรือ fb-shim ไม่ตั้ง pmu_prev_anon)
-function snapshotGuest(){
-  if(off)return false;
-  try{
-    // บังคับเซฟล่าสุดลง localStorage ทันที (รวมถึง flush คิวของ opt64)
-    if(typeof scr!=='undefined'&&scr==='game'&&typeof save==='function'){
-      try{save()}catch(e){}
-    }
-    if(G.SS64OPT&&typeof G.SS64OPT.flush==='function'){
-      try{G.SS64OPT.flush()}catch(e){}
-    }
-    if(!isGuestNow())return false;
-
-    const cands=[];
-    const curKey=(typeof KEY!=='undefined'&&KEY)?String(KEY):null;
-    const curUid=(G.ACC&&G.ACC.uid)?String(G.ACC.uid):null;
-    const gk=currentGuestKey();
-
-    if(typeof S!=='undefined'&&isLiveSave(S)){
-      cands.push({srcKey:curKey||(gk?'pmu_s_'+gk:'pmu_s_offline'),uid:curUid||gk||'offline',data:S,t:+(S.t)||Date.now()});
-    }
-    const keysToTry=[];
-    if(curKey)keysToTry.push([curKey,curUid||(curKey.startsWith('pmu_s_')?curKey.slice(6):'')]);
-    if(gk)keysToTry.push(['pmu_s_'+gk,gk]);
-    keysToTry.push(['pmu_s_offline','offline']);
-
-    const seen=new Set();
-    for(const [k,u] of keysToTry){
-      if(!k||seen.has(k))continue;
-      seen.add(k);
-      const o=rd(k);
-      if(isLiveSave(o))cands.push({srcKey:k,uid:u,data:o,t:+(o.t)||0});
-    }
-    if(!cands.length)return false;
-    cands.sort((a,b)=>b.t-a.t);
-    const best=cands[0];
-
-    // เก็บทั้ง pmu_prev_anon (รองรับโค้ดเดิม) + สแนปช็อตเต็ม (กันถูกเคลียร์ระหว่างรีไดเรกต์)
-    if(best.uid)wr('pmu_prev_anon',best.uid);
-    wr(K_KEY,best.srcKey);
-    wr(K_TS,String(Date.now()));
-    wr(K_SNAP,best.data);
-    GB66.stat.snapshots++;
-    return true;
-  }catch(e){return false}
-}
-
-// ค้นหาเซฟ Guest ที่รอการย้ายเข้าบัญชีใหม่ (ตรวจครบทั้ง snapshot, pmu_prev_anon, fbGuestKey และ offline)
-function findGuestSave(targetUid){
-  if(off)return null;
-  try{
-    const targetKey='pmu_s_'+targetUid;
-    const cands=[];
-    const ts=+(localStorage.getItem(K_TS)||0);
-    const snapFresh=!ts||(Date.now()-ts<=MAX_AGE);
-
-    if(snapFresh){
-      const snap=rd(K_SNAP);
-      const snapKey=localStorage.getItem(K_KEY)||'';
-      if(isLiveSave(snap)){
-        cands.push({data:snap,srcKey:snapKey&&snapKey!==targetKey?snapKey:'',t:+(snap.t)||0,prio:3});
-      }
-      if(snapKey&&snapKey!==targetKey){
-        const o=rd(snapKey);
-        if(isLiveSave(o))cands.push({data:o,srcKey:snapKey,t:+(o.t)||0,prio:2});
-      }
-    }
-
-    const pa=localStorage.getItem('pmu_prev_anon');
-    if(pa&&pa!==targetUid){
-      const k='pmu_s_'+pa;
-      const o=rd(k);
-      if(isLiveSave(o))cands.push({data:o,srcKey:k,t:+(o.t)||0,prio:2});
-    }
-
-    const gk=currentGuestKey();
-    if(gk&&gk!==targetUid){
-      const k='pmu_s_'+gk;
-      const o=rd(k);
-      if(isLiveSave(o))cands.push({data:o,srcKey:k,t:+(o.t)||0,prio:1});
-    }
-
-    if(targetUid!=='offline'){
-      const o=rd('pmu_s_offline');
-      if(isLiveSave(o))cands.push({data:o,srcKey:'pmu_s_offline',t:+(o.t)||0,prio:0});
-    }
-
-    if(!cands.length)return null;
-    // เลือกเซฟที่ใหม่ที่สุด (ถ้าเวลาเท่ากันเลือก priority สูงกว่า)
-    cands.sort((a,b)=>(b.t-a.t)||(b.prio-a.prio));
-    return cands[0];
-  }catch(e){return null}
-}
-
-function clearBindTemp(removeSrcKey){
-  try{
-    rm(K_SNAP);rm(K_KEY);rm(K_TS);rm('pmu_prev_anon');
-    if(removeSrcKey&&removeSrcKey.startsWith('pmu_s_'))rm(removeSrcKey);
-  }catch(e){}
-}
-
-const GB66={
-  on:!off,
-  stat:{snapshots:0,migrations:0},
-  snapshotGuest,
-  findGuestSave,
-  clearBindTemp,
-  prepareForAccount(P,uid){
-    if(!P||typeof P!=='object')return P;
-    const copy=JSON.parse(JSON.stringify(P));
-    delete copy.fresh;
-    copy.uid=uid;
-    copy.ct=0;
-    copy.t=Math.max(+copy.t||0,Date.now());
-    GB66.stat.migrations++;
-    return copy;
-  }
-};
-G.SS66GB=GB66;
-
-if(off)return;
-
-// ห่อเมธอดล็อกอิน/สมัครไอดีของ window.claude ให้บันทึกสแนปช็อต Guest อัตโนมัติก่อนทุกครั้ง
-function wrapAuth(){
-  try{
-    const c=G.claude;
-    if(!c)return;
-    for(const fn of ['fbLogin','fbRegister','fbLoginPw']){
-      if(typeof c[fn]==='function'&&!c[fn]._gb66){
-        const orig=c[fn];
-        const wrapped=function(){
-          snapshotGuest();
-          return orig.apply(this,arguments);
-        };
-        wrapped._gb66=1;
-        c[fn]=wrapped;
-      }
-    }
-  }catch(e){}
-}
-wrapAuth();
-setTimeout(wrapAuth,0);
-setTimeout(wrapAuth,800);
-})(window);
+/* Guest binding helper runs before account initialization, not in a late script. */
 </script>
 
 <script>
@@ -62892,10 +62904,10 @@ mountCSS();
  G.SS29210Mix=Object.freeze({update,levels:()=>({sv:level('sv',.9),uv:level('uv',.7),cv:level('cv',.9),av:level('av',.8),gv:level('gv',.86),rv:level('rv',.86),mv:level('mv',.8)})});
 })(window);
 </script>
-<link rel="stylesheet" href="fashion.css?v=29213">
-<script src="fashion-catalog.js?v=29213"></script>
-<script src="fashion.js?v=29214"></script>
-<link rel="stylesheet" href="shop.css?v=29213">
-<script src="shop.js?v=29213"></script>
-<script src="fashion-render.js?v=29218head"></script>
+<link rel="stylesheet" href="fashion.css?v=29227">
+<script src="fashion-catalog.js?v=29227"></script>
+<script src="fashion.js?v=29227"></script>
+<link rel="stylesheet" href="shop.css?v=29227">
+<script src="shop.js?v=29227"></script>
+<script src="fashion-render.js?v=29227"></script>
 </body></html>
