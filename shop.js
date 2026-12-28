@@ -1,4 +1,4 @@
-/* Survival Summoner — Store gallery (60 fashion sets). Presentation only.
+/* Survival Summoner — Showroom: apparel, supplies, tickets and materials. Presentation only.
    No inventory ownership, credits, checkout, purchases, APIs or rewards. */
 (() => {
  'use strict';
@@ -31,11 +31,11 @@
   category('fashion',['แฟชั่น','Fashion'],'fashion',['ชุดและเครื่องประดับสำหรับเปลี่ยนรูปลักษณ์ฮีโร่','Outfits and accessories for your heroes.'],[
    ['sets','เซ็ต','Sets'],['all','ทุกชิ้น','All pieces'],['outfit','ชุด','Outfits'],['head','ส่วนหัว','Headwear'],['back','ส่วนหลัง','Back'],['aura','เอฟเฟกต์','Effects'],['weapon','อาวุธ','Weapons']]),
   category('summon',['ตั๋วอัญเชิญ','Summoning'],'ticket',['ตั๋วสำหรับการอัญเชิญและตู้สุ่มประเภทต่าง ๆ','Tickets for summoning and different gacha pools.'],[
-   ['hero','ฮีโร่','Heroes'],['gear','อุปกรณ์','Equipment'],['pet','สัตว์เลี้ยง','Pets'],['rune','รูน','Runes'],['other','อื่น ๆ','Other']]),
+   ['hero','ฮีโร่','Hero'],['weapon','อาวุธ','Weapon'],['armor','เกราะ','Armor'],['accessory','ประดับ','Accessory'],['pet','สัตว์เลี้ยง','Pet'],['rune','รูน','Rune'],['aura','ออร่า','Aura']]),
   category('supplies',['ของใช้','Supplies'],'potion',['เสบียง ยา และไอเท็มใช้สอย','Food, medicine and consumables.'],[
-   ['potion','ยา','Potions'],['food','อาหาร','Food'],['general','ทั่วไป','General']]),
+   ['potion','ยา','Potions'],['bufffood','อาหารบัฟ','Buff food'],['daily','เครื่องดื่มประจำวัน','Daily drinks'],['tavern','เครื่องดื่มโรงเตี๊ยม','Tavern drinks'],['general','ของใช้ฮีโร่','Hero items'],['boxes','หีบและกล่อง','Chests & boxes']]),
   category('materials',['วัสดุ','Materials'],'resource',['วัสดุและทรัพยากรสำหรับการพัฒนา','Materials and resources for progression.'],[
-   ['craft','ผลิต','Crafting'],['upgrade','พัฒนา','Upgrades'],['other','อื่น ๆ','Other']]),
+   ['ore','แร่และโลหะ','Ores'],['craft','วัสดุช่าง','Crafting'],['part','มอนสเตอร์','Monster parts'],['herb','ปรุงยา','Alchemy'],['ing','วัตถุดิบอาหาร','Ingredients'],['upgrade','ผลึกเสริมพลัง','Enhancement'],['farm','ฟาร์ม','Farm'],['fishing','ตกปลา','Fishing'],['other','ทรัพยากรอื่น','Other']]),
   category('packages',['แพ็กเกจ','Packages'],'package',['ชุดสินค้าและข้อเสนอในอนาคต','Bundles and special collections for the future.'],[
    ['set','แบบชุด','Bundles'],['special','พิเศษ','Special']])
  ]);
@@ -47,6 +47,24 @@
  const familyLabels={sword:['ดาบ','Sword'],spear:['หอก','Spear'],bow:['ธนู','Bow'],crossbow:['หน้าไม้','Crossbow'],axe:['ขวาน','Axe'],scythe:['เคียว','Scythe'],staff:['ไม้เท้า','Staff'],dual_daggers:['มีดคู่','Dual daggers'],hammer:['ค้อน','Hammer'],fist:['หมัด','Fists'],pistol:['ปืนพก','Pistol'],smg:['ปืนกลเบา','SMG'],hmg:['ปืนกลหนัก','HMG'],sniper:['ปืนสไนเปอร์','Sniper rifle'],whip:['แส้','Whip'],grimoire:['ตำราเวท','Grimoire'],shield:['โล่','Shield'],scepter:['คทาศักดิ์สิทธิ์','Scepter']};
  const slotOfSub={outfit:'body',head:'head',back:'back',aura:'effect',weapon:'weapon'};
  const PAGE=18;
+ const stockCategories=new Set(['summon','supplies','materials']);
+ const stock=()=>Array.isArray(G.SSShopInventory?.items)?G.SSShopInventory.items:[];
+ const itemGrades=['F','E','D','C','B','A','S','SS','SSS','SSS+','EX','Epic','Legendary'];
+ const gradeDisplay=g=>g==='Epic'?t('มหากาพย์','Epic'):g==='Legendary'?t('ตำนาน','Legendary'):g;
+ const itemGradeColor=Object.freeze({'F':'#9a9a9a','E':'#bd9060','D':'#65bd76','C':'#559cff','B':'#bb76ff','A':'#ffb447','S':'#ff6666','SS':'#ef62a8','SSS':'#46dacc','SSS+':'#ffcf5e','EX':'#ff8ae3','Epic':'#ff8a2a','Legendary':'#ffd24a'});
+ const kindNames={
+  hero:['ฮีโร่','Hero'],weapon:['อาวุธ','Weapon'],armor:['เกราะ','Armor'],accessory:['เครื่องประดับ','Accessory'],pet:['สัตว์เลี้ยง','Pet'],rune:['รูน','Rune'],aura:['ออร่า','Aura'],
+  hp:['ฟื้น HP','HP restoration'],mp:['ฟื้นมานา','Mana restoration'],remedy:['รักษาสถานะ','Status remedies'],boost:['ยาเพิ่มพลัง','Boost potions'],revive:['คืนชีพ','Resurrection'],appearance:['เปลี่ยนรูปลักษณ์','Customization'],enhance:['ฝึกฝนฮีโร่','Hero training'],travel:['เสบียงหอคอย','Tower supplies'],bufffood:['อาหารบัฟ','Buff meals'],food:['อาหารประจำวัน','Daily food'],drink:['เครื่องดื่ม','Daily drinks'],alcohol:['เครื่องดื่มโรงเตี๊ยม','Tavern drinks'],snack:['ของว่าง','Snacks'],chest:['หีบสมบัติ','Treasure chests'],box:['กล่องสุ่ม','Random boxes'],
+  ore:['แร่และโลหะ','Ore & metal'],craft:['วัสดุช่าง','Craft material'],part:['ชิ้นส่วนมอนสเตอร์','Monster part'],herb:['วัตถุดิบปรุงยา','Alchemy ingredient'],ing:['วัตถุดิบอาหาร','Food ingredient'],upgrade:['ผลึกเสริมพลัง','Enhancement crystal'],seed:['เมล็ดพันธุ์','Seeds'],feed:['อาหารสัตว์','Animal feed'],waterbag:['น้ำรดพืช','Watering supplies'],fertilizer:['ปุ๋ย','Fertilizer'],bait:['เหยื่อตกปลา','Fishing bait'],junk:['ขยะจากท้องปลา','Fishing debris'],resource:['ทรัพยากร','Resource']
+ };
+ const effectNames={hp:['HP','HP'],patk:['โจมตีกายภาพ','Physical ATK'],matk:['โจมตีเวท','Magic ATK'],pdef:['ป้องกันกายภาพ','Physical DEF'],mdef:['ป้องกันเวท','Magic DEF'],atk:['พลังต่อสู้','Combat power'],prod:['ผลผลิต','Production'],spd:['ความเร็วงาน','Work speed'],surv:['โอกาสรอด','Survival chance'],xp:['EXP ที่ได้','EXP gain'],loy:['ภักดี/รอบ','Loyalty / tick']};
+ const kindText=k=>L(kindNames[k]||['ของใช้','Item']);
+ const findStock=id=>stock().find(x=>x.id===id);
+ const stockIn=cat=>stock().filter(x=>x.category===cat);
+ const availableKinds=(cat,sub)=>[...new Set(stockIn(cat).filter(x=>sub==='all'||x.subcategory===sub).map(x=>x.kind))];
+ const stockGrades=(cat,sub)=>itemGrades.filter(g=>stockIn(cat).some(x=>x.grade===g&&(sub==='all'||x.subcategory===sub)));
+ const countSub=(cat,id)=>cat==='fashion'?(id==='sets'?allSets().length:id==='all'?allItems().length:allItems().filter(x=>x.slot===slotOfSub[id]).length):stockIn(cat).filter(x=>id==='all'||x.subcategory===id).length;
+
  const catalogue=()=>G.SSFashionCatalog||{};
  const allItems=()=>Array.isArray(catalogue().items)?catalogue().items:[];
  const allSets=()=>Array.isArray(catalogue().sets)?catalogue().sets:[];
@@ -56,30 +74,41 @@
  const allConfirmed=Object.freeze({id:'all',label:'ทั้งหมด',name:['ทั้งหมด','All']});
  const defaultSub=cat=>cat==='fashion'?'sets':'all';
  const sublist=cat=>cat.id==='fashion'?cat.subs:[allConfirmed,...cat.subs];
- const initState=category=>({category,sub:defaultSub(category),grade:'all',set:'all',family:'all',query:'',page:0,detail:null,parentSet:null});
- let state=initState('featured'),returnFocus=null,langWatch=null;
+ const initState=category=>({category,sub:defaultSub(category),grade:'all',set:'all',family:'all',kind:'all',query:'',page:0,detail:null,parentSet:null});
+ let state=initState('featured'),returnFocus=null,langWatch=null,history=[];
  const getRoot=()=>D.querySelector('#ss-shop');
  const shell=()=>D.getElementById('sheet');
- const base=new URL('assets/shop/',D.currentScript.src);
- const banner=new URL('fashion-banner.webp',base).href;
+ const assetRoot=new URL('.',D.currentScript.src);
+ const ASSET_REV='29228';
+ function assetURL(path){
+  if(typeof path!=='string'||!/^assets\/(?:fashion|shop|items|hero-customization)\/[a-z0-9_./-]+\.(?:webp|png|svg)$/i.test(path)||path.includes('..'))return '';
+  const u=new URL(path,assetRoot);u.searchParams.set('v',ASSET_REV);return u.href;
+ }
+ const banner=assetURL('assets/shop/fashion-banner.webp');
+ const fallbackIcon='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges"><path fill="#201929" d="M3 3h58v58H3z"/><path fill="#a78255" d="M3 3h58v3H3zM3 58h58v3H3zM3 6h3v52H3zM58 6h3v52h-3z"/><path fill="#ddb573" d="M20 18h24v5h4v5H16v-5h4zM16 30h32v19H16z"/><path fill="#4d3b31" d="M26 25h12v6H26zM28 33h8v8h-8z"/></svg>');
+ function imgError(e){const im=e.target;if(!(im instanceof HTMLImageElement)||!im.closest('#ss-shop'))return;if(im.dataset.shopFallback)return;im.dataset.shopFallback='1';im.src=fallbackIcon;}
+
  const itemName=i=>english()?(i.nameEn||i.name):i.name;
  const setName=s=>english()?(s.title||s.name):s.name;
  const closed=()=>t('ยังไม่เปิดจำหน่าย','Not for sale');
  function labelForSlot(i){return i.slot==='weapon'?(familyLabels[i.family]?L(familyLabels[i.family]):L(slots.weapon)):L(slots[i.slot]||['ชิ้นแฟชั่น','Fashion piece'])}
  function button(cat){
   const active=state.category===cat.id;
-  return `<button type="button" class="ss-shop-tab" data-shop-cat="${cat.id}" aria-pressed="${active}" aria-label="${esc(L(cat.name))}">${ico(cat.icon)}<span>${esc(L(cat.name))}</span></button>`
+  return `<button type="button" class="ss-shop-tab" data-shop-cat="${cat.id}" aria-pressed="${active}" aria-label="${esc(L(cat.name))}">${ico(cat.icon)}<span>${esc(L(cat.name))}${stockCategories.has(cat.id)?`<small class="ss-shop-cat-count">${stockIn(cat.id).length}</small>`:''}</span></button>`
  }
  function subbuttons(cat){
   if(!cat.subs.length)return '';
-  return `<div class="ss-shop-subtabs ${cat.id==='fashion'?'ss-fc-subtabs':''}" role="group" aria-label="${t('หมวดย่อย','Subcategories')}">${sublist(cat).map(s=>`<button type="button" data-shop-sub="${s.id}" aria-pressed="${state.sub===s.id}">${esc(L(s.name))}</button>`).join('')}</div>`;
+  return `<div class="ss-shop-subtabs ${cat.id==='fashion'?'ss-fc-subtabs':stockCategories.has(cat.id)?'ss-stock-subtabs':''}" role="group" aria-label="${t('หมวดย่อย','Subcategories')}">${sublist(cat).map(s=>`<button type="button" data-shop-sub="${s.id}" aria-pressed="${state.sub===s.id}">${esc(L(s.name))}${(cat.id==='fashion'||stockCategories.has(cat.id))?`<small class="ss-stock-subcount">${countSub(cat.id,s.id)}</small>`:''}</button>`).join('')}</div>`;
  }
  function art(cat){
   if(cat.id==='featured'){
-   return `<figure class="ss-shop-banner ss-shop-fashion"><img draggable="false" src="${esc(banner)}" width="1536" height="864" alt="${t('แฟชั่นในหอคอยเวทมนตร์','Fashion in the enchanted tower')}" decoding="async"><figcaption><div><span class="ss-shop-eyebrow">${t('หอเสื้อคลุมแห่งดวงดาว','Astral Wardrobe')}</span><b>${t('คอลเล็กชันแฟชั่น','Fashion collections')}</b><small>${allSets().length} ${t('เซ็ต · จัดแสดงเท่านั้น','sets · Display only')}</small></div><button type="button" data-shop-cat="fashion" class="ss-shop-banner-btn">${t('ดูแฟชั่น','View fashion')} ${ico('arrow')}</button></figcaption></figure>`;
+   return `<figure class="ss-shop-banner ss-shop-fashion"><img draggable="false" src="${esc(banner)}" width="1536" height="864" alt="${t('แฟชั่นในหอคอยเวทมนตร์','Fashion in the enchanted tower')}" decoding="async" loading="eager"><figcaption><div><span class="ss-shop-eyebrow">${t('หอเสื้อคลุมแห่งดวงดาว','Astral Wardrobe')}</span><b>${t('คอลเล็กชันแฟชั่น','Fashion collections')}</b><small>${allSets().length} ${t('เซ็ต · จัดแสดงเท่านั้น','sets · Display only')}</small></div><button type="button" data-shop-cat="fashion" class="ss-shop-banner-btn">${t('ดูแฟชั่น','View fashion')} ${ico('arrow')}</button></figcaption></figure>`;
   }
   if(cat.id==='fashion'){
    return `<section class="ss-fc-intro"><div class="ss-fc-crest">${ico('fashion')}</div><div class="ss-fc-intro-copy"><span class="ss-shop-eyebrow">${t('หอเสื้อคลุมแห่งดวงดาว','Astral Wardrobe')}</span><h3>${t('หอจัดแสดงแฟชั่น','Fashion Gallery')}</h3><span>${allSets().length} ${t('เซ็ต','sets')} · ${allItems().length.toLocaleString('en-US')} ${t('ชิ้น','pieces')}</span></div><span class="ss-fc-lock-note">${ico('lock')}${closed()}</span></section>`;
+  }
+  if(stockCategories.has(cat.id)){
+   return `<section class="ss-fc-intro ss-stock-intro ss-stock-${cat.id}"><div class="ss-fc-crest">${ico(cat.icon)}</div><div class="ss-fc-intro-copy"><span class="ss-shop-eyebrow">${t('หอการค้า · คลังตัวอย่าง','Trade Hall · Showroom')}</span><h3>${esc(L(cat.name))}</h3><span>${stockIn(cat.id).length.toLocaleString('en-US')} ${t('รายการ · จัดแสดงเท่านั้น','items · Display only')}</span></div><span class="ss-fc-lock-note">${ico('lock')}${closed()}</span></section>`;
   }
   return `<div class="ss-shop-banner ss-shop-category-art"><div class="ss-shop-emblem" aria-hidden="true"><i></i>${ico(cat.icon)}</div><div><span class="ss-shop-eyebrow">${t('หอการค้า · สำรองพื้นที่','Trade Hall · Coming later')}</span><b>${esc(L(cat.name))}</b><p>${esc(L(cat.desc))}</p></div></div>`;
  }
@@ -92,7 +121,7 @@
   if(cat.id==='featured'){
    // Collection overview links are navigation only, not product acquisition.
    const counts=Object.fromEntries(grades.map(g=>[g,allSets().filter(s=>s.grade===g).length]));
-   return `<div class="ss-shop-stock"><div class="ss-shop-stockhead"><h3>${esc(title)}</h3><span>${allSets().length} ${t('เซ็ต','sets')}</span></div><div class="ss-fc-feature-grid">${grades.map(g=>`<button type="button" class="ss-fc-feature ${gradeClass(g)}" data-shop-feature="${esc(g)}">${ico('star')}<span><b>${esc(g)}</b><small>${counts[g]} ${t('เซ็ต','sets')}</small></span>${ico('arrow')}</button>`).join('')}</div><p class="ss-fc-notice">${ico('lock')}${t('จัดแสดงเท่านั้น ไม่มีการซื้อหรือรับไอเท็มจากร้านค้า','Display only. No items can be purchased or claimed from this store.')}</p></div>`;
+   return `<div class="ss-shop-stock"><div class="ss-shop-stockhead"><h3>${esc(title)}</h3><span>${allSets().length} ${t('เซ็ต','sets')}</span></div><div class="ss-fc-feature-grid">${grades.map(g=>`<button type="button" class="ss-fc-feature ${gradeClass(g)}" data-shop-feature="${esc(g)}">${ico('star')}<span><b>${esc(g)}</b><small>${counts[g]} ${t('เซ็ต','sets')}</small></span>${ico('arrow')}</button>`).join('')}</div><div class="ss-stock-feature-grid">${categories.filter(c=>stockCategories.has(c.id)).map(c=>`<button type="button" class="ss-stock-feature" data-shop-cat="${c.id}">${ico(c.icon)}<span><b>${esc(L(c.name))}</b><small>${stockIn(c.id).length} ${t('รายการ','items')}</small></span>${ico('arrow')}</button>`).join('')}</div><p class="ss-fc-notice">${ico('lock')}${t('จัดแสดงเท่านั้น ไม่มีการซื้อหรือรับไอเท็มจากร้านค้า','Display only. No items can be purchased or claimed from this store.')}</p></div>`;
   }
   return `<div class="ss-shop-stock" role="region" aria-label="${t('รายการสินค้า','Store inventory')}"><div class="ss-shop-stockhead"><h3>${esc(title)}</h3><span>0 ${t('รายการ','items')}</span></div>${empty(t('ยังไม่มีสินค้าเปิดขาย','No items for sale'),t('ร้านค้าจะเปิดรายการสินค้าในภายหลัง ยังไม่มีการซื้อหรือรับสินค้าในหน้านี้','Products will be listed later. Nothing can be purchased or claimed here.'))}</div>`;
  }
@@ -128,9 +157,8 @@
   return `<div class="ss-fc-stats">${Object.entries(statLabel).filter(([k])=>Number.isFinite(map?.[k])&&map[k]>0).map(([k,l])=>`<span title="${esc(L(l))}"><b>${esc(L(l))}</b> ${pct(map[k])}</span>`).join('')}</div>`;
  }
  function image(path,alt='',cls=''){
-  // Allow exact relative fashion art paths only, never user-provided URLs.
-  if(typeof path!=='string'||!/^assets\/fashion\/[a-z0-9_./-]+\.(webp|png)$/i.test(path)||path.includes('..'))return ico('fashion');
-  return `<img class="${cls}" src="${esc(path)}" alt="${esc(alt)}" width="64" height="64" draggable="false" decoding="async" loading="lazy">`;
+  const src=assetURL(path)||fallbackIcon;
+  return `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" width="64" height="64" draggable="false" decoding="async" loading="eager">`;
  }
  function setArt(s,detail=false){
   return `<div class="ss-fc-set-art ${detail?'ss-fc-set-full':''}">${image(s.art,detail?setName(s):'','ss-fc-set-img')}</div>`;
@@ -182,19 +210,68 @@
   }
   return `${filters()}<div class="ss-shop-stock" id="ss-fc-results" role="region" aria-label="${t('แฟชั่นที่จัดแสดง','Fashion gallery')}">${results()}</div><p class="ss-fc-notice">${ico('lock')}${t('จัดแสดงเท่านั้น ไม่มีปุ่มซื้อหรือรับรางวัล','Display only. No purchase or claim actions are available.')}</p>`;
  }
+ function stockFiltered(){
+  const q=state.query.trim().toLowerCase();
+  return stockIn(state.category).filter(i=>(state.sub==='all'||i.subcategory===state.sub)&&(state.grade==='all'||i.grade===state.grade)&&(state.kind==='all'||i.kind===state.kind)&&(!q||[i.name,i.nameEn,i.key,i.grade,kindText(i.kind),i.desc,i.descEn].some(v=>matches(v,q))));
+ }
+ function stockFilters(){
+  const kinds=availableKinds(state.category,state.sub),g=stockGrades(state.category,state.sub);
+  return `<div class="ss-fc-filters ss-stock-filters"><label class="ss-fc-field ss-fc-search"><span>${t('ค้นหาสินค้า','Search items')}</span><input type="search" data-shop-query value="${esc(state.query)}" maxlength="100" placeholder="${t('ชื่อไอเท็ม เกรด หรือประเภท','Item name, grade or type')}" autocomplete="off" enterkeyhint="search"></label>${(kinds.length>1||g.length)?`<div class="ss-fc-filterrow">${kinds.length>1?selectField('kind',t('ประเภท','Type'),[['all',t('ทุกประเภท','All types')],...kinds.map(k=>[k,kindText(k)])]):''}${g.length?selectField('grade',t('เกรด','Grade'),[['all',t('ทุกเกรด','All grades')],...g.map(v=>[v,gradeDisplay(v)])]):''}</div>`:''}<div class="ss-fc-filter-bottom"><span>${t('ข้อมูลจากไอเท็มในเกม','Native game item catalogue')}</span><button type="button" data-shop-clear>${t('ล้างตัวกรอง','Clear filters')}</button></div></div>`;
+ }
+ function stockGrade(i){return itemGradeColor[i.grade]||({summon:'#dcb276',supplies:'#8ec6a1',materials:'#9fb6d8'})[i.category]||'#a8a8a8'}
+ function stockBadge(i){return `<span class="ss-fc-grade ss-stock-badge">${esc(i.grade?gradeDisplay(i.grade):kindText(i.kind))}</span>`}
+ function stockCard(i){
+  const summary=english()?(i.shortEn||i.descEn||''):(i.short||i.desc||'');
+  return `<button type="button" class="ss-fc-card ss-stock-card" style="--fc-grade:${stockGrade(i)};--fc-shadow:#a98a4524" data-shop-detail-stock="${esc(i.id)}" aria-label="${esc(itemName(i))}"><div class="ss-fc-card-art ss-stock-card-art">${image(i.icon,'','ss-stock-item-img')}${stockBadge(i)}</div><div class="ss-fc-card-copy"><strong>${esc(itemName(i))}</strong><small>${esc(kindText(i.kind))}</small>${summary?`<span class="ss-stock-summary">${esc(summary)}</span>`:''}</div><div class="ss-fc-card-bottom"><span>${t('ดูรายละเอียด','Details')}</span>${ico('lock')}</div></button>`;
+ }
+ function stockResults(){
+  const list=stockFiltered(),n=list.length,max=Math.max(0,Math.ceil(n/PAGE)-1);
+  state.page=Math.max(0,Math.min(max,state.page));const start=state.page*PAGE;
+  return `<div class="ss-shop-stockhead"><h3>${t('สินค้าที่จัดแสดง','Showroom items')}</h3><span aria-live="polite">${n.toLocaleString('en-US')} ${t('รายการ','items')}</span></div>${n?`${pager(n,start,max,true)}<div class="ss-fc-grid ss-stock-grid" data-shop-grid>${list.slice(start,start+PAGE).map(stockCard).join('')}</div>${pager(n,start,max)}`:empty(t('ไม่พบสินค้า','No items found'),t('ลองเปลี่ยนคำค้นหาหรือตัวกรอง','Try another search or filter.'))}`;
+ }
+ function fmt(v){return Number(v).toLocaleString('en-US',{maximumFractionDigits:2})}
+ function effects(row){return Object.entries(row||{}).map(([k,v])=>`<span class="${v<0?'ss-stock-negative':'ss-stock-positive'}">${esc(L(effectNames[k]||[k,k]))} ${v>0?'+':''}${fmt(v)}${k==='loy'?'':'%'}</span>`).join('')}
+ function qualityTable(i){
+  if(!Array.isArray(i.qualities)||!i.qualities.length)return '';
+  return `<div class="ss-fc-statbox ss-stock-quality"><h4>${t('คุณภาพและผลบัฟ','Quality & buff effects')}</h4><div class="ss-stock-quality-list">${i.qualities.map(q=>`<div class="ss-stock-quality-row"><div><b style="color:${/^#[0-9a-f]{6}$/i.test(q.color)?q.color:'#ddd'}">${esc(english()?q.nameEn:q.name)}</b><small>${fmt(q.duration)} ${t('วันในเกม','in-game days')}</small></div><div class="ss-stock-quality-effects">${effects(q.effects)||'—'}</div></div>`).join('')}</div><small>${t('ร้านค้านำเสนอเฉพาะมหากาพย์และตำนานตามค่าจริงในเกม','Only Epic and Legendary quality meals are shown, with native values.')}</small></div>`;
+ }
+ function recipe(i){
+  if(!Array.isArray(i.recipe)||!i.recipe.length)return '';
+  return `<div class="ss-fc-statbox"><h4>${t('วัตถุดิบตามสูตรเกม','Native recipe ingredients')}</h4><div class="ss-stock-recipe">${i.recipe.map(r=>{const m=findStock(r.id);return `<div class="ss-stock-ingredient">${m?image(m.icon,'','ss-stock-small-img'):ico('resource')}<span>${esc(m?itemName(m):(english()?r.nameEn:r.name))}</span><b>×${fmt(r.n)}</b></div>`}).join('')}</div></div>`;
+ }
+ function metadata(i){const lines=[];
+  if(Number.isFinite(i.durationHours))lines.push([t(i.kind==='food'?'ระยะอิ่ม':'ระยะที่ดับกระหาย',i.kind==='food'?'Satiety duration':'Hydration duration'),fmt(i.durationHours)+' '+t('ชั่วโมง','hours')]);
+  if(Number.isFinite(i.happiness))lines.push([t('ความสุข','Happiness'),(i.happiness>0?'+':'')+fmt(i.happiness)]);
+  if(i.kind==='snack'&&Number.isFinite(i.snackBonus))lines.push([t('ความสุขเพิ่มเมื่อทานคู่เครื่องดื่ม','Additional happiness with a drink'),'+'+fmt(i.snackBonus)]);
+  if(Number.isFinite(i.restorePct))lines.push([t('อัตราฟื้นฟู','Restoration'),fmt(i.restorePct)+'%']);
+  if(Number.isFinite(i.threshold))lines.push([t('ฮีโร่ใช้เองเมื่อค่าต่ำกว่า','Automatic use below'),fmt(i.threshold)+'%']);
+  if(Number.isFinite(i.infirmaryLevel))lines.push([t('ระดับโบสถ์สำหรับปรุง','Church level for brewing'),'Lv. '+fmt(i.infirmaryLevel)+'+']);
+  if(i.cabinet)lines.push([t('ตู้สุ่มที่รองรับ','Compatible cabinet'),kindText(i.cabinet)]);
+  if(Number.isFinite(i.draws))lines.push([t('จำนวนครั้งต่อตั๋ว','Draws per ticket'),fmt(i.draws)]);
+  if(!lines.length)return '';
+  return `<div class="ss-fc-statbox"><h4>${t('รายละเอียดการใช้งาน','Usage details')}</h4><dl class="ss-stock-meta">${lines.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
+ }
+ function stockDetail(i){
+  const desc=english()?i.descEn:i.desc,source=english()?i.sourceEn:i.source;
+  return `<section class="ss-fc-detail ss-stock-detail" style="--fc-grade:${stockGrade(i)};--fc-shadow:#a98a4524"><button type="button" class="ss-fc-back" data-shop-detail-back>${ico('back')}${t('ย้อนกลับ','Back')}</button><div class="ss-fc-detail-hero"><div class="ss-fc-detail-art ss-stock-detail-art">${image(i.icon,itemName(i),'ss-stock-large-img')}</div><div class="ss-fc-detail-title">${stockBadge(i)}<h3>${esc(itemName(i))}</h3><span>${esc(kindText(i.kind))}</span></div></div><div class="ss-fc-statbox"><h4>${t('คำอธิบาย','Description')}</h4><p class="ss-stock-desc">${esc(desc||t('ข้อมูลตามรายการไอเท็มในเกม','Native game item.'))}</p></div>${metadata(i)}${qualityTable(i)}${recipe(i)}${source?`<div class="ss-fc-statbox"><h4>${t('แหล่งที่เกมระบุไว้','Source listed in game')}</h4><p class="ss-stock-desc">${esc(source)}</p></div>`:''}<div class="ss-fc-detail-note">${ico('lock')}${closed()} · ${t('จัดแสดงเท่านั้น','Display only')}</div></section>`;
+ }
+ function stockBody(){
+  if(state.detail?.type==='stock'){const i=findStock(state.detail.id);if(i)return stockDetail(i);}
+  return `${stockFilters()}<div class="ss-shop-stock" id="ss-fc-results" role="region" aria-label="${t('สินค้าที่จัดแสดง','Showroom items')}">${stockResults()}</div><p class="ss-fc-notice">${ico('lock')}${t('จัดแสดงเท่านั้น ยังไม่มีการขายหรือรับไอเท็มในร้านค้า','Display only. Nothing can be purchased or claimed here.')}</p>`;
+ }
  function content(){
   const cat=find(state.category);
   return `<div class="ss-shop-header"><div class="ss-shop-header-label">${ico('shop')}<div><span class="ss-shop-eyebrow">Survival Summoner</span><h2 id="ss-shop-title">${t('ร้านค้า','Store')}</h2></div></div><button type="button" class="ss-shop-close" aria-label="${t('ปิดร้านค้า','Close store')}" data-shop-close>${ico('close')}</button></div>
    <div class="ss-shop-nav" role="group" aria-label="${t('หมวดหมู่ร้านค้า','Store categories')}">${categories.map(button).join('')}</div>
    ${art(cat)}
-   <section class="ss-shop-selection" aria-label="${t('หมวดย่อยและรายการสินค้า','Subcategories and inventory')}">${subbuttons(cat)}${cat.id==='fashion'?fashionBody():otherBody(cat)}</section>
+   <section class="ss-shop-selection" aria-label="${t('หมวดย่อยและรายการสินค้า','Subcategories and inventory')}">${subbuttons(cat)}${cat.id==='fashion'?fashionBody():stockCategories.has(cat.id)?stockBody():otherBody(cat)}</section>
    <div class="ss-shop-foot"><span></span><b>${t('หอการค้าแห่งล็อบบี้','Lobby Trade Hall')}</b><span></span></div>`;
  }
  function restoreFocus(){const f=returnFocus;returnFocus=null;if(f&&f.isConnected)try{f.focus({preventScroll:true})}catch(_){}}
  function close(){if(!getRoot())return false;try{langWatch?.disconnect();langWatch=null;G.closeSheet()}finally{restoreFocus()}return true}
  function view(){const root=getRoot();if(!root)return false;root.innerHTML=content();return true}
  function viewResults(){
-  const el=getRoot()?.querySelector('#ss-fc-results');if(el)el.innerHTML=results();
+  const el=getRoot()?.querySelector('#ss-fc-results');if(el)el.innerHTML=state.category==='fashion'?results():stockResults();
  }
  function focus(selector){try{getRoot()?.querySelector(selector)?.focus({preventScroll:true})}catch(_){}}
  function toResults(grid=false){const r=getRoot(),o=r?.parentElement;if(!r||!o)return;const x=r.querySelector(grid?'#ss-fc-results':'.ss-shop-selection');if(x)o.scrollTop=Math.max(0,x.offsetTop-58);}
@@ -202,52 +279,70 @@
   const root=getRoot();if(!root||shell()?.hidden)return false;
   if(catId!==undefined){
    if(!categories.some(c=>c.id===catId))return false;
-   state=initState(catId);
+   history=[];state=initState(catId);
    view();root.parentElement.scrollTop=0;focus(`.ss-shop-tab[data-shop-cat="${catId}"]`);
   }else{
    const cat=find(state.category);if(!sublist(cat).some(s=>s.id===subId))return false;
-   state={...state,sub:subId,detail:null,parentSet:null,page:0,family:'all'};
+   history=[];state={...state,sub:subId,detail:null,parentSet:null,page:0,family:'all',kind:'all',grade:state.category==='fashion'?state.grade:'all'};
    view();toResults();focus(`[data-shop-sub="${subId}"]`);
   }return true;
  }
- function detail(type,id){
-  if(state.category!=='fashion'||!(type==='set'?findSet(id):findItem(id)))return false;
-  const parentSet=type==='item'&&state.detail?.type==='set'?state.detail.id:null;
-  state={...state,detail:{type,id},parentSet};
+ function scrollSnapshot(){
+  const r=getRoot(),o=r?.parentElement;
+  return {state:{...state},top:o?.scrollTop||0,left:o?.scrollLeft||0};
+ }
+ function detail(type,id,source){
+  const valid=type==='stock'?stockCategories.has(state.category)&&findStock(id)?.category===state.category:state.category==='fashion'&&(type==='set'?findSet(id):findItem(id));
+  if(!valid)return false;
+  const snap=scrollSnapshot();
+  snap.focus={type,id};
+  history.push(snap);
+  state={...state,detail:{type,id},parentSet:null};
   view();toResults();focus('[data-shop-detail-back]');return true;
  }
+ function restoreScroll(snap){
+  const r=getRoot(),o=r?.parentElement;
+  if(!r||!o)return;
+  const key={set:'shopDetailSet',item:'shopDetailItem',stock:'shopDetailStock'}[snap.focus?.type];
+  if(key){const node=[...r.querySelectorAll('button')].find(b=>b.dataset[key]===snap.focus.id);try{node?.focus({preventScroll:true})}catch(_){}}
+  o.scrollTop=snap.top;o.scrollLeft=snap.left;
+  const restoredState=state;
+  if(window.requestAnimationFrame)requestAnimationFrame(()=>{if(state===restoredState&&r.isConnected&&o===r.parentElement){o.scrollTop=snap.top;o.scrollLeft=snap.left;}});
+ }
  function backDetail(){
-  if(state.parentSet&&state.detail?.type==='item'){state.detail={type:'set',id:state.parentSet};state.parentSet=null;view();toResults();focus('[data-shop-detail-back]');return;}
-  const old=state.detail;state.detail=null;state.parentSet=null;view();toResults();
-  if(old){const node=[...getRoot().querySelectorAll(old.type==='set'?'[data-shop-detail-set]':'[data-shop-detail-item]')].find(b=>b.dataset[old.type==='set'?'shopDetailSet':'shopDetailItem']===old.id);if(node)try{node.focus({preventScroll:true})}catch(_){}}
+  const snap=history.pop();
+  if(!snap){state.detail=null;state.parentSet=null;view();return;}
+  state=snap.state;view();restoreScroll(snap);
  }
  function open(id='featured'){
   if(typeof G.openSheet!=='function'||!shell())return false;
-  state=initState(find(id).id);
+  history=[];state=initState(find(id).id);
   returnFocus=D.activeElement;langWatch?.disconnect();
   G.openSheet('<section id="ss-shop" data-no-i18n="1" role="dialog" aria-modal="true" aria-labelledby="ss-shop-title" tabindex="-1"></section>');
   const root=getRoot();if(!root)return false;
+  root.addEventListener('error',imgError,true);
   root.addEventListener('click',e=>{
    const btn=e.target.closest('button');if(!btn||!root.contains(btn)||btn.disabled)return;
    if(btn.hasAttribute('data-shop-close'))close();
    else if(btn.dataset.shopCat!==undefined)change(btn.dataset.shopCat);
    else if(btn.dataset.shopSub!==undefined)change(undefined,btn.dataset.shopSub);
-   else if(btn.dataset.shopFeature!==undefined&&grades.includes(btn.dataset.shopFeature)){state=initState('fashion');state.grade=btn.dataset.shopFeature;view();root.parentElement.scrollTop=0;focus('[data-shop-filter="grade"]');}
-   else if(btn.dataset.shopDetailSet!==undefined)detail('set',btn.dataset.shopDetailSet);
-   else if(btn.dataset.shopDetailItem!==undefined)detail('item',btn.dataset.shopDetailItem);
+   else if(btn.dataset.shopFeature!==undefined&&grades.includes(btn.dataset.shopFeature)){history=[];state=initState('fashion');state.grade=btn.dataset.shopFeature;view();root.parentElement.scrollTop=0;focus('[data-shop-filter="grade"]');}
+   else if(btn.dataset.shopDetailSet!==undefined)detail('set',btn.dataset.shopDetailSet,btn);
+   else if(btn.dataset.shopDetailItem!==undefined)detail('item',btn.dataset.shopDetailItem,btn);
+   else if(btn.dataset.shopDetailStock!==undefined)detail('stock',btn.dataset.shopDetailStock,btn);
    else if(btn.hasAttribute('data-shop-detail-back'))backDetail();
    else if(btn.hasAttribute('data-shop-page')){state.page+=Number(btn.dataset.shopPage);viewResults();toResults(true);focus('[data-shop-grid] button');}
-   else if(btn.hasAttribute('data-shop-clear')){state={...state,grade:'all',set:'all',family:'all',query:'',page:0};view();toResults();focus('[data-shop-query]');}
+   else if(btn.hasAttribute('data-shop-clear')){state={...state,grade:'all',set:'all',family:'all',kind:'all',query:'',page:0};view();toResults();focus('[data-shop-query]');}
   });
   root.addEventListener('input',e=>{
    if(e.target.matches('[data-shop-query]')){state.query=e.target.value.slice(0,100);state.page=0;viewResults();}
   });
   root.addEventListener('change',e=>{
-   const key=e.target.dataset.shopFilter;if(!['grade','set','family'].includes(key))return;
-   const val=e.target.value,allowed=key==='grade'?grades:key==='family'?Object.keys(familyLabels):allSets().map(s=>s.id);
+   const key=e.target.dataset.shopFilter;if(!['grade','set','family','kind'].includes(key))return;
+   const val=e.target.value,allowed=key==='grade'?(state.category==='fashion'?grades:itemGrades):key==='kind'?availableKinds(state.category,state.sub):key==='family'?Object.keys(familyLabels):allSets().map(s=>s.id);
    if(val!=='all'&&!allowed.includes(val))return;
    state[key]=val;state.page=0;
-   if(key==='grade'){
+   if(key==='grade'&&state.category==='fashion'){
     if(state.set!=='all'&&val!=='all'&&findSet(state.set)?.grade!==val)state.set='all';
     const before=root.parentElement.scrollTop;view();root.parentElement.scrollTop=before;focus('[data-shop-filter="grade"]');
    }else viewResults();
@@ -261,9 +356,9 @@
    else if(!e.shiftKey&&D.activeElement===last){e.preventDefault();first.focus()}
   });
   // Native language selector changes document.lang; do not rewrite catalogue strings with global translator.
-  langWatch=new MutationObserver(()=>{if(!root.isConnected){langWatch?.disconnect();return;}view();});
+  langWatch=new MutationObserver(()=>{if(!root.isConnected){langWatch?.disconnect();return;}const snap=scrollSnapshot();view();restoreScroll(snap);});
   langWatch.observe(D.documentElement,{attributes:true,attributeFilter:['lang']});
   view();try{root.focus({preventScroll:true})}catch(_){}return true;
  }
- G.SSShop=Object.freeze({open,close,categories,status:()=>Object.freeze({...state,products:allItems().length,sets:allSets().length,filtered:state.category==='fashion'?filtered().length:0})});
+ G.SSShop=Object.freeze({open,close,categories,status:()=>Object.freeze({...state,products:allItems().length,sets:allSets().length,showroomItems:stock().length,historyDepth:history.length,filtered:state.category==='fashion'?filtered().length:stockCategories.has(state.category)?stockFiltered().length:0})});
 })();

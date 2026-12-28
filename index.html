@@ -179,7 +179,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.27"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29227")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.28"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29228")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -2684,7 +2684,7 @@ return o+`<div class="card row"><span class="lg">อุปกรณ์ ${S.inv.f
 (I.map(it=>{const by=eqd(it)?S.h.find(h=>h.id===it.by):null;return`<div class="card"><div class="row"><span>${(it.k==='w'||it.k==='a'||it.k==='c')?wIcon(it):iIcon(it)} <b>${SSUTF8.itemName(it)}</b> <span class="tag" style="background:${SGC[it.g]}">${SG[it.g]}</span></span><small class="lg">${by?'สวมใส่: '+by.n:'ว่าง'}</small></div><div class="lg">${iDesc(it)}${it.k==='w'?' · '+wTier(it):''}</div>${enhBtn(it)}<div class="row" style="margin-top:6px"><select onchange="if(this.value)equip(+this.value,'${window.ISK?ISK(it):it.k}',${it.id})"><option value="">${by?'ย้ายให้…':'สวมใส่ให้…'}</option>${heroOpts(h=>h.id!==it.by,it.k==='w'?h=>h.wp===it.wt?' ★ถนัด':'':null)}</select>${by&&eqd(it)?`<button class="btn g s" onclick="equip(${by.id},'${window.ISK?ISK(it):it.k}',null)">ถอด</button>`:`<button class="btn g s" onclick="salvage(${it.id})">แยกชิ้นส่วน</button><button class="btn g s" onclick="eqSell(${it.id})">ขาย (+${fmtN(eqSellP(it))}🪙)</button>`}</div></div>`}).join('')||'<div class="card lg">ยังไม่มีอุปกรณ์ · ได้จากหอคอย ตีที่โรงตีเหล็ก หรือตู้สุ่ม</div>')}
 if(isub==='book'){const I=S.inv.filter(i=>i.k==='b').sort((a,b)=>b.sk.g-a.sk.g);
 return o+(window.bkBoxHTML?bkBoxHTML():'')+`<div class="card lg">คัมภีร์ให้ฮีโร่เรียนรู้สกิลทันที (สูงสุด 6 สกิลต่อคน ใส่ได้ 5) · <b>เรียนได้เฉพาะสกิลสายเดียวกับความถนัดอาวุธ</b> · สกิลจะทำงานเมื่อถืออาวุธชนิดนั้นอยู่ (สายปืนต้องตรงชนิดปืน) · เกรดสูงกว่าแรงกว่าเสมอ · ได้จากหอคอยทุก 10 ชั้นและเหตุการณ์<div style="margin-top:6px"><button class="btn g s" onclick="SKDEX()">📖 สารานุกรมสกิลทุกสาย (${(()=>{try{return Object.values(SK170.BYP).reduce((a,L)=>a+L.length,0)}catch(e){return'ทุก'}})()} สกิล)</button></div></div>`+(I.map(b=>{const s=b.sk;return`<div class="card"><div class="row"><span>📕 <b>${s.n}</b> ${sTag(s)}${window.SKREQ?SKREQ(null,s):''}</span><small class="lg">${window.SKLBL?SKLBL(null,s):(s.wt==='any'?'ทุกอาวุธ':WT[s.wt][1]+' '+WT[s.wt][0])}</small></div><div class="lg">${sDesc(s)}</div><div class="row" style="margin-top:6px"><select onchange="if(this.value)learn(${b.id},+this.value)"><option value="">ให้ฮีโร่เรียนรู้…</option>${heroOpts(h=>h.sks.length<6&&(!window.SKCAN||SKCAN(h,s)),h=>window.SKOK&&s.ck&&!SKOK(h,{...s})?(window.SKHELD?' ✗ ถือ '+SKHELD(h)+' อยู่':' (ยังไม่ได้ถืออาวุธชนิดนี้)'):' ★ตรงสาย ใช้ได้เลย')}</select><button class="btn g s" onclick="bkSell(${b.id})">ขาย (+${fmtN(bkSellP(b))}🪙)</button><button class="btn g s" onclick="bkDis(${b.id})">ย่อย (+${bkFragN(b)}🧩)</button></div></div>`}).join('')||'<div class="card lg">ยังไม่มีคัมภีร์สกิล</div>')}
-if(isub==='pot')return o+Object.keys(POT).filter(k=>!(window.CHK&&CHK(k))||S.pot[k]>0).map(k=>`<div class="card"><div class="row"><span>${POT[k][0]} <b>${POT[k][1]}</b> ×${S.pot[k]||0}</span></div><div class="lg">${POT[k][2]}</div>${window.CHK&&CHK(k)?`<div class="row" style="gap:6px;margin-top:6px"><button class="btn s" onclick="chOpen('${k}')">เปิด 1 หีบ</button>${S.pot[k]>1?`<button class="btn g s" onclick="chOpen('${k}',1)">เปิดทั้งหมด ×${S.pot[k]}</button>`:''}</div>`:''}${!(window.CHK&&CHK(k))&&k!=='ticket'&&k!=='wticket'&&k!=='revive'&&S.pot[k]>0?`<select style="margin-top:6px" onchange="if(this.value){const v=+this.value;this.value='';usePot('${k}',v)}"><option value="">ใช้กับฮีโร่…</option>${heroOpts(()=>true)}</select>`:''}</div>`).join('')+`<div class="card lg">ได้จากหอคอย (ทุก 25 ชั้นแน่นอน) ดรอปจากมอนสเตอร์ ของขวัญจากฮีโร่ และซื้อจากพ่อค้าเร่หรือตลาดมืด</div>`;
+if(isub==='pot')return o+Object.keys(POT).filter(k=>!(window.CHK&&CHK(k))||S.pot[k]>0).map(k=>`<div class="card"><div class="row"><span>${POT[k][0]} <b>${POT[k][1]}</b> ×${S.pot[k]||0}</span></div><div class="lg">${POT[k][2]}</div>${window.CHK&&CHK(k)?`<div class="row" style="gap:6px;margin-top:6px"><button class="btn s" onclick="chOpen('${k}')">เปิด 1 หีบ</button>${S.pot[k]>1?`<button class="btn g s" onclick="chOpen('${k}',1)">เปิดทั้งหมด ×${S.pot[k]}</button>`:''}</div>`:''}${!(window.CHK&&CHK(k))&&k!=='ticket'&&k!=='wticket'&&k!=='rticket'&&k!=='revive'&&S.pot[k]>0?`<select style="margin-top:6px" onchange="if(this.value){const v=+this.value;this.value='';usePot('${k}',v)}"><option value="">ใช้กับฮีโร่…</option>${heroOpts(()=>true)}</select>`:''}</div>`).join('')+`<div class="card lg">ได้จากหอคอย (ทุก 25 ชั้นแน่นอน) ดรอปจากมอนสเตอร์ ของขวัญจากฮีโร่ และซื้อจากพ่อค้าเร่หรือตลาดมืด</div>`;
 return vForge(o)+oreConvCard()}
 const ALT29204=(()=>{
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -8754,11 +8754,12 @@ const I={
  I.tkpet=tk('#3a9a5a','#1e5a32',e=>{e.d(8,6.5,1.4,'#fff');e.p(6,4,'#fff');e.p(8,4,'#fff');e.p(10,4,'#fff')});
  I.tkarm=tk('#3a6ac8','#1e3a7a',e=>{e.poly([[6,4],[11,4],[11,6],[8.5,8.5],[6,6]],'#e0e8f4');e.r(8,4,1,4,'#9ab0d0')});
  I.tkacc=tk('#c84a9a','#7a1e5a',e=>{e.d(8.5,6.5,2,'#ffe070');e.d(8.5,6.5,1,'#c84a9a');e.p(8,4,'#a0f0ff')});
+ I.tkrune=tk('#8755b7','#44265f',e=>{e.poly([[8,3],[11,6],[8,9],[5,6]],'#c8efff');e.poly([[8,3],[8,9],[5,6]],'#78a5df');e.p(8,5,'#ffffff');e.p(9,6,'#433c9b')});
  I.tkaura=tk('#c88a1e','#6e4208',e=>{e.d(8.5,6,2.1,'#ffe878');e.d(8.5,6,1.1,'#9a48ff');e.p(8,5,'#fff')});
  I.hskb=e=>{e.r(1,4,10,7,'#5a3a8a');e.r(1,2,10,3,'#7a4ab0');e.r(1,5,10,1,'#2e1a4e');e.r(4,6,4,4,'#c8283a');e.r(4,6,1,4,'#7a1020');e.r(5,7,2,1,'#ffd84a');e.r(2,2,3,1,'#ffffff55');e.p(10,1,'#ffd84a')};
  I.srbox=e=>{e.r(1,4,10,7,'#2a4a6a');e.r(1,2,10,3,'#3a6a8a');e.r(1,5,10,1,'#14283a');e.poly([[6,5.5],[7,7.5],[9,7.8],[7.5,9],[8,11],[6,10],[4,11],[4.5,9],[3,7.8],[5,7.5]],'#ff9a3a');e.p(6,8,'#fff0a0');e.r(2,2,3,1,'#ffffff55')}})();
 // ---------- แผนที่อิโมจิ → ไอคอน ----------
-const M={'\uE740':'tkpet','\uE741':'tkarm','\uE742':'tkacc','\uE743':'hskb','\uE744':'srbox','\uE745':'tkaura','\uE730':'chs0','\uE731':'chs1','\uE732':'chs2','\uE733':'chs3','\uE734':'chs4','\uE735':'chs5','\uE736':'chs6','\uE737':'chs7','\uE738':'chs8','\uE739':'chs9','\uE73A':'chs10','\uE710':'vh0','\uE711':'vh1','\uE712':'vh2','\uE713':'vh3','\uE714':'vh4','\uE715':'vh5','\uE716':'vh6','\uE720':'vm0','\uE721':'vm1','\uE722':'vm2','\uE723':'vm3','\uE724':'vm4','\uE725':'vm5','\uE726':'vm6','🔫':'gun','🪝':'scythe','🪢':'whip','🔰':'shieldw','⚔️':'swords','⚔':'swords','🗡️':'dagger','⚠️':'warn','⚠':'warn','☠️':'skull','💀':'skull','🪙':'coin','💰':'moneybag','💎':['gem','#4ab8e8','#b8ecff','#1a6aa8'],'👑':'crown','⛏️':'pick','⛏':'pick','🌀':'vortex',
+const M={'\uE740':'tkpet','\uE741':'tkarm','\uE742':'tkacc','\uE743':'hskb','\uE744':'srbox','\uE745':'tkaura','\uE746':'tkrune','\uE730':'chs0','\uE731':'chs1','\uE732':'chs2','\uE733':'chs3','\uE734':'chs4','\uE735':'chs5','\uE736':'chs6','\uE737':'chs7','\uE738':'chs8','\uE739':'chs9','\uE73A':'chs10','\uE710':'vh0','\uE711':'vh1','\uE712':'vh2','\uE713':'vh3','\uE714':'vh4','\uE715':'vh5','\uE716':'vh6','\uE720':'vm0','\uE721':'vm1','\uE722':'vm2','\uE723':'vm3','\uE724':'vm4','\uE725':'vm5','\uE726':'vm6','🔫':'gun','🪝':'scythe','🪢':'whip','🔰':'shieldw','⚔️':'swords','⚔':'swords','🗡️':'dagger','⚠️':'warn','⚠':'warn','☠️':'skull','💀':'skull','🪙':'coin','💰':'moneybag','💎':['gem','#4ab8e8','#b8ecff','#1a6aa8'],'👑':'crown','⛏️':'pick','⛏':'pick','🌀':'vortex',
  '📦':'crate','✨':['sparkle','#f0d040'],'💫':['sparkle','#e8c8ff'],'🌟':['star','#f6c84a','#fff6c0'],'⭐':['star','#f0b830','#fff0b0'],'🌠':['sparkle','#a8c8ff'],'🎁':'gift','🧱':'brick','🔷':'crystal','💠':'crystal','🔥':'fire','♨️':'fire',
  '🕯️':'candle','⚒️':'hammers','🛠️':'hammers','🔨':'hammer','🔮':'crystalball','🛡️':'shield','📕':['book','#a8283a'],'📓':['book','#3a3a46'],'📖':'openbook','📜':'scroll','📝':'scroll','🖋️':'scroll',
  '📬':'mail','✉️':'mail','📨':'mail','📥':'mail','📤':'mail','💧':['drop','#3a8ad8','#a8d8ff'],'💦':['drop','#3a8ad8','#a8d8ff'],'🏰':'castle','🏛️':'castle','⏳':'hourglass','⌛':'hourglass','⏱':'gauge',
@@ -18350,7 +18351,7 @@ function fld(p,k){const S2=(id,a,lab)=>`<label class="lg">${lab}<select id="${p}
  else if(k==='c')h=S2('a',[['','สุ่มคุณสมบัติ'],...Object.keys(AFX).map(f=>[f,AFX[f][0].replace(/ ?\+?\{v\}.*$/,'')])],'คุณสมบัติ')+S2('b',GO(),'เกรด');
  else if(k==='book')h=S2('a',WO(),'สายอาวุธ')+S2('b',GO(),'เกรด');
  else if(k==='mat'){const M=MX();h=S2('a',Object.keys(M).sort((x,y)=>(M[x].t|0)-(M[y].t|0)).map(m=>[m,M[m].n]),'วัตถุดิบ')}
- else if(k==='pot'){const K=Object.keys(POT),gp=q=>/^ch\d+$/.test(q)?0:/^(ticket|wticket|pticket|aticket|cticket|auticket|hskbox|srbox)$/.test(q)?1:/^(hp|mp)\d$/.test(q)?2:3;h=S2('a',K.slice().sort((a,b)=>gp(a)-gp(b)||(gp(a)===0?(+a.slice(2))-(+b.slice(2)):0)).map(q=>[q,['🎁 ','🎟️ ','🧪 ',''][gp(q)]+POT[q][1]]),'ไอเท็ม (หีบ/ตั๋ว/กล่อง/ยา)')}
+ else if(k==='pot'){const K=Object.keys(POT),gp=q=>/^ch\d+$/.test(q)?0:/^(ticket|wticket|pticket|aticket|cticket|auticket|rticket|hskbox|srbox)$/.test(q)?1:/^(hp|mp)\d$/.test(q)?2:3;h=S2('a',K.slice().sort((a,b)=>gp(a)-gp(b)||(gp(a)===0?(+a.slice(2))-(+b.slice(2)):0)).map(q=>[q,['🎁 ','🎟️ ','🧪 ',''][gp(q)]+POT[q][1]]),'ไอเท็ม (หีบ/ตั๋ว/กล่อง/ยา)')}
  else if(k==='rune')h=S2('a',GO(),'เกรด');
  else if(k==='srune'){const s=SK();h=S2('a',Object.keys(s).map(q=>[q,s[q].ic+' '+s[q].n]),'รูนสกิล')+S2('b',GO(),'เกรด')}
  else if(k==='food'){const d=DS();h=S2('a',Object.keys(d).map(q=>[q,d[q].n]),'เมนู')+S2('b',QL().map((q,i)=>[i,q]),'คุณภาพ')}
@@ -26516,6 +26517,7 @@ const AREX=/^(เกราะเหล็ก|เกราะหนัง|เส�
  POT.aticket=['','ตั๋วอัญเชิญเกราะ','ใช้สุ่มเกราะแทนเพชรที่ตู้สุ่มเกราะ (คลัง & ร้านค้า → สุ่มเกราะ)'];
  POT.cticket=['','ตั๋วอัญเชิญเครื่องประดับ','ใช้สุ่มเครื่องประดับแทนเพชรที่ตู้สุ่มเครื่องประดับ (คลัง & ร้านค้า → สุ่มเครื่องประดับ)'];
  POT.auticket=['','ตั๋วอัญเชิญออร่า','ใช้สุ่มออร่าแทนเพชรที่ตู้สุ่มออร่า (คลัง & ร้านค้า → สุ่มออร่า)'];
+ POT.rticket=['\uE746','ตั๋วอัญเชิญรูน','ใช้แทนเพชรสำหรับสุ่มรูน 1 ครั้งที่ตู้สุ่มรูน นับรวมการันตีตามปกติ'];
  POT.hskbox=['','กล่องคัมภีร์สุ่มสกิล','เปิดได้คัมภีร์สกิลฮีโร่ 1 เล่ม เกรด F–EX (อัตราเดียวกับคัมภีร์สกิลที่สุ่มได้ทั่วไป)'];
  POT.srbox=['','กล่องสุ่มรูนสกิล','เปิดได้รูนสกิล 1 ชิ้น เกรด F–SSS (ใส่อาวุธที่หน้าฮีโร่ → สกิลติดตัว)'];
  const GN=['F','E','D','C','B','A','S','SS','SSS','SSS+','EX'];
@@ -26555,14 +26557,14 @@ function eqGrid(){const I=S.inv.filter(i=>i.k!=='b'&&(!ifl||i.k===ifl));if(!I.le
 function bkGrid(){const I=S.inv.filter(i=>i.k==='b'&&i.sk);if(!I.length)return'<div class="card lg">ยังไม่มีคัมภีร์สกิล</div>';let o='';const ic=icoE('📕');
  for(let g=SG.length-1;g>=0;g--){const L=I.filter(b=>(b.sk.g|0)===g);if(!L.length)continue;
   o+=`<div class="sec" style="color:${SGC[g]}">เกรด ${SG[g]} · ${L.length} เล่ม</div><div class="mgrid">${L.map(b=>`<div class="mcell" onclick="inv10Open('book',${b.id})" style="border-color:${SGC[g]}"><i style="background:${SGC[g]};color:#120a0e">${SG[g]}</i><div class="ivi">${ic}</div><small>${SSUTF8.skillName(b.sk)}</small></div>`).join('')}</div>`}return o}
-const isCh=k=>!!(G.CHK&&CHK(k)),isOp=k=>!!(G.POPEN&&POPEN[k]),potUse=k=>!isCh(k)&&!isOp(k)&&!/^(ticket|wticket|pticket|aticket|cticket|auticket|revive)$/.test(k);
+const isCh=k=>!!(G.CHK&&CHK(k)),isOp=k=>!!(G.POPEN&&POPEN[k]),potUse=k=>!isCh(k)&&!isOp(k)&&!/^(ticket|wticket|pticket|aticket|cticket|auticket|rticket|revive)$/.test(k);
 function potGrid(){const K=Object.keys(POT).filter(k=>(S.pot[k]|0)>0);let o='';
- if(!K.length)o+='<div class="card lg">ยังไม่มีของใช้ / ยา</div>';else{const grp=[['หีบสมบัติ',K.filter(isCh).sort((a,b)=>+b.slice(2)-+a.slice(2))],['ยาฟื้นเลือด / ยามานา',K.filter(k=>/^(hp|mp)\d$/.test(k))],['ตั๋วและกล่องสุ่ม',K.filter(k=>isOp(k)||/^(ticket|wticket|pticket|aticket|cticket|auticket)$/.test(k))],['ของใช้อื่น ๆ',K.filter(k=>!isCh(k)&&!isOp(k)&&!/^(hp|mp)\d$/.test(k)&&!/^(ticket|wticket|pticket|aticket|cticket|auticket)$/.test(k))]];
+ if(!K.length)o+='<div class="card lg">ยังไม่มีของใช้ / ยา</div>';else{const grp=[['หีบสมบัติ',K.filter(isCh).sort((a,b)=>+b.slice(2)-+a.slice(2))],['ยาฟื้นเลือด / ยามานา',K.filter(k=>/^(hp|mp)\d$/.test(k))],['ตั๋วและกล่องสุ่ม',K.filter(k=>isOp(k)||/^(ticket|wticket|pticket|aticket|cticket|auticket|rticket)$/.test(k))],['ของใช้อื่น ๆ',K.filter(k=>!isCh(k)&&!isOp(k)&&!/^(hp|mp)\d$/.test(k)&&!/^(ticket|wticket|pticket|aticket|cticket|auticket|rticket)$/.test(k))]];
   for(const[t,L]of grp){if(!L.length)continue;o+=`<div class="sec">${t}</div><div class="mgrid">${L.map(k=>{const cg=isCh(k)?CHP.G[+k.slice(2)]:'';return`<div class="mcell" onclick="inv10Open('pot','${k}')">${cg?`<i style="background:${SGC[SG.indexOf(cg)]||'#888'};color:#120a0e">${cg}</i>`:''}<b>${fmtN(S.pot[k])}</b><div class="ivi">${icoE(POT[k][0])}</div><small>${POT[k][1]}</small></div>`}).join('')}</div>`}}
  return o+`<div class="card lg">แตะไอเท็มเพื่อดูข้อมูลและใช้ · ได้จากหอคอย ดรอปจากมอนสเตอร์ ของขวัญจากฮีโร่ และซื้อจากพ่อค้าเร่หรือตลาดมืด</div>`}
 function potCard(k){const n=S.pot[k]|0;return`<div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="ivi" style="width:64px;height:64px">${icoE(POT[k][0]).replace('<img ','<img style="width:64px;height:64px;image-rendering:pixelated" ')}</div><div><b style="font:800 16px var(--fh)">${POT[k][1]}</b><br>มีอยู่ <b>${fmtN(n)}</b></div></div><p class="lg" style="margin:8px 0">${POT[k][2]}</p>
  ${isCh(k)&&n>0?`<div class="row" style="gap:6px"><button class="btn s" onclick="chOpen('${k}')">เปิด 1 หีบ</button>${n>1?`<button class="btn g s" onclick="chOpen('${k}',1)">เปิดทั้งหมด ×${n}</button>`:''}</div>`:''}
- ${isOp(k)&&n>0?`<div class="row" style="gap:6px"><button class="btn s" onclick="popOpen('${k}')">เปิด 1 กล่อง</button>${n>1?`<button class="btn g s" onclick="popOpen('${k}',1)">เปิดทั้งหมด ×${Math.min(n,50)}</button>`:''}</div>`:''}${k==='auticket'&&n>0?`<button class="btn s" style="width:100%;margin-top:6px" onclick="closeSheet();try{UI.go('gacha')}catch(e){tab='gacha';refresh()}if(window.AU22tab)AU22tab()">🪬 ไปที่ตู้สุ่มออร่า</button>`:''}${potUse(k)&&n>0?`<select style="width:100%;margin-top:6px" onchange="if(this.value){const v=+this.value;this.value='';usePot('${k}',v)}"><option value="">ใช้กับฮีโร่…</option>${heroOpts(()=>true)}</select>`:''}</div>`}
+ ${isOp(k)&&n>0?`<div class="row" style="gap:6px"><button class="btn s" onclick="popOpen('${k}')">เปิด 1 กล่อง</button>${n>1?`<button class="btn g s" onclick="popOpen('${k}',1)">เปิดทั้งหมด ×${Math.min(n,50)}</button>`:''}</div>`:''}${k==='auticket'&&n>0?`<button class="btn s" style="width:100%;margin-top:6px" onclick="closeSheet();try{UI.go('gacha')}catch(e){tab='gacha';refresh()}if(window.AU22tab)AU22tab()">🪬 ไปที่ตู้สุ่มออร่า</button>`:''}${k==='rticket'&&n>0?`<button class="btn s" style="width:100%;margin-top:6px" onclick="R22ticketOpen()">ไปที่ตู้สุ่มรูน</button>`:''}${potUse(k)&&n>0?`<select style="width:100%;margin-top:6px" onchange="if(this.value){const v=+this.value;this.value='';usePot('${k}',v)}"><option value="">ใช้กับฮีโร่…</option>${heroOpts(()=>true)}</select>`:''}</div>`}
 let _vi0=null;
 function sheetHTML(){if(!OPN)return null;const{t,id}=OPN;
  if(t==='pot'){if(!((S.pot[id]|0)>0))return null;return potCard(id)}
@@ -28475,6 +28477,7 @@ const ST={
  g_arm:()=>tr(()=>{const t=(S.pot&&S.pot.aticket)|0;return t?{t:`มีตั๋ว ${t} ใบ`,c:'hot'}:null},null),
  g_acc:()=>tr(()=>{const t=(S.pot&&S.pot.cticket)|0;return t?{t:`มีตั๋ว ${t} ใบ`,c:'hot'}:null},null),
  g_pet:()=>tr(()=>{const t=(S.pot&&S.pot.pticket)|0;return t?{t:`มีตั๋ว ${fmtN(t)} ใบ`,c:'hot'}:null},null),
+ g_rune:()=>tr(()=>{const t=(S.pot&&S.pot.rticket);return Number.isSafeInteger(t)&&t>0?{t:`มีตั๋ว ${fmtN(t)} ใบ`,c:'hot'}:null},null),
  g_aura:()=>tr(()=>{const t=(S.pot&&S.pot.auticket)|0;return t?{t:`มีตั๋ว ${fmtN(t)} ใบ`,c:'hot'}:null},null),
  train2:()=>tr(()=>{const d=S.h.filter(h=>h.trn&&h.trn.done).length,w=S.h.filter(h=>h.trn&&!h.trn.done).length;return d?{t:`ฝึกเสร็จ รอรับ ${d} คน!`,c:'hot'}:w?{t:`กำลังฝึก ${w} คน`,c:'mu'}:null},null),
  tower:()=>({t:TWM.on?`ผ่านหอคอยแล้ว ${(S.dgf|0)} ชั้น`:`ชั้นถัดไป ${fl()+1}`,c:'mu'}),
@@ -45715,7 +45718,9 @@ const NM=AF.nem={chance:.25,
  const entK=(k,g)=>({kind:'rune',o:{k,g},r:Math.max(0,g-1),col:GC[g],gn:GN[g],nm:'รูนสกิล '+tr(()=>SRK[k].n,k),sub:[tr(()=>SR_DESC(k,g),'')],src:kIcon(k,g)});
  const KEYS=()=>tr(()=>Object.keys(SRK),[]);
  function play(L,title,cap,again){const ok=G.GACHAFX&&GACHAFX.play&&GACHAFX.play({type:'rune',title,list:L,cap,close:()=>{try{refresh()}catch(e){}},again});if(!ok){toast(cap);refresh()}}
- G.R22pull=function(n){if(BUSY||(G.GACHAFX&&GACHAFX.on()))return;n=n===10?10:1;const c=n===10?P10:P1;if((S.gems|0)<c)return toast('เพชรไม่พอ');S.gems-=c;BUSY=1;
+ const RTCOUNT=()=>{const t=S.pot&&S.pot.rticket;return Number.isSafeInteger(t)&&t>0?t:0};
+ G.R22ticketOpen=()=>{if(!RTCOUNT())return toast('ตั๋วอัญเชิญรูนไม่พอ');try{closeSheet()}catch(e){}try{UI2.go('gacha')}catch(e){tab='gacha';refresh()}G.R22tab()};
+ G.R22pull=function(n,tk){if(BUSY||(G.GACHAFX&&GACHAFX.on()))return;n=n===10?10:1;const c=n===10?P10:P1;if(tk){if(RTCOUNT()<n)return toast('ตั๋วอัญเชิญรูนไม่พอ');S.pot.rticket-=n}else{if((S.gems|0)<c)return toast('เพชรไม่พอ');S.gems-=c}BUSY=1;
   try{const D=GS(),out=[],K=KEYS();for(let i=0;i<n;i++){D.pity=(D.pity|0)+1;let isPity=false;if(D.pity>=R22_PITY_N){D.pity=0;isPity=true}
      if(K.length&&Math.random()*100<SKILLP){const g=isPity?rollGPity():rollG(KR),k=K[Math.random()*K.length|0];SRUNE_GIVE(k,g);out.push({k,g,_p:isPity})}
      else if(RSK.length&&Math.random()*(100-SKILLP)<RESP){const r=mk(RSK[Math.random()*RSK.length|0],isPity?rollGPity():rollG(WR_GACHA));R22().push(r);if(isPity)r._p=true;out.push(r)}
@@ -45724,13 +45729,13 @@ const NM=AF.nem={chance:.25,
    for(const x of out){const isp=!!x._p;delete x._p;if(isp||x.g>=5)tr(()=>log(`${isp?'🌟 [การันตี '+R22_PITY_N+'] ':'🔮 '}ตู้สุ่มรูน: ได้${x.t?nmTx(x):'รูนสกิล '+SRK[x.k].n} [${GN[x.g]}]`))}
    try{save();hdr()}catch(e){}
    const L=out.map(x=>x.t?entS(x):entK(x.k,x.g)),bg=Math.max(...out.map(x=>x.g));
-   play(L,'ตู้สุ่มรูน',bg>=6?`✦ รูนระดับ ${GN[bg]}! ✦`:'รูนใหม่เข้าคลังแล้ว',[['สุ่มอีก ×1',()=>G.R22pull(1)],['สุ่มอีก ×10',()=>G.R22pull(10)],['ไปที่คลังรูน',()=>{try{isub='rune';UI2.go('inv')}catch(e){try{tab='inv';refresh()}catch(e2){}}}]])}
+   play(L,'ตู้สุ่มรูน',bg>=6?`✦ รูนระดับ ${GN[bg]}! ✦`:'รูนใหม่เข้าคลังแล้ว',[...[1,10].map(q=>{const t=RTCOUNT()>=q;return[q===1?(t?'สุ่มอีก ×1 (ตั๋ว)':'สุ่มอีก ×1 (เพชร)'):(t?'สุ่มอีก ×10 (ตั๋ว)':'สุ่มอีก ×10 (เพชร)'),()=>G.R22pull(q,t)]}),['ไปที่คลังรูน',()=>{try{isub='rune';UI2.go('inv')}catch(e){try{tab='inv';refresh()}catch(e2){}}}]])}
   finally{BUSY=0}};
  function vGacha(){const D=GS(),res=(D.res||[]).slice(0,10);
   return`<div class="card" style="border-color:#c08aff;background:linear-gradient(160deg,#1a1030,#0c0a16)"><div class="row"><b style="font:800 17px var(--fh)">🔮 ตู้สุ่มรูน</b><span class="lg">สุ่มแล้ว ${fmtN(D.n)} ครั้ง</span></div>
   <div style="display:flex;justify-content:center;gap:6px;margin:8px 0">${[['patk',3],['arc',5],['all',7],['def',8]].map(([t,g])=>sImg(t,g,38)).join('')}${['chn','rev'].map((k,i)=>img(kIcon(k,[6,9][i]),38)).join('')}</div>
   <p class="lg" style="margin:4px 0">ต่อครั้ง <b style="color:#ffd27a">รูนค่าสถานะ ${100-SKILLP-RESP}%</b> (ค่าเดี่ยว · ค่าคู่ · ทุกค่า สุ่มค่าในช่วงของเกรด) · <b style="color:#7ae8d8">รูนกันสถานะ ${RESP}%</b> (${RSK.length} ชนิด กันคุณสมบัติมอนสเตอร์ในหอคอย · อัตราเกรดเท่ารูนค่าสถานะ) · <b style="color:#c8a0ff">รูนสกิล ${SKILLP}%</b> (${KEYS().length} แบบ · เรทเกรดฮีโร่ · Common แบ่ง F/E 60/40) · ใส่ในช่องรูนของอุปกรณ์ทุกชิ้น · สุ่ม 10 ครั้งการันตีรูนค่าสถานะ C ขึ้นไป 1 ก้อน · ครบ 300 ครั้งการันตีเกรด S ขึ้นไป</p>
-  <div class="row" style="gap:8px"><button class="btn" style="flex:1" onclick="R22pull(1)">สุ่ม ×1<br><small>เพชร ${P1}</small></button><button class="btn" style="flex:1" onclick="R22pull(10)">สุ่ม ×10<br><small>เพชร ${fmtN(P10)} (ลด 10%)</small></button></div></div>
+  <div class="row" style="gap:8px"><button class="btn" style="flex:1" onclick="R22pull(1)">สุ่ม ×1<br><small>เพชร ${P1}</small></button><button class="btn" style="flex:1" onclick="R22pull(10)">สุ่ม ×10<br><small>เพชร ${fmtN(P10)} (ลด 10%)</small></button></div>${(()=>{const n=RTCOUNT();return n>0?`<div class="row" style="gap:8px;margin-top:6px"><button class="btn g" style="flex:1" onclick="R22pull(1,1)">ใช้ตั๋ว ×1<br><small>มี ${fmtN(n)} ใบ</small></button><button class="btn g" style="flex:1" ${n>=10?'':'disabled'} onclick="R22pull(10,1)">ใช้ตั๋ว ×10</button></div>`: ''})()}</div>
   ${res.length?`<div class="card"><b>ผลลัพธ์ล่าสุด</b>${res.map(x=>x.t&&FAM[x.t]?`<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)">${sImg(x.t,x.g,30)}<span style="flex:1;min-width:0"><b style="color:${GC[x.g]}">${nmTx(x)}</b><br><small class="lg">${valTx(x)}${isRS(x.t)?'':` · คุณภาพ ${x.q}%`}</small></span><span class="tag" style="background:${GC[x.g]}">${GN[x.g]}</span></div>`:x.k&&tr(()=>SRK[x.k],0)?`<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)">${img(kIcon(x.k,x.g),30)}<span style="flex:1;min-width:0"><b style="color:${GC[x.g]}">รูนสกิล ${SRK[x.k].n}</b><br><small class="lg">${SR_DESC(x.k,x.g)}</small></span><span class="tag" style="background:${GC[x.g]}">${GN[x.g]}</span></div>`:'').join('')}<button class="btn g s" style="margin-top:6px" onclick="isub='rune';try{UI2.go('inv')}catch(e){}">ไปที่คลังรูน</button></div>`:''}
   <div class="card"><b>อัตราเกรด — รูนค่าสถานะ / รูนกันสถานะ</b><p class="lg" style="margin:4px 0">${GN.map((g,i)=>`<span style="color:${GC[i]}">${g} ${typeof fmtR==='function'?fmtR(WR_GACHA[i]):WR_GACHA[i]}%</span>`).join(' · ')}</p><b>อัตราเกรด — รูนสกิล (เรทเดิม ระดับ E ขึ้นไปครึ่งหนึ่งของรูนค่าสถานะ)</b><p class="lg" style="margin:4px 0">${GN.map((g,i)=>`<span style="color:${GC[i]}">${g} ${typeof fmtR==='function'?fmtR(KR[i]):+KR[i].toFixed(6)}%</span>`).join(' · ')}</p><b>🌟 อัตราการันตีครบ ${R22_PITY_N} ครั้ง (เกรด S ขึ้นไป)</b><p class="lg" style="margin:4px 0">${R22_PITY_RATE.map((p,i)=>`<span style="color:${GC[6+i]}">${GN[6+i]} ${typeof fmtR==='function'?fmtR(p):p}%</span>`).join(' · ')}</p></div>
   <details class="card"><summary><b>ช่วงค่าของรูนค่าสถานะแต่ละเกรด</b></summary><p class="lg" style="margin:6px 0">ค่าเดี่ยว (ต่อค่า) · ค่าคู่ ×0.6 ต่อค่า · ทุกค่า ×0.35 ต่อค่า</p>${GN.map((g,i)=>`<div style="font-size:12px"><b style="color:${GC[i]}">${g}</b> เดี่ยว ${rng('patk',i).join('–')}% · คู่ ${rng('atk',i).join('–')}% · ทุกค่า ${rng('all',i).join('–')}%</div>`).join('')}<p class="lg" style="margin:6px 0 0">สาย: ${Object.values(FAM).filter(f=>!f.rs).map(f=>f.n).join(' · ')}</p></details>
@@ -49805,7 +49810,7 @@ if(G.DG&&typeof G.DG.open==='function'){
 }
 })();
 </script>
-<script src="v2h.js?v=29227"></script>
+<script src="v2h.js?v=29228"></script>
 <script>
 (function(){const G=window;if(!G.V2H||typeof chibi!=='function')return;
 const mkLook=(h,o)=>{const c=(o&&o.col)||'#5a5068';return{sk:'#e7c09c',hc:(o&&o.hair)||'#3a2a1a',ec:'#ddd',ot:'tunic',cl:[c,c],hs:'short',ac:(o&&o.hood)?'hood':'none'}};
@@ -50935,7 +50940,7 @@ if(G.PEN&&typeof G.PEN.hero==='function'){
 }
 })();
 </script>
-<script src="i18n.js?v=29227"></script>
+<script src="i18n.js?v=29228"></script>
 <!-- MH_GLOBAL_THEME_START -->
 <script>
 /* ========== Manhwa System Global UI Theme (อิงกรอบแจ้งเตือนหอคอย) ==========
@@ -62127,7 +62132,7 @@ html body.ss59.ui2 #sheet #mix94 .faders94 label:first-child{border-top:0}
 
 </style>
 <link rel="stylesheet" href="ux-29211/ui-redesign.css?v=29216flip">
-<script src="ux-29211/ui-redesign.js?v=29226"></script>
+<script src="ux-29211/ui-redesign.js?v=29228"></script>
 <script>
 (function(G){
  const get=id=>document.getElementById(id);
@@ -62907,7 +62912,15 @@ mountCSS();
 <link rel="stylesheet" href="fashion.css?v=29227">
 <script src="fashion-catalog.js?v=29227"></script>
 <script src="fashion.js?v=29227"></script>
-<link rel="stylesheet" href="shop.css?v=29227">
-<script src="shop.js?v=29227"></script>
+<link rel="stylesheet" href="shop.css?v=29228">
+<script src="shop-inventory-catalog.js?v=29228"></script>
+<script src="shop.js?v=29228"></script>
 <script src="fashion-render.js?v=29227"></script>
+<link rel="stylesheet" href="hero-customization.css?v=29228">
+<script src="locale/hero-customization.js?v=29228"></script>
+<script src="hero-customization.js?v=29228"></script>
+<!-- after fashion-render.js, before closing body -->
+<link rel="stylesheet" href="admin-rewards.css?v=29228">
+<script src="admin-rewards.js?v=29228"></script>
+
 </body></html>

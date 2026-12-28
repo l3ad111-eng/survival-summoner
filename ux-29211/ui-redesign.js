@@ -79,7 +79,7 @@
    for(const b of all(el,'button.gemb-btn'))if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label','ตรากิลด์ลำดับ '+(b.parentElement?Array.from(b.parentElement.children).indexOf(b)+1:''));
  }
  function wallet(key,S){
-   const t=({hero:'ticket',wpn:'wticket',arm:'aticket',acc:'cticket',pet:'pticket',aura:'auticket'})[key];
+   const t=({hero:'ticket',wpn:'wticket',arm:'aticket',acc:'cticket',pet:'pticket',rune:'rticket',aura:'auticket'})[key];
    const num=v=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:12}):'—';
    return '<div class="ux-wallet"><span>'+icon('gem')+'เพชร <b>'+num(S?.gems)+'</b></span>'+(t?'<span>'+icon('ticket')+'ตั๋ว <b>'+num(S?.pot?.[t]??0)+'</b></span>':'')+'</div>';
  }
