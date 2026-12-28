@@ -1,0 +1,83 @@
+/* Survival Summoner v2.92.28 • static menu backgrounds • paths relative to this stylesheet */
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="dgt"]{--ssb-image:url("./assets/ss-banners/01-dgt.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="tower"]{--ssb-image:url("./assets/ss-banners/02-tower.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="warp"]{--ssb-image:url("./assets/ss-banners/03-warp.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="fish"]{--ssb-image:url("./assets/ss-banners/04-fish.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="bounty63"]{--ssb-image:url("./assets/ss-banners/05-bounty63.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="mwave"]{--ssb-image:url("./assets/ss-banners/06-mwave.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="arena"]{--ssb-image:url("./assets/ss-banners/07-arena.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="invp"]{--ssb-image:url("./assets/ss-banners/08-invp.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="ibot"]{--ssb-image:url("./assets/ss-banners/09-ibot.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="raid"]{--ssb-image:url("./assets/ss-banners/10-raid.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="guild"]{--ssb-image:url("./assets/ss-banners/11-guild.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .rows59 button.line59[data-k="hub"]{--ssb-image:url("./assets/ss-banners/12-hub.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="h_act"]{--ssb-image:url("./assets/ss-banners/13-h_act.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="h_box"]{--ssb-image:url("./assets/ss-banners/14-h_box.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="pets"]{--ssb-image:url("./assets/ss-banners/15-pets.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="g_hero"]{--ssb-image:url("./assets/ss-banners/16-g_hero.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="g_pet"]{--ssb-image:url("./assets/ss-banners/17-g_pet.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="g_wpn"]{--ssb-image:url("./assets/ss-banners/18-g_wpn.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="g_arm"]{--ssb-image:url("./assets/ss-banners/19-g_arm.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="g_acc"]{--ssb-image:url("./assets/ss-banners/20-g_acc.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="g_rune"]{--ssb-image:url("./assets/ss-banners/21-g_rune.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="g_aura"]{--ssb-image:url("./assets/ss-banners/22-g_aura.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="train2"]{--ssb-image:url("./assets/ss-banners/23-train2.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="elem"]{--ssb-image:url("./assets/ss-banners/24-elem.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="sac"]{--ssb-image:url("./assets/ss-banners/25-sac.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .rows59 button.line59[data-k="trauma63"]{--ssb-image:url("./assets/ss-banners/26-trauma63.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="war"] .art59{--ssb-image:url("./assets/ss-banners/27-war.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="hero"] .art59{--ssb-image:url("./assets/ss-banners/28-hero.webp")}
+html body.ss59.ui2 main #sbn .menu59:is([data-hall="hero"],[data-hall="war"]) .art59{background-image:var(--ssb-image)!important;background-size:cover!important;background-position:78% center!important;image-rendering:auto}
+html body.ss59.ui2 main #sbn .menu59:is([data-hall="hero"],[data-hall="war"]) .rows59 button.line59:is([data-k="dgt"],[data-k="tower"],[data-k="warp"],[data-k="fish"],[data-k="bounty63"],[data-k="mwave"],[data-k="arena"],[data-k="invp"],[data-k="ibot"],[data-k="raid"],[data-k="guild"],[data-k="hub"],[data-k="h_act"],[data-k="h_box"],[data-k="pets"],[data-k="g_hero"],[data-k="g_pet"],[data-k="g_wpn"],[data-k="g_arm"],[data-k="g_acc"],[data-k="g_rune"],[data-k="g_aura"],[data-k="train2"],[data-k="elem"],[data-k="sac"],[data-k="trauma63"]){
+ --ssb-tone:linear-gradient(90deg,#0c08138c,#100d1ccc 39%,#120e2099 56%,transparent 74%,#0e0b174d 100%);
+ background-color:#171421!important;
+ background-image:var(--ssb-tone),var(--ssb-image)!important;
+ background-repeat:no-repeat!important;
+ background-size:100% 100%,cover!important;
+ background-position:center,77% center!important;
+ text-shadow:0 1px 2px #03010a,0 0 5px #05020a,0 0 9px #060315;
+ min-height:clamp(86px,24vw,120px)!important;
+ padding:10px 10px 10px 12px!important;
+ gap:10px;
+}
+html body.ss59.ui2 main #sbn .menu59:is([data-hall="hero"],[data-hall="war"]) .rows59 button.line59:is([data-k="dgt"],[data-k="tower"],[data-k="warp"],[data-k="fish"],[data-k="bounty63"],[data-k="mwave"],[data-k="arena"],[data-k="invp"],[data-k="ibot"],[data-k="raid"],[data-k="guild"],[data-k="hub"],[data-k="h_act"],[data-k="h_box"],[data-k="pets"],[data-k="g_hero"],[data-k="g_pet"],[data-k="g_wpn"],[data-k="g_arm"],[data-k="g_acc"],[data-k="g_rune"],[data-k="g_aura"],[data-k="train2"],[data-k="elem"],[data-k="sac"],[data-k="trauma63"]).locked59{--ssb-tone:linear-gradient(90deg,#100e1ddd,#100e1dba 55%,#140e1d6b 80%,#110d1ac9)}
+html body.ss59.ui2 main #sbn .menu59:is([data-hall="hero"],[data-hall="war"]) .rows59 button.line59:is([data-k="dgt"],[data-k="tower"],[data-k="warp"],[data-k="fish"],[data-k="bounty63"],[data-k="mwave"],[data-k="arena"],[data-k="invp"],[data-k="ibot"],[data-k="raid"],[data-k="guild"],[data-k="hub"],[data-k="h_act"],[data-k="h_box"],[data-k="pets"],[data-k="g_hero"],[data-k="g_pet"],[data-k="g_wpn"],[data-k="g_arm"],[data-k="g_acc"],[data-k="g_rune"],[data-k="g_aura"],[data-k="train2"],[data-k="elem"],[data-k="sac"],[data-k="trauma63"]).ready59{--ssb-tone:linear-gradient(90deg,#512235bd,#291126cc 39%,#180a1699 56%,transparent 74%,#27122355)}
+html body.ss59.ui2 main #sbn .menu59:is([data-hall="hero"],[data-hall="war"]) .rows59 button.line59:is([data-k="dgt"],[data-k="tower"],[data-k="warp"],[data-k="fish"],[data-k="bounty63"],[data-k="mwave"],[data-k="arena"],[data-k="invp"],[data-k="ibot"],[data-k="raid"],[data-k="guild"],[data-k="hub"],[data-k="h_act"],[data-k="h_box"],[data-k="pets"],[data-k="g_hero"],[data-k="g_pet"],[data-k="g_wpn"],[data-k="g_arm"],[data-k="g_acc"],[data-k="g_rune"],[data-k="g_aura"],[data-k="train2"],[data-k="elem"],[data-k="sac"],[data-k="trauma63"])>span{max-width:57%;margin-right:auto}
+html body.ss59.ui2 main #sbn .menu59:is([data-hall="hero"],[data-hall="war"]) .rows59 button.line59:is([data-k="dgt"],[data-k="tower"],[data-k="warp"],[data-k="fish"],[data-k="bounty63"],[data-k="mwave"],[data-k="arena"],[data-k="invp"],[data-k="ibot"],[data-k="raid"],[data-k="guild"],[data-k="hub"],[data-k="h_act"],[data-k="h_box"],[data-k="pets"],[data-k="g_hero"],[data-k="g_pet"],[data-k="g_wpn"],[data-k="g_arm"],[data-k="g_acc"],[data-k="g_rune"],[data-k="g_aura"],[data-k="train2"],[data-k="elem"],[data-k="sac"],[data-k="trauma63"])>span small{color:#f5e7d9;line-height:1.4;font-weight:500}
+html body.ss59.ui2 main #sbn .menu59:is([data-hall="hero"],[data-hall="war"]) .rows59 button.line59:is([data-k="dgt"],[data-k="tower"],[data-k="warp"],[data-k="fish"],[data-k="bounty63"],[data-k="mwave"],[data-k="arena"],[data-k="invp"],[data-k="ibot"],[data-k="raid"],[data-k="guild"],[data-k="hub"],[data-k="h_act"],[data-k="h_box"],[data-k="pets"],[data-k="g_hero"],[data-k="g_pet"],[data-k="g_wpn"],[data-k="g_arm"],[data-k="g_acc"],[data-k="g_rune"],[data-k="g_aura"],[data-k="train2"],[data-k="elem"],[data-k="sac"],[data-k="trauma63"])>.ico59{width:38px!important;height:38px!important;padding:4px;flex-shrink:0}
+html body.ss59.ui2 main #sbn .menu59:is([data-hall="hero"],[data-hall="war"]) .rows59 button.line59:is([data-k="dgt"],[data-k="tower"],[data-k="warp"],[data-k="fish"],[data-k="bounty63"],[data-k="mwave"],[data-k="arena"],[data-k="invp"],[data-k="ibot"],[data-k="raid"],[data-k="guild"],[data-k="hub"],[data-k="h_act"],[data-k="h_box"],[data-k="pets"],[data-k="g_hero"],[data-k="g_pet"],[data-k="g_wpn"],[data-k="g_arm"],[data-k="g_acc"],[data-k="g_rune"],[data-k="g_aura"],[data-k="train2"],[data-k="elem"],[data-k="sac"],[data-k="trauma63"])>i{background:#0e091bc4;border-radius:4px;padding:1px 5px;font-size:16px}
+html body.ss59.ui2 main #sbn .menu59:is([data-hall="hero"],[data-hall="war"]) .rows59 button.line59:is([data-k="dgt"],[data-k="tower"],[data-k="warp"],[data-k="fish"],[data-k="bounty63"],[data-k="mwave"],[data-k="arena"],[data-k="invp"],[data-k="ibot"],[data-k="raid"],[data-k="guild"],[data-k="hub"],[data-k="h_act"],[data-k="h_box"],[data-k="pets"],[data-k="g_hero"],[data-k="g_pet"],[data-k="g_wpn"],[data-k="g_arm"],[data-k="g_acc"],[data-k="g_rune"],[data-k="g_aura"],[data-k="train2"],[data-k="elem"],[data-k="sac"],[data-k="trauma63"]).locked59>i{font-size:12px}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="inv"]{--ssb-image:url("./assets/ss-banners/29-inv.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="inv_rune"]{--ssb-image:url("./assets/ss-banners/30-inv_rune.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="inv_aura"]{--ssb-image:url("./assets/ss-banners/31-inv_aura.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="fashion"]{--ssb-image:url("./assets/ss-banners/32-fashion.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="asalv"]{--ssb-image:url("./assets/ss-banners/33-asalv.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="forge"]{--ssb-image:url("./assets/ss-banners/34-forge.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="brew"]{--ssb-image:url("./assets/ss-banners/35-brew.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="kitchen"]{--ssb-image:url("./assets/ss-banners/36-kitchen.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="ration"]{--ssb-image:url("./assets/ss-banners/37-ration.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="ss_shop"]{--ssb-image:url("./assets/ss-banners/38-ss_shop.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="market"]{--ssb-image:url("./assets/ss-banners/39-market.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="auction"]{--ssb-image:url("./assets/ss-banners/40-auction.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59[data-k="bm"]{--ssb-image:url("./assets/ss-banners/41-bm.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .art59{--ssb-image:url("./assets/ss-banners/42-bag.webp")}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .art59{background-image:var(--ssb-image)!important;background-size:cover!important;background-position:78% center!important;image-rendering:auto}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59:is([data-k="inv"],[data-k="inv_rune"],[data-k="inv_aura"],[data-k="fashion"],[data-k="asalv"],[data-k="forge"],[data-k="brew"],[data-k="kitchen"],[data-k="ration"],[data-k="ss_shop"],[data-k="market"],[data-k="auction"],[data-k="bm"]){
+ --ssb-tone:linear-gradient(90deg,#0c08138c,#100d1ccc 39%,#120e2099 56%,transparent 74%,#0e0b174d 100%);
+ background-color:#171421!important;
+ background-image:var(--ssb-tone),var(--ssb-image)!important;
+ background-repeat:no-repeat!important;
+ background-size:100% 100%,cover!important;
+ background-position:center,77% center!important;
+ text-shadow:0 1px 2px #03010a,0 0 5px #05020a,0 0 9px #060315;
+ min-height:clamp(86px,24vw,120px)!important;
+ padding:10px 10px 10px 12px!important;
+ gap:10px;
+}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59:is([data-k="inv"],[data-k="inv_rune"],[data-k="inv_aura"],[data-k="fashion"],[data-k="asalv"],[data-k="forge"],[data-k="brew"],[data-k="kitchen"],[data-k="ration"],[data-k="ss_shop"],[data-k="market"],[data-k="auction"],[data-k="bm"]).locked59{--ssb-tone:linear-gradient(90deg,#100e1ddd,#100e1dba 55%,#140e1d6b 80%,#110d1ac9)}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59:is([data-k="inv"],[data-k="inv_rune"],[data-k="inv_aura"],[data-k="fashion"],[data-k="asalv"],[data-k="forge"],[data-k="brew"],[data-k="kitchen"],[data-k="ration"],[data-k="ss_shop"],[data-k="market"],[data-k="auction"],[data-k="bm"]).ready59{--ssb-tone:linear-gradient(90deg,#512235bd,#291126cc 39%,#180a1699 56%,transparent 74%,#27122355)}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59:is([data-k="inv"],[data-k="inv_rune"],[data-k="inv_aura"],[data-k="fashion"],[data-k="asalv"],[data-k="forge"],[data-k="brew"],[data-k="kitchen"],[data-k="ration"],[data-k="ss_shop"],[data-k="market"],[data-k="auction"],[data-k="bm"])>span{max-width:57%;margin-right:auto}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59:is([data-k="inv"],[data-k="inv_rune"],[data-k="inv_aura"],[data-k="fashion"],[data-k="asalv"],[data-k="forge"],[data-k="brew"],[data-k="kitchen"],[data-k="ration"],[data-k="ss_shop"],[data-k="market"],[data-k="auction"],[data-k="bm"])>span small{color:#f5e7d9;line-height:1.4;font-weight:500}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59:is([data-k="inv"],[data-k="inv_rune"],[data-k="inv_aura"],[data-k="fashion"],[data-k="asalv"],[data-k="forge"],[data-k="brew"],[data-k="kitchen"],[data-k="ration"],[data-k="ss_shop"],[data-k="market"],[data-k="auction"],[data-k="bm"])>.ico59{width:38px!important;height:38px!important;padding:4px;flex-shrink:0}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59:is([data-k="inv"],[data-k="inv_rune"],[data-k="inv_aura"],[data-k="fashion"],[data-k="asalv"],[data-k="forge"],[data-k="brew"],[data-k="kitchen"],[data-k="ration"],[data-k="ss_shop"],[data-k="market"],[data-k="auction"],[data-k="bm"])>i{background:#0e091bc4;border-radius:4px;padding:1px 5px;font-size:16px}
+html body.ss59.ui2 main #sbn .menu59[data-hall="bag"] .rows59 button.line59:is([data-k="inv"],[data-k="inv_rune"],[data-k="inv_aura"],[data-k="fashion"],[data-k="asalv"],[data-k="forge"],[data-k="brew"],[data-k="kitchen"],[data-k="ration"],[data-k="ss_shop"],[data-k="market"],[data-k="auction"],[data-k="bm"]).locked59>i{font-size:12px}
