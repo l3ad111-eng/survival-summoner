@@ -46,7 +46,7 @@
        b.setAttribute('aria-pressed',String(b.classList.contains('on')||(kind==='bag'&&!b.classList.contains('g'))));
        if(kind==='bag'){
          const label=({eq:'อุปกรณ์',rune:'รูน',aura:'ออร่า',book:'คัมภีร์',pot:'ของใช้',food:'อาหาร',mat:'วัสดุ'})[k];
-         if(!b.children.length&&b.textContent.trim()!==label&&b.textContent.trim().endsWith(label))b.textContent=label;
+         if(!b.children.length&&(window.I18N?.rawText?.(b)??b.textContent).trim()!==label&&(window.I18N?.rawText?.(b)??b.textContent).trim().endsWith(label))b.textContent=label;
        }
        if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim()||name);
        if(!b.querySelector('.pxi,canvas,svg,img:not([alt=""])'))stamp(b,k);
@@ -66,9 +66,9 @@
      }
    }
    for(const b of all(el,'.ghd-acts .ghd-act')){
-     if(!acts[b.title]||b.dataset.uxAct)continue;
-     b.setAttribute('aria-label',b.title);b.dataset.uxAct=b.title;
-     b.textContent=b.title.replace('กิลด์','');stamp(b,acts[b.title]);
+     const title=(window.I18N?.rawAttr?.(b,'title')??b.title);if(!acts[title]||b.dataset.uxAct)continue;
+     b.setAttribute('aria-label',title);b.dataset.uxAct=title;
+     b.textContent=title.replace('กิลด์','');stamp(b,acts[title]);
    }
    for(const id of ['dg','dm','wg','wm','wn']){
      const field=el.querySelector('#gv-'+id);
@@ -107,13 +107,13 @@
    const state=bagState.get(tab)||{};
    search.value=state.query||'';grade.value=grade.hidden?'':state.grade||'';if(grade.selectedIndex<0)grade.value='';owner.value=owner.hidden?'':state.owner||'';sort.value=state.sort||'';
    const groups=grids.map(g=>({g,items:rows.filter(r=>r.g===g),title:g.previousElementSibling?.matches('.ic-sec')?g.previousElementSibling:null})).filter(v=>v.items.length);
-   const collator=new Intl.Collator('th',{numeric:true});
+   const collator=new Intl.Collator(window.I18N?.get?.()==='en'?'en':'th',{numeric:true});
    function filter(){
      const q=search.value.trim().toLowerCase();let n=0;
      for(const {g,items,title} of groups){
        let hits=0;
        for(const r of items){
-         const show=(!q||r.query.includes(q))&&(!grade.value||r.grade===grade.value)&&(!owner.value||Number(owner.value)===Number(r.owner));
+         const show=(!q||r.query.includes(q)||(window.I18N?.get?.()==='en'&&r.node.textContent.toLowerCase().includes(q)))&&(!grade.value||r.grade===grade.value)&&(!owner.value||Number(owner.value)===Number(r.owner));
          r.node.classList.toggle('ux-away',!show);if(show)hits++;
        }
        if(items.length===g.children.length&&(!title||!title.querySelector('button,[onclick]'))){
@@ -127,7 +127,7 @@
    }
    function order(){
      for(const {items} of groups){
-       const sorted=sort.value?items.slice().sort((a,b)=>(sort.value==='az'?1:-1)*collator.compare(a.name,b.name)):items;
+       const sorted=sort.value?items.slice().sort((a,b)=>(sort.value==='az'?1:-1)*collator.compare(window.I18N?.get?.()==='en'?I18N.t(a.name):a.name,window.I18N?.get?.()==='en'?I18N.t(b.name):b.name)):items;
        sorted.forEach((r,i)=>{r.node.style.order=sort.value?String(i):''});
      }
    }
@@ -153,7 +153,7 @@
    el.dataset.uxPage=page;
    const cab=el.querySelector('.gxu-wrap[data-ux-cab]');
    if(cab){
-     const rates=all(cab,'.gxu-extra .card').filter(c=>/อัตรา|โอกาสออก/.test(c.querySelector('b,h3')?.textContent||''));
+     const rates=all(cab,'.gxu-extra .card').filter(c=>/อัตรา|โอกาสออก/.test((window.I18N?.rawText?.(c.querySelector('b,h3'))??c.querySelector('b,h3')?.textContent)||''));
      rates.forEach(c=>c.classList.add('ux-rates'));
      const explanations=all(cab,'.gxu-body > .gxu-desc');
      if(explanations.length>1){
@@ -179,7 +179,7 @@
    const tabs=all(el,'.h8bar button');
    if(tabs.length===5)tabs.forEach((b,i)=>{
      const label=['ภาพรวม','อุปกรณ์','สกิล','ความสัมพันธ์','ประวัติ'][i];
-     if(!b.children.length&&b.textContent.trim()!==label&&b.textContent.trim().endsWith(label))b.textContent=label;
+     if(!b.children.length&&(window.I18N?.rawText?.(b)??b.textContent).trim()!==label&&(window.I18N?.rawText?.(b)??b.textContent).trim().endsWith(label))b.textContent=label;
      if(!b.querySelector('.pxi,canvas,svg,img:not([alt=""])'))stamp(b,['hero','arm','rune','heart','book'][i]);
      if(b.getAttribute('aria-pressed')!==String(b.classList.contains('on')))b.setAttribute('aria-pressed',String(b.classList.contains('on')));
    });

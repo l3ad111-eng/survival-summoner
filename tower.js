@@ -791,7 +791,7 @@ function idle(a,dt,al,L){const ai=a.ai||(a.ai={t:0});ai.t-=dt;a.mv=0;a.zz=Math.m
   case'scav':if(Math.random()<.45){const k=pick(['bandage','food','hp']);a.bag[k]=(a.bag[k]||0)+1;bub(a.h,pick(['เจอของตกหล่นพอใช้ได้แฮะ','เก็บไว้เผื่อทีมต้องใช้']),2,'g');lg(`${a.h.n} (${trN(a.h)}) ค้นเจอ${ITEMS[k][0]}ตกหล่นรอบค่าย`)}else bub(a.h,'ลองค้นดูรอบๆ หน่อย...',1.6);break;
   case'leader':if(Math.random()<.5)bub(a.h,line(a,'idle'),2);break;
   default:if(Math.random()<.78){const tx=isT(a.h,['tactician','genius'])?pick(['ทางเหนือโล่ง เดี๋ยวคลื่นหน้าต้องดักตรงนี้','คำนวณแนวรบไว้ก่อน']):isT(a.h,['nihilist','gloomy'])?pick(['...ยังไงคืนนี้ก็ต้องผ่านไป','เหนื่อยไปก็เท่านั้น...']):isT(a.h,['vain'])?'ฝุ่นเกาะชุดหมดแล้ว...':line(a,'idle');bub(a.h,tx,2)}}}
-function wrap(c,t,mw){let segs;try{segs=[...new Intl.Segmenter('th',{granularity:'word'}).segment(t)].map(s=>s.segment)}catch(e){segs=window.SSUTF8?window.SSUTF8.graphemes(t):[...t]}
+function wrap(c,t,mw){if(window.I18N?.get?.()==='en'&&I18N.wrapText)return I18N.wrapText(c,t,mw);let segs;try{segs=[...new Intl.Segmenter('th',{granularity:'word'}).segment(t)].map(s=>s.segment)}catch(e){segs=window.SSUTF8?window.SSUTF8.graphemes(t):[...t]}
  const L=[];let cur='';for(const s of segs){if(cur&&c.measureText(cur+s).width>mw){L.push(cur);cur=s.trimStart()}else cur+=s}if(cur)L.push(cur);return L}
 // ---------------- บทสนทนาระหว่างฮีโร่ (มีผลลัพธ์) ----------------
 const rk=(a,b)=>a.id<b.id?a.id+'-'+b.id:b.id+'-'+a.id;
@@ -1687,7 +1687,7 @@ if(_ah)c.filter='brightness(1.65)';try{heroDraw(c,a,window.V2H?.turn8?a.x+ox:Mat
  // คำพูด
  R.bub=R.bub.filter(b=>(b.t-=dt)>0);{const fp=Math.round(10.5*dpr),P=Math.max(2,Math.round(fp/7)),Ls=[];c.save();c.setTransform(1,0,0,1,0,0);c.textBaseline='top';c.textAlign='left';
   for(const b of R.bub){const o=b.o,ent=!o?null:o.n&&R.npc.includes(o)?o:R.hs.find(a=>a.h===o)||o;if(!ent||(ent.dead&&R.hs.includes(ent))||ent.hid||ent.x==null)continue;if(window.DGBUBOK&&!DGBUBOK(b.tx))continue;const sx=W0/2+(ent.x-R.cam.x)*k,sy=H0/2+(ent.y-34-R.cam.y)*k;if(sx<-80||sx>W0+80||sy<-30||sy>H0+80)continue;
-   let bm=b._m;if(!bm||bm.fp!==fp){const big=b.tone==='s',f=big?Math.round(fp*1.15):b.tone==='e'?Math.round(fp*1.25):fp,fnt=`${big?800:600} ${f}px Kanit,Sarabun,sans-serif`;c.font=fnt;const lines=b.tone==='e'?[b.tx]:wrap(c,b.tx,f*(big?10:9)),ws=lines.map(l=>c.measureText(l).width),lw=Math.max(...ws),pd=Math.round(f*.45),bw=Math.ceil(lw+pd*2),lh=Math.round(f*1.3),bh=lines.length*lh+Math.round(pd*1.1);bm=b._m={fp,lines,ws,bw,bh,lh,pd,fnt,big}}const age=b.d-b.t;
+   const lang=window.I18N?.get?.()||'th';let bm=b._m;if(!bm||bm.fp!==fp||bm.lang!==lang){const big=b.tone==='s',f=big?Math.round(fp*1.15):b.tone==='e'?Math.round(fp*1.25):fp,fnt=`${big?800:600} ${f}px Kanit,Sarabun,sans-serif`;c.font=fnt;const lines=b.tone==='e'?[b.tx]:wrap(c,b.tx,f*(big?10:9)),ws=lines.map(l=>c.measureText(l).width),lw=Math.max(...ws),pd=Math.round(f*.45),bw=Math.ceil(lw+pd*2),lh=Math.round(f*1.3),bh=lines.length*lh+Math.round(pd*1.1);bm=b._m={fp,lang,lines,ws,bw,bh,lh,pd,fnt,big}}const age=b.d-b.t;
    Ls.push({b,lines:bm.lines,ws:bm.ws,sx,sy,bw:bm.bw,bh:bm.bh,lh:bm.lh,pd:bm.pd,fnt:bm.fnt,big:bm.big,al:age<.15?age/.15:b.t<.3?b.t/.3:1,sc:age<.12?.6+age/.12*.4:1})}
   Ls.sort((p,q)=>q.sy-p.sy);const pl=[];
   for(const o of Ls){let x=Math.round(o.sx-o.bw/2),y=Math.round(o.sy-o.bh-P*3);x=Math.max(4,Math.min(W0-o.bw-4,x));for(let it=0;it<8;it++){const hb=pl.find(p=>x<p.x+p.w+4&&x+o.bw+4>p.x&&y<p.y+p.h+3&&y+o.bh+3>p.y);if(!hb)break;y=hb.y-o.bh-4}pl.push({x,y,w:o.bw,h:o.bh});

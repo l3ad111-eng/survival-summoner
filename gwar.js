@@ -1022,7 +1022,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
     if (realDt > 0.001) ST.fpsSmooth = ST.fpsSmooth * 0.9 + (1 / realDt) * 0.1;
     const map=getActiveMap(),loading=document.getElementById('gw-map-loading');
     const ready=!!map&&ChoirArt.sceneFormat==='choir-1'&&ChoirArt.prepared(map);const warm=!ST.gwWarmDone8&&map?warmWarHeroes8(now):true;if(warm&&map)ST.gwWarmDone8=true;
-    if(!ready||!warm){if(loading){const p=ChoirArt.sceneFormat==='choir-1'?ChoirArt.progress():{error:'incompatible atlas',done:0,total:70};const label=p.error?'โหลดสนามไม่สำเร็จ · ออกจากสนามแล้วลองใหม่':map?(ready?'กำลังเตรียมฮีโร่… '+(ST.gwWarm8?.done||0)+'/'+(ST.gwWarm8?.total||0):'กำลังเตรียมสมรภูมิ… '+p.done+'/'+p.total):'กำลังเชื่อมต่อสมรภูมิ…';if(loading.textContent!==label)loading.textContent=label;loading.style.display='flex';}ST.raf=requestAnimationFrame(loop);return;}
+    if(!ready||!warm){if(loading){const p=ChoirArt.sceneFormat==='choir-1'?ChoirArt.progress():{error:'incompatible atlas',done:0,total:70};const label=p.error?'โหลดสนามไม่สำเร็จ · ออกจากสนามแล้วลองใหม่':map?(ready?'กำลังเตรียมฮีโร่… '+(ST.gwWarm8?.done||0)+'/'+(ST.gwWarm8?.total||0):'กำลังเตรียมสมรภูมิ… '+p.done+'/'+p.total):'กำลังเชื่อมต่อสมรภูมิ…';if((window.I18N?.rawText?.(loading)??loading.textContent)!==label)loading.textContent=label;loading.style.display='flex';}ST.raf=requestAnimationFrame(loop);return;}
     if(loading&&loading.style.display!=='none')loading.style.display='none';
 
     if(ST.mode==='sandbox'&&ST.sim?.worker6&&sandboxHandle6&&!sandboxHandle6.started){sandboxHandle6.started=true;sandboxHandle6.worker.postMessage({type:'start'});}
@@ -1265,9 +1265,9 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     cam.x+=(u.x-cam.x)*fac;cam.y+=(u.y-cam.y)*fac;
   }
   function bubble5(c,x,y,txt,fs,team){
-    const text=String(txt||'').slice(0,110);if(!text)return;c.save();c.font='600 '+fs+'px Sarabun,sans-serif';
-    const lines=[];let cur='';let parts;try{parts=Array.from(new Intl.Segmenter('th',{granularity:'word'}).segment(text),s=>s.segment);}catch(e){parts=Array.from(text);}
-    for(const p of parts){if(cur&&c.measureText(cur+p).width>fs*13){lines.push(cur);cur=p;}else cur+=p;}if(cur)lines.push(cur);if(lines.length>3){lines.length=3;lines[2]+='…';}
+    const text=window.I18N?.get?.()==='en'?I18N.t(String(txt||'')):String(txt||'').slice(0,110);if(!text)return;c.save();c.font='600 '+fs+'px Sarabun,sans-serif';
+    const lines=[];let cur='';let parts;try{parts=Array.from(new Intl.Segmenter(window.I18N?.get?.()==='en'?'en':'th',{granularity:'word'}).segment(text),s=>s.segment);}catch(e){parts=Array.from(text);}
+    for(const p of parts){if(cur&&c.measureText(cur+p).width>fs*13){lines.push(cur);cur=p;}else cur+=p;}if(cur)lines.push(cur);const maxLines=window.I18N?.get?.()==='en'?5:3;if(lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]+='…';}
     const w=Math.min(fs*15,Math.max(...lines.map(l=>c.measureText(l).width))+fs*1.6),h=lines.length*fs*1.35+fs,xx=x-w/2,yy=y-h-6;
     c.fillStyle='rgba(19,14,25,.96)';c.strokeStyle=team?'#d7ae69':'#c56b78';c.lineWidth=1;c.beginPath();if(c.roundRect)c.roundRect(xx,yy,w,h,5);else c.rect(xx,yy,w,h);c.fill();c.stroke();
     c.beginPath();c.moveTo(x-5,yy+h-.5);c.lineTo(x,yy+h+6);c.lineTo(x+5,yy+h-.5);c.closePath();c.fill();c.stroke();c.fillStyle='#fff0d0';c.textAlign='center';for(let i=0;i<lines.length;i++)c.fillText(lines[i],x,yy+fs*1.18+i*fs*1.35,w-5);c.restore();
@@ -1706,7 +1706,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       const evs = ST.sim.events.filter(e=>['ko','capture','command','milestone','respawn'].includes(e.type)).slice(-3);
       const eventHTML=evs.map(e => `<div class="gw-feed-item">${esc(e.text || (e.type === 'ko' ? ` ${e.killer} โค่น ${e.victim}` : e.type === 'capture' ? ` ยึด ${e.name}` : e.type === 'command' ? ` ${e.hero}: ${e.speech}` : e.type==='respawn'?`✦ ${e.hero} กลับเข้าสนาม`:''))}</div>`).join('');if(fd.__events!==eventHTML){fd.innerHTML=eventHTML;fd.__events=eventHTML}
     }
-    if(fd){const old=fd.querySelector('[data-gw-boss-notice]');if(old&&ST._npcNoticeUntil7>performance.now()&&old.textContent===ST._npcNoticeText7)return;if(old)old.remove();
+    if(fd){const old=fd.querySelector('[data-gw-boss-notice]');if(old&&ST._npcNoticeUntil7>performance.now()&&(window.I18N?.rawText?.(old)??old.textContent)===ST._npcNoticeText7)return;if(old)old.remove();
        if(ST._npcNoticeUntil7>performance.now()&&ST._npcNoticeText7){const line=document.createElement('div');line.className='gw-feed-item';line.dataset.gwBossNotice='1';line.title=ST._npcNoticeText7;line.textContent=ST._npcNoticeText7;fd.prepend(line);}}
    }
 
@@ -1719,8 +1719,8 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     if(!document.getElementById('gw-cmd-toggle8'))bl.innerHTML=`<div class="gw-cmd-dock"><div class="gw-cmd-head8"><b id="gw-cmd-title8" style="font-size:11.5px;color:#ffd166"></b><button id="gw-cmd-toggle8" type="button" class="btn s" aria-controls="gw-cmd-body8" onclick="window.GWAR.toggleCmdOpen()">เปิด</button></div><div id="gw-cmd-body8"></div></div>`;
     const title=document.getElementById('gw-cmd-title8'),toggle=document.getElementById('gw-cmd-toggle8'),body=document.getElementById('gw-cmd-body8');
     if(!title||!toggle||!body)return;const heading=`คำสั่งมาสเตอร์ (${COMMANDS.length}) ${cdSec>0?'·  '+cdSec+'วิ':ST.cmdPending8?'· กำลังส่ง':ST.connState==='reconnecting'?'· รอเชื่อมต่อ':!me?'· ผู้ชม':me.dead?'· รอเกิด':me.retreated?'· ถอยทัพ':phase==='finished'?'· จบศึก':phase!=='live'?'· รอเริ่มศึก':'· พร้อมสั่ง'}`;
-    if(title.textContent!==heading)title.textContent=heading;
-    const label=ST.cmdOpen?'ซ่อน':'เปิด';if(toggle.textContent!==label)toggle.textContent=label;toggle.setAttribute('aria-expanded',String(ST.cmdOpen));
+    if((window.I18N?.rawText?.(title)??title.textContent)!==heading)title.textContent=heading;
+    const label=ST.cmdOpen?'ซ่อน':'เปิด';if((window.I18N?.rawText?.(toggle)??toggle.textContent)!==label)toggle.textContent=label;toggle.setAttribute('aria-expanded',String(ST.cmdOpen));
     const cats = Object.keys(CAT_LABEL);
     const cmds = COMMANDS.filter(c => c.cat === ST.cmdCat);
     const fb = ST.lastCmdFeedback;
@@ -1811,7 +1811,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
           <b>ทำเนียบทัพกิลด์ (${roster.length}/20 ตัว · พลังรวม ${fmtN(roster.reduce((a, r) => a + Number(r.hero_power || 0), 0))})</b>
           <div class="choir-meter"><i style="width:${Math.min(100,roster.length*5)}%"></i></div><table class="gw-table choir-roster" style="margin-top:6px">
             <thead><tr><th>มาสเตอร์</th><th>ฮีโร่</th><th>บทบาท</th><th>ปีก</th><th>พลัง</th></tr></thead>
-            <tbody>${roster.map(r => `<tr><td>${esc(r.master_name)}</td><td><b>${esc(r.hero_name)}</b></td><td>${choirText(ROLE_LABEL[r.squad_role] || r.squad_role)}</td><td>${choirText(SECTOR_LABEL[r.deploy_sector] || r.deploy_sector)}</td><td>${fmtN(r.hero_power)}</td></tr>`).join('') || '<tr><td colspan="5" class="lg">ยังไม่มีสมาชิกกิลด์ลงทะเบียนในซีซันนี้</td></tr>'}</tbody>
+            <tbody>${roster.map(r => `<tr><td data-no-i18n>${esc(r.master_name)}</td><td><b>${esc(r.hero_name)}</b></td><td>${choirText(ROLE_LABEL[r.squad_role] || r.squad_role)}</td><td>${choirText(SECTOR_LABEL[r.deploy_sector] || r.deploy_sector)}</td><td>${fmtN(r.hero_power)}</td></tr>`).join('') || '<tr><td colspan="5" class="lg">ยังไม่มีสมาชิกกิลด์ลงทะเบียนในซีซันนี้</td></tr>'}</tbody>
           </table>
         </div>`;
     } else if (ST.tab === 'strat') {
@@ -1832,7 +1832,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
           <table class="gw-table choir-plan" style="margin-top:8px">
             <thead><tr><th>มาสเตอร์ / ฮีโร่</th><th>บทบาท</th><th>ปีกประจำการ</th></tr></thead>
             <tbody>${roster.map(r => `<tr data-gw-uid="${esc(r.uid)}">
-              <td><b>${esc(r.hero_name)}</b> <small class="lg">(${esc(r.master_name)})</small></td>
+              <td><b>${esc(r.hero_name)}</b> <small class="lg">(<span data-no-i18n>${esc(r.master_name)}</span>)</small></td>
               <td><select class="inp gw-role-sel" ${canEdit ? '' : 'disabled'}>${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${r.squad_role === k ? 'selected' : ''}>${choirText(v)}</option>`).join('')}</select></td>
               <td><select class="inp gw-sec-sel" ${canEdit ? '' : 'disabled'}>${Object.entries(SECTOR_LABEL).map(([k, v]) => `<option value="${k}" ${r.deploy_sector === k ? 'selected' : ''}>${choirText(v)}</option>`).join('')}</select></td>
             </tr>`).join('') || '<tr><td colspan="3" class="lg">ยังไม่มีรายชื่อทัพ</td></tr>'}</tbody>
@@ -1844,7 +1844,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
         <div class="gw-card">
           <b>ห้องรอสงคราม & เข้าสู่สมรภูมิสด 20 vs 20</b><div class="choir-battleplan"><span>5 จุดยึด · 2 สายน้ำ</span></div>
           ${m ? `<div style="margin:8px 0;padding:10px;border-radius:8px;background:rgba(46,72,130,.28);border:1px solid #6cb4ff">
-            <b>${esc(m.guildWestName)}</b> ${choirIcon("offense")} <b>${esc(m.guildEastName)}</b> · สถานะ: <b>${esc(m.status)}</b><br>
+            <b data-no-i18n>${esc(m.guildWestName)}</b> ${choirIcon("offense")} <b data-no-i18n>${esc(m.guildEastName)}</b> · สถานะ: <b>${esc(m.status)}</b><br>
             <small class="lg">คะแนนปัจจุบัน: ${m.scoreWest} : ${m.scoreEast} · ฝั่งของท่าน: ${m.side === 'west' ? 'ตะวันตก (น้ำเงิน)' : 'ตะวันออก (แดง)'}</small><br>
             <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
               ${['finished','aborted'].includes(m.status)?`<button class="btn" onclick="window.GWAR.setTab('report')"> ดูรายงานผล</button>`:m.forfeited?`<span class="lg">ท่านถอนตัวแล้ว · ไม่สามารถกลับเข้ารบและงดรางวัลรอบนี้</span>`:!dev&&!m.isParticipant?`<span class="lg">ท่านไม่ได้อยู่ในรายชื่อผู้ร่วมแมตช์นี้</span>`:(m.status==='prep'||m.status==='live'||m.status==='scheduled'&&m.prepStartAt&&gwNow10()>=+new Date(m.prepStartAt))?`<button class="btn" data-match-id="${esc(m.matchId)}" onclick="window.GWAR.joinLive(this.dataset.matchId)">${choirIcon('offense')} เข้าสมรภูมิสด (Real-Time)</button>`:`<span class="lg">จับคู่แล้ว · เข้าเตรียมทัพได้ ${esc(thaiTime10(m.prepStartAt))} กรุณากดรีเฟรชเมื่อถึงเวลา</span>`}
@@ -1872,7 +1872,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
             <div>
               <b>${choirIcon('cup')} ผลสงคราม: ${esc(rep.guildNames.west)} (${rep.score.west}) vs ${esc(rep.guildNames.east)} (${rep.score.east})</b>
-              <div class="lg">ฝ่ายชนะ: <b>${rep.winnerSide === 'west' ? esc(rep.guildNames.west) : rep.winnerSide === 'east' ? esc(rep.guildNames.east) : 'เสมอ'}</b> · ระยะเวลา ${Math.floor(rep.durationSec/60)} นาที ${rep.durationSec%60} วิ · ${rep.respawnEnabled?'ล้มแล้วเกิดใหม่ (ไม่ตายจริง)':'KO ไม่ตายจริง'}</div>
+              <div class="lg">ฝ่ายชนะ: <b ${['west','east'].includes(rep.winnerSide)?'data-no-i18n':''}>${rep.winnerSide === 'west' ? esc(rep.guildNames.west) : rep.winnerSide === 'east' ? esc(rep.guildNames.east) : 'เสมอ'}</b> · ระยะเวลา ${Math.floor(rep.durationSec/60)} นาที ${rep.durationSec%60} วิ · ${rep.respawnEnabled?'ล้มแล้วเกิดใหม่ (ไม่ตายจริง)':'KO ไม่ตายจริง'}</div>
             </div>
             ${canClaim ? `<button class="btn" data-match-id="${esc(thisReward.matchId)}" onclick="window.GWAR.claim(this.dataset.matchId)"> รับรางวัลสงคราม (Tier ${esc(thisReward.tier||'C')})</button>` : thisReward?.claimed ? `<span style="color:#52e088;font-weight:700"> รับรางวัลแล้ว (Tier ${esc(thisReward.tier||'C')})</span>` : ''}
           </div>
@@ -1880,12 +1880,12 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
             <thead><tr><th>#</th><th>ฮีโร่ (มาสเตอร์)</th><th>K/D/A</th><th>รบ</th><th>แทงก์</th><th>ช่วย</th><th>จุดยึด</th><th>สอดแนม</th><th>รวม</th><th>Tier</th></tr></thead>
             <tbody>${(rep.rows || []).slice(0,40).map((r, i) => `<tr>
               <td>${i + 1}</td>
-              <td><b style="color:${r.side === 'west' ? '#6cb4ff' : '#ff728a'}">${esc(r.heroName)}</b> <small class="lg">(${esc(r.masterName)})</small></td>
+              <td><b style="color:${r.side === 'west' ? '#6cb4ff' : '#ff728a'}">${esc(r.heroName)}</b> <small class="lg">(<span data-no-i18n>${esc(r.masterName)}</span>)</small></td>
               <td><b>${r.kills??0}/${r.deaths??0}/${r.assists??0}</b></td><td>${r.axes.combat}</td><td>${r.axes.tank}</td><td>${r.axes.supp}</td><td>${r.axes.obj}</td><td>${r.axes.recon}</td>
               <td><b>${r.total}</b></td><td><b style="color:#ffd166">${esc(r.tier)}</b></td>
             </tr>`).join('')}</tbody>
           </table></div>
-          <div class="gw-report-cards">${(rep.rows||[]).slice(0,40).map((r,i)=>`<div class="gw-report-row" style="--gw-team:${r.side==='west'?'#82bfff':'#ff8a9d'}"><div class="gw-report-main"><div><strong>#${i+1} ${esc(r.heroName)}</strong><br><small class="lg">${esc(r.masterName)}</small></div><div class="gw-report-kda">K/D/A ${r.kills??0}/${r.deaths??0}/${r.assists??0}<br><span style="color:#ddd">คะแนน ${r.total} · ${esc(r.tier)}</span></div></div><div class="gw-report-axes"><span>รบ ${r.axes.combat}</span><span>แทงก์ ${r.axes.tank}</span><span>ช่วย ${r.axes.supp}</span><span>จุดยึด ${r.axes.obj}</span><span>สอดแนม ${r.axes.recon}</span></div></div>`).join('')}</div>
+          <div class="gw-report-cards">${(rep.rows||[]).slice(0,40).map((r,i)=>`<div class="gw-report-row" style="--gw-team:${r.side==='west'?'#82bfff':'#ff8a9d'}"><div class="gw-report-main"><div><strong>#${i+1} ${esc(r.heroName)}</strong><br><small data-no-i18n class="lg">${esc(r.masterName)}</small></div><div class="gw-report-kda">K/D/A ${r.kills??0}/${r.deaths??0}/${r.assists??0}<br><span style="color:#ddd">คะแนน ${r.total} · ${esc(r.tier)}</span></div></div><div class="gw-report-axes"><span>รบ ${r.axes.combat}</span><span>แทงก์ ${r.axes.tank}</span><span>ช่วย ${r.axes.supp}</span><span>จุดยึด ${r.axes.obj}</span><span>สอดแนม ${r.axes.recon}</span></div></div>`).join('')}</div>
         </div>` : `<div class="gw-card"><p class="lg">ยังไม่มีรายงานผลสงครามล่าสุด (ลองรบในโหมดจำลองหรือรอแมตช์จบ)</p></div>`;
     } else if (ST.tab === 'admin' && dev) {
       const cfg = (st && st.config) || {};

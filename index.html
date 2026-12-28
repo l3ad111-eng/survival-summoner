@@ -179,7 +179,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.24"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29224")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.26"><script src="gear_affix60.js?v=29216"></script><script>(function(){var v="";try{v=new URLSearchParams(location.search).get("v")||""}catch(e){}document.write('<script src="version-safe.js?v='+encodeURIComponent(v||"29226")+'"><\/script>')})();</script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -284,7 +284,7 @@ return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graph
 @media(prefers-reduced-motion:reduce){:is(.lv-gate,.lv-gate-dialog) *{transition:none!important;animation:none!important}}
 </style><script src="twimg.js?v=fa27f77045c7"></script>
 <script>window.TWI=window.TWI||{}</script>
-<script>(function(){var off=false;try{var q=new URLSearchParams(location.search).get('errbox');if(q==='0')localStorage.setItem('errbox_off','1');if(q==='1')localStorage.removeItem('errbox_off');off=localStorage.getItem('errbox_off')==='1'}catch(e){}if(off)return;var n=0;function show(m){try{if(n++>2)return;var d=document.getElementById('errbox13');if(!d){d=document.createElement('div');d.id='errbox13';d.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;background:#2a0a10;color:#ffd0d0;font:12px/1.4 monospace;padding:8px 10px;border:1px solid #ff6a6a;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent+=(d.textContent?'\n':'')+'⚠️ '+String(m).slice(0,400)+(window.GAME_VER?' · v'+window.GAME_VER:'')}catch(e){}}window.addEventListener('error',function(e){if(performance.now()>45000)return;var m=(e&&e.message)||'error';if(e&&e.filename)m+=' @'+(e.lineno||0)+':'+(e.colno||0);if(e&&e.error&&e.error.stack)m+='\n'+String(e.error.stack).split('\n').slice(0,3).join('\n');if(/Script error|ResizeObserver/i.test(m))return;show(m)});setTimeout(function(){try{if(window.__INJERR)show('inject: '+window.__INJERR.join(' | '))}catch(e){}},4000)})();</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a080b"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAIS0lEQVR4nFWWa4xdVRXH//+1z+vec+dOZ6ad6WOGoYK1tBSaNi0CVUAMBBAQMEogigqJIsEYlE9+QBM/Ek1M4JMJRqIREI1RRCxqIFChNPTFsy3QlpZ22pk7d+7zvPZefjh3xnp2crJPztl7rf9aZ639YyWMicEYXKCqkgQAgMBgrhBDKp1zSpTfONXyM4VCAUBVFbp0FygG+5fvVMuVBIUE4FEMICDJTjtLswIiBHwKAcGSHwSh0P/5CgpFRKR8FooRI5TSX0MK4FMyoKWaqxZ5ceNN66am6kWa56otdTloSJ8iKJdRKOWm5Z4APKCckktBAQxFwC7UObvJC9cYs96PNtJ8+ZtXHXj2rXdmDx8JcTjLjhb5OzYLxISkVZXFiKkOdCiUtUp9yVqp15Ap4KtuFn97tXapF/gi+7L+wSRFUaiyFscXethoorrv/7vTfCHtHSqyQIyn6oiBjXKoMo6GlhRgMSYT0DvC4cur3uFu9ud+5+LJyRcbjSNJUqPxguzmrZue233IK9JtfnhLZWjM+G/myTOd5ikiWLRRZpjg/ynwKSlwHvC9eNlEGCZ3X/Hkrn3/eu3weFRdw6CibEil8KNpe2Y2l/dtf8voaOyQtprfGRk/m/Yf7zSPn2tDVaGDHCz5vkrx4NBIN7F/XZv+9Ns3n9Ai2nd0wkSHjJ80Ol+589HZIn3p6R+cP77yUhfOdXq78qRFzDRO3xfUH4hHftFtnCYDVZAOIOgJhYChAKC6O+JlPvik6+zfnXv3/Ch+r1eT+m7h2Z5s3nLP5Z+/deZouuu8Fw80d1cNJuA9GI/8YWH+YJY/N5rcmcd31kZ/2WmAhGqZZFmsI+2q7vDCbUH10dbc+043D4UXvKvvSfA3ZxtJMFyZuP/uR0LfJ7zbtv0kMiOFiw86uytzD1103r23XTS8fuhXaevKqHZNEPVUBYPCk8WUM1b9an3skNqxkdFVqncE8auB25O5cYTD4cS37vpZtRJkmVPYKKhfv+2RyIytMPFLrYVd0+FDt2/dtfOT/Zl9vjN3U6U+BDiirFMh4JF91S1BuNLzf9OaC0VuqAz90+av9LrDUlgbffEL91592efSVIxImvW6SePC1Vesm/5SJ81W1Wu/feHw/d999oaRZYHwT732ELnVD3sKUQjpCWihPrAlrO7vLJxWO9eY21EbOVtkK8U4ZybHt3H+00//+jVQALz90c52MmPEy22+LJxK7YdTQTgn2EozCl47ef7ZTndTEL2apySh6jkoIT7cRi98PukkLtggzi/y9bb4mFKIzM4dfK3/u/OHd+S270sE62d51zfVZvpxHUUMz9fueIGaL5PgzsZs2+Gm6pCvTbcYIhIg2C2KZXHl4a9dNB4FL6u+DTjKGUUULk+KU85kYVjxgoCEiGdR0HVTUztN6TB4G/qGyHIvONbvOiJTtRx0QRk0WSD2/dlO9/EXDta98GNbzAKqWqWxaq2b76RnBJ6qA5SUzHZ9RtTeWmUPXKB8VGSe8eBIwBAR4EoDZQV4IrHnO8X8nPWsA+EDM0SBgcwTrZetWgIAndo0nzNSGNZOkgkcoQR9keWjxkF9ZV2pAAGx6gCk1s5liZDWaMPZaeMVAh8sNFPXWy6xtXm/mCcNwdym1MJQUtfKNRVYC06K1yn6919/8Xgtblk7w7IUIAQV8IiKiABTlVpS5FPGa7ezLLcUUdfwtAekzf6HhgHA1C5EpqJgrjkBoZ+ru8APksw9+tS7891+zTPeYucXhRowAfan/R1h5brRsffgqlnx9Vs3TE7V0jSJYBuuS+SN5AOnVqHO9h0yT7WqPQuX2GzEeCspB1wRSLrZeO/kaY7FJBMEXAa8lacrjLfzxPGG06bLfnzX9ul1y/s5RLvKKDbDYXbsbPJBZttOFyKadnGStmnzItd0ypmZItswOraa5pJ4eG/Wz0CqghAHdYoK+GaetlRvrcQ53N/b6RP3/bHxyikT2kTZzw/BdftkNz2Zu54RT/ITkWtEhd26feqxh+++puL/I+kUqt+oL58p8j1ZEpOOUIUAsFCfXIA+12vdODS2yTNX37DqeS+/sRLfFsWjtr+gOpMfsmJOtf5zqr3b6sIxt5Co1Jn+8JotW6+86o1JOe50ttlYJ+bp1lyPJOAUCuVQZVhIIQXM1H2/NrpW5Pd+95VmfgHk+jA6S75Z5E2YwlmBKEAFxYyIbgGMS5sb63/ZNXNJLXiguuyIKx7rNn2KU3VQAKxXl5V/tyFycEL1odpokrsnkoUcZD/dJEE9inb3umpChQNpAqNJvj0Kuv10r+afmhqaTYvrsmh16P+8PX+a8FWVUIVTx6HKcHmiETREBq4Fr/SiWLzPjo2tun1d80Qrne2v2LS8dazpZyz62dwH86u2r2k1k6HPjPkLaed4+6MDp15NGmesfUOcryixzKojKAotu4VCncKHngD2JN1mlrd9h4udP83pbcNH5mdf33di8pbRYy7pGBevD1esq0QbXD4NN8FWns84C0UElr6XOKdQTxfZj6SDihJ0FeMV1s3nvb1PHTy6p33ZtSuGI64e5+svvdvvJ+1mttD/pDOff/JM7/De1so11ZbLPQePtOp08SwbgEUcDZ3LpgAMuMFixHix5yXOVSFt2ryKwJF9eB6DArMVF+QIc0ZGMl+9BCeLlORBGeS29Ns6y2pYG+TgHDoyYBmxUpooxNHBiRGnCpJWQVgqSDiFwAMd1J7Dws65Abaoqogs4RhJCxVSFrlWCBUViqoKqVD6LIuIoBoAKHSJt125J0koPKeOpHW2VACiPCDsIsETKKACDmiQS1SoCghgoRhwHJwbMN2Sjv8C4yHUda2S7LIAAAAASUVORK5CYII="><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Summoner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="application-name" content="Summoner"><title>Survival Summoner: Pick Up!</title><script src="config.js"></script><script src="sb-shim.js?v=29223-online"></script><script>/* PWR_OPT: พักลูป UI/เสียง (<=10วิ) และ AudioContext อัตโนมัติเมื่อพับจอ ลดอาการมือถือร้อน/แบตไหล/กระตุกบน iOS Safari · ปิด ?pwropt=0 */(function(){try{if(new URLSearchParams(location.search).get("pwropt")==="0")return}catch(e){}var _si=window.setInterval;window.setInterval=function(fn,ms){var args=Array.prototype.slice.call(arguments,2),d=+ms||0;if(typeof fn==="function"&&d>0&&d<=10000){return _si.call(window,function(){if(document.visibilityState==="hidden")return;return fn.apply(this,args)},ms)}return _si.apply(window,arguments)};document.addEventListener("visibilitychange",function(){try{var h=document.visibilityState==="hidden",acs=[window.AC,window.AU&&window.AU.ac];for(var i=0;i<acs.length;i++){var a=acs[i];if(!a||typeof a.suspend!=="function")continue;if(h&&a.state==="running")a.suspend().catch(function(){});else if(!h&&a.state==="suspended")a.resume().catch(function(){})}}catch(e){}})})();</script><script>
+<script>(function(){var off=false;try{var q=new URLSearchParams(location.search).get('errbox');if(q==='0')localStorage.setItem('errbox_off','1');if(q==='1')localStorage.removeItem('errbox_off');off=localStorage.getItem('errbox_off')==='1'}catch(e){}if(off)return;var n=0;function show(m){try{if(n++>2)return;var d=document.getElementById('errbox13');if(!d){d=document.createElement('div');d.id='errbox13';d.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;background:#2a0a10;color:#ffd0d0;font:12px/1.4 monospace;padding:8px 10px;border:1px solid #ff6a6a;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent+=(d.textContent?'\n':'')+'⚠️ '+String(m).slice(0,400)+(window.GAME_VER?' · v'+window.GAME_VER:'')}catch(e){}}window.addEventListener('error',function(e){if(performance.now()>45000)return;var m=(e&&e.message)||'error';if(e&&e.filename)m+=' @'+(e.lineno||0)+':'+(e.colno||0);if(e&&e.error&&e.error.stack)m+='\n'+String(e.error.stack).split('\n').slice(0,3).join('\n');if(/Script error|ResizeObserver/i.test(m))return;show(m)});setTimeout(function(){try{if(window.__INJERR)show('inject: '+window.__INJERR.join(' | '))}catch(e){}},4000)})();</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a080b"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAIS0lEQVR4nFWWa4xdVRXH//+1z+vec+dOZ6ad6WOGoYK1tBSaNi0CVUAMBBAQMEogigqJIsEYlE9+QBM/Ek1M4JMJRqIREI1RRCxqIFChNPTFsy3QlpZ22pk7d+7zvPZefjh3xnp2crJPztl7rf9aZ639YyWMicEYXKCqkgQAgMBgrhBDKp1zSpTfONXyM4VCAUBVFbp0FygG+5fvVMuVBIUE4FEMICDJTjtLswIiBHwKAcGSHwSh0P/5CgpFRKR8FooRI5TSX0MK4FMyoKWaqxZ5ceNN66am6kWa56otdTloSJ8iKJdRKOWm5Z4APKCckktBAQxFwC7UObvJC9cYs96PNtJ8+ZtXHXj2rXdmDx8JcTjLjhb5OzYLxISkVZXFiKkOdCiUtUp9yVqp15Ap4KtuFn97tXapF/gi+7L+wSRFUaiyFscXethoorrv/7vTfCHtHSqyQIyn6oiBjXKoMo6GlhRgMSYT0DvC4cur3uFu9ud+5+LJyRcbjSNJUqPxguzmrZue233IK9JtfnhLZWjM+G/myTOd5ikiWLRRZpjg/ynwKSlwHvC9eNlEGCZ3X/Hkrn3/eu3weFRdw6CibEil8KNpe2Y2l/dtf8voaOyQtprfGRk/m/Yf7zSPn2tDVaGDHCz5vkrx4NBIN7F/XZv+9Ns3n9Ai2nd0wkSHjJ80Ol+589HZIn3p6R+cP77yUhfOdXq78qRFzDRO3xfUH4hHftFtnCYDVZAOIOgJhYChAKC6O+JlPvik6+zfnXv3/Ch+r1eT+m7h2Z5s3nLP5Z+/deZouuu8Fw80d1cNJuA9GI/8YWH+YJY/N5rcmcd31kZ/2WmAhGqZZFmsI+2q7vDCbUH10dbc+043D4UXvKvvSfA3ZxtJMFyZuP/uR0LfJ7zbtv0kMiOFiw86uytzD1103r23XTS8fuhXaevKqHZNEPVUBYPCk8WUM1b9an3skNqxkdFVqncE8auB25O5cYTD4cS37vpZtRJkmVPYKKhfv+2RyIytMPFLrYVd0+FDt2/dtfOT/Zl9vjN3U6U+BDiirFMh4JF91S1BuNLzf9OaC0VuqAz90+av9LrDUlgbffEL91592efSVIxImvW6SePC1Vesm/5SJ81W1Wu/feHw/d999oaRZYHwT732ELnVD3sKUQjpCWihPrAlrO7vLJxWO9eY21EbOVtkK8U4ZybHt3H+00//+jVQALz90c52MmPEy22+LJxK7YdTQTgn2EozCl47ef7ZTndTEL2apySh6jkoIT7cRi98PukkLtggzi/y9bb4mFKIzM4dfK3/u/OHd+S270sE62d51zfVZvpxHUUMz9fueIGaL5PgzsZs2+Gm6pCvTbcYIhIg2C2KZXHl4a9dNB4FL6u+DTjKGUUULk+KU85kYVjxgoCEiGdR0HVTUztN6TB4G/qGyHIvONbvOiJTtRx0QRk0WSD2/dlO9/EXDta98GNbzAKqWqWxaq2b76RnBJ6qA5SUzHZ9RtTeWmUPXKB8VGSe8eBIwBAR4EoDZQV4IrHnO8X8nPWsA+EDM0SBgcwTrZetWgIAndo0nzNSGNZOkgkcoQR9keWjxkF9ZV2pAAGx6gCk1s5liZDWaMPZaeMVAh8sNFPXWy6xtXm/mCcNwdym1MJQUtfKNRVYC06K1yn6919/8Xgtblk7w7IUIAQV8IiKiABTlVpS5FPGa7ezLLcUUdfwtAekzf6HhgHA1C5EpqJgrjkBoZ+ru8APksw9+tS7891+zTPeYucXhRowAfan/R1h5brRsffgqlnx9Vs3TE7V0jSJYBuuS+SN5AOnVqHO9h0yT7WqPQuX2GzEeCspB1wRSLrZeO/kaY7FJBMEXAa8lacrjLfzxPGG06bLfnzX9ul1y/s5RLvKKDbDYXbsbPJBZttOFyKadnGStmnzItd0ypmZItswOraa5pJ4eG/Wz0CqghAHdYoK+GaetlRvrcQ53N/b6RP3/bHxyikT2kTZzw/BdftkNz2Zu54RT/ITkWtEhd26feqxh+++puL/I+kUqt+oL58p8j1ZEpOOUIUAsFCfXIA+12vdODS2yTNX37DqeS+/sRLfFsWjtr+gOpMfsmJOtf5zqr3b6sIxt5Co1Jn+8JotW6+86o1JOe50ttlYJ+bp1lyPJOAUCuVQZVhIIQXM1H2/NrpW5Pd+95VmfgHk+jA6S75Z5E2YwlmBKEAFxYyIbgGMS5sb63/ZNXNJLXiguuyIKx7rNn2KU3VQAKxXl5V/tyFycEL1odpokrsnkoUcZD/dJEE9inb3umpChQNpAqNJvj0Kuv10r+afmhqaTYvrsmh16P+8PX+a8FWVUIVTx6HKcHmiETREBq4Fr/SiWLzPjo2tun1d80Qrne2v2LS8dazpZyz62dwH86u2r2k1k6HPjPkLaed4+6MDp15NGmesfUOcryixzKojKAotu4VCncKHngD2JN1mlrd9h4udP83pbcNH5mdf33di8pbRYy7pGBevD1esq0QbXD4NN8FWns84C0UElr6XOKdQTxfZj6SDihJ0FeMV1s3nvb1PHTy6p33ZtSuGI64e5+svvdvvJ+1mttD/pDOff/JM7/De1so11ZbLPQePtOp08SwbgEUcDZ3LpgAMuMFixHix5yXOVSFt2ryKwJF9eB6DArMVF+QIc0ZGMl+9BCeLlORBGeS29Ns6y2pYG+TgHDoyYBmxUpooxNHBiRGnCpJWQVgqSDiFwAMd1J7Dws65Abaoqogs4RhJCxVSFrlWCBUViqoKqVD6LIuIoBoAKHSJt125J0koPKeOpHW2VACiPCDsIsETKKACDmiQS1SoCghgoRhwHJwbMN2Sjv8C4yHUda2S7LIAAAAASUVORK5CYII="><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Summoner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="application-name" content="Summoner"><title>Survival Summoner: Pick Up!</title><script src="config.js"></script><script src="sb-shim.js?v=29226-season"></script><script>/* PWR_OPT: พักลูป UI/เสียง (<=10วิ) และ AudioContext อัตโนมัติเมื่อพับจอ ลดอาการมือถือร้อน/แบตไหล/กระตุกบน iOS Safari · ปิด ?pwropt=0 */(function(){try{if(new URLSearchParams(location.search).get("pwropt")==="0")return}catch(e){}var _si=window.setInterval;window.setInterval=function(fn,ms){var args=Array.prototype.slice.call(arguments,2),d=+ms||0;if(typeof fn==="function"&&d>0&&d<=10000){return _si.call(window,function(){if(document.visibilityState==="hidden")return;return fn.apply(this,args)},ms)}return _si.apply(window,arguments)};document.addEventListener("visibilitychange",function(){try{var h=document.visibilityState==="hidden",acs=[window.AC,window.AU&&window.AU.ac];for(var i=0;i<acs.length;i++){var a=acs[i];if(!a||typeof a.suspend!=="function")continue;if(h&&a.state==="running")a.suspend().catch(function(){});else if(!h&&a.state==="suspended")a.resume().catch(function(){})}}catch(e){}})})();</script><script>
 window.IS_STAFF_UID=function(u){return !!u&&((!!window.GAME_OWNER_UID&&u===window.GAME_OWNER_UID)||(Array.isArray(window.GAME_ADMIN_UIDS)&&window.GAME_ADMIN_UIDS.includes(u)))};
 // กล่องยืนยันในเกม (ใช้แทน confirm() ของเบราว์เซอร์ ซึ่งบางแอป/บางเครื่องบล็อกไว้ ทำให้กดแล้วไม่มีอะไรเกิดขึ้น)
 window.askOK=function(msg,yes,no){return new Promise(res=>{const o=document.createElement('div');o.id='askok';o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
@@ -2652,7 +2652,7 @@ function resumeLobbyEvent(id){if(!ev||!evHid||evRes||ev.id!==id)return;evHid=fal
 function pendingLobbyEventMinutes(){if(!ev||!evHid)return 0;const t=Number.isFinite(ev.deferAt)?ev.deferAt:S.time;return Math.max(0,Math.ceil(1440-Math.max(0,S.time-t)))}
 function pendingLobbyEventTimeText(){const m=pendingLobbyEventMinutes();return `เหลือ ${Math.floor(m/60)} ชม. ${m%60} นาทีในเกม`}
 function pendingLobbyEventCard(){if(!ev||!evHid||evRes)return'';return`<section class="card evwait92" aria-labelledby="evwait-title92"><div class="evwait-h92"><h3 id="evwait-title92">เหตุการณ์รอการตัดสินใจ</h3><span class="evwait-tag92" id="evwait-count92" aria-live="polite">รอในคิวอีก ${EVQ.length} เรื่อง</span></div><p class="evwait-name92">${esc(ev.ti)}</p><p class="evwait-desc92"><span id="evwait-time92">${pendingLobbyEventTimeText()}</span> · ฮีโร่จะเลือกเองเมื่อหมดเวลา</p><button type="button" class="btn evwait-go92" onclick="resumeLobbyEvent(${ev.id})">กลับไปตัดสินใจ</button></section>`}
-function updatePendingLobbyEventCount(){if(!ev||!evHid)return;const el=$('evwait-count92'),tm=$('evwait-time92');if(el){const t=`รอในคิวอีก ${EVQ.length} เรื่อง`;if(el.textContent!==t)el.textContent=t}if(tm){const t=pendingLobbyEventTimeText();if(tm.textContent!==t)tm.textContent=t}}
+function updatePendingLobbyEventCount(){if(!ev||!evHid)return;const el=$('evwait-count92'),tm=$('evwait-time92');if(el){const t=`รอในคิวอีก ${EVQ.length} เรื่อง`;if((window.I18N?.rawText?.(el)??el.textContent)!==t)el.textContent=t}if(tm){const t=pendingLobbyEventTimeText();if((window.I18N?.rawText?.(tm)??tm.textContent)!==t)tm.textContent=t}}
 function vLog(){return pendingLobbyEventCard()+`<div class="card chronicle92"><b>📜 บันทึกเหตุการณ์</b>${S.log.map(l=>`<p class="lg">${l}</p>`).join('')}</div>`}
 function vGacha(){return`<div class="card"><div class="row"><b>🔮 อัญเชิญฮีโร่</b><span>📦 คลัง ${box().length}/${bcap()}</span></div><p class="lg">ฮีโร่ใหม่เข้า<b>คลังฮีโร่</b> · สุ่มงานที่ถนัด อาวุธ และสกิล · ระดับสูงยิ่งหายาก</p><div class="row"><button class="btn" onclick="pull(1)">เรียก ×1 (200💎)</button><button class="btn" onclick="pull(10)">เรียก ×10 (1,800💎)</button>${S.pot.ticket>0?`<button class="btn g" onclick="pull(1,1)">🎟️ ใช้ตั๋ว ×1 (มี ${S.pot.ticket})</button>`:''}${S.pot.ticket>=10?`<button class="btn g" onclick="pull(10,1)">🎟️ ใช้ตั๋ว ×10</button>`:''}</div></div>`+(gres.length?`<div class="card"><b>ผลลัพธ์</b>${gres.map(h=>`<div style="padding:5px 0;border-bottom:1px solid var(--bd)"><div class="row"><span>${h.n} ${tagH(h)}${window.HTAL?HTAL.badge(h):''}</span><span class="lg">${gT(h)} ${SN[h.sk]} · ${TN[h.tr]}</span></div><div class="lg">${WT[h.wp][1]} ${WT[h.wp][0]} ${GR[h.wg]} · ${CS[h.cs][0]} · ${h.sks.map(s=>sTag(s)).join(' ')||'ไม่มีสกิล'}</div>${window.HTAL?HTAL.chips(h):''}</div>`).join('')}</div>`:'')+`<div class="card"><b>อัตราดรอปฮีโร่</b><p class="lg">${R.map((n,i)=>`<span style="color:${RC[i]}">${n} ${fmtR(GACHA_NORMAL_HERO[i])}%</span>`).join(' · ')}</p><b>🌟 อัตราการันตีครบ ${PITY_N} ครั้ง (SSR+ ขึ้นไป)</b><p class="lg">${PITY_RATE.map((p,i)=>`<span style="color:${RC[5+i]}">${R[5+i]} ${fmtR(p)}%</span>`).join(' · ')}</p><b>ระดับสกิลพื้นฐาน</b><p class="lg">${SG.map((g,i)=>`<span style="color:${SGC[i]}">${g} ${fmtR(B95.rates()[i])}%</span>`).join(' · ')}</p></div>`}
 function heroCard(h,low){const x=work(h);return`<div class="card hc" style="border-color:${RC[h.r]}"><div class="row"><span><b>${h.n}</b> ${tagH(h)}${tiTx(h)}</span><span>⚔️${tpw(h)}</span></div>
@@ -3254,7 +3254,7 @@ const JL={restaurant:['ซุปหม้อนี้ต้องอร่อย
 const SL={rampart:['จากตรงนี้มองเห็นหอคอยชัดเลย','ลมบนกำแพงหนาวจริง'],plaza:['วงเวทนี่ยังเรืองแสงอยู่เลย','ที่นี่คือที่ที่ข้าถูกอัญเชิญมา'],hall:['ทางเดินนี้เงียบจนน่ากลัว','ธงพวกนี้เก่ามากแล้ว'],work:['ต้องทำผลงาน ไม่งั้นโดนสังเวยแน่']};
 const WL={rain:'ฝนตกอีกแล้ว…',drizzle:'ฝนปรอยๆ ชื้นไปหมด',storm:'ฟ้าผ่าดังจนใจหาย',snow:'หนาวจนนิ้วชา',blizzard:'พายุหิมะ… จะรอดไหมเนี่ย',heat:'ร้อนจะตายอยู่แล้ว',fog:'หมอกหนาแบบนี้ ระวังหลังด้วย',blood:'พระจันทร์… สีแดง…',aurora:'แสงบนฟ้าสวยจัง',rainbow:'สายรุ้ง! ลางดีแน่ๆ',eclipse:'ดวงอาทิตย์หายไปไหน',meteor:'ดาวตกเต็มฟ้าเลย'};
 function sayLine(h){const L=[...(TL[h.tr]||[]),...(SL[side.sc]||[]),'มาสเตอร์มองมาทางนี้หรือเปล่านะ','วันนี้ยังรอดอยู่…'];if(h.job&&JL[h.job])L.push(...JL[h.job]);if(h.loy<30)L.push('มาสเตอร์ไม่เคยเห็นค่าข้าเลย','ข้าควรหนีไปดีไหม…');if(S.food<30)L.push('เสบียงจะหมดแล้ว…');if(isNight())L.push('ดึกแล้วแต่ยังนอนไม่หลับ');if(WL[S.wx])L.push(WL[S.wx],WL[S.wx]);if(h.ti&&HT[h.ti])L.push(`ข้าคือ「${HT[h.ti][0]}」`);if(h.sks.some(s=>s.eq&&s.g>=6))L.push('สกิลของข้าแข็งแกร่งที่สุดในล็อบบี้');return rnd(L)}
-function wrapT(c,s,mw){const out=[];let cur='';for(const ch of s){if(c.measureText(cur+ch).width>mw&&cur){out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return out.slice(0,3)}
+function wrapT(c,s,mw){if(window.I18N?.get?.()==='en'&&I18N.wrapText)return I18N.wrapText(c,s,mw,5);const out=[];let cur='';for(const ch of s){if(c.measureText(cur+ch).width>mw&&cur){out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return out.slice(0,3)}
 function bubble(c,x,y,txt,a,fs){c.save();c.globalAlpha=a;c.font=`600 ${fs}px Taviraj,Sarabun,serif`;const L=wrapT(c,txt,fs*11),w=Math.max(...L.map(l=>c.measureText(l).width))+fs*1.4,h=L.length*fs*1.3+fs*.9,bx=cl(x-w/2,4,396-w),by=y-h;
 c.fillStyle='rgba(243,236,255,.96)';c.strokeStyle='#8b6be0';c.lineWidth=1;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,fs*.6);else c.rect(bx,by,w,h);c.fill();c.stroke();c.beginPath();c.moveTo(cl(x,bx+8,bx+w-8)-4,by+h-.5);c.lineTo(cl(x,bx+8,bx+w-8),by+h+fs*.7);c.lineTo(cl(x,bx+8,bx+w-8)+4,by+h-.5);c.fill();
 c.fillStyle='#1a1424';c.textAlign='center';L.forEach((l,i)=>c.fillText(l,bx+w/2,by+fs*1.15+i*fs*1.3));c.restore()}
@@ -3746,7 +3746,7 @@ function pxChatIco(kind,on,sz){
  let r='';for(let y=0;y<12;y++)for(let x=0;x<12;x++){const ch=G[y][x];if(ch==='.'||!P[ch])continue;r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[ch]}"/>`}
  const s=sz||13;return`<svg width="${s}" height="${s}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex:none">${r}</svg>`;
 }
-function _chatRpUI(){const b=$('chatrp');if(!b)return;const r=NET.replyTo;if(!r){b.hidden=true;b.innerHTML='';return}b.hidden=false;b.innerHTML='';const sp=document.createElement('span');sp.className='rp-t';const lb=document.createElement('b');lb.style.color='#d8b8ff';lb.innerHTML=pxChatIco('rp',1,12)+' ตอบกลับ '+esc(r.n)+': ';const tx=document.createElement('span');tx.textContent=r.x;sp.append(lb,tx);const x=document.createElement('button');x.type='button';x.className='rp-x';x.setAttribute('aria-label','ยกเลิกตอบกลับ');x.textContent='✕';x.onclick=()=>chatReplyCancel();b.append(sp,x)}
+function _chatRpUI(){const b=$('chatrp');if(!b)return;const r=NET.replyTo;if(!r){b.hidden=true;b.innerHTML='';return}b.hidden=false;b.innerHTML='';const sp=document.createElement('span');sp.className='rp-t';const lb=document.createElement('b');lb.style.color='#d8b8ff';lb.innerHTML=pxChatIco('rp',1,12)+' ตอบกลับ <span data-no-i18n>'+esc(r.n)+'</span>: ';const tx=document.createElement('span');tx.setAttribute('data-no-i18n','1');tx.textContent=r.x;sp.append(lb,tx);const x=document.createElement('button');x.type='button';x.className='rp-x';x.setAttribute('aria-label','ยกเลิกตอบกลับ');x.textContent='✕';x.onclick=()=>chatReplyCancel();b.append(sp,x)}
 window.chatReply=function(id){if(!CHATRX_ON||!id)return;const m=NET.chat.find(c=>c.id===id);if(!m)return;NET.replyTo={id:m.id,n:m.n,x:SSUTF8.clip(m.x,60)};_chatRpUI();const i=$('chati');if(i){i.focus();try{i.scrollIntoView({block:'nearest'})}catch(e){}}};
 window.chatReplyCancel=function(){NET.replyTo=null;_chatRpUI()};
 window.chatJump=function(id){const el=$('chatl');if(!el||!id)return;const t=el.querySelector(`.cm[data-cid="${CSS&&CSS.escape?CSS.escape(id):id.replace(/"/g,'')}"]`);if(!t)return toast('ข้อความต้นทางเก่าเกินกว่าจะแสดงในหน้านี้');t.scrollIntoView({behavior:'smooth',block:'center'});t.classList.add('cm-hi');setTimeout(()=>t.classList.remove('cm-hi'),1400)};
@@ -3762,14 +3762,14 @@ function danmaku(m){const L=$('dan');if(!L)return;const el=document.createElemen
 function chatRender(){const el=$('chatl');if(!el)return;const atB=el.scrollHeight-el.scrollTop-el.clientHeight<40,prevTop=el.scrollTop;el.innerHTML='';if(!NET.chat.length){el.innerHTML='<p class="lg">ยังไม่มีข้อความ เริ่มทักทายมาสเตอร์คนอื่นได้เลย</p>';return}
 const _cFrag=(window.SS65OPT&&SS65OPT.on)?document.createDocumentFragment():null;if(_cFrag)SS65OPT.stat.chatBatches++;NET.chat.slice(-80).forEach(m=>{const d=document.createElement('div');d.className='cm';d.dataset.cid=m.id;d.style.cssText='display:flex;gap:8px;align-items:flex-start';if(window.AV){const ai=AV.el(m.av,30);ai.style.marginTop='2px';d.append(ai)}const body=document.createElement('div');body.style.cssText='flex:1;min-width:0';const h=document.createElement('div');h.className='ch2';h.style.gap='6px';h.style.alignItems='center';const left=document.createElement('span');left.style.cssText='display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;flex:1';const n=document.createElement('b');n.textContent=m.n;left.append(n,_chatMetaSpan(m.mt,m.fl));const t=document.createElement('small');t.style.flex='none';t.textContent=(window.SS65OPT&&SS65OPT.on)?SS65OPT.fmtTime(m.t):new Date(m.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});h.append(left,t);body.append(h);
  if(CHATRX_ON&&m.rp&&m.rp.n&&m.rp.x){const q=document.createElement('div');q.className='cm-rp';q.onclick=()=>chatJump(m.rp.id);const qn=document.createElement('span');qn.className='cm-rp-n';qn.innerHTML=pxChatIco('rp',1,11)+' '+esc(m.rp.n);const qx=document.createElement('span');qx.className='cm-rp-x';qx.textContent=m.rp.x;q.append(qn,qx);body.append(q)}
- const p=document.createElement('div');p.textContent=m.x;body.append(p);
+ const p=document.createElement('div');p.setAttribute('data-no-i18n','1');p.textContent=m.x;body.append(p);
  if(CHATRX_ON){const rx=chatRxCounts(m.id),act=document.createElement('div');act.className='cm-act';
   const bu=document.createElement('button');bu.type='button';bu.className='cm-btn'+(rx.mine===1?' up':'');bu.innerHTML=pxChatIco('up',rx.mine===1,13)+(rx.up?`<span>${rx.up}</span>`:'');bu.setAttribute('aria-label','ถูกใจ');bu.onclick=()=>chatReact(m.id,1);
   const bd=document.createElement('button');bd.type='button';bd.className='cm-btn'+(rx.mine===-1?' dn':'');bd.innerHTML=pxChatIco('dn',rx.mine===-1,13)+(rx.dn?`<span>${rx.dn}</span>`:'');bd.setAttribute('aria-label','ไม่ถูกใจ');bd.onclick=()=>chatReact(m.id,-1);
   const br=document.createElement('button');br.type='button';br.className='cm-btn';br.innerHTML=pxChatIco('rp',0,12)+'<span>ตอบกลับ</span>';br.onclick=()=>chatReply(m.id);
   act.append(bu,bd,br);body.append(act)}
  d.append(body);(_cFrag||el).append(d)});if(_cFrag)el.append(_cFrag);el.scrollTop=atB?el.scrollHeight:prevTop}
-function openChat(){NET.replyTo=null;openSheet(shead('💬 แชทโลก')+`<p class="lg" id="chats" style="margin:0 0 8px">${netTx(1)}</p><div id="chatl"></div><div id="chatrp" hidden></div><form id="chatf" onsubmit="event.preventDefault();sendChat()" style="display:flex;gap:6px;margin-top:8px"><label for="chati" class="lg" style="position:absolute;left:-9999px">ข้อความ</label><input type="text" id="chati" maxlength="140" placeholder="พิมพ์ข้อความถึงทุกคน…" autocomplete="off" style="flex:1"><button class="btn" id="chatb" type="submit">ส่ง</button></form><p class="lg" id="chatm" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">ชื่อที่แสดง: <span id="chatav" style="display:inline-flex;align-items:center"></span><b id="chatn"></b><span id="chatp" style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap"></span> · สูงสุด 140 ตัวอักษร</p>`);$('chatn').textContent=acctName()||'มาสเตอร์ไร้นาม';const cav=$('chatav');if(cav&&window.AV){cav.innerHTML='';cav.append(AV.el(AV.cur(),20))}const cp=$('chatp');if(cp&&typeof S!=='undefined'&&S){cp.innerHTML='';cp.append(_chatMetaSpan(S.mt||'novice',S.dgf|0))}chatRender();const l=$('chatl');l.scrollTop=l.scrollHeight}
+function openChat(){NET.replyTo=null;openSheet(shead('💬 แชทโลก')+`<p class="lg" id="chats" style="margin:0 0 8px">${netTx(1)}</p><div id="chatl"></div><div id="chatrp" hidden></div><form id="chatf" onsubmit="event.preventDefault();sendChat()" style="display:flex;gap:6px;margin-top:8px"><label for="chati" class="lg" style="position:absolute;left:-9999px">ข้อความ</label><input type="text" id="chati" maxlength="140" placeholder="พิมพ์ข้อความถึงทุกคน…" autocomplete="off" style="flex:1"><button class="btn" id="chatb" type="submit">ส่ง</button></form><p class="lg" id="chatm" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">ชื่อที่แสดง: <span id="chatav" style="display:inline-flex;align-items:center"></span><b id="chatn"></b><span id="chatp" style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap"></span> · สูงสุด 140 ตัวอักษร</p>`);$('chatn').toggleAttribute('data-no-i18n',!!acctName());$('chatn').textContent=acctName()||'มาสเตอร์ไร้นาม';const cav=$('chatav');if(cav&&window.AV){cav.innerHTML='';cav.append(AV.el(AV.cur(),20))}const cp=$('chatp');if(cp&&typeof S!=='undefined'&&S){cp.innerHTML='';cp.append(_chatMetaSpan(S.mt||'novice',S.dgf|0))}chatRender();const l=$('chatl');l.scrollTop=l.scrollHeight}
 async function sendChat(){const i=$('chati'),x=SSUTF8.clip(i.value.trim().replace(/\s+/g,' '),140);if(!x)return;if(Date.now()-NET.last<3000)return toast('ส่งข้อความได้ทุก 3 วินาที');
 if(NET.canW===false&&!NETFB()){$('chatm').textContent='ลิงก์นี้ให้สิทธิ์แค่ดู แชทและระบบออนไลน์จึงใช้ไม่ได้ (ผู้พัฒนาต้องเชิญให้สิทธิ์โต้ตอบ)';return}if(!NET.db||!NET.uid){$('chatm').textContent=window.GUEST_ON&&GUEST_ON()?'แชทโลกใช้ได้เมื่อเข้าสู่ระบบ (หน้าแรก หรือ เมนู ☰)':'ต้องเชื่อมต่อเซิร์ฟเวอร์ก่อนจึงแชทได้';return}
 NET.last=Date.now();const rp=CHATRX_ON?chatRpSan(NET.replyTo):null;const m={id:NET.uid.slice(-6)+'-'+Date.now().toString(36),u:NET.uid,t:Date.now(),n:SSUTF8.clip(netFull()?((window.pubName?pubName():acctName())||'มาสเตอร์ไร้นาม'):guestName(),40),x,mt:(typeof S!=='undefined'&&S&&S.mt)||'novice',fl:(typeof S!=='undefined'&&S?(S.dgf|0):0),av:(window.AV?AV.cur():'summoner')};if(rp)m.rp=rp;const b=$('chatb');b.disabled=true;
@@ -3782,7 +3782,7 @@ function nameGo(){const a=$('nmA').value.trim().replace(/\s+/g,' '),s2=$('nmS').
 let updShown='';
 function updNotice(d){if(updShown===d.ver)return;updShown=d.ver;save();const notes=Array.isArray(d.notes)?d.notes.slice(0,12):[];const nv=String(d.ver||'').slice(0,20);
 openSheet(shead('📣 มีอัปเดตใหม่')+`<p>เกมมีอัปเดตเวอร์ชันใหม่ <b id="unv"></b> แล้ว กรุณากดปุ่มด้านล่างเพื่อรีเฟรชโหลดเวอร์ชันล่าสุด</p><div class="card ev" style="margin:8px 0"><b>✅ บันทึกเซฟของท่านแล้ว</b><p class="lg" style="margin:2px 0 0">ความคืบหน้าทั้งหมดถูกเก็บไว้ จะกลับเข้าเกมต่อได้ทันทีหลังรีเฟรช</p></div>${notes.length?'<div class="sec">มีอะไรใหม่</div><ul id="unl" style="margin:0;padding-left:20px"></ul>':''}<div style="display:grid;gap:8px;margin-top:12px"><button class="btn" id="unGo" style="width:100%">🔄 รีเฟรชอัปเดตตอนนี้</button><button class="btn g" style="width:100%" onclick="closeSheet()">ไว้ทีหลัง</button></div>`);$('unv').textContent=nv;const gb=$('unGo');if(gb)gb.onclick=()=>{if(typeof UPDGO==='function')return UPDGO();try{sessionStorage.setItem('pmu_just_upd',String(GAME_VER||''))}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(nv||Date.now()))};const ul=$('unl');if(ul)notes.forEach(n=>{const li=document.createElement('li');li.textContent=String(n).slice(0,200);ul.append(li)})}
-function showChangelog(from){const vs=Object.keys(CHANGES||{}).filter(v=>cmpVer(v,GAME_VER)<=0&&(!from||cmpVer(v,from)>0)).sort((a,b)=>cmpVer(b,a)).slice(0,5);const useVs=vs.length?vs:(CHANGES[GAME_VER]?[GAME_VER]:[]);const body=useVs.length?useVs.map(v=>`${useVs.length>1?`<p style="margin:8px 0 4px;font-weight:700;color:#ffd27a">v${esc(v)}</p>`:''}<ul style="margin:0 0 6px;padding-left:20px;line-height:1.55">${(CHANGES[v]||[]).map(x=>`<li style="margin:3px 0">${x}</li>`).join('')}</ul>`).join(''):'<p class="lg">ปรับปรุงประสิทธิภาพและแก้ไขบั๊กภายในเกม</p>';
+function showChangelog(from){const vs=Object.keys(CHANGES||{}).filter(v=>cmpVer(v,GAME_VER)<=0&&(!from||cmpVer(v,from)>0)).sort((a,b)=>cmpVer(b,a)).slice(0,5);const useVs=vs.length?vs:(CHANGES[GAME_VER]?[GAME_VER]:[]);const body=useVs.length?useVs.map(v=>`${useVs.length>1?`<p style="margin:8px 0 4px;font-weight:700;color:#ffd27a">v${esc(v)}</p>`:''}<ul style="margin:0 0 6px;padding-left:20px;line-height:1.55">${(CHANGES[v]||[]).map((x,i)=>`<li data-i18n-note="${esc(v)}:${i}" style="margin:3px 0">${x}</li>`).join('')}</ul>`).join(''):'<p class="lg">ปรับปรุงประสิทธิภาพและแก้ไขบั๊กภายในเกม</p>';
 openSheet(shead('✨ อัปเดตเรียบร้อย (v'+esc(GAME_VER)+')')+`<p style="margin-top:0">${from?`เกมอัปเดตจากเวอร์ชัน <b>v${esc(from)}</b> เป็น <b>v${esc(GAME_VER)}</b> แล้ว`:`ยินดีต้อนรับสู่เวอร์ชัน <b>v${esc(GAME_VER)}</b>`} · เซฟของท่านปลอดภัยครบถ้วน</p><div class="sec">มีอะไรใหม่</div>${body}<div style="display:grid;gap:8px;margin-top:12px"><button class="btn" style="width:100%" onclick="closeSheet()">เข้าใจแล้ว</button><button class="btn g s" style="width:100%" onclick="openDevLog()">📜 ดูบันทึกการพัฒนาทั้งหมด</button></div>`)}
 function verCheck(){let seen=null,justUpd=null;try{seen=localStorage.getItem('pmu_seen_ver')}catch(e){}try{justUpd=sessionStorage.getItem('pmu_just_upd');if(justUpd)sessionStorage.removeItem('pmu_just_upd')}catch(e){}if(!seen&&hasSave())seen='1.0.0';const from=justUpd&&cmpVer(GAME_VER,justUpd)>0?justUpd:(seen&&cmpVer(GAME_VER,seen)>0?seen:null);try{localStorage.setItem('pmu_seen_ver',GAME_VER)}catch(e){}if(from){const fire=()=>{const ld=document.getElementById('ssload');if(ld&&ld.classList.contains('on')){setTimeout(fire,350);return}const sh=document.getElementById('sheet');if(sh&&!sh.hidden)return;showChangelog(from)};setTimeout(fire,500)}}
 // ---- แผงผู้พัฒนา (เฉพาะเจ้าของเกม) ----
@@ -4142,7 +4142,7 @@ function pvpHero97(x,i){
    eqp:{w,a:null,c:null},sks,lv:x.lv,_pvp97:true};
 }
 const snapHero=h=>({wt97:wpOf(h),n:h.n,r:h.r,star:h.star||1,lv:h.lv||1,tr:h.tr,wp:h.wp,wv:(()=>{try{const e=gear(h,'w');return e&&e.wv!=null?e.wv:(h.wv||0)}catch(x){return h.wv||0}})(),wgl:(()=>{try{const e=gear(h,'w');return e?Math.max(0,Math.min(10,e.g|0)):-1}catch(x){return -1}})(),cs:h.cs,styleV:1,look:h.look,P:Math.round(cpw(h)),st:STX.snap(h),pen:(window.PEN&&PEN.on&&PEN.hero?PEN.hero(h):{pp:0,mp:0}),fx:window.SRFX?SRFX(h):{},sks:(h.sks||[]).filter(s=>s&&s.eq).slice(0,5).map(s=>({n:s.n,t:s.t,d:s.d,h:s.h||1,g:s.g|0,cd:s.cd||3,ck:s.ck||null,lv:s.lv||1,eq:1}))});
-async function arenaPub(force){if(!NET.db||!NET.uid||!S||scr!=='game')return;if(!netFull())return;if(typeof ADM!=='undefined'&&ADM&&(ADM.ban||ADM.banhw)&&!NET.owner){try{const b=ADM.ban;if(b&&b.all&&(!(+b.until)||+b.until>Date.now()))return}catch(e){}}if(NET.owner||IS_STAFF_UID(NET.uid)){if(!ARN.ownDel){ARN.ownDel=1;try{await NET.db.doc('arena/'+NET.uid).delete()}catch(e){}}return}if(!force&&Date.now()-ARN.pub<600000)return;ARN.pub=Date.now();const tm=ateam();if(!tm.length)return;const d={season:aSeason(),name:SSUTF8.clip(((window.pubName?pubName():acctName())||'มาสเตอร์ไร้นาม'),40),fame:Math.round(S.fame||0),power:Math.round(tPow(tm)),w:S.aw||0,l:S.al||0,team:TBS.on?TBS.with(tm,()=>tm.map(snapHero)):tm.map(snapHero),ver:GAME_VER,...(S.afp&&S.afp.s===aSeason()-1?{ps:S.afp.s,pf:S.afp.f}:{})},js=JSON.stringify(d);if(js===ARN.last)return;try{await NET.db.doc('arena/'+NET.uid).set({...d,at:new Date().toISOString()});ARN.last=js}catch(e){}}
+async function arenaPub(force){if(!NET.db||!NET.uid||!S||scr!=='game')return;if(!netFull())return;if(typeof ADM!=='undefined'&&ADM&&(ADM.ban||ADM.banhw)&&!NET.owner){try{const b=ADM.ban;if(b&&b.all&&(!(+b.until)||+b.until>Date.now()))return}catch(e){}}if(NET.owner||IS_STAFF_UID(NET.uid)){if(!ARN.ownDel){ARN.ownDel=1;try{await NET.db.doc('arena/'+NET.uid).delete()}catch(e){}}return}if(Number.isInteger(S.ase)&&S.ase!==aSeason())return;if(!force&&Date.now()-ARN.pub<600000)return;ARN.pub=Date.now();const tm=ateam();if(!tm.length)return;const d={season:aSeason(),name:SSUTF8.clip(((window.pubName?pubName():acctName())||'มาสเตอร์ไร้นาม'),40),fame:Math.round(S.fame||0),power:Math.round(tPow(tm)),w:S.aw||0,l:S.al||0,team:TBS.on?TBS.with(tm,()=>tm.map(snapHero)):tm.map(snapHero),ver:GAME_VER,...(S.afp&&S.afp.s===aSeason()-1?{ps:S.afp.s,pf:S.afp.f}:{})},js=JSON.stringify(d);if(js===ARN.last)return;try{await NET.db.doc('arena/'+NET.uid).set({...d,at:new Date().toISOString()});ARN.last=js}catch(e){}}
 function arenaSub(db){let fx=null;try{if(window.firebase&&firebase.firestore&&NET.uid)fx=firebase.firestore()}catch(e){}ARN.db=fx||db;arenaSub0()}
 function arenaPoll(force){if(!ARN.db)return;if(!ARN.qAt&&!force){try{const c=JSON.parse(localStorage.getItem('ss_arb2')||'null');if(c&&c.u===NET.uid&&Date.now()-c.at<600000&&Array.isArray(c.D)){ARN.qAt=c.at;ARN.list=c.D.filter(x=>!IS_STAFF_UID(x[0])).map(x=>arSan(x[0],x[1])).filter(Boolean);ARN.ready=true}}catch(e){}}if(ARN.qing||(Date.now()-(ARN.qAt||0)<(force?15000:600000)))return;ARN.qAt=Date.now();ARN.qing=1;ARN.db.collection('arena').orderBy('fame','desc').limit(100).get().then(qs=>{ARN.qing=0;const rows=qs.docs.filter(d=>!IS_STAFF_UID(d.id)).map(d=>[d.id,d.data()]);try{localStorage.setItem('ss_arb2',JSON.stringify({u:NET.uid,at:ARN.qAt,D:rows}))}catch(e){}ARN.list=rows.map(x=>arSan(x[0],x[1])).filter(Boolean);ARN.ready=true;if(ARN.list.some(x=>!x.me)&&ARN.opp.every(o=>o.bot)&&S)arenaOpps();if(tab==='arena'&&scr==='game')refresh()}).catch(()=>{ARN.qing=0})}
 function arenaSub0(){if(scr==='game')setTimeout(()=>arenaPub(true),1500)}
@@ -5059,7 +5059,7 @@ await ref.set({c:[...c,id].slice(-500),t:Date.now()});MAIL.got=new Set([...c,id]
 async function mailClaimAll(){for(const m of mailAll())if(!MAIL.got.has(m.id))await mailClaim(m.id)}
 function openMail(){const on=netFull(),L2=on?mailAll():[WELCOME],un=mailUn(),d=x=>x?new Date(x).toLocaleDateString('th-TH',{dateStyle:'medium'}):'';
 openSheet(shead('📬 กล่องจดหมาย')+`<div id="mlv">${on?`<p class="lg">ของในจดหมายรับได้ไอดีละ 1 ครั้ง${un?` · ยังไม่ได้รับ ${un} ฉบับ`:''}</p>${un>1?`<button class="btn" style="width:100%;margin-bottom:8px" onclick="mailClaimAll()">รับทั้งหมด</button>`:''}`:((window.claude&&window.claude.fbEmail&&window.claude.fbEmail())?`<div class="card ev"><b>⚠️ ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้</b><p class="lg">บัญชีของท่านเข้าสู่ระบบอยู่แล้ว แต่ตอนนี้เกมเชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ (เซิร์ฟเวอร์ช้าชั่วคราว) จดหมาย แชท และระบบออนไลน์จึงยังใช้ไม่ได้ · เซฟยังอยู่ครบ · <b>ไม่ต้องกดเข้าสู่ระบบซ้ำ</b> รอสักครู่แล้วกดลองใหม่</p><button class="btn" style="width:100%;margin-top:8px" onclick="try{save()}catch(e){};location.reload()">🔄 ลองเชื่อมต่อใหม่</button></div>`:`<div class="card ev"><b>🔒 เข้าสู่ระบบเพื่อเปิดกล่องจดหมาย</b><p class="lg">เข้าสู่ระบบด้วย Google เพื่อรับจดหมาย ของขวัญ แชท อารีน่า และเซฟคลาวด์ · เกมในเครื่องยังอยู่ครบ${NETFB()?'<button class="btn" style="width:100%;margin-top:8px" onclick="window.claude.fbLogin()">🔑 เข้าสู่ระบบด้วย Google</button>':''}</p></div>`)}
-${window.FAIRY&&FAIRY.pending()?FAIRY.mailCard():''}${L2.map(m=>{const got=on&&MAIL.got.has(m.id);return`<div class="card" style="${got?'opacity:.55':''}"><div class="row"><b>${esc(m.ti)}</b><small class="lg">${esc(m.from)}${m.at?' · '+d(m.at):''}</small></div><p style="white-space:pre-wrap;margin:6px 0">${esc(m.body)}</p><div class="row"><span class="lg">🎁 ${attTx(m.att)}${m.until?` · หมดเขต ${d(m.until)}`:''}</span><button class="btn s ${got?'g':''}" ${on&&!got&&MAIL.loaded?'':'disabled'} onclick="mailClaim('${m.id}')">${got?'รับแล้ว':on?'รับของ':'ต้องเข้าสู่ระบบ'}</button></div></div>`}).join('')}${on&&!MAIL.ready?'<p class="lg">กำลังโหลดจดหมาย…</p>':''}</div>`)}
+${window.FAIRY&&FAIRY.pending()?FAIRY.mailCard():''}${L2.map(m=>{const got=on&&MAIL.got.has(m.id);return`<div class="card" style="${got?'opacity:.55':''}"><div class="row"><b ${m.id===WELCOME.id||m.sys?'':'data-no-i18n'}>${esc(m.ti)}</b><small class="lg"><span ${m.id===WELCOME.id||m.sys?'':'data-no-i18n'}>${esc(m.from)}</span>${m.at?' · '+d(m.at):''}</small></div><p ${m.id===WELCOME.id||m.sys?'':'data-no-i18n'} style="white-space:pre-wrap;margin:6px 0">${esc(m.body)}</p><div class="row"><span class="lg">🎁 ${attTx(m.att)}${m.until?` · หมดเขต ${d(m.until)}`:''}</span><button class="btn s ${got?'g':''}" ${on&&!got&&MAIL.loaded?'':'disabled'} onclick="mailClaim('${m.id}')">${got?'รับแล้ว':on?'รับของ':'ต้องเข้าสู่ระบบ'}</button></div></div>`}).join('')}${on&&!MAIL.ready?'<p class="lg">กำลังโหลดจดหมาย…</p>':''}</div>`)}
 // ---- ผู้พัฒนา: ส่งจดหมาย ----
 async function openMailDev(){if(!NET.owner||!NET.db)return;let acc=[];try{const qs=await NET.db.collection('accounts').get();acc=qs.docs.map(d=>({id:d.id,n:String((d.data()||{}).name||'ไม่มีชื่อ').slice(0,16)})).filter(x=>/^[\w-]{1,64}$/.test(x.id))}catch(e){}
 const F=[['gems','💎 เพชร'],['gold','🪙 เหรียญ'],['food','🍖 อาหาร'],['water','💧 น้ำ']];
@@ -5302,7 +5302,7 @@ function rdUI(){const o=$('rd');if(!o||!RD.open)return;rdFRead();const c=RD.cur,
   if(me&&['join','prep','fight'].includes(ph)){h+=lost?`<p class="lg">🏳️ สละรางวัลรอบนี้แล้ว (รับชมได้)</p>`:rf.status==='claimed'?'':`<button class="btn r" style="width:100%;margin-top:8px" onclick="rdForfeit()" ${rf.pending?'disabled':''}>${rf.pending?'กำลังยืนยัน…':'🏳️ ถอนตัวและสละรางวัล'}</button><p class="lg">ปิดหน้ารับชมเฉย ๆ ไม่เสียสิทธิ์</p>`;}
   $('rdjoin').innerHTML=h}
  const pc=$('rdpc');if(pc)pc.textContent=RD.parts.length;rdLB()}
-function rdLB(){const el=$('rdlb'),s=RD.sim,ph=rdPhase();if(!el)return;const row=(rk,p,a,b,mine)=>`<div class="row" style="padding:5px 6px;border-radius:4px;flex-wrap:nowrap;gap:6px;${mine?'background:rgba(154,108,255,.18);':''}"><span style="font:700 14px var(--fd);width:32px;flex:none;color:${rk<=3?['#e8c46a','#c9c4d0','#c98a5a'][rk-1]:'var(--mu)'}">#${rk}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(p.name)}</b>${mine?' (ท่าน)':''}<br><small class="lg"><span class="tag" style="background:${RC[p.h.r]}">${R[p.h.r]}</span> ${esc(p.h.n)} Lv.${p.h.lv}</small></span>${a}${b}</div>`;
+function rdLB(){const el=$('rdlb'),s=RD.sim,ph=rdPhase();if(!el)return;const row=(rk,p,a,b,mine)=>`<div class="row" style="padding:5px 6px;border-radius:4px;flex-wrap:nowrap;gap:6px;${mine?'background:rgba(154,108,255,.18);':''}"><span style="font:700 14px var(--fd);width:32px;flex:none;color:${rk<=3?['#e8c46a','#c9c4d0','#c98a5a'][rk-1]:'var(--mu)'}">#${rk}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b data-no-i18n>${esc(p.name)}</b>${mine?' (ท่าน)':''}<br><small class="lg"><span class="tag" style="background:${RC[p.h.r]}">${R[p.h.r]}</span> ${esc(p.h.n)} Lv.${p.h.lv}</small></span>${a}${b}</div>`;
  const col=(v,lab,cl2)=>`<span style="flex:none;width:76px;text-align:right;font-variant-numeric:tabular-nums"><b style="${cl2?'color:'+cl2:''}">${v}</b><br><small class="lg">${lab}</small></span>`;
  if(!RD.parts.length){el.innerHTML='<p class="lg">ยังไม่มีผู้เข้าร่วม</p>';$('rdlbh').textContent='';return}
  if(!s||!s.T||ph==='join'||ph==='prep'){$('rdlbh').textContent=`${RD.parts.length} คน · เรียงตามพลัง`;el.innerHTML=(window.ISOWN&&ISOWN()&&RD.parts.some(p=>p.id===NET.uid)?'<p class="lg" style="margin:0 0 4px">👑 บัญชีผู้พัฒนา/แอดมิน: ช่วยตีบอสได้ แต่ไม่ขึ้นบอร์ดและไม่นับอันดับ</p>':'')+[...RD.parts].filter(p=>!(window.RDOWN&&RDOWN(p.id))).sort((a,b)=>b.h.P-a.h.P).slice(0,40).map((p,i)=>row(i+1,p,col('⚔️'+fmtN(p.h.P),'พลัง'),'',p.id===NET.uid)).join('');return}
@@ -5692,7 +5692,7 @@ const invWin=d=>{const my=(window.STBX&&window.DGST&&DGST.on)?STBX.eff(invTop(),
 const invQuick=d=>Math.random()<invWin(d);
 function invAlert(d){sfx('ev');const pct=Math.round(invWin(d)*100),top=d.team.slice(0,8);
  openSheet(`<div id="invsh" style="text-align:center"><div style="font-size:40px">⚠️</div><b style="font:800 20px var(--fh);color:#ff8a8a;display:block">ล็อบบี้ถูกบุก!</b>
-<p style="margin:8px 0">มิติพิเศษในประตูวาร์ปของล็อบบี้ถูกฉีกออก <b>มาสเตอร์ ${esc(d.name)}</b> นำกองทัพ <b>${d.team.length} ฮีโร่</b> (⚔️${fmtN(d.power)}) บุกเข้ามาเพื่อชิงทรัพยากรและจับเชลย</p>
+<p style="margin:8px 0">มิติพิเศษในประตูวาร์ปของล็อบบี้ถูกฉีกออก <b>มาสเตอร์ <span data-no-i18n>${esc(d.name)}</span></b> นำกองทัพ <b>${d.team.length} ฮีโร่</b> (⚔️${fmtN(d.power)}) บุกเข้ามาเพื่อชิงทรัพยากรและจับเชลย</p>
 <div style="margin:4px 0 8px">${top.map(x=>`<span class="chip"><span class="tag" style="background:${RC[x.r]}">${R[x.r]}</span> ${esc(x.n)} Lv.${x.lv}</span>`).join('')}${d.team.length>8?`<span class="chip">+${d.team.length-8}</span>`:''}</div>
 <div class="card" style="margin:6px 0;border-color:#ff8a8a"><small class="lg">ต้องตัดสินใจภายใน</small><br><b id="invcd" style="font:800 26px var(--fd);color:#ffd27a">${mmss(d.dl-Date.now())}</b><br><small class="lg">ไม่ตัดสินใจ = ฮีโร่ในล็อบบี้สู้อัตโนมัติ (อาจมีผู้เสียชีวิต)</small></div>
 <div style="display:grid;gap:6px;text-align:left">
@@ -12394,7 +12394,7 @@ window.shopBuy=async function(uid,lid){if(uid===NET.uid)return;const fs=FSX();tr
 let shBusy=0;const shDone=new Set();
 window.shopCollect=async function(show){if(!online()||shBusy)return;if(window.RSAT===undefined&&performance.now()<60000)return;shBusy=1;try{const qs=await NET.db.collection('shops/'+NET.uid+'/sold').get();if(!qs.docs.filter(d=>!shDone.has(d.id)).length){if(show)toast('ยังไม่มียอดขายใหม่');shBusy=0;return}
  const sum={gold:0,gems:0},names=[];for(const d of qs.docs){if(shDone.has(d.id))continue;shDone.add(d.id);const v=d.data();if(!v||!(v.p>0)||((window.RSAT||0)>(+v.t||0))){try{await NET.db.doc('shops/'+NET.uid+'/sold/'+d.id).delete()}catch(e){}continue}sum[v.cur==='gems'?'gems':'gold']+=v.p;names.push(v.nm);try{await NET.db.doc('shops/'+NET.uid+'/sold/'+d.id).delete()}catch(e){}}
- const g=Math.floor(sum.gold*(1-FEE)),m=Math.floor(sum.gems*(1-FEE));if(g)add('gold',g);if(m)add('gems',m);log(`🏪 ร้านค้าลอบบี้รวมขายได้ ${names.length} รายการ: +${g}🪙 +${m}💎 (หักค่าธรรมเนียม 5%)`);toast(`🏪 มีผู้ซื้อ ${names.slice(0,2).join(', ')}${names.length>2?' …':''} · +${fmtN(g)}🪙 ${m?'+'+fmtN(m)+'💎':''}`);sfx('coin');save();hdr();try{const sh=$('sheet');if(HUB.on&&sh&&!sh.hidden&&/ร้านของฉัน/.test(sh.textContent||''))shopMine()}catch(e){}}catch(e){}shBusy=0};
+ const g=Math.floor(sum.gold*(1-FEE)),m=Math.floor(sum.gems*(1-FEE));if(g)add('gold',g);if(m)add('gems',m);log(`🏪 ร้านค้าลอบบี้รวมขายได้ ${names.length} รายการ: +${g}🪙 +${m}💎 (หักค่าธรรมเนียม 5%)`);toast(`🏪 มีผู้ซื้อ ${names.slice(0,2).join(', ')}${names.length>2?' …':''} · +${fmtN(g)}🪙 ${m?'+'+fmtN(m)+'💎':''}`);sfx('coin');save();hdr();try{const sh=$('sheet');if(HUB.on&&sh&&!sh.hidden&&/ร้านของฉัน/.test((window.I18N?.rawText?.(sh)??sh.textContent)||''))shopMine()}catch(e){}}catch(e){}shBusy=0};
 let soldU=null,soldUid=null;setInterval(()=>{if(!(S&&scr==='game'&&online())||soldUid===NET.uid)return;try{if(soldU)soldU()}catch(e){}soldUid=NET.uid;try{soldU=NET.db.collection('shops/'+NET.uid+'/sold').onSnapshot(qs=>{if(qs.docs.some(d=>!shDone.has(d.id)))setTimeout(()=>shopCollect(0),300)},()=>{soldUid=null})}catch(e){soldUid=null}},4000);
 setInterval(()=>{if(S&&scr==='game'&&online())shopCollect(0)},600000);setTimeout(()=>{if(S&&scr==='game'&&online())shopCollect(0)},15000);
 
@@ -12407,9 +12407,9 @@ const mkCur=l=>l.cur==='gems'?'💎':'🪙';
 async function mktLoad(cat,force){const c=MKT.c[cat];if(c&&!force&&Date.now()-c.t<120000)return c.L;let L2=[];try{const col=NET.db.collection('mkt');const qs=await(col.where?col.where('k','==',cat).limit(120):col).get();L2=qs.docs.map(d=>({id:d.id,...d.data()})).filter(l=>l.k===cat&&l.p>0&&!((window.RSAT||0)>(+l.t||0)))}catch(e){MKT.err=e;if(c){MKT.stale=1;return c.L}throw e}MKT.err=null;MKT.stale=0;MKT.c[cat]={t:Date.now(),L:L2};return L2}
 async function mktLots(strict){try{const col=NET.db.collection('mkt');const qs=await col.where('by','==',NET.uid).get();return qs.docs.map(d=>({id:d.id,...d.data()}))}catch(e){if(strict)throw e;return[]}}
 window.mktLots=mktLots;
-function mktRows(){const L0=(MKT.c[MKT.cat]||{L:[]}).L,q=MKT.q.trim().toLowerCase();let L2=L0.filter(l=>!q||String(lotName(l)).toLowerCase().includes(q)||String(l.sn||'').toLowerCase().includes(q));
+function mktRows(){const L0=(MKT.c[MKT.cat]||{L:[]}).L,q=MKT.q.trim().toLowerCase();let L2=L0.filter(l=>!q||String(lotName(l)).toLowerCase().includes(q)||String(l.sn||'').toLowerCase().includes(q)||(window.I18N?.get?.()==='en'&&I18N.t(String(lotName(l)||'')).toLowerCase().includes(q)));
  L2=L2.slice().sort(MKT.sort==='g'?((a,b)=>(b.g|0)-(a.g|0)||a.p-b.p):MKT.sort==='n'?((a,b)=>(b.t|0)-(a.t|0)):((a,b)=>(a.cur===b.cur?0:a.cur==='gold'?-1:1)||a.p-b.p));
- return L2.length?L2.slice(0,120).map(l=>{const mine=l.by===NET.uid;return`<div class="row" style="padding:6px 0;border-bottom:1px solid #2a2032;gap:6px"><span style="min-width:0">${lotIco(l)} ${esc(lotName(l))}${l.it&&l.it.up?' +'+l.it.up:''}${l.k==='book'&&window._bookWInfo?(()=>{const wi=window._bookWInfo(l);return wi&&wi.label?`<br><span class="lg" style="color:#ffe6b0">${wi.em} ${esc(wi.label)}${wi.role?' · '+esc(wi.role):''}</span>`:''})():''}<br><span class="lg">ผู้ขาย: ${esc(l.sn||'?')}${mine?' (ของท่าน)':''}</span></span><button class="btn s" style="flex:none" ${!mine&&S[l.cur]>=l.p?'':'disabled'} onclick="mktBuy('${l.id}')">${fmtN(l.p)}${mkCur(l)}</button></div>`}).join(''):`<p class="lg">${L0.length?'ไม่พบของที่ค้นหา':'ยังไม่มีใครวางขายของประเภทนี้'}</p>`}
+ return L2.length?L2.slice(0,120).map(l=>{const mine=l.by===NET.uid;return`<div class="row" style="padding:6px 0;border-bottom:1px solid #2a2032;gap:6px"><span style="min-width:0">${lotIco(l)} ${esc(lotName(l))}${l.it&&l.it.up?' +'+l.it.up:''}${l.k==='book'&&window._bookWInfo?(()=>{const wi=window._bookWInfo(l);return wi&&wi.label?`<br><span class="lg" style="color:#ffe6b0">${wi.em} ${esc(wi.label)}${wi.role?' · '+esc(wi.role):''}</span>`:''})():''}<br><span class="lg">ผู้ขาย: <span data-no-i18n>${esc(l.sn||'?')}</span>${mine?' (ของท่าน)':''}</span></span><button class="btn s" style="flex:none" ${!mine&&S[l.cur]>=l.p?'':'disabled'} onclick="mktBuy('${l.id}')">${fmtN(l.p)}${mkCur(l)}</button></div>`}).join(''):`<p class="lg">${L0.length?'ไม่พบของที่ค้นหา':'ยังไม่มีใครวางขายของประเภทนี้'}</p>`}
 window.mktFilter=function(v){MKT.q=String(v||'');const e=$('mkl');if(e)e.innerHTML=mktRows()};
 window.mktOpen=async function(cat,force){if(!online())return toast('🛒 ตลาดกลางต้องล็อกอินด้วยไอดี (ไม่ใช่ Guest) และออนไลน์อยู่');if(cat)MKT.cat=cat;let err='';
  MKT.stale=0;try{await mktLoad(MKT.cat,force)}catch(e){err=`<p class="lg" style="color:#e88">⚠️ โหลดรายการไม่สำเร็จ — ${mkWhy(e)}</p>`}if(!err&&MKT.stale)err=`<p class="lg" style="color:#e88">⚠️ ข้อมูลอาจไม่เป็นปัจจุบัน (โหลดใหม่ไม่ได้ — ${mkWhy(MKT.err)})</p>`;
@@ -12693,7 +12693,7 @@ const gear=(sz=20)=>{let r='';for(let y=0;y<12;y++)for(let x=0;x<12;x++){if(GM[y
  return`<svg width="${sz}" height="${sz}" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true" style="display:block;margin:auto">${r}</svg>`};
 window.GEAR=gear;
 const set=()=>{const b=$('mnb');if(b&&!b.dataset.gear){b.dataset.gear=1;b.innerHTML=gear(20);b.setAttribute('aria-label','ตั้งค่าและเมนูเกม')}};set();setInterval(set,1500);
-{const _om=openMenu;openMenu=function(){_om.apply(this,arguments);try{const t=document.querySelector('#sheet .card b');if(t&&/เมนูเกม/.test(t.textContent))t.innerHTML=`<span style="display:inline-block;vertical-align:-3px;margin-right:6px">${gear(18)}</span>เมนูเกม`}catch(e){}}}
+{const _om=openMenu;openMenu=function(){_om.apply(this,arguments);try{const t=document.querySelector('#sheet .card b');if(t&&/เมนูเกม/.test((window.I18N?.rawText?.(t)??t.textContent)))t.innerHTML=`<span style="display:inline-block;vertical-align:-3px;margin-right:6px">${gear(18)}</span>เมนูเกม`}catch(e){}}}
 }
 
 // ================= 1.4.0: บอร์ดอันดับหอคอย (รางวัลรายสัปดาห์) + ปุ่มแชทแยก =================
@@ -12739,22 +12739,83 @@ async function twPub(force){if(!NET.db||!NET.uid||!S||scr!=='game'||!(TWLB.f()>=
   await ref.set(d);TW.mine=d;TW.mineAt=TW.mineAt||Date.now();TW.pubKey=key;
   const meRow=san(NET.uid,d);if(meRow){const idx=TW.list.findIndex(x=>x.u===NET.uid);if(idx>=0)TW.list[idx]=meRow;else TW.list.push(meRow);if(scr==='game'&&tab==='tower'&&!B)twCardUI();if($('twrl'))twListUI()}}catch(e){}TW.pubing=0}
 // ---- สรุปอันดับสัปดาห์ W (ผู้เล่นคนแรกที่ออนไลน์หลังตัดรอบเป็นคนบันทึก · บันทึกได้ครั้งเดียว แก้ไม่ได้)
-async function twSnap(W){const ref=NET.db.doc('tower_s/'+W);try{const s0=await ref.get();if(s0.exists)return s0.data()}catch(e){return null}
- let qs;const nwS=TWLB.on()&&W>=TWLB.W0;try{qs=await (nwS?NET.db.collection('tower').where('wk','>=',TWLB.W0).orderBy('f','desc').limit(SNAPN+50):NET.db.collection('tower').orderBy('f','desc').limit(SNAPN+40)).get()}catch(e){return null}const BN=await bans(),OW=OWNU();
- const L=qs.docs.map(x=>{const d=x.data()||{},old=(+d.wk||0)>W;if(nwS&&(!TWLB.vge(d.ver)||(old?(+d.pk||0)<TWLB.W0:(+d.wk||0)<TWLB.W0)))return null;const s=san(x.id,{...d,f:old?d.pf:d.f,t:old?d.pt:d.t});if(nwS&&s&&s.f>TWLB.maxF())return null;return s}).filter(x=>x&&!BN.has(x.u)&&!isBan(x.u)&&!IS_STAFF_UID(x.u)).sort(sortB).slice(0,SNAPN).map(x=>({u:x.u,n:x.n,f:x.f}));
- const snap={w:W,at:Date.now(),by:NET.uid,full:L.length>=SNAPN?1:0,L};let out=snap;
- try{const fs=FS();if(fs&&fs.runTransaction)await fs.runTransaction(async tx=>{const s2=await tx.get(ref);if(s2.exists){out=s2.data();return}tx.set(ref,snap)});else await ref.set(snap)}catch(e){try{const s3=await ref.get();out=s3.exists?s3.data():null}catch(e2){out=null}}
- return out}
+// Candidate replacement, to be inserted inside the existing TWR closure.
+const twSnapValid=(sn,W)=>!!sn&&Number(sn.w)===W&&Array.isArray(sn.L)&&sn.L.length>0&&sn.L.length<=SNAPN&&new Set(sn.L.map(x=>x&&x.u)).size===sn.L.length&&sn.L.every(x=>x&&typeof x.u==='string'&&/^[\w-]{1,64}$/.test(x.u)&&Number.isSafeInteger(x.f)&&x.f>=1)&&sn.L.every((x,i)=>i===0||sn.L[i-1].f>=x.f);
+async function twSnap(W){
+ const db=NET.db,uid=NET.uid;if(!db||!uid||W!==twWeek()-1)return null;
+ const valid=()=>db===NET.db&&uid===NET.uid&&W===twWeek()-1;
+ const ref=db.doc('tower_s/'+W);try{const s0=await ref.get();if(!valid())return null;if(s0.exists)return twSnapValid(s0.data(),W)?s0.data():null}catch(e){return null}
+ const modern=TWLB.on()&&W>=TWLB.W0,col=db.collection('tower');
+ // Separate the two historical score columns. A player publishing this week
+ // moves from the first branch to the second, not the reverse. Sequential
+ // reads and UID dedup therefore avoid missing a concurrent normal rollover.
+ let BN;try{const q=db.collection('bans'),s=await q.get(),n=Number((await q.count().get()).data().count);if(!valid()||!Array.isArray(s.docs)||!Number.isSafeInteger(n)||n<0||s.docs.length!==n)return null;BN=new Set(s.docs.map(d=>d.id));TW.ban=BN;TW.banAt=Date.now()}catch(e){return null}
+ const candidate=(x,old)=>{const d=x.data()||{},wk=Number(d.wk)||0,pk=Number(d.pk)||0;
+  if(modern&&(!TWLB.vge(d.ver)||(old?(wk!==W+1||pk<TWLB.W0||pk>W):wk<TWLB.W0||wk>W)))return null;
+  if(!modern&&(old?wk<=W||pk>W:wk>W))return null;
+  const s=san(x.id,{...d,f:old?d.pf:d.f,t:old?d.pt:d.t});
+  return s&&(!modern||s.f<=TWLB.maxF())&&!BN.has(s.u)&&!isBan(s.u)&&!IS_STAFF_UID(s.u)?s:null
+ };
+ // If the limit cuts through tied scores, fetch a larger bound instead of
+ // finalizing a snapshot that could deprive a legitimate winner. A backend
+ // limit or incomplete query that still cannot establish the top 100 is held.
+ async function scan(q,score,old){
+  for(const lim of [SNAPN+50,300,600,1000]){
+   const rows=(await q.orderBy(score,'desc').limit(lim).get()).docs;if(!valid()||!Array.isArray(rows))throw Error('tower-snapshot-context');
+   const L=rows.map(x=>candidate(x,old)).filter(Boolean).sort(sortB);
+   const n=Number((await q.count().get()).data().count);if(!valid()||!Number.isSafeInteger(n)||n<0)throw Error('tower-snapshot-count');
+   const capped=rows.length>=lim||rows.length<n;
+   if(!capped)return L;
+   if(L.length>=SNAPN&&Number(rows[rows.length-1]?.data()?.[score])<L[SNAPN-1].f)return L;
+  }
+  throw Error('tower-snapshot-incomplete');
+ }
+ let L;try{
+  if(modern){
+   const prior=await scan(col.where('wk','>=',TWLB.W0).where('wk','<=',W),'f',false);
+   const rolled=await scan(col.where('wk','==',W+1).where('pk','>=',TWLB.W0).where('pk','<=',W),'pf',true);
+   const by=new Map();for(const x of [...prior,...rolled])by.set(x.u,x);L=[...by.values()];
+  }else{
+   // Legacy rows may lack wk; full bounded scan preserves them without a
+   // current-score cutoff that could omit the historical best player.
+   const q=col.limit(1000),rows=(await q.get()).docs,n=Number((await col.count().get()).data().count);
+   if(!valid()||!Array.isArray(rows)||!Number.isSafeInteger(n)||rows.length<n)throw Error('tower-legacy-snapshot-incomplete');
+   L=rows.map(x=>candidate(x,(Number(x.data()?.wk)||0)>W)).filter(Boolean);
+  }
+ }catch(e){console.warn('Tower rank snapshot pending',String(e?.code||e?.message||e).slice(0,120));return null}
+ if(!valid())return null;
+ L=L.sort((a,b)=>sortB(a,b)||(a.u<b.u?-1:a.u>b.u?1:0)).slice(0,SNAPN).map(x=>({u:x.u,n:x.n,f:x.f}));
+ if(!L.length)return null;const snap={w:W,at:Date.now(),by:uid,full:L.length>=SNAPN?1:0,L};let out=null;
+ try{
+  const fs=FS();if(typeof fs?.runTransaction!=='function')return null;
+  await fs.runTransaction(async tx=>{if(!valid())throw Error('tower-snapshot-context');const s2=await tx.get(ref);if(!valid())throw Error('tower-snapshot-context');if(s2.exists){out=s2.data();return}out=snap;tx.set(ref,snap)});
+ }catch(e){try{const s3=await ref.get();out=s3.exists?s3.data():null}catch(e2){out=null}}
+ return valid()&&twSnapValid(out,W)?out:null
+}
 const snapRank=(sn,u)=>{if(!sn||!Array.isArray(sn.L))return 0;const i=sn.L.findIndex(x=>x&&x.u===u);return i>=0?i+1:(sn.full?SNAPN+1:0)};
-// ---- รับรางวัลสัปดาห์ที่แล้ว (ไอดีละ 1 ครั้งต่อสัปดาห์ แม้มีหลายช่องเซฟหรือหลายเครื่อง)
-async function twClaim(){if(!S||scr!=='game'||!NET.db||!NET.uid||TW.busy)return;const cur=twWeek();if(S.twk==null){S.twk=cur;return}if(S.twk>=cur)return;if(!netFull())return;if(NET.owner||IS_STAFF_UID(NET.uid)){S.twk=cur;return}try{if(Date.now()<+(localStorage.getItem('pmu_twrt')||0))return;localStorage.setItem('pmu_twrt',Date.now()+18e5)}catch(e){if(Date.now()<(TW.rt||0))return;TW.rt=Date.now()+18e5}
-  TW.busy=1;try{const W=cur-1,sn=await twSnap(W);if(!sn){try{localStorage.setItem('pmu_twrt',Date.now()+72e5)}catch(e){}TW.busy=0;return}TW.last=sn;TW.lastW=W;const r=snapRank(sn,NET.uid);
-  const ref=NET.db.doc('data/users/'+NET.uid+'/tower'),cs=await ref.get(),c=cs.exists&&Array.isArray(cs.data().c)?cs.data().c.filter(x=>typeof x==='number').slice(-60):[];
-  if(!r||c.includes(W)){S.twk=cur;save();TW.busy=0;return}
-  await ref.set({c:[...c,W].slice(-60),t:Date.now()});S.twk=cur;const o=rwOf(r),hs=[];let g='';
-  g=P2.rankGrant(o);
-  const m=`🏆 อันดับหอคอยสัปดาห์ที่แล้ว: อันดับ ${r>SNAPN?SNAPN+'+':'#'+r} · ได้รับ ${g}`;log(m);sfx('coin');save();hdr();
-  setTimeout(()=>{toast(m);if(hs.length){closeSheet();refresh();playSummon(hs)}},1200)}catch(e){}TW.busy=0}
+// Automatic weekly rank award. Snapshot eligibility is authoritative; the
+// old cloud marker alone never proves a reward was added to a durable save.
+async function twClaim(){
+ if(!S||scr!=='game'||!NET.db||!NET.uid||TW.busy)return;
+ const cur=twWeek(),W=cur-1,state=S,uid=NET.uid,db=NET.db;
+ if(S.twk==null){S.twk=cur;return}if(S.twk>=cur)return;if(!netFull())return;
+ if(NET.owner||IS_STAFF_UID(uid)){S.twk=cur;return}
+ const key=uid+'|'+W,now=Date.now(),valid=()=>state===S&&uid===NET.uid&&db===NET.db&&scr==='game'&&twWeek()===cur;
+ if(TW.rankRetry?.key===key&&now<TW.rankRetry.until)return;
+ const retry=(why)=>{if(!valid())return;const n=(TW.rankRetry?.key===key?TW.rankRetry.n:0)+1;TW.rankRetry={key,n,until:Date.now()+Math.min(900000,60000*Math.pow(2,Math.min(n-1,4)))};console.warn('Tower weekly reward pending',String(why||'retry').slice(0,120))};
+ TW.busy=1;
+ try{
+  const sn=await twSnap(W);if(!valid())return;if(!sn){retry('snapshot');return}
+  TW.last=sn;TW.lastW=W;const r=snapRank(sn,uid),amount=Number(rwOf(r).gems)||0;
+  if(!r||!amount){S.twk=cur;save();TW.rankRetry=null;return}
+  if(typeof window.TW_RANK_BRIDGE?.claim!=='function'){retry('bridge');return}
+  const result=await window.TW_RANK_BRIDGE.claim(W,cur,r,amount);if(!valid())return;
+  if(!result?.ok){retry(result?.error||'settlement');return}
+  TW.rankRetry=null;
+  if(result.legacy){console.warn('Tower weekly legacy marker found; no automatic replay');return}
+  if(result.announce){const m='🏆 อันดับหอคอยสัปดาห์ที่แล้ว: อันดับ #'+result.rank+' · ได้รับ +'+result.amount+'💎';sfx('coin');try{hdr()}catch(e){}setTimeout(()=>{if(valid())toast(m)},1200)}
+ }catch(e){retry(e?.code||e?.message||e)}finally{TW.busy=0}
+}
 // ---- การ์ดในหน้าหอคอย
 function twCardHTML(){const L=board();let r=myRank(),top=L.slice(0,3);if(!TWLB.on()&&TW.lite&&((TW.lAt||0)>(TW.qAt||0)||!L.length)){top=TW.lite.top||[];r=TW.lite.r||0}const on=!!NET.db;
  const podOrder=top.length>=3?[[top[1],2],[top[0],1],[top[2],3]]:top.map((x,i)=>[x,i+1]);
@@ -12783,7 +12844,7 @@ window.openTowerRank=async function(){twSub(1);twPub(true);const lw=TW.last&&TW.
  await bans();twListUI();twCardUI();
  try{const W=twWeek()-1,s=lw||await NET.db.doc('tower_s/'+W).get().then(x=>x.exists?x.data():null);const el=$('twlw');if(el&&s&&Array.isArray(s.L)&&s.L.length)el.innerHTML=`<div class="card" style="padding:8px 10px;margin-top:8px"><b>📜 ผลสัปดาห์ที่แล้ว</b>${s.L.filter(x=>x&&!IS_STAFF_UID(x.u)).slice(0,3).map((x,i)=>`<div class="twr">${chip(i+1)}<b>${esc(String(x.n||''))}</b><span class="twf">ชั้น ${+x.f||0}</span></div>`).join('')}</div>`}catch(e){}};
 window.twDel=async u=>{if(!NET.owner||!/^[\w-]{1,64}$/.test(u))return;if(!(window.SS59?.ask?await SS59.ask('ลบรายชื่อนี้ออกจากบอร์ดหอคอย?'):confirm('ลบรายชื่อนี้ออกจากบอร์ดหอคอย?'))||!NET.owner)return;try{await NET.db.doc('tower/'+u).delete();toast('ลบแล้ว')}catch(e){toast('ไม่สำเร็จ')}};
-Object.assign(TW,{pub:twPub,claim:twClaim,snap:twSnap,track:twTrack});
+Object.assign(TW,{pub:twPub,claim:twClaim,snap:twSnap,track:twTrack,rankAmount:r=>Number(rwOf(r).gems)||0,validSnapshot:twSnapValid});
 setInterval(()=>{try{twTrack();twPub()}catch(e){}},1500);
 setInterval(()=>{try{twClaim();if(NET.db&&scr==='game'&&tab==='tower'&&!document.hidden)twSub()}catch(e){}},5000);
 setInterval(()=>{if(scr==='game'&&tab==='tower'&&!$('sheet')?.querySelector('#twrl'))twCardUI()},30000);
@@ -14426,7 +14487,7 @@ function gHead(){const d=G.d,lv=d.lv||1,pct=lv>=GMAX?100:Math.min(100,Math.round
  return`<div class="card ghd-card">${bg}<div class="ghd">
   <div class="gem">${EMB[d.em|0]}<span class="gem-lv">Lv.${lv}</span></div>
   <div class="gtt">
-   <b>${esc(d.name)}</b>
+   <b data-no-i18n>${esc(d.name)}</b>
    <div class="gpills"><span class="gpill">👥 ${d.cnt||1}/${capOf(lv)}</span><span class="gpill gold">⚡ บัฟ +${lv}%</span><span class="gpill">${RN[role()]}</span></div>
    <div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div>
    <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#bfb2d0;margin-top:2px"><span>${lv>=GMAX?'เลเวลสูงสุด':(d.exp||0)>=need(lv)?'✨ EXP เต็ม! อัพเลเวลได้ที่แท็บคลัง':'EXP กิลด์ '+fmtN(Math.floor(d.exp||0))+'/'+fmtN(need(lv))}</span><span>${pct}%</span></div>
@@ -14455,7 +14516,7 @@ function gListHTML(){if(!G.list||!G.list.length)return'<p class="lg">ยัง�
  const q=String(G.q||'').trim().toLowerCase();
  const L=G.list.filter(g=>(!q||String(g.name||'').toLowerCase().includes(q))&&(!G.openOnly||(g.open&&(g.cnt||1)<capOf(g.lv||1))));
  if(!L.length)return'<p class="lg">ไม่พบกิลด์ที่ตรงเงื่อนไข</p>';
- return L.map(g=>`<div class="gmr"><span class="gk" style="font-size:16px;min-width:28px;height:28px">${EMB[g.em|0]}</span><span class="nm"><b>${esc(g.name)}</b> <small class="lg">Lv.${g.lv||1} · 👥${g.cnt||1}/${capOf(g.lv||1)}</small></span>${g.open&&(g.cnt||1)<capOf(g.lv||1)?`<button class="btn s" onclick="gJoin('${g.id}')">เข้าร่วม</button>`:`<small class="lg">${(g.cnt||1)>=capOf(g.lv||1)?'เต็ม':'เชิญเท่านั้น'}</small>`}</div>`).join('')}
+ return L.map(g=>`<div class="gmr"><span class="gk" style="font-size:16px;min-width:28px;height:28px">${EMB[g.em|0]}</span><span class="nm"><b data-no-i18n>${esc(g.name)}</b> <small class="lg">Lv.${g.lv||1} · 👥${g.cnt||1}/${capOf(g.lv||1)}</small></span>${g.open&&(g.cnt||1)<capOf(g.lv||1)?`<button class="btn s" onclick="gJoin('${g.id}')">เข้าร่วม</button>`:`<small class="lg">${(g.cnt||1)>=capOf(g.lv||1)?'เต็ม':'เชิญเท่านั้น'}</small>`}</div>`).join('')}
 window.gList=async function(){try{const qs=await NET.db.collection('guilds').orderBy('lv','desc').limit(60).get();G.list=qs.docs.map(x=>Object.assign({id:x.id},x.data())).filter(g=>g&&g.name);gUI()}catch(e){toast('โหลดรายชื่อกิลด์ไม่สำเร็จ')}};
 window.gCreate=async function(){if(G.busy)return;if(G.d)return toast('ท่านมีกิลด์อยู่แล้ว');const nm=san(($('gnm')||{}).value);if(nm.length<2)return toast('ตั้งชื่อกิลด์อย่างน้อย 2 ตัวอักษร');if(S.gems<CREATE_GEMS)return toast(`ต้องใช้ 💎${CREATE_GEMS}`);
  G.busy=1;try{const q=NET.db.collection('guilds');const qs=await(q.where?q.where('name','==',nm).limit(2).get():q.get());if(qs.docs.some(x=>(x.data()||{}).name===nm)){G.busy=0;return toast('มีกิลด์ชื่อนี้แล้ว')}
@@ -14471,7 +14532,7 @@ window.gDecline=async gid=>{try{await NET.db.doc('ginv/'+NET.uid+'/i/'+gid).dele
 function gHome(){const d=G.d,m=meM()||{},day=today(),done=m.d===day,top=Object.entries(d.members).map(([u,x])=>Object.assign({u},x)).sort((a,b)=>((b.wk===wk()?b.cw:0)-(a.wk===wk()?a.cw:0))||(b.c||0)-(a.c||0)).slice(0,5);
  const hall=window.GBAN?GBAN.stageHTML('home',{badge:`✦ GUILD HALL · Lv.${d.lv||1}`,title:d.name,sub:d.note||'ยินดีต้อนรับสู่โถงกิลด์!',stat:`👥 ${d.cnt||1}/${capOf(d.lv||1)}`,fullBtn:1}):'';
  return`${hall}
- <div class="card" style="padding:8px 10px"><div class="row" style="margin-bottom:2px"><b style="font-size:13px">📢 ประกาศกิลด์</b>${isOff()?`<button class="btn g s" onclick="gldTab('set')">แก้ไข</button>`:''}</div><p style="margin:2px 0 0;white-space:pre-wrap;font-size:12.5px;color:#e4dcf2">${esc(d.note||'ยินดีต้อนรับสู่กิลด์!')}</p></div>
+ <div class="card" style="padding:8px 10px"><div class="row" style="margin-bottom:2px"><b style="font-size:13px">📢 ประกาศกิลด์</b>${isOff()?`<button class="btn g s" onclick="gldTab('set')">แก้ไข</button>`:''}</div><p ${d.note&&d.note!=='ยินดีต้อนรับสู่กิลด์!'?'data-no-i18n':''} style="margin:2px 0 0;white-space:pre-wrap;font-size:12.5px;color:#e4dcf2">${esc(d.note||'ยินดีต้อนรับสู่กิลด์!')}</p></div>
  <div class="card"><div class="row"><b>💝 บริจาครายวัน</b><span class="gpill ${done?'gold':''}">${done?'✅ บริจาคแล้ว':'วันละ 1 ครั้ง'}</span></div>
   <div class="gdon-grid">${DON.map((x,i)=>`<button type="button" class="gdon-btn ${x.k==='gems'?'gem':'gold'}" ${done?'disabled':''} onclick="gDonate(${i})">
    <span class="gdon-ico">${x.ic}</span>
@@ -14987,7 +15048,7 @@ window.gradeTable=function(){openSheet(shead('🎖️ ค่าสถานะ�
 
 {const _dm=dmUI;dmUI=function(){_dm.apply(this,arguments);try{const d=$('dm'),h=S.h.find(x=>x.id===dId);if(!d||d.hidden||!h)return;const r=h.r|0,c=d.querySelector('.card');if(!c||c.querySelector('.grdl'))return;
  const html=`<div class="grdl" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px"><b style="color:${gcol(r)}">${GN8[r]}</b> ATK เริ่มต้น ${B95.bands[r].slice(0,2).join('–')} · +${B95.growth[r]}% ต่อ Lv.<button class="btn s g" style="margin-left:auto" onclick="gradeTable()">ตาราง</button></div>`;
- const pw=[...c.querySelectorAll('div,p')].find(e=>!e.querySelector('div,p')&&e.textContent.includes('พลังต่อสู้'));if(pw)pw.insertAdjacentHTML('afterend',html);else c.insertAdjacentHTML('afterbegin',html)}catch(e){}}}
+ const pw=[...c.querySelectorAll('div,p')].find(e=>!e.querySelector('div,p')&&(window.I18N?.rawText?.(e)??e.textContent).includes('พลังต่อสู้'));if(pw)pw.insertAdjacentHTML('afterend',html);else c.insertAdjacentHTML('afterbegin',html)}catch(e){}}}
 })();
 
 // ================= 1.12.0: ตู้สุ่มอาวุธ (F–SSS) · อาวุธพิเศษจากตู้สุ่ม =================
@@ -15940,13 +16001,13 @@ function say(h,tx,tone,dur){if(!h)return;if(window.HLR&&HLR.fixTx){tx=HLR.fixTx(
  const n=[...tx].length;BUB.push({id:h.id,tx,tone:tone||'n',t:0,dur:dur||Math.max(2.1,Math.min(5.5,1.5+n*.075))})}
 const emo=(h,ic)=>say(h,ic,'e',1.6);
 let segr=null;try{segr=new Intl.Segmenter('th',{granularity:'word'})}catch(e){}
-function wrap(c,tx,mw){const parts=segr?[...segr.segment(tx)].map(x=>x.segment):SSUTF8.graphemes(tx),L=[];let cur='';
+function wrap(c,tx,mw){if(window.I18N?.get?.()==='en'&&I18N.wrapText)return I18N.wrapText(c,tx,mw,5);const parts=segr?[...segr.segment(tx)].map(x=>x.segment):SSUTF8.graphemes(tx),L=[];let cur='';
  for(const p of parts){const t=cur+p;if(cur&&!/^[\s!?！？…\.,)\]」]+$/.test(p)&&c.measureText(t).width>mw){L.push(cur.trim());cur=p.trimStart()}else cur=t}if(cur.trim())L.push(cur.trim());
  if(L.length>3){L.length=3;L[2]=SSUTF8.ellipsis(L[2])}return L}
 function drawB(t){if(!BUB.length||!S)return;const c=cx,_LV=window.LV&&window.LV.on?window.LV:null,k=_LV?_LV.q:(()=>{const qk=cv.width+'|'+innerWidth+'|'+innerHeight;if(drawB._qk===qk&&t-(drawB._qt||0)<500&&drawB._qv)return drawB._qv;const r=cv.getBoundingClientRect();drawB._qk=qk;drawB._qt=t;return drawB._qv=r.width>0?cv.width/r.width:2})(),fp=Math.round(Math.max(13,Math.min(30,10.5*k))),px=Math.max(2,Math.round(fp/7)),Ls=[];
  c.save();c.setTransform(1,0,0,1,0,0);c.textBaseline='top';c.textAlign='left';
  for(const b of BUB){const _ip=window.INS&&INS.bpos?INS.bpos(b.id,b.fy):undefined;if(_ip===null)continue;let sx,sy;if(_ip){sx=_ip[0];sy=_ip[1]}else{const w=b.fy||Wk[b.id];if(!w)continue;const L=LF[b.id];if(L&&L.hid)continue;sx=_LV?_LV.k*(cam.z*w.x+cam.tx-_LV.x):2*(cam.z*w.x+cam.tx);sy=_LV?_LV.k*(cam.z*(w.y-30)+cam.ty-_LV.y):2*(cam.z*(w.y-30)+cam.ty)}
-  const big=b.tone==='s',f=big?Math.round(fp*1.18):fp,fk=b.tx+'|'+f+'|'+big;let lay=b._lay;
+  const big=b.tone==='s',f=big?Math.round(fp*1.18):fp,fk=b.tx+'|'+f+'|'+big+'|'+(window.I18N?.get?.()||'th');let lay=b._lay;
   if(!lay||lay.k!==fk){c.font=`${big?800:600} ${f}px Kanit,"Chakra Petch",sans-serif`;const lines=b.tone==='e'?[b.tx]:wrap(c,b.tx,f*(big?11:9.5)),lws=lines.map(l=>c.measureText(l).width),lw=Math.max(...lws),pd=Math.round(f*.42),bw=Math.ceil(lw+pd*2),lh=Math.round(f*1.28),bh=lines.length*lh+Math.round(pd*1.1);lay=b._lay={k:fk,lines,lws,bw,bh,lh,pd}}
   const a=b.t<.15?b.t/.15:b.t>b.dur-.3?Math.max(0,(b.dur-b.t)/.3):1,sc=b.t<.12?.6+b.t/.12*.4:1;Ls.push({b,lines:lay.lines,lws:lay.lws,sx,sy,bw:lay.bw,bh:lay.bh,lh:lay.lh,pd:lay.pd,f,a,sc,big})}
  Ls.sort((p,q)=>q.sy-p.sy);const placed=[];
@@ -16796,7 +16857,7 @@ G.stxPanel=function(h){const s=heroStats(h),fr=chp(h),cur=Math.round(s.hp*fr),pc
  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px">${box('🗡️','P.Atk',fmtN(s.pa),'#ff9a7a','โจมตีกายภาพ')}${box('🔮','M.Atk',fmtN(s.ma),'#c49aff','โจมตีเวท')}${box('🛡️','P.Def',fmtN(s.pd),'#9ad0ff','ป้องกันกายภาพ')}${box('🌀','M.Def',fmtN(s.md),'#9affd8','ป้องกันเวท')}</div>${window.PEN&&PEN.on?PEN.row(h):''}
  <div class="lg" style="margin:5px 0 0;font-size:11px">พลังรวม <b style="color:var(--gd)">⚔️${fmtN(s.tp)}</b> = 60% โจมตี + 25% HP + 15% ป้องกัน${fr<1?` · เลือดฟื้นเองเต็มในไม่นาน (โบสถ์เร็วขึ้น ×2)`:''}</div>${B95.panel(h)}${window.AX60Panel?AX60Panel(h):""}</div>`};
 {const _dm=dmUI;dmUI=function(){_dm.apply(this,arguments);try{const d=$('dm'),h=S.h.find(x=>x.id===dId);if(!d||d.hidden||!h)return;const c=d.querySelector('.card');if(!c||c.querySelector('.stxp'))return;
- const pw2=[...c.querySelectorAll('div,p')].find(e=>!e.querySelector('div,p')&&e.textContent.includes('พลังต่อสู้'));const html=stxPanel(h);
+ const pw2=[...c.querySelectorAll('div,p')].find(e=>!e.querySelector('div,p')&&(window.I18N?.rawText?.(e)??e.textContent).includes('พลังต่อสู้'));const html=stxPanel(h);
  if(pw2)pw2.insertAdjacentHTML('afterend',html);else c.insertAdjacentHTML('afterbegin',html)}catch(e){}}}
 try{CHANGES['1.36.0']=['📊 ค่าสถานะใหม่: P.Atk (โจมตีกายภาพ) · M.Atk (โจมตีเวท) · HP · P.Def (ป้องกันกายภาพ) · M.Def (ป้องกันเวท) ดูได้ในหน้ารายละเอียดฮีโร่ พร้อมแถบ HP ปัจจุบัน/สูงสุด',
  '⚡ ฮีโร่ไฮบริด: บางตนเกิดมามีทั้งพลังกายภาพและเวท (โอกาส 2% ถึง 10% ตามเกรด) โจมตีได้ทั้งสองแบบ รวมแรงกว่าสายเดียวเล็กน้อย',
@@ -17553,7 +17614,7 @@ async function up(force){if(!ACC.full||!S||ACC.blocked||G.__SES_KICKED||ACC.busy
  ACC.dirty=(ACC._saveRev||0)===rev?0:1;CLD.t=t;ack=true}catch(e){if(t&&ACC.lastW===t)ACC.lastW=prevW;if(/stale-save/.test(String(e&&(e.message||e.code)||e))){ACC._qf=0;setTimeout(accStaleFix,0)}}ACC.busy=0;if(ACC._qf&&ACC.dirty&&!ACC.blocked&&!G.__SES_KICKED){ACC._qf=0;setTimeout(()=>{if(!ACC.busy&&ACC.dirty&&!ACC.blocked&&!G.__SES_KICKED)up(true)},150)}return ack&&!ACC.dirty}
 async function accStaleFix(){if(ACC.blocked||G.__SES_KICKED||ACC._sf||!S)return;const state=S,uid=ACC.uid,ses=ACC.ses;ACC._sf=1;try{const sn=await NET.db.doc('data/users/'+uid+'/save').get(),x=sn.exists?sn.data():null;if(state!==S||uid!==ACC.uid||ses!==ACC.ses||ACC.blocked||G.__SES_KICKED)throw 0;
  if(!x){S.ct=0;ACC._bt=0;ACC.urg=1}
- else if(x.ses&&x.ses===ACC.ses){try{if(typeof x.d==='string'){const d=JSON.parse(x.d);gwMergeClaims(d.gwClaims);arRankMerge(d.arRankClaims);if(!raidMerge(d)){ACC._sf=0;return}G.COLmergeReceipts8?.(d.col);G.TWR09?.mergeReceipts?.(d);if(G.SSFashion&&!G.SSFashion.mergeReceipt(d)){ACC._sf=0;return}if(!arRankHasAll(d.arRankClaims)||(d.col?.cr2&&(!G.COLhasAllReceipts8||!G.COLhasAllReceipts8(d.col)))||(d.twmRewards09&&(!G.TWR09?.hasAll||!G.TWR09.hasAll(d)))){ACC._sf=0;return}}}catch(e){ACC._sf=0;return}const xt=+x.t||0;S.ct=xt;ACC._bt=xt;ACC.lastW=Math.max(ACC.lastW||0,xt);ACC.dirty=1;ACC.urg=1}
+ else if(x.ses&&x.ses===ACC.ses){try{if(typeof x.d==='string'){const d=JSON.parse(x.d);gwMergeClaims(d.gwClaims);arRankMerge(d.arRankClaims);twRankMerge(d.twRankClaims);if(!raidMerge(d)){ACC._sf=0;return}G.COLmergeReceipts8?.(d.col);G.TWR09?.mergeReceipts?.(d);if(G.SSFashion&&!G.SSFashion.mergeReceipt(d)){ACC._sf=0;return}if(!arRankHasAll(d.arRankClaims)||!twRankHasAll(d.twRankClaims)||(d.col?.cr2&&(!G.COLhasAllReceipts8||!G.COLhasAllReceipts8(d.col)))||(d.twmRewards09&&(!G.TWR09?.hasAll||!G.TWR09.hasAll(d)))){ACC._sf=0;return}}}catch(e){ACC._sf=0;return}const xt=+x.t||0;S.ct=xt;ACC._bt=xt;ACC.lastW=Math.max(ACC.lastW||0,xt);ACC.dirty=1;ACC.urg=1}
  else{kickSession('stale')}}catch(e){}ACC._sf=0}
 // 2.92.20: raid settlements. Claim marker and full authoritative save commit together;
 // a missing ACK is reconciled from a durable receipt, never from a bare legacy marker.
@@ -17704,12 +17765,84 @@ G.RAID_CLAIM20={hasReceipt:k=>raidHas(S,k),async claim(x,c,rk,rw,hid,win){
    if(n&&valid(x)){toast('คืนรางวัล Raid ย้อนหลังสำเร็จ '+n+' รอบ · ดูรายละเอียดในบันทึกเหตุการณ์');try{refresh()}catch(_){}}
   }finally{busy=false;notBefore=now()+90000}
  }
- setTimeout(work,15000+Math.floor(Math.random()*15000));setInterval(work,90000);
- G.RAID_RECOVERY20={run:work,rounds:RIDS};
+ // Retrospective recovery was cancelled by the owner. Keep current-round claims available; no old-round scheduler.
+ G.RAID_RECOVERY20={run:async()=>false,rounds:[]};
 })(window);
 
 // GW 2.92.00: server-issued reward receipts, synchronized with the existing save/session barrier.
 function gwMergeClaims(claims){if(!S||!claims||typeof claims!=='object'||Array.isArray(claims))return false;let changed=false;if(!S.gwClaims||typeof S.gwClaims!=='object'||Array.isArray(S.gwClaims))S.gwClaims={};for(const [key,val] of Object.entries(claims)){if(!/^gw_[a-f0-9]{32}$/.test(key)||Object.prototype.hasOwnProperty.call(S.gwClaims,key)||!val)continue;const v={gold:Number(val.gold),gems:Number(val.gems),gwCoin:Number(val.gwCoin)};if(Object.values(v).some(n=>!Number.isSafeInteger(n)||n<0))continue;for(const k of Object.keys(v))S[k]=(Number(S[k])||0)+v[k];S.gwClaims[key]=v;changed=true;}if(changed)ACC.dirty=1;return changed;}
+// Tower weekly rank receipts: cloud marker and authoritative save commit together.
+// Keep in the existing ACC closure, using the shared save/session barrier.
+function twRankValidReceipt(k,v){return /^\d{1,8}$/.test(String(k))&&v&&Number.isInteger(v.rank)&&v.rank>=1&&v.rank<=100&&Number.isSafeInteger(v.gems)&&v.gems>0&&v.gems<=10000000}
+function twRankReceipt(state,k){const bag=state&&state.twRankClaims,v=bag&&Object.prototype.hasOwnProperty.call(bag,k)?bag[k]:null;return twRankValidReceipt(k,v)?v:null}
+function twRankHasAll(claims){if(!claims||typeof claims!=='object'||Array.isArray(claims))return true;return Object.entries(claims).every(([k,v])=>!twRankValidReceipt(k,v)||(twRankReceipt(S,k)&&twRankReceipt(S,k).gems===v.gems&&twRankReceipt(S,k).rank===v.rank))}
+function twRankMerge(claims){
+ if(!S||!claims||typeof claims!=='object'||Array.isArray(claims))return false;
+ let changed=false;for(const [k,v] of Object.entries(claims)){
+  if(!twRankValidReceipt(k,v))continue;
+  if(twRankReceipt(S,k)){S.twk=Math.max(Number(S.twk)||0,Number(k)+1);continue}
+  const balance=Number(S.gems);if(!Number.isSafeInteger(balance)||!Number.isSafeInteger(balance+v.gems))continue;
+  if(!S.twRankClaims||typeof S.twRankClaims!=='object'||Array.isArray(S.twRankClaims))S.twRankClaims={};
+  S.gems=balance+v.gems;S.twRankClaims[k]={rank:v.rank,gems:v.gems};S.twk=Math.max(Number(S.twk)||0,Number(k)+1);changed=true;
+  try{log('🏆 อันดับหอคอยสัปดาห์ที่แล้ว: อันดับ #'+v.rank+' · ได้รับ +'+v.gems+'💎')}catch(e){}
+ }
+ if(changed)ACC.dirty=1;return changed
+}
+G.TW_RANK_BRIDGE={async claim(W,cur,rank,amount){
+ if(!S||!ACC.full||ACC.blocked||G.__SES_KICKED||ACC.gwClaimLock||NET.owner||(typeof IS_STAFF_UID==='function'&&IS_STAFF_UID(NET.uid))||!NET.db||!twRankValidReceipt(W,{rank,gems:amount})||G.TWR?.rankAmount?.(rank)!==amount||W!==cur-1||twWeek()!==cur)return{retry:true,error:'tower-context'};
+ const state=S,uid=ACC.uid,ses=ACC.ses,db=NET.db,key=String(W);let fs;try{fs=G.firebase?.firestore?.()}catch(e){}if(typeof fs?.runTransaction!=='function')return{retry:true,error:'tower-tx-unavailable'};
+ const valid=()=>state===S&&uid===ACC.uid&&uid===NET.uid&&ses===ACC.ses&&db===NET.db&&scr==='game'&&!ACC.blocked&&!G.__SES_KICKED&&twWeek()===cur;
+ let deadline=Date.now()+10000;while(ACC.busy&&valid()&&Date.now()<deadline)await new Promise(r=>setTimeout(r,80));if(!valid()||ACC.busy||ACC.gwClaimLock)return{retry:true,error:'tower-save-busy'};
+ // As in the Raid receipt path, an acknowledged upload can leave dirty=1
+ // if ordinary gameplay occurred meanwhile. Use the acknowledged timestamp.
+ const priorCt=Number(S.ct)||0;
+ try{const cleanAck=await up(true);if(!valid()||ACC.busy||ACC.gwClaimLock)return{retry:true,error:'tower-save-context'};const ackCt=Number(S.ct);if(!cleanAck&&!(Number.isSafeInteger(ackCt)&&ackCt>priorCt&&Number(CLD.t)===ackCt))return{retry:true,error:'tower-save-unacknowledged'}}catch(e){return{retry:true,error:'tower-save-upload'}}
+ const base=Number(S.ct);if(!Number.isSafeInteger(base)||base<=0)return{retry:true,error:'tower-save-base'};
+ const marker=db.doc('data/users/'+uid+'/tower'),ref=db.doc('data/users/'+uid+'/save'),rankRef=db.doc('tower_s/'+W);
+ const lock={uid,ses,key};ACC.gwClaimLock=lock;let ok=false,attempted=false;
+ const receiptOf=x=>{if(!x||x.ses!==ses||typeof x.d!=='string')return null;const d=JSON.parse(x.d);if(d.uid!==uid)return null;return{d,receipt:twRankReceipt(d,key),t:Number(x.t)}};
+ const reconcile=(r,kind)=>{
+  if(!valid()||!r||!r.receipt||!Number.isSafeInteger(r.t)||r.t<base)return{retry:true,error:'tower-reconcile'};
+  const before=!!twRankReceipt(S,key);twRankMerge(r.d.twRankClaims);const local=twRankReceipt(S,key);
+  if(!local||local.rank!==r.receipt.rank||local.gems!==r.receipt.gems||!twRankHasAll(r.d.twRankClaims))return{retry:true,error:'tower-receipt-mismatch'};
+  S.twk=Math.max(Number(S.twk)||0,cur);S.ct=Math.max(Number(S.ct)||0,r.t);ACC._bt=S.ct;ACC.lastW=Math.max(ACC.lastW||0,S.ct);ACC.dirty=1;ok=true;
+  try{save(true);hdr()}catch(e){}
+  return{ok:true,amount:r.receipt.gems,rank:r.receipt.rank,announce:!before,kind}
+ };
+ try{
+  let result;try{
+   result=await fs.runTransaction(async tx=>{
+    if(!valid())throw Error('tower-context-changed');const [ms,ss]=await Promise.all([tx.get(marker),tx.get(ref)]);if(!valid())throw Error('tower-context-changed');
+    const x=ss.exists?ss.data():null,r=receiptOf(x);if(!r||!Number.isSafeInteger(r.t))throw Error('tower-save-read');
+    if(r.receipt)return{kind:'receipt',r};
+    if(r.t!==base)throw Error('tower-save-stale');
+    const md=ms.exists?ms.data():null,c=md&&Array.isArray(md.c)?md.c.filter(x=>Number.isInteger(x)&&x>=0).slice(-60):[];
+    if(c.includes(W))return{kind:'legacy'};
+    const rs=await tx.get(rankRef),snap=rs?.exists?rs.data():null;
+    if(!valid()||!G.TWR?.validSnapshot?.(snap,W)||snap.L.findIndex(v=>v&&v.u===uid)+1!==rank||G.TWR?.rankAmount?.(rank)!==amount)throw Error('tower-rank-mismatch');
+    const d=r.d,balance=Number(d.gems);if(!Number.isSafeInteger(balance)||!Number.isSafeInteger(balance+amount))throw Error('tower-balance');
+    if(!d.twRankClaims||typeof d.twRankClaims!=='object'||Array.isArray(d.twRankClaims))d.twRankClaims={};
+    d.gems=balance+amount;d.twRankClaims[key]={rank,gems:amount};d.twk=Math.max(Number(d.twk)||0,cur);
+    const text='🏆 อันดับหอคอยสัปดาห์ที่แล้ว: อันดับ #'+rank+' · ได้รับ +'+amount+'💎';
+    // Preserve a durable event log exactly once when the complete save commits.
+    const oldS=S;try{S=d;log(text)}finally{S=oldS}
+    const t=Math.max(Date.now(),base+1,Number(ACC.lastW||0)+1);d.ct=t;const packed=pack(d);if(!packed)throw Error('tower-save-size');
+    tx.set(marker,{c:[...c,W].slice(-60),t},{merge:true});tx.set(ref,{...x,d:packed,t,bt:base,dev:ACC.dev,ses,name:SSUTF8.clip(String(d.name||''),24),tower:TWM.on?(d.dgf|0):(d['tower']|0),heroes:(d.h||[]).length,ver:GAME_VER});attempted=true;
+    return{kind:'granted',r:{d,receipt:d.twRankClaims[key],t}};
+   });
+  }catch(e){
+   // Lost ACK: inspect the authoritative receipt, never replay a bare marker.
+   if(valid())try{const sn=await ref.get(),r=sn.exists?receiptOf(sn.data()):null;if(r&&r.receipt)return reconcile(r,'recovered')}catch(_){}
+   return{retry:true,error:String(e?.code||e?.message||'tower-transaction').slice(0,120)}
+  }
+  if(!valid())return{retry:true,error:'tower-context-changed'};
+  if(result.kind==='legacy'){ok=true;S.twk=Math.max(Number(S.twk)||0,cur);try{save(true)}catch(e){}return{ok:true,legacy:true,announce:false}}
+  return reconcile(result.r,result.kind)
+ }finally{
+  if(ACC.gwClaimLock===lock)ACC.gwClaimLock=false;if(valid()){if(ok){try{save(true);ACC.soon()}catch(e){}}else if(attempted){try{await accStaleFix()}catch(e){}}}
+ }
+}};
+
 // Arena seasonal rank receipts: marker and authoritative save updated together, never replay a legacy claim.
 function arRankValidReceipt(k,v){return /^\d{1,8}$/.test(String(k))&&v&&Number.isInteger(v.rank)&&v.rank>=1&&v.rank<=100&&Number.isSafeInteger(v.gems)&&v.gems>0&&v.gems<=10000000}
 function arRankReceipt(state,k){const bag=state&&state.arRankClaims,v=bag&&Object.prototype.hasOwnProperty.call(bag,k)?bag[k]:null;return arRankValidReceipt(k,v)?v:null}
@@ -17724,10 +17857,15 @@ function arRankMerge(claims){
  }
  if(changed)ACC.dirty=1;return changed}
 G.AR_RANK_BRIDGE={async claim(W,cur,rank,amount){
- if(!S||!ACC.full||ACC.blocked||G.__SES_KICKED||ACC.gwClaimLock||ACC.busy||NET.owner||(typeof IS_STAFF_UID==='function'&&IS_STAFF_UID(NET.uid))||!NET.db||typeof NET.db.runTransaction!=='function'||!arRankValidReceipt(W,{rank,gems:amount})||G.P2?.rwOf?.(rank)?.gems!==amount||W!==cur-1||aSeason()!==cur)return{retry:true};
+ const fs=G.firebase?.firestore?.();
+ if(!S||!ACC.full||ACC.blocked||G.__SES_KICKED||ACC.gwClaimLock||ACC.busy||NET.owner||(typeof IS_STAFF_UID==='function'&&IS_STAFF_UID(NET.uid))||!NET.db||typeof fs?.runTransaction!=='function'||!arRankValidReceipt(W,{rank,gems:amount})||G.P2?.rwOf?.(rank)?.gems!==amount||W!==cur-1||aSeason()!==cur)return{retry:true};
  const state=S,uid=ACC.uid,ses=ACC.ses,db=NET.db,key=String(W),valid=()=>state===S&&uid===ACC.uid&&uid===NET.uid&&ses===ACC.ses&&db===NET.db&&scr==='game'&&!ACC.blocked&&!G.__SES_KICKED;
- if(!valid())return{retry:true};try{if(!(await up(true))||!valid()||ACC.busy||ACC.gwClaimLock||aSeason()!==cur)return{retry:true}}catch(e){return{retry:true}}
- const base=Number(S.ct);if(!Number.isSafeInteger(base)||base<=0)return{retry:true};
+ if(!valid())return{retry:true};
+ const previous=Number(S.ct)||0;
+ try{await up(true)}catch(e){return{retry:true}}
+ // up() can return false after an acknowledged write if normal gameplay
+ // dirtied the local state during the upload. Prove the ACK by its timestamp.
+ const base=Number(S.ct);if(!valid()||ACC.busy||ACC.gwClaimLock||aSeason()!==cur||!Number.isSafeInteger(base)||base<=previous||Number(CLD.t)!==base)return{retry:true};
  const marker=db.doc('data/users/'+uid+'/arena'),ref=db.doc('data/users/'+uid+'/save'),rankRef=db.doc('arena_s/'+W);
  const lock={uid,ses,key};ACC.gwClaimLock=lock;let ok=false;
  const receiptOf=x=>{if(!x||x.ses!==ses||typeof x.d!=='string')return null;const d=JSON.parse(x.d);if(d.uid!==uid)return null;return{d,receipt:arRankReceipt(d,key),t:Number(x.t)}};
@@ -17738,7 +17876,7 @@ G.AR_RANK_BRIDGE={async claim(W,cur,rank,amount){
  try{
   let result;
   try{
-   result=await db.runTransaction(async tx=>{
+   result=await fs.runTransaction(async tx=>{
     if(!valid()||aSeason()!==cur)throw Error('arena-context-changed');const [ms,ss]=await Promise.all([tx.get(marker),tx.get(ref)]);if(!valid()||aSeason()!==cur)throw Error('arena-context-changed');
     const x=ss.exists?ss.data():null,r=receiptOf(x);if(!r||r.t!==base)throw Error('arena-save-stale');
     const md=ms.exists?ms.data():null,c=md&&Array.isArray(md.c)?md.c.filter(x=>Number.isInteger(x)&&x>=0).slice(-60):[];
@@ -17747,7 +17885,7 @@ G.AR_RANK_BRIDGE={async claim(W,cur,rank,amount){
     // Re-read the existing authoritative season snapshot within the same
     // transaction; don't grant on a caller-supplied mismatched rank or amount.
     const rs=await tx.get(rankRef),snap=rs?.exists?rs.data():null;
-    if(!valid()||aSeason()!==cur||!snap||Number(snap.w)!==W||!Array.isArray(snap.L)||snap.L.findIndex(v=>v&&v.u===uid)+1!==rank||G.P2?.rwOf?.(rank)?.gems!==amount)throw Error('arena-rank-mismatch');
+    if(!valid()||aSeason()!==cur||!snap||G.P2?.arSnapValid?.(snap,W)!==true||snap.L.findIndex(v=>v&&v.u===uid)+1!==rank||G.P2?.rwOf?.(rank)?.gems!==amount)throw Error('arena-rank-mismatch');
     const d=r.d,balance=Number(d.gems);if(!Number.isSafeInteger(balance)||!Number.isSafeInteger(balance+amount))throw Error('arena-balance');
     if(!d.arRankClaims||typeof d.arRankClaims!=='object'||Array.isArray(d.arRankClaims))d.arRankClaims={};
     d.gems=balance+amount;d.arRankClaims[key]={rank,gems:amount};d.ark=Math.max(Number(d.ark)||0,cur);
@@ -18044,7 +18182,7 @@ const ADMX=G.ADMX={san,tx:x=>san(x).map(one).join(' '),grant,take:p=>(BX[p]||[])
 
 // ===================== บันทึกการพัฒนา (Dev Log) =====================
 G.openDevLog=function(){const V=Object.keys(CHANGES).sort((a,b)=>cmpVer(b,a));
- openSheet(shead('📜 บันทึกการพัฒนา (Dev Log)')+`<p class="lg" style="margin-top:0">เวอร์ชันปัจจุบัน <b>v${GAME_VER}</b> · CLOSED BETA · บันทึกทั้งหมด ${V.length} เวอร์ชัน</p>${V.map((v,i)=>`<details ${i<2?'open':''} style="border-bottom:1px solid var(--line);padding:7px 0"><summary style="cursor:pointer;font-weight:700">v${v}${v===GAME_VER?' <span style="font:600 11px Kanit,sans-serif;color:#fff;background:#b0123a;padding:1px 6px;margin-left:4px">ล่าสุด</span>':''} <small class="lg">· ${(CHANGES[v]||[]).length} รายการ</small></summary><ul style="margin:6px 0 0;padding-left:20px">${(CHANGES[v]||[]).map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul></details>`).join('')}<button class="btn" style="width:100%;margin-top:12px" onclick="closeSheet()">ปิด</button>`)};
+ openSheet(shead('📜 บันทึกการพัฒนา (Dev Log)')+`<p class="lg" style="margin-top:0">เวอร์ชันปัจจุบัน <b>v${GAME_VER}</b> · CLOSED BETA · บันทึกทั้งหมด ${V.length} เวอร์ชัน</p>${V.map((v,i)=>`<details ${i<2?'open':''} style="border-bottom:1px solid var(--line);padding:7px 0"><summary style="cursor:pointer;font-weight:700">v${v}${v===GAME_VER?' <span style="font:600 11px Kanit,sans-serif;color:#fff;background:#b0123a;padding:1px 6px;margin-left:4px">ล่าสุด</span>':''} <small class="lg">· ${(CHANGES[v]||[]).length} รายการ</small></summary><ul style="margin:6px 0 0;padding-left:20px">${(CHANGES[v]||[]).map((x,j)=>`<li data-i18n-note="${esc(v)}:${j}" style="margin:4px 0">${x}</li>`).join('')}</ul></details>`).join('')}<button class="btn" style="width:100%;margin-top:12px" onclick="closeSheet()">ปิด</button>`)};
 
 // ===================== ฝั่งผู้เล่น: รับคำสั่งแอดมิน =====================
 const banTx=b=>`<p>${b.why?`เหตุผล: <b>${esc(b.why)}</b><br>`:''}ระยะเวลา: <b>${+b.until?'ถึง '+fT(b.until):'ถาวร'}</b></p>`;
@@ -18183,11 +18321,11 @@ G.admList=function(noRemote){const el=$('admL');if(!el)return;const raw=(($('adm
  L.sort((a,b)=>(b.on|0)-(a.on|0)||nm(a).localeCompare(nm(b),'th'));const tot=L.length;L=L.slice(0,150);
  if(!noRemote&&raw.length>=2&&!tot&&raw!==_admDbLast){clearTimeout(_admDbTm);_admDbTm=setTimeout(()=>admFindDB(),450)}
  el.innerHTML=L.map(x=>{const b=ADM.bans[x.id],tg=[x.id===G.GAME_OWNER_UID?['ผู้พัฒนา','#00b8aa']:(Array.isArray(G.GAME_ADMIN_UIDS)&&G.GAME_ADMIN_UIDS.includes(x.id)?['แอดมิน','#60b8ff']:null),x.acc?null:['Guest','#9aa0a6'],b?(b.all?(active(b)?['แบน','#ff4a6a']:['แบน(หมดเวลา)','#888']):['แบนลอบบี้','#ff9f1c']):null,active(ADM.mutes[x.id])?['ปิดแชท','#ffb040']:null].filter(Boolean);
-  return`<button class="admR" onclick="admP('${x.id}')"><span style="color:${x.on?'#4cd07a':'#555'}">●</span><span style="flex:1;min-width:0"><b>${esc(nm(x))}</b>${tg.map(([t,c])=>`<span class="admT" style="color:${c};border-color:${c}">${t}</span>`).join('')}<br><small>${x.id.slice(0,14)}…${!netReady()?' · ไม่ทราบสถานะ':x.on?' · '+(x.st==='play'?'กำลังเล่น':x.st==='watch'?'หน้าแรก':'ไม่ทราบสถานะ'):''}</small></span><span>›</span></button>`}).join('')+(tot>150?`<p class="lg">แสดง 150 จาก ${tot} · ค้นหาเพื่อกรอง</p>`:'')||(raw.length>=2?`<p class="lg">ไม่พบในรายชื่อที่โหลดไว้ <button type="button" class="btn g s" style="margin-left:6px" onclick="admFindDB(($('admQ')||{}).value)">🔍 ค้นหาตรงจากฐานข้อมูล</button></p>`:'<p class="lg">ไม่พบผู้เล่น</p>')};
+  return`<button class="admR" onclick="admP('${x.id}')"><span style="color:${x.on?'#4cd07a':'#555'}">●</span><span style="flex:1;min-width:0"><b ${x.n?'data-no-i18n':''}>${esc(nm(x))}</b>${tg.map(([t,c])=>`<span class="admT" style="color:${c};border-color:${c}">${t}</span>`).join('')}<br><small>${x.id.slice(0,14)}…${!netReady()?' · ไม่ทราบสถานะ':x.on?' · '+(x.st==='play'?'กำลังเล่น':x.st==='watch'?'หน้าแรก':'ไม่ทราบสถานะ'):''}</small></span><span>›</span></button>`}).join('')+(tot>150?`<p class="lg">แสดง 150 จาก ${tot} · ค้นหาเพื่อกรอง</p>`:'')||(raw.length>=2?`<p class="lg">ไม่พบในรายชื่อที่โหลดไว้ <button type="button" class="btn g s" style="margin-left:6px" onclick="admFindDB(($('admQ')||{}).value)">🔍 ค้นหาตรงจากฐานข้อมูล</button></p>`:'<p class="lg">ไม่พบผู้เล่น</p>')};
 const admPSt=(u,x,sv,er)=>{const b=ADM.bans[u],m=ADM.mutes[u];return`UID: <code style="cursor:pointer;word-break:break-all" onclick="cpy('${u}','คัดลอก UID แล้ว')">${u}</code><br>
  ${x.acc?'👤 ไอดีลงทะเบียน':'👻 Guest'} · ${!netReady()?'ไม่ทราบสถานะ (ระบบสดยังไม่พร้อม)':x.on?`🟢 ออนไลน์ (${x.st==='play'?'กำลังเล่น':x.st==='watch'?'หน้าแรก':'ไม่ทราบสถานะ'})`:'⚫ ออฟไลน์'}${x.seen?` · เห็นล่าสุด ${fT(Date.parse(x.seen))}`:''}<br>
  ${x.ip?`🌐 IP: <code style="cursor:pointer" onclick="cpy('${esc(x.ip)}','คัดลอก IP แล้ว')">${esc(x.ip)}</code>`:'🌐 IP: <span class="lg">ยังไม่บันทึก (รอเข้าเกมใหม่)</span>'}${x.dev?` · 📱 เครื่อง: <code style="cursor:pointer" onclick="cpy('${esc(x.dev)}','คัดลอกรหัสเครื่องแล้ว')">${esc(String(x.dev).slice(0,14))}</code>`:''}<br>
- ${sv?`💾 เซฟ: <b>${esc(String(sv.name||'-'))}</b> · หอคอยชั้น ${sv.tower|0} · ฮีโร่ ${sv.heroes|0} ตัว · บันทึก ${fT(sv.t)} · v${esc(String(sv.ver||'?'))}`:er||'💾 ยังไม่มีเซฟบนฐานข้อมูล'}
+ ${sv?`💾 เซฟ: <b data-no-i18n>${esc(String(sv.name||'-'))}</b> · หอคอยชั้น ${sv.tower|0} · ฮีโร่ ${sv.heroes|0} ตัว · บันทึก ${fT(sv.t)} · v${esc(String(sv.ver||'?'))}`:er||'💾 ยังไม่มีเซฟบนฐานข้อมูล'}
  ${b?`<br><b style="color:#ff6a8a">${b.all?'⛔ ถูกแบน'+(active(b)?'':' (หมดเวลาแล้ว)'):'⛔ ถูกแบนเฉพาะลอบบี้รวม'}</b>${b.why?' · '+esc(b.why):''}${b.all?' · '+(+b.until?'ถึง '+fT(b.until):'ถาวร'):''}`:''}
  ${active(m)?`<br><b style="color:#ffb040">🔇 ถูกปิดแชท</b>${m.why?' · '+esc(m.why):''} · ${+m.until?'ถึง '+fT(m.until):'ถาวร'}`:''}`};
 G.admP=async function(u){if(!NET.owner)return;const x=ADM.L.find(a=>a.id===u)||{id:u,n:'',acc:0};ADM.cur=x;const b=ADM.bans[u],m=ADM.mutes[u],me=u===NET.uid||(!!G.GAME_OWNER_UID&&u===G.GAME_OWNER_UID),dis=me?' disabled':'';
@@ -19317,7 +19455,7 @@ UI.subnav=function(){let el=$('sbn');const m=document.querySelector('main');if(!
  el.innerHTML=`<div class="sbr">${g.tabs.length>1?g.tabs.map(t=>`<button role="tab" class="sbp${t===tab?' on':''}" aria-selected="${t===tab}" onclick="UI2.go('${t}')">${ic(TABS[t][1],17)}<span>${TABS[t][0]}</span>${t==='log'&&ev&&evHid?'<em>!</em>':''}</button>`).join(''):`<span class="sbn1">${ic(g.i,18)}${g.n}</span>`}${g.f.length?'<i class="sbd"></i>':''}${g.f.map(k=>{const L=lockTx(k);return`<button class="sbc${L?' lk':''}" onclick="UI2.f('${k}')" title="${L?'ยังไม่ปลดล็อก · '+L:FEAT[k].n}">${ic(L?'lock':FEAT[k].i,16)}<span>${FEAT[k].n}</span></button>`}).join('')}</div>`};
 // ---------- จัดหน้าให้สั้น: แบ่งเป็นแท็บในหน้า · ยุบส่วนรอง · ฮีโร่แบบย่อ ----------
 const wide=()=>innerWidth>=1100;
-const ttl=c=>{const e=c.querySelector('.eyebrow+b,b');return((e&&e.textContent)||c.textContent||'').trim()};
+const ttl=c=>{const e=c.querySelector('.eyebrow+b,b');return((e&&(window.I18N?.rawText?.(e)??e.textContent))||(window.I18N?.rawText?.(c)??c.textContent)||'').trim()};
 const PG={tower:[[TWM.on?'หอคอย':'บุกหอคอย','tower',null],['จัดทีม','hero',/ทีม/],['กวาดชั้น','arrowR',/กวาด|ทบทวน/],['อันดับ','crown',/อันดับ/]],
  arena:[['ประลอง','arena',null],['จัดทีม','hero',/ทีม/],['อันดับ','crown',/อันดับ|บอร์ด/]]};
 const FO={gacha:[[/อัตรา/,'อัตราการอัญเชิญ','summon',0]],inv:[[/หินรูน/,'หินรูนในกระเป๋า','gem',0]]};
@@ -19360,7 +19498,7 @@ function idx(){const L=[];const add=(n,i,kw,go,grp,lock)=>L.push({n,i,kw:(n+' '+
 UI.search=function(q){const L=window.SS59?.catalog?SS59.catalog(idx()):idx();UI._L=L;openSheet(`<div class="row"><b style="font:700 18px var(--fh);display:flex;align-items:center;gap:8px">${ic('search',20)}ค้นหา</b><button class="btn g s" onclick="closeSheet()" aria-label="ปิด">${ic('x',16)}</button></div>
  <input id="usq" type="search" autocomplete="off" placeholder="พิมพ์ เช่น ตีบวก, ปรุงยา, กิลด์, หอคอย" value="${q?esc(q):''}" oninput="UI2.sr(this.value)" onkeydown="UI2.sk(event)" style="width:100%;margin:6px 0 8px;font-size:16px">
  <div id="usr" role="listbox"></div><p class="lg" style="font-size:12px;margin:8px 0 0">คอมพิวเตอร์: กด Ctrl+K หรือ / เพื่อเปิดค้นหาได้ทุกที่ · ลูกศรขึ้นลงเลือก · Enter เปิด</p>`);UI.sr(q||'');setTimeout(()=>{const i=$('usq');if(i)i.focus()},60)};
-UI.sr=function(q){const el=$('usr');if(!el)return;q=String(q||'').trim().toLowerCase();const L=UI._L||idx();let R=q?L.filter(x=>q.split(/\s+/).every(w=>x.kw.includes(w))).map(x=>[x,(x.n.toLowerCase().startsWith(q)?4:x.n.toLowerCase().includes(q)?3:0)+(x.grp==='คู่มือ'?-1:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):L.filter(x=>['ระบบ','ทางลัด'].includes(x.grp)===false).slice(0,8).concat(L.filter(x=>x.grp==='คู่มือ').slice(0,3));
+UI.sr=function(q){const el=$('usr');if(!el)return;q=String(q||'').trim().toLowerCase();const L=UI._L||idx();let R=q?L.filter(x=>q.split(/\s+/).every(w=>x.kw.includes(w)||(window.I18N?.get?.()==='en'&&[x.n,x.grp].map(s=>window.I18N.t(s||'')).join(' ').toLowerCase().includes(w)))).map(x=>[x,(x.n.toLowerCase().startsWith(q)?4:x.n.toLowerCase().includes(q)?3:0)+(x.grp==='คู่มือ'?-1:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):L.filter(x=>['ระบบ','ทางลัด'].includes(x.grp)===false).slice(0,8).concat(L.filter(x=>x.grp==='คู่มือ').slice(0,3));
  R=R.slice(0,30);UI._R=R;UI._si=0;el.innerHTML=R.length?R.map((x,i)=>{const lk=x.lock&&x.lock();return`<button class="sr${i===0?' on':''}${lk?' lk':''}" role="option" onclick="UI2.sgo(${i})">${ic(x.i,20)}<span><b>${esc(x.n)}</b><small>${x.grp}${lk?' · ยังไม่ปลดล็อก ('+lk+')':''}</small></span>${ic('arrowR',16)}</button>`}).join(''):'<p class="lg">ไม่พบ ลองคำอื่น เช่น “ยา” “อาวุธ” “บอส”</p>'};
 UI.sk=function(e){const R=UI._R||[];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();UI._si=Math.max(0,Math.min(R.length-1,(UI._si||0)+(e.key==='ArrowDown'?1:-1)));document.querySelectorAll('#usr .sr').forEach((b,i)=>{b.classList.toggle('on',i===UI._si);if(i===UI._si)b.scrollIntoView({block:'nearest'})})}else if(e.key==='Enter'){e.preventDefault();UI.sgo(UI._si||0)}};
 UI.sgo=function(i){const x=(UI._R||[])[i];if(!x)return;const lk=x.lock&&x.lock();if(lk){try{AU.x('deny')}catch(e){}return toast('ยังไม่ปลดล็อก · '+lk)}try{closeSheet()}catch(e){}x.go()};
@@ -19478,7 +19616,7 @@ try{CHANGES['1.45.0']=['จัดหมวดหมู่เมนูใหม�
 (function(){const G=window,ic=(k,s)=>UI2.ic(k,s);
 const vis=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
 const pick=(...q)=>{for(const x of q){const e=typeof x==='function'?x():document.querySelector(x);if(vis(e))return e}return null};
-const btnTx=(re,root)=>[...document.querySelectorAll((root||'#pn')+' button,'+(root||'#pn')+' .btn')].find(b=>vis(b)&&re.test(b.textContent||''));
+const btnTx=(re,root)=>[...document.querySelectorAll((root||'#pn')+' button,'+(root||'#pn')+' .btn')].find(b=>vis(b)&&re.test((window.I18N?.rawText?.(b)??b.textContent)||''));
 const NAV=g=>pick(`#nv .nb[data-g="${g}"]`,()=>[...document.querySelectorAll('#nv .si')].find(b=>vis(b)&&b.getAttribute('onclick')&&b.getAttribute('onclick').includes(g==='war'?"'tower'":g==='bag'?"'inv'":g==='hero'?"'heroes'":"'city'")));
 const SB0=k=>pick(()=>[...document.querySelectorAll('#sbn .hbc,#sbn .sbc,.menu59 .link59,.quick59 .link59,#nv .si.f')].find(b=>vis(b)&&(b.dataset.k===k||(b.getAttribute('onclick')||'').includes(`'${k}'`))));
 const SB=k=>{let e=SB0(k);if(!e&&G.UI2&&UI2.hubFor){try{UI2.hubFor(k)}catch(x){}e=SB0(k)}return e};
@@ -20893,7 +21031,7 @@ G.HMEM=mem;
 const memLine=m=>`<div class="hm"><span class="hmi" style="color:${(MK[m.k]||MK.ev)[1]}">${ic((MK[m.k]||MK.ev)[0],14)}</span><span><small>วันที่ ${day(m.t)}</small>${esc2(SSUTF8.memoryText(m))}</span></div>`;
 function memHTML(h){const M=(h.mem||[]).slice().reverse();if(!M.length)return`<div class="sec">ความทรงจำ</div><p class="lg">ยังไม่มีเรื่องราว เหตุการณ์ที่ ${esc2(h.n)} ผ่านจะถูกจดไว้ที่นี่</p>`;
  return`<div class="sec">ความทรงจำ (${M.length})</div><div class="hml">${M.slice(0,6).map(memLine).join('')}</div>${M.length>6?`<details class="hmd"><summary class="lg">ดูทั้งหมด</summary><div class="hml">${M.slice(6).map(memLine).join('')}</div></details>`:''}`}
-{const _d=dmUI;dmUI=function(){const r=_d.apply(this,arguments);try{const d=$('dm');const h=S&&S.h.find(x=>x.id===dId);if(d&&h&&!d.hidden&&!d.querySelector('.hmemw')){const w=document.createElement('div');w.className='hmemw';w.innerHTML=memHTML(h);const secs=[...d.querySelectorAll('.sec')];const at=secs.find(s=>/ความสามารถ/.test(s.textContent));(at?at:d.querySelector('.card')).parentNode.insertBefore(w,at||null)}}catch(e){console.warn('HMEM',e)}return r}}
+{const _d=dmUI;dmUI=function(){const r=_d.apply(this,arguments);try{const d=$('dm');const h=S&&S.h.find(x=>x.id===dId);if(d&&h&&!d.hidden&&!d.querySelector('.hmemw')){const w=document.createElement('div');w.className='hmemw';w.innerHTML=memHTML(h);const secs=[...d.querySelectorAll('.sec')];const at=secs.find(s=>/ความสามารถ/.test((window.I18N?.rawText?.(s)??s.textContent)));(at?at:d.querySelector('.card')).parentNode.insertBefore(w,at||null)}}catch(e){console.warn('HMEM',e)}return r}}
 // ป้ายหลุมศพ
 function epitaph(g){const M=g.mem||[],days=Math.max(1,day((g.dt||S.time))-day(g.bt||0)+1),pri={q:5,hl:4,fr:3,tw:2,pet:2,ev:1,bad:1};
  const top=M.filter(m=>m.k!=='dt').map((m,i)=>[m,(pri[m.k]||1)*10+i/100]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).sort((a,b)=>a.t-b.t),dd=M.filter(m=>m.k==='dt').pop();
@@ -21022,7 +21160,7 @@ setTimeout(()=>{const cv=$('cv');if(!cv)return;cv.addEventListener('click',ev2=>
 // หน้าข้อมูลฮีโร่: ช่องคู่หู
 function petPairHTML(h){ST();const cur=petOf(h),opts=S.pets.filter(p=>!p.o||p.o===h.id).sort((a,b)=>(b.g|0)-(a.g|0));
  return`<div class="sec">คู่หูสัตว์เลี้ยง</div>${cur?`<div class="lg">${gtag(cur.g)} <b>${esc2(cur.n)}</b> · ${petStTx(cur)}</div>`:'<p class="lg">ยังไม่มีคู่หู จับคู่เพื่อรับค่าสถานะเพิ่ม</p>'}${S.pets.length?`<select style="width:100%;margin-top:4px" onchange="PETP(${h.id},this.value)"><option value="0">— ไม่มีคู่หู —</option>${opts.map(p=>`<option value="${p.id}" ${cur&&cur.id===p.id?'selected':''}>${esc2(p.n)} [${RNAME(p.g)}] · ${petStTx(p)}</option>`).join('')}</select>`:'<p class="lg">ได้สัตว์เลี้ยงจากเหตุการณ์ เช่น ไข่ประหลาด แมวจร ลูกหมาป่า</p>'}`}
-{const _d=dmUI;dmUI=function(){const r=_d.apply(this,arguments);try{const d=$('dm');const h=S&&S.h.find(x=>x.id===dId);if(d&&h&&!d.hidden&&!d.querySelector('.hpetw')){const w=document.createElement('div');w.className='hpetw';w.innerHTML=petPairHTML(h);const m=d.querySelector('.hmemw');if(m)m.parentNode.insertBefore(w,m);else{const secs=[...d.querySelectorAll('.sec')];const at=secs.find(s=>/ความสามารถ/.test(s.textContent));if(at)at.parentNode.insertBefore(w,at)}}}catch(e){}return r}}
+{const _d=dmUI;dmUI=function(){const r=_d.apply(this,arguments);try{const d=$('dm');const h=S&&S.h.find(x=>x.id===dId);if(d&&h&&!d.hidden&&!d.querySelector('.hpetw')){const w=document.createElement('div');w.className='hpetw';w.innerHTML=petPairHTML(h);const m=d.querySelector('.hmemw');if(m)m.parentNode.insertBefore(w,m);else{const secs=[...d.querySelectorAll('.sec')];const at=secs.find(s=>/ความสามารถ/.test((window.I18N?.rawText?.(s)??s.textContent)));if(at)at.parentNode.insertBefore(w,at)}}}catch(e){}return r}}
 // ฮีโร่ตาย: คู่หูยังอยู่ในล็อบบี้
 const _pd=h=>{const p=petOf(h);if(p){p.o=0;p.lost=h.n}};
 // =====================================================================
@@ -21426,7 +21564,7 @@ window.autoEq=function(hid){const h=S.h.find(x=>x.id===hid);if(!h)return 0;retur
 window.autoEqAll=function(){return run(S.h.filter(h=>!h.bx&&!h.dead))};window.unEqAll=function(){const H=S.h.filter(h=>!h.bx&&!h.dead);if(!H.length)return toast('ไม่มีฮีโร่ประจำการ');const hMap=new Map(H.map(h=>[h.id,h]));const ALLSL=['w','a','hd','pt','bt','n','r','e','b','bl','c'];let ch=0,hn=0,sk=0;for(const h of H){h.eqp=h.eqp||{};const keys=new Set([...ALLSL,...Object.keys(h.eqp)]);let d=0;for(const k of keys){if(h.eqp[k]!=null){const it=itemOf(h.eqp[k]);if(isC63Lk(it)){it.by=h.id;sk++;continue}if(it&&(it.by===h.id||it.by==null))it.by=null;h.eqp[k]=null;d++}}if(d){ch+=d;hn++}}for(const it of S.inv||[]){if(it&&it.by!=null&&hMap.has(it.by)){const ow=hMap.get(it.by);if(isC63Lk(it)&&ow&&ow.eqp&&Object.values(ow.eqp).includes(it.id))continue;it.by=null;if(!ch)ch++}}if(!ch)return toast(sk?`🔒 อุปกรณ์ที่สวมอยู่ทั้งหมดเป็นของต้องสาปยึดติดร่าง (${sk} ชิ้น) ต้องล้างที่โบสถ์ก่อน`:'ไม่มีฮีโร่ประจำการที่ใส่อุปกรณ์อยู่');try{AU&&AU.sfx&&AU.sfx('equip')}catch(e){}save();refresh();toast(`ถอดอุปกรณ์ฮีโร่ประจำการ ${hn} คน · รวม ${ch} ชิ้น`+(sk?` (ข้ามของต้องสาปยึดติดร่าง ${sk} ชิ้น)`:''))};
 window.AUTOEQ={run,pickBest,score};
 // ปุ่มในหน้าฮีโร่รายคน
-{const _d=dmUI;dmUI=function(){const r=_d.apply(this,arguments);try{const d=$('dm'),h=S.h.find(x=>x.id===dId);if(d&&h&&!d.querySelector('.aeqb')){const sec=[...d.querySelectorAll('.sec')].find(e=>e.textContent.trim()==='อุปกรณ์');if(sec){sec.style.display='flex';sec.style.alignItems='center';sec.style.justifyContent='space-between';sec.insertAdjacentHTML('beforeend',`<button class="btn s aeqb" style="font-size:12px;padding:4px 10px" onclick="event.stopPropagation();autoEq(${h.id})">สวมอัตโนมัติ</button>`)}}}catch(e){}return r}}
+{const _d=dmUI;dmUI=function(){const r=_d.apply(this,arguments);try{const d=$('dm'),h=S.h.find(x=>x.id===dId);if(d&&h&&!d.querySelector('.aeqb')){const sec=[...d.querySelectorAll('.sec')].find(e=>(window.I18N?.rawText?.(e)??e.textContent).trim()==='อุปกรณ์');if(sec){sec.style.display='flex';sec.style.alignItems='center';sec.style.justifyContent='space-between';sec.insertAdjacentHTML('beforeend',`<button class="btn s aeqb" style="font-size:12px;padding:4px 10px" onclick="event.stopPropagation();autoEq(${h.id})">สวมอัตโนมัติ</button>`)}}}catch(e){}return r}}
 try{CHANGES['1.50.1']=['สวมอุปกรณ์อัตโนมัติ: ปุ่มในหน้าฮีโร่ · หน้าฮีโร่ประจำการ · หน้ากระเป๋า (เลือกชิ้นที่พลังต่อสู้สูงสุด ไม่แย่งของฮีโร่ในคลัง)','แก้ร้านค้ากิลด์: ราคาไม่ถูกตัดอีกต่อไป']}catch(e){}
 })();
 
@@ -23495,19 +23633,51 @@ setInterval(()=>{try{if(typeof scr!=='undefined'&&scr==='game')skFix()}catch(e){
 G.P2.skFix=skFix;
 
 // ---------- อันดับอารีน่าประจำซีซัน (สรุปอันดับเหมือนหอคอย · รับได้ไอดีละครั้ง) ----------
-const ARS=100;let arBusy=0;
-async function arSnap(W){const db=NET.db,ref=db.doc('arena_s/'+W);try{const s0=await ref.get();if(s0.exists)return s0.data()}catch(e){return null}
- // อ่านเฉพาะคนที่มีคะแนนของซีซัน W จริง ๆ: ยังไม่ได้เข้าเกมหลังตัดรอบ (season==W) + เข้าแล้วและเก็บคะแนนเดิมไว้ (ps==W)
-  let qs;try{const fx=firebase.firestore().collection('arena'),[q1,q2]=await Promise.all([fx.where('season','==',W).limit(400).get(),fx.where('ps','==',W).limit(400).get()]);const seen=new Set();qs={docs:q1.docs.concat(q2.docs).filter(d=>!seen.has(d.id)&&seen.add(d.id))}}catch(e){return null}
- let B=new Set();try{const q=await db.collection('bans').get();B=new Set(q.docs.map(d=>d.id))}catch(e){}
- const L=qs.docs.map(x=>{const d=x.data()||{};let f=null;if(+d.season===W)f=+d.fame||0;else if(+d.ps===W)f=+d.pf||0;if(!(f>0)||!/^[\w-]{1,64}$/.test(x.id))return null;return{u:x.id,n:String(d.name||'มาสเตอร์').slice(0,40),f:Math.round(f)}}).filter(x=>x&&!B.has(x.u)&&!IS_STAFF_UID(x.u)).sort((a,b)=>b.f-a.f).slice(0,ARS);
- const snap={w:W,at:Date.now(),by:NET.uid,full:L.length>=ARS?1:0,L};let out=snap;
- try{const fs=firebase.firestore(),r2=fs.doc('arena_s/'+W);await fs.runTransaction(async tx=>{const s2=await tx.get(r2);if(s2.exists){out=s2.data();return}tx.set(r2,snap)})}catch(e){try{const s3=await ref.get();out=s3.exists?s3.data():null}catch(e2){out=null}}
- return out}
-async function arClaim(){if(!S||scr!=='game'||!NET.db||!NET.uid||arBusy)return;const cur=aSeason();if(S.ark==null){S.ark=cur;return}if(S.ark>=cur)return;if(NET.owner||IS_STAFF_UID(NET.uid)){S.ark=cur;return}if(!netFull()||!G.AR_RANK_BRIDGE)return;
+const ARS=100,AR_SOURCE_LIMIT=1000;let arBusy=0;
+function arSnapValid(s,W){
+ if(!s||s.w!==W||!Array.isArray(s.L)||!s.L.length||s.L.length>ARS)return false;
+ const seen=new Set();let prev=Infinity;
+ for(const x of s.L){if(!x||typeof x.u!=='string'||!/^[\w-]{1,64}$/.test(x.u)||seen.has(x.u)||!Number.isSafeInteger(x.f)||x.f<=0||x.f>prev)return false;seen.add(x.u);prev=x.f}
+ return true
+}
+P2.arSnapValid=arSnapValid;
+async function arReadComplete(q,label){
+ const countOf=async()=>{const n=Number((await q.count().get()).data().count);if(!Number.isSafeInteger(n)||n<0||n>AR_SOURCE_LIMIT)throw Error('arena-'+label+'-count');return n};
+ const count=await countOf(),res=await q.limit(Math.max(1,count)).get(),verify=await countOf();
+ if(!res||!Array.isArray(res.docs)||count!==verify||res.docs.length!==count||new Set(res.docs.map(d=>d.id)).size!==count)throw Error('arena-'+label+'-incomplete');
+ return res.docs
+}
+async function arSnap(W,valid){
+ const db=NET.db,fs=G.firebase?.firestore?.();
+ if(!db||typeof fs?.runTransaction!=='function'||!valid()||aSeason()!==W+1)return null;
+ const ref=db.doc('arena_s/'+W);
+ // Old nonempty, structurally valid snapshots remain authoritative. Never
+ // overwrite an invalid historical snapshot or manufacture a replacement.
+ try{const sn=await ref.get();if(sn.exists)return arSnapValid(sn.data(),W)?sn.data():null}catch(e){return null}
+ let rows,bans;
+ try{
+  [rows,bans]=await Promise.all([arReadComplete(fs.collection('arena'),'rows'),arReadComplete(fs.collection('bans'),'bans')]);
+ }catch(e){console.warn('Arena snapshot deferred',String(e?.message||e).slice(0,100));return null}
+ if(!valid()||aSeason()!==W+1)return null;
+ const B=new Set(bans.map(d=>d.id));
+ const L=rows.map(x=>{const d=x.data()||{};let f=null;if(Number(d.season)===W)f=Number(d.fame);else if(Number(d.ps)===W)f=Number(d.pf);f=Math.round(f);if(!Number.isSafeInteger(f)||f<=0||!/^[\w-]{1,64}$/.test(x.id))return null;return{u:x.id,n:String(d.name||'มาสเตอร์').slice(0,40),f}})
+  .filter(x=>x&&!B.has(x.u)&&!IS_STAFF_UID(x.u))
+  .sort((a,b)=>b.f-a.f||(a.u<b.u?-1:a.u>b.u?1:0)).slice(0,ARS);
+ // Empty candidate sets may be transient during rollover. Do not freeze them.
+ if(!L.length)return null;
+ const snap={w:W,at:Date.now(),by:NET.uid,full:L.length>=ARS?1:0,L,sourceCount:rows.length,rankSchema:2};
+ if(!arSnapValid(snap,W))return null;
+ try{return await fs.runTransaction(async tx=>{
+  if(!valid()||aSeason()!==W+1)throw Error('arena-context-changed');
+  const sn=await tx.get(ref);if(!valid()||aSeason()!==W+1)throw Error('arena-context-changed');
+  if(sn.exists){const d=sn.data();return arSnapValid(d,W)?d:null}
+  tx.set(ref,snap);return snap
+ })}catch(e){try{const sn=await ref.get(),d=sn.exists?sn.data():null;return valid()&&arSnapValid(d,W)?d:null}catch(_){return null}}
+}
+async function arClaim(){if(!S||scr!=='game'||!NET.db||!NET.uid||arBusy)return;const cur=aSeason();if(S.ark==null){const prior=(S.ase===cur-1&&Number(S.fame)>0)||(S.afp?.s===cur-1&&Number(S.afp?.f)>0);S.ark=prior?cur-1:cur;if(!prior)return}if(S.ark>=cur)return;if(NET.owner||IS_STAFF_UID(NET.uid)){S.ark=cur;return}if(!netFull()||!G.AR_RANK_BRIDGE)return;
  const state=S,uid=NET.uid,db=NET.db,valid=()=>S===state&&NET.uid===uid&&NET.db===db&&scr==='game'&&!G.__SES_KICKED&&!(G.ACC&&ACC.blocked);
  const key='pmu_arrt_'+uid;try{if(Date.now()<+(localStorage.getItem(key)||0))return;localStorage.setItem(key,Date.now()+18e5)}catch(e){if(Date.now()<(G.P2._rt||0))return;G.P2._rt=Date.now()+18e5}arBusy=1;
- try{const W=cur-1,sn=await arSnap(W);if(!valid()||aSeason()!==cur)return;if(!sn){try{localStorage.setItem(key,Date.now()+72e5)}catch(e){}return}
+ try{const W=cur-1,sn=await arSnap(W,valid);if(!valid()||aSeason()!==cur)return;if(!arSnapValid(sn,W)){try{localStorage.setItem(key,Date.now()+72e5)}catch(e){}return}
  const i=(sn.L||[]).findIndex(x=>x&&x.u===uid),r=i>=0?i+1:0;
  if(!r){S.ark=cur;save(true);return}
  const o=P2.rwOf(r);if(!o||!Number.isSafeInteger(o.gems)||o.gems<=0){S.ark=cur;save(true);return}
@@ -26177,7 +26347,7 @@ const css=document.createElement('style');css.textContent=`.mcell.eqd{box-shadow
 const parse=h=>{const t=document.createElement('template');t.innerHTML=h;return t.content};
 // เรนเดอร์หน้าคลังเดิมด้วยของชิ้นเดียว แล้วดึงการ์ดของชิ้นนั้น (ได้ปุ่ม/ข้อมูลครบตามของเดิมทุกอย่าง)
 function oneCard(_vi,it){const keep=S.inv,kf=ifl;let h='';try{S.inv=[it];ifl='';h=_vi()}finally{S.inv=keep;ifl=kf}const c=parse(h),L=c.lastElementChild;return L?L.outerHTML:''}
-function header(_vi){const keep=S.inv,kf=ifl;let h='';try{S.inv=[];h=_vi()}finally{S.inv=keep;ifl=kf}const c=parse(h),L=c.lastElementChild;if(L&&/ยังไม่มี/.test(L.textContent))L.remove();const d=document.createElement('div');d.append(c);return d.innerHTML.replace('อุปกรณ์ 0 ชิ้น',`อุปกรณ์ ${S.inv.filter(i=>i.k!=='b').length} ชิ้น`)}
+function header(_vi){const keep=S.inv,kf=ifl;let h='';try{S.inv=[];h=_vi()}finally{S.inv=keep;ifl=kf}const c=parse(h),L=c.lastElementChild;if(L&&/ยังไม่มี/.test((window.I18N?.rawText?.(L)??L.textContent)))L.remove();const d=document.createElement('div');d.append(c);return d.innerHTML.replace('อุปกรณ์ 0 ชิ้น',`อุปกรณ์ ${S.inv.filter(i=>i.k!=='b').length} ชิ้น`)}
 const pxu=e=>{try{return PXI.url(e)||PXI.url(String(e).replace(/️/g,''))}catch(x){return null}};
 const icoE=e=>{const u=pxu(e);return u?`<img src="${u}" alt="">`:`<span>${e}</span>`};
 function eqGrid(){const I=S.inv.filter(i=>i.k!=='b'&&(!ifl||i.k===ifl));if(!I.length)return'<div class="card lg">ยังไม่มีอุปกรณ์ · ได้จากหอคอย ตีที่โรงตีเหล็ก หรือตู้สุ่ม</div>';let o='';
@@ -27979,9 +28149,9 @@ G.admEcon=async function(days){if(typeof NET==='undefined'||!NET.owner)return to
  <p class="lg" style="margin:4px 0">เก็บภาพรวมจากเซฟคลาวด์ทุกชั่วโมง (ไม่นับบัญชีผู้พัฒนา) · ${S2.length<2?'กราฟจะเป็นเส้นเมื่อมีข้อมูลครบ 2 วัน':'ข้อมูล '+S2.length+' วัน'}</p>
  <canvas id="ec1" width="340" height="110" class="ecv"></canvas><canvas id="ec2" width="340" height="110" class="ecv"></canvas><canvas id="ec3" width="340" height="110" class="ecv"></canvas><canvas id="ec4" width="340" height="110" class="ecv"></canvas>
  <div class="sec">🚨 ผู้เล่นที่ดูผิดปกติ (${F.out.length})</div>
- ${F.out.length?F.out.slice(0,40).map(x=>`<button class="admR" onclick="admP('${x.p.uid}')"><span style="flex:1;min-width:0"><b>${esc3(x.p.name||'(ไม่มีชื่อ)')}</b> <small class="lg">ชั้น ${x.p.tower} · ฮีโร่ ${x.p.heroes}</small><br><small style="color:#ff9a8a">${x.F.join('<br>')}</small><br><small class="lg">${x.p.uid.slice(0,14)}…</small></span></button>`).join(''):'<p class="lg">ยังไม่พบความผิดปกติ</p>'}
+ ${F.out.length?F.out.slice(0,40).map(x=>`<button class="admR" onclick="admP('${x.p.uid}')"><span style="flex:1;min-width:0"><b ${x.p.name?'data-no-i18n':''}>${esc3(x.p.name||'(ไม่มีชื่อ)')}</b> <small class="lg">ชั้น ${x.p.tower} · ฮีโร่ ${x.p.heroes}</small><br><small style="color:#ff9a8a">${x.F.join('<br>')}</small><br><small class="lg">${x.p.uid.slice(0,14)}…</small></span></button>`).join(''):'<p class="lg">ยังไม่พบความผิดปกติ</p>'}
  <div class="sec">💎 รวยเพชรที่สุด 10 อันดับ</div>
- ${rich.map((p,i)=>`<button class="admR" onclick="admP('${p.uid}')"><span style="flex:1;min-width:0">${i+1}. <b>${esc3(p.name||'(ไม่มีชื่อ)')}</b><br><small class="lg">💎 ${fN(p.gems)} ${p.h1?`(${p.dg1>=0?'+':''}${fN(p.dg1)}/วัน)`:''} · 🪙 ${fN(p.gold)} · ชั้น ${p.tower}</small></span></button>`).join('')}`);
+ ${rich.map((p,i)=>`<button class="admR" onclick="admP('${p.uid}')"><span style="flex:1;min-width:0">${i+1}. <b ${p.name?'data-no-i18n':''}>${esc3(p.name||'(ไม่มีชื่อ)')}</b><br><small class="lg">💎 ${fN(p.gems)} ${p.h1?`(${p.dg1>=0?'+':''}${fN(p.dg1)}/วัน)`:''} · 🪙 ${fN(p.gold)} · ชั้น ${p.tower}</small></span></button>`).join('')}`);
  setTimeout(()=>{chart('ec1',S2,'n','#7ad8ff','👥 ผู้เล่นทั้งหมด');chart('ec2',S2,'gems','#ff8ad8','💎 เพชรรวมทั้งเซิร์ฟ');chart('ec3',S2,'gold','#ffd27a','🪙 ทองรวมทั้งเซิร์ฟ');chart('ec4',S2,'gmed','#9ae05a','💎 เพชรต่อคน (ค่ากลาง)')},30)};
 
 // ---------- CSS
@@ -28504,7 +28674,7 @@ try{const _bu=btUI;btUI=function(){const r=_bu.apply(this,arguments);try{const b
  else{if(!el){const h=document.getElementById('bth');if(h){el=document.createElement('div');el.id='btauto';el.style.cssText='margin:6px 0 2px';h.insertAdjacentElement('afterend',el)}}
   if(el){el.hidden=false;el.innerHTML=auto?`<button class="btn r" style="width:100%" onclick="TWAUTO(0)">⏹ หยุดปีนอัตโนมัติ</button><div class="lg" style="margin:3px 0 0;font-size:11px;text-align:center">กำลังปีนอัตโนมัติ · กดหยุดแล้วชั้นนี้ยังสู้ต่อจนจบ แต่จะไม่บุกชั้นถัดไป</div>`:`<button class="btn g" style="width:100%" onclick="TWAUTO(1)">🔁 ปีนอัตโนมัติ</button><div class="lg" style="margin:3px 0 0;font-size:11px;text-align:center">เปิดแล้ว เมื่อชนะจะบุกชั้นถัดไปเอง · หยุดอัตโนมัติถ้าทีมอ่อนเกินไป</div>`}}
  // แถบย่อจอต่อสู้: บอกว่ากำลังปีนอัตโนมัติ
- if(m&&!m.hidden&&b&&b.mode==='tower'&&auto&&!/อัตโนมัติ/.test(m.textContent))m.textContent=m.textContent.replace(/ ▴$/,' · 🔁 อัตโนมัติ ▴')}catch(e){}return r}}catch(e){}
+ if(m&&!m.hidden&&b&&b.mode==='tower'&&auto&&!/อัตโนมัติ/.test((window.I18N?.rawText?.(m)??m.textContent)))m.textContent=(window.I18N?.rawText?.(m)??m.textContent).replace(/ ▴$/,' · 🔁 อัตโนมัติ ▴')}catch(e){}return r}}catch(e){}
 })();
 </script><script>// 1.79.2 — บัญชีเจ้าของเกมไม่ถูกจัดอันดับ: ซ่อนแถว "(ท่าน)" บนเครื่องเจ้าของ · Raid เข้าได้ช่วยตีบอส แต่ไม่ขึ้นบอร์ดและไม่แย่งอันดับ/รางวัลอันดับ
 (function(){
@@ -29487,7 +29657,7 @@ try{CHANGES['1.81.5']=['🔒 ระบบเซฟใหม่ฝั่งเซ
    if(was&&G.OUTG&&OUTG._st&&OUTG._st.bad&&G.GUEST_ON&&GUEST_ON())return'off'}catch(e){}return'ok'}
  G.TGUARD=st;
  function fix(){try{if(typeof scr==='undefined'||scr!=='title')return;const m=document.getElementById('tmenu');if(!m)return;const s=st();
-   for(const b of m.querySelectorAll('.tbtn.p')){const isNew=/เริ่มเกมใหม่/.test(b.textContent),g=b.dataset.tg;
+   for(const b of m.querySelectorAll('.tbtn.p')){const isNew=/เริ่มเกมใหม่/.test((window.I18N?.rawText?.(b)??b.textContent)),g=b.dataset.tg;
     if(s==='load'&&g!=='load'){b.dataset.tg='load';b.onclick=null;b.removeAttribute('onclick');b.disabled=true;b.style.opacity='.6';b.innerHTML='<span>⏳</span><span>กำลังโหลดเซฟของไอดี…<br><small style="font-weight:400;opacity:.8">รอสักครู่ ปุ่มเล่นต่อจะขึ้นเอง</small></span><span class="ch"></span>'}
     else if(s==='off'&&isNew&&g!=='off'){b.dataset.tg='off';b.removeAttribute('onclick');b.onclick=()=>{try{G.OUTG_go?OUTG_go():location.reload()}catch(e){location.reload()}};b.innerHTML='<span>🔄</span><span>ลองเชื่อมต่อใหม่<br><small style="font-weight:400;opacity:.8">ยังโหลดเซฟของไอดีไม่ได้ · เซฟบนเซิร์ฟเวอร์ยังอยู่ครบ</small></span><span class="ch">›</span>'}}}catch(e){}}
  setInterval(()=>{if(typeof scr==='undefined'||scr==='title')fix()},300);try{let _fq=0;let _fmo=null;const _fk=()=>{if(typeof scr!=='undefined'&&scr==='game'){if(_fmo){_fmo.disconnect();_fmo=null}return}if(_fq)return;_fq=1;requestAnimationFrame(()=>{_fq=0;fix()})};_fmo=new MutationObserver(_fk);_fmo.observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(e){}
@@ -29685,7 +29855,7 @@ function draw(c, o){
 
 G.FCT={on:1, draw, classify};
 })(window);
-</script><script src="tower.js?v=29224"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
+</script><script src="tower.js?v=29226"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
 <!-- ===== PXC: เอนจินตัวละครพิกเซล (ปิดได้ด้วย ?pxc=0) ===== -->
 <script>
 /* =====================================================================
@@ -37481,7 +37651,7 @@ function layout(){try{
  else{G.UIXHW=200;G.UIXHH=150;if(openG)setG(openG)}
  // กล้องวงจรปิด/ฉากด้านข้าง ใช้ canvas ขนาดเดิม
  try{if(LV.on&&((G.CCTV&&CCTV.on)||(typeof view!=='undefined'&&view==='2d'))){const cv=document.getElementById('cv');lvOff(cv,typeof oc!=='undefined'?oc:null)}}catch(e){}
- const nm=home&&document.querySelector('#camb .nm');if(nm)nm.classList.toggle('uxhint',/แตะตัวละคร/.test(nm.textContent||''));
+ const nm=home&&document.querySelector('#camb .nm');if(nm)nm.classList.toggle('uxhint',/แตะตัวละคร/.test((window.I18N?.rawText?.(nm)??nm.textContent)||''));
  if(on){mkG();watch()}
 }catch(e){console.warn('uix',e)}}
 
@@ -37489,7 +37659,7 @@ function layout(){try{
 // เดิมเห็น "เริ่มเกมใหม่" จนกว่าจะโหลดเสร็จ (ดูเหมือนค้าง/เซฟหาย) → ถ้าเครื่องนี้เคยมีเซฟของไอดีล่าสุด แสดงปุ่ม "กำลังโหลดเซฟ…" แทน
 {const _st=G.showTitle;if(typeof _st==='function'){G.showTitle=function(){const r=_st.apply(this,arguments);try{boot()}catch(e){}return r}}
  function cached(){try{const u=localStorage.getItem('pmu_last_uid');if(!u)return false;const o=JSON.parse(localStorage.getItem('pmu_s_'+u)||'null');return!!(o&&o.h&&!o.over)}catch(e){return false}}
- function boot(){if(!G.ACC||ACC.ready||!cached())return;const m=document.getElementById('tmenu');if(!m)return;const b=[...m.querySelectorAll('button.tbtn.p')].find(x=>/เริ่มเกมใหม่/.test(x.textContent));if(!b||b.dataset.uxw)return;
+ function boot(){if(!G.ACC||ACC.ready||!cached())return;const m=document.getElementById('tmenu');if(!m)return;const b=[...m.querySelectorAll('button.tbtn.p')].find(x=>/เริ่มเกมใหม่/.test((window.I18N?.rawText?.(x)??x.textContent)));if(!b||b.dataset.uxw)return;
   b.dataset.uxw=1;b.disabled=true;b.style.opacity='.85';b.innerHTML='<span class="uxsp"></span><span>กำลังโหลดเซฟของไอดีนี้…</span><span class="ch"></span>';
   const st=document.getElementById('uxspc')||Object.assign(document.createElement('style'),{id:'uxspc',textContent:'.uxsp{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,220,160,.35);border-top-color:#ffd88a;border-radius:50%;animation:uxspin .8s linear infinite}@keyframes uxspin{to{transform:rotate(360deg)}}'});document.head.appendChild(st)}
  const iv=setInterval(()=>{try{if(G.ACC&&ACC.ready){clearInterval(iv);return}if(typeof scr!=='undefined'&&scr==='title')boot()}catch(e){}},250)}
@@ -40278,9 +40448,9 @@ G.GACHAFX={on:()=>!!GX.cur,skip:skipAll,close:()=>finish(null),_GX:GX,
  H.hit=(b,v,d)=>{if(!v||!(d>0))return d;if(b.hprt&&b.hprt.r>0)d*=1-b.hprt.v;if(v.hshd>0){const a=Math.min(v.hshd,d);v.hshd-=a;d-=a;if(a>0)try{fxA(b,{k:'num',x:v.x,y:v.y-30,s:'🛡️'+fmtN(a),col:'#bfe8ff',life:.8})}catch(e){}}
   if(v.hwd>0&&d>=v.hp){d=Math.max(0,v.hp-1);v.hwd=0;say(b,v,'🕊️ รอดตาย!','#fff6c8')}return d};
  // สารานุกรมสกิล: แก้คำอธิบายของสกิลฮีลเลอร์ให้ตรงกลไกจริง
- const _dx=G.SKDEX;if(_dx)G.SKDEX=function(pk){const r=_dx.apply(this,arguments);try{const el=document.getElementById('sheet');if(el&&el.textContent.includes('มือแสงรักษา')){const NM={};for(const ck of H.SKC)NM[SKC[ck].n]=ck;
-   el.querySelectorAll('b').forEach(b=>{const ck=NM[b.textContent];if(!ck)return;const C=SKC[ck];const sm=b.nextElementSibling;if(sm&&sm.tagName==='SMALL')sm.textContent=C.role==='cls'?'💚 ซัพพอร์ต':'⚔️ โจมตี';const d=b.parentElement&&b.parentElement.querySelector('div.lg');if(d)d.textContent=sDesc({ck,g:C.g})});
-   el.querySelectorAll('p.lg').forEach(p=>{if(p.textContent.includes('ทุกเกรดมี'))p.innerHTML='สาย <b>ฮีลเลอร์</b> (นักบวชที่ถนัดคทาศักดิ์สิทธิ์) · ทุกเกรดมี 4 สกิล เน้นฮีลและบัฟ · สกิลทำงานเมื่อถนัดคทาและถือคทาอยู่'})}}catch(e){}return r};
+ const _dx=G.SKDEX;if(_dx)G.SKDEX=function(pk){const r=_dx.apply(this,arguments);try{const el=document.getElementById('sheet');if(el&&(window.I18N?.rawText?.(el)??el.textContent).includes('มือแสงรักษา')){const NM={};for(const ck of H.SKC)NM[SKC[ck].n]=ck;
+   el.querySelectorAll('b').forEach(b=>{const ck=NM[(window.I18N?.rawText?.(b)??b.textContent)];if(!ck)return;const C=SKC[ck];const sm=b.nextElementSibling;if(sm&&sm.tagName==='SMALL')sm.textContent=C.role==='cls'?'💚 ซัพพอร์ต':'⚔️ โจมตี';const d=b.parentElement&&b.parentElement.querySelector('div.lg');if(d)d.textContent=sDesc({ck,g:C.g})});
+   el.querySelectorAll('p.lg').forEach(p=>{if((window.I18N?.rawText?.(p)??p.textContent).includes('ทุกเกรดมี'))p.innerHTML='สาย <b>ฮีลเลอร์</b> (นักบวชที่ถนัดคทาศักดิ์สิทธิ์) · ทุกเกรดมี 4 สกิล เน้นฮีลและบัฟ · สกิลทำงานเมื่อถนัดคทาและถือคทาอยู่'})}}catch(e){}return r};
  // AI เลือกสกิล: ชุบชีวิตเมื่อมีคนหมดสติ · โล่/กันตายเมื่อมีคนเลือดต่ำ (ส่วนอื่นใช้ตัวเลือกเดิมตามชนิด heal/buff/guard)
  const _pk=G.SKPICK;if(_pk)G.SKPICK=function(b,u,rdy){try{const R0=(rdy||[]).filter(s=>s&&s.ck&&SKC[s.ck]&&SKC[s.ck].hl&&(!G.SKOK||SKOK(u.h,s)));if(R0.length){
    const ko=(b.hs||[]).some(x=>x.ko&&!x.hrvd),lw=alive(b).some(x=>x.hp<x.mx*.35);const f=ct=>R0.find(s=>SKC[s.ck].ct===ct);
@@ -41826,7 +41996,7 @@ const UU=U.U,vis=UU.vis,NAV=UU.NAV;
 const SB=k=>window.SS59?.guide?SS59.guide(k,vis):[...document.querySelectorAll('#sbn .hbc,#sbn .sbc')].find(b=>vis(b)&&b.dataset.k===k)||null;
 const tr=(f,d)=>{try{return f()}catch(e){return d}};
 const Q=s=>{try{return [...document.querySelectorAll(s)].find(vis)||null}catch(e){return null}}
-const BT=(re,root)=>[...document.querySelectorAll((root||'body')+' button,'+(root||'body')+' .btn')].find(b=>vis(b)&&re.test((b.textContent||'').trim()))||null;
+const BT=(re,root)=>[...document.querySelectorAll((root||'body')+' button,'+(root||'body')+' .btn')].find(b=>vis(b)&&re.test(((window.I18N?.rawText?.(b)??b.textContent)||'').trim()))||null;
 const st=()=>tr(()=>{const o=S.t3||(S.t3={g:{},d:{}});o.g=o.g||{};o.d=o.d||{};return o},{g:{},d:{}});
 const sv=()=>tr(()=>save());
 const actH=()=>tr(()=>act(),[]).filter(h=>h&&!h.dead);
@@ -42037,7 +42207,7 @@ const MS0={};const snapM=ks=>{for(const k of ks)MS0[k]=tr(()=>S.mats[k]|0,0)};co
 const MG=o=>window.SS59?.groupOf?.(o)||(['train2','sac'].includes(o)||(G.MENU30_G&&MENU30_G(o)==='hero')?'hero':'bag');
 const MGN=o=>{const g=MG(o);return g==='home'?'ล็อบบี้':g==='hero'?'ฮีโร่':g==='war'?'ผจญภัย':'คลัง'};
 const opn=(k,o)=>[...(MG(o)==='home'?town():[A(`แตะ ${MGN(o)}`,'',()=>NAV(MG(o)),()=>!!SB(o),{pre:close})]),
- A(`เปิด ${BN(k)}`,'',()=>SB(o),()=>{if(OV[k])return !!Q(OV[k]);if(k==='train')return !!Q('#sheet [onclick="TRgo()"]')||!!Q('#sheet #trh')||tr(()=>!$('sheet').hidden&&/โรงฝึก/.test($('sheet').textContent||''),false);if(k==='altar')return pageReady('sac');if(k==='store')return !!Q('#sheet [onclick*="TWM.rMake"]')||tr(()=>!$('sheet').hidden&&/เสบียงเดินทาง/.test($('sheet').innerText||''),false);return tr(()=>!$('sheet').hidden,false)})];
+ A(`เปิด ${BN(k)}`,'',()=>SB(o),()=>{if(OV[k])return !!Q(OV[k]);if(k==='train')return !!Q('#sheet [onclick="TRgo()"]')||!!Q('#sheet #trh')||tr(()=>!$('sheet').hidden&&/โรงฝึก/.test((window.I18N?.rawText?.($('sheet'))??$('sheet').textContent)||''),false);if(k==='altar')return pageReady('sac');if(k==='store')return !!Q('#sheet [onclick*="TWM.rMake"]')||tr(()=>!$('sheet').hidden&&/เสบียงเดินทาง/.test((window.I18N?.get?.()!=='th'&&window.I18N?.rawText?.($('sheet'),true))||$('sheet').innerText||''),false);return tr(()=>!$('sheet').hidden,false)})];
 const wk=k=>tr(()=>actH().some(h=>h.job===k),false)?[]:[A('แตะ ฮีโร่','',()=>NAV('hero'),()=>pageReady('heroes')||!!SB('h_act'),{pre:close}),
  A('เปิด ฮีโร่ประจำการ','',()=>SB('h_act')||TAB_ACT(),()=>pageReady('heroes','act')),
  A(`ให้ฮีโร่ทำ ${BN(k)}`,`เลือก <b>${BN(k)}</b> ในช่องงานด้านล่างการ์ด · ต้องมีคนทำงาน อาคารถึงจะผลิตได้`,()=>{const L=[...document.querySelectorAll('#pn select[onchange^="setJob("]')].filter(vis);return L.find(e=>{const id=+((e.getAttribute('onchange')||'').match(/setJob\((\d+)/)||[])[1];const h=tr(()=>S.h.find(x=>x.id===id),null);return h&&h.job!=='restaurant'})||L[0]||null},()=>actH().some(h=>h.job===k),{pre:prepActView})];
@@ -42185,7 +42355,7 @@ const pract=()=>{
  for(const k of BK)if(tr(()=>UNLOK(k)&&!S.b[k],false))p.push(['b_'+k,'สร้าง'+BN(k)]);
  return p;
 };
-T3.filter=q=>{const v=String(q||'').trim().toLowerCase();let n=0;for(const sec of document.querySelectorAll('#t3list .tg-group')){let c=0;for(const b of sec.querySelectorAll('.tg-row')){const ok=!v||(b.dataset.q||'').includes(v);b.hidden=!ok;if(ok){c++;n++}}sec.hidden=!c;if(v)sec.open=!!c;else sec.open=sec.dataset.default==='1'}const e=$('tg-empty');if(e)e.hidden=!!n};
+T3.filter=q=>{const v=String(q||'').trim().toLowerCase();let n=0;for(const sec of document.querySelectorAll('#t3list .tg-group')){let c=0;for(const b of sec.querySelectorAll('.tg-row')){const ok=!v||(b.dataset.q||'').includes(v)||(window.I18N?.get?.()==='en'&&b.textContent.toLowerCase().includes(v));b.hidden=!ok;if(ok){c++;n++}}sec.hidden=!c;if(v)sec.open=!!c;else sec.open=sec.dataset.default==='1'}const e=$('tg-empty');if(e)e.hidden=!!n};
 let welcomeOwner=null;T3.welcome=function(){if(!S||S.tut||scr!=='game')return;welcomeOwner=S;if(tutBusy()||U.on||tr(()=>!$('sheet').hidden,false))return;openSheet('<section class="tg-centre tg-welcome"><div class="tg-kicker">บทสอนผู้เล่นใหม่</div><h2>เริ่มชีวิตในล็อบบี้</h2><p>คุณเป็นมาสเตอร์ หน้าที่คือจัดการฮีโร่และทรัพยากร ฮีโร่ต่อสู้และตัดสินใจเองตามนิสัย</p><div class="tg-intro"><b>สิ่งสำคัญที่สุด</b><span>ดูอาหาร น้ำ และความภักดี</span><span>จัดคนงาน อัญเชิญ และสวมอุปกรณ์</span><span>เตรียมทีมก่อนลงหอคอย ฮีโร่อาจตายถาวร</span></div><button class="btn tg-primary" onclick="TUT3.begin()">เริ่มฝึกบนหน้าจอจริง</button><button class="btn g tg-primary" onclick="TUT3.readFirst()">อ่านคู่มือก่อน</button><button class="btn g tg-primary" onclick="TUT3.dismissWelcome()">ข้ามไปเล่นเลย</button><p class="tg-muted">กลับมาอ่านหรือฝึกซ้ำได้ที่ ระบบ › บทสอน โดยไม่ต้องเล่นบทเดิมซ้ำทั้งหมด</p></section>')};
 T3.begin=()=>{welcomeOwner=null;S.tut=1;sv();closeSheet();T3.play('start',1)};
 T3.readFirst=()=>{welcomeOwner=null;S.tut=1;sv();T3.center()};
@@ -43088,13 +43258,13 @@ function summary(){const ph=rdPhase(),m=me(),c=RD.cur,s=RD.sim,got=c&&tr(()=>(S.
  else if(ph==='done'){let rk='';if(m&&s&&s.H){const i=RD.parts.indexOf(m),o=s.H.map((x,k)=>[x.d||0,k]).sort((x,y)=>y[0]-x[0]),r=o.findIndex(x=>x[1]===i)+1;if(r>0)rk=`อันดับ <b>#${r}</b> · ดาเมจ <b>${tr(()=>fmtN(Math.round(s.H[i].d||0)),'')}</b>`}
   h=`<b>${s&&s.win?'🏆 ปราบบอสสำเร็จ':'⌛ จบการต่อสู้'}</b><small>${m?rk||'ร่วมต่อสู้แล้ว':'ท่านไม่ได้ร่วม Raid นี้'}</small>`;if(m&&!got&&document.querySelector('#rdjoin [onclick^="rdClaim"]')){a='🎁 รับรางวัล';gold=1}}
  if(lost){h='<b>🏳️ สละรางวัลรอบนี้แล้ว</b><small>รับชมการต่อสู้ได้ตามปกติ</small>';a=''}else if(m&&(ph==='prep'||ph==='fight'))a='🏳️ ถอนตัว';
- const e=$$('rdSum');if(e&&e.innerHTML!==h)e.innerHTML=h;const b=$$('rdAct');if(b){b.hidden=!a;if(b.textContent!==a)b.textContent=a;b.classList.toggle('gold',!!gold)}
+ const e=$$('rdSum');if(window.I18N?.writeHTML)I18N.writeHTML(e,h);else if(e&&e.innerHTML!==h)e.innerHTML=h;const b=$$('rdAct');if(b){b.hidden=!a;if((window.I18N?.rawText?.(b)??b.textContent)!==a)b.textContent=a;b.classList.toggle('gold',!!gold)}
  // เปิด/ปิดลิ้นชักอัตโนมัติเมื่อเปลี่ยนช่วง (ผู้เล่นกดเองแล้วคงไว้จนกว่าเปลี่ยนช่วง)
  const k=(c&&c.rid)+'|'+ph+'|'+!!m;if(k!==F.exK.split('#')[0]){F.exK=k;F.ex=ph==='join'&&!m;if(ph==='done'&&m&&!got)F.ex=false;F.tab='f';tabs();lay()}}
 function hud(){const H=RDMAP.hud;if(!H)return;const n=$$('rdBn');if(!n)return;
- const nm=H.known?`${H.elite?'<span class="el">⭐ อีลิท</span> · ':''}${ES(H.ic||'')} ${ES(H.n)} · ${ES(H.t)} <small style="color:#c9beb2">Lv.${H.lv}</small>`:'❓ บอสไม่ทราบชนิด';if(n.innerHTML!==nm)n.innerHTML=nm;
- const tm=$$('rdTm');if(tm&&tm.textContent!==H.tm)tm.textContent=H.tm;
- const p2=$$('rdPh2'),p1=$$('rdph');if(p2&&p1&&p2.textContent!==p1.textContent)p2.textContent=p1.textContent;
+ const nm=H.known?`${H.elite?'<span class="el">⭐ อีลิท</span> · ':''}${ES(H.ic||'')} ${ES(H.n)} · ${ES(H.t)} <small style="color:#c9beb2">Lv.${H.lv}</small>`:'❓ บอสไม่ทราบชนิด';if(window.I18N?.writeHTML)I18N.writeHTML(n,nm);else if(n.innerHTML!==nm)n.innerHTML=nm;
+ const tm=$$('rdTm');if(tm&&(window.I18N?.rawText?.(tm)??tm.textContent)!==H.tm)tm.textContent=H.tm;
+ const p2=$$('rdPh2'),p1=$$('rdph');if(p2&&p1&&(window.I18N?.rawText?.(p2)??p2.textContent)!==(window.I18N?.rawText?.(p1)??p1.textContent))p2.textContent=(window.I18N?.rawText?.(p1)??p1.textContent);
  const hp=$$('rdHp'),r=H.known?H.r:1,now=performance.now();hp.classList.toggle('unk',!H.known);hp.classList.toggle('low',H.known&&r<.3);
  $$('rdHpI').style.width=(r*100).toFixed(2)+'%';
  if(F.hp<0||r>F.hp+.001){F.chip=r}else if(r<F.hp-.0005){F.chipT=now+450;const hd=$$('rdHud');if(hd&&r<F.hp-.004){hd.classList.remove('hit');void hd.offsetWidth;hd.classList.add('hit')}}
@@ -46178,7 +46348,7 @@ const NM=AF.nem={chance:.25,
   const sr=d.querySelector('.srcard'),au=d.querySelector('.a22card'),ru=d.querySelector('.r22card');
   if(sr){const L=[...sr.parentNode.children].filter(e=>e.dataset.h8==='2'&&e!==sr&&e!==au);const last=L[L.length-1];if(last)last.after(sr)}
   if(au&&sr)sr.after(au);
-  if(ru){const use=[...ru.parentNode.children].find(e=>/(^|\s)sec(\s|$)/.test(e.className)&&/ใช้ของ/.test(e.textContent));if(use)use.before(ru)}
+  if(ru){const use=[...ru.parentNode.children].find(e=>/(^|\s)sec(\s|$)/.test(e.className)&&/ใช้ของ/.test((window.I18N?.rawText?.(e)??e.textContent)));if(use)use.before(ru)}
   const i=[...bar.children].findIndex(b=>b.classList.contains('on')),T=i<0?0:i;d.querySelectorAll('[data-h8]').forEach(e=>e.classList.toggle('h8x',+e.dataset.h8!==T))}catch(e){console.warn('col22 h8fix',e)}return r}}
 })();
 
@@ -50567,7 +50737,7 @@ if(G.PEN&&typeof G.PEN.hero==='function'){
 }
 })();
 </script>
-<script src="i18n.js?v=29216"></script>
+<script src="i18n.js?v=29226"></script>
 <!-- MH_GLOBAL_THEME_START -->
 <script>
 /* ========== Manhwa System Global UI Theme (อิงกรอบแจ้งเตือนหอคอย) ==========
@@ -52317,7 +52487,7 @@ html body.ui2 :is(.mi,.sr,#sbn .sbc,.foh,.msrch,.tabs button):not(.on){
 })(window);
 
 </script>
-<script src="gacha_ui.js?v=29211"></script>
+<script src="gacha_ui.js?v=29226"></script>
 <script>
 /* v2.58.4 DGMUS Field-Battle Scene Router Fix (Arena · Warp · Siege · Tower 1-20 · Boss) */
 (function(){
@@ -56421,7 +56591,7 @@ function filteredLots(){
       const sn=String(l.sn||'').toLowerCase();
       const bk=l.k==='book'&&G._bookWInfo?G._bookWInfo(l):null;
       const wn=bk?String((bk.label||'')+' '+(bk.role||'')).toLowerCase():'';
-      if(!nm.includes(q)&&!sn.includes(q)&&!wn.includes(q))return false;
+      if(!nm.includes(q)&&!sn.includes(q)&&!wn.includes(q)&&!(window.I18N?.get?.()==='en'&&I18N.t(String(lotName(l)||'')).toLowerCase().includes(q)))return false;
     }
     return true;
   });
@@ -56453,7 +56623,7 @@ function renderBrowseList(){
       <div class="mkt-info">
         <div class="mkt-nm">${e$(lotName(l))}${l.it&&l.it.up?' +'+l.it.up:''}</div>
         ${meta?`<div class="mkt-sub">${meta}</div>`:''}
-        <div class="mkt-sub">ผู้ขาย: ${e$(l.sn||'?')}${mine?' <b style="color:#ffd875">(ของท่าน)</b>':''}</div>
+        <div class="mkt-sub">ผู้ขาย: <span data-no-i18n>${e$(l.sn||'?')}</span>${mine?' <b style="color:#ffd875">(ของท่าน)</b>':''}</div>
       </div>
       <button class="btn mkt-buy ${can?'':'g'}" ${can?'':'disabled'} onclick="mktBuy('${e$(l.id)}')">${tr(()=>fmtN(l.p),l.p)}${mkCur(l)}</button>
     </div>`;
@@ -56805,7 +56975,7 @@ G.IOS_MEM_GUARD={isIOS,syncDgState,resetLobbySprites,trim:()=>{
 }};
 })(window);
 </script>
-<script src="tweq.js?v=29201"></script><script>try{if(window.COL_RESET)window.COL_RESET()}catch(e){}</script>
+<script src="tweq.js?v=29226"></script><script>try{if(window.COL_RESET)window.COL_RESET()}catch(e){}</script>
 
 <script>// 2.90.16 — Hardware / IP Ban Fingerprint & Auto-Sync (accounts/{uid})
 (function(){
@@ -59062,7 +59232,7 @@ html body #sheet .ht-row{
       ];
       box.innerHTML=`<div class="dm67-eqst-top"><span>⚔️ พลังรวมปัจจุบัน <b>${_fmtStat(cur.tp)}</b>${_deltaTag(dl.tp)}</span><span class="lg" style="font-size:10.5px">อัปเดตสดเมื่อเปลี่ยนของ</span></div>`
         +`<div class="dm67-eqst-grid">${cells.map(([lb,val,d,col])=>`<div class="dm67-eqst-cell"><small>${lb}</small><b style="color:${col}">${_fmtStat(val)}</b>${_deltaTag(d)}</div>`).join('')}</div>`;
-      const eqSec=[...card.children].find(el=>el.classList&&el.classList.contains('sec')&&/อุปกรณ์/.test(el.textContent||''));
+      const eqSec=[...card.children].find(el=>el.classList&&el.classList.contains('sec')&&/อุปกรณ์/.test((window.I18N?.rawText?.(el)??el.textContent)||''));
       if(eqSec)eqSec.after(box);
       else{
         const firstEq=card.querySelector(':scope>.dm67-eqrow');
@@ -59081,9 +59251,9 @@ html body #sheet .ht-row{
     const barIdx=bar?kids.indexOf(bar):-1;
     if(barIdx>=0){
       const afterBar=kids.slice(barIdx+1);
-      const bio=afterBar.find(el=>el.classList&&el.classList.contains('lg')&&/กำเนิด/.test(el.textContent||''));
+      const bio=afterBar.find(el=>el.classList&&el.classList.contains('lg')&&/กำเนิด/.test((window.I18N?.rawText?.(el)??el.textContent)||''));
       if(bio)bio.classList.add('dm67-bio');
-      const pwRow=afterBar.find(el=>el.classList&&el.classList.contains('row')&&/พลังต่อสู้/.test(el.textContent||''));
+      const pwRow=afterBar.find(el=>el.classList&&el.classList.contains('row')&&/พลังต่อสู้/.test((window.I18N?.rawText?.(el)??el.textContent)||''));
       if(pwRow)pwRow.classList.add('dm67-pwbar');
     }
 
@@ -59102,7 +59272,7 @@ html body #sheet .ht-row{
         nx.classList.add('dm67-eqdesc');
       }
     });
-    const useSec=[...card.children].find(el=>el.classList&&el.classList.contains('sec')&&/ใช้ของ/.test(el.textContent||''));
+    const useSec=[...card.children].find(el=>el.classList&&el.classList.contains('sec')&&/ใช้ของ/.test((window.I18N?.rawText?.(el)??el.textContent)||''));
     if(useSec&&useSec.nextElementSibling&&useSec.nextElementSibling.querySelector('button[onclick^="usePot("]')){
       useSec.nextElementSibling.classList.add('dm67-potgrid');
     }
@@ -59113,7 +59283,7 @@ html body #sheet .ht-row{
     //    - 🏅 โบนัสเซ็ตอุปกรณ์หอคอย (.tweq-set-box) → ต้องอยู่แท็บ 1 (อุปกรณ์) เสมอ ไม่ล้นทุกแท็บ
     const secs=[...card.children].filter(el=>el.classList&&el.classList.contains('sec'));
     for(const sc of secs){
-      const tx=sc.textContent||'';
+      const tx=(window.I18N?.rawText?.(sc)??sc.textContent)||'';
       if(/สายสัมพันธ์/.test(tx)){
         sc.dataset.h8='3';
         let n=sc.nextElementSibling;
@@ -59801,7 +59971,7 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
       try{
         const lob=document.querySelector('#sheet .lob');
         const on=document.querySelector('#sheet .lotab button.on');
-        if(lob&&on&&/สัตว์เลี้ยง/.test(on.textContent||''))lob.innerHTML=petBodyHTML();
+        if(lob&&on&&/สัตว์เลี้ยง/.test((window.I18N?.rawText?.(on)??on.textContent)||''))lob.innerHTML=petBodyHTML();
       }catch(e){}
       return r;
     };
@@ -60555,7 +60725,7 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
       existingList.innerHTML=guildListHTML();
       const rpHost=document.getElementById('ch69-grp');
       if(rpHost){
-        rpHost.innerHTML=ST.gReply?`<div class="ch69-rpbar"><span class="t"><b style="color:#d8b8ff">↩ ตอบกลับ ${escH(ST.gReply.n)}:</b> ${escH(ST.gReply.x)}</span><button type="button" class="x" onclick="CH69.gReplyCancel()">✕</button></div>`:'';
+        rpHost.innerHTML=ST.gReply?`<div class="ch69-rpbar"><span class="t"><b style="color:#d8b8ff">↩ ตอบกลับ <span data-no-i18n>${escH(ST.gReply.n)}</span>:</b> <span data-no-i18n>${escH(ST.gReply.x)}</span></span><button type="button" class="x" onclick="CH69.gReplyCancel()">✕</button></div>`:'';
       }
       applyScroll('ch69-glist',sc,false);
       return;
@@ -60563,7 +60733,7 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
 
     const inpSnap=captureInput('ch69-gi');
     const d=g.d,cnt=Object.keys(d.members||{}).length;
-    const rpBar=ST.gReply?`<div class="ch69-rpbar"><span class="t"><b style="color:#d8b8ff">↩ ตอบกลับ ${escH(ST.gReply.n)}:</b> ${escH(ST.gReply.x)}</span><button type="button" class="x" onclick="CH69.gReplyCancel()">✕</button></div>`:'';
+    const rpBar=ST.gReply?`<div class="ch69-rpbar"><span class="t"><b style="color:#d8b8ff">↩ ตอบกลับ <span data-no-i18n>${escH(ST.gReply.n)}</span>:</b> <span data-no-i18n>${escH(ST.gReply.x)}</span></span><button type="button" class="x" onclick="CH69.gReplyCancel()">✕</button></div>`:'';
     const meErr=muteErr();
     vbox.innerHTML=`
       <div class="ch69-bar">
@@ -60673,10 +60843,10 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
         ${av}
         <div class="ch69-rm">
           <div class="ch69-rn">
-            <b>${escH(r.name)}${r.req?' <span class="ch69-pill warn">คำขอ</span>':''}</b>
+            <b><span data-no-i18n>${escH(r.name)}</span>${r.req?' <span class="ch69-pill warn">คำขอ</span>':''}</b>
             <span class="ch69-tm">${fmtT(r.last.t)}</span>
           </div>
-          <div class="ch69-rp">${r.last.mine?'คุณ: ':''}${escH(r.last.x)}</div>
+          <div class="ch69-rp">${r.last.mine?'คุณ: ':''}<span data-no-i18n>${escH(r.last.x)}</span></div>
         </div>
         ${r.unr?`<span class="ch69-bdg" style="min-width:18px;height:18px;line-height:18px;border-radius:99px;background:#d6384b;color:#fff;font-size:10px;font-weight:800;text-align:center;padding:0 5px">${r.unr}</span>`:''}
       </div>`;
@@ -60697,7 +60867,7 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
     const sr=ST.dmSearchRes;
     const srHtml=sr?(sr.err?`<p class="lg" style="color:#ff9aa8;margin:4px 0 0">${escH(sr.err)}</p>`:`<div class="ch69-row" style="margin-top:6px" onclick="CH69.openThread('${escAttrJs(sr.uid)}')">
       ${G.AV?G.AV.img(sr.av,30):''}
-      <div class="ch69-rm"><div class="ch69-rn"><b>${escH(sr.name)}</b><span class="ch69-pill ok">แตะเพื่อทัก</span></div><div class="ch69-rp">${escH(sr.hint||'พร้อมเริ่มแชทส่วนตัว')}</div></div>
+      <div class="ch69-rm"><div class="ch69-rn"><b data-no-i18n>${escH(sr.name)}</b><span class="ch69-pill ok">แตะเพื่อทัก</span></div><div class="ch69-rp">${escH(sr.hint||'พร้อมเริ่มแชทส่วนตัว')}</div></div>
     </div>`):'';
 
     vbox.innerHTML=`
@@ -60813,7 +60983,7 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
     }else if(bCfg.req&&!approvedByTarget){
       if(outM.length>=1){
         canSend=false;
-        gateHtml=`<div class="ch69-gate" style="border-color:#c89852">⏳ ส่งคำขอแชทไปแล้ว รอ <b>${escH(displayName)}</b> กดรับคุยก่อนจึงจะส่งข้อความเพิ่มได้ <button type="button" class="btn g s" style="margin-left:6px" onclick="CH69.refreshPeer('${escAttrJs(uid)}')">🔄 ตรวจสถานะ</button></div>`;
+        gateHtml=`<div class="ch69-gate" style="border-color:#c89852">⏳ ส่งคำขอแชทไปแล้ว รอ <b data-no-i18n>${escH(displayName)}</b> กดรับคุยก่อนจึงจะส่งข้อความเพิ่มได้ <button type="button" class="btn g s" style="margin-left:6px" onclick="CH69.refreshPeer('${escAttrJs(uid)}')">🔄 ตรวจสถานะ</button></div>`;
       }else{
         gateHtml=`<div class="ch69-gate" style="border-color:#c89852;background:rgba(70,48,22,.4)">📩 ผู้เล่นนี้เปิดระบบคำขอแชท — ส่งข้อความทักทายได้ 1 ข้อความเพื่อรออีกฝ่ายตอบรับ</div>`;
       }
@@ -60848,7 +61018,7 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
       existingList.innerHTML=listHtml;
       const rpHost=document.getElementById('ch69-drp');
       if(rpHost){
-        rpHost.innerHTML=ST.dmReply?`<div class="ch69-rpbar"><span class="t"><b style="color:#d8b8ff">↩ ตอบกลับ ${escH(ST.dmReply.n)}:</b> ${escH(ST.dmReply.x)}</span><button type="button" class="x" onclick="CH69.dmReplyCancel()">✕</button></div>`:'';
+        rpHost.innerHTML=ST.dmReply?`<div class="ch69-rpbar"><span class="t"><b style="color:#d8b8ff">↩ ตอบกลับ <span data-no-i18n>${escH(ST.dmReply.n)}</span>:</b> <span data-no-i18n>${escH(ST.dmReply.x)}</span></span><button type="button" class="x" onclick="CH69.dmReplyCancel()">✕</button></div>`:'';
       }
       applyScroll('ch69-dmlist',sc,false);
       return;
@@ -60857,21 +61027,21 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
     const diSnap=captureInput('ch69-di');
     const pwSnap=captureInput('ch69-pwin');
     const reqBar=pendReq?`<div class="ch69-gate" style="margin:0 0 7px;border-color:#e08aa8">
-      <div style="margin-bottom:6px">📩 <b>${escH(displayName)}</b> ส่งคำขอแชทส่วนตัวถึงท่าน</div>
+      <div style="margin-bottom:6px">📩 <b data-no-i18n>${escH(displayName)}</b> ส่งคำขอแชทส่วนตัวถึงท่าน</div>
       <div class="row" style="gap:6px;justify-content:flex-start">
         <button type="button" class="btn s" onclick="CH69.acceptReq('${escAttrJs(uid)}')">✓ รับคุย</button>
         <button type="button" class="btn g s" onclick="CH69.rejectReq('${escAttrJs(uid)}')">✕ ปฏิเสธ</button>
         <button type="button" class="btn r s" onclick="CH69.blockPeer('${escAttrJs(uid)}')">🚫 บล็อก</button>
       </div>
     </div>`:'';
-    const rpBar=ST.dmReply?`<div class="ch69-rpbar"><span class="t"><b style="color:#d8b8ff">↩ ตอบกลับ ${escH(ST.dmReply.n)}:</b> ${escH(ST.dmReply.x)}</span><button type="button" class="x" onclick="CH69.dmReplyCancel()">✕</button></div>`:'';
+    const rpBar=ST.dmReply?`<div class="ch69-rpbar"><span class="t"><b style="color:#d8b8ff">↩ ตอบกลับ <span data-no-i18n>${escH(ST.dmReply.n)}</span>:</b> <span data-no-i18n>${escH(ST.dmReply.x)}</span></span><button type="button" class="x" onclick="CH69.dmReplyCancel()">✕</button></div>`:'';
 
     vbox.innerHTML=`
       <div class="ch69-bar">
         <span style="display:inline-flex;align-items:center;gap:6px;min-width:0">
           <button type="button" class="btn g s" style="padding:3px 7px" onclick="CH69.backList()">←</button>
           ${G.AV?G.AV.img(displayAv,24):''}
-          <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(displayName)}</b>
+          <b data-no-i18n style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(displayName)}</b>
           ${inSameGuild(uid)?'<span class="ch69-pill ok">กิลด์เดียวกัน</span>':''}
         </span>
         <span style="display:inline-flex;gap:4px">
@@ -61161,7 +61331,7 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
 <script src="mwave.js?v=29216"></script>
 <script src="gw_combat_core.js?v=29216"></script>
 <script src="gw-choir/renderer.js?v=29216"></script>
-<script src="gwar.js?v=29216"></script>
+<script src="gwar.js?v=29226"></script>
 <style id="grimoire72-css">
 /* =====================================================================
  *  GRIMOIRE72 · ยูนิฟายธีมทั้งเกม (Obsidian Enamel · Aged Brass · Garnet)
@@ -61945,7 +62115,7 @@ html body.ss59.ui2 #sheet #mix94 .faders94 label:first-child{border-top:0}
 
 </style>
 <link rel="stylesheet" href="ux-29211/ui-redesign.css?v=29216flip">
-<script src="ux-29211/ui-redesign.js?v=29212"></script>
+<script src="ux-29211/ui-redesign.js?v=29226"></script>
 <script>
 (function(G){
  const get=id=>document.getElementById(id);
@@ -62453,8 +62623,8 @@ html body.ss59.ui2 #dm.hdv .hd-sheet .hv-dmhead,html body #dm.hdv .hd-sheet .hv-
   c.querySelector('.hv-dmact button:last-child')?.setAttribute('aria-label','ปิดข้อมูลฮีโร่');
   const nodes=[...c.children];let section='';
   for(const el of nodes){
-   if(el.matches('.sec'))section=el.textContent.trim();
-   if(el.matches('.row')&&el.textContent.includes('พลังต่อสู้')){
+   if(el.matches('.sec'))section=(window.I18N?.rawText?.(el)??el.textContent).trim();
+   if(el.matches('.row')&&(window.I18N?.rawText?.(el)??el.textContent).includes('พลังต่อสู้')){
     el.classList.add('hd-power');el.children[0]?.classList.add('hd-value');
     el.children[1]?.classList.add('hd-actions')
    }
@@ -62465,7 +62635,7 @@ html body.ss59.ui2 #dm.hdv .hd-sheet .hv-dmhead,html body #dm.hdv .hd-sheet .hv-
    if(el.querySelector('button[onclick*="togSk("]')){
     el.classList.add('hd-skill');fold(el.querySelector(':scope > .lg'),'รายละเอียดสกิล')
    }
-   if(el.matches('.lg')&&/^(งาน|สไตล์|การแต่งกาย)\s*:/.test(el.textContent.trim()))el.classList.add('hd-fact');
+   if(el.matches('.lg')&&/^(งาน|สไตล์|การแต่งกาย)\s*:/.test((window.I18N?.rawText?.(el)??el.textContent).trim()))el.classList.add('hd-fact');
    if(el.matches('p.lg')&&section==='สถานะ')fold(el,'ผลของสถานะ');
    if(el.querySelector('button[onclick*="usePot("]'))el.classList.add('hd-potions')
   }

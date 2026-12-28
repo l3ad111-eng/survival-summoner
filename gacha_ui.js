@@ -64,7 +64,7 @@
       // Extract all summon & ticket buttons cleanly into unified 2-col RPG dock
       const pullBtns = Array.from(firstCard.querySelectorAll('button'));
       pullBtns.forEach(b => {
-        const tx = b.textContent || '';
+        const tx = (window.I18N?.rawText?.(b)??b.textContent) || '';
         const isTk = /ตั๋ว|🎫|🎟/.test(tx) || b.classList.contains('g');
         const is10 = /[×x]\s*10(?!\d)/i.test(tx);
         b.removeAttribute('style');

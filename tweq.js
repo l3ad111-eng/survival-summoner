@@ -707,7 +707,7 @@ if(typeof G.dmUI==='function'&&!G.dmUI._tweqSet){
         return`<div style="margin-bottom:4px"><b>${s.name}</b> <span style="color:#ffd875">(${s.count}/10 ชิ้น)</span>${badge}${rows}</div>`;
       }).join('');
       const secs=[...dm.querySelectorAll('.sec')];
-      const skSec=secs.find(el=>el.textContent.includes('สกิล'));
+      const skSec=secs.find(el=>(window.I18N?.rawText?.(el)??el.textContent).includes('สกิล'));
       if(skSec)skSec.parentNode.insertBefore(box,skSec);
       else dm.querySelector('.card')?.appendChild(box);
     }catch(e){}
