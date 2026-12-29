@@ -209,9 +209,9 @@ const have=k=>{const st=getS();return Math.max(0,(st&&st.pot&&st.pot[k])|0)};
 const BAD=['injured','sick','exhausted','cursed','poisoned','fear','depressed'];
 const badOf=h=>{
   const st=getS(),now=(st&&st.time)||0;
-  return (h.fx||[]).filter(x=>BAD.includes(x.k)&&x.u>now).map(x=>x.k);
+  return [...(h.fx||[]).filter(x=>BAD.includes(x.k)&&x.u>now).map(x=>x.k),...(h.trn?['training']:[]),...(G.w3Busy&&G.w3Busy(h)?['warpBusy']:[])];
 };
-const stI=k=>{try{return (typeof STS!=='undefined'&&STS[k])?(STS[k][0]+STS[k][1]):k}catch(e){return k}};
+const stI=(k,h)=>{if(k==='training')return G.SSHeroReady?.train(h)||'กำลังฝึก';if(k==='warpBusy')return G.SSHeroReady?.warp(h)||'กำลังทำงานในมิติวาร์ป';try{return (typeof STS!=='undefined'&&STS[k])?(STS[k][0]+STS[k][1]):k}catch(e){return k}};
 const REFL=['ข้าไม่ไปกับเจ้าหรอก','ไปตายเองสิ ข้าไม่เกี่ยว','ทำไมข้าต้องเสี่ยงชีวิตให้เจ้าด้วย','วันนี้ข้าไม่มีอารมณ์ ไปหาคนอื่นเถอะ'];
 
 let SEL=null;
@@ -557,7 +557,7 @@ function open(){
   const q=quota();
   const hs=getAct().filter(h=>!h.dead&&!h.bx).sort((a,b)=>getCpw(b)-getCpw(a));
   if(!SEL)SEL={ids:[],lead:null,bag:{},foc:null,pk:0};
-  SEL.ids=SEL.ids.filter(i=>{const h=hs.find(x=>x.id===i);return h&&!badOf(h).length});
+  SEL.ids=SEL.ids.filter(i=>{const h=hs.find(x=>x.id===i);return h&&!badOf(h).length&&!refShown(h)});
   if(!SEL.ids.includes(SEL.lead))SEL.lead=SEL.ids.length?SEL.ids[0]:null;
   if(!SEL.ids.includes(SEL.foc)){SEL.foc=SEL.ids[SEL.ids.length-1]??null;SEL.pk=0}
   fitBag();
@@ -624,11 +624,11 @@ function open(){
     const r=Math.max(0,Math.min(9,h.r|0)),gr=mwRLab(r);
     const crHtml=r>=1?'<i class="hv-cr tl"></i><i class="hv-cr tr"></i><i class="hv-cr bl"></i><i class="hv-cr br"></i>':'';
     const rTag=SEL.lead===h.id?'<span class="dg-rtag lead">♛ ลีด</span>':on?'<span class="dg-rtag in">✓ ในทีม</span>':`<span class="dg-rtag">${esc(raceN(h))}</span>`;
-    const band=bd.length?`<span class="dg-band bad">${esc(bd.map(k=>{try{return STS[k][0]}catch(e){return''}}).join(''))} ต้องพักฟื้น</span>`:rf?'<span class="dg-band ref">ไม่ยอมไป</span>':'';
+    const reason=bd.map(k=>stI(k,h)).join(' · ')||(rf?'ความภักดีต่ำ: ไม่ยอมไป':'');const band=reason?`<span class="dg-band ${bd.length?'bad':'ref'}">${esc(reason)}</span>`:'';
     const p=getCpw(h),g=RL(h)==='guard',m=RL(h)==='mage'||RL(h)==='healer';
     const hpTx=pxK(p*4*(g?1.6:1)),atkTx=pxK(p*.16*(g?.55:1)),jb=jobN(h),rln=RLN[RL(h)];
     const stageBody=useHvCv?`<canvas class="dg-cv" data-hid="${h.id}" width="148" height="152"></canvas>`:`<img class="pt" src="${hFace(h)}" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated">`;
-    return `<div class="hc hv-r${r}${on?' on':''}${bd.length||rf?' dg-dis':''}" onclick="MWAVE._t(${h.id})">${crHtml}<div class="dg-top"><span class="dg-gr">${esc(gr)}</span>${rTag}</div><div class="dg-stage">${on?'<span class="ck">✓</span>':''}${mwElChip(h)}${stageBody}${band}<span class="dg-lv">Lv.${h.lv}</span><span class="dg-wpb" title="${esc(wpnN(h))}">${mwWpIco(h)}</span></div><div class="dg-body"><div class="nm">${esc(h.n)}</div><div class="dg-meta wp" title="${esc(wpnN(h))}">${esc(wpnN(h))}</div><div class="dg-meta" title="อาชีพ · นิสัย">${esc(jb)}${rln&&rln!==jb?' · '+esc(rln):''} · ${esc(trN(h))}</div><div class="dg-stats"><div class="dg-st" title="HP ในสมรภูมิ"><span>HP</span><b>${hpTx}</b></div><div class="dg-st atk" title="ATK ในสมรภูมิ"><span>${m?'เวท':'กายภาพ'}</span><b>${atkTx}</b></div></div></div></div>`;
+    return `<div class="hc hv-r${r}${on?' on':''}${bd.length||rf?' dg-dis':''}" ${bd.length||rf?'aria-disabled="true"':`onclick="MWAVE._t(${h.id})"`}>${crHtml}<div class="dg-top"><span class="dg-gr">${esc(gr)}</span>${rTag}</div><div class="dg-stage">${on?'<span class="ck">✓</span>':''}${mwElChip(h)}${stageBody}${band}<span class="dg-lv">Lv.${h.lv}</span><span class="dg-wpb" title="${esc(wpnN(h))}">${mwWpIco(h)}</span></div><div class="dg-body"><div class="nm">${esc(h.n)}</div><div class="dg-meta wp" title="${esc(wpnN(h))}">${esc(wpnN(h))}</div><div class="dg-meta" title="อาชีพ · นิสัย">${esc(jb)}${rln&&rln!==jb?' · '+esc(rln):''} · ${esc(trN(h))}</div>${reason?G.SSHeroReady?.chip(reason)||'':(!on&&h.loy>=20&&h.loy<40?G.SSHeroReady?.chip('ความภักดีต่ำ: อาจปฏิเสธ',false)||'':'')}<div class="dg-stats"><div class="dg-st" title="HP ในสมรภูมิ"><span>HP</span><b>${hpTx}</b></div><div class="dg-st atk" title="ATK ในสมรภูมิ"><span>${m?'เวท':'กายภาพ'}</span><b>${atkTx}</b></div></div></div></div>`;
   };
 
   const tp=SEL.ids.reduce((t,i)=>{const h=hb(i);return t+(h?getCpw(h):0)},0);
@@ -698,9 +698,10 @@ function tog(id){
   if(!SEL)SEL={ids:[],lead:null,bag:{},foc:null,pk:0};
   const i=SEL.ids.indexOf(id);
   const hh=getAct().find(x=>x.id===id);
+  if(i<0&&(!hh||hh.dead||hh.bx||hh.hub))return;
   if(i<0&&hh){
     const bd=badOf(hh);
-    if(bd.length)return say(`${hh.n} ต้องรักษาหรือพักฟื้นก่อน: ${bd.map(stI).join(' ')}`);
+    if(bd.length)return say(`${hh.n} ต้องรักษาหรือพักฟื้นก่อน: ${bd.map(k=>stI(k,hh)).join(' · ')}`);
     if(refuse(hh)){say(`${hh.n}: "${REFL[Math.random()*REFL.length|0]}"`);return open()}
   }
   if(i>=0){
@@ -756,6 +757,7 @@ function startRun(){
   if(q.left<=0)return say('ครบโควต้า 2 ครั้ง/สัปดาห์แล้ว รีเซ็ตวันจันทร์');
   if(!SEL||!SEL.ids.length)return say('กรุณาเลือกฮีโร่อย่างน้อย 1 ตัว');
   if(SEL.lead==null)return say('กรุณาตั้งลีดเดอร์ก่อนเริ่ม');
+  if(SEL.ids.some(id=>{const h=getAct().find(x=>x.id===id);return !h||h.dead||h.bx||h.hub||badOf(h).length||refShown(h)})){say('ฮีโร่ไม่พร้อมลง Monster Wave · กรุณาเลือกใหม่');return open()}
   fitBag();
   for(const k of IK){
     const n=used(k);
@@ -843,6 +845,7 @@ G.MWAVE={
   capOf,
   ensureState,
   menuSt,
+  _ready:id=>{const h=getAct().find(x=>x.id===id);return !!h&&!h.dead&&!h.bx&&!h.hub&&!badOf(h).length&&!refShown(h)},
   _t:tog,
   _l:lead,
   _f:focus,
@@ -1313,12 +1316,11 @@ function getHeroSkills(h){
   if(dg&&typeof dg.skl==='function'){
     try{
       const L=dg.skl(h);
-      if(Array.isArray(L)&&L.length)return L.map(s=>Object.assign({},s,{cl:rnd(0.6,2.2)}));
+      if(Array.isArray(L))return L.map(s=>Object.assign({},s,{cl:rnd(0.6,2.2)}));
     }catch(e){}
   }
-  const rl=RL(h);
-  const t=rl==='healer'?'heal':rl==='mage'?'aoe':rl==='scout'?'multi':'single';
-  return [{n:{heal:'แสงฟื้นฟู',aoe:'ลูกไฟระเบิด',multi:'ยิงรัว',single:'ฟันหนัก'}[t],t,d:150,h:3,g:0,cd:6,cl:rnd(0.6,2.2)}];
+  // No phantom skills when the tower bridge is unavailable. Actor can still normal attack.
+  return [];
 }
 
 function skillCol(s, u){
@@ -1366,7 +1368,7 @@ function buildHeroUnit(h, idx, isLead, bagObj){
   return {
     id:h.id, h, n:h.n, rl, mag:(rl==='mage'||rl==='healer'), lead:!!isLead,
     pt, sub:tr?`${jb} · ${tr}`:jb, wp, ar,
-    race:h.race||(h.look&&h.look.race)||'human',
+    race:h.race||(h.look&&h.look.race)||'human',elm:['earth','water','wind','fire','dark','light','thunder','ice'].includes(h.elm)?h.elm:['earth','water','wind','fire','dark','light','thunder','ice'][Math.abs((h.id|0)*2654435761>>>0)%8],
     x:REST_ZONE.x+Math.cos(ang)*95, y:REST_ZONE.y+Math.sin(ang)*95,
     hx:REST_ZONE.x+Math.cos(ang)*115, hy:REST_ZONE.y+Math.sin(ang)*115,
     hp:hpMx2, mx:hpMx2, mp:mwMax(ax60,"maxmp"), mpMx:mwMax(ax60,"maxmp"), st:mwMax(ax60,"maxsta"), stMx:mwMax(ax60,"maxsta"),ax60,_axShield:hpMx2*(G.AX60?G.AX60.fraction(ax60,"startshield")*(1+G.AX60.fraction(ax60,"shieldpower")):0),
@@ -1676,22 +1678,75 @@ function pushTowerZfx(s, caster, zk, o, del){
   return true;
 }
 
+function mwSupport(u,s,apply){
+ const ct=s.ct;if(!ct)return false;
+ const N=RUN.heroes.filter(o=>!o.down&&o.hp>0),M=RUN.mobs.filter(o=>!o.dead),g=s.g|0,near=r=>N.filter(o=>dist(u,o)<r),low=(r,v)=>near(r).filter(o=>o.hp<o.mx*v).sort((a,b)=>a.hp/a.mx-b.hp/b.mx)[0],fight=M.some(o=>dist(u,o)<200),bt=n=>n*(1+mwAx(u,'buffdur')),amt=(o,p)=>Math.min(u.atk*25*p,o.mx*p*1.6),heal=(o,v)=>{o.hp=mwGain(o,v*(1+mwAx(u,'healout'))*AX60.STYLE.heal(u.h?.cs));};
+ let L=[],f=null;
+ switch(ct){
+ case'mheal':L=near(170).filter(o=>o.hp<o.mx*.75);if(L.length<2)return false;f=o=>heal(o,u.atk*2.5*(1+.15*g));break;
+ case'h_sh':L=[low(170,.7)].filter(Boolean);f=o=>heal(o,amt(o,.14+.025*g));break;
+ case'h_mh':L=near(170).filter(o=>o.hp<o.mx*.8);if(L.length<2)return false;f=o=>heal(o,amt(o,.07+.015*g));break;
+ case'hot':case'h_hot':L=near(150).filter(o=>o.hp<o.mx*.85&&!(o.hot>0)).sort((a,b)=>a.hp/a.mx-b.hp/b.mx).slice(0,1);f=o=>{o.hot=bt(ct==='hot'?6:8);o.hotv=ct==='hot'?u.atk*.6*(1+.15*g):amt(o,.20+.03*g)/8;o.hotv*=1+mwAx(u,'healout')};break;
+ case'h_rg':L=near(160).filter(o=>o.hp<o.mx*.9&&!(o.hot>0));if(L.length<2)return false;f=o=>{o.hot=bt(8);o.hotv=amt(o,.10+.015*g)/8*(1+mwAx(u,'healout'))};break;
+ case'h_bar':case'h_mbar':if(!fight)return false;L=ct==='h_bar'?[low(160,.8)].filter(o=>o&&!(o.hshd>0)):near(150).filter(o=>!(o.hshd>0));if(ct==='h_mbar'&&L.length<3)return false;f=o=>{o.hshd=amt(o,ct==='h_bar'?.15+.025*g:.07+.012*g)*(1+mwAx(u,'shieldpower'));o.hshT=RUN.t+bt(10)};break;
+ case'h_prt':if(M.filter(o=>dist(u,o)<160).length<3)return false;L=N;f=o=>{o.hprt=RUN.t+bt(8);o.hprv=Math.min(.25,.08+.015*g)};break;
+ case'h_def':if(!fight)return false;L=N;f=o=>o.blsD=Math.max(o.blsD||0,bt(8));break;
+ case'h_atk':if(M.length<2)return false;L=N;f=o=>o.blsA=Math.max(o.blsA||0,bt(8));break;
+ case'h_bls':case'bless':if(M.length<3)return false;L=N;f=o=>{o.blsA=Math.max(o.blsA||0,bt(8));o.blsD=Math.max(o.blsD||0,bt(8))};break;
+ case'h_hst':case'haste':if(M.length<3)return false;L=N;f=o=>o.asb=Math.max(o.asb||0,bt(8));break;
+ case'h_mana':L=N.filter(o=>o!==u&&(o.mag?o.mp<60:o.st<60));f=o=>{if(o.mag)o.mp=Math.min(o.mpMx,o.mp+15+3*g);o.st=Math.min(o.stMx,o.st+15+3*g)};break;
+ case'h_cl':case'cleanse':L=near(ct==='h_cl'?150:140).filter(o=>o.bld>0||o.poi>0||o.slw>1||o.para>0||o._ssSlowUntil>RUN.t||o._ssArmorUntil>RUN.t).slice(0,1);f=o=>{o.bld=o.poi=o.slw=o.para=0;o._ssArmorUntil=o._ssSlowUntil=0;if(ct==='h_cl')heal(o,amt(o,.05+.01*g))};break;
+ case'h_wd':L=[low(150,.4)].filter(o=>o&&!(o.hwd>RUN.t));f=o=>o.hwd=RUN.t+bt(12);break;
+ case'h_wdall':if(!fight||!N.some(o=>o.hp<o.mx*.45))return false;L=N;f=o=>o.hwd=Math.max(o.hwd||0,RUN.t+bt(6));break;
+ case'h_rv':L=[low(170,.3)].filter(Boolean);f=o=>{heal(o,amt(o,.4));o.hwd=Math.max(o.hwd||0,RUN.t+bt(6))};break;
+ default:return false;
+ }
+ if(!L.length)return false;if(apply){L.forEach(f);RUN.fx.push({ty:'ring',x:u.x,y:u.y-6,r:80,col:'#bfe8ff',life:.55,mx:.55})}return true;
+}
+const MW_SUPPORT=new Set(['mheal','hot','haste','bless','cleanse','h_sh','h_mh','h_hot','h_rg','h_bar','h_mbar','h_prt','h_def','h_atk','h_bls','h_hst','h_mana','h_cl','h_wd','h_wdall','h_rv']);
+const MW_CTC={mheal:25,hot:15,cleanse:10,haste:20,bless:20,hex:15,ebolt:14,enova:26,taunt:6,cover:4,tguard:10,bash:5,cleave:8,berserk:6,aim:5,mark:5,trap:6,h_sh:14,h_mh:24,h_hot:15,h_rg:22,h_bar:16,h_mbar:24,h_prt:20,h_def:18,h_atk:18,h_bls:20,h_hst:20,h_mana:8,h_cl:10,h_wd:18,h_wdall:30,h_rv:35};
+
+const MW_CLASS=new Set(['taunt','cover','tguard','berserk','aim','mark','hex','trap']);
+function mwClass(u,s,target,alive,mobs){
+ const n=RUN.t,near=r=>mobs.filter(o=>!o.dead&&dist(u,o)<r),bt=x=>x*(1+mwAx(u,'buffdur')),dt=x=>x*(1+mwAx(u,'debuffdur'));
+ switch(s.ct){
+ case'taunt':{const L=near(95);if(L.length<2||u.hp<u.mx*.3)return false;L.forEach(o=>{o._ssTaunt=u;o._ssTauntUntil=n+dt(4)});break}
+ case'cover':{const o=alive.find(o=>o!==u&&o.hp<o.mx*.35&&dist(u,o)<70&&!(o.cov>n));if(!o||u.hp<u.mx*.3)return false;o.cov=n+bt(4);o.covBy=u;break}
+ case'tguard':{if(near(120).length<3)return false;alive.filter(o=>dist(u,o)<90).forEach(o=>{o.gd=Math.max(o.gd||0,bt(4));o.gdv=Math.max(o.gdv||0,.35)});break}
+ case'berserk':if(u.hp>u.mx*.3||u.bsk>n)return false;u.bsk=n+bt(10);break;
+ case'aim':if(!target||target.dead||u.aimT>n)return false;u.aimT=n+bt(10);break;
+ case'mark':{const o=[...near(u.rng+60)].sort((a,b)=>b.mx-a.mx)[0];if(!o||o.sd>0)return false;o.sd=dt(6);break}
+ case'hex':{const o=[...near(160)].sort((a,b)=>b.mx-a.mx)[0];if(!o)return false;const k=['para','slw','wk','sd'][Math.floor(Math.random()*4)];o[k]=Math.max(o[k]||0,dt(k==='para'?1.5:k==='slw'?4:6));break}
+ case'trap':{const q=RUN._ssTraps=(RUN._ssTraps||[]).filter(o=>o.until>n);if(!target||target.dead||q.length>=6||q.some(o=>o.u===u)||dist(u,target)<60)return false;const d=dist(u,target),r=Math.min(75,d*.45);q.push({u,x:u.x+(target.x-u.x)*r/d,y:u.y+(target.y-u.y)*r/d,until:n+60});break}
+ default:return false;
+ }
+ RUN.fx.push({ty:'ring',x:u.x,y:u.y-6,r:65,col:'#ffdc90',life:.45,mx:.45});return true;
+}
+
 function castHeroSkill(u, target, bestD, stormAtk){
-  if(!u.sk||!u.sk.length)return false;
+  if(u._ssPending||!u.sk||!u.sk.length||(u._ssSkillUntil||0)>RUN.t)return false;
   const aliveAllies=RUN.heroes.filter(a=>!a.down);
   const liveMobs=RUN.mobs.filter(m=>!m.dead);
-  const mor=(u.bf>0?1.2:1)*(u.wineBuff>0?1.1:1)*stormAtk;
+  const mor=(u.bf>0?1+(u.bfv??.2):1)*(u.sba>RUN.t?1+(u.sbav||0):1)*(u.bsk>RUN.t?1.3:1)*(u.blsA>0?1.15:1)*(u.wineBuff>0?1.1:1)*stormAtk;
 
   for(const s of u.sk){
     if(s.cl>0)continue;
-    const cost=mwCost(u,u.mag?12:6,u.mag?"mpcost":"stacost");
+    const cost=mwCost(u,s.ct?(MW_CTC[s.ct]||6):u.mag?12:6,u.mag?"mpcost":"stacost");
     if(u.mag?u.mp<cost:u.st<cost)continue;
 
     const col=skillCol(s, u);
-    const P=u.atk * u.atkMul * mor * Math.max(1.15, (s.d||130)/100) * 0.9;
+    const P=u.atk * u.atkMul * mor * (s.o?.ck?(s.d||130)/100:Math.max(1.15,(s.d||130)/100)) * 0.9;
     let ok=false;
 
-    if(s.t==='heal'){
+    if(MW_SUPPORT.has(s.ct)){if(mwSupport(u,s,false)){
+      const run=RUN,C=s.o?.ck&&G.SK170?.SKC?.[s.o.ck],dur=G.AX60?.SKILL?.cast(C)||0;
+      if(dur){u._ssCast={skillId:s.o?.ck,name:s.n,element:u.elm||u.element||'',kind:s.ct,startedAt:RUN.t,endsAt:RUN.t+dur,duration:dur};u._ssPending=()=>{if(RUN===run&&!u.down&&u.hp>0)mwSupport(u,s,true)}}else mwSupport(u,s,true);
+      ok=true;
+    }}else if(MW_CLASS.has(s.ct)){ok=mwClass(u,s,target,aliveAllies,liveMobs)}
+    else if(s.t==='sbuff'){
+      const C=s.o?.ck&&G.SK170?.SKC?.[s.o.ck],k=C?.kind||'a',field={a:'sba',c:'sbc',d:'sbd',l:'sbl'}[k]||'sba';
+      if(liveMobs.length&&!(u[field]>RUN.t)){const g=s.g|0,d=(3+(g>=5?1:0)+(g>=9?1:0))*2*(1+mwAx(u,'buffdur')),v=G.SKST?.SBV?.[k]?.(g)??.18;u[field]=RUN.t+d;u[field+'v']=v;if(k==='l'){u.sba=Math.max(u.sba||0,RUN.t+d);u.sbav=Math.max(u.sbav||0,.05)}ok=true}
+    }else if(s.t==='heal'){
       const hurt=aliveAllies.filter(o=>o.hp<o.mx*0.78 && dist(u,o)<260);
       if(hurt.length){
         hurt.slice(0,5).forEach((o,i)=>{
@@ -1704,10 +1759,10 @@ function castHeroSkill(u, target, bestD, stormAtk){
         });
         ok=true;
       }
-    }else if(s.t==='buff'||s.t==='sbuff'){
+    }else if(s.t==='buff'){
       if(liveMobs.length>=2){
         aliveAllies.slice(0,5).forEach((o,i)=>{
-          o.bf=Math.max(o.bf,6*(1+mwAx(u,"buffdur")));
+          o.bf=Math.max(o.bf,6*(1+mwAx(u,"buffdur")));o.bfv=G.SKST?.tbv?.(s)??.2;
           if(!pushTowerZfx(s,o,'aura',{x:o.x,y:o.y-14},i*0.06)){
             RUN.fx.push({ty:'ring',x:o.x,y:o.y-8,r:28,col:'#ffd34a',life:0.5,mx:0.5});
           }
@@ -1717,7 +1772,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
     }else if(s.t==='guard'){
       if(u.hp<u.mx*0.75 || aliveAllies.some(o=>o.hp<o.mx*0.65)){
         aliveAllies.slice(0,5).forEach((o,i)=>{
-          const duration=5*(1+mwAx(u,"buffdur")),power=mwAx(u,"shieldpower");if(o.gd<=0)o._axGuardBuffs=[];o.gd=Math.max(o.gd,duration);if(power){const old=(o._axGuardBuffs||[]).filter(x=>x.until>RUN.t&&x.power!==power);const same=(o._axGuardBuffs||[]).filter(x=>x.until>RUN.t&&x.power===power);old.push({power,until:Math.max(RUN.t+duration,...same.map(x=>x.until))});o._axGuardBuffs=old;}
+          const duration=5*(1+mwAx(u,"buffdur")),power=mwAx(u,"shieldpower");if(o.gd<=0)o._axGuardBuffs=[];o.gd=Math.max(o.gd,duration);o.gdv=G.SKST?.gdv?.(s)??.35;if(power){const old=(o._axGuardBuffs||[]).filter(x=>x.until>RUN.t&&x.power!==power);const same=(o._axGuardBuffs||[]).filter(x=>x.until>RUN.t&&x.power===power);old.push({power,until:Math.max(RUN.t+duration,...same.map(x=>x.until))});o._axGuardBuffs=old;}
           if(!pushTowerZfx(s,o,'shield',{x:o.x,y:o.y-14},i*0.06)){
             RUN.fx.push({ty:'ring',x:o.x,y:o.y-10,r:30,col:'#8ac8ff',life:0.55,mx:0.55});
           }
@@ -1726,22 +1781,27 @@ function castHeroSkill(u, target, bestD, stormAtk){
       }
     }else if(target && bestD <= u.rng + target.r + 36){
       ok=true;
+      const run=RUN,C=s.o?.ck&&G.SK170?.SKC?.[s.o.ck],dur=G.AX60?.SKILL?.cast(C)||0;
+      const fire=()=>{if(RUN!==run||u.down||u.hp<=0||target.dead||dist(u,target)>u.rng+target.r+36)return;
       const dir=target.x>=u.x?1:-1;
       u.dir=dir;
       const ranged=u.rng>80||!!u.mag;
       const ct=s.ct||'', sn=s.n||'';
       const dk=/น้ำแข็ง|หิมะ|เยือก|เหมันต์|ผลึก|แช่/.test(sn)?'freeze':/ไฟ|เพลิง|เผา|หลอม|ลาวา|อัคคี|สุริยะ/.test(sn)?'burn':(s.t==='dot'||/พิษ|สาป|เน่า/.test(sn))?'poison':'cut';
-      const applyCC=m=>{
-        if(!m||m.dead)return;
-        if(ct==='bash'||/มึน|สตั้น|กระแทก|ทุบ|ฟ้าผ่า/.test(sn))m.para=Math.max(m.para||0,(m.boss?0.45:0.95)*(1+mwAx(u,"debuffdur")));
-        if(dk==='freeze'||/หน่วง|สโลว์|ตาข่าย|พันธนา/.test(sn))m.slw=Math.max(m.slw||0,(m.boss?1.8:3.2)*(1+mwAx(u,"debuffdur")));
-        if(s.t==='pierce'||/ทำลายเกราะ|เจาะเกราะ|ทะลวง/.test(sn))m.sd=Math.max(m.sd||0,4.0*(1+mwAx(u,"debuffdur")));
-        if(/อ่อนแรง|สาป/.test(sn))m.wk=Math.max(m.wk||0,4.0*(1+mwAx(u,"debuffdur")));
+      const seen=new Set(),C=s.o?.ck&&G.SK170?.SKC?.[s.o.ck],ef=C?.ef||{};
+      const hit=(m,v,crit=false)=>{if(!m||m.dead)return;const c=Math.random()<Math.min(.85,((ef.c||0)+(u.sbc>RUN.t?u.sbcv||0:0)+(u.aimT>RUN.t?.15:0))*(1-mwAx(m,'anticrit'))),pre=m.hp;
+       damageMob(m,v*(c?2:1)*(m.boss?1+(ef.b||0):1),c,dk,u,true);const actual=Math.max(0,Math.min(pre,pre-m.hp));if(actual>0&&ef.l)u.hp=mwGain(u,actual*ef.l);
+       if(!(actual>0)||m.dead||seen.has(m)||!C)return;seen.add(m);
+       const E=AX60.SKILL.effect(C,()=>Math.random(),{chance:mwAx(u,'statuschance'),stun:mwAx(m,'stun'),cold:mwAx(m,'cold'),rslow:mwAx(m,'rslow'),rbreak:mwAx(m,'rbreak'),poison:mwAx(m,'poi')}),D=n=>n*(1+mwAx(u,'debuffdur'))*(1-mwAx(m,'statusdur'));
+       if(E.stun)m.para=Math.max(m.para||0,D(E.stun)*(m.boss?.5:1));if(E.armor)AX60.SKILL.status(m,RUN.t,'armor',E.armor,D(6));if(E.slow)AX60.SKILL.status(m,RUN.t,'slow',E.slow,D(3));
+       if(E.poison){const dps=Math.min(m.mx*.018,u.atk*.2);if(dps>=(m.dps||0)||!(m.dot>0)){m.dot=D(E.poison);m.dps=dps;m._axDotSrc=u}}
       };
-      if(s.t==='aoe'||ct==='enova'||ct==='cleave'){
+      if(ct==='bash'){hit(target,u.atk*(1+.15*(s.g|0))*1.2);target.para=Math.max(target.para||0,target.boss?.4:.8)}
+      else if(ct==='cleave'){liveMobs.filter(o=>dist(u,o)<u.rng+22).sort((a,b)=>dist(u,a)-dist(u,b)).slice(0,3).forEach(o=>hit(o,u.atk*.6*(1+.15*(s.g|0))*2))}
+      else if(s.t==='aoe'||ct==='enova'){
         const rad=u.mag?95:76;
         const hitMobs=[];
-        for(const m of liveMobs){if(dist(m,target)<rad){damageMob(m, P*0.75, false, dk,u,true);applyCC(m);hitMobs.push(m)}}
+        for(const m of liveMobs){if(dist(m,target)<rad){hit(m,P*0.75);hitMobs.push(m)}}
         const pts=(hitMobs.length?hitMobs:[target]).slice(0,4).map(m=>[m.x,m.y]);
         if(!pushTowerZfx(s,u,'boom',{x:target.x,y:target.y-14,pts,R:55,ax:target.x,ay:target.y},0)){
           RUN.fx.push({ty:'burst',x:target.x,y:target.y-8,r:rad,col,life:0.5,mx:0.5});
@@ -1753,7 +1813,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
           const proj=((m.x-u.x)*(ex-u.x)+(m.y-u.y)*(ey-u.y))/(170*170);
           if(proj>=0&&proj<=1.05){
             const px=u.x+(ex-u.x)*proj, py=u.y+(ey-u.y)*proj;
-            if(Math.hypot(m.x-px,m.y-py)<36){damageMob(m, P*0.85, false, dk,u,true);applyCC(m)}
+            if(Math.hypot(m.x-px,m.y-py)<36){hit(m,P*0.85)}
           }
         }
         if(!pushTowerZfx(s,u,'beam',{x:target.x,y:target.y-14,x2:target.x+dir*30,y2:target.y-14},0)){
@@ -1761,39 +1821,41 @@ function castHeroSkill(u, target, bestD, stormAtk){
         }
       }else if(s.t==='exec'){
         const execMul=target.hp<target.mx*0.4?1.65:1.15;
-        damageMob(target, P*execMul, true, dk,u,true);applyCC(target);
+        hit(target,P*execMul);
         if(!pushTowerZfx(s,u,'xslash',{x:target.x,y:target.y-14},0)){
           RUN.fx.push({ty:'slash',x:target.x,y:target.y-10,dir,col,r:30,life:0.3,mx:0.3});
         }
       }else if(s.t==='dot'){
-        damageMob(target, P*0.95, false, dk,u,true);
-        if(!target.dead){target.dot=Math.max(target.dot||0,4*(1+mwAx(u,"debuffdur")));const dd=P*.22;if(dd>=(target.dps||0)){target.dps=dd;target._axDotSrc=u}applyCC(target)}
+        hit(target,P*0.95);
+        if(!target.dead){target.dot=Math.max(target.dot||0,4*(1+mwAx(u,"debuffdur")));const dd=P*.22;if(dd>=(target.dps||0)){target.dps=dd;target._axDotSrc=u}}
         if(!pushTowerZfx(s,u,'poison',{x:target.x,y:target.y-14},0)){
           RUN.fx.push({ty:'ring',x:target.x,y:target.y-10,r:28,col:'#88ff66',life:0.45,mx:0.45});
         }
       }else if(s.t==='multi'||s.t==='burst'){
-        const hits=Math.max(2, Math.min(5, (s.h|0)||3));
+        const hits=Math.max(1, Math.min(18, (s.h|0)||1));
         for(let k=0;k<hits;k++){
           const m=target.dead?(liveMobs.find(x=>!x.dead&&dist(x,u)<u.rng+60)||target):target;
-          if(m&&!m.dead){damageMob(m, P*0.52, k===hits-1, dk,u,true);applyCC(m)}
+          if(m&&!m.dead){hit(m,P/hits)}
           const zk=ranged?'proj':'slash';
           if(!pushTowerZfx(s,u,zk,{x:(m||target).x,y:(m||target).y-14,x2:(m||target).x,y2:(m||target).y-14},k*0.07)){
             RUN.fx.push({ty:'slash',x:(m||target).x,y:(m||target).y-10,dir,col,r:24,life:0.25,mx:0.25});
           }
         }
       }else{
-        damageMob(target, P*1.12, true, dk,u,true);applyCC(target);
+        hit(target,P*1.12);
         const zk=ranged?'proj':'slash';
         if(!pushTowerZfx(s,u,zk,{x:target.x,y:target.y-14,x2:target.x,y2:target.y-14},0)){
           if(ranged)RUN.fx.push({ty:'proj',x:u.x,y:u.y-18,tx:target.x,ty2:target.y-10,col,arrow:u.wp==='bow'||u.wp==='gun',life:0.24,mx:0.24});
           else RUN.fx.push({ty:'slash',x:target.x,y:target.y-10,dir,col,r:28,life:0.28,mx:0.28});
         }
       }
+      };
+      if(dur){u._ssCast={skillId:s.o?.ck,name:s.n,element:u.elm||u.element||'',kind:C.ct||C.t,startedAt:RUN.t,endsAt:RUN.t+dur,duration:dur};u._ssPending=fire}else fire();
     }
 
     if(ok){
       try{if(window.DGSFX&&typeof DGSFX.cast==='function')DGSFX.cast(u,s)}catch(e){}
-      s.cl=Math.max(2.6, (s.cd||4.5)*0.85)*(1-mwAx(u,"cdr"));
+      const C=s.o?.ck&&G.SK170?.SKC?.[s.o.ck];s.cl=C&&G.AX60?.SKILL?AX60.SKILL.cd(C,s.o.lv,mwAx(u,"cdr"),mwAx(u,"buffdur")):Math.max(2.6,(s.cd||4.5)*0.85)*(1-mwAx(u,"cdr"));u._ssSkillUntil=RUN.t+(C&&G.AX60?.SKILL?AX60.SKILL.lock(C):1.5);
       if(u.mag)u.mp=Math.max(0, u.mp-cost);
       else u.st=Math.max(0, u.st-cost);
       u.at=u.ad=0.55;
@@ -1807,6 +1869,7 @@ function castHeroSkill(u, target, bestD, stormAtk){
   return false;
 }
 
+function mwAdvanceCast(u){if(!u._ssPending)return false;if(u.down||u.hp<=0||u.para>0||u.resting||RUN.rally||RUN.ended||RUN.over){u._ssPending=null;u._ssCast=null}else if(RUN.t>=u._ssCast.endsAt-1e-9){const fire=u._ssPending;u._ssPending=null;u._ssCast=null;u.cd=Math.max(u.cd||0,.55);u._ssSkillUntil=Math.max(u._ssSkillUntil||0,RUN.t+.55);fire()}return true}
 function stepDeadMobs(dt){
   if(!RUN||!RUN.mobs.length)return;
   for(let i=RUN.mobs.length-1;i>=0;i--){
@@ -1827,8 +1890,9 @@ function mwDamageOut(u,m,n,skill=false,dot=false){if(!u||!G.AX60)return n;return
 
 function applyMobHit(m, target, rawDmg,ctx={}){
   if(!RUN||RUN.ended||!target||target.down)return;
+  if(!ctx._covered&&target.cov>RUN.t&&target.covBy&&!target.covBy.down&&target.covBy!==target){const cover=target.covBy;applyMobHit(m,cover,rawDmg*.175,{...ctx,_covered:true});rawDmg*=.5}
   if(G.SSE62&&typeof G.SSE62.connect==='function')G.SSE62.connect(m,target,RUN.t);
-  if(target._axGuardBuffs)target._axGuardBuffs=target._axGuardBuffs.filter(x=>x.until>RUN.t&&target.gd>0);const guardPower=Math.max(0,...(target._axGuardBuffs||[]).map(x=>x.power));const gdMul=target.gd>0?Math.max(.4,0.68-guardPower*.32):1;
+  if(target._axGuardBuffs)target._axGuardBuffs=target._axGuardBuffs.filter(x=>x.until>RUN.t&&target.gd>0);const guardPower=Math.max(0,...(target._axGuardBuffs||[]).map(x=>x.power));const gdMul=target.gd>0?Math.max(.4,1/(1+(target.gdv??.47))-guardPower*.32):1;
   const mAtkRef=Math.max(1,(m&&m.atk?m.atk/0.144:rawDmg));
   const defMit=target.def>0?(mAtkRef/(mAtkRef+target.def)):1;
   let dmg=Math.max(1,rawDmg*defMit*target.defMul*gdMul);
@@ -1837,6 +1901,9 @@ function applyMobHit(m, target, rawDmg,ctx={}){
   if(G.AX60){dmg*=AX60.incoming(target.ax60,{magic:ctx.magic,aoe:ctx.aoe,element:ctx.element});if(!ctx.dot&&!ctx.periodic&&!ctx.aura&&!ctx.reflect)dmg*=G.AX60.STYLE.incoming(target.h?.cs,'direct');}
   if(m.boss||m.mini)dmg*=1-mwAx(target,"boss");
   if(target._axShield>0){const ab=Math.min(target._axShield,dmg);target._axShield-=ab;dmg-=ab}
+  if(target.blsD>0)dmg*=.85;if(target.bsk>RUN.t)dmg*=1.2;if(target.sbd>RUN.t)dmg/=1+(target.sbdv||0);if(target.hprt>RUN.t)dmg*=1-(target.hprv||0);
+  if(target.hshd>0&&target.hshT>RUN.t){const sm=1+mwAx(m,'shielddmg'),ab=Math.min(target.hshd,dmg*sm);target.hshd-=ab;dmg-=ab/sm}
+  if(target.hwd>RUN.t&&dmg>=target.hp){dmg=Math.max(0,target.hp-1);target.hwd=0}
   const axReal=Math.min(target.hp,Math.max(0,dmg));target.hp-=dmg;
   if(axReal>0&&mwAx(target,"reflect")&&m&&!m.dead)damageMob(m,axReal*mwAx(target,"reflect"),false,'cut');
 
@@ -2065,12 +2132,13 @@ function stepSim(dt){
 
   for(const u of RUN.heroes){
     u.mv=false;
-    if(u.down)continue;
+    if(u.down){u._ssPending=null;u._ssCast=null;continue}
     aliveHeroes++;
     if(u.hit>0)u.hit=Math.max(0,u.hit-dt);
     if(u.at>0)u.at=Math.max(0,u.at-dt);
     if(u.sw>0)u.sw=Math.max(0,u.sw-dt*5);
-    if(u.cd>0)u.cd-=dt;
+    if(u.cd>0)u.cd-=dt*(u.asb>0?1.2:1);
+    for(const k of ['asb','blsA','blsD'])if(u[k]>0)u[k]=Math.max(0,u[k]-dt);if(u.hot>0){u.hp=mwGain(u,Math.min(dt,u.hot)*(u.hotv||0));u.hot=Math.max(0,u.hot-dt)}if(u.hshT<=RUN.t)u.hshd=0;
     if(u.bf>0)u.bf=Math.max(0,u.bf-dt);
     if(u.gd>0)u.gd=Math.max(0,u.gd-dt);
     if(u.sk)for(const s of u.sk)if(s.cl>0)s.cl=Math.max(0,s.cl-dt);
@@ -2078,6 +2146,7 @@ function stepSim(dt){
     if(u.bld>0){u.bld=Math.max(0,u.bld-dt);u.hp-=u.mx*0.012*dt*(1-mwAx(u,"dotdr"))}
     if(mwAx(u,"regen")&&u.hp>0)u.hp=mwGain(u,u.mx*mwAx(u,"regen")*dt/10);u.mp=Math.min(u.mpMx,u.mp+u.mpMx*mwAx(u,"mpreg")*dt/10);u.st=Math.min(u.stMx,u.st+u.stMx*mwAx(u,"stareg")*dt/10);
     useBagIfNeeded(u);
+    if(mwAdvanceCast(u))continue
 
     const dCenter=dist(u, REST_ZONE);
     const inRest=dCenter<=REST_ZONE.r;
@@ -2129,7 +2198,7 @@ function stepSim(dt){
     const isRanged=u.rng>80;
     const kp=mwKiteProf(u.h);
     const noKite=u.h&&['berserk','bloodthirst'].includes(u.h.tr)&&u.hp<u.mx*0.5;
-    const estDmg=u.atk*u.atkMul*stormAtk*(u.bf>0?1.2:1)*(u.wineBuff>0?1.1:1);
+    const estDmg=u.atk*u.atkMul*stormAtk*(u.blsA>0?1.15:1)*(u.bf>0?1+(u.bfv??.2):1)*(u.sba>RUN.t?1+(u.sbav||0):1)*(u.bsk>RUN.t?1.3:1)*(u.wineBuff>0?1.1:1);
     if(bestD > effRng + target.r){
       u._kt=0;
       if(!RUN.rally){
@@ -2155,12 +2224,12 @@ function stepSim(dt){
       if((u.rl==='scout'||u.rl==='mage') && RUN.wx==='rain' && Math.random()<0.18*(1-mwAx(u,'accuracy'))){
         addFloat(target.x,target.y-18,'พลาด!','#a8c4e8',false,{kind:'miss'});
       }else{
-        let dmg=u.atk*u.atkMul*stormAtk*(u.bf>0?1.2:1)*(u.wineBuff>0?1.1:1)*rnd(0.9,1.12);
+        let dmg=u.atk*u.atkMul*stormAtk*(u.blsA>0?1.15:1)*(u.bf>0?1+(u.bfv??.2):1)*(u.sba>RUN.t?1+(u.sbav||0):1)*(u.bsk>RUN.t?1.3:1)*(u.wineBuff>0?1.1:1)*rnd(0.9,1.12);
         if(RUN.wx==='fog'&&u.race==='beast')dmg*=1.12;
         if(u.st<=5)dmg*=0.65;
         let cbAdd=0;
         if((target.boss||target.mini)&&u.bdmg>0)cbAdd+=u.bdmg/100;
-        const critCh=Math.min(0.85, Math.max(0.05, (u.crC||0)/100));
+        const critCh=Math.min(0.85, Math.max(0.05, (u.crC||0)/100)+(u.sbc>RUN.t?u.sbcv||0:0)+(u.aimT>RUN.t?.15:0));
         const crit=Math.random()<critCh;
         if(crit)cbAdd+=(u.crD||50)/100;
         if(cbAdd>0)dmg*=1+cbAdd;
@@ -2222,7 +2291,7 @@ function stepSim(dt){
     if(m.slw>0)m.slw=Math.max(0,m.slw-dt);
     if(m.wk>0)m.wk=Math.max(0,m.wk-dt);
     if(m.sd>0)m.sd=Math.max(0,m.sd-dt);
-    if(m.cd>0)m.cd-=dt*(m.slw>0?0.6:1);
+    if(m.cd>0)m.cd-=dt*AX60.SKILL.slow(m,RUN.t);
     if(m.scd>0)m.scd-=dt;
     if(m.dot>0){
       m.dot=Math.max(0,m.dot-dt);
@@ -2230,6 +2299,7 @@ function stepSim(dt){
       if(m.dead)continue;
     }
     liveMobs.push(m);
+    if(RUN._ssTraps)for(let j=RUN._ssTraps.length-1;j>=0;j--){const tr=RUN._ssTraps[j];if(tr.until<=RUN.t||tr.u.down){RUN._ssTraps.splice(j,1);continue}if(dist(m,tr)<15){m.para=Math.max(m.para||0,m.boss?.5:1);RUN._ssTraps.splice(j,1);addFloat(m.x,m.y-20,'ติดกับดัก!','#ffdc90');break}}
     if(m.para>0){
       m.para=Math.max(0,m.para-dt);
       m.mv=0;
@@ -2243,6 +2313,7 @@ function stepSim(dt){
       const d=dist(m,u)*roleMul/Math.max(.4,1+mwAx(u,"aggro")-mwAx(u,"lowaggro"));
       if(d<bestScore){bestScore=d;target=u}
     }
+    if(m._ssTauntUntil>RUN.t&&m._ssTaunt&&!m._ssTaunt.down)target=m._ssTaunt;
     if(!target){m.mv=0;continue}
 
     const dm=dist(m,target);
@@ -2275,7 +2346,7 @@ function stepSim(dt){
 
     // Ranged kiting (v2.91.10: step back within attack range during cooldown, strafe edges, counter-fire when ready or finish-off)
     const mCanFin=target.hp <= m.atk*1.25;
-    if(m.rng && !mCanFin && dm < m.rng*0.78 && (m.cd > 0.22 || (dm < m.rng*0.45 && m.cd > 0)) && (m.kt2=(m.kt2||0)+dt) < 0.9 && mwStepAway(m, target, m.sp*0.85*(m.slw>0?0.6:1)*stormSpd*dt, m.rng*0.92, 140)){
+    if(m.rng && !mCanFin && dm < m.rng*0.78 && (m.cd > 0.22 || (dm < m.rng*0.45 && m.cd > 0)) && (m.kt2=(m.kt2||0)+dt) < 0.9 && mwStepAway(m, target, m.sp*0.85*AX60.SKILL.slow(m,RUN.t)*stormSpd*dt, m.rng*0.92, 140)){
       m.dir=target.x>=m.x?1:-1;
       m.mv=1;
     }else if(dm > atkRange){
@@ -2284,7 +2355,7 @@ function stepSim(dt){
       const flankScale=cl((dm-atkRange)/90, 0, 1);
       const gx=target.x + m.ox*flankScale, gy=target.y + m.oy*flankScale;
       const ang=Math.atan2(gy-m.y, gx-m.x);
-      const spNow=m.sp*(fz?1.25:1)*(m.slw>0?0.6:1)*stormSpd*dt;
+      const spNow=m.sp*(fz?1.25:1)*AX60.SKILL.slow(m,RUN.t)*stormSpd*dt;
       m.x=cl(m.x+Math.cos(ang)*spNow, 140, WORLD_W-140);
       m.y=cl(m.y+Math.sin(ang)*spNow, 140, WORLD_H-140);
       m.dir=Math.cos(ang)>=0?1:-1;
@@ -2375,9 +2446,9 @@ function stepSim(dt){
 
 function damageMob(m, dmg, crit, dk,u,skill=false,dot=false){
   if(!m||m.dead)return;
-  if(m.defMit&&m.defMit<1&&dk!=='poison')dmg*=m.defMit;
+  if(m.defMit&&m.defMit<1&&dk!=='poison')dmg*=1/(1+(1/m.defMit-1)*(1-AX60.SKILL.armor(m,RUN.t)));
   if(m.sd>0)dmg*=1.25;
-  dmg=mwDamageOut(u,m,dmg,skill,dot);const real=Math.min(m.hp,Math.max(0,dmg));m.hp-=dmg;if(u&&!u.down&&real>0&&mwAx(u,"lifesteal"))u.hp=mwGain(u,real*mwAx(u,"lifesteal"));
+  dmg=mwDamageOut(u,m,dmg,skill,dot);const real=Math.min(m.hp,Math.max(0,dmg));m.hp-=dmg;if(u&&!u.down&&real>0){const l=mwAx(u,'lifesteal')+(u.sbl>RUN.t?u.sblv||0:0);if(l)u.hp=mwGain(u,real*l)}
   m.hit=0.25;
   if(crit||m.boss||m.mini||Math.random()<0.35){
     addFloat(m.x+rnd(-8,8),m.y-m.r-12, (crit?'★ ':'')+fmtK(dmg), crit?'#ffe066':'#fff', false, {crit:!!crit, big:!!crit});
@@ -2572,7 +2643,7 @@ function drawMob(c, m, now){
     // Compact CC status indicators above HP bar
     const dots=[];
     if(m.para>0)dots.push('#ffe04a');
-    if(m.slw>0)dots.push('#7ad4ff');
+    if(m.slw>0||m._ssSlowUntil>RUN.t)dots.push('#7ad4ff');
     if(m.dot>0)dots.push('#8adf4a');
     if(m.sd>0)dots.push('#ff9a5a');
     if(dots.length){
@@ -2957,6 +3028,7 @@ function render(now){
 
   const wvw=vw/z, wvh=vh/z, wvx=RUN.cam.x-wvw/2, wvy=RUN.cam.y-wvh/2;
   drawWeather(c, wvx, wvy, wvw, wvh, now);
+  if(G.SSCastUI)G.SSCastUI.drawMany(c,[...RUN.heroes,...RUN.mobs].flatMap(a=>{const s=G.SSCastUI.pending(a,RUN.t);return s?[{a,state:s,up:65,priority:a.lead?1:0}]:[]}));
   c.restore();
   drawMinimap(c, vw);
   c.restore();
@@ -3134,6 +3206,8 @@ function startCombat(cfg){
   const hs=getAct();
   const chosen=cfg.ids.map(id=>hs.find(h=>h.id===id)).filter(Boolean);
   if(!chosen.length)return;
+  if(chosen.length!==cfg.ids.length||cfg.ids.some(id=>!MW._ready(id))){try{toast('ฮีโร่ไม่พร้อมลง Monster Wave · กรุณาเลือกใหม่');MW.open()}catch(e){}return}
+
 
   const mw=MW.ensureState();
   mw.used=(mw.used|0)+1;

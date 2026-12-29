@@ -147,7 +147,7 @@ function bind(){const P=new Map();ST.clearPointers=()=>{P.clear();st=null;moved=
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(isActive()){ST.bgHidAt=performance.now()}}else if(ST.bgHidAt){const dtHid=Math.max(0,performance.now()-ST.bgHidAt);ST.bgHidAt=0;const J=ST.J;if(J&&(J.ph==='work'||J.ph==='appr')){J.pause=(J.pause||0)+dtHid;if(J.tick)J.tick+=dtHid;if(J.amb)J.amb+=dtHid;if(J.talk)J.talk+=dtHid}ST.last=performance.now();ST.bgLast=ST.last}});addEventListener('pagehide',()=>{if(ST.on||ST.bg)leaveCut('ออกจากหน้าจอ')})}
 // ---------------------------------------------------------------- ทีมบนแมพ
 function team(){try{return wteam().filter(h=>S.h.includes(h))}catch(e){return[]}}
-function repeatLeft(id,tm=team()){const n=NBY[id];if(!n||!tm.length||tm.some(h=>!S.h.includes(h)||h.dead||h.bx||hasSts(h,'exhausted')))return 0;const q=Math.min(...tm.map(h=>Math.max(0,WQ-wTrips(h))));return n.act==='boss'?Math.min(q,Math.max(0,bLeft(id))):q}
+function repeatLeft(id,tm=team()){const n=NBY[id];if(!n||!tm.length||tm.some(h=>!S.h.includes(h)||h.dead||h.bx||hasSts(h,'exhausted')||G.SSRET?.left(h,'warp')))return 0;const q=Math.min(...tm.map(h=>Math.max(0,WQ-wTrips(h))));return n.act==='boss'?Math.min(q,Math.max(0,bLeft(id))):q}
 function sameParty(tm,r){return tm.length===r.ids.length&&tm.every((h,i)=>h.id===r.ids[i])}
 function repeatOff(why){if(!ST.repeat)return;ST.repeat=null;if(why)toast(tr(why));if(ST.bg&&!isActive()&&!ST.bot){ST.bgDone=1;stopBg();renderMini()}if(ST.on)panel()}
 function repeatStart(id){
@@ -173,7 +173,7 @@ function syncTeam(){const tm=team(),old=ST.T;ST.T=tm.map((h,i)=>{const o=old.fin
 // ---------------------------------------------------------------- 1.82 เฟส 7: NPC วาร์ป + สัตว์เดิน/พุ่มไม้บนแมพ
 // NPC: ทำงานเฉพาะตอนเปิดหน้าวาร์ป · เลือกจุดที่ทีมผ่านเกณฑ์ (ไม่เข้าบอส ไม่ตกปลา) ตามของที่ขาด · คลังอาหารน้อย = เน้นวัตถุดิบอาหาร/น้ำจืด
 function botNeed(k){const M=(S.mats||{})[k]|0,mt=(PM().MATS||{})[k]||{};let w=1/(1+M/12);try{const T=G.ND7?ND7.tot():{f:99,d:99},n=act().length;if((mt.cat==='ing'||k==='fwater')&&(T.f<n*2||T.d<n*2))w*=3}catch(e){}return w}
-function botPick(){const tm=team();if(!tm.length)return null;let best=null,bs=0;const rk=warpRisk(tm);if(rk.ex.length||rk.over.length)return null;
+function botPick(){const tm=team();if(!tm.length||tm.some(h=>G.SSRET?.left(h,'warp')))return null;let best=null,bs=0;const rk=warpRisk(tm);if(rk.ex.length||rk.over.length)return null;
  for(const n of visible()){if(n.act==='boss'||n.act==='fish')continue;const l=L(n.id);if(!l||!l.dr||!repeatLeft(n.id,tm))continue;const F=fit(n,tm);if(F.rr<1)continue;let sc=0;for(const[k,a,b,ch]of l.dr)sc+=ch*(a+b)/2*botNeed(k);sc*=.9+R01()*.2;if(sc>bs){bs=sc;best=n.id}}return best}
 let botW=0;
 function botTick(dt){if(!ST.bot||ST.repeat)return;const J=ST.J;if(B||(J&&J.ph!=='done')){botW=0;return}botW+=dt;if(botW<4)return;botW=0;const id=botPick();if(!id){ST.bot=0;toast('NPC หยุด: ไม่มีจุดที่ทีมผ่านเกณฑ์ หรือมีฮีโร่อ่อนล้า');panel();return}ST.arm='';start(id,true);if(ST.J&&ST.J.id===id)jlog('NPC เลือกที่นี่ ('+(L(id)||{}).n+')')}

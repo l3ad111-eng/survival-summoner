@@ -41,12 +41,12 @@ window.WarpUI=api=>{
  const anomaly=n=>anoms()[n.id]?'<p class="anomaly">'+tr(anoms()[n.id].k)+'</p>':''
  function detail(n,active){
  if(!n)return '<h3>'+tr('fish')+'</h3><p>'+tr('pond')+'</p><button class="go" onclick="fishPick()">'+icon('fish')+tr('fish')+'</button>'
- let l=L(n.id),tm=team(),F=fit(n,tm),r=warpRisk(tm),boss=n.act==='boss',off=active||boss&&left(n.id)<=0
+ let l=L(n.id),tm=team(),F=fit(n,tm),r=warpRisk(tm),boss=n.act==='boss',rest=tm.map(h=>[h,window.SSHeroReady?.cooling(h,'warp')]).filter(x=>x[1]),off=active||!tm.length||rest.length>0||boss&&left(n.id)<=0
  let rq=s.repeatLeft(n.id);let req=(key,a,b)=>'<div>'+key+' <b class="'+(a<b?'low':'')+'">'+Math.round(a)+' / '+b+'</b></div>'
  return `<div class="title"><strong>${html(l.n)}</strong><small>${tr('threat')} ${l.rk}/5</small></div>
  <p>${icon(n.act)} ${tr(n.act)} · ${tr('floor')} ${floor(n)} · ${boss?tr('quota')+' '+left(n.id)+'/'+quota(n.id):clock(minutes(n)*60000)}</p>
  <div class="stats">${req('ATK',F.a,F.r.atk)}${req('DEF',F.d,F.r.def)}</div>
- ${anomaly(n)}${r.ex.length?'<p class="low">'+r.ex.map(h=>html(h.n)).join(', ')+' '+tr('warn')+'</p>':r.over.length?'<p>'+r.over.map(h=>html(h.n)).join(', ')+' '+tr('over')+'</p>':''}
+ ${anomaly(n)}${rest.length?'<p class="low">'+rest.map(([h,why])=>html(h.n)+' · '+html(why)).join('<br>')+'</p>':''}${r.ex.length?'<p class="low">'+r.ex.map(h=>html(h.n)).join(', ')+' '+tr('warn')+'</p>':r.over.length?'<p>'+r.over.map(h=>html(h.n)).join(', ')+' '+tr('over')+'</p>':''}
  ${F.rr<1?'<p class="low">'+tr('risk')+'</p>':''}
  ${btn("go('"+n.id+"')",s.arm===n.id?tr('confirm'):tr(boss?'boss':'go'),n.act,'class="go" '+(off?'disabled':''))}
  <div class="repeat-row"><small>${tr('repeatQuota')} <b>${rq}</b></small>${btn("repeatStart('"+n.id+"')",tr('repeatOn'),'sites','class="repeat" '+(off||rq<=0?'disabled':''))}</div>

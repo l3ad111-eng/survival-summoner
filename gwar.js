@@ -1544,7 +1544,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       c.beginPath();if(c.roundRect)c.roundRect(o.x-w/2,y-14,w,19,4);else c.rect(o.x-w/2,y-14,w,19);c.fill();c.stroke();c.fillStyle='#f4e3c1';c.fillText(label,o.x,y);c.restore();
     }
     // bubbles are a distinct, limited overlay, so the speech can remain legible over a canopy.
-    const speakers=visUnits.filter(u=>!u.dead&&!u.retreated&&u.x>=vx0&&u.x<=vx1&&u.y>=vy0&&u.y<=vy1&&(ST.mode==='sandbox'?u.speech&&ST.sim.time<u.speechUntil:u.spch)).sort((a,b)=>(b.uid===ST.myUid?1:0)-(a.uid===ST.myUid?1:0)||Math.hypot(a.x-ST.cam.x,a.y-ST.cam.y)-Math.hypot(b.x-ST.cam.x,b.y-ST.cam.y)).slice(0,3);
+    const speakers=visUnits.filter(u=>!u.dead&&!u.retreated&&u.x>=vx0&&u.x<=vx1&&u.y>=vy0&&u.y<=vy1&&(ST.mode==='sandbox'?u.speech&&ST.sim.time<u.speechUntil:u.spch)&&!G.SSCastUI?.war(u,ST.mode==='sandbox'?ST.sim.time:NaN,ST.mode==='sandbox')).sort((a,b)=>(b.uid===ST.myUid?1:0)-(a.uid===ST.myUid?1:0)||Math.hypot(a.x-ST.cam.x,a.y-ST.cam.y)-Math.hypot(b.x-ST.cam.x,b.y-ST.cam.y)).slice(0,3);
     for(const u of speakers)bubble5(c,u.x,u.y-68-10*Math.ceil(activeStatuses7(u).length/6),ST.mode==='sandbox'?u.speech:u.spch,10,u.side===ST.mySide);
     // 5. Projectiles & Real Tower/Arena VFX (SKX.drawZ + Weapon-specific combat + FCT)
     const fxOff=(x,y,tx=x,ty=y,pad=400)=>[x,y,tx,ty].every(Number.isFinite)&&(Math.max(x,tx)+pad<vx0||Math.min(x,tx)-pad>vx1||Math.max(y,ty)+pad<vy0||Math.min(y,ty)-pad>vy1);
@@ -1601,6 +1601,11 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-ST.cam.x,-ST.cam.y);
     for(const n of npcs7)if(n.x>=vx0-100&&n.x<=vx1+100&&n.y>=vy0-100&&n.y<=vy1+100)npcLabel7(c,n,z);
     for(const u of visUnits)if(!u.dead&&!u.retreated&&u.x>=vx0&&u.x<=vx1&&u.y>=vy0&&u.y<=vy1)nameplate7(c,u,z);
+    if(G.SSCastUI){const sandbox=ST.mode==='sandbox',clock=sandbox?ST.sim.time:NaN;
+      G.SSCastUI.drawMany(c,visUnits.filter(u=>!u.dead&&!u.retreated&&u.x>=vx0&&u.x<=vx1&&u.y>=vy0&&u.y<=vy1).flatMap(a=>{
+        const state=G.SSCastUI.war(a,clock,sandbox);return state?[{a,state,up:73+10*Math.ceil(activeStatuses7(a).length/6),priority:a.uid===ST.myUid?2:a.side===ST.mySide?1:0}]:[];
+      }));
+    }
     c.restore();
     // 7. Screen-Space Tactical Minimap (Bottom-Right)
     const {w:mmW,h:mmH,x:mmX,y:mmY}=ST.minimap=minimapRect4(W,H,map);
@@ -1806,10 +1811,10 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
           <div class="gw-reg-list-note"><span>แสดง ${Math.min(heroes.length,ST.heroLimit)}/${heroes.length} ฮีโร่</span><span>เลื่อนดูรายการทั้งหมด</span></div>
           <div class="gw-grid gw-hero-list" aria-label="เลือกฮีโร่">
             ${heroes.slice(0,ST.heroLimit).map(h => {
-              const p=power.get(h.id)||0,selected=ST.selHeroId===h.id;
+              const p=power.get(h.id)||0,selected=ST.selHeroId===h.id,ready=G.SSHeroReady,notice=ready?[ready.train(h),ready.warp(h),ready.box(h),ready.hub(h)].filter(Boolean).join(' · '):'';
               return `<div role="button" tabindex="0" aria-pressed="${selected}" class="gw-hero-pick ${selected?'on':''}" data-hero-id="${esc(h.id)}" onclick="window.GWAR.pickHeroByKey(this.dataset.heroId)">
                 <span class="choir-face" aria-hidden="true"><canvas hidden width="148" height="152" data-portrait="${esc(h.id)}"></canvas></span>
-                <span class="gw-reg-ident"><span class="gw-reg-grade" style="color:${GRADE_COL[h.r | 0] || '#fff'}">${(['Common','Uncommon','R','SR','SSR','SSR+','UR','UR+','LR','LR+'][h.r|0]||'?')}</span><b class="gw-reg-name">${esc(h.n)}</b><span class="gw-reg-level">Lv.${h.lv | 0}</span></span>
+                <span class="gw-reg-ident"><span class="gw-reg-grade" style="color:${GRADE_COL[h.r | 0] || '#fff'}">${(['Common','Uncommon','R','SR','SSR','SSR+','UR','UR+','LR','LR+'][h.r|0]||'?')}</span><b class="gw-reg-name">${esc(h.n)}</b><span class="gw-reg-level">Lv.${h.lv | 0}</span>${notice?ready?.chip(notice,false)||'':''}</span>
                 <span class="gw-reg-stats"><span class="gw-reg-power" title="พลังต่อสู้">${choirIcon('offense')} ${fmtN(p)}</span><span class="gw-reg-weapon">${esc(choirWeaponLabel(h.wp))}</span><span class="gw-reg-stars" aria-label="${esc(h.star||1)} ดาว">★ ${esc(h.star||1)}</span></span>
               </div>`;
             }).join('') || '<p class="lg">ยังไม่มีฮีโร่ที่พร้อมรบในบัญชี</p>'}

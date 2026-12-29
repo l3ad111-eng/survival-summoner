@@ -83,7 +83,73 @@ function styleSkillKind(s){const t=s?.t,ct=String(s?.ct||'');return ['heal','gua
 function styleHeal(cs){return styleKey(cs)==='support'?1.10:1}
 function styleIncoming(cs,kind){return styleKey(cs)==='ranged'&&kind==='direct'?.95:1}
 const STYLE=Object.freeze({role:cs=>STYLE_ROLE[styleKey(cs)]||null,key:styleKey,attack:styleAttack,heal:styleHeal,skillKind:styleSkillKind,incoming:styleIncoming});
+// Pure, shared skill mathematics. Caller chooses real-time seconds or turn units.
+// Keep grade mean damage; identity comes from the original attack coefficient normalized
+// against the attack catalog of the SAME grade. No changes to grade rolls/hero stats.
+const SK_GRADE=Object.freeze([110,130,153,180,211,247,288,335,390,452,525]);
+function skillGradeMeans(catalog){
+ const sum=Array(11).fill(0),cnt=Array(11).fill(0);
+ for(const c of Object.values(catalog||{}))if(c?.role==='atk'&&Number.isFinite(c.k)&&c.k>0&&Number.isInteger(c.g)&&c.g>=0&&c.g<=10){sum[c.g]+=c.k;cnt[c.g]++}
+ return Object.freeze(sum.map((x,i)=>cnt[i]?x/cnt[i]:1));
+}
+function skillFactor(c,means){return c?.role==='atk'&&Number.isFinite(c.k)&&c.k>0?c.k/(means?.[c.g]||1):1}
+function skillRawD(c,lv,aw,means){
+ const g=clamp(c?.g|0,0,10),l=clamp(lv|0||1,1,10);
+ return SK_GRADE[g]*skillFactor(c,means)*(1+(aw?.25:0)+.03*(l-1));
+}
+const CLASS_CD=Object.freeze({mheal:9,hot:9,cleanse:7,haste:11,bless:11,hex:8,ebolt:5,enova:8,taunt:8,cover:9,tguard:9,bash:6,cleave:7,berserk:14,aim:13,mark:9,trap:12,h_sh:7,h_mh:9,h_hot:11,h_rg:11,h_bar:14,h_mbar:15,h_prt:11,h_atk:11,h_def:11,h_bls:12,h_hst:12,h_mana:10,h_cl:7,h_wd:16,h_wdall:18,h_rv:20});
+const CLASS_DURATION=Object.freeze({hot:6,haste:8,bless:8,taunt:4,cover:4,tguard:4,berserk:10,aim:10,h_hot:8,h_rg:8,h_bar:10,h_mbar:10,h_prt:8,h_atk:6,h_def:8,h_bls:8,h_hst:8,h_wd:12,h_wdall:6});
+function skillCdFloor(c,buffDur=0){
+ if(!c)return 0;
+ const g=clamp(c.g|0,0,10),n=clamp(c.h|0||1,1,18),ef=c.ef||{},B=clamp(Number(buffDur)||0,0,1);let floor=2.5,active=0;
+ if(c.ct){floor=CLASS_CD[c.ct]||5;active=CLASS_DURATION[c.ct]||0}
+ else if(c.role==='self'||c.t==='sbuff'){active=2*(3+(g>=5?1:0)+(g>=9?1:0));floor=active+2.5}
+ else if(c.t==='heal'){floor=7;}
+ else if(c.t==='buff'){active=6;floor=8.5}
+ else if(c.t==='guard'){active=5;floor=7.5}
+ else if(c.t==='multi'||c.t==='burst')floor=3.5+Math.max(0,n-2)*.18;
+ else if(c.t==='aoe')floor=5.5;
+ else if(c.t==='dot')floor=6;
+ else if(c.t==='line')floor=5;
+ else if(c.t==='pierce')floor=4.5;
+ else if(c.t==='exec')floor=6.5;
+ if(ef.s)floor=Math.max(floor,ef.s>=.25?6.5:4.5);
+ if(ef.r)floor=Math.max(floor,ef.r>=20?6:4.5);
+ if(ef.w)floor=Math.max(floor,ef.w>=25?6:4.5);
+ if(ef.p)floor=Math.max(floor,6);
+ if(ef.l)floor=Math.max(floor,ef.l>=.10?5.5:4.5);
+ // Even if high-level cooldown reduction and duration bonuses are combined, the
+ // SAME buff/ward has a downtime window. Party coordination may bridge it.
+ if(active)floor=Math.max(floor,active*(1+B)+2.5);
+ return floor;
+}
+function skillCd(c,lv=1,cdr=0,buffDur=0){
+ const old=Math.max(3,(Number(c?.cd)||3)*2.5),l=clamp(lv|0||1,1,10),reduce=clamp(Number(cdr)||0,0,.45),f=skillCdFloor(c,buffDur);
+ return Math.max(f,old*(l>=10?.8:l>=5?.9:1)*(1-reduce));
+}
+function skillLock(c){const n=clamp(c?.h|0||1,1,18);return 1.5+(c?.t==='aoe'||c?.ct==='enova'?.2:0)+Math.min(.5,(n-1)*.035)}
+function skillCast(c){if(!c||!['staff','tome','scepter'].includes(c.wt))return 0;
+ const g=clamp(c.g|0,0,10),t=c.t,ct=c.ct||'';
+ if(ct==='ebolt')return .8;if(ct==='enova')return 1.6;
+ const support={mheal:1,h_mh:1,h_rg:1,h_mbar:1.2,h_prt:.8,h_bls:1,h_hst:.8,bless:1,haste:.8,h_wd:.8,h_wdall:1.4,h_rv:1.6};if(support[ct])return support[ct];
+ if(ct||!['single','pierce','aoe','multi','burst','dot','exec','line'].includes(t))return 0;
+ if(t==='aoe')return .8+.08*g;if(t==='dot')return .65+.05*g;
+ if(t==='burst'||t==='multi')return g>=3?.55+.05*g:0;
+ return g>=7?.7+.06*g:0;
+}
+// Canonical catalog effects, once per target per executed cast. All probabilities
+// remain [0,1], and armor/slow retain their real percentages, not a generic debuff.
+function skillEffect(c,rng,mods={}){
+ const e=c?.ef||{},q=Math.max(0,1+Math.max(0,Number(mods.chance)||0)),res=k=>clamp(Number(mods[k])||0,0,1),roll=p=>p>0&&rng()<clamp(p,0,1);
+ return {stun:roll((e.s||0)*q*(1-res('stun')))?1.25:0,armor:roll(e.r?(1-res('rbreak')):0)?clamp(e.r/100,0,.6):0,slow:roll(e.w?(1-res('cold'))*(1-res('rslow')):0)?clamp(e.w/100,0,.6):0,poison:roll((e.p||0)*q*(1-res('poison')))?4:0};
+}
+function skillSlow(a,now){return Math.min(a?.slw>0?.6:1,a?._ssSlowUntil>now?1-clamp(a._ssSlowV||0,0,.6):1)}
+function skillArmor(a,now){return a?._ssArmorUntil>now?clamp(a._ssArmorV||0,0,.6):0}
+function skillStatus(a,now,kind,value,dur){if(!a||!(value>0&&dur>0))return;const k=kind==='slow'?'_ssSlow':'_ssArmor',old=a[k+'Until']>now?a[k+'V']||0:0;if(value>=old){a[k+'V']=value;a[k+'Until']=Math.max(now+dur,old===value?a[k+'Until']||0:0)}}
+
+const SKILL=Object.freeze({effect:skillEffect,slow:skillSlow,armor:skillArmor,status:skillStatus,cast:skillCast,grade:SK_GRADE,means:skillGradeMeans,factor:skillFactor,rawD:skillRawD,floor:skillCdFloor,cd:skillCd,lock:skillLock,turns:(seconds)=>Math.max(1,Math.ceil(seconds/2.5))});
+
 for(const x of Object.values(D))Object.freeze(x);
 if(Object.keys(D).length!==60)throw Error('AX60 registry is not 60');
-return Object.freeze({grades:Object.freeze(grades),slotKeys:Object.freeze(slotKeys),D:Object.freeze(D),pools:Object.freeze(pools),slot,eligible,value,normalize,rollNew,text,aggregate,fraction,outgoing,incoming,max,cost,duration,chance,regen,STYLE});
+return Object.freeze({grades:Object.freeze(grades),slotKeys:Object.freeze(slotKeys),D:Object.freeze(D),pools:Object.freeze(pools),slot,eligible,value,normalize,rollNew,text,aggregate,fraction,outgoing,incoming,max,cost,duration,chance,regen,STYLE,SKILL});
 });

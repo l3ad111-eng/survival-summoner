@@ -606,6 +606,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid, opts) {
     return out;
   }
   const newBag7=()=>({hp:5,mp:5,food:5});
+  const SKMEANS7=AX.SKILL.means(SKILL_CATALOG7);
   function realSkillList7(h,weapon){
     return (Array.isArray(h.sks)?h.sks:[]).filter(s=>s&&s.eq).slice(0,5).flatMap(s=>{
       const C=s.ck?SKILL_CATALOG7[s.ck]:null;
@@ -613,8 +614,9 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid, opts) {
       if(!s.ck&&s.wt&&s.wt!=='any'&&s.wt!==h.wp)return [];
       const t=C?.t||s.t||'single',g=C?.g??clamp(s.g|0,0,10);
       if(!['single','multi','pierce','burst','aoe','dot','exec','line','heal','buff','guard','sbuff'].includes(t))return [];
-      return [{ck:C?.ck||s.ck||null,n:String(C?.n||s.n||'สกิล').slice(0,60),t,g,lv:clamp(s.lv|0||1,1,50),
-        h:clamp(C?.h||s.h|0||1,1,8),cd:clamp(num(C?.cd??s.cd)||4,2,18),d:clamp(num(s.d)||(120+g*18),60,480),
+      const lv=clamp(s.lv|0||1,1,10),aw=!!s.aw;
+      return [{ck:C?.ck||s.ck||null,n:String(C?.n||s.n||'สกิล').slice(0,60),t,g,lv,
+        h:clamp(C?.h||s.h|0||1,1,18),cd:clamp(num(C?.cd??s.cd)||4,1,18),d:C?AX.SKILL.rawD(C,lv,aw,SKMEANS7):clamp(num(s.d)||(120+g*18),60,480),
         ct:C?.ct||null,kind:C?.kind||null,role:C?.role||null,ef:C?.ef||{},aw:!!s.aw}];
     });
   }
@@ -660,7 +662,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid, opts) {
     if((u.shield||0)>0||(u.hshd||0)>0)add('shd',u.shield>0?1:abs('hshT'),u.shield>0?0:10);
     add('ward',abs('hwd'),12);add('prt',abs('hprt'),8);add('crit',Math.max(abs('sbc'),abs('aimT')),10);
     add('ls',abs('sbl'),10);add('rage',abs('bsk'),10);
-    if(u.awk)add('awk',1);add('poi',u.poi,5);add('bld',u.bld,5);add('slw',u.slw,4);add('para',u.para,2);add('burn',u.burn,4);add('weak',u.wk,6);add('ddown',abs('armorBreakUntil'),6);add('mark',abs('mk'),6);
+    if(u.awk)add('awk',1);add('poi',u.poi,5);add('bld',u.bld,5);add('slw',Math.max(u.slw||0,(u._ssSlowUntil||0)-now),4);add('para',u.para,2);add('burn',u.burn,4);add('weak',u.wk,6);add('ddown',abs('armorBreakUntil'),6);add('mark',abs('mk'),6);
     if(u.rout)add('fear',1);if(u.stealthed)add('hide',1);add('safe',abs('protectedUntil'),4);add('taunt',abs('tauntUntil'),4);add('cover',abs('covUntil'),4);
     if(u.recovering)add('recover',1);if(u.nightGood7)add('nightup',1);if(u.nightBad7)add('nightdown',1);add('dot',Math.max(0,...(u.dots7||[]).map(d=>d.until-now)),4);
     if(u.auraAct8)add('aura8',u.auraAct8.until-now,Math.max(1,u.auraAct8.until-u.auraAct8.start));
@@ -2250,7 +2252,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
       u.x=u.tx=clamp(u.homeX,b.x+28,b.x+b.w-28);u.y=u.ty=clamp(u.homeY,b.y+28,b.y+b.h-28);
       u.hp=u.mx;u.shield=u.initialShield||0;u.st=axMax(u,"sta");u.mp=u.mag?axMax(u,"mp"):0;u.axAntiUntil=u.axAntiValue=0;u.morale=85;u.bag=newBag7();u.use7=null;u.cast7=null;u.hitQueue7=[];u.dots7=[];u.itemNext=this.time+1;u.skillThinkAt=this.time+1;u.skillLock=this.time+1;
       u.damageBy={};u.supportBy={};u.protectedUntil=this.time+this.rules.spawnProtectionSec;
-      for(const k of ['bld','slw','para','poi','burn','wk','mk','fear','bf','gd','asb','blsA','blsD','sba','sbd','sbc','sbl','aimT','bsk','hot','hotv','hshd','hshT','hwd','hprt','hprv','covUntil','tauntUntil','armorBreakUntil','armorBreakV','hit','at','mv','pi','pathUntil'])u[k]=0;
+      for(const k of ['bld','slw','para','poi','burn','wk','mk','fear','bf','gd','asb','blsA','blsD','sba','sbd','sbc','sbl','aimT','bsk','hot','hotv','hshd','hshT','hwd','hprt','hprv','covUntil','tauntUntil','armorBreakUntil','armorBreakV','_ssSlowUntil','_ssSlowV','hit','at','mv','pi','pathUntil'])u[k]=0;
       u.cmd=null;u.cmdState='idle';u.cmdReason='';u.targetId=null;u.path=null;u.rout=false;u.stealthed=false;u.ambushReady=false;u.intent='advance';u.lastActTime=this.time;u.cd=1;
       for(const k of u.sks)k.cl=Math.max(k.cl||0,2);
       this.events.push({tick:this.tick,t:rd(this.time),type:'respawn',hero:u.n,side:u.side});
@@ -2405,7 +2407,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
       if(s.cl>0||!alive7(u))return null;
       const ct=s.ct||'',t=s.t,g=s.g|0,now=this.time,w=TOWER_WX[u.wx]||TOWER_WX.clear;
       const baseCost=ct?({mheal:25,hot:15,cleanse:10,haste:20,bless:20,hex:15,ebolt:14,enova:26,taunt:6,cover:4,tguard:10,bash:5,cleave:8,berserk:6,aim:5,mark:5,trap:6,
-        h_sh:14,h_mh:24,h_hot:15,h_rg:22,h_bar:16,h_mbar:24,h_prt:20,h_def:18,h_atk:18,h_bls:20,h_hst:20,h_mana:8,h_cl:10,h_wd:18,h_wdall:30,h_rv:35}[ct]||6):(u.mag?14:8);
+        h_sh:14,h_mh:24,h_hot:15,h_rg:22,h_bar:16,h_mbar:24,h_prt:20,h_def:18,h_atk:18,h_bls:20,h_hst:20,h_mana:8,h_cl:10,h_wd:18,h_wdall:30,h_rv:35}[ct]||6):(u.mag?12:6);
       const cost=AX.cost(baseCost,u.ax60,u.mag?'mpcost':'stacost');
       if((u.mag?u.mp:u.st)+.001<cost)return null;
       const los=(a,b)=>hasLOS(this.map,a.x,a.y,b.x,b.y);
@@ -2440,7 +2442,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
         case'h_bls':case'bless':return threats.length>=3?teamPlan(ct,110,a=>!(a.blsA>2)||!(a.blsD>2),2,54):null;
         case'h_hst':case'haste':return threats.length>=3?teamPlan(ct,100,a=>!(a.asb>2),2,53):null;
         case'h_mana':{const L=near(120,a=>a!==u&&(a.mag?a.mp<60:a.st<60));return mk(ct,L,helpScore(L,52)+Math.min(15,L.length*4),120)}
-        case'h_cl':case'cleanse':{const r=ct==='h_cl'?150:140,L=byNeed(r,a=>a.bld>0||a.poi>0||a.slw>1||a.para>0||a.burn>0||a.wk>0||a.armorBreakUntil>now||a.mk>now).slice(0,1);return mk(ct,L,helpScore(L,68)+(L[0]?.para>0?15:0),r)}
+        case'h_cl':case'cleanse':{const r=ct==='h_cl'?150:140,L=byNeed(r,a=>a.bld>0||a.poi>0||(a.slw>1||a._ssSlowUntil>now)||a.para>0||a.burn>0||a.wk>0||a.armorBreakUntil>now||a.mk>now).slice(0,1);return mk(ct,L,helpScore(L,68)+(L[0]?.para>0?15:0),r)}
         case'h_wd':{const L=byNeed(150,a=>hurt7(a)<.4&&!(a.hwd>now)).slice(0,1);return fight?mk(ct,L,helpScore(L,74),150):null;}
         case'h_wdall':return fight&&near(140,a=>hurt7(a)<.45).length?teamPlan(ct,140,a=>!(a.hwd>now+1),1,72):null;
         // Tower real death prevention version of the EX skill: never changes persistent hero death or match respawn.
@@ -2498,27 +2500,31 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
         const j=(fnv1a(u.id+'/'+(s.ck||s.n)+'/'+Math.floor(this.time*1.4))%9)-4,value=plan.score+j;
         if(!best||value>best.value)best={i,plan,value};}
       if(!best||best.value<44)return false;
-      const s=u.sks[best.i],ct=s.ct||'',duration=ct==='enova'?1.6:ct==='ebolt'?.8:s.t==='heal'||s.t==='buff'||s.t==='guard'||s.t==='sbuff'?.35:.22+(s.g|0)*.018;
-      u.cast7={i:best.i,kind:best.plan.kind,plan:best.plan,until:this.time+duration,duration,life:u.life||0};
+      const s=u.sks[best.i],ct=s.ct||'',duration=AX.SKILL.cast(SKILL_CATALOG7[s.ck])||(s.t==='heal'||s.t==='buff'||s.t==='guard'||s.t==='sbuff'?.35:.22+(s.g|0)*.018);
+      const C=s.ck&&SKILL_CATALOG7[s.ck],cdr=clamp(u.mods.cdr||0,0,45)/100;
+      s.cl=C?AX.SKILL.cd(C,s.lv,cdr,ax(u,'buffdur')):Math.max(2.5,s.cd*2.2*(1-cdr));
+      if(u.mag)u.mp=Math.max(0,u.mp-best.plan.cost);else u.st=Math.max(0,u.st-best.plan.cost);
+      u.skillLock=Math.max(u.skillLock||0,this.time+(C?AX.SKILL.lock(C):1.5));
+      u.cast7={i:best.i,kind:best.plan.kind,plan:{...best.plan,committed:true},until:this.time+duration,duration,life:u.life||0};
       u.mv=0;u.cd=Math.max(u.cd,duration+.20);u.at=0;
       const q=combatLookup7(this,best.plan.targets[0]?.id);if(q&&q!==u)u.dir=q.x>=u.x?1:-1;
       return true;
     }
 
     _executeSkill7(u,s,plan,allies,enemies){
-      if(!alive7(u)||!s||s.cl>0||u.para>0||((u.mag?u.mp:u.st)+.001<plan.cost))return false;
+      if(!alive7(u)||!s||u.para>0||!plan.committed&&(s.cl>0||((u.mag?u.mp:u.st)+.001<plan.cost)))return false;
       const hostile=['single','multi','pierce','burst','aoe','dot','exec','line','ebolt','enova','bash','cleave','taunt','mark','hex','trap'].includes(plan.kind);
       const valid=plan.targets.map(ref=>combatLookup7(this,ref.id)).filter(a=>alive7(a)&&plan.targets.some(ref=>ref.id===a.id&&ref.life===(a.life||0))&&(!hostile?a.side===u.side:enemies.includes(a))&&(a===u||skillNear7(u,a,plan.r)&&hasLOS(this.map,u.x,u.y,a.x,a.y)));
       if(!valid.length)return false;
       const now=this.time,g=s.g|0,kind=plan.kind,w=TOWER_WX[u.wx]||TOWER_WX.clear;
       let target=valid[0],tx=target.x,ty=target.y,zk='hit',changed=0;
       const boom=(k)=>{zk=k;tx=u.x;ty=u.y;};
-      const heal=(a,n,clean=false)=>{n*= (1+ax(u,"healout"))*axHeal(a,now,kind!=='heal')*(u.styleV===1?AX.STYLE.heal(u.cs):1);if(!alive7(a))return false;const v=Math.max(0,Math.min(n,a.mx-a.hp));if(clean){for(const k of ['bld','poi','burn','slw','para','wk','mk','armorBreakUntil','armorBreakV'])a[k]=0;a.dots7=[];}
+      const heal=(a,n,clean=false)=>{n*= (1+ax(u,"healout"))*axHeal(a,now,kind!=='heal')*(u.styleV===1?AX.STYLE.heal(u.cs):1);if(!alive7(a))return false;const v=Math.max(0,Math.min(n,a.mx-a.hp));if(clean){for(const k of ['bld','poi','burn','slw','para','wk','mk','armorBreakUntil','armorBreakV','_ssSlowUntil','_ssSlowV'])a[k]=0;a.dots7=[];}
         if(v>0){a.hp+=v;u.stats.heal+=v;if(a!==u)a.supportBy[u.id]=now;this.vfxQueue.push({k:'fct',x:a.x,y:a.y-26,txt:'+'+Math.round(v),col:'#7dff9a',kind:'heal'});}if(v>0||clean)changed++;return v>0;};
       const amt=(a,p)=>Math.min(Math.max(0,u.atk)*25*p,a.mx*p*1.6);
       const buff=(a,k,d,v)=>{d*=1+ax(u,'buffdur');if(a[k]>d-1.5)return false;a[k]=d;if(v!=null)a[k+'v']=v;if(a!==u)a.supportBy[u.id]=now;changed++;this.vfxQueue.push({k:'fct',x:a.x,y:a.y-24,txt:k==='bf'||k==='blsA'?'ATK ↑':k==='asb'?'SPD ↑':'DEF ↑',col:'#ffe3a0',kind:'buff'});return true;};
       const absBuff=(a,k,d,v)=>{d*=a.side===u.side?1+ax(u,'buffdur'):(1+ax(u,'debuffdur'))*(1-ax(a,'statusdur'));if(a[k]>now+d-1.5)return false;a[k]=now+d;if(v!=null)a[k+'v']=v;if(a!==u)a.supportBy[u.id]=now;changed++;return true;};
-      const cleanTarget=a=>a.bld>0||a.poi>0||a.burn>0||a.slw>1||a.para>0||a.wk>0||a.mk>now||a.armorBreakUntil>now;
+      const cleanTarget=a=>a.bld>0||a.poi>0||a.burn>0||(a.slw>1||a._ssSlowUntil>now)||a.para>0||a.wk>0||a.mk>now||a.armorBreakUntil>now;
       switch(kind){
         case'heal':for(const a of valid.filter(a=>hurt7(a)<.8||cleanTarget(a))){heal(a,Math.round(u.atk*(1.8+s.g*.22)*(1+(a.mods.hrec||0)/100)));if(a.bld>0||a.poi>0)changed++;a.bld=0;a.poi=0;}boom('heal');break;
         case'h_sh':case'h_mh':case'mheal':{const L=valid.filter(a=>hurt7(a)<.86);if((kind==='h_mh'||kind==='mheal')&&L.length<2)return false;for(const a of L)heal(a,kind==='h_sh'?amt(a,.14+.025*g):kind==='h_mh'?amt(a,.07+.015*g):u.atk*2.5*(1+g*.15));if(kind==='h_sh')zk='heal';else boom('heal');break;}
@@ -2549,12 +2555,12 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
         default:{
           const m=u.mag||u.shM>=.5,mor=(.75+u.morale/100*.35)*w.atkMul*(u.bf>0?1+(u.bfv??.18):1)*(u.wk>0?.85:1);
           const P=u.atk*(s.d/100)*.8*mor*((w.el&&w.el[u.elm])||1)*elemAdvMul(u.elm,target.elm),direct=(e,raw)=>{if(!alive7(e))return false;const crit=(s.ef?.c||0)>0&&this.rng()<s.ef.c*(1-ax(e,'anticrit'));
-            const d=this._applyDamage(u,e,raw*(crit?2:1),m,true,crit,s.n,false,{aoe:['aoe','enova','cleave','line'].includes(kind)});if(d>0){changed++;this._skillEffects7(u,e,s,d);}return d>0;};
+            const d=this._applyDamage(u,e,raw*(crit?2:1)*(e.isBoss?1+(s.ef?.b||0):1),m,true,crit,s.n,false,{aoe:['aoe','enova','cleave','line'].includes(kind)});if(d>0){changed++;this._skillEffects7(u,e,s,d);}return d>0;};
           u.dir=target.x>=u.x?1:-1;
           if(kind==='aoe'||kind==='enova'||kind==='cleave'){zk='boom';const anchor=kind==='cleave'?u:target,r=kind==='cleave'?u.rng+22:92,L=enemies.filter(e=>alive7(e)&&skillNear7(e,anchor,r)&&hasLOS(this.map,anchor.x,anchor.y,e.x,e.y));if(kind==='enova'&&L.length<2)return false;(kind==='cleave'?L.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,3):L).forEach(e=>direct(e,P*.72));}
           else if(kind==='dot'){zk='boom';for(const e of enemies.filter(e=>alive7(e)&&skillNear7(e,target,72)&&hasLOS(this.map,target.x,target.y,e.x,e.y))){e.dots7??=[];e.dots7=e.dots7.filter(d=>d.owner!==u.id);e.dots7.push({owner:u.id,ownerLife:u.life||0,life:e.life||0,until:now+axDur(u,e,4),next:now+1,raw:P*.5/4,magic:m,name:s.n});this._skillEffects7(u,e,s,0);changed++;}}
           else if(kind==='exec'){if(hurt7(target)>.38&&target.hp>u.atk*.95)return false;direct(target,P*(hurt7(target)<.3?1.85:1));}
-          else if(kind==='multi'||kind==='burst'){const hits=clamp(s.h|0||2,2,5);u.hitQueue7??=[];for(let k=0;k<hits;k++)u.hitQueue7.push({at:now+k*.13,target:target.id,life:target.life||0,raw:P*.95/hits,magic:m,skill:s,range:plan.r});changed++;u.skillLock=Math.max(u.skillLock||0,now+hits*.13+.24);}
+          else if(kind==='multi'||kind==='burst'){const hits=clamp(s.h|0||1,1,18);u.hitQueue7??=[];for(let k=0;k<hits;k++)u.hitQueue7.push({at:now+k*.13,target:target.id,life:target.life||0,raw:P*.95/hits,magic:m,skill:s,range:plan.r,proc:k===0});changed++;u.skillLock=Math.max(u.skillLock||0,now+hits*.13+.24);}
           else if(kind==='line'){direct(target,P*.55);const q=enemies.find(e=>e!==target&&alive7(e)&&skillNear7(e,target,65)&&hasLOS(this.map,target.x,target.y,e.x,e.y));if(q)direct(q,P*.42);}
           else if(kind==='bash'){if(direct(target,P)&&alive7(target))target.para=Math.max(target.para||0,.8);}
           else direct(target,P);
@@ -2564,9 +2570,9 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
         }
       }
       if(!changed)return false;
-      const cdr=clamp(u.mods.cdr||0,0,45)/100;s.cl=Math.max(2.5,s.cd*2.2*(1-cdr));
-      if(u.mag)u.mp=Math.max(0,u.mp-plan.cost);else u.st=Math.max(0,u.st-plan.cost);
-      const duration=.55;u.at=u.ad=duration;u.cd=Math.max(u.cd,.65);u.skillLock=Math.max(u.skillLock||0,now+.95+(fnv1a(u.id+'/'+this.tick)%8)/20);
+      const C=s.ck&&SKILL_CATALOG7[s.ck];if(!plan.committed){const cdr=clamp(u.mods.cdr||0,0,45)/100;s.cl=C?AX.SKILL.cd(C,s.lv,cdr,ax(u,'buffdur')):Math.max(2.5,s.cd*2.2*(1-cdr));
+      if(u.mag)u.mp=Math.max(0,u.mp-plan.cost);else u.st=Math.max(0,u.st-plan.cost);u.skillLock=Math.max(u.skillLock||0,now+(C?AX.SKILL.lock(C):1.5));}
+      const duration=.55;u.at=u.ad=duration;u.cd=Math.max(u.cd,.65);u.skillLock=Math.max(u.skillLock||0,now+.55);
       u.lastActTime=now;u.stealthed=false;u.ambushReady=false;u.mv=0;
       this.vfxQueue.push({k:'zfx',uid:u.id,unitId:u.id,wp:u.wp,wt:u.wp,wv:u.wv,wf:u.weaponVisual?.sub,ak:u.ak,rng:u.rng,ranged:!!u.isRanged,mag:u.mag,heal:u.isHealer,ck:s.ck,sn:s.n,sg:s.g,st:s.t,ct:s.ct,zk,x:u.x,y:u.y,tx,ty,el:u.elm,range:Math.round(plan.r||0)});
       this.vfxQueue.push({k:'fct',x:u.x,y:u.y-42,txt:s.n,col:'#ffd34a',sk:true,kind:'sk'});
@@ -2574,13 +2580,14 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
       return true;
     }
 
-    _skillEffects7(u,e,s,dmg){
-      if(!alive7(e))return;const ef=s.ef||{},now=this.time,res=e.elRes||{};
-      if(ef.s&&this.rng()<ef.s*(1+ax(u,'statuschance'))*(1-(res.stun||0)))e.para=Math.max(e.para||0,axDur(u,e,1.25));
-      if(ef.r&&(!ax(e,'rbreak')||this.rng()>=ax(e,'rbreak'))){e.armorBreakV=Math.max(e.armorBreakUntil>now?e.armorBreakV||0:0,clamp(ef.r/100,0,.6));e.armorBreakUntil=now+axDur(u,e,6);}
-      if(ef.w&&this.rng()<(1-(res.cold||0))*(1-ax(e,'rslow')))e.slw=Math.max(e.slw||0,axDur(u,e,3));
-      if(ef.p&&this.rng()<Math.min(1,(1+ax(u,'statuschance'))*(1-((u.wp==='dagger'||(u.mag&&(ax(e,'poi')>0||ax(e,'bld')>0)))?(res.poi||0):(res.bld||0))))){if(u.wp==='dagger'||u.mag)e.poi=Math.max(e.poi||0,axDur(u,e,4));else e.bld=Math.max(e.bld||0,axDur(u,e,4));}
-      if(ef.l&&dmg>0){const v=Math.min(u.mx-u.hp,dmg*ef.l*axHeal(u,this.time));u.hp+=v;u.stats.heal+=v;}
+    _skillEffects7(u,e,s,dmg,proc=true){
+      const ef=s.ef||{};if(ef.l&&dmg>0&&alive7(u)){const v=Math.min(u.mx-u.hp,dmg*ef.l*axHeal(u,this.time));u.hp+=v;u.stats.heal+=v;}
+      if(!alive7(e)||!proc)return;const now=this.time,res=e.elRes||{};
+      const P=AX.SKILL.effect(s,()=>this.rng(),{chance:ax(u,'statuschance'),stun:res.stun||0,cold:res.cold||0,rslow:ax(e,'rslow'),rbreak:ax(e,'rbreak'),poison: u.wp==='dagger'||u.mag?(res.poi||0):(res.bld||0)});
+      if(P.stun)e.para=Math.max(e.para||0,axDur(u,e,P.stun));
+      if(P.armor){const old=e.armorBreakUntil>now?e.armorBreakV||0:0;if(P.armor>=old){e.armorBreakV=P.armor;e.armorBreakUntil=Math.max(now+axDur(u,e,6),old===P.armor?e.armorBreakUntil||0:0)}}
+      if(P.slow)AX.SKILL.status(e,now,'slow',P.slow,axDur(u,e,3));
+      if(P.poison){if(u.wp==='dagger'||u.mag)e.poi=Math.max(e.poi||0,axDur(u,e,P.poison));else e.bld=Math.max(e.bld||0,axDur(u,e,P.poison));}
       if(u.elm==='fire'&&(!ax(e,'fire')||this.rng()>=ax(e,'fire')))e.burn=Math.max(e.burn||0,axDur(u,e,3));
       else if((u.elm==='ice'||u.elm==='water')&&(!ax(e,'rslow')||this.rng()>=ax(e,'rslow')))e.slw=Math.max(e.slw||0,axDur(u,e,u.elm==='ice'?3:2));
       else if(u.elm==='thunder'&&this.rng()<axChance(u,e,.15,'stun'))e.para=Math.max(e.para||0,axDur(u,e,1));
@@ -2592,7 +2599,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
       for(let i=(u.hitQueue7||[]).length-1;i>=0;i--){const q=u.hitQueue7[i];if(q.at>now)continue;u.hitQueue7.splice(i,1);
         if(!alive7(u)||u.para>0)continue;const tg=combatLookup7(this,q.target);
         if(!alive7(tg)||(tg.life||0)!==q.life&&q.life!=null||!visibleEnemies7(this,u,q.range+12).includes(tg)||!skillNear7(u,tg,q.range+10)||!hasLOS(this.map,u.x,u.y,tg.x,tg.y))continue;
-        const v=this._applyDamage(u,tg,q.raw,q.magic,true,false,q.skill.n);if(v>0)this._skillEffects7(u,tg,q.skill,v);}
+        const crit=(q.skill.ef?.c||0)>0&&this.rng()<q.skill.ef.c*(1-ax(tg,'anticrit'));const v=this._applyDamage(u,tg,q.raw*(crit?2:1)*(tg.isBoss?1+(q.skill.ef?.b||0):1),q.magic,true,crit,q.skill.n);if(v>0)this._skillEffects7(u,tg,q.skill,v,q.proc!==false);}
       // Timed, source-attributed DoT ticks (no recursive on-hit/double-proc).
       for(let i=(u.dots7||[]).length-1;i>=0;i--){const d=u.dots7[i];if(d.life!==(u.life||0)||now>d.until+.06){u.dots7.splice(i,1);continue;}if(d.next<=now){d.next+=1;const a=combatLookup7(this,d.owner);if(a&&a.side!==u.side&&alive7(u))this._applyDamage(a,u,d.raw,d.magic,true,false,d.name,true,{periodic:true});}}
     }
@@ -2630,7 +2637,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
 
     _stepUnit(u, dt) {
       const w = TOWER_WX[u.wx] || TOWER_WX.clear;
-      u.cd = Math.max(0, u.cd - dt * (u.slw > 0 ? 0.6 : 1));
+      u.cd = Math.max(0, u.cd - dt * AX.SKILL.slow(u,this.time));
       u.at = Math.max(0, u.at - dt);
       u.hit = Math.max(0, u.hit - dt);
       u.bf = Math.max(0, u.bf - dt);
@@ -2655,7 +2662,8 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
 
       this._stepSkillQueues7(u);
       if(!alive7(u))return;
-      if(u.para>0){u.mv=0;u.cast7=null;u.use7=null;u.itemNext=Math.max(u.itemNext||0,this.time+.5);u.skillThinkAt=Math.max(u.skillThinkAt||0,this.time+.6);return;}
+      if(u.para>0){u.mv=0;if(u.cast7)u.skillLock=Math.max(u.skillLock||0,this.time+1.5);u.cast7=null;u.use7=null;u.itemNext=Math.max(u.itemNext||0,this.time+.5);u.skillThinkAt=Math.max(u.skillThinkAt||0,this.time+.6);return;}
+      if(u.cast7&&(['hide','observe','recover_base','recovering','retreat','rout','kite_back'].includes(u.intent)||['retreat','recover_base'].includes(u.cmd?.id))){u.cast7=null;u.skillLock=Math.max(u.skillLock||0,this.time+.55);}
 
       const base = this.map.bases[u.side];
       if(u.cmd?.id==='recover_base'&&u.x>=base.x+16&&u.x<=base.x+base.w-16&&u.y>=base.y+16&&u.y<=base.y+base.h-16&&Math.hypot(u.x-base.cx,u.y-base.cy)<145){
@@ -2742,7 +2750,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
       const dx = gx - u.x, dy = gy - u.y, dg = Math.hypot(dx, dy);
       if (dg > 1) {
         const terrMul = u.terr === 4 ? 0.58 : u.terr === 2 ? 1.12 : u.terr === 3 ? 0.90 : 1.0;
-        const spd = this.rules.moveSpeed * (1+ax(u,'movespd')) * w.moveMul * terrMul * (u.slw > 0 ? 0.6 : 1) * (u.st < 25 ? 0.65 : 1) * (u.isScout ? 1.14 : u.isGuard ? 0.9 : 1);
+        const spd = this.rules.moveSpeed * (1+ax(u,'movespd')) * w.moveMul * terrMul * AX.SKILL.slow(u,this.time) * (u.st < 25 ? 0.65 : 1) * (u.isScout ? 1.14 : u.isGuard ? 0.9 : 1);
         const step = Math.min(dg, spd * dt);
         let nx = u.x + (dx / dg) * step, ny = u.y + (dy / dg) * step;
         if(dg>24){
@@ -2855,7 +2863,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
           ko: u.dead ? 1 : 0, rt: u.retreated ? 1 : 0, at: u.at > 0 ? 1 : 0, ht: u.hit > 0 ? 1 : 0,
           ap:Math.round(u.at*100), ad:Math.round(u.ad*100), htMs:Math.round(u.hit*100), life:u.life||0, koTy:u.dead?u.koTy||'stab':'',koAge:u.dead?Math.min(40,Math.round((this.time-(u.koAt??this.time))*10)):0, resp:mine&&u.dead?Math.max(0,Math.ceil(u.respawnAt-this.time)):0, prot:u.protectedUntil>this.time?1:0,
           k:mine?u.stats.kills:0,de:mine?u.stats.deaths:0,ass:mine?u.stats.assists:0,
-          mana:Math.round(u.mp),sta:Math.round(u.st),maxMp60:axMax(u,'mp'),maxSta60:axMax(u,'sta'),mg:u.mag?1:0,rec:u.recovering?1:0,bs7:packStatus7(u,this.time),bag7:mine&&u.bag?[u.bag.hp,u.bag.mp,u.bag.food].join('/'):'',using7:u.use7?.kind||'',casting7:u.cast7?1:0,nightInfo7:mine?u.nightInfo7||'':'',auraAct8:u.auraAct8?.t||'',auraLeft8:u.auraAct8?Math.ceil(Math.max(0,u.auraAct8.until-this.time)):0,auraAge8:u.auraAct8?Math.min(9,Math.floor((this.time-u.auraAct8.start)*10)):0,auraCd8:mine?Math.ceil(Math.max(0,(u.auraCd8||0)-this.time)):0,
+          mana:Math.round(u.mp),sta:Math.round(u.st),maxMp60:axMax(u,'mp'),maxSta60:axMax(u,'sta'),mg:u.mag?1:0,rec:u.recovering?1:0,bs7:packStatus7(u,this.time),bag7:mine&&u.bag?[u.bag.hp,u.bag.mp,u.bag.food].join('/'):'',using7:u.use7?.kind||'',casting7:u.cast7&&!u.dead&&!u.retreated&&this.phase==='live'&&u.cast7.until>this.time?1:0,...(u.cast7&&!u.dead&&!u.retreated&&this.phase==='live'&&u.cast7.until>this.time?{castLeft7:u.cast7.until-this.time,castTotal7:u.cast7.duration,castId7:u.sks[u.cast7.i]?.ck||'',castName7:u.sks[u.cast7.i]?.n||'',castKind7:u.cast7.kind||'',castElement7:u.elm||''}:{}),nightInfo7:mine?u.nightInfo7||'':'',auraAct8:u.auraAct8?.t||'',auraLeft8:u.auraAct8?Math.ceil(Math.max(0,u.auraAct8.until-this.time)):0,auraAge8:u.auraAct8?Math.min(9,Math.floor((this.time-u.auraAct8.start)*10)):0,auraCd8:mine?Math.ceil(Math.max(0,(u.auraCd8||0)-this.time)):0,
           spch:!u.dead&&u.speechUntil>this.time?u.speech:'',spk:!u.dead&&u.speechUntil>this.time?(u.speechType||''): '',
           in: mine ? u.intent : '', cs: mine ? u.cmdState : ''
         };
@@ -2873,6 +2881,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
           for (const k of ['d', 'mv', 'hp','mx', 'sh', 'mo', 'wx', 'st', 'ko', 'rt', 'at', 'ht', 'ap', 'ad', 'htMs', 'life','koTy','koAge', 'resp', 'prot', 'k', 'de', 'ass','mana','sta','maxMp60','maxSta60','mg','rec','bs7','bag7','using7','casting7','nightInfo7','auraAct8','auraLeft8','auraAge8','auraCd8','spch','spk','in', 'cs']) {
             if (cur[k] !== prev[k]) { patch[k] = cur[k]; dirty = true; }
           }
+          if(cur.castLeft7>0)for(const k of ['castLeft7','castTotal7','castId7','castName7','castKind7','castElement7'])if(cur[k]!==prev[k]){patch[k]=cur[k];dirty=true;}
           if (dirty) { changedUnits.push(patch); cache.set(u.id, {...cur,x:patch.x??prev.x,y:patch.y??prev.y}); }
         }
       }
@@ -2933,7 +2942,7 @@ const {propBlocked,gwPropHash,road6,navDirections,createGrandBattlefieldMap,fore
 
     _finish(winnerSide, winReason) {
       if (this.phase === 'finished') return;
-      this.phase = 'finished';
+      this.phase = 'finished';for(const u of this.units)u.cast7=null;
       const report = this.buildReport(winnerSide, winReason);
       if (typeof this.onFinish === 'function') this.onFinish(report);
       return report;
