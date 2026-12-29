@@ -436,7 +436,7 @@ async function enter(id){
  if(!ST.zone)UI.record()
  clearMap();ST.J=null;ST.loading=true;ST.loadingZone=id;hud();let g=generation
  try{
-  if(!await WarpMap.load(id)||g!==generation||!ST.on)return
+  const card=G.document?.querySelector("#wrGate .ssGate");const [loaded]=await Promise.all([WarpMap.load(id),G.SSLOAD?.awaitArt(card)]);if(card)await G.SSLOAD?.painted();if(!loaded||g!==generation||!ST.on)return
   ST.lang=G.I18N?.get();ST.zone=id;ST.miniAt=0;ST.pm=0;WD.nodes.portal=WD.zones[id].portal;ST.IMG=WarpMap.map.bg
   syncTeam();spawnMons();ST.loading=false;ST.follow=0;manual=false
   const [x,y]=WD.nodes.portal;[ST.cx,ST.cy,ST.z]=cacheCam[id]||[x,y+40,1.18]

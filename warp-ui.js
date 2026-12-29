@@ -20,6 +20,7 @@ window.WarpUI=api=>{
  let exit=btn('close()','×','','id="w3x" aria-label="'+tr('exit')+'"')
  let party=btn('team()',tr('team'),'team')
  if(!gate.hidden){
+ if(s.loading&&window.SSLOAD?.on&&gate.querySelector('.ssGate')?.dataset.destination===(s.loadingZone||'warp'))return;
  gate.innerHTML=`<div><header><b>${tr('title')}</b>${party}${exit}</header>${s.loading?'<h2 role="status">'+tr('load')+'</h2>':'<h2>'+tr('choose')+'</h2>'+zones()+'<p>'+tr('help')+'</p>'}</div>`
  if(s.loading&&window.SSLOAD?.on){const box=gate.querySelector('h2[role=status]');if(box){const card=document.createElement('div');card.className='ssGate';card.setAttribute('role','status');box.replaceWith(card);SSLOAD.panel(card,s.loadingZone||'warp',tr('load'))}}
  gate.scrollTop=old;get('wrTop').innerHTML=get('wrTools').innerHTML=get('w3p').innerHTML='';return}

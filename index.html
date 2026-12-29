@@ -60,7 +60,40 @@ body #gw-map-loading.ssGate .ssHint{pointer-events:auto}
 .ar-wrap .ar-ld-det summary::after{display:inline-block;margin-left:5px}
 body #hub:not(.fs) #hubinfo{display:block;overflow-wrap:normal;word-break:normal;max-width:calc(100% - 157px);padding:6px 8px}
 body #hub #hubinfo::before{display:inline-block;margin-right:6px}
-</style><script id="ss-boot-controller">
+/* Loading 2.92.34: complete artwork, safe-area layout, truthful work state. */
+#ss-boot-screen,.ssGate{background:radial-gradient(ellipse at 50% 20%,#241a32 0%,#100b18 46%,#09070f 100%)!important;display:flex!important;justify-content:center!important;align-items:center!important;flex-direction:column!important;gap:clamp(12px,2.5vh,30px);padding:clamp(12px,3vw,28px) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;box-sizing:border-box;overflow:auto}
+#ss-boot-screen{padding-top:max(12px,env(safe-area-inset-top))!important}
+html[data-ss-boot="ready"] #ss-boot-screen{display:none!important}
+#gw-map-loading.ssGate{background:radial-gradient(ellipse at 50% 20%,#241a32,#09070f 65%)!important;justify-content:center!important}
+#gw-map-loading.ssGate[style*="display: none"],#gw-map-loading.ssGate[style*="display:none"]{display:none!important}
+#w3 #wrGate .ssGate{margin:0;min-height:0;height:calc(100dvh - 112px);padding:12px!important;gap:12px;overflow:auto}
+.ssGate .ssPainting,#ss-boot-screen .ssBootArt{position:relative;z-index:auto;inset:auto;display:grid;place-items:center;flex:0 0 auto;width:min(100%,850px);aspect-ratio:1254/621;margin:0;padding:0;box-sizing:border-box;border:1px solid #d6b279;border-radius:9px;background:radial-gradient(ellipse at 50% 50%,#34233c,#100b18 66%);box-shadow:0 0 0 3px #170f21,0 14px 40px #0007;overflow:hidden;isolation:isolate;max-height:36dvh}
+.ssGate .ssPainting:after{content:none}
+.ssGate .ssPainting img,#ss-boot-screen .ssBootArt img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;max-height:100%;image-rendering:auto;opacity:0;transition:none}
+.ssGate .ssPainting[data-art="ready"] img,#ss-boot-screen .ssBootArt[data-art="ready"] img{opacity:1}
+.ssGate .ssPainting .ssArtStatus,#ss-boot-screen .ssArtStatus{position:absolute;inset:0;display:grid;place-items:center;color:var(--gold,#e9c28a);font:600 clamp(12px,2.6vw,16px)/1.4 system-ui,sans-serif;letter-spacing:.04em;padding:16px;pointer-events:none}
+.ssGate .ssPainting[data-art="ready"] .ssArtStatus,#ss-boot-screen .ssBootArt[data-art="ready"] .ssArtStatus{display:none}
+.ssGate .ssMat,#ss-boot-screen>div:not(.ssBootArt){display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;width:min(100%,620px);max-height:none;flex:0 1 auto;overflow:visible;background:none;border:none;padding:0 2px;box-sizing:border-box;text-shadow:none}
+.ssGate .ssName,#ss-boot-screen strong{font-size:clamp(22px,6vw,36px);line-height:1.2;text-align:center;color:#ffe8b3;margin:0;letter-spacing:.01em}
+.ssRose{width:10px;height:10px;margin:1px auto 5px}.ssEyebrow{font:700 10px/1.3 Georgia,serif;letter-spacing:.24em;color:#ccab72}
+.ssTrack{width:100%;height:8px;margin:8px 0 3px;box-sizing:border-box;border:1px solid #b19666;border-radius:7px;box-shadow:0 0 0 2px #21192d;overflow:hidden;background:#21182c}
+.ssTrack i{border-radius:7px;box-shadow:none}
+.ssPhase,#ss-boot-screen p{font:500 13px/1.4 system-ui,sans-serif;color:#e8dfd3;margin:2px 0;min-height:18px;max-width:100%;overflow-wrap:anywhere}
+.ssGate .ssHint{width:100%;max-height:25dvh;text-align:left;margin:12px 0 0;padding:13px 15px;border:1px solid #b98c566e;border-radius:7px;background:#20182b;box-shadow:inset 0 0 0 1px #100a17a0;overflow:auto}
+.ssHint b{font-size:11.5px;color:#eacc90}.ssHint span{font-size:clamp(12px,3.5vw,15px);line-height:1.55;color:#eae3e2}
+.ssGate:after{display:none}
+.ssVisualExit{position:fixed!important;inset:0;z-index:2147483645;pointer-events:none!important;animation:ssExit34 .30s ease-out forwards}.ssVisualExit *{pointer-events:none!important}@keyframes ssExit34{0%{opacity:1}100%{opacity:0}}
+.ssProgressMeta{font:700 11px/1.2 system-ui,sans-serif;min-height:0;color:#f3d498;text-align:right;width:100%}.ssProgressMeta:empty{display:none}
+@media(min-width:700px) and (orientation:portrait){.ssGate .ssPainting,#ss-boot-screen .ssBootArt{max-height:46dvh}}
+@media(orientation:landscape) and (max-height:620px){
+#ss-boot-screen,.ssGate,#gw-map-loading.ssGate{flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:clamp(12px,2vw,28px)}
+.ssGate .ssPainting,#ss-boot-screen .ssBootArt{width:52%;max-height:70dvh;aspect-ratio:1254/621}
+.ssGate .ssMat,#ss-boot-screen>div:not(.ssBootArt){width:41%;max-height:88dvh;gap:5px;overflow:auto}
+.ssGate .ssName,#ss-boot-screen strong{font-size:clamp(16px,3.1vw,26px)}.ssRose{display:none}.ssGate .ssHint{max-height:30dvh;margin:4px 0 0;padding:8px 10px}.ssHint span{font-size:12px}.ssTrack{margin:5px 0}
+#w3 #wrGate .ssGate{height:calc(100dvh - 90px)}
+}
+@media(prefers-reduced-motion:reduce){.ssGate .ssPainting img,#ss-boot-screen .ssBootArt img{transition:none!important}}
+</style><link rel="preload" as="image" href="assets/sanctuary/scenes/login.webp"><script id="ss-boot-controller">
 (function(G,D){
  'use strict';
  const R=D.documentElement, failures=[], deferred=[];
@@ -258,7 +291,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.33"><script src="gear_affix60.js?v=29216"></script><script src="version-safe.js?v=29233"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.34"><script src="gear_affix60.js?v=29216"></script><script src="version-safe.js?v=29234"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -1528,7 +1561,7 @@ body .altar-ui .alt-screen .alt-panel.card{background:linear-gradient(145deg,#25
 @media(prefers-reduced-motion:reduce){#sheet .cbg .cbc.cbr-pending8{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="ss-banners.css?v=29232">
-</head><body><div id="ss-boot-screen" role="status" aria-live="polite"><div><strong>Survival Summoner</strong><div class="ssTrack" role="progressbar" aria-label="Loading"><i></i></div><p id="ss-boot-message">กำลังเตรียมเกม…</p><button id="ss-boot-retry" type="button" hidden onclick="location.reload()">ลองใหม่</button></div></div><script>try{if(localStorage.getItem("ss_lang")==="en"){document.getElementById("ss-boot-message").textContent="Preparing the game…";document.getElementById("ss-boot-retry").textContent="Retry"}}catch{}</script>
+</head><body><div id="ss-boot-screen" role="status" aria-live="polite"><div class="ssBootArt" data-art="loading"><img width="1254" height="621" src="assets/sanctuary/scenes/login.webp" fetchpriority="high" alt="" onload="this.parentElement.dataset.art='ready'" onerror="this.parentElement.dataset.art='error';this.nextElementSibling.textContent='SURVIVAL SUMMONER'"><span class="ssArtStatus">SURVIVAL SUMMONER</span></div><div><strong>Survival Summoner</strong><div class="ssTrack" role="progressbar" aria-label="Loading"><i></i></div><p id="ss-boot-message">กำลังเตรียมเกม…</p><button id="ss-boot-retry" type="button" hidden onclick="location.reload()">ลองใหม่</button></div></div><script>try{if(localStorage.getItem("ss_lang")==="en"){document.getElementById("ss-boot-message").textContent="Preparing the game…";document.getElementById("ss-boot-retry").textContent="Retry"}}catch{}</script>
 <style>[hidden]{display:none!important}
 #gov{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 30%,#2a0a12,#06040a 75%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#gov .gob{max-width:420px;width:100%;text-align:center}#gov .card .row{padding:3px 0}
 
@@ -10113,7 +10146,7 @@ function prepare(progress){
  if(MAP)return Promise.resolve(MAP);
  if(request)return request;
  const epoch=loadEpoch;
- const base='assets/sanctuary/',img=async name=>{const i=new Image();i.src=base+name+'.webp';await i.decode();return i};
+ const base='assets/sanctuary/hd/',img=async name=>{const i=new Image();i.src=base+name+'.webp';await i.decode();return i};
  let done=0;
  const one=async promise=>{const x=await promise;if(epoch===loadEpoch)progress?.(++done,3);return x};
  request=Promise.all([one(fetch(base+'map.json').then(r=>{if(!r.ok)throw Error('map '+r.status);return r.json()})),one(img('atlas')),one(img('ground'))]).then(([data,atlas,bg])=>{
@@ -10131,10 +10164,10 @@ function prepare(progress){
  for(let p of props){
   const d=data.atlas[p.key];p.art=d;
   const l=p.x-p.ax,t=p.y-p.ay;
-  mm.drawImage(atlas,...d.frame,l*.132,t*156/WH,p.w*.132,p.h*156/WH)
+  mm.save();if(p.flip){mm.translate((l+p.w)*.132,t*156/WH);mm.scale(-1,1)}mm.drawImage(atlas,...d.frame,p.flip?0:l*.132,p.flip?0:t*156/WH,p.w*.132,p.h*156/WH);mm.restore()
  }
  Object.assign(Z,data.Z);
- return MAP={W:WW,H:WH,GW,GH,CS,bg,atlas,props,blk,sprites,minimap,Z,STALLS,spawn:data.spawn,bridges:data.bridges,occupied:new Set(),generation:0}
+ return MAP={W:WW,H:WH,GW,GH,CS,bg,atlas,props,blk,sprites,stallArt:data.atlas.stallS,minimap,Z,STALLS,spawn:data.spawn,bridges:data.bridges,occupied:new Set(),generation:0}
  }).catch(e=>{if(epoch===loadEpoch)request=null;throw e});
  return request;
 }
@@ -10196,7 +10229,13 @@ function visible(p,x,y){
  return u>=0&&v>=0&&u<w&&v<h&&p.art.alpha[v*w+(p.flip?w-1-u:u)]
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+// Lossless source remains resident. A bounded, camera-density output cache avoids resampling every static
+// prop every frame once zoom settles. Rebuild lazily only for visible props; rapid zoom uses direct sampling.
 function layer(M,c,L,mp,t,x0,x1,y0,y1){
+ const density=Math.abs(c.getTransform().a),rc=M.propCache||(M.propCache={density:0,stable:0,pixels:0,bitmaps:new Map()});
+ if(Math.abs(rc.density-density)>1e-5){rc.density=density;rc.stable=0;rc.pixels=0;rc.bitmaps.clear()}
+ else rc.stable++;
+ let allot=4;
  for(let p of M.props){
  const x=p.x-p.ax,y=p.y-p.ay;
  if(x>x1||x+p.w<x0||y>y1||y+p.h<y0)continue;
@@ -10204,7 +10243,16 @@ function layer(M,c,L,mp,t,x0,x1,y0,y1){
  c.save();
  if(mp.y<p.y&&(visible(p,mp.x,mp.y-18)||visible(p,mp.x,mp.y-5)))c.globalAlpha=.43;
  if(p.flip){c.translate(x+p.w,y);c.scale(-1,1)}
- c.drawImage(M.atlas,...p.art.frame,p.flip?0:x,p.flip?0:y,p.w,p.h);
+ // Native-resolution painted sprites use filtered sampling only inside the art state; hero pixels remain untouched.
+ const dw=Math.max(1,Math.round(p.w*density)),dh=Math.max(1,Math.round(p.h*density)),key=p.key+':'+dw+':'+dh;
+ let bmp=rc.bitmaps.get(key);
+ if(!bmp&&rc.stable>2&&allot>0&&dw*dh+rc.pixels<=3000000&&dw<=1500&&dh<=1500){
+  allot--;bmp=mk(dw,dh);const g=bmp.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';
+  g.drawImage(M.atlas,...p.art.frame,0,0,dw,dh);rc.pixels+=dw*dh;rc.bitmaps.set(key,bmp);
+ }
+ c.imageSmoothingEnabled=!bmp;c.imageSmoothingQuality='low';
+ if(bmp)c.drawImage(bmp,p.flip?0:x,p.flip?0:y,p.w,p.h);
+ else c.drawImage(M.atlas,...p.art.frame,p.flip?0:x,p.flip?0:y,p.w,p.h);
  c.restore();
  if(!reduced.matches&&p.key==='spring'){
  c.fillStyle='#c4ffffab';for(let i=0;i<12;i++){const a=i*1.32,k=(t/1070+i*.17)%1;c.fillRect(p.x+Math.round(Math.cos(a)*(18+k*20)),p.y-29+Math.round(Math.sin(a)*(8+k*10)+k*k*21),1,2)}
@@ -11322,7 +11370,7 @@ window.hubRecall=async function(){if(S?.hubDuel31)return toast('กำลัง�
 // =====================================================================
 const css=document.createElement('style');css.textContent=`
 #hub{position:fixed;inset:0;z-index:45;background:#07060b;touch-action:none;overflow:hidden;font-family:var(--fb,Kanit,sans-serif)}
-#hub canvas#hubc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#hub canvas#hubc{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;touch-action:none}
 #hub .hb{position:absolute;display:flex;gap:6px;align-items:center;z-index:3}
 #hub .hbtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:0 10px;border-radius:10px;background:linear-gradient(180deg,rgba(32,24,48,.92),rgba(14,10,22,.94));border:1px solid rgba(186,144,255,.32);box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);color:#f4eeff;font:600 12.5px/1 var(--fh,Kanit,sans-serif);white-space:nowrap;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .12s ease,border-color .15s ease,box-shadow .15s ease}
 #hub .hbtn:active{transform:scale(.95)}
@@ -11411,7 +11459,8 @@ window.hubEnter=async function(room){const h=meH();if(!h){toast('ไม่พบ
  const session=S,uid=NET.uid,ep=ACC.ep,ses=ACC.ses,token={gate:null};HUB.arrivalToken=token;HUB.arriving=true;token.gate=window.SSLOAD?.begin('hub');
  const valid=()=>HUB.arrivalToken===token&&S===session&&NET.uid===uid&&ACC.ep===ep&&ACC.ses===ses&&!ACC.blocked&&!window.__SES_KICKED&&S?.hub&&meH()===h&&scr==='game'&&!HUB.on;
  try{
- await HU.prepare((n,t)=>window.SSLOAD?.measured(token.gate,n,t,(window.I18N?.get()==='en'?'Loading city':'กำลังโหลดเมือง')+' · '+n+' / '+t));
+ await Promise.all([HU.prepare((n,t)=>window.SSLOAD?.measured(token.gate,n,t,(window.I18N?.get()==='en'?'Loading city':'กำลังโหลดเมือง')+' · '+n+' / '+t)),window.SSLOAD?.awaitArt(token.gate)]);
+ if(token.gate)await window.SSLOAD?.painted();
  if(!valid())return;
  try{const o=await Promise.race([rtOnce('.info/serverTimeOffset'),new Promise(r=>setTimeout(()=>r(null),250))]);if(o!=null&&isFinite(+o)&&valid())HUB.off=+o}catch(e){}
  if(!valid())return;
@@ -11424,7 +11473,7 @@ window.hubEnter=async function(room){const h=meH();if(!h){toast('ไม่พบ
  HUB.me={x:sp[0],y:sp[1],tx:sp[0],ty:sp[1],t:now()};HUB.paths[NET.uid]={k:'',pts:[sp,sp],len:0,t:HUB.me.t};HUB.cam={x:sp[0],y:sp[1],free:0};HUB.evT=performance.now()+(90+Math.random()*90)*1000;
  if(!S.hubTut)setTimeout(()=>{if(HUB.on)hubTutAsk()},900);netJoin();shopListen();hubLoop();sysLine(`ยินดีต้อนรับสู่ลอบบี้รวม · ห้อง ${HUB.room} · แตะพื้นเพื่อเดิน แตะฮีโร่คนอื่นเพื่อคุย/ท้าสู้/เข้าร้าน`);save();
  }catch(err){if(HUB.arrivalToken===token){if(!HUB.on&&S===session&&NET.uid===uid&&!ACC.blocked&&!window.__SES_KICKED&&scr==='game'){setSt('crystal');refresh()}toast(window.I18N?.get()==='en'?'City unavailable. Try again.':'โหลดเมืองไม่สำเร็จ โปรดลองอีกครั้ง');console.warn(err)}}
- finally{if(HUB.arrivalToken===token){HUB.arrivalToken=null;HUB.arriving=false;if(!HUB.on)HU.release();window.SSLOAD?.end(token.gate)}}
+ finally{if(HUB.arrivalToken===token){HUB.arrivalToken=null;HUB.arriving=false;if(!HUB.on)HU.release();window.SSLOAD?.end(token.gate,!!HUB.on)}}
 };
 window.hubLeave=function(){if(HUB.duel||S?.hubDuel31)return toast('กำลังดวลอยู่');if(S.hub&&S.hub.shop){openSheet(shead('ออกจากลอบบี้รวม')+`<p>ร้านของท่านเปิดอยู่ ต้องการให้ฮีโร่เฝ้าร้านต่อ หรือปิดร้านแล้วกลับด้วยกัน?</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" onclick="closeSheet();hubExit(1)">ให้เฝ้าร้านต่อ</button><button class="btn g" onclick="closeSheet();shopClose(true).then(ok=>{if(ok)hubExit(0)})">ปิดร้านแล้วกลับ</button></div>`);return}if(S.hub?.sx!=null){shopClose(true).then(ok=>{if(ok)hubExit(0)});return}hubExit(0)};
 window.hubExit=function(stay){if(!stay&&S?.hubDuel31)return toast('กำลังยืนยันผลการดวล');cancelHubArrival();if(HTI>=0)hubTut(-1);netLeave();HUB.on=0;HU.release();if(raf){cancelAnimationFrame(raf);raf=0}if(hc){hc.width=0;hc.height=0}const _hl=$('hublog');if(_hl)_hl.innerHTML='';const _cd=$('hubduelcd');if(_cd){_cd.hidden=true;_cd.innerHTML=''}el.hidden=true;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}el.classList.remove('fs');
@@ -11507,7 +11556,7 @@ function hubDraw(t){const dpr=Math.min(2,window.devicePixelRatio||1),W=hc.client
  const K=v.k*dpr;c.setTransform(K,0,0,K,(v.W/2-(HUB.cam.x+_shx)*v.k)*dpr,(v.H/2-(HUB.cam.y+_shy)*v.k)*dpr);c.drawImage(M.bg,0,0);
  const x0=HUB.cam.x-v.vw/2-60,x1=HUB.cam.x+v.vw/2+60,y0=HUB.cam.y-v.vh/2-60,y1=HUB.cam.y+v.vh/2+80,L=[];
  HU.layer(M,c,L,mp,t,x0,x1,y0,y1);
- for(const[k,s0]of Object.entries(stallList())){const s={...s0,x:s0.x-17};if(s.x<x0||s.x>x1||s.y<y0||s.y>y1)continue;L.push([s.y+2,()=>{const age=(performance.now()-(STB[k]||0))/1000,sc=age<.45?Math.max(.2,ease(age/.35)*1.12-(age>.35?(age-.35)*1.2:0)):1,sp=HU.spr('stallS');c.save();c.translate(s.x,s.y+2);c.scale(sc,sc);c.drawImage(sp,-sp.ax,-sp.ay);c.restore();
+ for(const[k,s0]of Object.entries(stallList())){const s={...s0,x:s0.x-17};if(s.x<x0||s.x>x1||s.y<y0||s.y>y1)continue;L.push([s.y+2,()=>{const age=(performance.now()-(STB[k]||0))/1000,sc=age<.45?Math.max(.2,ease(age/.35)*1.12-(age>.35?(age-.35)*1.2:0)):1,sp=M.stallArt,sw=sp.width,sh=Math.round(sw*sp.ratio);c.save();c.translate(s.x,s.y+2);c.scale(sc,sc);c.fillStyle='#130c1f85';c.beginPath();c.ellipse(0,1,sw*.45,Math.max(3,sh*(1-sp.anchor[1])*.85),0,0,Math.PI*2);c.fill();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';c.drawImage(M.atlas,...sp.frame,-sw*sp.anchor[0],-sh*sp.anchor[1],sw,sh);c.restore();
   if(age<.6){for(let i=0;i<10;i++){const a=i/10*6.283,r=6+age*40;c.fillStyle=`rgba(200,190,170,${.6*(1-age/.6)})`;c.fillRect(Math.round(s.x+Math.cos(a)*r),Math.round(s.y+2+Math.sin(a)*r*.45),1,1)}}
   const ti=String(s.title||'ร้าน').slice(0,16);c.font='bold 6px Kanit,sans-serif';c.textAlign='center';const w=c.measureText(ti).width+8;c.fillStyle='#2a1c14';c.fillRect(Math.round(s.x-w/2),Math.round(s.y-46),Math.round(w),9);c.fillStyle='#4a3426';c.fillRect(Math.round(s.x-w/2)+1,Math.round(s.y-45),Math.round(w)-2,7);c.fillStyle='#2a1c14';c.fillRect(Math.round(s.x),Math.round(s.y-37),1,3);c.fillStyle='#ffe0a0';c.fillText(ti,s.x,s.y-39)}])}
  const E=ents();for(const e of E){if(_do&&(e.me||e.uid===_do.peer))continue;if(e.x<x0||e.x>x1||e.y<y0||e.y>y1)continue;L.push([e.y+.5,()=>{if(e.me){c.strokeStyle='#ffe14d';c.lineWidth=1;c.beginPath();c.ellipse(e.x,e.y,8,3.5,0,0,7);c.stroke()}
@@ -28075,7 +28124,7 @@ try{CHANGES['1.72.0']=['🧬 เผ่ามีนิสัยต่อกัน
  '📷 เอากล้องวงจรปิดออกจากหน้าล็อบบี้']}catch(e){}
 })();
 </script><script>try{CHANGES['1.72.1']=['🗺️ แมพลอบบี้โฉมใหม่ "ค่ายผู้รอดชีวิต" แบบพิกเซลอาร์ต: รั้วไม้แหลม หลักกะโหลก กองไฟ เต็นท์ สุสาน ตะแลงแกง','⛰️ เทือกเขาหิมะด้านบนและภูเขาหินกลางป่า มีน้ำตกไหลลงจากหน้าผา แม่น้ำ ทะเลสาบ และสะพานไม้','ถนน แปลงอาคาร และทางเดินของฮีโร่อยู่ตำแหน่งเดิมทั้งหมด']}catch(e){}</script>
-<link rel="stylesheet" href="warp.css?v=warp29"><script src="warp-layout.js?v=warp29"></script><script src="warp-th.js?v=warp29"></script><script src="warp-en.js?v=warp29"></script><script src="warp-map.js?v=warp29"></script><script src="warp-motion.js?v=warp29"></script><script src="warp-ui.js?v=29232-sanctuary1"></script><script src="warp-field.js?v=warp29"></script><script src="warp.js?v=29232-sanctuary1"></script><script>try{CHANGES['1.73.0']=['🌀 มิติพิเศษโฉมใหม่: แมพใหญ่มุมมองเดียวกับลอบบี้ ลากและซูมได้ แบ่ง 3 เขต — มิติชั้นใน · มิติชั้นนอก · ✨ แดนปฐมกาล (ใหม่ แหล่งแร่อมตะ ผลึกปฐมกาล ผ้าไหมนิรันดร์ หัวใจอเวจี)','🚶 แตะจุดแล้วกด "เข้าเขต" ทีม 3 คนจะเดินตามถนนไปทำงานจริงบนแมพ: ขุดแร่ ตัดไม้ เก็บของ ล่าสัตว์ แทงปลา ขุดค้นซาก · ใช้เวลาหลายนาทีตามความหายาก · ระหว่างทำงานฮีโร่คุยกันตามเผ่าและนิสัย','📋 ทุกจุดบอกชื่อ ATK/DEF ขั้นต่ำ และธาตุแนะนำ · ทีมต่ำกว่าเกณฑ์เข้าได้แต่มอนสเตอร์บุกบ่อยและแรงขึ้น อาจมีคนตาย · ทีมธาตุตรงได้ของเพิ่ม','⚔️ ระหว่างทำงานมีโอกาสมอนสเตอร์บุกแล้วเข้าฉากต่อสู้ ชนะได้ของจากซากแล้วทำงานต่อ แพ้ถอยกลับพร้อมของที่เก็บได้','👑 เขตบอส: เดินย่องเข้ารังไม่ถึง 1 นาทีแล้วสู้บอส เข้าได้เขตละ 2 ครั้งต่อวัน · เขตเก็บของไม่จำกัดครั้ง แต่ของระดับสูงออกยากมาก','👾 มอนสเตอร์เดินเพ่นพ่านทั่วแมพตามเขตของมัน · 🎣 บึงตกปลามิติยังอยู่ (ตกปลาแบบเดิม)','🗑️ เอามินิเกมเก็บของแบบแตะและหน้าเลือกจุดแบบเดิมออก · ⚠️ ต้องเปิดหน้ามิติพิเศษค้างไว้ ถ้าออกหรือสลับแอป งานจะหยุดแต่ของที่ได้แล้วไม่หาย']}catch(e){}</script>
+<link rel="stylesheet" href="warp.css?v=warp29"><script src="warp-layout.js?v=warp29"></script><script src="warp-th.js?v=warp29"></script><script src="warp-en.js?v=warp29"></script><script src="warp-map.js?v=warp29"></script><script src="warp-motion.js?v=warp29"></script><script src="warp-ui.js?v=29234-loading1"></script><script src="warp-field.js?v=warp29"></script><script src="warp.js?v=29234-loading1"></script><script>try{CHANGES['1.73.0']=['🌀 มิติพิเศษโฉมใหม่: แมพใหญ่มุมมองเดียวกับลอบบี้ ลากและซูมได้ แบ่ง 3 เขต — มิติชั้นใน · มิติชั้นนอก · ✨ แดนปฐมกาล (ใหม่ แหล่งแร่อมตะ ผลึกปฐมกาล ผ้าไหมนิรันดร์ หัวใจอเวจี)','🚶 แตะจุดแล้วกด "เข้าเขต" ทีม 3 คนจะเดินตามถนนไปทำงานจริงบนแมพ: ขุดแร่ ตัดไม้ เก็บของ ล่าสัตว์ แทงปลา ขุดค้นซาก · ใช้เวลาหลายนาทีตามความหายาก · ระหว่างทำงานฮีโร่คุยกันตามเผ่าและนิสัย','📋 ทุกจุดบอกชื่อ ATK/DEF ขั้นต่ำ และธาตุแนะนำ · ทีมต่ำกว่าเกณฑ์เข้าได้แต่มอนสเตอร์บุกบ่อยและแรงขึ้น อาจมีคนตาย · ทีมธาตุตรงได้ของเพิ่ม','⚔️ ระหว่างทำงานมีโอกาสมอนสเตอร์บุกแล้วเข้าฉากต่อสู้ ชนะได้ของจากซากแล้วทำงานต่อ แพ้ถอยกลับพร้อมของที่เก็บได้','👑 เขตบอส: เดินย่องเข้ารังไม่ถึง 1 นาทีแล้วสู้บอส เข้าได้เขตละ 2 ครั้งต่อวัน · เขตเก็บของไม่จำกัดครั้ง แต่ของระดับสูงออกยากมาก','👾 มอนสเตอร์เดินเพ่นพ่านทั่วแมพตามเขตของมัน · 🎣 บึงตกปลามิติยังอยู่ (ตกปลาแบบเดิม)','🗑️ เอามินิเกมเก็บของแบบแตะและหน้าเลือกจุดแบบเดิมออก · ⚠️ ต้องเปิดหน้ามิติพิเศษค้างไว้ ถ้าออกหรือสลับแอป งานจะหยุดแต่ของที่ได้แล้วไม่หาย']}catch(e){}</script>
 <script>// =====================================================================
 //  1.74.0 · โรงฝึกค้นพบสกิล (กดรับฮีโร่ → จอแอนิเมชันเมื่อได้สกิล) · ห้ามสกิลซ้ำ · ลดผลผลิตโรงเตี๊ยม/คลัง · หน้าแอดมินอัปเดตสด
 // =====================================================================
@@ -55394,9 +55443,15 @@ function scene(mode){
 function panel(el,mode,caption,tip=true){
  const m=scene(mode),eng=en(),t=tip?nextTip():'';
  el.dataset.destination=m;
- el.innerHTML='<div class="ssPainting"></div><div class="ssMat"><div class="ssRose"></div><div class="ssEyebrow">SURVIVAL SUMMONER</div><strong class="ssName"></strong><div class="ssTrack" role="progressbar"><i></i></div><div class="ssPhase"></div>'+(tip?'<div class="ssHint"><b></b><span></span></div>':'')+'</div>';
+ el.innerHTML='<div class="ssPainting" data-art="loading"><img width="1254" height="621" decoding="async" alt=""><span class="ssArtStatus"></span></div><div class="ssMat"><div class="ssRose"></div><div class="ssEyebrow">SURVIVAL SUMMONER</div><strong class="ssName"></strong><div class="ssTrack" role="progressbar"><i></i></div><div class="ssProgressMeta"></div><div class="ssPhase"></div>'+(tip?'<div class="ssHint"><b></b><span></span></div>':'')+'</div>';
  const find=s=>el.querySelector(s);
- find('.ssPainting').style.backgroundImage='url("'+base+m+'.webp")';
+ const frame=find('.ssPainting'),img=frame.querySelector('img'),status=frame.querySelector('.ssArtStatus');
+ status.textContent=eng?'Preparing illustration…':'กำลังเตรียมภาพประกอบ…';
+ let settle;el._ssArtReady=new Promise(r=>{settle=r});let settled=false;
+ const complete=ok=>{if(settled)return;settled=true;frame.dataset.art=ok?'ready':'error';if(!ok)status.textContent=eng?'Illustration unavailable':'ไม่สามารถโหลดภาพประกอบได้';settle(ok)};
+ img.onload=()=>{if(img.decode)img.decode().then(()=>complete(true),()=>complete(!!img.naturalWidth));else complete(true)};
+ img.onerror=()=>complete(false);img.src=base+m+'.webp';
+ if(img.complete&&img.naturalWidth)img.onload();
  find('.ssName').textContent=SCENES[m][+eng];
  find('.ssTrack').setAttribute('aria-label',eng?'Loading':'กำลังโหลด');
  find('.ssPhase').textContent=eng&&/[ก-๙]/.test(caption||'')?'Preparing the scene…':caption||(eng?'Loading…':'กำลังโหลด…');
@@ -55406,25 +55461,48 @@ function panel(el,mode,caption,tip=true){
 }
 function begin(mode,label){
  if(off||active)return null;
+ document.querySelectorAll('.ssVisualExit').forEach(x=>x.remove());
  const el=document.createElement('div');el.id='ssload';el.className='ssGate on';el.setAttribute('role','status');
- panel(el,mode,label);document.body.append(el);active=el;return el
+ el._ssStart=performance.now();panel(el,mode,label);document.body.append(el);active=el;return el
 }
-function end(el){if(el&&el===active){el.remove();active=null}}
+function end(el,success=false){
+ if(!el||el!==active)return;
+ el.classList.remove('on');active=null;
+ const frame=el.querySelector('.ssPainting');
+ if(!success||document.hidden||frame?.dataset.art!=='ready'||matchMedia('(prefers-reduced-motion:reduce)').matches){el.remove();return}
+ // Work is complete. This is a nonblocking scene crossfade, not extra loading.
+ el.id='';el.classList.add('ssVisualExit');el.removeAttribute('role');
+ const phase=el.querySelector('.ssPhase');const seconds=Math.max(0,(performance.now()-(el._ssStart||performance.now()))/1000),dur=seconds<.1?'<0.1':seconds.toFixed(1);if(phase)phase.textContent=en()?'Ready · '+dur+' s':'พร้อมแล้ว · '+dur+' วิ';
+ const track=el.querySelector('.ssTrack');if(track){track.removeAttribute('aria-valuenow');track.style.display='none'}
+ const value=el.querySelector('.ssProgressMeta');if(value)value.textContent='';
+ setTimeout(()=>el.remove(),330)
+}
+function awaitArt(el){
+ if(!el||!el._ssArtReady)return Promise.resolve(false);
+ // An actual image fetch/decode is work, but optional art must never block entry indefinitely.
+ let timer;return Promise.race([el._ssArtReady,new Promise(r=>{timer=setTimeout(()=>r(false),2000)})]).finally(()=>{clearTimeout(timer)})
+}
+function painted(){
+ if(document.hidden)return Promise.resolve();
+ return new Promise(resolve=>{let done=false;const f=()=>{if(done)return;done=true;clearTimeout(timer);document.removeEventListener('visibilitychange',f);resolve()};const timer=setTimeout(f,140);document.addEventListener('visibilitychange',f,{once:true});requestAnimationFrame(()=>requestAnimationFrame(f))})
+}
 function measured(el,done,total,caption){
  if(!el)return;
- const track=el.querySelector('.ssTrack'),phase=el.querySelector('.ssPhase');
+ const track=el.querySelector('.ssTrack'),phase=el.querySelector('.ssPhase'),value=el.querySelector('.ssProgressMeta');
  if(!track)return;
  if(total>0&&Number.isFinite(done)){
   const percent=Math.max(0,Math.min(100,Math.floor(done*100/total)));
-  track.style.setProperty('--measured',percent+'%');track.setAttribute('aria-valuenow',percent);
- }else{track.removeAttribute('aria-valuenow');track.style.removeProperty('--measured')}
+  track.style.setProperty('--measured',percent+'%');track.setAttribute('aria-valuenow',percent);if(value)value.textContent=percent+'%';
+ }else{track.removeAttribute('aria-valuenow');track.style.removeProperty('--measured');if(value)value.textContent=''}
  if(caption&&phase.textContent!==caption)phase.textContent=caption;
 }
 function run(label,fn,opts={}){
  if(off||active)return fn?.();
- const el=begin(opts.mode,label),start=performance.now();
- // Yield a paint before synchronous scene construction. No minimum display time.
+ const el=begin(opts.mode,label);
+ // Decode the actual illustration and allow a real paint before synchronous scene work.
+ // No artificial percent, sleep, or extension of the combat after it begins.
  const invoke=()=>{
+  const start=performance.now();
   try{G.SS65OPT?.trim?.(48)}catch{}
   let result;
   try{result=fn?.()}catch(e){end(el);console.error('SSLOAD fn',e);return}
@@ -55433,19 +55511,20 @@ function run(label,fn,opts={}){
    const elapsed=performance.now()-start;
    let pending=false;
    try{
-    if(['dungeon','tower'].includes(opts.mode)&&elapsed<2600){
+    if(['dungeon','tower'].includes(opts.mode)){
      const cv=document.getElementById('dgcv');pending=!cv?.clientWidth||!cv.width;
-    }else if(opts.mode==='lobby'&&elapsed<2400&&(typeof tab==='undefined'||tab==='city')){
+    }else if(opts.mode==='lobby'&&(typeof tab==='undefined'||tab==='city')){
      const cv=document.getElementById('cv');pending=!cv?.clientWidth||!cv.width||G.LB3?.busy;
     }
    }catch{}
-   if(pending)setTimeout(checkReady,80);else end(el)
+   if(pending&&elapsed<(opts.mode==='lobby'?2400:2600))setTimeout(checkReady,80);else end(el,!pending)
   };
   if(result?.then)Promise.resolve(result).then(checkReady,e=>{end(el);console.error(e)});else checkReady()
  };
  let started=false;
  function once(){if(started)return;started=true;document.removeEventListener('visibilitychange',once);invoke()}
- if(document.hidden)once();else{document.addEventListener('visibilitychange',once);requestAnimationFrame(()=>setTimeout(once,0))}
+ awaitArt(el).then(painted).then(once,once);
+ if(document.hidden){/* still respect bounded actual image readiness */}else document.addEventListener('visibilitychange',once);
 }
 function guild(el,phase,p){
  if(el.dataset.destination!=='guild'){el.classList.add('ssGate');panel(el,'guild','')}
@@ -55455,14 +55534,18 @@ function guild(el,phase,p){
 function raid(c,w,h){
  if(!raidImage){raidImage=new Image();raidImage.src=base+'raid.webp'}
  c.save();
- if(raidImage.naturalWidth){let k=Math.max(w/raidImage.width,h/raidImage.height);c.drawImage(raidImage,(w-k*raidImage.width)/2,(h-k*raidImage.height)/2,k*raidImage.width,k*raidImage.height)}
- const g=c.createLinearGradient(0,h*.42,0,h);g.addColorStop(0,'#10091a00');g.addColorStop(1,'#0e0715');c.fillStyle=g;c.fillRect(0,0,w,h);
- c.textAlign='center';c.fillStyle='#ffde9c';c.font='bold 20px Kanit,serif';c.fillText('RAID BOSS',w/2,h-52);
- c.fillStyle='#f5e9d9';c.font='14px Sarabun,sans-serif';c.fillText(en()?'Loading battle data…':'กำลังโหลดข้อมูลการต่อสู้…',w/2,h-16);
+ c.fillStyle='#100b18';c.fillRect(0,0,w,h);
+ const artW=Math.min(w*.94,(h*.61)*1254/621),artH=artW*621/1254,x=(w-artW)/2,y=Math.max(4,(h-artH-62)/2);
+ c.fillStyle='#281a32';c.fillRect(x,y,artW,artH);
+ if(raidImage.naturalWidth)c.drawImage(raidImage,x,y,artW,artH);
+ c.strokeStyle='#d3b479';c.lineWidth=1;c.strokeRect(x+.5,y+.5,artW-1,artH-1);
+ const ty=Math.min(h-38,y+artH+22);
+ c.textAlign='center';c.fillStyle='#ffde9c';c.font='bold 18px Kanit,serif';c.fillText('RAID BOSS',w/2,ty);
+ c.fillStyle='#f5e9d9';c.font='12px Sarabun,sans-serif';c.fillText(en()?'Loading battle data…':'กำลังโหลดข้อมูลการต่อสู้…',w/2,ty+20);
  const dx=matchMedia('(prefers-reduced-motion:reduce)').matches?0:Math.sin(performance.now()/480)*w*.17;
- c.fillStyle='#7e5c49';c.fillRect(w*.25,h-41,w*.5,2);c.fillStyle='#ffce76';c.fillRect(w*.43+dx,h-42,w*.14,4);c.restore()
+ c.fillStyle='#554263';c.fillRect(w*.25,ty+26,w*.5,5);c.fillStyle='#ffce76';c.fillRect(w*.43+dx,ty+26,w*.14,5);c.restore()
 }
-G.SSLOAD={on:!off,run,nextTip,tipsCount:()=>TIPS.length,isBusy:()=>!!active,begin,end,measured,guild,raid,panel};
+G.SSLOAD={on:!off,run,nextTip,tipsCount:()=>TIPS.length,isBusy:()=>!!active,begin,end,measured,guild,raid,panel,awaitArt,painted};
 
 if(off)return;
 
