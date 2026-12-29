@@ -764,7 +764,10 @@ function startRun(){
   // Step 2 placeholder: combat loop connects here in Step 3 without consuming quota/items yet
   if(typeof G.MWAVE._startCombat==='function'){
     const bagSnap=JSON.parse(JSON.stringify(SEL.bag||{}));
-    return G.MWAVE._startCombat({ids:[...SEL.ids],lead:SEL.lead,bag:bagSnap});
+    const entry={ids:[...SEL.ids],lead:SEL.lead,bag:bagSnap};
+    const loader=G.SSLOAD;
+    const state=getS();
+    return loader?.on&&!loader.isBusy()?loader.run('',()=>{if(getS()===state&&!G.__SES_KICKED)return G.MWAVE._startCombat(entry)},{mode:'mwave'}):G.MWAVE._startCombat(entry);
   }
   say(`พร้อมลุย Monster Wave (ทีม ${SEL.ids.length} ตัว) · ระบบต่อสู้ 200 เวฟจะเปิดในขั้นที่ 3`);
 }

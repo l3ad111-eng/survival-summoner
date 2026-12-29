@@ -287,30 +287,70 @@ function fashionWeaponActual14(S,h){
  const family=n.get(it.n)||g.get(it.wt+'|'+it.wv+'|'+it.g)||f.get(it.wt+'_'+(it.wv|0)+'_'+(it.g|0))||null;
  return {known:!!family,family};
 }
-function fashionRuneBonus13(S,hero,runeFamilies,rn0,rf,gear,opts,visual=false){
-  const out={};if(opts?.fashionDev!==true||S?.fashionDevGrant!=='atelier20-v1'||!Array.isArray(S?.fashionCloset)||!S.fashionCloset.length||!Array.isArray(S.h)||hero.dead||hero._bot95||hero._trial||!S.h.some(h=>h&&h.id===hero.id&&!h.dead))return out;
-  const sets=new Set(["01-Celestial-Emperor","02-Abyssal-Monarch","03-Crimson-Blood-Moon","04-Frostborne-Sovereign","05-Solar-Phoenix","06-Lunar-Eclipse","07-Ancient-Dragon","08-Verdant-Fae","09-Arcane-Chronomancer","10-Fallen-Cathedral","11-Void-Astral","12-Thunderstorm","13-Desert-Seraph","14-Deep-Sea-Leviathan","15-Imperial-Kitsune","16-Obsidian-Forge","17-Crystal-Oracle","18-Soul-Reaper","19-Royal-Automaton","20-Dreamweaver"]),main=['patk','matk','pdef','mdef','hp'];
-  const families={sword:['sword'],spear:['spear'],bow:['bow'],crossbow:['bow'],axe:['axe'],staff:['staff'],dual_daggers:['dagger'],hammer:['hammer'],fist:['fist'],scythe:['scythe'],whip:['whip'],grimoire:['tome'],shield:['shield'],scepter:['scepter'],pistol:['gun',0],smg:['gun',1],hmg:['gun',2],sniper:['gun',3]};
-  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),id=x=>typeof x==='string'&&x.length>0&&x.length<=180;
-  const counts=new Map();for(const x of S.fashionCloset)if(x&&id(x.uid))counts.set(x.uid,(counts.get(x.uid)||0)+1);
-  const selected={},n={};for(const x of S.fashionCloset){if(!x||x.by!==hero.id||!id(x.uid)||counts.get(x.uid)!==1||!id(x.itemId))continue;
-    const k=x.itemId.split('/');if(!sets.has(k[0]))continue;const slot=k[1];if(k.length===2&&['head','body','back','effect'].includes(slot)||k.length===3&&slot==='weapon'&&own(families,k[2])){n[slot]=(n[slot]||0)+1;selected[slot]={x,k}}}
-  const heldFamily=fashionWeaponActual14(S,hero).family;
-  const rv=[[.3,.6],[.5,.9],[.8,1.3],[1.2,1.8],[1.7,2.5],[2.3,3.3],[3,4.2],[3.8,5.2],[4.8,6.4],[6,8],[7.5,10]];
-  const round2=v=>Math.round(v*100)/100;
-  for(const [slot,{x,k}] of Object.entries(selected)){if(n[slot]!==1)continue;if(slot==='weapon'&&k[2]!==heldFamily)continue;
-    if(visual){out[slot]=x.itemId;continue;}
-    const r=x.rune;if(!r||typeof r!=='object'||Array.isArray(r))continue;
-    if(r.kind==='old'&&Number.isInteger(r.grade)&&r.grade>=0&&r.grade<9){const v=rn0[r.grade]*rf[Math.max(0,Math.min(9,hero.r|0))];for(const z of main)out[z]=(out[z]||0)+v;continue;}
-    const d=r.data;if(r.kind!=='new'||!d||!own(runeFamilies,d.t)||!Number.isInteger(d.g)||d.g<0||d.g>10||!Number.isFinite(d.v)||d.v<=0)continue;
-    const l=runeFamilies[d.t],factor=l.length===1?1:l.length===2?.6:.35,lo=round2(rv[d.g][0]*factor),hi=round2(rv[d.g][1]*factor);
-    if(d.v<lo-1e-6||d.v>hi+1e-6)continue;for(const z of l)out[z]=(out[z]||0)+d.v;
-  }
-  // Original normal gear AFF25 monster-affix resistance runes have no GW snapshot contribution;
-  // do not introduce a new rule mapping them to arena/GW elemental resistance.
-  return out;
-}
 
+// Canonical wardrobe bonus table derived from the release catalog, never from
+// client-provided stat values. Exact 1281 ids: 440 Limited and 841 regular.
+// Only the independently authenticated DEV owner may enable this feature.
+const fashionGrades26=Object.freeze({"01-Celestial-Emperor":"Limited","02-Abyssal-Monarch":"Limited","03-Crimson-Blood-Moon":"Limited","04-Frostborne-Sovereign":"Limited","05-Solar-Phoenix":"Limited","06-Lunar-Eclipse":"Limited","07-Ancient-Dragon":"Limited","08-Verdant-Fae":"Limited","09-Arcane-Chronomancer":"Limited","10-Fallen-Cathedral":"Limited","11-Void-Astral":"Limited","12-Thunderstorm":"Limited","13-Desert-Seraph":"Limited","14-Deep-Sea-Leviathan":"Limited","15-Imperial-Kitsune":"Limited","16-Obsidian-Forge":"Limited","17-Crystal-Oracle":"Limited","18-Soul-Reaper":"Limited","19-Royal-Automaton":"Limited","20-Dreamweaver":"Limited","N01":"Normal","N02":"Normal","N03":"Normal","N04":"Normal","N05":"Normal","N06":"Normal","N07":"Normal","N08":"Normal","N09":"Normal","N10":"Normal","N11":"Rare","N12":"Rare","N13":"Rare","N14":"Rare","N15":"Super Rare","N16":"Normal","N17":"Rare","N18":"Normal","N19":"Normal","N20":"Rare","N21":"Rare","N22":"Rare","N23":"Normal","N24":"Rare","N25":"Super Rare","N26":"Rare","N27":"Rare","N28":"Super Rare","N29":"Normal","N30":"Rare","N31":"Super Rare","N32":"Super Rare","N33":"Super Rare","N34":"Rare","N35":"Super Rare","N36":"Super Rare","N37":"Normal","N38":"Rare","N39":"Super Rare","N40":"Super Rare"});
+const fashionTier26=Object.freeze({"Normal":[0.4,0.5],"Rare":[0.7,0.8],"Super Rare":[1,1.2],"Limited":[1.4,1.8]});
+const fashionKeys26=Object.freeze({"head":["hp","mdef"],"body":["hp","pdef"],"back":["pdef","mdef"],"weapon":["patk","matk"],"effect":["patk","matk"]});
+const fashionFamilies26=new Set(["axe","bow","crossbow","dual_daggers","fist","grimoire","hammer","hmg","pistol","scepter","scythe","shield","smg","sniper","spear","staff","sword","whip"]);
+const fashionMain26=['patk','matk','pdef','mdef','hp'];
+const fashionRegSlots26=['head','body','back','weapon'],fashionLimitedSlots26=[...fashionRegSlots26,'effect'];
+function fashionItem26(id){
+ if(typeof id!=='string')return null;
+ const slash=id.split('/');let setId,slot,family=null,femaleOnly=false;
+ if(slash.length>=2){setId=slash[0];slot=slash[1];
+  if(fashionGrades26[setId]!=='Limited')return null;
+  if(slot==='weapon'){if(slash.length!==3||!fashionFamilies26.has(slash[2]))return null;family=slash[2]}
+  else if(slash.length!==2||!fashionLimitedSlots26.includes(slot))return null;
+ }else{
+  const m=/^(N(?:0[1-9]|[1-3][0-9]|40))-(.+)$/.exec(id);if(!m)return null;
+  setId=m[1];const part=m[2];if(!Object.prototype.hasOwnProperty.call(fashionGrades26,setId)||fashionGrades26[setId]==='Limited')return null;
+  if(part==='body-onepiece'&&setId==='N01'){slot='body';femaleOnly=true}
+  else if(['head','body','back'].includes(part))slot=part;
+  else if(fashionFamilies26.has(part)){slot='weapon';family=part}
+  else return null;
+ }
+ const grade=fashionGrades26[setId];return {setId,slot,family,femaleOnly,grade,limited:grade==='Limited'};
+}
+function fashionAdult26(h){const age=h?.age??h?.look?.age;return !!h&&!h._npc&&!h.look?.dgn&&!h.look?.kid&&!h.look?.child&&!h.look?.isChild&&!h.kid&&!h.child&&!h.isChild&&!(age!=null&&Number(age)<18)}
+function fashionSelection26(S,hero,opts){
+ const selected={};if(opts?.fashionDev!==true||S?.fashionDevGrant!=='atelier20-v1'||!Array.isArray(S?.fashionCloset)||!S.fashionCloset.length||!Array.isArray(S.h)||!hero||hero.dead||hero._bot95||hero._trial||S.h.filter(h=>h&&h.id===hero.id).length!==1)return selected;
+ const id=x=>typeof x==='string'&&x.length>0&&x.length<=180,counts=new Map(),items=new Map(),n={};
+ for(const x of S.fashionCloset){if(x&&id(x.uid))counts.set(x.uid,(counts.get(x.uid)||0)+1);if(x&&id(x.itemId))items.set(x.itemId,(items.get(x.itemId)||0)+1)}
+ for(const x of S.fashionCloset){if(!x||x.by!==hero.id||!id(x.uid)||counts.get(x.uid)!==1||!id(x.itemId)||items.get(x.itemId)!==1)continue;
+  const item=fashionItem26(x.itemId);if(!item)continue;const slot=item.slot;n[slot]=(n[slot]||0)+1;selected[slot]={x,item}
+ }
+ const held=selected.weapon?fashionWeaponActual14(S,hero).family:null;
+ for(const [slot,{item}] of Object.entries(selected))if(n[slot]!==1||slot==='weapon'&&item.family!==held||!item.limited&&(!fashionAdult26(hero)||item.femaleOnly&&hero.look?.sx!=='f'))delete selected[slot];
+ return selected;
+}
+function fashionStatBonus26(S,hero,opts){
+ const out={};const eq=fashionSelection26(S,hero,opts);
+ for(const {item} of Object.values(eq)){const t=fashionTier26[item.grade];for(const k of fashionKeys26[item.slot])out[k]=(out[k]||0)+t[0]}
+ for(const {item} of Object.values(eq)){if((item.limited?fashionLimitedSlots26:fashionRegSlots26).every(k=>eq[k]?.item?.setId===item.setId)){
+  for(const k of fashionMain26)out[k]=(out[k]||0)+fashionTier26[item.grade][1];break;
+ }}
+ for(const k of Object.keys(out))out[k]=Math.min(4.6,Math.round(out[k]*100)/100);return out;
+}
+function fashionRuneBonus13(S,hero,runeFamilies,rn0,rf,gear,opts,visual=false){
+ const out={},selected=fashionSelection26(S,hero,opts);
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const rv=[[.3,.6],[.5,.9],[.8,1.3],[1.2,1.8],[1.7,2.5],[2.3,3.3],[3,4.2],[3.8,5.2],[4.8,6.4],[6,8],[7.5,10]];
+ const round2=v=>Math.round(v*100)/100;
+ for(const [slot,{x,item}] of Object.entries(selected)){
+  if(visual){out[slot]=x.itemId;continue}
+  if(!item.limited)continue; // Regular grades have no rune slots, including corrupted saves.
+  const r=x.rune;if(!r||typeof r!=='object'||Array.isArray(r))continue;
+  if(r.kind==='old'&&Number.isInteger(r.grade)&&r.grade>=0&&r.grade<9){const v=rn0[r.grade]*rf[Math.max(0,Math.min(9,hero.r|0))];for(const z of fashionMain26)out[z]=(out[z]||0)+v;continue}
+  const d=r.data;if(r.kind!=='new'||!d||!own(runeFamilies,d.t)||!Number.isInteger(d.g)||d.g<0||d.g>10||!Number.isFinite(d.v)||d.v<=0)continue;
+  const l=runeFamilies[d.t],factor=l.length===1?1:l.length===2?.6:.35,lo=round2(rv[d.g][0]*factor),hi=round2(rv[d.g][1]*factor);
+  if(d.v<lo-1e-6||d.v>hi+1e-6)continue;for(const z of l)out[z]=(out[z]||0)+d.v;
+ }
+ // Native Rune elemental/monster-affix resistance rules remain unchanged.
+ return out;
+}
 function calculateGameB95(saveObj, sourceHero, guildDoc, uid, opts) {
   const S=saveObj, h={...sourceHero}, G={}, window=G, warnings=new Set(), num=x=>Number.isFinite(+x)?+x:0;
   const main=['patk','matk','pdef','mdef','hp'],r1=v=>Math.round(v*10)/10, rn0=[.15,.3,.5,.8,1.25,2,3.5,5.5,8],rf=[.6,.7,.8,.9,1,1.1,1.2,1.35,1.5,1.7];
@@ -384,6 +424,7 @@ function calculateGameB95(saveObj, sourceHero, guildDoc, uid, opts) {
       const w=gear(hero,'w'),old=oldSum(w)*rf[clamp(hero.r|0,0,9)];if(old>0)for(const k of main)rune[k]=num(rune[k])+old;
       const fs=fashionRuneBonus13(S,hero,runeFamilies,rn0,rf,gear,opts);for(const k in fs)rune[k]=(rune[k]||0)+fs[k];
       add(o,Object.fromEntries(Object.entries(rune).map(([k,v])=>[k,rd(v)])),true);
+      add(o,fashionStatBonus26(S,hero,opts),true);
       add(o,collection(),true);
       const sk=guildMember?.sk||{},gstats={};for(const k of main)gstats[k]=r1(clamp(sk[k]|0,0,5)*(k==='hp'?2:1.5)+clamp(sk.all|0,0,5));add(o,gstats,true);
     }

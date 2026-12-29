@@ -21,6 +21,7 @@ window.WarpUI=api=>{
  let party=btn('team()',tr('team'),'team')
  if(!gate.hidden){
  gate.innerHTML=`<div><header><b>${tr('title')}</b>${party}${exit}</header>${s.loading?'<h2 role="status">'+tr('load')+'</h2>':'<h2>'+tr('choose')+'</h2>'+zones()+'<p>'+tr('help')+'</p>'}</div>`
+ if(s.loading&&window.SSLOAD?.on){const box=gate.querySelector('h2[role=status]');if(box){const card=document.createElement('div');card.className='ssGate';card.setAttribute('role','status');box.replaceWith(card);SSLOAD.panel(card,s.loadingZone||'warp',tr('load'))}}
  gate.scrollTop=old;get('wrTop').innerHTML=get('wrTools').innerHTML=get('w3p').innerHTML='';return}
  gate.innerHTML=''
  get('wrTop').innerHTML=`<header>${btn('back()','','back','aria-label="'+tr('back')+'"')}<b>${tr(id)}</b>${party}${btn('minimize()','','min','id="w3minb" aria-label="'+tr('min')+'"')}${exit}</header><div id="w3s">${tm.map(h=>'<span>'+html(h.n)+' <small>Lv.'+h.lv+'</small></span>').join('')||tr('team')}</div>`

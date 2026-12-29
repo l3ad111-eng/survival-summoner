@@ -434,7 +434,7 @@ async function enter(id){
  if(!ST.on||!Object.hasOwn(WD.zones,id)||ST.loading)return
  if(isActive()){toast(tr('lock'));return}
  if(!ST.zone)UI.record()
- clearMap();ST.J=null;ST.loading=true;hud();let g=generation
+ clearMap();ST.J=null;ST.loading=true;ST.loadingZone=id;hud();let g=generation
  try{
   if(!await WarpMap.load(id)||g!==generation||!ST.on)return
   ST.lang=G.I18N?.get();ST.zone=id;ST.miniAt=0;ST.pm=0;WD.nodes.portal=WD.zones[id].portal;ST.IMG=WarpMap.map.bg
