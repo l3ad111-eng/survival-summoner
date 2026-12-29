@@ -316,10 +316,16 @@ function fashionItem26(id){
 }
 function fashionAdult26(h){const age=h?.age??h?.look?.age;return !!h&&!h._npc&&!h.look?.dgn&&!h.look?.kid&&!h.look?.child&&!h.look?.isChild&&!h.kid&&!h.child&&!h.isChild&&!(age!=null&&Number(age)<18)}
 function fashionSelection26(S,hero,opts){
- const selected={};if(opts?.fashionDev!==true||S?.fashionDevGrant!=='atelier20-v1'||!Array.isArray(S?.fashionCloset)||!S.fashionCloset.length||!Array.isArray(S.h)||!hero||hero.dead||hero._bot95||hero._trial||S.h.filter(h=>h&&h.id===hero.id).length!==1)return selected;
+ const selected={};
+ if(!Array.isArray(S?.h)||!hero||hero.dead||hero._bot95||hero._trial||S.h.filter(h=>h&&h.id===hero.id).length!==1)return selected;
+ // Ledger arrives from server query only, not the unauthenticated save. DEV seed stays backward-compatible.
+ const seed=opts?.fashionDev===true&&S.fashionDevGrant==='atelier20-v1'&&Array.isArray(S.fashionCloset)?S.fashionCloset:[];
+ const issued=Array.isArray(opts?.fashionLedger)?opts.fashionLedger:[];
+ const seenSeed=new Set(seed.map(x=>x?.itemId)),closet=[...seed,...issued.filter(x=>x&&typeof x.uid==='string'&&/^f41:[a-f0-9]{64}$/.test(x.uid)&&!seenSeed.has(x.itemId))];
+ if(!closet.length)return selected;
  const id=x=>typeof x==='string'&&x.length>0&&x.length<=180,counts=new Map(),items=new Map(),n={};
- for(const x of S.fashionCloset){if(x&&id(x.uid))counts.set(x.uid,(counts.get(x.uid)||0)+1);if(x&&id(x.itemId))items.set(x.itemId,(items.get(x.itemId)||0)+1)}
- for(const x of S.fashionCloset){if(!x||x.by!==hero.id||!id(x.uid)||counts.get(x.uid)!==1||!id(x.itemId)||items.get(x.itemId)!==1)continue;
+ for(const x of closet){if(x&&id(x.uid))counts.set(x.uid,(counts.get(x.uid)||0)+1);if(x&&id(x.itemId))items.set(x.itemId,(items.get(x.itemId)||0)+1)}
+ for(const x of closet){if(!x||x.by!==hero.id||!id(x.uid)||counts.get(x.uid)!==1||!id(x.itemId)||items.get(x.itemId)!==1)continue;
   const item=fashionItem26(x.itemId);if(!item)continue;const slot=item.slot;n[slot]=(n[slot]||0)+1;selected[slot]={x,item}
  }
  const held=selected.weapon?fashionWeaponActual14(S,hero).family:null;

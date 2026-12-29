@@ -679,7 +679,7 @@ function choirMiniRect(w,h,map){const mw=Math.min(174,Math.round(w*.29),Math.flo
     ST.mySide = 'west';
     const westRoster = [], eastRoster = [];
     if (myHero) {
-      const mySnap = computeAuthoritativeSnapshot(save, myHero.id, G.GLD?.d || {lv:1}, myUid,{fashionDev:getNet().dev===true});
+      const mySnap = computeAuthoritativeSnapshot(save, myHero.id, G.GLD?.d || {lv:1}, myUid,{fashionDev:getNet().dev===true,fashionLedger:G.SSFW41?.snapshot()||[]});
       westRoster.push({ uid: myUid, snapshot: mySnap ? mySnap.snapshot : makeBotSnap(0, 'west'), squad_role: ST.selRole, deploy_sector: ST.selSector, master_name: (save.name || 'ท่าน') });
     } else {
       westRoster.push({ uid: myUid, snapshot: makeBotSnap(0, 'west'), squad_role: ST.selRole, deploy_sector: ST.selSector, master_name: 'ท่าน' });
@@ -1957,7 +1957,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
     const save=getSave(),h=save?.h?.find(h=>h.id===ST.selHeroId)||save?.h?.[0];
     if(!h||!G.B95?.stats)return toast('เลือกฮีโร่ก่อนตรวจ');
     try{
-      const actual=G.B95.stats(h,true),calc=computeAuthoritativeSnapshot(save,h.id,G.GLD?.d,getNet().uid,{fashionDev:getNet().dev===true});
+      const actual=G.B95.stats(h,true),calc=computeAuthoritativeSnapshot(save,h.id,G.GLD?.d,getNet().uid,{fashionDev:getNet().dev===true,fashionLedger:G.SSFW41?.snapshot()||[]});
       if(!calc)return toast('ไม่พบข้อมูลฮีโร่');
       const war=calc.snapshot.st,audit=calc.statAudit;
       ST.parity={name:h.n,rows:['pa','ma','pd','md','hp','tp'].map(k=>({k,tower:actual[k],war:war[k],raw:actual.raw?.[k],warRaw:audit?.raw?.[k],pct:actual.pct?.[k],warPct:audit?.pct?.[k]})),warnings:audit?.warnings||[],pending:true};

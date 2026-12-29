@@ -91,6 +91,19 @@
  const itemName=i=>english()?(i.nameEn||i.name):i.name;
  const setName=s=>english()?(s.title||s.name):s.name;
  const closed=()=>t('ยังไม่เปิดจำหน่าย','Not for sale');
+ const ticketLabel=()=>t('แลกด้วยตั๋ว','Ticket exchange');
+ const ticketKind=(kind,grade)=>G.SSFW41?.ticketTypes.find(x=>x.kind===kind&&x.grade===grade);
+ function ticketName(x){return english()?x?.en||'':x?.name||''}
+ function ticketWallet(){const W=G.SSFW41,bal=W?.balances();if(!W)return '';const rows=['set','weapon'].map(kind=>'<div class="ss-ticket42-wallet-row"><h4>'+t(kind==='set'?'ตั๋วชุดแฟชั่น':'ตั๋วสกินอาวุธ',kind==='set'?'Set tickets':'Weapon-skin tickets')+'</h4><div class="ss-ticket42-balances">'+W.ticketTypes.filter(x=>x.kind===kind).map(x=>'<div class="ss-ticket42-balance '+gradeClass(x.grade)+'">'+W.ticketIcon(x.key)+'<small>'+esc(x.grade)+'</small><b>'+(bal?Number(bal[x.key]||0).toLocaleString('en-US'):'—')+'</b></div>').join('')+'</div></div>').join('');
+  return '<details class="ss-ticket42-wallet"><summary>'+t('ตั๋วของฉัน','My exchange tickets')+' · '+(bal?W.ticketTotal(bal).toLocaleString('en-US')+' '+t('ใบ','tickets'):t('ยังไม่ตรวจยอด','Not synced'))+'</summary><p>'+t('รับตั๋วจากแอดมินเท่านั้น ไม่มีการซื้อตั๋วในร้านค้า','Tickets are issued only by administrators. Tickets are not sold in the shop.')+'</p>'+rows+'<button type="button" class="btn g s" data-shop-ticket-refresh>'+t('ตรวจยอดตั๋ว','Refresh balance')+'</button></details>'
+ }
+ function exchangePanel(kind,item){const W=G.SSFW41,tk=ticketKind(kind,item.grade);if(!W||!tk)return '';const bal=W.balances(),ids=kind==='set'?allItems().filter(i=>i.setId===item.id&&i.slot!=='weapon').map(i=>i.id):[item.id],missing=ids.filter(x=>!W.owns(x)).length,count=bal?Number(bal[tk.key]||0):0,ok=!!bal&&count>=1&&missing>0;
+ const explain=kind==='set'?t('ได้รับทุกชิ้นส่วนของชุด ('+ids.length+' ชิ้น) ไม่รวมสกินอาวุธ ซึ่งใช้ตั๋วอาวุธแยก','Includes all '+ids.length+' outfit pieces, excluding weapon skins. Weapon skins use a separate ticket.'):t('ได้รับสกินอาวุธที่เลือก 1 ชิ้น','Receive this single weapon skin.');
+ const stateText=!bal?t('ตรวจยอดตั๋วก่อน','Sync your ticket balance'):missing===0?t('มีครบแล้ว ไม่หักตั๋ว','Already owned · no ticket charged'):count<1?t('ตั๋วไม่พอ','Not enough tickets'):t('แลกด้วยตั๋ว 1 ใบ','Exchange for 1 ticket');
+ return '<div class="ss-ticket42-exchange '+gradeClass(item.grade)+'"><div class="ss-ticket42-price">'+W.ticketIcon(tk.key)+'<div><small>'+t('ราคาด้วยตั๋วเท่านั้น','Ticket-only price')+'</small><strong>'+esc(ticketName(tk))+' ×1</strong></div></div><p>'+esc(explain)+'</p><div class="ss-ticket42-meta"><span>'+t('คงเหลือ','Balance')+' <b>'+(bal?count.toLocaleString('en-US'):'—')+'</b></span><span>'+t('ยังไม่มี','Missing')+' <b>'+missing+'/'+ids.length+'</b></span></div><button type="button" class="btn ss-ticket42-pay" data-shop-exchange="'+kind+'" data-shop-target="'+esc(item.id)+'" '+(ok?'':'disabled')+'>'+esc(stateText)+'</button>'+(!bal?'<button type="button" class="btn g s" data-shop-ticket-refresh>'+t('ตรวจยอดตั๋ว','Refresh balance')+'</button>':'')+'</div>'
+ }
+ function syncTickets(){const W=G.SSFW41,root=getRoot(),before=state;if(!W||state.category!=='fashion')return;W.sync(true).then(ok=>{if(ok&&root===getRoot()&&state.category==='fashion'&&root?.isConnected){const y=root.parentElement.scrollTop,o=root.querySelector('.ss-ticket42-wallet')?.open;view();if(o){const w=root.querySelector('.ss-ticket42-wallet');if(w)w.open=true}root.parentElement.scrollTop=y}})}
+
  function labelForSlot(i){return i.slot==='weapon'?(familyLabels[i.family]?L(familyLabels[i.family]):L(slots.weapon)):L(slots[i.slot]||['ชิ้นแฟชั่น','Fashion piece'])}
  function button(cat){
   const active=state.category===cat.id;
@@ -102,10 +115,10 @@
  }
  function art(cat){
   if(cat.id==='featured'){
-   return `<figure class="ss-shop-banner ss-shop-fashion"><img draggable="false" src="${esc(banner)}" width="1536" height="864" alt="${t('แฟชั่นในหอคอยเวทมนตร์','Fashion in the enchanted tower')}" decoding="async" loading="eager"><figcaption><div><span class="ss-shop-eyebrow">${t('หอเสื้อคลุมแห่งดวงดาว','Astral Wardrobe')}</span><b>${t('คอลเล็กชันแฟชั่น','Fashion collections')}</b><small>${allSets().length} ${t('เซ็ต · จัดแสดงเท่านั้น','sets · Display only')}</small></div><button type="button" data-shop-cat="fashion" class="ss-shop-banner-btn">${t('ดูแฟชั่น','View fashion')} ${ico('arrow')}</button></figcaption></figure>`;
+   return `<figure class="ss-shop-banner ss-shop-fashion"><img draggable="false" src="${esc(banner)}" width="1536" height="864" alt="${t('แฟชั่นในหอคอยเวทมนตร์','Fashion in the enchanted tower')}" decoding="async" loading="eager"><figcaption><div><span class="ss-shop-eyebrow">${t('หอเสื้อคลุมแห่งดวงดาว','Astral Wardrobe')}</span><b>${t('คอลเล็กชันแฟชั่น','Fashion collections')}</b><small>${allSets().length} ${t('เซ็ต · แลกด้วยตั๋ว','sets · Ticket exchange')}</small></div><button type="button" data-shop-cat="fashion" class="ss-shop-banner-btn">${t('ดูแฟชั่น','View fashion')} ${ico('arrow')}</button></figcaption></figure>`;
   }
   if(cat.id==='fashion'){
-   return `<section class="ss-fc-intro"><div class="ss-fc-crest">${ico('fashion')}</div><div class="ss-fc-intro-copy"><span class="ss-shop-eyebrow">${t('หอเสื้อคลุมแห่งดวงดาว','Astral Wardrobe')}</span><h3>${t('หอจัดแสดงแฟชั่น','Fashion Gallery')}</h3><span>${allSets().length} ${t('เซ็ต','sets')} · ${allItems().length.toLocaleString('en-US')} ${t('ชิ้น','pieces')}</span></div><span class="ss-fc-lock-note">${ico('lock')}${closed()}</span></section>`;
+   return `<section class="ss-fc-intro"><div class="ss-fc-crest">${ico('fashion')}</div><div class="ss-fc-intro-copy"><span class="ss-shop-eyebrow">${t('หอเสื้อคลุมแห่งดวงดาว','Astral Wardrobe')}</span><h3>${t('หอแลกแฟชั่น','Fashion Exchange')}</h3><span>${allSets().length} ${t('เซ็ต','sets')} · ${allItems().length.toLocaleString('en-US')} ${t('ชิ้น','pieces')}</span></div><span class="ss-fc-lock-note">${ico('ticket')}${ticketLabel()}</span></section>`;
   }
   if(stockCategories.has(cat.id)){
    return `<section class="ss-fc-intro ss-stock-intro ss-stock-${cat.id}"><div class="ss-fc-crest">${ico(cat.icon)}</div><div class="ss-fc-intro-copy"><span class="ss-shop-eyebrow">${t('หอการค้า · คลังตัวอย่าง','Trade Hall · Showroom')}</span><h3>${esc(L(cat.name))}</h3><span>${stockIn(cat.id).length.toLocaleString('en-US')} ${t('รายการ · จัดแสดงเท่านั้น','items · Display only')}</span></div><span class="ss-fc-lock-note">${ico('lock')}${closed()}</span></section>`;
@@ -121,7 +134,7 @@
   if(cat.id==='featured'){
    // Collection overview links are navigation only, not product acquisition.
    const counts=Object.fromEntries(grades.map(g=>[g,allSets().filter(s=>s.grade===g).length]));
-   return `<div class="ss-shop-stock"><div class="ss-shop-stockhead"><h3>${esc(title)}</h3><span>${allSets().length} ${t('เซ็ต','sets')}</span></div><div class="ss-fc-feature-grid">${grades.map(g=>`<button type="button" class="ss-fc-feature ${gradeClass(g)}" data-shop-feature="${esc(g)}">${ico('star')}<span><b>${esc(g)}</b><small>${counts[g]} ${t('เซ็ต','sets')}</small></span>${ico('arrow')}</button>`).join('')}</div><div class="ss-stock-feature-grid">${categories.filter(c=>stockCategories.has(c.id)).map(c=>`<button type="button" class="ss-stock-feature" data-shop-cat="${c.id}">${ico(c.icon)}<span><b>${esc(L(c.name))}</b><small>${stockIn(c.id).length} ${t('รายการ','items')}</small></span>${ico('arrow')}</button>`).join('')}</div><p class="ss-fc-notice">${ico('lock')}${t('จัดแสดงเท่านั้น ไม่มีการซื้อหรือรับไอเท็มจากร้านค้า','Display only. No items can be purchased or claimed from this store.')}</p></div>`;
+   return `<div class="ss-shop-stock"><div class="ss-shop-stockhead"><h3>${esc(title)}</h3><span>${allSets().length} ${t('เซ็ต','sets')}</span></div><div class="ss-fc-feature-grid">${grades.map(g=>`<button type="button" class="ss-fc-feature ${gradeClass(g)}" data-shop-feature="${esc(g)}">${ico('star')}<span><b>${esc(g)}</b><small>${counts[g]} ${t('เซ็ต','sets')}</small></span>${ico('arrow')}</button>`).join('')}</div><div class="ss-stock-feature-grid">${categories.filter(c=>stockCategories.has(c.id)).map(c=>`<button type="button" class="ss-stock-feature" data-shop-cat="${c.id}">${ico(c.icon)}<span><b>${esc(L(c.name))}</b><small>${stockIn(c.id).length} ${t('รายการ','items')}</small></span>${ico('arrow')}</button>`).join('')}</div><p class="ss-fc-notice">${ico('lock')}${t('แฟชั่นแลกด้วยตั๋วจากแอดมินเท่านั้น สินค้าอื่นยังจัดแสดง','Fashion is exchanged with administrator-issued tickets. Other items are display only.')}</p></div>`;
   }
   return `<div class="ss-shop-stock" role="region" aria-label="${t('รายการสินค้า','Store inventory')}"><div class="ss-shop-stockhead"><h3>${esc(title)}</h3><span>0 ${t('รายการ','items')}</span></div>${empty(t('ยังไม่มีสินค้าเปิดขาย','No items for sale'),t('ร้านค้าจะเปิดรายการสินค้าในภายหลัง ยังไม่มีการซื้อหรือรับสินค้าในหน้านี้','Products will be listed later. Nothing can be purchased or claimed here.'))}</div>`;
  }
@@ -169,12 +182,12 @@
    return `<button type="button" class="ss-fc-card ss-fc-set-card ${grade}" data-shop-detail-set="${esc(item.id)}" aria-label="${esc(name)}">
     <div class="ss-fc-card-art">${setArt(item)}${gradeBadge(item.grade)}</div>
     <div class="ss-fc-card-copy"><strong>${esc(name)}</strong><small>${item.setPieces} ${t('ช่องสวมใส่','equip slots')}</small></div>
-    <div class="ss-fc-card-bottom"><span>${t('ดูเซ็ต','View set')}</span>${ico('lock')}</div></button>`;
+    <div class="ss-fc-card-bottom"><span>${t('ดูเซ็ต · 1 ตั๋ว','View set · 1 ticket')}</span>${ico('ticket')}</div></button>`;
   }
   return `<button type="button" class="ss-fc-card ss-fc-item-card ${grade}" data-shop-detail-item="${esc(item.id)}" aria-label="${esc(name)}">
    <div class="ss-fc-card-art ss-fc-piece-art">${image(item.icon,'','ss-fc-item-img')}${gradeBadge(item.grade)}</div>
    <div class="ss-fc-card-copy"><strong>${esc(name)}</strong><small>${esc(labelForSlot(item))}</small><span class="ss-fc-mini-stat">${Object.entries(item.bonus||{}).map(([k,v])=>`<span>${esc({hp:'HP',patk:'P.ATK',matk:'M.ATK',pdef:'P.DEF',mdef:'M.DEF'}[k]||k)} ${pct(v)}</span>`).join('')}</span></div>
-   <div class="ss-fc-card-bottom"><span>${t('ดูรายละเอียด','Details')}</span>${ico('lock')}</div></button>`;
+   <div class="ss-fc-card-bottom"><span>${item.slot==='weapon'?t('1 ตั๋วสกิน','1 skin ticket'):t('ดูรายละเอียด','Details')}</span>${ico(item.slot==='weapon'?'ticket':'lock')}</div></button>`;
  }
  function pager(n,start,max,top=false){
   if(max===0)return '';
@@ -190,17 +203,17 @@
  function setDetail(s){
   const pieces=allItems().filter(i=>i.setId===s.id),g=gradeClass(s.grade);
   return `<section class="ss-fc-detail ${g}"><button type="button" class="ss-fc-back" data-shop-detail-back>${ico('back')}${t('ย้อนกลับ','Back')}</button><div class="ss-fc-detail-hero">
-   <div class="ss-fc-detail-art">${setArt(s,true)}</div><div class="ss-fc-detail-title">${gradeBadge(s.grade)}<h3>${esc(setName(s))}</h3><span>${s.setPieces} ${t('ช่องสวมใส่','equip slots')} · ${pieces.length} ${t('ชิ้นที่จัดแสดง','displayed pieces')}</span></div></div>
+   <div class="ss-fc-detail-art">${setArt(s,true)}</div><div class="ss-fc-detail-title">${gradeBadge(s.grade)}<h3>${esc(setName(s))}</h3><span>${pieces.filter(i=>i.slot!=='weapon').length} ${t('ชิ้นชุด','outfit pieces')} · ${pieces.filter(i=>i.slot==='weapon').length} ${t('สกินอาวุธแยก','separate skins')}</span></div></div>${exchangePanel('set',s)}
    <div class="ss-fc-statbox"><h4>${t('โบนัสสวมครบเซ็ต','Complete-set bonus')} · ${s.setPieces} / ${s.setPieces}</h4>${statChips(s.setBonus)}<small>${t('เพิ่มจากโบนัสแต่ละชิ้น เมื่อสวมครบเซ็ตเดียวกัน','Added to individual bonuses when all slots of this set are equipped.')}</small></div>
-   <div class="ss-fc-detail-note">${ico('lock')}${closed()} · ${t('จัดแสดงเท่านั้น','Display only')}</div>${Object.keys(slots).filter(slot=>pieces.some(i=>i.slot===slot)).map(slot=>`<section class="ss-fc-slot-group"><h4>${esc(L(slots[slot]))} <span>${pieces.filter(i=>i.slot===slot).length}</span></h4><div class="ss-fc-grid">${pieces.filter(i=>i.slot===slot).map(i=>card(i,false)).join('')}</div></section>`).join('')}</section>`;
+   ${Object.keys(slots).filter(slot=>pieces.some(i=>i.slot===slot)).map(slot=>`<section class="ss-fc-slot-group"><h4>${esc(L(slots[slot]))} <span>${pieces.filter(i=>i.slot===slot).length}</span></h4><div class="ss-fc-grid">${pieces.filter(i=>i.slot===slot).map(i=>card(i,false)).join('')}</div></section>`).join('')}</section>`;
  }
  function pieceDetail(i){
   const s=findSet(i.setId),g=gradeClass(i.grade);
   return `<section class="ss-fc-detail ${g}"><button type="button" class="ss-fc-back" data-shop-detail-back>${ico('back')}${t('ย้อนกลับ','Back')}</button>
-  <div class="ss-fc-detail-hero"><div class="ss-fc-detail-art ss-fc-piece-detail-art">${image(i.icon, itemName(i))}${i.alternateIcon?image(i.alternateIcon,t('รูปแบบเพิ่มเติม','Alternate appearance')):''}</div><div class="ss-fc-detail-title">${gradeBadge(i.grade)}<h3>${esc(itemName(i))}</h3><span>${esc(labelForSlot(i))}${i.femaleOnly?' · '+t('หญิงเท่านั้น','Female only'):''}</span></div></div>
+  <div class="ss-fc-detail-hero"><div class="ss-fc-detail-art ss-fc-piece-detail-art">${image(i.icon, itemName(i))}${i.alternateIcon?image(i.alternateIcon,t('รูปแบบเพิ่มเติม','Alternate appearance')):''}</div><div class="ss-fc-detail-title">${gradeBadge(i.grade)}<h3>${esc(itemName(i))}</h3><span>${esc(labelForSlot(i))}${i.femaleOnly?' · '+t('หญิงเท่านั้น','Female only'):''}</span></div></div>${i.slot==='weapon'?exchangePanel('weapon',i):''}
   <div class="ss-fc-statbox"><h4>${t('โบนัสรายชิ้น','Individual bonus')}</h4>${statChips(i.bonus)}<span class="ss-fc-rune">${t('ช่องใส่รูน','Rune slots')}: <b>${Number(i.runeSlots)||0}</b></span>${i.slot==='weapon'?`<small>${t('ต้องตรงกับประเภทอาวุธที่ฮีโร่สวมใส่','Requires the matching equipped weapon type.')}</small>`:''}</div>
   ${s?`<div class="ss-fc-statbox"><h4>${t('โบนัสครบเซ็ต','Complete-set bonus')} · ${s.setPieces} / ${s.setPieces}</h4>${statChips(s.setBonus)}<button type="button" data-shop-detail-set="${esc(s.id)}" class="ss-fc-related">${t('ดูเซ็ต','View set')}: ${esc(setName(s))} ${ico('arrow')}</button></div>`:''}
-  <div class="ss-fc-detail-note">${ico('lock')}${closed()} · ${t('จัดแสดงเท่านั้น','Display only')}</div></section>`;
+  ${i.slot==='weapon'?'':'<div class="ss-fc-detail-note">'+t('ชิ้นนี้รับพร้อมตั๋วแลกชุดแฟชั่น','Included with the set ticket')+'</div>'}</section>`;
  }
  function fashionBody(){
   if(state.detail?.type==='set'){
@@ -208,7 +221,7 @@
   }else if(state.detail?.type==='item'){
    const i=findItem(state.detail.id);if(i)return pieceDetail(i);
   }
-  return `${filters()}<div class="ss-shop-stock" id="ss-fc-results" role="region" aria-label="${t('แฟชั่นที่จัดแสดง','Fashion gallery')}">${results()}</div><p class="ss-fc-notice">${ico('lock')}${t('จัดแสดงเท่านั้น ไม่มีปุ่มซื้อหรือรับรางวัล','Display only. No purchase or claim actions are available.')}</p>`;
+  return `${ticketWallet()}${filters()}<div class="ss-shop-stock" id="ss-fc-results" role="region" aria-label="${t('แฟชั่นที่จัดแสดง','Fashion gallery')}">${results()}</div><p class="ss-fc-notice">${ico('lock')}${t('ชุดและสกินแลกด้วยตั๋วตรงเกรดเท่านั้น ไม่มีการซื้อด้วยเงินหรือเพชร','Sets and skins require matching tickets. No purchases with gold or gems.')}</p>`;
  }
  function stockFiltered(){
   const q=state.query.trim().toLowerCase();
@@ -280,7 +293,7 @@
   if(catId!==undefined){
    if(!categories.some(c=>c.id===catId))return false;
    history=[];state=initState(catId);
-   view();root.parentElement.scrollTop=0;focus(`.ss-shop-tab[data-shop-cat="${catId}"]`);
+   view();root.parentElement.scrollTop=0;focus(`.ss-shop-tab[data-shop-cat="${catId}"]`);if(catId==='fashion')syncTickets();
   }else{
    const cat=find(state.category);if(!sublist(cat).some(s=>s.id===subId))return false;
    history=[];state={...state,sub:subId,detail:null,parentSet:null,page:0,family:'all',kind:'all',grade:state.category==='fashion'?state.grade:'all'};
@@ -321,12 +334,14 @@
   G.openSheet('<section id="ss-shop" data-no-i18n="1" role="dialog" aria-modal="true" aria-labelledby="ss-shop-title" tabindex="-1"></section>');
   const root=getRoot();if(!root)return false;
   root.addEventListener('error',imgError,true);
-  root.addEventListener('click',e=>{
+  root.addEventListener('click',async e=>{
    const btn=e.target.closest('button');if(!btn||!root.contains(btn)||btn.disabled)return;
-   if(btn.hasAttribute('data-shop-close'))close();
+   if(btn.hasAttribute('data-shop-ticket-refresh'))syncTickets();
+   else if(btn.dataset.shopExchange){const W=G.SSFW41,kind=btn.dataset.shopExchange,target=btn.dataset.shopTarget,item=kind==='set'?findSet(target):findItem(target);if(!W||!item||!W.ctx())return;if(!confirm(t('ยืนยันแลก '+(kind==='set'?setName(item):itemName(item))+' ด้วยตั๋ว '+item.grade+' 1 ใบ?','Exchange '+(kind==='set'?setName(item):itemName(item))+' for one '+item.grade+' ticket?')))return;btn.disabled=true;const before=state;try{await W.exchange(kind,target)}finally{if(state===before&&getRoot()===root){const y=root.parentElement.scrollTop;view();root.parentElement.scrollTop=y}}}
+   else if(btn.hasAttribute('data-shop-close'))close();
    else if(btn.dataset.shopCat!==undefined)change(btn.dataset.shopCat);
    else if(btn.dataset.shopSub!==undefined)change(undefined,btn.dataset.shopSub);
-   else if(btn.dataset.shopFeature!==undefined&&grades.includes(btn.dataset.shopFeature)){history=[];state=initState('fashion');state.grade=btn.dataset.shopFeature;view();root.parentElement.scrollTop=0;focus('[data-shop-filter="grade"]');}
+   else if(btn.dataset.shopFeature!==undefined&&grades.includes(btn.dataset.shopFeature)){history=[];state=initState('fashion');state.grade=btn.dataset.shopFeature;view();root.parentElement.scrollTop=0;focus('[data-shop-filter="grade"]');syncTickets();}
    else if(btn.dataset.shopDetailSet!==undefined)detail('set',btn.dataset.shopDetailSet,btn);
    else if(btn.dataset.shopDetailItem!==undefined)detail('item',btn.dataset.shopDetailItem,btn);
    else if(btn.dataset.shopDetailStock!==undefined)detail('stock',btn.dataset.shopDetailStock,btn);
@@ -358,7 +373,7 @@
   // Native language selector changes document.lang; do not rewrite catalogue strings with global translator.
   langWatch=new MutationObserver(()=>{if(!root.isConnected){langWatch?.disconnect();return;}const snap=scrollSnapshot();view();restoreScroll(snap);});
   langWatch.observe(D.documentElement,{attributes:true,attributeFilter:['lang']});
-  view();try{root.focus({preventScroll:true})}catch(_){}return true;
+  view();if(state.category==='fashion')syncTickets();try{root.focus({preventScroll:true})}catch(_){}return true;
  }
  G.SSShop=Object.freeze({open,close,categories,status:()=>Object.freeze({...state,products:allItems().length,sets:allSets().length,showroomItems:stock().length,historyDepth:history.length,filtered:state.category==='fashion'?filtered().length:stockCategories.has(state.category)?stockFiltered().length:0})});
 })();

@@ -276,3 +276,20 @@ html body #sheet #ss-shop button.ss-stock-feature{display:flex;justify-content:f
  #ss-shop .ss-stock-detail-art{border-bottom:0;border-right:1px solid #705765}
  #ss-shop .ss-stock-recipe{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Grade-specific exchange ticket details; no changes to non-fashion products. */
+.ss-ticket42-icon{width:54px;height:34px;max-width:100%;flex-shrink:0;image-rendering:pixelated;filter:drop-shadow(0 2px 2px #0007);vertical-align:middle}
+.ss-ticket42-wallet,.ss-ticket42-admin,.ss-ticket42-exchange{border:1px solid #92794e;background:linear-gradient(140deg,#242039,#171422 62%,#19141e);border-radius:10px;padding:11px;margin:10px 0;color:#f2e6c6;box-shadow:inset 0 1px 0 #ffe3a118}
+.ss-ticket42-wallet summary{font-weight:800;color:#f3d68d;cursor:pointer}.ss-ticket42-wallet p,.ss-ticket42-exchange p{font-size:12px;line-height:1.55;margin:7px 0;color:#c9c1d3}
+.ss-ticket42-wallet-row h4,.ss-ticket42-admin h4{font-weight:800;margin:8px 0 7px;color:#f2d89d}
+.ss-ticket42-balances{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ss-ticket42-balance{min-width:0;display:grid;justify-items:center;align-content:center;gap:2px;background:#0e0c18;border:1px solid var(--fc-grade,#86748f);border-radius:7px;padding:6px 2px;color:var(--fc-grade,#d5cddd)}
+.ss-ticket42-balance small{font-size:9px;line-height:1.2;white-space:nowrap}.ss-ticket42-balance b{font-size:13px}.ss-ticket42-balance .ss-ticket42-icon{width:43px;height:27px}
+.ss-ticket42-price,.ss-ticket42-preview{display:flex;align-items:center;gap:9px;padding:8px;background:#0c0a16b0;border:1px solid var(--fc-grade,#9c8861);border-radius:8px}
+.ss-ticket42-price .ss-ticket42-icon,.ss-ticket42-preview .ss-ticket42-icon{width:69px;height:43px}
+.ss-ticket42-price small{display:block;color:#c8b7a3;font-size:11px}.ss-ticket42-price strong{display:block;line-height:1.4;color:var(--fc-grade,#f4d798)}
+.ss-ticket42-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#c9c1d3;font-size:12px;margin:8px 0}.ss-ticket42-meta b{color:#f5d88d}
+.ss-ticket42-pay{width:100%;min-height:43px;margin-top:4px;border-color:var(--fc-grade,#d9b473)!important}
+.ss-ticket42-pay:disabled{opacity:.55;cursor:not-allowed}.ss-ticket42-line{align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0}.ss-ticket42-line span{flex:1;min-width:70px;font-size:12px}.ss-ticket42-line b{white-space:nowrap}
+.ss-ticket42-admin label{display:grid;gap:4px;margin:8px 0}.ss-ticket42-admin select,.ss-ticket42-admin input{max-width:100%;width:100%}
+@media(max-width:340px){.ss-ticket42-balances{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-ticket42-price .ss-ticket42-icon{width:54px;height:34px}}
