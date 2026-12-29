@@ -28,6 +28,38 @@ async function rpc(action,p){p={account:ctx()?.uid,...p};const auth=await G.SB?.
 function msg(e){const s=String(e?.message||e);return /no_ticket/.test(s)?'ตั๋วสำหรับประเภทและเกรดนี้ไม่เพียงพอ':/already_owned/.test(s)?'มีแฟชั่นรายการนี้ครบแล้ว ไม่หักตั๋ว':/expired/.test(s)?'แฟชั่นหมดอายุหรือถูกยกเลิก':/not_found/.test(s)?'ไม่พบรางวัลหรือไม่มีสิทธิ์รับ':/stale|epoch|session|unauthenticated/.test(s)?'ข้อมูลบัญชีเปลี่ยน กรุณารีเฟรชแล้วลองใหม่':/incompatible/.test(s)?'แฟชั่นไม่ตรงกับฮีโร่หรืออาวุธ':/busy/.test(s)?'ฮีโร่กำลังทำงานหรือต่อสู้':/nonce|exists/.test(s)?'โค้ดหรือรายการนี้มีอยู่แล้ว':/legacy/.test(s)?'ถอดแฟชั่น DEV เดิมก่อน':/rune/.test(s)?'ข้อมูลรูนไม่ถูกต้องหรือช่องเต็ม':'ยังยืนยันรายการไม่ได้ กรุณาลองใหม่'}
 async function sync(force=false){const x=ctx();if(!x)return false;if(!force&&ready(x.s))return true;if(loading&&same(loading.x,x))return loading.promise;if(!force&&same(attempt,x))return false;attempt=x;const t={x,rev:revision};loading=t;t.promise=(async()=>{try{const r=await rpc('wardrobe',key(x));return t.rev===revision&&!mutating&&accept(x,r)}catch(_){return false}finally{if(loading===t)loading=null}})();return t.promise}
 function ensure(){if(ctx()&&!same(attempt,ctx()))sync().then(ok=>{if(ok)try{hdr()}catch(_){}})}
+// One small read per active account per 45s. No save/blob or wardrobe polling.
+let inbox=null,inboxFlight=null,inboxRevision=0;
+const activeMail=()=>{const x=ctx();return x&&scr==='game'?x:null};
+function currentInbox(){const x=ctx();return x&&inbox&&same(inbox.x,x)?inbox:null}
+function unreadCount(){const z=currentInbox();return z?z.ids.size+(z.more?1:0):0}
+const enMail=()=>G.I18N?.get?.()==='en'||document.documentElement.lang==='en';
+function mailLabel(){const b=$('ssFashionMailButton'),n=unreadCount(),en=enMail();if(b)b.textContent=(en?'Fashion mail':'จดหมายแฟชั่น')+(n?' ('+(n>100?'100+':n)+(en?' unclaimed)':' ยังไม่ได้รับ)'):'')}
+function paintMail(){try{mailBadge()}catch(_){}mailLabel()}
+function alertMail(z){if(!z.pending.size||G.__SS_REWARD_PLAN||document.hidden||!same(z.x,activeMail()))return;const n=z.pending.size;z.pending.clear();try{sfx('ev')}catch(_){}try{toast(enMail()?'New fashion mail: '+n+' · Open your mailbox to claim':'มีจดหมายแฟชั่นใหม่ '+n+' ฉบับ · เปิดกล่องจดหมายเพื่อรับ')}catch(_){}}
+function checkMail(force=false){
+ const x=activeMail();if(!x||document.hidden||mutating)return Promise.resolve(false);
+ if(!inbox||!same(inbox.x,x)){inbox={x,ids:new Set(),more:false,last:0,known:new Set(),pending:new Set()};inboxRevision++;paintMail()}
+ const z=inbox;
+ if(inboxFlight&&inboxFlight.z===z)return inboxFlight.promise;
+ if(!force&&Date.now()-z.last<45000)return Promise.resolve(true);
+ z.last=Date.now();
+ const f={z,rev:inboxRevision};inboxFlight=f;
+ f.promise=(async()=>{try{
+  const r=await rpc('unread',key(x));
+  if(f.rev!==inboxRevision||!same(x,ctx())||inbox!==z||r.epoch!==x.epoch||typeof r.more!=='boolean'||!Array.isArray(r.ids)||r.ids.length>100||r.ids.some(i=>typeof i!=='string'||!/^m-[a-f0-9]{32}$/.test(i))||new Set(r.ids).size!==r.ids.length)return false;
+  const fresh=r.ids.filter(i=>!z.known.has(i));
+  z.ids=new Set(r.ids);z.more=r.more;
+  // Retain already announced IDs for the current session, bounded to the visible history.
+  for(const i of r.ids)z.known.add(i);while(z.known.size>500)z.known.delete(z.known.values().next().value);
+  for(const i of fresh)z.pending.add(i);for(const i of z.pending)if(!z.ids.has(i))z.pending.delete(i);paintMail();alertMail(z);return true;
+ }catch(_){return false}finally{if(inboxFlight===f)inboxFlight=null}})();return f.promise;
+}
+function afterMailClaim(id){const z=currentInbox();if(!z)return;inboxRevision++;if(inboxFlight?.z===z)inboxFlight=null;z.ids.delete(id);z.pending.delete(id);z.known.add(id);z.last=0;paintMail();checkMail(true)}
+function mailTick(){const x=ctx();if(!x){if(inbox){inbox=null;inboxRevision++;inboxFlight=null;paintMail()}return}if(!document.hidden&&scr==='game'){const z=currentInbox();if(z)alertMail(z);checkMail()}}
+setInterval(mailTick,5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)mailTick()});
+G.addEventListener('online',()=>{const z=currentInbox();if(z)z.last=0;mailTick()});
 function nonce(){return [...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join('')}
 function busy(){try{return !!((typeof B!=='undefined'&&B)||G.DG?.busy?.()||G.__MW_ACTIVE||G.GBF?.on||(G.W3?.J&&G.W3.J.ph!=='done'&&(!G.W3.bg||G.W3.on||G.W3.J.ph==='battle')))}catch(_){return true}}
 function overlay(){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483645;background:#100a18dd;display:grid;place-items:center;color:#ffe7ad;text-align:center;padding:20px';d.textContent='กำลังยืนยันรายการแฟชั่นกับเซิร์ฟเวอร์…';document.body.append(d);return d}
@@ -43,7 +75,7 @@ async function mutate(action,p){const x=ctx();if(!x||mutating||ACC.gwClaimLock||
  let r;attempted=true;
  for(let i=0;i<2;i++){try{r=await rpc(action,payload);break}catch(e){if(e.definitive){if(i===0)throw e;uncertain=true;throw e}if(i===1){uncertain=true;throw e}}}
  if(!current()||JSON.stringify(x.s)!==before||!accept(x,r)){uncertain=true;throw Error('fashion_ack_mismatch')}
- if(action==='exchange'&&Number(r.saveTs)!==bt){uncertain=true;throw Error('fashion_ack_mismatch')}
+ if(action==='exchange'&&(Number(r.saveTs)!==bt||!validExchangeReceipt(p,r))){uncertain=true;throw Error('fashion_ack_mismatch')}
  if(action!=='claim'&&action!=='exchange'&&Number(r.saveTs)>bt){
   if(!Number.isSafeInteger(r.saveTs)||!Array.isArray(r.runes)&&r.runes!==null||!Array.isArray(r.r22)&&r.r22!==null){uncertain=true;throw Error('fashion_ack_mismatch')}
   for(const k of ['runes','r22','r22i']){if(r[k]===null)delete x.s[k];else x.s[k]=r[k]}
@@ -54,16 +86,22 @@ async function mutate(action,p){const x=ctx();if(!x||mutating||ACC.gwClaimLock||
  finally{if(!uncertain||!current()){if(ACC.gwClaimLock===lock)ACC.gwClaimLock=false;if(same(x,ctx())&&scr==='reward-claim')scr='game';ov?.remove();mutating=false;try{hdr()}catch(_){}}}
 }
 async function action(a,uid,hero,kind,k){const p={uid};if(a==='equip')p.hero=hero;if(a==='socket'){p.kind=kind;p.key=k}const r=await mutate(a,p);if(r)try{toast(a==='equip'?'สวมแฟชั่นแล้ว':a==='unequip'?'ถอดแฟชั่นกลับตู้แล้ว':a==='socket'?'ใส่รูนแล้ว':'ถอดรูนคืนคลังแล้ว')}catch(_){}return !!r}
-async function claim(id){const r=await mutate('claim',{id});if(r)toast(r.already?'รับรายการนี้แล้ว':'ได้รับ'+rewardText(r));return r}
+async function claim(id){const r=await mutate('claim',{id});if(r){if(/^m-/.test(id))afterMailClaim(id);toast(r.already?'รับรายการนี้แล้ว':'ได้รับ'+rewardText(r))}return r}
 function itemsView(ids){const d=definitions();return ids.map(id=>{const x=d.get(id);return '<div class="row" style="gap:6px"><img width="30" height="30" loading="lazy" src="'+esc(x?.icon||'ux-29211/assets/set.svg')+'"><span>'+esc(x?.name||id)+'</span></div>'}).join('')}
 async function mail(){const x=ctx();if(!x)return toast('ต้องเข้าสู่ระบบก่อน');openSheet(shead('จดหมายแฟชั่น')+'<div id="ssf41Mail">กำลังโหลด…</div><button class="btn g" onclick="openMail()">กลับกล่องจดหมาย</button>');const root=$('ssf41Mail');try{const d=await rpc('list',key(x));if(!root?.isConnected||!same(x,ctx()))return;root.innerHTML=d.grants.length?d.grants.map(g=>'<div class="card"><b>'+esc(g.subject)+'</b><p style="white-space:pre-wrap">'+esc(g.body)+'</p><details><summary>แฟชั่น '+g.items.length+' ชิ้น · ตั๋ว '+ticketTotal(g.tickets)+' ใบ</summary>'+itemsView(g.items)+ticketView(g.tickets)+'</details><button class="btn" data-ff-claim="'+esc(g.id)+'" '+(g.claimed?'disabled':'')+'>'+(g.claimed?'รับแล้ว':g.items.length&&ticketTotal(g.tickets)?'รับรางวัล':g.items.length?'รับแฟชั่น':'รับตั๋ว')+'</button></div>').join(''):'ไม่มีจดหมายแฟชั่น';root.onclick=async ev=>{const b=ev.target.closest('[data-ff-claim]');if(!b||b.disabled)return;b.disabled=true;const r=await claim(b.dataset.ffClaim);if(r)mail();else if(b.isConnected)b.disabled=false};}catch(e){if(root?.isConnected)root.textContent=msg(e)}}
 async function code(){const i=$('cdI'),m=$('cdM'),b=$('cdB');if(!i||!m||!b||b.disabled)return;const id=String(i.value).trim().toUpperCase().replace(/\s+/g,'');if(!/^FASHION-[A-Z0-9_-]{3,24}$/.test(id)){m.textContent='โค้ดแฟชั่นไม่ถูกต้อง';return}b.disabled=true;try{const r=await claim(id);if(r&&m.isConnected){m.textContent=r.already?'รับโค้ดนี้แล้ว':'ได้รับ'+rewardText(r)+' แล้ว';i.value=''}}finally{if(b.isConnected)b.disabled=false}}
-function patchEntry(){const o=openMail;openMail=function(){const r=o.apply(this,arguments);const root=$('mlv');if(root&&ctx()){const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin:0 0 8px';b.textContent='จดหมายแฟชั่น';b.onclick=mail;root.prepend(b);const x=ctx();rpc('list',key(x)).then(d=>{if(b.isConnected&&same(x,ctx())){const n=d.grants.filter(z=>!z.claimed).length;b.textContent='จดหมายแฟชั่น'+(n?' ('+n+' ใหม่)':'')}}).catch(()=>{})}return r};G.openMail=openMail;const a=redeem;redeem=async function(){const raw=String($('cdI')?.value||'').trim();if(/^FASHION-/i.test(raw)){const x=ctx();if(!x){toast('ต้องเข้าสู่ระบบก่อนรับแฟชั่น');return}try{const old=await NET.db.doc('codes/'+codeId(normCode(raw))).get();if(!same(x,ctx()))return;if(old.exists)return a.apply(this,arguments)}catch(_){}if(!same(x,ctx()))return;return code()}return a.apply(this,arguments)};G.redeem=redeem;
+function patchEntry(){const o=openMail;openMail=function(){const r=o.apply(this,arguments);const root=$('mlv');if(root&&ctx()){const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin:0 0 8px';b.id='ssFashionMailButton';b.onclick=mail;root.prepend(b);mailLabel();checkMail()}return r};G.openMail=openMail;const a=redeem;redeem=async function(){const raw=String($('cdI')?.value||'').trim();if(/^FASHION-/i.test(raw)){const x=ctx();if(!x){toast('ต้องเข้าสู่ระบบก่อนรับแฟชั่น');return}try{const old=await NET.db.doc('codes/'+codeId(normCode(raw))).get();if(!same(x,ctx()))return;if(old.exists)return a.apply(this,arguments)}catch(_){}if(!same(x,ctx()))return;return code()}return a.apply(this,arguments)};G.redeem=redeem;
  const r=refresh;refresh=function(){const q=r.apply(this,arguments);ensure();return q};
 }
-async function exchange(kind,target){const r=await mutate('exchange',{kind,target});if(r)toast(r.already?'แลกสำเร็จแล้ว':'แลกแฟชั่นสำเร็จ · ได้ '+r.count+' ชิ้น');return r}
+function validExchangeReceipt(p,r){
+ const defs=definitions(),set=p.kind==='set',expected=set?catalog().filter(i=>i.setId===p.target&&i.slot!=='weapon'):[defs.get(p.target)];
+ if(!expected.length||expected.some(i=>!i)||!['set','weapon'].includes(p.kind)||(!set&&expected[0].slot!=='weapon'))return false;
+ const ids=new Set(expected.map(i=>i.id)),type=p.kind+'-'+gradeKey42[expected[0].grade];
+ return tmap.has(type)&&r.ticketType===type&&r.spent===1&&Number.isSafeInteger(r.count)&&r.count>0&&Array.isArray(r.received)&&r.received.length===r.count&&new Set(r.received).size===r.count&&r.received.every(i=>ids.has(i)&&r.items.some(x=>x.itemId===i));
+}
+async function exchange(kind,target){return mutate('exchange',{kind,target})}
 function balances(){return ready(state())?{...cache.tickets}:null}
 function owns(id){const s=state();if(ready(s)&&cache.items.some(x=>x.itemId===id))return true;try{return NET.dev&&s.uid===NET.uid&&NET.uid===G.GAME_OWNER_UID&&s.fashionDevGrant==='atelier20-v1'&&Array.isArray(s.fashionCloset)&&s.fashionCloset.some(x=>x.itemId===id)}catch(_){return false}}
-G.SSFW41=Object.freeze({ticketTypes,ticketIcon,ticketView,ticketTotal,balances,owns,exchange,ready,combined,snapshot:()=>ready(state())?cache.items:empty,sync,ensure,action,rpc,ctx,nonce,msg,itemsView,claim,mail});
-patchEntry();ensure();
+G.SSFW41=Object.freeze({ticketTypes,ticketIcon,ticketView,ticketTotal,balances,owns,exchange,ready,combined,snapshot:()=>ready(state())?cache.items:empty,sync,ensure,action,rpc,ctx,nonce,msg,itemsView,claim,mail,unreadCount});
+patchEntry();ensure();mailTick();
 })(window);
