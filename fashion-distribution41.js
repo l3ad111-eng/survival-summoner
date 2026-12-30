@@ -2,6 +2,7 @@
 (function(G){'use strict';
 const $=id=>document.getElementById(id),empty=Object.freeze([]),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cache=null,loading=null,attempt=null,mutating=false,merged=null,revision=0;
+const RETRY_MIN=2000,RETRY_MAX=60000;let repaintPending=false;
 const grades42=['Normal','Rare','Super Rare','Limited'],gradeKey42={Normal:'normal',Rare:'rare','Super Rare':'superrare',Limited:'limited'};
 const colors42={normal:['#62586b','#b9aebd','#eee2d6'],rare:['#173d78','#5ca8ed','#d8edff'],superrare:['#56257a','#ad79e6','#f0d6ff'],limited:['#604719','#e3af47','#fff0b5']};
 const ticketTypes=Object.freeze(['set','weapon'].flatMap(kind=>grades42.map(grade=>Object.freeze({key:kind+'-'+gradeKey42[grade],kind,grade,name:'ตั๋วแลก'+(kind==='set'?'ชุดแฟชั่น':'สกินอาวุธ')+' '+grade,en:(kind==='set'?'Fashion Set Ticket':'Weapon Skin Ticket')+' · '+grade}))));
@@ -16,18 +17,81 @@ function rewardText(r){const n=ticketTotal(r.ticketsGranted);const a=[];if(r.cou
 
 const state=()=>typeof S!=='undefined'?S:null;
 function ctx(){try{const s=state();if(!s||!G.ACC?.full||ACC.blocked||ACC.bindBlocked||ACC.resetReadFail||G.__AUTHSW||G.__SES_KICKED||NET.uid!==ACC.uid||s.uid!==ACC.uid||!Number.isSafeInteger(ACC.ep)||Number(s.rep||0)!==ACC.ep||typeof ACC.ses!=='string'||!ACC.ses)return null;return {s,uid:ACC.uid,epoch:ACC.ep,sessionId:ACC.ses}}catch(_){return null}}
-const same=(a,b)=>!!a&&!!b&&a.s===b.s&&a.uid===b.uid&&a.epoch===b.epoch&&a.sessionId===b.sessionId;
+// The authoritative wardrobe ledger is independent of the JS save object's lifetime.
+// Keep strong save-object identity for mutations, but ordinary ledger reads can safely
+// survive a same-account/session/epoch save replacement. Never reuse across scopes.
+const sameScope=(a,b)=>!!a&&!!b&&a.uid===b.uid&&a.epoch===b.epoch&&a.sessionId===b.sessionId;
+const scope=x=>({uid:x.uid,epoch:x.epoch,sessionId:x.sessionId});
+const same=(a,b)=>sameScope(a,b)&&a.s===b.s;
 const key=x=>({account:x.uid,epoch:x.epoch,sessionId:x.sessionId});
-const ready=s=>!!cache&&s===cache.x.s&&same(cache.x,ctx());
+const ready=s=>!!cache&&s===state()&&sameScope(cache.x,ctx());
+const pending=()=>{const x=ctx();return !!x&&!ready(x.s)};
+const status=s=>ready(s)?'ready':s===state()&&ctx()?(loading&&sameScope(loading.x,ctx())?'loading':'pending'):'unavailable';
 const catalog=()=>G.SSFashionCatalog?.items||[];
 const definitions=()=>new Map(catalog().map(x=>[x.id,x]));
 function checked(v){const cat=definitions(),u=new Set(),i=new Set();if(!Array.isArray(v)||v.length>1281)return false;for(const a of v){if(!a||!/^f41:[a-f0-9]{64}$/.test(a.uid)||!cat.has(a.itemId)||u.has(a.uid)||i.has(a.itemId)||!Object.hasOwn(a,'by')||!Object.hasOwn(a,'rune'))return false;u.add(a.uid);i.add(a.itemId)}return true}
-function accept(x,r){if(!same(x,ctx())||r?.ok!==true||r.epoch!==x.epoch||!checked(r.items))return false;const tickets=r.tickets;if(!tickets||typeof tickets!=='object'||Array.isArray(tickets)||Object.entries(tickets).some(([k,v])=>!tmap.has(k)||!Number.isSafeInteger(v)||v<0||v>1000000))return false;cache={x,items:r.items,tickets};merged=null;return true}
+function accept(x,r,read=false){if(!(read?sameScope(x,ctx()):same(x,ctx()))||r?.ok!==true||r.epoch!==x.epoch||!checked(r.items))return false;const tickets=r.tickets;if(!tickets||typeof tickets!=='object'||Array.isArray(tickets)||Object.entries(tickets).some(([k,v])=>!tmap.has(k)||!Number.isSafeInteger(v)||v<0||v>1000000))return false;cache={x:scope(x),items:r.items,tickets};merged=null;attempt=null;return true}
 function combined(s,seed){let L=ready(s)?cache.items:empty;if(!seed.length)return L;if(!L.length)return seed;if(merged&&merged.seed===seed&&merged.len===seed.length&&merged.L===L)return merged.list;let seen=new Set(seed.map(x=>x.itemId));const list=[...seed,...L.filter(x=>!seen.has(x.itemId))];merged={seed,len:seed.length,L,list};return list}
 async function rpc(action,p){p={account:ctx()?.uid,...p};const auth=await G.SB?.auth?.getSession?.(),token=auth?.data?.session?.access_token;if(!token)throw Error('fashion_unauthenticated');const base=String(G.SB_CFG?.url||G.GW_API_URL||'https://api.survivalsummoner.com').replace(/\/$/,'');if(new URL(base).origin!=='https://api.survivalsummoner.com')throw Error('fashion_endpoint');const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);try{const r=await fetch(base+'/rest/v1/rpc/ss_fashion41',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,payload:p}),signal:ctl.signal});const d=await r.json();if(!r.ok||d?.ok!==true){const e=Error(d?.message||'fashion_request_failed');e.definitive=r.status>=400&&r.status<500;throw e}return d}finally{clearTimeout(tm)}}
 function msg(e){const s=String(e?.message||e);return /no_ticket/.test(s)?'ตั๋วสำหรับประเภทและเกรดนี้ไม่เพียงพอ':/already_owned/.test(s)?'มีแฟชั่นรายการนี้ครบแล้ว ไม่หักตั๋ว':/expired/.test(s)?'แฟชั่นหมดอายุหรือถูกยกเลิก':/not_found/.test(s)?'ไม่พบรางวัลหรือไม่มีสิทธิ์รับ':/stale|epoch|session|unauthenticated/.test(s)?'ข้อมูลบัญชีเปลี่ยน กรุณารีเฟรชแล้วลองใหม่':/incompatible/.test(s)?'แฟชั่นไม่ตรงกับฮีโร่หรืออาวุธ':/busy/.test(s)?'ฮีโร่กำลังทำงานหรือต่อสู้':/nonce|exists/.test(s)?'โค้ดหรือรายการนี้มีอยู่แล้ว':/legacy/.test(s)?'ถอดแฟชั่น DEV เดิมก่อน':/rune/.test(s)?'ข้อมูลรูนไม่ถูกต้องหรือช่องเต็ม':'ยังยืนยันรายการไม่ได้ กรุณาลองใหม่'}
-async function sync(force=false){const x=ctx();if(!x)return false;if(!force&&ready(x.s))return true;if(loading&&same(loading.x,x))return loading.promise;if(!force&&same(attempt,x))return false;attempt=x;const t={x,rev:revision};loading=t;t.promise=(async()=>{try{const r=await rpc('wardrobe',key(x));return t.rev===revision&&!mutating&&accept(x,r)}catch(_){return false}finally{if(loading===t)loading=null}})();return t.promise}
-function ensure(){if(ctx()&&!same(attempt,ctx()))sync().then(ok=>{if(ok)try{hdr()}catch(_){}})}
+function clearOtherScope(x){
+ if(cache&&!sameScope(cache.x,x)){cache=null;merged=null;repaintPending=false}
+ if(attempt&&!sameScope(attempt.x,x))attempt=null;
+ if(loading&&!sameScope(loading.x,x))loading=null;
+}
+let catLoad=null;
+const catalogReady=()=>Array.isArray(G.SSFashionCatalog?.items)&&G.SSFashionCatalog.items.length>0&&Array.isArray(G.SSFashionCatalog.sets)&&G.SSFashionCatalog.sets.length>0;
+function ensureCatalog(){
+ if(catalogReady())return Promise.resolve(true);
+ if(catLoad)return catLoad;
+ // The static script precedes this module; if the initial load failed, retry
+ // the same versioned first-party resource. Never fetch arbitrary catalogue URLs.
+ const original=[...document.scripts].find(el=>{try{const u=new URL(el.src,location.href);return u.origin===location.origin&&u.pathname.split('/').pop()==='fashion-catalog.js'}catch(_){return false}});
+ if(!original)return Promise.resolve(false);
+ catLoad=new Promise(resolve=>{
+  const el=document.createElement('script');let done=false;
+  const finish=()=>{if(done)return;done=true;clearTimeout(tm);el.onload=el.onerror=null;el.remove();resolve(catalogReady())};
+  const tm=setTimeout(finish,12000);el.onload=el.onerror=finish;el.src=original.src;document.head.append(el);
+ }).finally(()=>{catLoad=null});
+ return catLoad;
+}
+function repaint(){
+ if(!repaintPending||scr!=='game'||!ready(state())||document.hidden)return;
+ repaintPending=false;
+ // Hydration is read-only: do not call the native global refresh/save chain.
+ // Update fashion-specific open UI and resource header. Dynamic renderers and
+ // stat accessors consume the validated ledger on their next normal draw.
+ try{G.SSFashion?.onHydrated?.()}catch(_){}
+ try{G.SSShop?.onFashionHydrated?.()}catch(_){}
+ try{hdr()}catch(_){}
+}
+async function sync(force=false){
+ const x=ctx();if(!x||mutating)return false;
+ clearOtherScope(x);
+ if(!force&&ready(x.s))return true;
+ if(loading&&sameScope(loading.x,x))return loading.promise;
+ if(!force&&sameScope(attempt?.x,x)&&Date.now()<attempt.next)return false;
+ const wait=sameScope(attempt?.x,x)?Math.min(RETRY_MAX,attempt.wait*2):RETRY_MIN;
+ const t={x:scope(x),rev:revision};loading=t;
+ t.promise=(async()=>{let ok=false;try{
+  // Missing/unexecuted catalogue must not masquerade as an empty wardrobe.
+  if(!await ensureCatalog()||t.rev!==revision||mutating||loading!==t||!sameScope(x,ctx()))return false;
+  const r=await rpc('wardrobe',key(x));
+  ok=t.rev===revision&&!mutating&&loading===t&&accept(x,r,true);
+  if(ok){repaintPending=true;repaint()}return ok
+ }catch(_){return false}finally{
+  if(loading===t){loading=null;
+   if(!ok&&t.rev===revision&&sameScope(x,ctx()))attempt={x:scope(x),wait,next:Date.now()+wait};
+  }
+ }})();return t.promise
+}
+function ensure(){
+ const x=ctx();if(!x||scr!=='game'||document.hidden||mutating)return;
+ clearOtherScope(x);
+ if(ready(x.s)){repaint();return}
+ if(!loading)sync().then(ok=>{if(ok)repaint()})
+}
+function guard(){if(!pending())return true;ensure();try{toast(enMail()?'Fashion data is loading. Please wait a moment and try again.':'กำลังโหลดข้อมูลแฟชั่น กรุณารอสักครู่แล้วลองใหม่')}catch(_){}return false}
 // One small read per active account per 45s. No save/blob or wardrobe polling.
 let inbox=null,inboxFlight=null,inboxRevision=0;
 const activeMail=()=>{const x=ctx();return x&&scr==='game'?x:null};
@@ -56,10 +120,10 @@ function checkMail(force=false){
  }catch(_){return false}finally{if(inboxFlight===f)inboxFlight=null}})();return f.promise;
 }
 function afterMailClaim(id){const z=currentInbox();if(!z)return;inboxRevision++;if(inboxFlight?.z===z)inboxFlight=null;z.ids.delete(id);z.pending.delete(id);z.known.add(id);z.last=0;paintMail();checkMail(true)}
-function mailTick(){const x=ctx();if(!x){if(inbox){inbox=null;inboxRevision++;inboxFlight=null;paintMail()}return}if(!document.hidden&&scr==='game'){const z=currentInbox();if(z)alertMail(z);checkMail()}}
+function mailTick(){ensure();const x=ctx();if(!x){if(inbox){inbox=null;inboxRevision++;inboxFlight=null;paintMail()}return}if(!document.hidden&&scr==='game'){const z=currentInbox();if(z)alertMail(z);checkMail()}}
 setInterval(mailTick,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)mailTick()});
-G.addEventListener('online',()=>{const z=currentInbox();if(z)z.last=0;mailTick()});
+G.addEventListener('online',()=>{if(attempt)attempt.next=0;ensure();const z=currentInbox();if(z)z.last=0;mailTick()});
 function nonce(){return [...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join('')}
 function busy(){try{return !!((typeof B!=='undefined'&&B)||G.DG?.busy?.()||G.__MW_ACTIVE||G.GBF?.on||(G.W3?.J&&G.W3.J.ph!=='done'&&(!G.W3.bg||G.W3.on||G.W3.J.ph==='battle')))}catch(_){return true}}
 function overlay(){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483645;background:#100a18dd;display:grid;place-items:center;color:#ffe7ad;text-align:center;padding:20px';d.textContent='กำลังยืนยันรายการแฟชั่นกับเซิร์ฟเวอร์…';document.body.append(d);return d}
@@ -102,6 +166,6 @@ function validExchangeReceipt(p,r){
 async function exchange(kind,target){return mutate('exchange',{kind,target})}
 function balances(){return ready(state())?{...cache.tickets}:null}
 function owns(id){const s=state();if(ready(s)&&cache.items.some(x=>x.itemId===id))return true;try{return NET.dev&&s.uid===NET.uid&&NET.uid===G.GAME_OWNER_UID&&s.fashionDevGrant==='atelier20-v1'&&Array.isArray(s.fashionCloset)&&s.fashionCloset.some(x=>x.itemId===id)}catch(_){return false}}
-G.SSFW41=Object.freeze({ticketTypes,ticketIcon,ticketView,ticketTotal,balances,owns,exchange,ready,combined,snapshot:()=>ready(state())?cache.items:empty,sync,ensure,action,rpc,ctx,nonce,msg,itemsView,claim,mail,unreadCount});
+G.SSFW41=Object.freeze({ticketTypes,ticketIcon,ticketView,ticketTotal,balances,owns,exchange,ready,pending,status,guard,combined,snapshot:()=>ready(state())?cache.items:empty,sync,ensure,action,rpc,ctx,nonce,msg,itemsView,claim,mail,unreadCount});
 patchEntry();ensure();mailTick();
 })(window);

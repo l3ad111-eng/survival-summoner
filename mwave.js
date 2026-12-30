@@ -753,6 +753,7 @@ function clearTeam(){
   open();
 }
 function startRun(){
+  if(G.SSFW41?.guard?.()===false)return;
   const q=quota();
   if(q.left<=0)return say('ครบโควต้า 2 ครั้ง/สัปดาห์แล้ว รีเซ็ตวันจันทร์');
   if(!SEL||!SEL.ids.length)return say('กรุณาเลือกฮีโร่อย่างน้อย 1 ตัว');

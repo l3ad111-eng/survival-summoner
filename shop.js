@@ -114,7 +114,8 @@
  const stateText=!bal?t('ตรวจยอดตั๋วก่อน','Sync your ticket balance'):missing===0?t('มีครบแล้ว ไม่หักตั๋ว','Already owned · no ticket charged'):count<1?t('ตั๋วไม่พอ','Not enough tickets'):t('แลกด้วยตั๋ว 1 ใบ','Exchange for 1 ticket');
  return '<div class="ss-ticket42-exchange '+gradeClass(item.grade)+'"><div class="ss-ticket42-price">'+W.ticketIcon(tk.key)+'<div><small>'+t('ราคาด้วยตั๋วเท่านั้น','Ticket-only price')+'</small><strong>'+esc(ticketName(tk))+' ×1</strong></div></div><p>'+esc(explain)+'</p><div class="ss-ticket42-meta"><span>'+t('คงเหลือ','Balance')+' <b>'+(bal?count.toLocaleString('en-US'):'—')+'</b></span><span>'+t('ยังไม่มี','Missing')+' <b>'+missing+'/'+ids.length+'</b></span></div><button type="button" class="btn ss-ticket42-pay" data-shop-exchange="'+kind+'" data-shop-target="'+esc(item.id)+'" '+(ok?'':'disabled')+'>'+esc(stateText)+'</button>'+(!bal?'<button type="button" class="btn g s" data-shop-ticket-refresh>'+t('ตรวจยอดตั๋ว','Refresh balance')+'</button>':'')+'</div>'
  }
- function syncTickets(){const W=G.SSFW41,root=getRoot(),before=state;if(!W||state.category!=='fashion')return;W.sync(true).then(ok=>{if(ok&&root===getRoot()&&state.category==='fashion'&&root?.isConnected){const y=root.parentElement.scrollTop,o=root.querySelector('.ss-ticket42-wallet')?.open;view();if(o){const w=root.querySelector('.ss-ticket42-wallet');if(w)w.open=true}root.parentElement.scrollTop=y}})}
+ function onFashionHydrated(){const root=getRoot();if(state.category!=='fashion'||!root?.isConnected)return;const snap=scrollSnapshot(),open=root.querySelector('.ss-ticket42-wallet')?.open,active=D.activeElement,query=active?.matches?.('[data-shop-query]')&&root.contains(active)?[active.selectionStart,active.selectionEnd]:null;view();if(open){const w=root.querySelector('.ss-ticket42-wallet');if(w)w.open=true}restoreScroll(snap);if(query){const input=root.querySelector('[data-shop-query]');try{input?.focus({preventScroll:true});input?.setSelectionRange(...query)}catch(_){}}}
+ function syncTickets(){const W=G.SSFW41;if(!W||state.category!=='fashion')return;W.sync(true)}
 
  function labelForSlot(i){return i.slot==='weapon'?(familyLabels[i.family]?L(familyLabels[i.family]):L(slots.weapon)):L(slots[i.slot]||['ชิ้นแฟชั่น','Fashion piece'])}
  function button(cat){
@@ -387,5 +388,5 @@
   langWatch.observe(D.documentElement,{attributes:true,attributeFilter:['lang']});
   view();if(state.category==='fashion')syncTickets();try{root.focus({preventScroll:true})}catch(_){}return true;
  }
- G.SSShop=Object.freeze({open,close,categories,status:()=>Object.freeze({...state,products:allItems().length,sets:allSets().length,showroomItems:stock().length,historyDepth:history.length,filtered:state.category==='fashion'?filtered().length:stockCategories.has(state.category)?stockFiltered().length:0})});
+ G.SSShop=Object.freeze({open,close,categories,onFashionHydrated,status:()=>Object.freeze({...state,products:allItems().length,sets:allSets().length,showroomItems:stock().length,historyDepth:history.length,filtered:state.category==='fashion'?filtered().length:stockCategories.has(state.category)?stockFiltered().length:0})});
 })();

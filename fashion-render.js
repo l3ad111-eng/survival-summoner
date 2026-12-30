@@ -2,40 +2,44 @@
 (function(G){'use strict';
  const NORMAL=Object.freeze({"N01":"swimwear","N02":"beach-holiday","N03":"sleepwear","N04":"chef","N05":"merchant","N06":"blacksmith","N07":"gardener","N08":"magic-student","N09":"courier","N10":"traveler","N11":"ship-captain","N12":"pirate","N13":"assassin","N14":"ninja","N15":"samurai","N16":"squire","N17":"bounty-hunter","N18":"mercenary","N19":"huntsman","N20":"duelist","N21":"wandering-mage","N22":"cleric","N23":"alchemist","N24":"ruins-explorer","N25":"forest-warden","N26":"plague-doctor","N27":"desert-rogue","N28":"demon-hunter","N29":"librarian","N30":"traveling-bard","N31":"formal-suit","N32":"evening-gala","N33":"wedding","N34":"winter","N35":"kimono","N36":"hanbok","N37":"cowboy","N38":"detective","N39":"pumpkin-festival","N40":"magician"}),isNormal=id=>Object.prototype.hasOwnProperty.call(NORMAL,id);
  const BASE='assets/fashion/', catalog=()=>G.SSFashionCatalog, metas=new Map(), imgs=new Map(), crops=new Map();
- const normalRetry=new Map(),RETRY_MS=10000;
+ const metaRetry=new Map(),failedImages=new Set(),RETRY_MS=10000,ASSET_TIMEOUT=15000;
  const MAX_IMAGE_BYTES=24*1024*1024, MAX_CROP_BYTES=8*1024*1024, MAX_PENDING=4;
  // Five fully equipped tower heroes can need >24 MiB of decoded active pages.
  // A bounded tower-only allowance stops eviction/redecode loops; no change to art.
  const MAX_TOWER_IMAGE_BYTES=32*1024*1024;
  function imageBudget(){try{const r=G.DG?._R?.();return r&&!r.over&&!r.fb&&G.DG?.busy?.()?MAX_TOWER_IMAGE_BYTES:MAX_IMAGE_BYTES}catch(_){return MAX_IMAGE_BYTES}}
  function releaseTowerCache(){imageBytes=evict(imgs,MAX_IMAGE_BYTES,imageBytes)}
- let imageBytes=0,cropBytes=0,pending=0,rig=null,rigStarted=false,normalRig=null,normalRigStarted=false,normalRigRetry=0,generation=0;
+ let imageBytes=0,cropBytes=0,pending=0,rig=null,rigStarted=false,normalRig=null,normalRigStarted=false,normalRigRetry=0,rigRetry=0,generation=0;
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const reduced=()=>!!(G.matchMedia&&G.matchMedia('(prefers-reduced-motion: reduce)').matches);
  const validSet=id=>typeof id==='string'&&catalog()?.sets?.some(x=>x.id===id);
- const requestJson=(url,ok,fail)=>fetch(url,{credentials:'same-origin',cache:'force-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(ok,fail);
+ function requestJson(url,ok,fail){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ASSET_TIMEOUT);fetch(url,{credentials:'same-origin',cache:'force-cache',signal:ctl.signal}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(ok).catch(fail).finally(()=>clearTimeout(tm))}
  function assetBase(id){return BASE+(isNormal(id)?'normal/'+id+'-'+NORMAL[id]+'/':id+'/')}
  function metadata(id){
   if(!validSet(id))return null;
-  if(!metas.has(id)||isNormal(id)&&!metas.get(id)&&Date.now()>=(normalRetry.get(id)||0)){
-   metas.set(id,null);const normal=isNormal(id),fail=()=>{if(normal)normalRetry.set(id,Date.now()+RETRY_MS)};
-   if(normal)normalRetry.set(id,Infinity);
+  if(!metas.has(id)||!metas.get(id)&&Date.now()>=(metaRetry.get(id)||0)){
+   metas.set(id,null);const normal=isNormal(id),fail=()=>{metaRetry.set(id,Date.now()+RETRY_MS)};
+   metaRetry.set(id,Infinity);
    requestJson(assetBase(id)+'atlas.json'+(normal?'?v=fit4-complete':''),o=>{if(o?.id===id&&o.groups&&(!normal||o.revision==='fit4')){metas.set(id,o);generation++}else fail()},fail)
   }
   return metas.get(id);
  }
- function getRig(){if(!rigStarted){rigStarted=true;requestJson(BASE+'rig.json',o=>{if(o?.poses&&o?.weaponAnchors){rig=o;generation++}},()=>{})}return rig}
+ function getRig(){if(!rigStarted||!rig&&Date.now()>=rigRetry){rigStarted=true;rigRetry=Infinity;const fail=()=>{rigRetry=Date.now()+RETRY_MS};requestJson(BASE+'rig.json',o=>{if(o?.poses&&o?.weaponAnchors){rig=o;generation++}else fail()},fail)}return rig}
  function getNormalRig(){if(!normalRigStarted||!normalRig&&Date.now()>=normalRigRetry){normalRigStarted=true;normalRigRetry=Infinity;const fail=()=>{normalRigRetry=Date.now()+RETRY_MS};requestJson(BASE+'normal/rig.json?v=fit4-complete',o=>{if(o?.bindings&&o?.weaponAnchors){normalRig=o;generation++}else fail()},fail)}return normalRig}
  function evict(map,byteLimit,bytes,remove){
   for(const [k,p] of map){if(bytes<=byteLimit)break;if(!p.ready||p.pending)continue;bytes-=p.bytes||0;map.delete(k);remove?.(p)}
   return bytes
  }
  function loadImage(path){
-  let e=imgs.get(path);if(e){if(path.startsWith(BASE+'normal/')&&!e.ready&&!e.pending&&Date.now()>=(e.retryAfter||0)){imgs.delete(path);e=null}else{imgs.delete(path);imgs.set(path,e);return e.ready?e.im:null}}
+  let e=imgs.get(path);if(e){if(!e.ready&&!e.pending&&Date.now()>=(e.retryAfter||0)){if(pending>=MAX_PENDING)return null;imgs.delete(path);failedImages.delete(path);e=null}else{imgs.delete(path);imgs.set(path,e);return e.ready?e.im:null}}
   if(pending>=MAX_PENDING)return null;
   const im=new Image();im.decoding='async';e={im,ready:false,pending:true,bytes:0};imgs.set(path,e);pending++;
-  im.onload=()=>{pending--;e.pending=false;e.ready=true;e.bytes=im.naturalWidth*im.naturalHeight*4;imageBytes+=e.bytes;generation++;imageBytes=evict(imgs,imageBudget(),imageBytes);};
-  im.onerror=()=>{pending--;e.pending=false;if(path.startsWith(BASE+'normal/'))e.retryAfter=Date.now()+RETRY_MS;};im.src=path;return null;
+  const finish=ok=>{if(!e.pending)return;clearTimeout(tm);im.onload=im.onerror=null;pending--;e.pending=false;generation++;
+   if(ok&&im.naturalWidth>0&&im.naturalHeight>0){e.ready=true;e.bytes=im.naturalWidth*im.naturalHeight*4;imageBytes+=e.bytes;imageBytes=evict(imgs,imageBudget(),imageBytes)}
+   else{e.retryAfter=Date.now()+RETRY_MS;failedImages.add(path)}
+  };
+  const tm=setTimeout(()=>{finish(false);im.removeAttribute('src')},ASSET_TIMEOUT);
+  im.onload=()=>finish(true);im.onerror=()=>finish(false);im.src=path;return null;
  }
  function frame(set,group,key){
   const g=metadata(set)?.groups?.[group],f=g?.frames?.[key];if(!f)return null;
@@ -96,13 +100,12 @@
   if(!Object.keys(eq).length)return null;const items=Object.values(eq),rg=items.some(x=>!isNormal(x.setId))?getRig():null,nrg=items.some(x=>isNormal(x.setId))?getNormalRig():null;const dr=dir(v),left=dd<0&&['E','SE','NE'].includes(dr),sourceDir=left?({E:'W',SE:'SW',NE:'NW'})[dr]:dr,fit=sp.sx+'_'+sp.bd,fr=reduced()?0:Math.floor(now/125)%8;
   const o={eq,rg,nrg,dr,sourceDir,left,fit,fr,dd,now,key:Object.values(eq).map(x=>x.id).join(';')+'|'+sourceDir+'|'+fr+'|'+generation};
   for(const it of items){
-   const a=metadata(it.setId);
-   if(isNormal(it.setId)&&a?.pages)for(const page of a.pages)if(typeof page.file==='string'){
-    const path=assetBase(it.setId)+page.file+'?v=fit4-complete',e=imgs.get(path);
-    // A failed initial decode may have a cached native fallback. Retry
-    // only that active failed page after cooldown to unlock the generation.
-    if(e&&!e.ready&&!e.pending)loadImage(path)
-   }
+   metadata(it.setId);
+   // Cached native fallback must not permanently mask a failed active image,
+   // especially static/reduced-motion poses. Retry Limited and Normal pages,
+   // including directional head art, only for the actively equipped sets.
+   const base=assetBase(it.setId),head=BASE+'head-fit-29215/'+it.setId+'.webp';
+   for(const path of failedImages)if(path.startsWith(base)||path.split('?')[0]===head)loadImage(path)
   }
   return o;
  }
@@ -387,7 +390,7 @@
   const it=fas?.eq.effect;if(!it||isNormal(it.setId))return false;const f=frame(it.setId,'effect',String(fas.fr))||frame(it.setId,'effect','static');if(!f)return false;
   const [sx,sy,w,h]=f.rect;g.save();g.imageSmoothingEnabled=false;g.drawImage(f.im,sx,sy,w,h,Math.round(x+(f.xy[0]-104)*k),Math.round(y+(f.xy[1]-177)*k),Math.round(w*k),Math.round(h*k));g.restore();return true
  }
- function trim(){normalCache=new WeakMap();for(const [k,e] of imgs)if(!e.pending)imgs.delete(k);imageBytes=0;crops.clear();cropBytes=0;generation++}
+ function trim(){normalCache=new WeakMap();failedImages.clear();for(const [k,e] of imgs)if(!e.pending)imgs.delete(k);imageBytes=0;crops.clear();cropBytes=0;generation++}
  function portraitKey(h){const eq=visual(h),ids=eq?['head','body','back'].map(k=>eq[k]?.id||''):[];return ids.some(Boolean)?ids.join('|'):''}
  function portraitReady(h){try{
   const q=portraitKey(h);if(!q||q==='||')return true;

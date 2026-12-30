@@ -1273,7 +1273,7 @@ function helm(c,x,y,s,d,ty,now){if(!ty)return;c.save();c.translate(x,y);c.scale(
   const w=Math.sin(now/260)*.6;c.fillStyle='#9a1a24';c.beginPath();c.moveTo(-.8,-21.2);c.quadraticCurveTo(-1,-25.4,-4.6+w,-25);c.quadraticCurveTo(-7+w,-23,-6.4+w,-19.6);c.quadraticCurveTo(-4.6,-21.6,-.2,-20.8);c.fill();c.fillStyle='#c8303a';c.beginPath();c.moveTo(-.8,-21.6);c.quadraticCurveTo(-1.4,-24.6,-4+w,-24.4);c.quadraticCurveTo(-3,-22.6,-.6,-21);c.fill()}
  c.restore()}
 const fighters=()=>R.npc.filter(n=>!n.dead&&(n.role==='cap'||n.role==='guard'||n.role==='smith'));
-function go(){try{_goInner()}catch(e){console.error('DG go',e);try{const d=document.getElementById('dgov');if(d)d.remove()}catch(_){}toast('เข้าหอคอยไม่สำเร็จ ลองกดอีกครั้ง')}}function _goInner(){if(!SEL.ids.length||SEL.lead==null)return toast('ต้องตั้งลีดเดอร์ก่อนบุก');if(G.SSRET&&G.SSRET.block('tower',SEL.ids.map(findH).filter(Boolean)))return;const unavailable=SEL.ids.map(findH).filter(h=>!h||(!h._trial&&(h.dead||h.bx||h.hub||badOf(h).length||refShown(h))));if(unavailable.length){toast('ฮีโร่ไม่พร้อมลงหอคอย · กรุณาเลือกใหม่');return reopen()}fitBag();if(window.TWM&&TWM.on)for(const id in SEL.bag)for(const k in SEL.bag[id])if(!IK.includes(k))delete SEL.bag[id][k];const pin={};for(const k of REAL){const n=used(k);if(n>0){if(((S.pot&&S.pot[k])|0)<n)return toast('ของในคลังไม่พอ');pin[k]=n}}
+function go(){try{_goInner()}catch(e){console.error('DG go',e);try{const d=document.getElementById('dgov');if(d)d.remove()}catch(_){}toast('เข้าหอคอยไม่สำเร็จ ลองกดอีกครั้ง')}}function _goInner(){if(G.SSFW41?.guard?.()===false)return;if(!SEL.ids.length||SEL.lead==null)return toast('ต้องตั้งลีดเดอร์ก่อนบุก');if(G.SSRET&&G.SSRET.block('tower',SEL.ids.map(findH).filter(Boolean)))return;const unavailable=SEL.ids.map(findH).filter(h=>!h||(!h._trial&&(h.dead||h.bx||h.hub||badOf(h).length||refShown(h))));if(unavailable.length){toast('ฮีโร่ไม่พร้อมลงหอคอย · กรุณาเลือกใหม่');return reopen()}fitBag();if(window.TWM&&TWM.on)for(const id in SEL.bag)for(const k in SEL.bag[id])if(!IK.includes(k))delete SEL.bag[id][k];const pin={};for(const k of REAL){const n=used(k);if(n>0){if(((S.pot&&S.pot[k])|0)<n)return toast('ของในคลังไม่พอ');pin[k]=n}}
  closeSheet();
  FLOOR=Math.max(1,Math.min(MAXF,SEL.fl||1,((S.dgf|0)+1)));WDR=wTab(FLOOR,0);WDRK=wTab(FLOOR,1);{const fo=FO();useMap(fo&&fo.map||1);const cp=fo&&fo.camp||MD.camp;C0.x=cp[0];C0.y=cp[1];TENTS=fo&&fo.hide||MD.tents||[[C0.x-60,C0.y-40]];CAST.x=fo&&fo.pan?fo.pan[0]:1400;CAST.y=fo&&fo.pan?fo.pan[1]:2160;RS=FLOOR===2?[...CR,RS1[0],RS1[1]]:fo&&fo.roads?fo.roads:RS1}
  const hs=SEL.ids.map(i=>findH(i)).filter(Boolean),avg=FP(FLOOR),SP0=FO()?freeAt(C0.x,C0.y-140):{x:C0.x,y:C0.y-250},sx=SP0.x,sy=SP0.y;
@@ -1881,7 +1881,8 @@ const TK={
    if(p.p>=(p.dur||t.dur||4)){p.ok=1;if(t.cnt!==0){FXq(t).n++}try{(p.fn||t.fn)&&(p.fn||t.fn)(p,a,t)}catch(e){console.error(e)}}}}},
  kill:{todo:t=>R.mobs.filter(m=>m.qt===t&&!m.dead),onKill(t,m,a){FXq(t).n++;t.fn&&t.fn(m,a,t)}},
  save:{todo:t=>t.pts.filter(p=>p.n&&!p.n.dead&&!p.n.st).sort((p,q)=>(p.u||0)-(q.u||0))},
- esc:{todo:t=>{const n=t.who;if(!n||n.dead||t.st!=='go')return[];const L=leadA();const tg=t.path[Math.min(t.wp,t.path.length-1)];return[L&&dist(L,n)>160?n:{x:tg[0],y:tg[1]}]}},
+ // Escort regroup uses hysteresis, so hovering at the 160px boundary cannot alternate goals every tick.
+ esc:{todo:t=>{const n=t.who;if(!n||n.dead||t.st!=='go')return[];const L=leadA(),d=L?dist(L,n):0;if(d>160)t.regroup=1;else if(d<=120)t.regroup=0;const tg=t.path[Math.min(t.wp,t.path.length-1)];return[L&&t.regroup?n:{x:tg[0],y:tg[1]}]}},
  hold:{todo:t=>t.ok?[]:[{x:t.x,y:t.y+26}],
   step(t,dt,al,live){if(t.ok)return;const L=leadA(),nr=al.filter(a=>!a.hide&&dist(a,t)<t.r);
    if(!t.on){if(L&&nr.includes(L)&&!live.some(m=>m.ch&&!m.obj&&dist(m,t)<140)){t.on=1;R.xt=[t.w];cap(t.cap,2.4);lg(t.cap[0]);t.ns=R.t+3;t.say&&fxSay(t.say)}return}
@@ -1987,7 +1988,17 @@ function mkF(C){const F={_C:C,map:C.map||1,mvpRw:C.mvpRw,camp:C.camp,pan:C.pan,h
  step(dt,al,L,live){for(const t of R.T){const h=TK[t.ty];if(h.step)h.step(t,dt,al,live);if(t.ty==='esc'&&t.who&&t.who.dead&&t.st!=='dead'&&t.st!=='done'){t.st='dead';FXq(t).d=1;evt(`${t.who.n} เสียชีวิตระหว่างทาง`)}}
   if(C.bells)for(const b of C.bells){if(b.s)continue;const sc=al.find(a=>a.scout&&!a.hide&&dist(a,b)<70),st=al.find(a=>!a.hide&&dist(a,b)<20);if(sc&&!st){b.s=1;bub(sc.h,'เชือกกับดัก! ข้าตัดให้',2);lg(`${sc.h.n} ตัดเชือกระฆังกับดัก`);sc.res=(sc.res||0)+.25}else if(st){b.s=2;C.bell(b,st)}}
   C.step&&C.step(dt,al,L,live);
-  if(!L)L=al.find(a=>!a.dead&&!a.hide)||al.find(a=>!a.dead);if(!L)return;let rt=null,bd=1e9;for(const t of R.T){if(t.opt&&!C.optRt)continue;for(const p of TK[t.ty].todo(t)){const d=dist(p,L)*(t.opt?1.6:1)*(t.pri||1);if(d<bd){bd=d;rt=p}}}
+  if(!L)L=al.find(a=>!a.dead&&!a.hide)||al.find(a=>!a.dead);if(!L)return;let rt=null,bd=1e9,chosen=null;
+  // During competing mandatory escort tasks, keep a chosen objective until it
+  // is complete/unavailable. Otherwise the NPC's catch-up target can become
+  // closer every other tick and pull the leader away from the same unfinished
+  // search point indefinitely (floor 68, among other escort/search floors).
+  // Combat, intentional personality detours, quest counters and deadlines stay unchanged.
+  const escortBusy=R.T.some(t=>t.ty==='esc'&&!t.opt&&t.st==='go'&&t.who&&!t.who.dead),focus=escortBusy?R._questRoute:null;
+  const focused=focus&&R.T.includes(focus.t)&&!focus.t.opt?TK[focus.t.ty].todo(focus.t):[];
+  if(focused.length){const opts=focused.includes(focus.p)?[focus.p]:focused;for(const p of opts){const d=dist(p,L)*(focus.t.pri||1);if(d<bd){bd=d;rt=p;chosen=focus.t}}}
+  else for(const t of R.T){if(t.opt&&!C.optRt)continue;for(const p of TK[t.ty].todo(t)){const d=dist(p,L)*(t.opt?1.6:1)*(t.pri||1);if(d<bd){bd=d;rt=p;chosen=t}}}
+  R._questRoute=escortBusy&&chosen&&!chosen.opt?{t:chosen,p:rt}:null;
   if(!rt)for(const t of R.T){if(!t.opt)continue;for(const p of TK[t.ty].todo(t)){const d=dist(p,L);if(d<bd&&d<520){bd=d;rt=p}}}
   R.rt=rt?{x:rt.x,y:rt.y}:null;{const lw=lostTick(L);if(lw)R.rt=lw}
   const hasWork=R.T.some(t=>!t.opt&&!FXd(t)&&TK[t.ty].todo(t).length>0);
@@ -2004,9 +2015,9 @@ function mkF(C){const F={_C:C,map:C.map||1,mvpRw:C.mvpRw,camp:C.camp,pan:C.pan,h
   if(n.role==='esc'){const t=n.et;if(t.st==='go'){if(R.ph!=='rescue')return 1;const P=t.path,tg={x:P[t.wp][0],y:P[t.wp][1]},th=live.find(m=>m.ch&&!m.obj&&dist(m,n)<90),L=leadA();
     if(th&&!(n.scn>R.t)){const d=dist(n,th)||1;mv(n,{x:n.x+(n.x-th.x)/d*24,y:n.y+(n.y-th.y)/d*24},34*dt);n.mv=1;if(!busy(n)&&Math.random()<dt*.4)bub(n,pick(t.scared||['อย่าเข้ามานะ!','ช่วยด้วย!']),1.6);return 1}
     if(!L||(dist(L,n)>150&&dist(L,tg)>dist(n,tg))){n.mv=0;if(!busy(n)&&Math.random()<dt*.15)bub(n,'รอข้าด้วย!',1.6);return 1}
-    mv(n,tg,36*dt);n.mv=1;if(reached(n,tg,12,dt)){t.wp++;if(t.wp>=P.length){t.st='scene';t.sT=R.t;n.mv=0;fxSay(t.scene(n),()=>{if(n.dead||t.st!=='scene')return;t.st='back';FXq(t).n=FXq(t).need;t.fin&&t.fin(t);lg(t.dl||'คุ้มกันสำเร็จ')})}}return 1}
+    mv(n,tg,36*dt);n.mv=1;if(dist(n,tg)<=12){t.wp++;if(t.wp>=P.length){t.st='scene';t.sT=R.t;n.mv=0;fxSay(t.scene(n),()=>{if(n.dead||t.st!=='scene')return;t.st='back';FXq(t).n=FXq(t).need;t.fin&&t.fin(t);lg(t.dl||'คุ้มกันสำเร็จ')})}}return 1}
    if(t.st==='scene'){n.mv=0;n.dir=1;return 1}
-   if(t.st==='back'){if(t.stay){n.role='civ';n.hx=n.x;n.hy=n.y;t.st='done';return 1}const H=t._bkH||(t._bkH=freeAt(n.hx,n.hy));mv(n,H,40*dt);n.mv=1;if(reached(n,H,10,dt)){n.role=t.r0||'civ';t.st='done'}return 1}
+   if(t.st==='back'){if(t.stay){n.role='civ';n.hx=n.x;n.hy=n.y;t.st='done';return 1}const H=t._bkH||(t._bkH=freeAt(n.hx,n.hy));mv(n,H,40*dt);n.mv=1;if(dist(n,H)<=10){n.role=t.r0||'civ';t.st='done'}return 1}
    return 1}
   return 0},
  kill(m,a){if(m.qt){const h=TK[m.qt.ty];h.onKill&&h.onKill(m.qt,m,a)}C.kill&&C.kill(m,a)},
