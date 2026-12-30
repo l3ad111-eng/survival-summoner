@@ -291,7 +291,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.46"><script src="gear_affix60.js?v=29237"></script><script src="raid-core37.js?v=29237"></script><script src="version-safe.js?v=29246"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.47"><script src="gear_affix60.js?v=29237"></script><script src="raid-core37.js?v=29237"></script><script src="version-safe.js?v=29247"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -394,7 +394,7 @@ return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graph
 @media(max-width:360px){.lv-gate,.lv-gate-dialog{padding:10px}.lv-gate-step small{font-size:10px}.lv-gate-dialog-head{gap:5px}.lv-gate-dialog-head .lv-key{width:23px}.lv-gate-actions{grid-template-columns:1fr 1.6fr}.lv-gate-actions button{font-size:13px;padding:7px 4px}}
 @media(prefers-reduced-motion:no-preference){.lv-gate-dialog .next strong{animation:lvg-reveal .34s ease-out}@keyframes lvg-reveal{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}}
 @media(prefers-reduced-motion:reduce){:is(.lv-gate,.lv-gate-dialog) *{transition:none!important;animation:none!important}}
-</style><script src="twimg.js?v=fa27f77045c7"></script>
+</style><script src="twimg.js?v=ac000289025b"></script>
 <script>window.TWI=window.TWI||{}</script>
 <script>(function(){var off=false;try{var q=new URLSearchParams(location.search).get('errbox');if(q==='0')localStorage.setItem('errbox_off','1');if(q==='1')localStorage.removeItem('errbox_off');off=localStorage.getItem('errbox_off')==='1'}catch(e){}if(off)return;var n=0;function show(m){try{if(n++>2)return;var d=document.getElementById('errbox13');if(!d){d=document.createElement('div');d.id='errbox13';d.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;background:#2a0a10;color:#ffd0d0;font:12px/1.4 monospace;padding:8px 10px;border:1px solid #ff6a6a;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent+=(d.textContent?'\n':'')+'⚠️ '+String(m).slice(0,400)+(window.GAME_VER?' · v'+window.GAME_VER:'')}catch(e){}}window.addEventListener('error',function(e){if(performance.now()>45000)return;var m=(e&&e.message)||'error';if(e&&e.filename)m+=' @'+(e.lineno||0)+':'+(e.colno||0);if(e&&e.error&&e.error.stack)m+='\n'+String(e.error.stack).split('\n').slice(0,3).join('\n');if(/Script error|ResizeObserver/i.test(m))return;show(m)});setTimeout(function(){try{if(window.__INJERR)show('inject: '+window.__INJERR.join(' | '))}catch(e){}},4000)})();</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a080b"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="data:image/png;base64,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"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Summoner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="application-name" content="Summoner"><title>Survival Summoner: Pick Up!</title><script src="config.js"></script><script src="sb-shim.js?v=29231"></script><script>/* PWR_OPT: พักลูป UI/เสียง (<=10วิ) และ AudioContext อัตโนมัติเมื่อพับจอ ลดอาการมือถือร้อน/แบตไหล/กระตุกบน iOS Safari · ปิด ?pwropt=0 */(function(){try{if(new URLSearchParams(location.search).get("pwropt")==="0")return}catch(e){}var _si=window.setInterval;window.setInterval=function(fn,ms){var args=Array.prototype.slice.call(arguments,2),d=+ms||0;if(typeof fn==="function"&&d>0&&d<=10000){return _si.call(window,function(){if(document.visibilityState==="hidden")return;return fn.apply(this,args)},ms)}return _si.apply(window,arguments)};document.addEventListener("visibilitychange",function(){try{var h=document.visibilityState==="hidden",acs=[window.AC,window.AU&&window.AU.ac];for(var i=0;i<acs.length;i++){var a=acs[i];if(!a||typeof a.suspend!=="function")continue;if(h&&a.state==="running")a.suspend().catch(function(){});else if(!h&&a.state==="suspended")a.resume().catch(function(){})}}catch(e){}})})();</script><script>
 window.IS_STAFF_UID=function(u){return !!u&&((!!window.GAME_OWNER_UID&&u===window.GAME_OWNER_UID)||(Array.isArray(window.GAME_ADMIN_UIDS)&&window.GAME_ADMIN_UIDS.includes(u)))};
@@ -10254,7 +10254,7 @@ function prepare(progress){
  if(MAP)return Promise.resolve(MAP);
  if(request)return request;
  const epoch=loadEpoch;
- const base='assets/sanctuary/hd/',img=async name=>{const i=new Image();i.src=base+name+'.webp';await i.decode();return i};
+ const base='assets/sanctuary/hd/',img=async name=>{const i=new Image();i.src=base+name+'.webp?v=29247';await i.decode();return i};
  let done=0;
  const one=async promise=>{const x=await promise;if(epoch===loadEpoch)progress?.(++done,3);return x};
  request=Promise.all([one(fetch(base+'map35.json').then(r=>{if(!r.ok)throw Error('map '+r.status);return r.json()})),one(img('atlas')),one(img('ground35'))]).then(([data,atlas,bg])=>{
@@ -10363,7 +10363,7 @@ function layer(M,c,L,mp,t,x0,x1,y0,y1){
  else c.drawImage(M.atlas,...p.art.frame,p.flip?0:x,p.flip?0:y,p.w,p.h);
  c.restore();
  if(!reduced.matches&&p.key==='spring'){
- c.fillStyle='#c4ffffab';for(let i=0;i<12;i++){const a=i*1.32,k=(t/1070+i*.17)%1;c.fillRect(p.x+Math.round(Math.cos(a)*(18+k*20)),p.y-29+Math.round(Math.sin(a)*(8+k*10)+k*k*21),1,2)}
+ for(let i=0;i<12;i++){const a=i*1.32,k=(t/1070+i*.17)%1;c.fillStyle=k<.3?'#efffffed':k<.65?'#9be9fadd':'#7dbdd981';c.fillRect(p.x+Math.round(Math.cos(a)*(18+k*20)),p.y-29+Math.round(Math.sin(a)*(8+k*10)+k*k*21),1,2)}
  }
  }])
  }
@@ -24675,7 +24675,7 @@ function mkSpr(night){const L=T.vis().slice(0,11),W=148,H=96,c=document.createEl
  for(const x of[60,84]){R(x,74,5,18,ar);R(x,74,2,18,ah);R(x+4,74,1,18,ad);R(x-1,72,7,2,ah);R(x-1,91,7,2,ad)}
  R(59,68,31,4,ar);R(59,68,31,1,ah);R(59,71,31,1,ad);R(70,64,9,4,ar);R(70,64,9,1,ah);R(73,61,3,3,ar);R(74,58,1,3,ah);R(72,60,5,1,ah);
  R(74,72,1,4,ad);R(72,76,5,5,N?'#3a2e22':'#4a3a2a');R(73,77,3,3,'#ffcf6a');cand.push([74,78,1]);
- c.cand=cand;return c}
+ G.SSTOWN60?.carve(c,"tomb");c.cand=cand;return c}
 try{const _lc=lobbyC;lobbyC=function(t){const r=_lc.apply(this,arguments);try{if(!S)return r;const nt=(typeof nightA==='function'?nightA():0)>.3,V=T.vis(),key=V.map(e=>e.id).join(',')+'|'+nt+'|'+V.filter(e=>e.heir||e.fl).length;if(!T.spr||T.key!==key){T.spr=mkSpr(nt);T.key=key}
   const c=gx,x=GP[0]-37,y=GP[1]-31;c.save();c.imageSmoothingEnabled=false;c.drawImage(T.spr,x,y,74,48);
   for(const[cx,cy,lan]of T.spr.cand||[]){const f=.6+.4*Math.sin(t/140+cx),wx=x+cx/2,wy=y+cy/2;if(!lan){c.fillStyle=`rgba(255,${200+Math.round(40*f)},110,${(.8+.2*f).toFixed(2)})`;c.fillRect(wx,wy-.5-.3*f,1,1+.3*f);c.fillStyle='#fff6d0';c.fillRect(wx+.25,wy,.5,.5)}
@@ -39009,21 +39009,24 @@ const SV={
  rafters(b,h,P,sp2){P=P||NP.wal;b.r(0,0,RW,h,P[1]);b.hl(0,h-1,RW,P[0]);for(let x=(sp2||20)/2|0;x<RW;x+=sp2||20){b.r(x-3,0,7,h,P[3]);b.vl(x-3,0,h,P[4]);b.vl(x+3,0,h,P[1]);b.hl(x-3,h-1,7,P[2]);b.p(x,h-3,P[2])}},
  // ผนังโครงไม้ฉาบปูน (Timber-frame): เสาไม้ คานกลาง ค้ำทแยง ปูนมีคราบ/รอยร้าว บัวล่าง
  timber(b,y0,y1,sd,o){o=o||{};const P=o.P||NP.wal,Q=o.Q||NP.plas,r=rng(sd||3);
-  for(let y=y0;y<y1;y++)for(let x=0;x<RW;x++){let c=Q[4];const n=bay(x,y);if(n<.08)c=Q[3];if((x*13+y*7+(sd|0))%97===0)c=Q[3];b.p(x,y,c)}
+  for(let y=y0;y<y1;y++)for(let x=0;x<RW;x++){let c=Q[4];const n=Math.sin(x*.2+y*.11)*Math.cos(y*.33-x*.1);if(n>.84)c=Q[3];if((x*13+y*7+(sd|0))%97===0)c=Q[3];b.p(x,y,c)}
   for(let i=0;i<RW/14;i++){const x=r()*RW|0,y=y0+(r()*(y1-y0)|0);b.ell(x,y,2+(r()*5|0),1+(r()*3|0),Q[3])}           // คราบ
   const sp2=o.post||44,mid=y0+((y1-y0)*.42|0);
-  for(let x=4;x<RW;x+=sp2){b.r(x,y0,6,y1-y0,P[3]);b.vl(x,y0,y1-y0,P[4]);b.vl(x+5,y0,y1-y0,P[1]);for(let y=y0+3;y<y1;y+=9)if(r()<.5)b.vl(x+2,y,3,P[2]);
+  for(let x=4;x<RW;x+=sp2){b.r(x,y0,6,y1-y0,P[3]);b.vl(x,y0,y1-y0,P[4]);b.vl(x+5,y0,y1-y0,P[1]);for(let yy=y0+2;yy<y1-2;yy++){
+   if((yy+x)%18<6)b.p(x+2,yy,P[2]);else if((yy+x)%18===7)b.p(x+3,yy,P[4]);
+   if(yy===mid-4||yy===y1-7){b.hl(x,yy,6,P[1]);b.p(x+1,yy,P[5]);b.p(x+4,yy,P[4])}
+  }for(let y=y0+3;y<y1;y+=9)if(r()<.5)b.vl(x+2,y,3,P[2]);
    if(x+sp2<RW&&o.brace!==0){const bw=sp2-6,dir=((x/sp2)|0)%2;for(let i=0;i<bw;i++){const yy=dir?mid+Math.round(i*(y1-mid-4)/bw):y1-4-Math.round(i*(y1-mid-4)/bw);b.r(x+6+i,yy,1,4,P[3]);b.p(x+6+i,yy,P[4]);b.p(x+6+i,yy+3,P[1])}}}
-  b.r(0,mid-2,RW,5,P[3]);b.hl(0,mid-2,RW,P[4]);b.hl(0,mid+2,RW,P[1]);b.r(0,y0,RW,4,P[2]);b.hl(0,y0+3,RW,P[1]);
+  b.r(0,mid-2,RW,5,P[3]);b.hl(0,mid-2,RW,P[4]);b.hl(0,mid+2,RW,P[1]);for(let x=2;x<RW-3;x+=13){b.hl(x,mid-1,6,P[2]);b.hl(x+4,mid,3,P[4]);b.p(x+1,mid+1,P[1])}b.r(0,y0,RW,4,P[2]);b.hl(0,y0+3,RW,P[1]);
   b.r(0,y1-5,RW,5,P[2]);b.hl(0,y1-5,RW,P[4]);b.hl(0,y1-1,RW,P[0]);for(let i=0;i<3;i++)K.crack(b,10+(r()*(RW-20)|0),mid+4,5+(r()*6|0),sd+i)},
  // หินตัด (Ashlar): ก้อนกว้างไม่เท่ากัน ร่องปูน ขอบสิ่ว
  ashlar(b,y0,y1,P,sd,o){o=o||{};const r=rng(sd||7),bh=o.bh||10;for(let y=y0;y<y1;y+=bh){let x=-(r()*16|0);while(x<RW){const w=12+(r()*16|0),t=r()<.15?2:r()<.3?4:3,hh=Math.min(bh-1,y1-y);
-   b.r(x,y,w-1,hh,P[t]);b.hl(x,y,w-1,P[Math.min(5,t+1)]);b.vl(x,y,hh,P[Math.min(5,t+1)]);b.vl(x+w-2,y,hh,P[t-1]);if(r()<.35)b.p(x+2+(r()*(w-5)|0),y+2+(r()*(hh-3)|0),P[t-1]);if(r()<.2)b.hl(x+2,y+hh-2,3,P[t-1]);x+=w}
+   b.r(x,y,w-1,hh,P[t]);b.hl(x,y,w-1,P[Math.min(5,t+1)]);b.vl(x,y,hh,P[Math.min(5,t+1)]);b.vl(x+w-2,y,hh,P[t-1]);if(r()<.35)b.p(x+2+(r()*(w-5)|0),y+2+(r()*(hh-3)|0),P[t-1]);if(r()<.2)b.hl(x+2,y+hh-2,3,P[t-1]);window.SSTOWN60?.slate(b,x,y,w-1,hh,P,t,sd,true);x+=w}
    b.hl(0,y+bh-1,RW,P[1])}
   if(o.moss)K.moss(b,0,RW,y1-1,sd);if(o.soot)for(let i=0;i<o.soot;i++)K.soot(b,(r()*RW)|0,y0,30,(y1-y0)*.6)},
- brick(b,y0,y1,P,sd){const r=rng(sd||9);P=P||RP.brick;for(let y=y0;y<y1;y+=5){const off=((y-y0)/5|0)%2?5:0;for(let x=-off;x<RW;x+=10){const t=r()<.2?2:r()<.25?4:3;b.r(x,y,9,4,P[t]);b.hl(x,y,9,P[Math.min(5,t+1)])}b.hl(0,y+4,RW,P[1])}},
+ brick(b,y0,y1,P,sd){const r=rng(sd||9);P=P||RP.brick;for(let y=y0;y<y1;y+=5){const off=((y-y0)/5|0)%2?5:0;for(let x=-off;x<RW;x+=10){const t=r()<.2?2:r()<.25?4:3;b.r(x,y,9,4,P[t]);b.hl(x,y,9,P[Math.min(5,t+1)]);if(y+4<=y1)window.SSTOWN60?.slate(b,x,y,9,4,P,t,sd,true)}b.hl(0,y+4,RW,P[1])}},
  // กระเบื้องเคลือบ (ครัว/ห้องน้ำ) + แถบลาย
- tiles(b,y0,y1,A,B2,sd){for(let y=y0;y<y1;y+=6)for(let x=0;x<RW;x+=6){const c=((x/6+y/6)|0)%7===0?B2:A;b.r(x,y,5,5,c[4]);b.hl(x,y,5,c[5]);b.vl(x+4,y,5,c[3]);b.p(x+1,y+1,c[5])}
+ tiles(b,y0,y1,A,B2,sd){for(let y=y0;y<y1;y+=6)for(let x=0;x<RW;x+=6){const c=((x/6+y/6)|0)%7===0?B2:A;b.r(x,y,5,5,c[4]);b.hl(x,y,5,c[5]);b.vl(x+4,y,5,c[3]);b.p(x+1,y+1,c[5]);b.p(x+2,y+1,c[5]);b.hl(x+1,y+4,3,c[3])}
   for(let x=0;x<RW;x++){b.p(x,y0+((y1-y0)*.6|0),B2[3]);b.p(x,y0+((y1-y0)*.6|0)+1,B2[2])}},
  // แผงไม้ล่าง + วอลเปเปอร์ลายเถาบน (ห้องหรู)
  panel(b,y0,y1,P,Wp,sd){const m=y0+((y1-y0)*.55|0);for(let y=y0;y<m;y++)for(let x=0;x<RW;x++){const u=(x%16),v=((y-y0)%20);const vine=Math.abs(u-8-Math.round(Math.sin(v*.32)*3))<1;b.p(x,y,vine?Wp[4]:(u===0?Wp[1]:Wp[2+((x>>3)+(y>>4))%2]))}
@@ -39031,16 +39034,16 @@ const SV={
   b.r(0,m,RW,3,P[4]);b.hl(0,m,RW,P[5]);b.hl(0,m+2,RW,P[1]);for(let x=0;x<RW;x+=24){K.face(b,x,m+3,24,y1-m-3,P,x,{panel:1})}b.r(0,y1-3,RW,3,P[2]);b.hl(0,y1-3,RW,P[4])},
  // พื้น: แผ่นหินปูพื้น (flagstone) รูปทรงไม่สม่ำเสมอ
  flag(b,P,sd,y0){y0=y0==null?WALL:y0;const r=rng(sd||11);for(let y=y0;y<RH;y++)for(let x=0;x<RW;x++)b.p(x,y,P[1]);
-  for(let y=y0;y<RH;y+=11){let x=-(r()*10|0);while(x<RW){const w=14+(r()*14|0),t=r()<.2?2:r()<.3?4:3,h=10;for(let j=0;j<h-1;j++)for(let i=0;i<w-1;i++){const cx=x+i,cy=y+j;if(cy>=RH)continue;const cut=(i===0&&j===0)||(i===w-2&&j===h-2);if(cut)continue;b.p(cx,cy,bay(cx,cy)<.1?P[t-1]:P[t])}
-    b.hl(x+1,y,w-3,P[Math.min(5,t+1)]);if(r()<.25){b.p(x+3+(r()*(w-6)|0),y+3+(r()*5|0),P[t-1])}x+=w}}},
+  for(let y=y0;y<RH;y+=11){let x=-(r()*10|0);while(x<RW){const w=14+(r()*14|0),t=r()<.2?2:r()<.3?4:3,h=10;for(let j=0;j<h-1;j++)for(let i=0;i<w-1;i++){const cx=x+i,cy=y+j;if(cy>=RH)continue;const cut=(i===0&&j===0)||(i===w-2&&j===h-2);if(cut)continue;b.p(cx,cy,((i+2*j+(x>>1))%21===0&&j>1&&j<6)?P[t-1]:P[t])}
+    b.hl(x+1,y,w-3,P[Math.min(5,t+1)]);if(r()<.25){b.p(x+3+(r()*(w-6)|0),y+3+(r()*5|0),P[t-1])}if(y+h<=RH)window.SSTOWN60?.slate(b,x,y,w-1,h-1,P,t,sd,false);x+=w}}},
  // พื้นไม้แผ่นกว้าง + ตะปู + รอยสึกทางเดิน
  boards(b,P,sd,o){o=o||{};const r=rng(sd||13);for(let y=WALL;y<RH;y+=7){let x=-(r()*40|0);while(x<RW){const L=34+(r()*40|0),t=r()<.25?2:r()<.3?4:3;b.r(x,y,L,6,P[t]);b.hl(x,y,L,P[Math.min(5,t+1)]);b.vl(x+L-1,y,6,P[1]);b.p(x+2,y+2,P[0]);b.p(x+L-3,y+2,P[0]);
-   for(let i=0;i<L/8;i++){const gx=x+(r()*L|0);b.hl(gx,y+2+(r()*3|0),3,P[t-1])}x+=L}b.hl(0,y+6,RW,P[1])}
+   for(let i=0;i<L/8;i++){const gx=x+(r()*L|0);b.hl(gx,y+2+(r()*3|0),3,P[t-1])}if(y+6<=RH)window.SSTOWN60?.plank(b,x,y,L,P,t);x+=L}b.hl(0,y+6,RW,P[1])}
   if(o.path)for(const[x0,y0,x1,y1]of o.path)for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(bay(x,y)<.22)b.p(x,y,P[4])},
  // ก้างปลา (herringbone) — ห้องหรู/ร้านอาหาร
- herring(b,P,sd){for(let y=WALL;y<RH;y++)for(let x=0;x<RW;x++){const u=(x+y)%16,v=(x-y+1000)%16,a=((Math.floor((x+y)/16)+Math.floor((x-y+1000)/16))%2);const e=a?u===0||v%8===0:v===0||u%8===0;b.p(x,y,e?P[1]:a?P[3]:P[4])}},
+ herring(b,P,sd){for(let y=WALL;y<RH;y++)for(let x=0;x<RW;x++){const u=(x+y)%16,v=(x-y+1000)%16,a=((Math.floor((x+y)/16)+Math.floor((x-y+1000)/16))%2);const e=a?u===0||v%8===0:v===0||u%8===0;b.p(x,y,e?P[1]:(a?v:u)%8===1?P[4]:(a?v:u)%8===7?P[2]:a?P[3]:P[4])}},
  // หินอ่อนตารางหมากรุก + ลายเส้น
- checker(b,A,B2,s,sd){s=s||12;const r=rng(sd||5);for(let y=WALL;y<RH;y++)for(let x=0;x<RW;x++){const k=((x/s|0)+((y-WALL)/s|0))%2,P=k?B2:A;let c=P[3];const vein=Math.sin(x*.21+y*.13+(k?2:0))+Math.sin(x*.07-y*.3);if(vein>1.6)c=P[4];else if(vein<-1.7)c=P[2];b.p(x,y,c)}
+ checker(b,A,B2,s,sd){s=s||12;const r=rng(sd||5);for(let y=WALL;y<RH;y++)for(let x=0;x<RW;x++){const k=((x/s|0)+((y-WALL)/s|0))%2,P=k?B2:A;let c=P[3];const vein=Math.sin(x*.21+y*.13+(k?2:0))+Math.sin(x*.07-y*.3);if(vein>1.6)c=P[4];else if(vein<-1.7)c=P[2];b.p(x,y,(x%s===1||(y-WALL)%s===1)?P[4]:(x%s===s-1||(y-WALL)%s===s-1)?P[2]:c)}
   for(let y=WALL;y<RH;y+=s)b.hl(0,y,RW,A[1]);for(let x=0;x<RW;x+=s)b.vl(x,WALL,RH-WALL,A[1])},
  sand(b,x0,y0,w,h,sd){const r=rng(sd||3);for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const n=r();b.p(x,y,n<.1?NP.sand[2]:n<.6?NP.sand[3]:n<.9?NP.sand[4]:NP.sand[5])}for(let i=0;i<w*h/60;i++){const x=x0+(r()*w|0),y=y0+(r()*h|0);b.hl(x,y,3,NP.sand[2])}},
  // หน้าต่างกระจกตะกั่วลายข้าวหลามตัด + ขอบหิน/ไม้ + แสงจันทร์
@@ -39993,8 +39996,8 @@ function waiter2(D,id,home,dt,now){let w=D.wait[id];if(!w)w=D.wait[id]={ph:'idle
  return w}
 
 function drawFX(c,R,D,t,dt){for(const f of R.fx){if(f.k==='light'){const fl=.85+.15*Math.sin(t/180+f.x)+.05*Math.sin(t/53+f.y);c.globalCompositeOperation='lighter';c.globalAlpha=fl;c.drawImage(glow(f.c),f.x-f.r,f.y-f.r,f.r*2,f.r*2);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
-  else if(f.k==='fire'){const s=f.s||1;for(let i=0;i<9;i++){const q=((t/420+i*.137)%1),x=f.x+Math.sin(i*2.1+t/130)*4*s*(1-q),y=f.y-q*16*s,r=(1-q)*4*s;c.fillStyle=RP.fire[Math.min(5,2+((1-q)*4|0))];c.fillRect(Math.round(x-r/2),Math.round(y-r),Math.max(1,Math.round(r)),Math.max(1,Math.round(r*1.4)))}c.fillStyle=RP.fire[2];c.fillRect(f.x-7*s,f.y-2,14*s,3)}
-  else if(f.k==='candle'){const fl=Math.sin(t/90+f.x*3)>.6?1:0;c.fillStyle=RP.bone[4];c.fillRect(f.x-1,f.y-4,2,4);c.fillStyle=RP.fire[4];c.fillRect(f.x-(fl?1:0),f.y-7,1+fl,3);c.fillStyle=RP.fire[5];c.fillRect(f.x,f.y-6,1,1);c.globalCompositeOperation='lighter';c.globalAlpha=.55;c.drawImage(glow('rgba(255,170,80,.5)'),f.x-14,f.y-19,28,28);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+  else if(f.k==='fire'){const s=f.s||1;for(let i=0;i<9;i++){const q=((t/420+i*.137)%1),x=f.x+Math.sin(i*2.1+t/130)*4*s*(1-q),y=f.y-q*16*s,r=(1-q)*4*s;c.fillStyle=(q<.24?'#fff2b7':q<.46?'#ffc259':q<.72?'#f97728':'#d83b24');c.fillRect(Math.round(x-r/2),Math.round(y-r),Math.max(1,Math.round(r)),Math.max(1,Math.round(r*1.4)))}c.fillStyle=RP.fire[2];c.fillRect(f.x-7*s,f.y-2,14*s,3)}
+  else if(f.k==='candle'){const fl=Math.sin(t/90+f.x*3)>.6?1:0;c.fillStyle=RP.bone[4];c.fillRect(f.x-1,f.y-4,2,4);c.fillStyle='#ffad43';c.fillRect(f.x-(fl?1:0),f.y-7,1+fl,3);c.fillStyle=RP.fire[5];c.fillRect(f.x,f.y-6,1,1);c.globalCompositeOperation='lighter';c.globalAlpha=.55;c.drawImage(glow('rgba(255,170,80,.5)'),f.x-14,f.y-19,28,28);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   else if(f.k==='roast'){const ph=Math.floor(t/300)%2;c.fillStyle=RP.red[2];c.fillRect(f.x-9,f.y-4,18,7);c.fillStyle=RP.red[ph?4:3];c.fillRect(f.x-8,f.y-4+ph,16,2);c.fillStyle=RP.brick[4];c.fillRect(f.x-7,f.y+1-ph,14,1);c.fillStyle=RP.bone[5];c.fillRect(f.x-12,f.y-1,3,2);c.fillRect(f.x+9,f.y-1,3,2)}
   else if(f.k==='bubble'){for(let i=0;i<4;i++){const q=((t/900+i*.25)%1);c.fillStyle=q<.8?'#7aaa40':'#a8d060';c.fillRect(Math.round(f.x-7+i*4+Math.sin(t/200+i)),Math.round(f.y-q*4),2,2)}}
   else if(f.k==='steam'){for(let i=0;i<5;i++){const q=((t/1600+i*.2)%1);c.fillStyle=`rgba(220,220,230,${(.35*(1-q)).toFixed(2)})`;c.fillRect(Math.round(f.x-4+Math.sin(t/500+i)*5),Math.round(f.y-q*30),4,3)}}
@@ -40167,7 +40170,7 @@ const CPC={};function cropImg(t,st){const k=t+'|'+st;if(CPC[k])return CPC[k];con
   else if(st===1){b.vl(x,y-4,4,stem);b.p(x-1,y-3,stem);b.p(x+1,y-2,stem);b.p(x-2,y-4,stem);b.p(x+2,y-3,stem)}
   else{const h=st===2?7:8;b.vl(x,y-h,h,stem);for(let i=0;i<4;i++){b.p(x-1-i%2,y-2-i*2,stem);b.p(x+1+i%2,y-3-i*2,stem)}b.ell(x,y-h+1,3,2,stem);
    if(st===3){b.ell(x-2,y-h+3,1,1,fr);b.ell(x+2,y-h+1,1,1,fr);b.p(x,y-h-1,fr);b.p(x-2,y-h+2,'#ffffff')}}}
- b.out(.45);return CPC[k]=b.cv()}
+ window.SSTOWN60?.leaf(b);b.out(.45);return CPC[k]=b.cv()}
 const IC={};function micon(k){if(IC[k])return IC[k];const im=new Image();try{im.src=PM.iconURL(k)}catch(e){}return IC[k]=im}
 const DROP=sp(7,9,b=>{b.p(3,0,RP.blue[5]);b.r(2,1,3,2,RP.blue[4]);b.ell(3,5,3,3,RP.blue[3]);b.p(2,4,'#ffffff')},.5);
 const BOWL=sp(10,7,b=>{b.ell(5,4,4,2,RP.wood[3]);b.ell(5,3,3,1,RP.straw[4]);b.hl(1,3,8,RP.wood[4])},.5);
@@ -40213,7 +40216,7 @@ function mk(){if(root)return;root=document.createElement('div');root.id='fmx';ro
  const bar=root.querySelector('.fxa');for(const[k,ic,n,f]of A){const b=document.createElement('button');b.type='button';b.dataset.k=k;const u=icUrl(k);b.innerHTML=`<i>${u?`<img src="${u}" alt="" style="width:26px;height:26px;object-fit:contain;image-rendering:pixelated">`:ic}</i><span>${n}</span><em hidden></em>`;b.onclick=e=>{e.stopPropagation();try{f()}catch(x){console.warn(x)}hud();if(pop.k)popup(pop.k,pop.i)};bar.appendChild(b)}}
 const orig=G.openFarm;
 function shop(v){try{orig(v);FMgo(v,'shop')}catch(e){}}
-function open(){mk();FX.on=1;root.classList.add('on');try{if(G.INS)INS.pause=1}catch(e){}try{X.upd()}catch(e){}hud();resize();if(!FX.raf)FX.raf=requestAnimationFrame(loop)}
+function open(){mk();if(!FX._surface46&&G.SSTOWN60){for(const [s,key] of [[SCARE,"scare"],[PUMP,"pumpkin"],[LAMP,"lamp"],[DROP,"water"],[BOWL,"bowl"]])G.SSTOWN60.carve(s.c,key);FX._surface46=1}FX.on=1;root.classList.add('on');try{if(G.INS)INS.pause=1}catch(e){}try{X.upd()}catch(e){}hud();resize();if(!FX.raf)FX.raf=requestAnimationFrame(loop)}
 function close(){FX.on=0;if(root)root.classList.remove('on');pop.k=null;if(root)root.querySelector('.fxp').hidden=true;try{if(G.INS)INS.pause=0}catch(e){}try{refresh()}catch(e){}}
 FX.open=open;FX.close=close;
 // คำสั่งเดิม openFarm() (ไม่ระบุหน้า) → ฟาร์มเต็มจอ · ระบุหน้า ('an'/'cr') = หน้าเดิม (ร้านค้า/รายละเอียด)
@@ -48371,8 +48374,8 @@ const medFG=(c,ctx,H)=>{const p=sn(ctx.T*1.3)*.5+.5;c.save();c.strokeStyle=`rgba
 const mat=(c,ctx,col)=>{rc(c,ctx.X-4.6,ctx.Y-1.2,9.2,1.8,col||'#6a3a8a');rc(c,ctx.X-4.4,ctx.Y-1.4,8.8,.5,'#8a5aaa');dot(c,ctx.X,ctx.Y-.6,.3,'#ffd27a')};
 ACT.meditate=ACT.rune3={q:6,v:ctx=>['f',1],f:ctx=>crossPose(ctx.T,idn(ctx.h),'med'),qk:ctx=>Math.floor(ctx.T*3),bg:(c,ctx)=>mat(c,ctx),fg:medFG};
 // นั่ง: ม้านั่ง/โต๊ะ (มีที่นั่งในแมพ) · ข้างกองไฟ (ขอนไม้)
-function logSeat(c,ctx,view){const k=K0,d=ctx.d;if(view==='s'){const x=ctx.X-d*13*k,y=ctx.Y-.2;rc(c,x-3.2,y-5.6,6.4,5.6,'#6a4424');rc(c,x-3.2,y-5.6,6.4,1,'#a87a48');rc(c,x+(d>0?2.2:-3.2),y-5.6,1,5.6,'#c8a070')}
- else{const y=ctx.Y-1.2;rc(c,ctx.X-5,y-5.4,10,5.4,'#6a4424');rc(c,ctx.X-5,y-5.4,10,1.1,'#a87a48');rc(c,ctx.X-5.6,y-5.4,1.2,5.4,'#c8a070');rc(c,ctx.X+4.4,y-5.4,1.2,5.4,'#c8a070')}}
+function logSeat(c,ctx,view){const k=K0,d=ctx.d;if(view==='s'){const x=ctx.X-d*13*k,y=ctx.Y-.2;rc(c,x-3.2,y-5.6,6.4,5.6,'#6a4424');rc(c,x-3.2,y-5.6,6.4,1,'#a87a48');rc(c,x+(d>0?2.2:-3.2),y-5.6,1,5.6,'#c8a070');rc(c,x-2.1,y-3.6,3.8,.5,'#432234');rc(c,x-1.9,y-2.8,1.6,.6,'#b67743');rc(c,x-2.2,y-1.2,4,.7,'#392131')}
+ else{const y=ctx.Y-1.2;rc(c,ctx.X-5,y-5.4,10,5.4,'#6a4424');rc(c,ctx.X-5,y-5.4,10,1.1,'#a87a48');rc(c,ctx.X-5.6,y-5.4,1.2,5.4,'#c8a070');rc(c,ctx.X+4.4,y-5.4,1.2,5.4,'#c8a070');rc(c,ctx.X-4.2,y-3.5,8.4,.7,'#472535');rc(c,ctx.X-3.2,y-2.8,3,.6,'#a8653a');rc(c,ctx.X-4.2,y-.9,8.4,.8,'#392131');rc(c,ctx.X+3,y-4.2,.7,.8,'#e1b261')}}
 ACT.bench3={q:8,v:ctx=>['f',ctx.r.f||1],f:ctx=>sitPose('f',ctx.T,idn(ctx.h),(((ctx.T*.05+idn(ctx.h)*.37)%1)<.35)?'doze':'rest'),qk:ctx=>Math.floor(ctx.T*4)};
 ACT.tavern3={q:8,v:ctx=>dirFace(ctx),f:ctx=>{const m=ctx.r.m28||(ctx.r.m28=(ctx.L.pose==='cards'||ctx.L.pose==='dice')?'cards':'mug');ctx.m=m;return sitPose(ctx.view,ctx.T,idn(ctx.h),m)},qk:ctx=>Math.floor(ctx.T*6),
  bg:(c,ctx)=>{if(ctx.view==='s')logSeat(c,ctx,'s')},fg:(c,ctx,H)=>{const k=H.k;if(ctx.m==='mug'){rc(c,H.A[0]-1.2*k,H.A[1]-3*k,2.4*k,3.4*k,'#8a5a2a');rc(c,H.A[0]-1.2*k,H.A[1]-3*k,2.4*k,.8*k,'#f4f0e0')}
@@ -53768,6 +53771,91 @@ const themes={
 for(const k in themes)themes[k]=pal(themes[k]);
 function depth(k){const l=typeof S!=='undefined'&&S?.b?.[k]||0;return l>=31?4:l>=21?3:l>=16?2:l>=11?1:0}
 function guarded(name,fn){let once=false;return function(...args){try{return fn(...args)}catch(e){if(!once)console.warn('SSTOWN60 '+name,e);once=true;return args[0]}}}
+// Fine surface work in native pixel space. Runs only in existing cache builders.
+// Sub-pixel structure uses the same local origin as the parent face.
+function inlay(g,type){
+ const {w,h,d}=g,cloth=/bed|blk|quilt|rug|curtain|screen|booth|banner|robe|tent|sack|rag|cot|pallet|bale/i.test(type),hard=/forge|stone|anvil|dais|statue|pillar|armor|iron|sword|helm|rackW|font|candle|fountain|gate|altar|mortar|braz|grind|tomb|lamp|shield|urn|ore|range|oven|crystal|safe/i.test(type),
+ glass=/vase|bottles|potion|tank|orb|crystal|globe|alembic|flask/i.test(type),vertical=/barrel|backbar|cabinet|wardrobe|post|trunk|shelf|rack|keg|chest|cupboard|pole/i.test(type)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  let i=y*w+x,c=d[i];if(c>>>24<210)continue;
+  const r0=c&255,g0=c>>8&255,b0=c>>16&255,q=r0+g0+b0
+  if(q<94||q>700)continue
+  let z=0,pen=0,blue=0
+  if(glass){
+   let band=(x+Math.floor(y/3))%9;z=band===2?28:band===3?11:band>6?-8:0;blue=6
+  }else if(cloth&&(b0>r0*.63||r0>g0*1.55||g0>r0)){
+   const u=(x+Math.round(Math.sin(y*.31)))%10,v=y%8
+   const seam=y===h-5||x===3||x===w-4
+   z=seam?((x+y)%3?17:-9):(u===1?10:u===8?-10:0)+(Math.abs(u-5)+Math.abs(v-4)===3?9:-1)
+   if(seam)pen=5
+  }else if(hard||b0>g0*1.1||q>475){
+   let u=(x+(y>>1))%14
+   z=u===2?17:u===3?8:u>10?-7:0
+   if((y%6===1||x===2)&&q>240)z+=6
+   blue=4
+  }else{
+   let a=vertical?y:x,b=vertical?x:y
+   let phase=(a+((b>>2)*11))%29,v=(b+((phase>10&&phase<16)?1:0))%5
+   z=v===1&&phase<20?10:v===3&&phase>6?-10:phase===23&&v===0?9:0
+   if(phase===14&&v===0)z=-14
+   pen=3
+  }
+  if(y>h*.78)z-=4
+  d[i]=light(c,z+pen,z,z+blue-pen)
+ }
+}
+function cutStone(b,x,y,w,h,P,t,s,wall){
+ // A lip and bevel, individual chips, a vein running through one block only.
+ if(h<4||w<6)return
+ const m=noise(x,y,s),hi=P[Math.min(5,t+1)],lo=P[Math.max(1,t-1)]
+ b.hl(x+1,y+h-1,w-2,lo)
+ b.vl(x+w-1,y+1,h-2,lo);b.vl(x,y+1,2,hi)
+ if((m&7)<3){
+  const a=x+2+(m>>5&3)
+  b.hl(a,y,2,P[t]);b.p(a+2,y+1,lo);b.p(a+1,y+2,hi)
+ }
+ if(w>=11&&h>=7&&m%6===0){
+  let u=x+w-3-(m%4)
+  for(let j=1;j<h-2;j++){b.p(u,y+j,lo);if((j&1)===0){b.p(u+1,y+j,hi);u--}}
+ }else if(wall&&w>12){b.hl(x+2,y+2,3,hi);b.p(x+5,y+3,hi)}
+}
+function cutOak(b,x,y,l,P,t){
+ const n=noise(x,y,44),u=x+7+(n%(l-15)),lo=P[t-1],hi=P[Math.min(5,t+1)]
+ b.hl(x+1,y+5,l-2,lo)
+ if(n%4===0){
+  b.hl(u-4,y+2,7,lo);b.hl(u-1,y+3,2,lo);b.hl(u-3,y+4,5,hi)
+  b.p(u+3,y+3,lo);b.p(u-4,y+3,lo)
+ }else{b.hl(x+4,y+1,(l/3)|0,hi);b.hl(u-1,y+4,5,lo)}
+ b.p(x+3,y+2,hi);b.p(x+l-4,y+2,hi)
+}
+T.slate=cutStone;T.plank=cutOak;
+T.carve=function(cv,type){const g=ink(cv);inlay(g,type);return g.end()}
+T.leaf=function(b){
+ for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){
+  let i=y*b.w+x,c=b.d[i];if(!c)continue
+  const q=(x+6)%12,v=(y+2)%10;
+  b.d[i]=light(c,q<6?16:-10,v%3===0?17:3,q>=6?6:-3)
+ }
+}
+function cutFront(g,key){
+ const {w,h,d}=g
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x,c=d[i];if(!c)continue
+  const rr=c&255,gg=c>>8&255,bb=c>>16&255
+  if(c===K||rr+gg+bb<110)continue
+  let v=0,r=0,b=0
+  if(rr>gg+30&&gg>bb+32){
+   let edge=(x+2*y)%11
+   v=edge<2?21:edge>8?-10:3
+   if(rr>198)b=5
+  }else if((key==='altar'||key==='train')&&bb>rr){
+   v=(x*3+y)%11<3?16:-4;b=6
+  }else if(gg>rr+12&&bb>gg){v=x%3===0?24:y%5===0?-11:0;b=8}
+  if(c===steel[3]||c===steel[2]){v+=((x+Math.round(y*.45))%10<2?10:-3);b+=4}
+  d[i]=light(c,v+r,v,v+b)
+ }
+}
+
 
 
 // อาคาร 2:1 วาดด้านยาวและหน้าจั่วแยกกัน ทิศหน้าบ้านอิงด้านที่ติดทางเข้า
@@ -53783,6 +53871,7 @@ function exterior(src,key,w,h,t,n){
  function pillar(j,l,s,q=3,spire=false){
   const f=l-s;
   for(let z=-q;z<=q;z++)r(j+z,f,1,s,steel[z===-q?1:z===q?0:z===1-q?4:z<0?3:2]);
+  for(let i=9;i<s-4;i+=6){r(j-q+1,f+i,2*q-1,1,steel[1]);r(j-q+1,f+i+1,q,1,steel[4]);p(j+q-1,f+i,steel[2])}
   for(const v of [l-3,f,f+4]){r(j-q-1,v,2*q+3,3,K);r(j-q-1,v,2*q+3,1,steel[4]);r(j-q,v+1,2*q+1,1,v===f+4?B:steel[2])}
   r(j-1,f+7,3,Math.min(7,s-10),K);r(j,f+8,1,Math.min(4,s-12),lit);
   if(spire){let m=2*q+6+t;for(let i=0;i<m;i++){let e=R((q+2)*((m-i)/m)**1.4);r(j-e,f-i,e*2+1,1,roof[1]);r(j-e,f-i,e,1,roof[i%3?3:2]);p(j-e,f-i,roof[4])}r(j,f-m-4,1,6,trim);gem(j,f-m-4,1,trim)}
@@ -53794,6 +53883,7 @@ function exterior(src,key,w,h,t,n){
   for(let u=0;u<=q;u++){
    const z=u<=mid?u:q-u,xx=j+d*u,yy=l-R(u/2),ht=R(m*z/mid);
    r(xx,yy-ht,1,ht+1,face[stone?2:4]);
+   for(let v=2;v<ht-3;v++){if(stone){if(v%4===0||(u+(v>>2)*3)%7===0)p(xx,yy-v,steel[1]);else if(v%4===3)p(xx,yy-v,steel[3])}else if(u%6===1)p(xx,yy-v,face[3]);else if((u+v*2)%17===2)p(xx,yy-v,light(face[4],-16,-14,-12))}
    if(u%6===0||A(u-mid)<2)r(xx,yy-ht,1,ht+1,oak[1]);
    if(ht>4)r(xx,yy-ht,1,3,st[0])
   }
@@ -53803,7 +53893,16 @@ function exterior(src,key,w,h,t,n){
     const xx=j+d*(u-i),yy=l-v-R(i/2),tile=(i+row%2*3+60)%6;
     let sh=(rise-v)%4===3?1:tile===0?2:(rise-v)%4===0?4:3;
     if(noise(i>>2,row,j)%3===0&&sh>1)sh--;
-    p(xx,yy,st[sh]);if(v===0||v===rise)p(xx,yy,v===0?st[0]:trim)
+    // Cambered tile lip, broken glaze and recessed overlap on the existing roof grid.
+    const course=(rise-v)%4,facet=noise((i+row%2*3+60)/6|0,row,j);
+    let tileInk=st[sh];
+    if(course===2&&tile>0)tileInk=st[Math.max(1,sh-1)];
+    if(course===1&&tile===1)tileInk=st[Math.min(5,sh+1)];
+    if(course===0&&tile>0)tileInk=st[tile===1||tile===5?3:4];
+    if(tile===0&&course>0)tileInk=st[1];
+    if((facet&7)===2&&tile===3&&course===1)tileInk=st[4];
+    const sun=(facet%5-2)*4+(tile===2&&course===0?13:0);
+    p(xx,yy,light(tileInk,sun,sun,sun+2));if(v===0||v===rise)p(xx,yy,v===0?st[0]:trim)
    }
   }
   for(const dir of [-1,1]){
@@ -53825,6 +53924,17 @@ function exterior(src,key,w,h,t,n){
     const band=v===4||v===m-1||m>23&&v===R(m*.55);
     let co=brick?steel[clip(3-side-(v%4===0||(u+(v>>2)*4)%8===0?1:0)+(noise(u>>3,v>>2,j)%5===1?1:0),5)]:face[4-side-(kind==='store'&&u%3===0?1:0)];
     if(post||band)co=brick?steel[1]:oak[1];if(v===0||v>=m-2)co=K;if(v===m-3)co=face[1];if((v===3||v===m-4)&&u%5===0)co=trim;
+    if(!band&&!post&&v>0&&v<m-3){
+     const joint=(u+q+(v>>2)*4+128)%8;
+     if(brick){
+      if(v%4===3&&joint>0)co=light(co,17,15,14);
+      else if(v%4===1||joint===0)co=light(co,-13,-11,-9);
+     }else{
+      const grain=(u+q+((v>>3)&1))%9;
+      const f=grain===1?12:grain===6?-11:((u+64)%4===1&&v%6<4?-5:0);
+      co=light(co,f+2,f,f-2)
+     }
+    }else if(post&&v%8===6&&v>4&&v<m-4)co=brick?steel[3]:oak[3];
     p(xx,yy,co)
    }
   }
@@ -53835,8 +53945,10 @@ function exterior(src,key,w,h,t,n){
     r(X0,Y0-ht,1,ht+1,K);p(X0,Y0-ht-1,trim);
     if(A(a0)<wide-1){
      r(X0,Y0-ht+1,1,ht-1,door?oak[2+(a0%2===0?0:1)]:lit);
-     if(door){for(let yy of [2,ht-4])p(X0,Y0-yy,steel[0]);if(!a0)r(X0,Y0-ht+1,1,ht,K);p(X0,Y0-ht+2,lit)}
-     else {if(!a0)r(X0,Y0-ht+1,1,ht,K);else p(X0,Y0-ht+2,glint);p(X0,Y0-R(ht*.5),K)}
+     if(door){for(let v=2;v<ht-1;v++){if(a0&&v%5!==0&&((v>>2)+a0)%3===0)p(X0,Y0-v,oak[2])}for(let yy of [2,ht-4])p(X0,Y0-yy,steel[0]);if(A(a0)===wide-2&&ht>6){p(X0,Y0-2,B);p(X0,Y0-ht+4,C)}if(!a0)r(X0,Y0-ht+1,1,ht,K);p(X0,Y0-ht+2,lit)}
+     else {if(!a0)r(X0,Y0-ht+1,1,ht,K);else {for(let v=1;v<ht;v++){const sun=v>ht*.6;
+      p(X0,Y0-v,n?(sun?X:v===1?B:C):(v===1?steel[2]:v===ht-1?steel[3]:sun?glint:lit))}
+      p(X0,Y0-ht+2,n?F:W)};p(X0,Y0-R(ht*.5),K)}
     }p(X0,Y0+1,door?H:face[1])
    }
    if(door){const xd=j+d*u,yd=l-R(u/2);p(xd+1,yd-4,C);p(xd-1,yd-4,C);gem(xd,yd-dh-1,1,trim)}
@@ -53852,6 +53964,8 @@ function exterior(src,key,w,h,t,n){
  function platform(q,m=4){
   for(let u=-q;u<=q;u++){
    let e=R((q-A(u))*.5);r(x+u,b+e,1,m+1,steel[u<0?3:1]);r(x+u,b-e,1,2*e+1,steel[2+((u>>2)&1)]);
+   for(let v=-e+1;v<e;v++){let a=(v*2+u+192)%10,h=(u-v*2+192)%10;
+    if(a<2||h<2)p(x+u,b+v,steel[1]);else if(a<4)p(x+u,b+v,steel[3])}
    p(x+u,b+e,steel[4]);p(x+u,b+e+m,K);if(u%6===0)p(x+u,b+e+1,trim)
   }
  }
@@ -53933,7 +54047,7 @@ function exterior(src,key,w,h,t,n){
   const j=x+i*(w-1);let f=pillar(j,b+2,15+(t===4?9:0),2,true);
   gem(j,f+6,1,t===4?Q:blue)
  }
- g.edge();g.end();cv.ax=x;cv.ay=y;cv.fx=fx;cv.top=Math.max(0,Math.floor(g.d.findIndex(v=>!!v)/g.w));return cv
+ cutFront(g,key);g.edge();g.end();cv.ax=x;cv.ay=y;cv.fx=fx;cv.top=Math.max(0,Math.floor(g.d.findIndex(v=>!!v)/g.w));return cv
 }
 if(G.PXBLD){
  const old=PXBLD.sprite;
@@ -54049,7 +54163,7 @@ function furnish(sp,type,a){
  }else if(/^(armorD|armorRep|statue|shieldStand|reliq|lectern|sarcoS|artifact|brazG|urn|font)$/.test(type)){
   gem(m,h*.4,3,a[2],B);gem(m,h*.4,1,a[4])
  }
- g.end()
+ inlay(g,type);g.end()
 }
 T.room=guarded('room',function(d,k){
  if(!themes[k])return;
@@ -54065,13 +54179,16 @@ T.farm=guarded('farm',function(b,plots,n,pw,ph){
  const g=ink(b,true),{w,h,p,r,d,gem,line,oval}=g,a=themes.mine;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   let j=y*w+x,c=d[j],v=noise(x,y),gr=(c>>8&255)>(c&255);
-  d[j]=gr?light(c,-9,-8,9):light(c,1,-2,7);
+  const furrow=y>=226&&y<=376&&((y-226)%40)<30&&((x+66)%78)<60;
+  const wet=y>79&&y<187&&x>18&&x<222;
+  const pat=furrow?(y%5===1?11:y%5===4?-9:0):wet?(noise(x>>2,y>>1,3)%9-4):gr?(noise(x>>2,y>>2,17)%13-6):0;
+  c=light(c,pat,pat,pat);d[j]=gr?light(c,-9,-8,9):light(c,1,-2,7);
   if(gr&&y>66&&v%79===1){line(x,y,x-2,y-2,a[1]);p(x,y-1,a[4]);if(v%7===1)p(x,y-2,C)}
  }
  function tiles(x,y,t,height){
   for(let j=0;j<height;j++){let k=t-height+j;for(let i=-k;i<k;i++){
    let u=(i+84+(j>>2)*3)%7,v=j%4;
-   p(x+i,y+j,steel[!v||!u?0:v===1?3:u===1?2:1])
+   p(x+i,y+j,steel[!v||!u?0:v===1?(u===2?4:3):u===1?2:v===3?1:2])
   }p(x-k,y+j,L);p(x+k,y+j,D)}
   r(x-t,y+height,t*2,2,K);r(x-t,y+height,t*2,1,B)
  }
@@ -54194,6 +54311,21 @@ T.sheet=guarded('sheet',function(im,rows){
    }else if(w===12&&h===22&&nf===4&&y===10)color=B;
    else if(rr>gg+12&&rr>48&&h>=20&&y<h*.62){color=light(c,16,4,-4)}
    d[j]=((color&0xffffff)|(c&0xff000000))>>>0
+   // Rows and animation clocks are kept intact. Draw needles in branching tiers
+   // and small bark splits using local, frame-stable coordinates.
+   if(nf===1&&gg>rr+3&&gg>=bb-12&&bri>81){
+    const branch=(y+Math.floor(Math.abs(x-mid)*.55)+h)%5;
+    const twig=(x+Math.floor(y/4)*3+1)%6;
+    const jolt=(branch===1&&twig<4?15:branch===3&&twig>=2?-12:twig===2?5:-3);
+    d[j]=light(d[j],jolt,jolt*1.2,jolt*.8)
+   }else if(rr>gg+12&&bri>110&&rr<175){
+    const cut=h>w*1.3?(x+Math.floor(y/6))%4:(y+x%2)%5;
+    const z=cut===0?13:cut===1?-10:0;d[j]=light(d[j],z+3,z,z-1)
+   }else if(nf>1&&bri>185){
+    const z=top?15:left?9:(bri>395?7:-3);d[j]=light(d[j],z,z,Math.floor(z*.85))
+   }else if(nf===1&&bri>72&&bb>=rr&&gg<=rr+12){
+    const z=(x+((y>>2)*3))%7===0?-9:y%4===1?8:0;d[j]=light(d[j],z,z,z+3)
+   }
   }
  }
  return buf.end()
@@ -54212,7 +54344,7 @@ function gate(sp){
   let t=i*PI/24,u=x+cos(t)*13,v=y+sin(t)*16;
   if(i%6===0)gem(u,v,2,a[2],C);else p(u,v,i%2?a[4]:B)
  }
- gem(x,y-20,5,K,B);gem(x,y-20,3,a[3],a[4]);g.end();
+ gem(x,y-20,5,K,B);gem(x,y-20,3,a[3],a[4]);inlay(g,"gate");g.end();
  for(const k of ['ax','ay','fx','top'])c[k]=sp[k];return c
 }
 T.dais=guarded('dais',function(c,z,pos){
@@ -54238,7 +54370,7 @@ T.dais=guarded('dais',function(c,z,pos){
   if(z===2)for(let s of [-1,1])line(x+s*3,y-h,x+s*5,y-h-6,C)
  }
  for(let j=0;j<3;j++){r(44,79+j*2,9,2,a[1]);r(44,79+j*2,9,1,a[3]);for(let x of [43,53])p(x,79+j*2,C)}
- g.end()
+ inlay(g,"dais");g.end()
 });
 T.fountain=guarded('fountain',function(c){
  const g=ink(c),{p,r,gem}=g;
@@ -54251,7 +54383,7 @@ T.fountain=guarded('fountain',function(c){
   if(i%12===0)gem(36+u*27,65+v*12,2,B,blue);
   if(i%9===0)r(35+u*21,62+v*8,2,1,blue)
  }
- g.end()
+ inlay(g,"fountain");g.end()
 });
 const _lobbyResets=[];
 T.resetLobbySprites=function(){for(const fn of _lobbyResets)try{fn()}catch(e){}};
@@ -54264,7 +54396,7 @@ if(typeof braz==='function'){
    const cv=canvas(15,22),g=ink(cv),{p,r,gem,line}=g,m=z?10:12;
    r(4,19,7,3,K);r(5,19,5,1,H);r(6,m,3,9,K);r(6,m,1,9,B);
    for(let s of [-1,1]){line(7,14,7+s*4,m-2,K,2);line(7,14,7+s*4,m-2,z>=2?C:H);if(z>1)gem(7+s*4,m-3,1,z===4?Q:C)}
-   gem(7,16,2,Y,z>1?C:H);p(7,16,z>2?Q:blue);flames[z]=g.end()
+   gem(7,16,2,Y,z>1?C:H);p(7,16,z>2?Q:blue);inlay(g,"braz");flames[z]=g.end()
   }
   gx.drawImage(flames[z],R(x)-7,R(y)-21);return ans
  }
@@ -54290,7 +54422,7 @@ if(G.PXSH&&PXSH.stall){
    for(let u of [11,23]){oval(u,26,3,3,K);oval(u,26,2,2,oak[3]);p(u,26,C)}
    gem(17,5,3,K,B);gem(17,5,1,a[4]);gem(17,21,3,a[1],B);p(17,21,a[4]);
    if(dark){gem(19,14,1,a[4]);r(22,14,2,2,blue)}else{r(12,14,4,2,B);r(13,13,2,2,X);p(14,13,F)}
-   tents[id]=g.end()
+   inlay(g,"tent");tents[id]=g.end()
   }
   c.drawImage(tents[id],R(x),R(y)-28);return ans
  }
@@ -54298,7 +54430,7 @@ if(G.PXSH&&PXSH.stall){
 if(G.drawGuildFlag){
  const flag=G.drawGuildFlag;
  let cv=null;
- function mkPole(){const c=canvas(11,32),g=ink(c),{p,r,gem}=g;r(2,29,7,2,steel[1]);r(3,28,5,1,L);r(5,7,1,20,B);for(let y of [10,21,26])r(4,y,3,1,C);gem(5,5,3,Y,C);gem(5,5,1,W);g.end();return c}
+ function mkPole(){const c=canvas(11,32),g=ink(c),{p,r,gem}=g;r(2,29,7,2,steel[1]);r(3,28,5,1,L);r(5,7,1,20,B);for(let y of [10,21,26])r(4,y,3,1,C);gem(5,5,3,Y,C);gem(5,5,1,W);inlay(g,"pole");g.end();return c}
  _lobbyResets.push(()=>{if(cv&&cv.width)try{cv.width=0;cv.height=0}catch(e){}cv=null});
  G.drawGuildFlag=function(t){
   const ans=flag.apply(this,arguments);
