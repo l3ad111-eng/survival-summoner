@@ -291,7 +291,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.44"><script src="gear_affix60.js?v=29237"></script><script src="raid-core37.js?v=29237"></script><script src="version-safe.js?v=29244"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.45"><script src="gear_affix60.js?v=29237"></script><script src="raid-core37.js?v=29237"></script><script src="version-safe.js?v=29245"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -2247,7 +2247,7 @@ window.B95=(()=>{
    const team=context?.ids.has(h)?context.bonus:null;
    const atk=v=>{pct.pa+=v;pct.ma+=v},def=v=>{pct.pd+=v;pct.md+=v};
    const fx=read(()=>G.HTAL?.sumFx(h),{}),tf=team?context.tf:{};
-   const lv=level(h),r=clamp(h.r|0,0,9),aw=Array.isArray(h.awk)?h.awk.length:(h.aw|0);
+   const lv=level(h),r=clamp(h.r|0,0,9),aw=awakenPowerCount(h);
    let all=lv+8*clamp(aw,0,3)+6*Math.max(0,h.elx|0)+num(h.perm95)+read(()=>(G.STARM(h)-1)*100);
    all+=100*(num(fx.all)+Math.min(2.5,(clamp(h.lv|0,1,100)-1)*.015*num(fx.grow)));
    if(fx.underdog&&r<4)all+=(4-r)*8*Math.max(.25,Math.min(1,(h.lv||1)/100*.65+((h.star||1)-1)*.0875));
@@ -2745,8 +2745,15 @@ function craft(k){if(!S.b.smith)return;const lv=S.b.smith,c={ore:20+10*lv,mat:2+
 const it=addItem(genItem(k,Math.floor(lv/2)+Math.floor(sm/2)+Math.round(window.HTAL?HTAL.smithFx().smith*2:0),k==='w'?($('cw')?$('cw').value:null)||null:null));lastCraft=it.id;S.gs.craft++;log(`⚒️ ตีได้ ${SSUTF8.itemName(it)} [${SG[it.g]}]`);if(it.g>=5)toast(`⚒️ ตีได้ของดี! ${SSUTF8.itemName(it)} [${SG[it.g]}]`);save();refresh()}
 function sacCalc(){const t=S.h.find(h=>h.id===sel.t);if(!t||t.r>=R.length-1)return null;const f=S.h.filter(h=>sel.f.includes(h.id)&&h!==t),v=f.reduce((s,h)=>s+2**h.r*(1+((h.lv||1)-1)/99),0),nx=t.r+1,mul=nx>=6?.25+.75*Math.min(1,t.o/6):1;return{t,f,nx,ready:(t.lv||1)>=LVMAX&&(t.star||1)>=5,p:Math.min(.95,Math.max(.03,(.85-.09*t.r)*mul+Math.min(.4,v/(3*2**(t.r+1)))+.03*(S.b.altar||0)+mtb('sac')/100)),d:t.r>=3?.25+.08*(t.r-3):0}}
 function tg(id){sel.f=sel.f.includes(id)?sel.f.filter(x=>x!==id):[...sel.f,id];refresh()}
-function doSac(){const c=sacCalc();if(!c||!c.f.length||!c.ready)return;if((window.w3Busy&&w3Busy(c.t))||c.f.some(h=>window.w3Busy&&w3Busy(h)))return toast('🌀 มีฮีโร่กำลังทำงานในมิติวาร์ป ใช้สังเวยไม่ได้');if(!sacArm){sacArm=1;refresh();return}sacArm=0;const t=c.t;c.f.forEach(freeGear);S.gs.sac+=c.f.length;S.h=S.h.filter(h=>!c.f.includes(h));sel.f=[];let m;
-if(Math.random()<c.p){t.r=c.nx;t.lv=1;t.xp=0;t.lvCap20=20;t.star=1;t.spb=0;try{PMFIX()}catch(e){}L(t,10);t.st.rb++;m=`✨ พิธีเกิดใหม่สำเร็จ! ${t.n} กลายเป็น [${R[t.r]}] Lv.1 ใช้ค่ากำเนิดของเกรดใหม่ พลังรวมอาจลดลงชั่วคราว (ดาวรีเซ็ตเป็น 1★)`}else{kill(t,'rebirth');sel.t=0;m=`💀 พิธีเกิดใหม่ล้มเหลว… ${t.n} สูญเสียสติจนคลั่งและตายถาวร`}chkTitles();log(m);toast(m);save();refresh()}
+function doSac(){const c=sacCalc();if(!c||!c.f.length||!c.ready)return;if((window.w3Busy&&w3Busy(c.t))||c.f.some(h=>window.w3Busy&&w3Busy(h)))return toast('🌀 มีฮีโร่กำลังทำงานในมิติวาร์ป ใช้สังเวยไม่ได้');if(!sacArm){sacArm=1;refresh();return}
+ if(!heroLvSession()||(window.__SB_AUTH_VALID&&!window.__SB_AUTH_VALID()))return toast('ยังยืนยันเซสชันไม่ได้ กรุณาเข้าเกมใหม่');
+ const t=c.t,passed=Math.random()<c.p;let ap=null;
+ if(passed)try{ap=awakenPrepare(t,c.nx)}catch(e){console.warn('awakening prepare',e);return toast('ยังเตรียมสกิลตื่นรู้ไม่สำเร็จ ไม่ได้ใช้เครื่องสังเวย กรุณาลองใหม่')}
+ sacArm=0;c.f.forEach(h=>relGrief(h,'sac'));c.f.forEach(freeGear);S.gs.sac+=c.f.length;S.h=S.h.filter(h=>!c.f.includes(h));sel.f=[];let m,reward='';
+ if(passed){t.r=c.nx;t.lv=1;t.xp=0;t.lvCap20=20;t.star=1;t.spb=0;L(t,10);t.st.rb++;reward=awakenApply(t,ap);try{PMFIX()}catch(e){}m=`✨ พิธีเกิดใหม่สำเร็จ! ${t.n} กลายเป็น [${R[t.r]}] Lv.1 ใช้ค่ากำเนิดของเกรดใหม่ พลังรวมอาจลดลงชั่วคราว (ดาวรีเซ็ตเป็น 1★)`}
+ else{kill(t,'rebirth');sel.t=0;m=`💀 พิธีเกิดใหม่ล้มเหลว… ${t.n} สูญเสียสติจนคลั่งและตายถาวร`}
+ chkTitles();log(m);if(reward)log(reward);save(true);toast(m);if(reward){const state=S;setTimeout(()=>{if(S===state&&S.h.includes(t)){toast(reward);sfx('lv')}},1200)}refresh()
+}
 const team=()=>pickTeam(S.tteam),en=f=>Math.round(enT(f)/(1+.25*twTier(f)));
 function tMods(tm){let buff=1,heal=1;for(const h of tm){if(h.cs==='support')buff+=.05;for(const s of h.sks)if(s.eq){if(s.t==='buff')buff+=.03*(s.g+1);if(s.t==='heal')heal*=1-.06*(s.g+1)}}return{buff,heal:Math.max(.15,heal)}}
 const tPow=tm=>window.TBS&&TBS.on&&TBS.pow?TBS.pow(tm):tm.reduce((s,h)=>s+tpw(h),0)*(W().tw||1)*tMods(tm).buff;
@@ -2854,7 +2861,7 @@ function vSacR(){
  const c=sacCalc(),f=c?c.f:[],p=c?c.p*100:0;
  let top=A.header('sac','RITE I · วิหารแห่งการเกิดใหม่','ยกระดับเกรดของฮีโร่ด้วยการสังเวยวิญญาณ');
  top+=A.section([A.step('01','เลือกผู้ประกอบพิธี','ต้อง Lv.'+LVMAX+' และ 5★ · เกรดไม่ถึงสูงสุด'),A.select(T,sel.t,'sel.t=+this.value;sel.f=sel.f.filter(x=>x!==sel.t);sacArm=0;refresh()','ฮีโร่ที่จะเกิดใหม่',()=>'', 'ยังไม่มีฮีโร่ที่พร้อม'),c?A.target(c.t):'<div class="alt-empty">เลือกฮีโร่ที่ผ่านเงื่อนไขเพื่อดูผลพิธี</div>']);
- if(c)top+=A.section([A.step('02','ผลการเกิดใหม่','หากพิธีสำเร็จ'),A.transition(A.badge(c.t)+'<b>Lv.'+(c.t.lv||1)+' · '+(c.t.star||1)+'★</b>','<span class="alt-grade" style="--grade:'+A.esc(RC[c.nx])+'">'+A.esc(R[c.nx])+'</span><b>Lv.1 · 1★</b>','ก่อนพิธี','หลังสำเร็จ'),xpBar(c.t),A.progress(p),A.notice('ล้มเหลว: ฮีโร่เป้าหมายคลั่งและตายถาวร • สำเร็จแล้วเลเวลและดาวรีเซ็ต พลังอาจลดลงจนกว่าจะฝึกใหม่'),'<div class="alt-metrics">'+A.metric(f.length,'เครื่องสังเวย','danger')+A.metric((S.b.altar||0),'ระดับแท่นบูชา')+'</div>']);
+ if(c)top+=A.section([A.step('02','ผลการเกิดใหม่','หากพิธีสำเร็จ'),A.transition(A.badge(c.t)+'<b>Lv.'+(c.t.lv||1)+' · '+(c.t.star||1)+'★</b>','<span class="alt-grade" style="--grade:'+A.esc(RC[c.nx])+'">'+A.esc(R[c.nx])+'</span><b>Lv.1 · 1★</b>','ก่อนพิธี','หลังสำเร็จ'),xpBar(c.t),A.progress(p),awakenPreview(c.t,c.nx),A.notice('ล้มเหลว: ฮีโร่เป้าหมายคลั่งและตายถาวร • สำเร็จแล้วเลเวลและดาวรีเซ็ต พลังอาจลดลงจนกว่าจะฝึกใหม่'),'<div class="alt-metrics">'+A.metric(f.length,'เครื่องสังเวย','danger')+A.metric((S.b.altar||0),'ระดับแท่นบูชา')+'</div>']);
  top+=A.section([A.step(c?'03':'02','เครื่องสังเวย','เลือกฮีโร่ที่ยอมสละ • เลือกได้หลายตน'),A.notice('เครื่องสังเวยหายถาวรทุกผลลัพธ์ อุปกรณ์กลับเข้าคลัง'),A.list(H.filter(h=>h.id!==sel.t).map(h=>A.row(h,sel.f.includes(h.id),!!h.lk,'sacArm=0;tg('+Number(h.id)+')','', '<small>'+A.weapon(h)+' · '+A.esc(SN[h.sk])+' '+A.esc(GR[h.sg])+'</small>')).join('')),A.cta(sacArm&&c&&c.ready?'ยืนยันพิธี • หากล้มเหลวจะตายถาวร':'ประกอบพิธีเกิดใหม่ ☠️','doSac()',!(c&&f.length&&c.ready),!!sacArm)]);
  return A.wrap('sac',top)
 }
@@ -3202,7 +3209,7 @@ function cpy(txt,msg,el){const ok=()=>toast(msg),bad=()=>{if(el){el.focus();if(e
 function showTitle(){if(scr==='game')save();try{if(window.W3&&W3.reset)W3.reset()}catch(e){}scr='title';setTimeout(setPres,0);B=null;btUI();tutI=-1;tutShow();closeSheet();$('first').hidden=true;$('title').hidden=false;$('md').hidden=true;$('dm').hidden=true;mdKey='';const a=$('tart');if(!a.dataset.ok){a.style.backgroundImage=`url(${TITLE_SRC})`;a.dataset.ok='1'}const has=hasSave();
 $('tmenu').innerHTML=`<p class="tnet" id="tnet">${netTx(1)}</p>${has?`<button class="tbtn p" onclick="contGame()"><span>▶</span><span>เล่นต่อ</span><span class="ch">›</span></button>`:''}${has?'':`<button class="tbtn p" onclick="fst.ok=0;NET.slot=0;NET.pendSave=null;startNew()"><span>⚔️</span><span>เริ่มเกมใหม่</span><span class="ch">›</span></button>`}<button class="tbtn" onclick="openLoad()"><span>📂</span><span>โหลดเกม</span><span class="ch">›</span></button><div class="tor"><span></span>✦<span></span></div><button class="tbtn" onclick="openChat()"><span>💬</span><span>แชทโลก</span><span class="ch">›</span></button><button class="tbtn l" onclick="openFb()"><span>📝</span><span>ส่งข้อเสนอแนะตัวเกม</span><span class="ch">›</span></button>${window.pwaTBtn?pwaTBtn():''}<button class="tbtn" onclick="openSup()"><span>💜</span><span>สนับสนุนผู้พัฒนา</span><span class="ch">›</span></button><p class="tfoot">เกมบันทึกอัตโนมัติในเบราว์เซอร์นี้ · ส่งออกไฟล์เซฟได้จากเมนู ☰ ในเกม</p>`}
 function contGame(){const o=rdLS(KEY);if(!o||!o.h)return toast('ไม่พบเกมที่บันทึกไว้');loadObj(o)}
-function loadObj(o){if(o&&o.over){closeSheet();scr='over';S=o;setPres();showGO(o);return}S=o;OFFSUM=null;try{migrate()}catch(e){console.warn('migrate',e)}try{applyOffline()}catch(e){console.warn('offline',e);OFFSUM=null}enterGame();if(OFFSUM)setTimeout(showOff,700)}
+function loadObj(o){if(o&&o.over){closeSheet();scr='over';S=o;setPres();showGO(o);return}S=o;OFFSUM=null;try{migrate()}catch(e){console.warn('migrate',e)}try{const n=repairAwakenedSkills(S);if(n)log('ปรับข้อมูลสกิลตื่นรู้ให้ตรงกับเกรดเดิม '+n+' รายการ')}catch(e){console.warn('awakening repair',e)}try{applyOffline()}catch(e){console.warn('offline',e);OFFSUM=null}enterGame();if(OFFSUM)setTimeout(showOff,700)}
 function enterGame(){try{if(window.W3&&W3.reset)W3.reset()}catch(e){}B=null;EVQ=[];WP.on=0;WP.ph='enter';WP.res='';WP.hist=[];$('warp').hidden=true;$('dth').hidden=true;DQ=[];ARN.opp=[];btMin=false;smOn=false;$('sm').hidden=true;tutI=-1;$('tut').hidden=true;$('tutc').hidden=true;scr='game';closeSheet();$('title').hidden=true;$('first').hidden=true;ev=null;evRes=null;evHid=false;mdKey='';tab='city';view='iso';fid=0;dId=0;sel={t:0,f:[]};rsel={g:0,f:[]};gres=[];auto=false;evT=25;for(const k in Wk)delete Wk[k];chkTitles();save();refresh();window.scrollTo(0,0);setPres();regAcct()}
 function sInfo(o){if(!o||!o.h)return'<span class="lg">— ว่าง —</span>';if(o.over)return`<span class="lg">${o.name?`<b style="color:var(--tx)">${esc(o.name)}</b> · `:''}<b style="color:var(--bad)">☠️ จบเกมแล้ว</b> · หอคอยชั้น ${TWM.on?(o.dgf|0):(o.tower||0)}</span>`;const d=Math.floor((o.time||0)/1440);return`<span class="lg">${o.name?`<b style="color:var(--tx)">${esc(o.name)}</b> · `:''}ฮีโร่ ${o.h.length} · หอคอยชั้น ${TWM.on?(o.dgf|0):(o.tower||0)} · ${dshort(o.time||0)}<br>บันทึกเมื่อ ${new Date(o.t||0).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}</span>`}
 function openLoad(){const rows=[['อัตโนมัติ (ล่าสุด)',KEY],...SLOTS.map((k,i)=>[`ช่องบันทึก ${i+1}`,k]),['สำรองก่อนเริ่มเกมใหม่','pmu_backup']].filter(r=>r[1]!=='pmu_backup'||(rdLS('pmu_backup')||{}).h);
@@ -4771,12 +4778,85 @@ const enhBtn=it=>{if(window.enhBtn2)return enhBtn2(it);if(it.k==='b')return'';co
 function enhance(id){if(window.enhOpen)return enhOpen(id);const it=itemOf(id);if(!it||it.k==='b')return;const u=it.up||0,c=enhCost(it),ck=enCrysKey(u);if(u>=10)return;if(!afford(c))return toast('ผลึกเวทหรือทองไม่พอ');add(ck,-c[ck]);add('gold',-c.gold);it.bv=it.bv!=null?it.bv:it.v;dc('enh');
 if(Math.random()<ENH[u]){it.up=u+1;it.ek=BAL2.ek;it.v=it.k==='c'&&it.bv<1?Math.round(it.bv*(1+BAL2.ek*it.up)*100)/100:Math.round(it.bv*(1+BAL2.ek*it.up));it.n=it.n.replace(/ \+\d+$/,'')+' +'+it.up;sfx('coin');toast(`✨ ตีบวกสำเร็จ! ${SSUTF8.itemName(it)}`);if(it.up>=7)log(`✨ ตีบวก ${SSUTF8.itemName(it)} สำเร็จ`)}
 else if(u>=6&&Math.random()<.3){const by=S.h.find(h=>h.id===it.by);if(by)for(const s in by.eqp)if(by.eqp[s]===it.id)by.eqp[s]=null;if(window.R22BACK)R22BACK(it);S.inv=S.inv.filter(x=>x!==it);sfx('warn');toast(`💥 ${SSUTF8.itemName(it)} แตกสลาย!`);log(`💥 ตีบวกล้มเหลว ${SSUTF8.itemName(it)} แตกสลาย`)}else{sfx('warn');toast('ตีบวกล้มเหลว อุปกรณ์ยังอยู่')}save();refresh();if(dId)dmUI()}
-// ================= ตื่นรู้ =================
-const AWN={4:['ตื่นรู้ขั้นที่ 1','#ffd36a'],6:['ตื่นรู้ขั้นที่ 2','#ff6ad5'],7:['ตื่นรู้ขั้นสุดท้าย','#7af0ff']};
-function awaken(h){if(!AWN[h.r])return'';h.awk=h.awk||[];if(h.awk.includes(h.r))return'';h.awk.push(h.r);h.aw=h.awk.length;const s=genSkill(Math.min(8,h.r+2),h.wp,h.cs);s.g=Math.max(s.g,Math.min(8,h.r+1));s.n='【ตื่นรู้】'+s.n;s.aw=1;if(s.d)s.d=Math.round(s.d*1.25);h.sks.push(s);if(h.sks.filter(x=>x.eq).length<5)s.eq=true;else{const lo=h.sks.filter(x=>x.eq&&!x.aw).sort((a,b)=>a.g-b.g)[0];if(lo){lo.eq=false;s.eq=true}}
-const m=`🌟 ${h.n} ${AWN[h.r][0]}! ได้สกิลเฉพาะตัว [${SG[s.g]}] ${s.n} และออร่าใหม่ (พลังพื้นฐาน +8%)`;log(m);setTimeout(()=>{toast(m);sfx('lv')},1200);return m}
+// ================= ตื่นรู้ · v2.92.45 =================
+// Integer weights: 10,000,000 units = 100%; no ordinary/gacha roll or grade relabeling.
+const AWAKEN_RATES=Object.freeze({
+ 1:Object.freeze([[0,7000000],[1,2500000],[2,450000],[3,45000],[4,4900],[5,100]]),
+ 2:Object.freeze([[1,7000000],[2,2500000],[3,450000],[4,45000],[5,4900],[6,100]]),
+ 3:Object.freeze([[3,7000000],[4,2500000],[5,450000],[6,45000],[7,4900],[8,100]]),
+ 4:Object.freeze([[5,9800000],[6,140000],[7,45000],[8,14900],[9,99],[10,1]]),
+ 5:Object.freeze([[6,9800000],[7,180000],[8,19900],[9,99],[10,1]]),
+ 6:Object.freeze([[7,9980000],[8,19900],[9,99],[10,1]]),
+ 7:Object.freeze([[8,9999000],[9,999],[10,1]]),
+ 8:Object.freeze([[9,9999000],[10,1000]]),
+ 9:Object.freeze([[10,10000000]])
+});
+for(const a of Object.values(AWAKEN_RATES))for(const row of a)Object.freeze(row);
+const AWN={1:['ตื่นรู้ Uncommon','#9aa0a6'],2:['ตื่นรู้ R','#3d8bff'],3:['ตื่นรู้ SR','#a45cff'],4:['ตื่นรู้ขั้นที่ 1','#ffd36a'],5:['ตื่นรู้ SSR+','#ff5d8f'],6:['ตื่นรู้ขั้นที่ 2','#ff6ad5'],7:['ตื่นรู้ขั้นสุดท้าย','#7af0ff'],8:['ตื่นรู้ LR','#ffc93a'],9:['ตื่นรู้ LR+','#ff4fd8']};
+const AW_POWER=[4,6,7];
+function awakenPowerCount(h){const n=Array.isArray(h?.awk)?h.awk.filter(x=>[4,6,7].includes(Number(x))).length+Math.max(0,h.awLegacy|0):h?.aw|0;return Math.max(0,Math.min(3,n))}
+function awakenHas(h,r){return Array.isArray(h?.awk)&&h.awk.some(x=>Number(x)===r)}
+function awakenGrade(r,u=Math.random()){const rows=AWAKEN_RATES[r];if(!rows||!Number.isFinite(u)||u<0||u>=1)return -1;let n=Math.floor(u*10000000);for(const [g,w] of rows){if(n<w)return g;n-=w}return -1}
+function awakenPool(h,K){
+ if(h.wp!=='gun')return K.POOL[h.wp]?h.wp:null;
+ let sub=null;try{const w=gear(h,'w');if(w&&w.wt==='gun')sub=window.WPN2?WPN2.fOf(w):((w.wv|0)%4)}catch(e){}
+ if(!Number.isInteger(sub)||sub<0||sub>3)sub=Math.floor(Math.random()*4);
+ return K.POOL['gun'+sub]?'gun'+sub:null
+}
+function awakenKey(h,g,K){
+ const pk=awakenPool(h,K);if(!pk)return null;
+ const classes=['c0','c1'].filter(slot=>K.SKC[pk+'.'+g+'.'+slot]?.role==='cls');
+ let slot;if(classes.length&&Math.random()<(h.cs==='support'||h.cs==='guard'?.4:.25))slot=classes[Math.floor(Math.random()*classes.length)];
+ else {const q=Math.random(),pT=h.cs==='support'?.4:h.cs==='guard'?.25:.13,pS=h.cs==='support'?.2:.14;slot=q<pT?'tb':q<pT+pS?'sb':Math.random()<.5?'a0':'a1'}
+ const k=pk+'.'+g+'.'+slot,C=K.SKC[k];return C&&C.g===g&&C.wt===h.wp&&C.pk===pk?k:null
+}
+function awakenPrepare(h,r){
+ if(!AWAKEN_RATES[r]||awakenHas(h,r))return null;
+ const K=window.SK170;if(!K?.SKC||typeof K.mkInst!=='function'||!Array.isArray(S.inv)||h.sks!=null&&!Array.isArray(h.sks))throw Error('awakening catalog or inventory unavailable');
+ const g=awakenGrade(r),k=awakenKey(h,g,K);if(!k)throw Error('awakening skill not available');
+ const s=K.mkInst(k),C=K.SKC[k];
+ if(s.ck!==k||s.g!==g||s.wt!==C.wt||s.t!==C.t||s.cd!==C.cd)throw Error('awakening skill mismatch');
+ s.n='【ตื่นรู้】'+C.n;s.aw=1;if(s.d)s.d=Math.round(s.d*1.25);s.eq=false;
+ return {r,s}
+}
+function awakenApply(h,p){
+ if(!p||p.r!==h.r||awakenHas(h,p.r))return '';
+ const power=awakenPowerCount(h),s=p.s;if(!Array.isArray(h.awk)){if(power>0)h.awLegacy=power;h.awk=[]}h.awk.push(p.r);
+ h.aw=awakenPowerCount(h);h.sks=Array.isArray(h.sks)?h.sks:[];
+ const duplicate=h.sks.some(x=>x&&x.ck===s.ck),full=h.sks.length>=6;
+ if(duplicate||full){S.inv.push({id:S.iid++,k:'b',sk:s})}
+ else {h.sks.push(s);if(h.sks.filter(x=>x.eq).length<5)s.eq=true;else{const lo=h.sks.filter(x=>x!==s&&x.eq&&!x.aw).sort((a,b)=>a.g-b.g)[0];if(lo){lo.eq=false;s.eq=true}}}
+ const en=window.I18N?.get?.()==='en',gainPower=h.aw>power;
+ return en?('Awakening '+R[p.r]+': '+h.n+' received ['+SG[s.g]+'] '+s.n+(duplicate||full?' • skill book in inventory':'')+(gainPower?' • base power +8%':'')):
+ ('🌟 '+h.n+' '+AWN[p.r][0]+'! ได้สกิล ['+SG[s.g]+'] '+s.n+(duplicate?' · สกิลซ้ำ เก็บคัมภีร์เข้าคลัง':full?' · สกิลเต็ม เก็บคัมภีร์เข้าคลัง':'')+(gainPower?' · พลังพื้นฐาน +8%':''))
+}
+// Correct only old awakening records whose saved visible grade exceeds their canonical skill grade.
+// Preserve skill id, level, equipped status, ownership and count; no historical rerolls or new grants.
+function repairAwakenedSkills(state){
+ const K=window.SK170;if(!state||!K?.SKC||typeof K.mkInst!=='function')return 0;
+ const seen=new Set();let repaired=0;
+ const fix=s=>{
+  if(!s||seen.has(s))return;seen.add(s);
+  const C=K.SKC[s.ck],g=s.g;
+  if(!s.aw||s.id==null||!C||!Number.isInteger(g)||g<=C.g||g>10)return;
+  const ck=C.pk+'.'+g+'.'+C.slot,D=K.SKC[ck];if(!D||D.g!==g||D.wt!==C.wt||D.sub!==C.sub)return;
+  const x=K.mkInst(ck,{...s,_pre:'【ตื่นรู้】'});x.aw=s.aw;if(x.d)x.d=Math.round(x.d*1.25);
+  // Remove old render definition before assigning a canonical instance.
+  delete s.fx2;delete s._pre;Object.assign(s,x);repaired++;
+ };
+ for(const h of [...(state.h||[]),...(state.grave||[]),...(state.box||[]),...(state.fled||[]).map(x=>x?.h)])for(const x of h?.sks||[])fix(x);
+ for(const x of state.inv||[])if(x?.sk)fix(x.sk);
+ return repaired
+}
+function awakenPreview(h,r){
+ const rows=AWAKEN_RATES[r];if(!rows)return '';
+ const en=window.I18N?.get?.()==='en';
+ if(awakenHas(h,r))return '<div class="lg">'+(en?'Awakening already received for this grade.':'ได้รับสกิลตื่นรู้ของเกรดนี้แล้ว')+'</div>';
+ const fmt=n=>(n/100000).toFixed(5).replace(/\.?0+$/,'');
+ return '<div class="card" style="margin:6px 0"><b>'+(en?'Awakening reward on success: one skill':'รางวัลตื่นรู้เมื่อสำเร็จ: 1 สกิล')+'</b><div class="lg" style="margin:5px 0">'+rows.map(([g,w])=>'<span style="color:'+SGC[g]+'">'+SG[g]+' '+fmt(w)+'%</span>').join(' · ')+'</div><small class="lg">'+(en?'Duplicate or full skills: receives a skill book instead.':'สกิลซ้ำหรือมีครบ 6 ท่า จะได้รับเป็นคัมภีร์เข้าคลังแทน')+'</small></div>'
+}
 function awAura(c,s,lv,now,col){c.save();const p=.5+.5*Math.sin(now/400);c.globalAlpha=.35+.2*p;const _ar=(10+lv*2)*s;if(!(window.SS65OPT&&SS65OPT.drawGlow(c,0,-9*s,_ar,col,.67,_ar>1?1/_ar:0))){const g=c.createRadialGradient(0,-9*s,1,0,-9*s,_ar);g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');c.fillStyle=g;c.beginPath();c.ellipse(0,-9*s,(8+lv*2)*s,(13+lv*2)*s,0,0,7);c.fill()}c.globalAlpha=.8;for(let i=0;i<lv*3;i++){const a=now/(700-i*20)+i*2.1,r=(6+lv)*s;c.fillStyle=col;c.fillRect(Math.cos(a)*r,-9*s+Math.sin(a*1.3)*r*1.2,s*.8,s*.8)}if(lv>=3){c.strokeStyle=col;c.lineWidth=s*.5;c.beginPath();c.ellipse(0,-24*s,4*s,1.4*s,0,0,7);c.stroke()}c.restore()}
-const awCol=h=>h.awk&&h.awk.length?AWN[h.awk[h.awk.length-1]][1]:'#fff';
+const awCol=h=>{const r=(Array.isArray(h.awk)?h.awk:[]).map(Number).filter(x=>AW_POWER.includes(x)).pop();return r?AWN[r][1]:'#fff'};
 // ================= ความสัมพันธ์ =================
 const RELN={lover:['💞','คนรัก',.06],friend:['🤝','เพื่อนสนิท',.03],rival:['⚔️','คู่อริ',-.05]},rk=(a,b)=>a<b?a+'-'+b:b+'-'+a;
 function relOf(h){S.rel=S.rel||{};const o=[];for(const k in S.rel){const[a,b]=k.split('-').map(Number);if(a===h.id||b===h.id){const x=S.h.find(z=>z.id===(a===h.id?b:a));if(x)o.push([x,S.rel[k]])}}return o}
@@ -4786,7 +4866,7 @@ function relTeam(tm){let v=0;for(let i=0;i<tm.length;i++)for(let j=i+1;j<tm.leng
 {const _tm=tMods;tMods=function(tm){const r=_tm(tm);r.buff+=relTeam(tm);return r}}
 function relGrief(h,why){const r=relOf(h);for(const[x,t]of r){if(t==='lover'){L(x,why==='sac'?-45:-25);addSts(x,'depressed',2);log(`💔 ${x.n} สูญเสีย${h.n}คนรัก${why==='sac'?' และแค้นมาสเตอร์ที่สังเวยคนที่ตนรัก':''}`)}else if(t==='friend'){L(x,why==='sac'?-18:-10);addSts(x,'depressed',.7);log(`😢 ${x.n} โศกเศร้ากับการจากไปของ${h.n}เพื่อนสนิท`)}else if(t==='rival'){L(x,4);log(`😏 ${x.n} แอบยิ้มเมื่อรู้ว่า${h.n}คู่อริจากไป`)}}
 for(const k in (S.rel||{})){const[a,b]=k.split('-').map(Number);if(a===h.id||b===h.id)delete S.rel[k]}}
-{const _ds=doSac;doSac=function(){const c=sacCalc();const ok=c&&c.f.length&&c.ready&&sacArm;const r0=c&&c.t.r,t=c&&c.t;if(ok)c.f.forEach(h=>relGrief(h,'sac'));_ds();if(ok&&t&&S.h.includes(t)&&t.r>r0){const m=awaken(t);if(m)refresh()}}}
+// Awakening and relationship grief are applied within doSac before its single save.
 const LOVT=['romantic','kind','cheerful','noble','protective','loyal'],RIVT=['proud','jealous','aggr','sadist','vengeful','trickster','liar','paranoid'];
 function bondEv(A){if(A.length<2)return null;const a=rnd(A),O=A.filter(x=>x!==a&&!(S.rel||{})[rk(a.id,x.id)]);if(!O.length)return null;const b=rnd(O),sc=[LOVT.includes(a.tr)+LOVT.includes(b.tr)+(a.tr==='romantic'?2:0)+(b.tr==='romantic'?2:0),RIVT.includes(a.tr)+RIVT.includes(b.tr)],t=Math.random()<.3+.15*sc[1]?'rival':Math.random()<.25+.12*sc[0]?(window.R29OK&&!R29OK(a,b)?'friend':'lover'):'friend';
 if(t==='lover')return{k:'love',ti:'💞 ความรักในล็อบบี้',tx:`${nm(a)} กับ ${nm(b)} ถูกเห็นเดินจับมือกันใต้แสงจันทร์ ทั้งคู่ขออนุญาตมาสเตอร์คบหากันอย่างเปิดเผย`,hs:[a,b],ch:[['อวยพรให้ทั้งคู่',()=>{relSet(a,b,'lover');L(a,15);L(b,15);addSts(a,'inspired',1);addSts(b,'inspired',1);return `${a.n} กับ ${b.n} กลายเป็นคนรักกัน 💞 (อยู่ทีมเดียวกันพลัง +6% · แต่ถ้าคนหนึ่งตายอีกคนจะเสียใจมาก)`}],['ห้ามมีความรักในล็อบบี้',()=>{L(a,-12);L(b,-12);return 'ทั้งคู่ผิดหวังอย่างมาก'}],['ให้เป็นเพื่อนกันก่อน',()=>{relSet(a,b,'friend');return `${a.n} กับ ${b.n} เป็นเพื่อนสนิทกัน`}]]};
@@ -10390,7 +10470,7 @@ setTimeout(()=>{try{if(sa()||localStorage.getItem('pmu_pwa_tip'))return;if(typeo
 ['heroes','#pn','✴️ สกิลติดตัว & รูนสกิล','• สกิลติดตัว 15 แบบ เช่น ฟันสองครั้ง ดูดเลือด ติดพิษ สตั้น สโลว์ หลบหลีก โล่เวท ทำงานเองระหว่างต่อสู้<br>• ได้จาก<b>อาวุธตู้สุ่ม</b> (ติดมากับอาวุธ) และ<b>รูนสกิล</b> (ตกปลา 25% ของหินรูน)<br>• ใส่รูนสกิลที่หน้าฮีโร่ → ✴️ สกิลติดตัว · อาวุธ F–A 1 ช่อง · S–SSS 2 ช่อง · 1 เทิร์นในหอคอย = 1 วินาที'],
 ['city','#cvw','🌀 มิติวาร์ป','• ประตูหินกลางล็อบบี้ เปิดเมื่อผ่านหอคอยชั้น 30<br>• แผนที่ 2 หน้า รวม <b>28 แห่ง</b>: 🌀 มิติชั้นใน (ยากกว่าชั้นหอคอยปัจจุบัน +30 ถึง +115 ชั้น) · 🌌 มิติชั้นนอก (+125 ถึง +290 ชั้น) ดูความเสี่ยง ☠ พลังที่แนะนำ และโอกาสดรอปก่อนไป<br>• ของดรอปหายาก ต้องไปหลายรอบ · วัสดุมิติชั้นนอกใช้ตี <b>✦ อาวุธมิติ</b> (โรงตีเหล็กในล็อบบี้) และทำอาหารเมนูใหม่<br>• ทีมอ่อนกว่าที่แนะนำ = บาดเจ็บหรือตายได้ ระบบให้ยืนยันซ้ำ · คนละ 4 รอบ/วันปลอดภัย เกินนั้นเสี่ยงอ่อนล้า'],
 ['city','#cvw','🛸 ลอบบี้รวม (หอคอยชั้น 50+)','• แตะ<b>คริสตัลม่วงกลางล็อบบี้</b> คริสตัลจะแปลงเป็นยานรบ เลือกฮีโร่ 1 ตนขึ้นยานไปเมืองลอยฟ้าที่ผู้เล่นทุกคนอยู่ร่วมกัน (ต้องเข้าสู่ระบบ Google)<br>• แตะพื้นเพื่อเดิน · ลากเลื่อนจอ · ถ่างนิ้วซูม · ⛶ เต็มจอ · พิมพ์คุยในห้อง · มีสภาพอากาศของเมืองเอง และเหตุการณ์เฉพาะลอบบี้รวม (ไม่ถึงตาย)<br>• แตะฮีโร่คนอื่น: เข้าร้าน · 🤺 ท้าดวล · ☠️ <b>ดวลแบบตายกันไปข้าง</b> (แพ้ = ตายถาวร ผู้ชนะยึดอุปกรณ์ 1 ชิ้น)<br>• 🏪 ไปที่<b>ย่านตลาด</b> (ฝั่งตะวันออก) กด “ตั้งแผงร้านค้า” แผงจะขึ้นตรงที่ยืน ขายด้วยทองหรือเพชร ร้านเปิดต่อแม้ออฟไลน์ (หักค่าธรรมเนียม 5%)<br>• ขายได้ 6 แท็บ: อุปกรณ์ · <b>คัมภีร์สกิล</b> · <b>รูน</b> (หินรูน F–SSS และรูนสกิล) · วัสดุ · ยา · อาหาร · ถอนของคืนได้ทุกเมื่อ<br>• ⚜️ ผู้เล่นที่มีกิลด์จะขึ้นชื่อเป็น <b>[ชื่อกิลด์] ชื่อไอดี</b>','fb'],
-['sac','#pn','สังเวย เกิดใหม่ และสุสาน','• Lv100 สังเวยคนอื่นเพื่อ<b>เลื่อนระดับ</b> (กลับ Lv1 แต่แกร่งกว่า) ล้มเหลว = คลั่งและตาย<br>• 🌟 ถึง SSR · UR · UR+ จะ<b>ตื่นรู้</b> ได้สกิลเฉพาะตัว พลัง +8%<br>• 🔥 หลอมฮีโร่ที่ไม่ใช้เป็น EXP<br>• ⚰️ ชุบชีวิตในสุสาน: บูชายัญ<b>ฮีโร่ระดับเดียวกัน 1 ตน</b> ต่อครั้ง สำเร็จ <b>20%</b> (ล้มเหลว = เครื่องสังเวยตายไปเปล่า ๆ) · ⚱️ คัมภีร์คืนชีพสำเร็จแน่นอน แต่ขายเฉพาะตลาดมืด 💎10,000 และนาน ๆ จะมีวางขายสักครั้ง'],
+['sac','#pn','สังเวย เกิดใหม่ และสุสาน','• Lv100 สังเวยคนอื่นเพื่อ<b>เลื่อนระดับ</b> (กลับ Lv1 แต่แกร่งกว่า) ล้มเหลว = คลั่งและตาย<br>• 🌟 เลื่อนเกรดสำเร็จทุกขั้น Uncommon–LR+ ได้<b>สกิลตื่นรู้</b> 1 ท่า ตามเรทเกรดใหม่ · โบนัสพลัง +8% เฉพาะ SSR, UR, UR+<br>• 🔥 หลอมฮีโร่ที่ไม่ใช้เป็น EXP<br>• ⚰️ ชุบชีวิตในสุสาน: บูชายัญ<b>ฮีโร่ระดับเดียวกัน 1 ตน</b> ต่อครั้ง สำเร็จ <b>20%</b> (ล้มเหลว = เครื่องสังเวยตายไปเปล่า ๆ) · ⚱️ คัมภีร์คืนชีพสำเร็จแน่นอน แต่ขายเฉพาะตลาดมืด 💎10,000 และนาน ๆ จะมีวางขายสักครั้ง'],
 ['arena','#pn','🏟️ อารีน่า และ ⚔️ บุกล็อบบี้','• อารีน่า: ทีม 5 คน สู้ผู้เล่น/NPC ได้ชื่อเสียง เพชร EXP · ซีซันละ 7 วัน · <b>ไม่มีใครตาย</b><br>• บุกล็อบบี้: ส่งได้ 20 ตน <b>1 ครั้งทุก 30 วันในเกม</b> ชนะ = ชิงทรัพยากร + จับเชลย · <b>ตายถาวรทั้งสองฝ่าย</b><br>• ถูกบุก: เลือกใน 3 นาที ⚔️สู้ · 🏳️ยอม (เสีย 25%) · 💰จ่ายส่วย (15% + เพชร 10%) · ไม่เลือก = สู้อัตโนมัติ · แพ้แล้วล้างแค้นได้ 1 ครั้ง','fb'],
 ['city','#cvw','🎣 ตกปลา & 🔮 หินรูน','• มิติวาร์ป → <b>บึงตกปลามิติ</b> ส่งฮีโร่ 1 คน แตะเหวี่ยงเบ็ด รอทุ่นจมแล้วแตะให้ทัน จากนั้นแตะวงให้หลอดเต็ม<br>• ผ่าท้องปลา: ขยะ 70% (ขาย 1 ทอง) · หินรูน 30% ระดับ F–S<br>• 🌌 <b>ปลาลึกลับ</b> (1% · ตำนาน 5%): เนเซเรีย · เมกาลอธ · ออร์คาเรียส ได้หินรูน A–SSS เสมอ · <b>รูน SS–SSS หาได้จากปลาลึกลับเท่านั้น</b><br>• ใส่รูนในอาวุธ (หน้าฮีโร่ → 🔮 รูนอาวุธ) พลัง +0.3% (F) ถึง +16% (SSS) ต่อรูน · ถอดคืนฟรี'],
 ['city','#cvw','⚜️ กิลด์','• แตะ<b>โรงเตี๊ยม</b>ในล็อบบี้ (หรือปุ่ม ⚜️ กิลด์ในหน้าอาคาร) · ปลดล็อกเมื่อผ่านหอคอยชั้น 25 · ต้องผูก Google<br>• สร้างกิลด์ 💎300 หรือเข้าร่วม/รับคำเชิญ · หัวหน้า + รองหัวหน้า 2 คน<br>• บริจาควันละครั้ง → คะแนนผู้มีส่วนร่วม + EXP กิลด์ · กิลด์ Lv ละ +1% พลังฮีโร่<br>• เควสกิลด์ 3 เควส/วัน · บอส <b>ลูซิเฟอร์</b> ตีไม่ตาย 3 นาที วัดดาเมจ วันละ 2 ครั้ง<br>• 🛒 <b>ร้านค้ากิลด์</b> (แท็บร้านค้า): ใช้คะแนนผู้มีส่วนร่วมแลก ยา ตั๋ว เพชร คัมภีร์ หินรูน รูนสกิล วัสดุ SSS · ซื้อได้ไม่จำกัด · กิลด์เลเวลสูงขึ้น = ปลดล็อกของดีขึ้น (Lv1–10) · ใช้คะแนนแล้วไม่ลดอันดับผู้มีส่วนร่วม<br>• ชื่อกิลด์ขึ้นนำหน้าชื่อไอดีของสมาชิก ในลอบบี้รวม แชท Raid อารีน่า และอันดับหอคอย'],
@@ -16964,8 +17044,8 @@ window.evXP=h=>Math.round(25+375*Math.max(0,Math.min(100,(h&&h.loy)||0))/100);//
 // ตัวคูณที่ยังอนุญาต: พลังดิบของฮีโร่ (สุ่มตอนเกิด 0.8–1.2) × ตื่นรู้ (+8% ต่อครั้ง สูงสุด 3) × ยาเสริมพลัง (+6% ต่อขวด หายากมาก)
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 {const _mk=mk;mk=function(){const h=_mk.apply(this,arguments);if(h&&h.m0==null)h.m0=h.m;return h}}
-function expect(h){const aw=Array.isArray(h.awk)?h.awk.length:(h.aw|0);return h.m0*((window.STARM?STARM(h):1)+.08*Math.min(3,aw)+.06*(h.elx|0))}
-function fix(h){if(!h||typeof h.m!=='number'||!isFinite(h.m))return 0;let ch=0;if(h.m0==null){const aw=Array.isArray(h.awk)?h.awk.length:(h.aw|0);h.m0=cl(h.m/Math.pow(1.08,Math.min(3,aw)),.8,1.2);ch=1}
+function expect(h){const aw=awakenPowerCount(h);return h.m0*((window.STARM?STARM(h):1)+.08*Math.min(3,aw)+.06*(h.elx|0))}
+function fix(h){if(!h||typeof h.m!=='number'||!isFinite(h.m))return 0;let ch=0;if(h.m0==null){const aw=awakenPowerCount(h);h.m0=cl(h.m/Math.pow(1.08,Math.min(3,aw)),.8,1.2);ch=1}
  const e=expect(h);if(Math.abs(h.m-e)>1e-6&&(h.m>e||h.mS!==((h&&h.star)||1))){h.m=e;ch=1}h.mS=(h&&h.star)||1;return ch}
 window.PMFIX=function(){if(typeof S==='undefined'||!S||!S.h)return;let n=0,big=0;for(const h of S.h){const b=h.m;if(fix(h)){n++;if(b>h.m*1.05)big++}}for(const g of S.grave||[])fix(g);
  if(!S.pm1){S.pm1=1;if(big)try{log(`⚖️ ปรับพลังฮีโร่ ${big} ตนกลับเป็นพลังดิบตามระบบใหม่ (ตัวคูณจากโรงฝึก/เหตุการณ์ถูกนำออก · อาวุธ อุปกรณ์ สกิล รูน ยังอยู่ครบ)`)}catch(e){}try{save()}catch(e){}}return n};
@@ -51276,7 +51356,7 @@ if(G.PEN&&typeof G.PEN.hero==='function'){
 }
 })();
 </script>
-<script src="i18n.js?v=29242"></script>
+<script src="i18n.js?v=29245"></script>
 <!-- MH_GLOBAL_THEME_START -->
 <script>
 /* ========== Manhwa System Global UI Theme (อิงกรอบแจ้งเตือนหอคอย) ==========
