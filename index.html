@@ -291,7 +291,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.43"><script src="gear_affix60.js?v=29237"></script><script src="raid-core37.js?v=29237"></script><script src="version-safe.js?v=29243"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.44"><script src="gear_affix60.js?v=29237"></script><script src="raid-core37.js?v=29237"></script><script src="version-safe.js?v=29244"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -4149,7 +4149,11 @@ function heroLvConfirm(){
  try{sfx('lv')}catch(e){}
  try{const panel=document.querySelector('#dm .lv-gate');if(panel&&typeof dId!=='undefined'&&dId===d.id){panel.classList.add('lv-gate-celebrate');panel.addEventListener('animationend',()=>panel.classList.remove('lv-gate-celebrate'),{once:true})}}catch(e){}
 }
-function xpKill(b,x){const f=b.f||Math.max(1,TWQ()),n=Math.round((8+f*2)*(x.kind==='boss'?10:x.kind==='mini'?4:1)*(b.mode==='arena'?1.5:b.mode==='pvp'?1.2:1));fxA(b,{k:'num',x:x.x,y:x.y-52-(x.kind==='boss'?30:0),s:`+${n} EXP`,col:'#9ae0ff',life:1.2});b.xpT=(b.xpT||0)+n;
+function arenaXPScale(n){return Math.round(n/20)}
+function arenaXPKill(lv,legacyBase){if(!Number.isInteger(lv)||lv<1||lv>100)return 0;const n=Math.min(120,Math.round(lv*1.1));return legacyBase===undefined?n:Math.min(n,arenaXPScale(legacyBase))}
+function arenaXPMatch(win,o){const t=o?.team;if(!Array.isArray(t)||!t.length||t.some(x=>!Number.isInteger(x?.lv)||x.lv<1||x.lv>100))return 0;return Math.round(Math.round((win?60:25)+t.reduce((a,x)=>a+x.lv,0)/t.length*(win?3:1))/100)}
+function arenaXPEnglish(){return window.I18N?.get?.()==='en'}
+function xpKill(b,x){const f=b.f||Math.max(1,TWQ()),n0=Math.round((8+f*2)*(x.kind==='boss'?10:x.kind==='mini'?4:1)*(b.mode==='arena'?1.5:b.mode==='pvp'?1.2:1)),n=b.mode==='arena'?arenaXPKill(x.hh?.lv,n0):n0;if(b.mode==='arena'&&!n)return;if(b.mode==='arena')b.arenaKillXp=(b.arenaKillXp||0)+n;fxA(b,{k:'num',x:x.x,y:x.y-52-(x.kind==='boss'?30:0),s:`+${n} EXP`,col:'#9ae0ff',life:1.2});b.xpT=(b.xpT||0)+n;
 for(const u of b.hs)if(!u.ko){const up=gainXp(u.h,n);if(up)fxA(b,{k:'banner',x:u.x,y:u.y-64,s:`LEVEL UP! Lv.${u.h.lv}`,col:'#ffe08a',life:1.5})}}
 // ================= แจ้งเตือนการเสียชีวิต =================
 let DQ=[],dqT=null,KCTX='';
@@ -4460,7 +4464,7 @@ function arenaFight(id){if(B)return toast('กำลังต่อสู้อ�
 const units=o.team.map((x,i)=>{const hh=pvpHero97(x,i);return{n:`${x.n} Lv.${x.lv}`,sh:'hero',hh,col:RC[x.r],kind:'n',hp:STXE(x,'hp'),mx:STXE(x,'hp'),atk:STXE(x,'atk'),est:STXE(x,'st'),pen:x.pen||null,x:430,y:200,lunge:0,hit:0,dead:0,dot:0,dpv:x.dpv||null,fx:x.fx||null}});
 ARN.cd=Date.now()+20000;newBattle({mode:'arena',th:ARENA_TH,waves:[units],title:`อารีน่า · vs ${esc(o.name)}`,team:tm,f:Math.max(1,TWQ()),onEnd:(win,b)=>arenaEnd(win,o,b)});btLine(`🏟️ ${esc(o.name)} (ชื่อเสียง ${o.fame}) ก้าวเข้าสู่สนาม!`);refresh()}
 function arenaEnd(win,o,b){const my=S.fame||0,d=win?cl(Math.round(15+(o.fame-my)/10),5,40):-cl(Math.round(8+(my-o.fame)/20),3,20);S.fame=Math.max(0,my+d);if(win)S.aw=(S.aw||0)+1;else S.al=(S.al||0)+1;
-const xp=Math.round((win?60:25)+o.team.reduce((a,x)=>a+x.lv,0)/o.team.length*(win?3:1));b.team.forEach(h=>gainXp(h,xp));const g='';const m=`🏟️ ${win?'ชนะ':'แพ้'} ${esc(o.name)}! ชื่อเสียง ${d>0?'+':''}${d} (รวม ${S.fame}) · ทีม +${xp} EXP ${g}`;log(m);btLine(m);save();arenaPub(true);arenaOpps();chkTitles()}
+const xp=arenaXPMatch(win,o);b.team.forEach(h=>gainXp(h,xp));const g=arenaXPEnglish()?'(base finish EXP)':'(EXP พื้นฐานเมื่อจบ)';const m=`🏟️ ${win?'ชนะ':'แพ้'} ${esc(o.name)}! ชื่อเสียง ${d>0?'+':''}${d} (รวม ${S.fame}) · ทีม +${xp} EXP ${g}`;log(m);btLine(m);if(b.arenaKillXp>0){const k=arenaXPEnglish()?`Combat base EXP: ${b.arenaKillXp} (only received while still standing)`:`EXP พื้นฐานสะสมจากการล้มศัตรู: ${b.arenaKillXp} (ได้รับเฉพาะช่วงที่ยังไม่ล้ม)`;log(k);btLine(k)}save();arenaPub(true);arenaOpps();chkTitles()}
 const ARENA_SEASON_DAYS=60;
 const ARENA_RANKS=[
  {id:'bronze',  n:'บรอนซ์',        min:0,     step:180,  col:'#b87344', hi:'#f2be94', bg1:'#331f16', glow:'rgba(184,115,68,.35)',  fx:'fx-pulse', perk:'บัฟซีซัน +2% พลัง', gem:30},
@@ -4642,6 +4646,7 @@ if(atab==='rank'){
       <div>
         <div style="font:700 14px var(--fh,Taviraj),serif;color:${cur.hi}">${rk.label} · ชื่อเสียง ${S.fame||0}</div>
         <div style="font-size:11.5px;color:#d8c8be">พลังทีม: <b style="color:#ffd86b">⚔️ ${fmtN(P)}</b> · รางวัล: +ชื่อเสียง · 💎 · EXP</div>
+        <div class="lg">${arenaXPEnglish()?'Arena base EXP: per KO depends on enemy level (Lv.10 = 11, Lv.50 = 55, Lv.100 = 110; safety cap 120). Legacy fallback may pay less. Finish: 1% of old base.':'EXP พื้นฐานอารีน่า: ต่อล้มศัตรูขึ้นกับเลเวล (Lv.10 = 11 · Lv.50 = 55 · Lv.100 = 110, เพดานกันพลาด 120) ระบบสำรองอาจได้น้อยกว่า · เมื่อจบเหลือ 1% ของเดิม'}</div>
       </div>
     </div>
     <button type="button" class="btn g s" onclick="arenaOpps();refresh()">🔄 สุ่มคู่ใหม่</button>
@@ -4664,6 +4669,7 @@ if(atab==='rank'){
           <div class="ar-opp-st"><span>ชื่อเสียง <b>${o.fame}</b></span><span>·</span><span>⚔️ <b>${fmtN(o.power)}</b></span></div>
         </div>
         <div class="ar-chips">${o.team.map(x=>`<span class="ar-chip"><i style="background:${RC[x.r]||'#666'}">${R[x.r]||''}</i>${esc(x.n)} <b>Lv.${x.lv}</b></span>`).join('')}</div>
+        <div class="lg" style="font-size:11.5px;margin:4px 0">${arenaXPEnglish()?'Base finish EXP / hero':'EXP พื้นฐานเมื่อจบ / ฮีโร่'}: ${arenaXPEnglish()?'Win':'ชนะ'} <b>${arenaXPMatch(true,o)}</b> · ${arenaXPEnglish()?'Loss':'แพ้'} <b>${arenaXPMatch(false,o)}</b> (${arenaXPEnglish()?'before bonuses and level caps':'ก่อนโบนัสและเพดานเลเวล'})</div>
         <button type="button" class="ar-fight" ${B||cd||arenaBlocked?'disabled':''} onclick="arenaFight('${o.id}')">${cd?`⏳ พักฟื้น ${cd} วิ`:arenaBlocked?'ทีมยังไม่พร้อม':'⚔️ ท้าประลอง'}</button>
       </div>`;
     }).join('')}
@@ -30385,7 +30391,7 @@ function draw(c, o){
 
 G.FCT={on:1, draw, classify};
 })(window);
-</script><script src="tower.js?v=29237"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
+</script><script src="tower.js?v=29244"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
 <!-- ===== PXC: เอนจินตัวละครพิกเซล (ปิดได้ด้วย ?pxc=0) ===== -->
 <script>
 /* =====================================================================
@@ -41226,7 +41232,7 @@ TWM.loreShow=loreShow;
 // ================= ผลตอนชนะชั้นหอคอยใหม่ =================
 const HM=(h,x)=>tr(()=>G.HMEM(h,x,'tw')),HC=(k,t,x,h)=>tr(()=>G.HLCARD(k,t,x,h));
 // ฆ่ามอน: ภารกิจประจำวัน + EXP สูตรหอคอยเก่า (เจ้าของสั่งย้ายแค่ EXP) · ชั้นที่เล่นเทียบชั้นเก่า ×10 · บอส ×10 · ตัวใหญ่ ×4 · ให้ทุกคนในทีมที่ยังไม่ล้ม
-TWM.kill=(m,boss,F,R)=>{if(!TWM.on||G.DG_TEST)return;tr(()=>dc('kill'));if(!R||!m)return;const n=Math.round((8+(F|0)*20)*(boss?10:m.big?4:1));
+TWM.kill=(m,boss,F,R,arenaEnemyLv)=>{if(!TWM.on||G.DG_TEST)return;tr(()=>dc('kill'));if(!R||!m)return;const ar=R.fb?.mode==='arena',n=ar?arenaXPKill(arenaEnemyLv):Math.round((8+(F|0)*20)*(boss?10:m.big?4:1));if(ar&&!n)return;
  for(const a of R.hs||[])if(a.h&&!a.dead&&S.h.includes(a.h))tr(()=>gainXp(a.h,n));R._twxp=(R._twxp||0)+n};
 // จบชั้น: ฮีโร่ที่ล้ม = ตายจริง · หมดเวลา: เลือด <30% ตาย 50% (คู่มือหอคอย) · แจ้งการตายรอหน้าผลหอคอยปิดก่อน
 TWM.end=(win,R,F,lg)=>{if(!TWM.on||G.DG_TEST||!R)return;const hs=R.hs||[];
