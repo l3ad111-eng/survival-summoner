@@ -192,6 +192,7 @@ function roamTick(dt){if(!ST.on||ST.zone!=="inner")return;roamT-=dt;ST.BU=ST.BU|
   for(const t of ST.T){if(Math.hypot(t.x-c.x,t.y-c.y)<46){c.dead=1;c.f=1.5;const o={};for(const k in RLOOT[c.k])o[k]=rr2(RLOOT[c.k][k]);roamGive(o,c.x,c.y);burst(c.x,c.y-4,'#c84a3a',8);if(R01()<.4)say(t,pick(['ได้มื้อเย็นแล้ว!','จับได้!','เนื้อสดๆ เลย']),0);break}}}
  ST.BU=ST.BU.filter(b=>{b.t+=dt;for(const t of ST.T){if(Math.hypot(t.x-b.x,t.y-b.y)<34){const o={};for(const k in BLOOT[b.k])o[k]=rr2(BLOOT[b.k][k]);roamGive(o,b.x,b.y);return false}}return b.t<240})}
 function drawBush(b,now){const c=cx,x=Math.round(b.x),y=Math.round(b.y);c.save();c.fillStyle='#0004';c.beginPath();c.ellipse(x,y,6,2,0,0,7);c.fill();
+ if(WarpMap.gatherProp?.(c,b.k,x,y,now)){c.restore();return}
  if(b.k==='spring'){c.fillStyle='#3a6a9a';c.beginPath();c.ellipse(x,y-1,6,2.5,0,0,7);c.fill();c.fillStyle='#a8d8ff';c.fillRect(x-2,y-2,3,1);if(((now/300)|0)%2)c.fillRect(x+1,y-3,1,1)}
  else{c.fillStyle=b.k==='herb'?'#3a8a4a':'#2a5a2a';c.beginPath();c.arc(x-2,y-3,3,0,7);c.arc(x+2,y-3,3,0,7);c.arc(x,y-5,3,0,7);c.fill();c.fillStyle=b.k==='herb'?'#a8f0a0':'#c8303a';c.fillRect(x-2,y-5,1,1);c.fillRect(x+1,y-4,1,1);c.fillRect(x,y-7,1,1)}c.restore()}
 // ---------------------------------------------------------------- มอนสเตอร์เดินสุ่ม

@@ -1,18 +1,95 @@
 window.WarpMap=(()=>{
  const D=WarpLayout,N=D.W/16,M=D.H/16,dir=[-1,1,N,-N],cell=(x,y)=>Math.floor(y/16)*N+Math.floor(x/16),point=i=>[i%N*16+8,(i/N|0)*16+8]
- const root='assets/warp/',image=async id=>{const a=new Image();a.src=root+id+'.webp';await a.decode();return a}
+ const root='assets/warp/',pending=new Set();
+ const image=async id=>{
+  const a=new Image();pending.add(a);a.src=root+id+'.webp';
+  try{await a.decode();return a}finally{pending.delete(a)}
+ };
  let map,controller,atlas,epoch=0
- function release(){epoch++;controller?.abort();map=null;atlas=null}
+ function release(){epoch++;controller?.abort();for(const a of pending)a.src='';pending.clear();
+  if(map?.tiles){for(const t of map.tiles.values())if(t.img)t.img.src='';map.tiles.clear()}
+  if(map?.mini){map.mini.width=0;map.mini.height=0}
+  map=null;atlas=null
+ }
+ // HD pairs are an atomic visual resource. No mismatched atlas/background,
+ // no half-loaded state, and an old request cannot publish a new zone.
+ async function terrain(id,gen,json){
+  try{
+   const [bg,props,native]=await Promise.all([image(id+'-hd'),image(id+'-props-native'),json(id+'-props-native')])
+   if(gen!==epoch)return null
+   if(bg.naturalWidth!==D.W||bg.naturalHeight!==D.H||native?.version!==1||
+      props.naturalWidth!==native.width||props.naturalHeight!==native.height||
+      props.naturalWidth>4096||props.naturalHeight>4096||
+      !Array.isArray(native.slots)||native.slots.length!==48||native.slots.some(r=>!Array.isArray(r)||r.length!==8||!r.every(Number.isFinite)||r[0]<0||r[1]<0||r[2]<=0||r[3]<=0||r[0]+r[2]>native.width||r[1]+r[3]>native.height||r[4]<0||r[5]<0||r[6]<=0||r[7]<=0||r[4]+r[6]>160||r[5]+r[7]>208))throw Error('Warp native atlas metadata')
+   return {bg,props,step:1,native}
+  }catch(e){
+   if(gen!==epoch)return null
+   const [bg,props]=await Promise.all([image(id),image(id+'-props')])
+   if(gen!==epoch)return null
+   if(bg.naturalWidth!==D.W/2||bg.naturalHeight!==D.H/2||props.naturalWidth!==640||props.naturalHeight!==624)throw Error('Warp base dimensions')
+   return {bg,props,step:2,native:null}
+  }
+ }
+ // One active zone, original-resolution ground tiles. No full-map HD
+ // intermediate canvas, no per-sprite cache, bounded tile decode memory.
+ const TILE=512,TILE_MAX=8,TILE_PENDING=3;
+ function tileCoords(x,y,w,h){
+  const a=[];const tx0=Math.max(0,Math.floor(x/TILE)),tx1=Math.min(Math.ceil(D.W/TILE)-1,Math.floor((x+w)/TILE)),
+  ty0=Math.max(0,Math.floor(y/TILE)),ty1=Math.min(Math.ceil(D.H/TILE)-1,Math.floor((y+h)/TILE));
+  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++)a.push([tx,ty,(tx*TILE+TILE/2-x-w/2)**2+(ty*TILE+TILE/2-y-h/2)**2])
+  return a.sort((a,b)=>a[2]-b[2]).slice(0,TILE_MAX)
+ }
+ function tileLoad(m,tx,ty){
+  if(map!==m||!m.native)return Promise.resolve(null)
+  const key=tx+'-'+ty,old=m.tiles.get(key);if(old)return old.promise||Promise.resolve(old)
+  if((m.tileFails.get(key)||0)>Date.now())return Promise.resolve(null)
+  if(m.tiles.size>=TILE_MAX){
+   const drop=[...m.tiles.entries()].filter(([k,v])=>!v.loading&&!m.tileWanted.has(k)).sort((a,b)=>a[1].last-b[1].last)[0]
+   if(!drop)return Promise.resolve(null)
+   if(drop[1].img)drop[1].img.src='';m.tiles.delete(drop[0]);
+  }
+  const r={tx,ty,last:++m.tileClock,loading:true,img:null,promise:null};m.tiles.set(key,r)
+  r.promise=image(m.id+'-ground-native/'+key).then(im=>{
+   const w=Math.min(TILE,D.W-tx*TILE),h=Math.min(TILE,D.H-ty*TILE)
+   if(map!==m||m.tiles.get(key)!==r){im.src='';return null}
+   if(im.naturalWidth!==w*2||im.naturalHeight!==h*2)throw Error('Warp ground tile dimensions')
+   r.img=im;r.loading=false;return r
+  }).catch(()=>{if(map===m&&m.tiles.get(key)===r){m.tiles.delete(key);m.tileFails.set(key,Date.now()+30000)}return null})
+  return r.promise
+ }
+ function drawTiles(c,m,x,y,w,h,dx=0,dy=0){
+  if(!m?.native||map!==m||Math.abs(c.getTransform().a)<1.25)return;
+  const want=tileCoords(x,y,w,h);m.tileWanted=new Set(want.map(([tx,ty])=>tx+'-'+ty))
+  let inflight=0;for(const r of m.tiles.values())if(r.loading)inflight++
+  for(const [tx,ty] of want){const key=tx+'-'+ty,r=m.tiles.get(key)
+   if(r?.img){r.last=++m.tileClock;const ww=Math.min(TILE,D.W-tx*TILE),hh=Math.min(TILE,D.H-ty*TILE);c.drawImage(r.img,0,0,r.img.naturalWidth,r.img.naturalHeight,tx*TILE+dx,ty*TILE+dy,ww,hh)}
+   else if(!r&&inflight<TILE_PENDING&&(m.tileFails.get(key)||0)<=Date.now()){inflight++;tileLoad(m,tx,ty)}
+  }
+ }
+ async function preloadTiles(m){
+  // Initial portal viewport, capped to a small decode set. Network failure
+  // leaves the already-loaded original-resolution overview terrain available.
+  const [px,py]=D.zones[m.id].portal,vsw=Math.max(280,Math.min(720,innerWidth||390)),vsh=Math.max(280,Math.min(1300,innerHeight||844)),k=Math.min(vsw/380,vsh/345)*1.18,w=vsw/k,h=vsh/k;
+  const q=tileCoords(px-w/2,py+40-h/2,w,h);m.tileWanted=new Set(q.map(([tx,ty])=>tx+'-'+ty));
+  for(let i=0;i<q.length;i+=TILE_PENDING){if(map!==m)return;await Promise.all(q.slice(i,i+TILE_PENDING).map(([tx,ty])=>tileLoad(m,tx,ty)))}
+ }
+ // Native source rect [sx,sy,sw,sh] is independent of world placement
+ // [left,top,width,height]. The original source pixels reach the final
+ // device canvas directly; no resize to a 160x208 sprite cell.
+ function drawNativeProp(c,src,r,x,y){c.drawImage(src,r[0],r[1],r[2],r[3],x+r[4],y+r[5],r[6],r[7])}
  async function load(id){
   release();let gen=epoch;controller=new AbortController()
   const json=k=>fetch(root+k+'.json',{signal:controller.signal}).then(r=>r.json())
-  let [data,bg,props,sprites,fauna,arena]=await Promise.all([json(id),image(id),image(id+'-props'),image('fauna'),json('fauna'),image(id+'-arena')])
-  if(gen!==epoch)return false
+  let [data,art,sprites,fauna,arena]=await Promise.all([json(id),terrain(id,gen,json),image('fauna'),json('fauna'),image(id+'-arena')])
+  if(gen!==epoch||!art)return false
+  const {bg,props,step,native}=art
+  const mini=document.createElement('canvas');mini.width=224;mini.height=166;
+  const mc=mini.getContext('2d');mc.imageSmoothingEnabled=true;mc.drawImage(bg,0,0,224,166)
   let rows=new Map();fauna.rows.forEach(([n,sh,c],i)=>{rows.set(n+c,i);rows.set(n,i);if(!rows.has(sh))rows.set(sh,i)})
   atlas={sprites,rows}
-  map={...data,id,bg,arena,propsAtlas:props,buckets:[]}
+  map={...data,id,bg,arena,propsAtlas:props,buckets:[],artStep:step,native,mini,tiles:new Map(),tileFails:new Map(),tileWanted:new Set(),tileClock:0}
   for(let pr of data.props)(map.buckets[pr[2]>>7]??=[]).push(pr)
-  return true
+  if(native)await preloadTiles(map);return gen===epoch
  }
  const safe=(x,y)=>!!map&&x>=0&&x<D.W&&y>=0&&y<D.H&&map.nav[cell(x,y)]>'0'
  function path(a,b){
@@ -38,16 +115,41 @@ window.WarpMap=(()=>{
  function line(a,b){let dx=b[0]-a[0],dy=b[1]-a[1],n=Math.ceil(Math.hypot(dx,dy));for(let k=1;k<n;k++)if(!safe(a[0]+dx*k/n,a[1]+dy*k/n))return false;return true}
  function world(c,x,y,w,h,now,E,vis,team){
   if(!map)return
-  let sx=Math.max(0,Math.floor(x/2)),sy=Math.max(0,Math.floor(y/2)),sw=Math.min(map.bg.width-sx,Math.ceil(w/2)+2),sh=Math.min(map.bg.height-sy,Math.ceil(h/2)+2)
-  c.drawImage(map.bg,sx,sy,sw,sh,2*sx,2*sy,2*sw,2*sh)
+  const step=map.artStep||2
+  let sx=Math.max(0,Math.floor(x/step)),sy=Math.max(0,Math.floor(y/step)),sw=Math.min(map.bg.width-sx,Math.ceil(w/step)+2),sh=Math.min(map.bg.height-sy,Math.ceil(h/step)+2)
+  if(sw>0&&sh>0)c.drawImage(map.bg,sx,sy,sw,sh,step*sx,step*sy,step*sw,step*sh)
+  if(map.native)drawTiles(c,map,x,y,w,h)
   c.fillStyle=['#9cffff','#ffbf6a','#fff7d0'][['inner','outer','prime'].indexOf(map.id)]
   for(let [u,v]of map.foam)if(vis(u,v)){c.globalAlpha=.35+.27*Math.sin(u+now/480);c.fillRect(u+Math.round(Math.sin(v+now/800)*4),v,8,1)}
   c.globalAlpha=1
-  const props=map.propsAtlas
+  const props=map.propsAtlas,bb=map.native?.slots||null
   for(let j=Math.max(0,(y-30)>>7);j<=((y+h+192)>>7);j++)for(let [i,u,v]of map.buckets[j]||[])if(vis(u,v,182)){
+   const b=bb&&bb[i]
+   // Keep an extra 12 world units for camera shake and fractional clipping.
+   // All collision and the depth/hero transparency decision stay unchanged.
+   if(b&&(u-80+b[4]>x+w+12||u-80+b[4]+b[6]<x-12||v-188+b[5]>y+h+12||v-188+b[5]+b[7]<y-12))continue
    E.push([v,()=>{if(team.some(t=>t.y<v&&t.y>v-140&&Math.abs(t.x-u)<46))c.globalAlpha=.46
-    c.drawImage(props,i%8*80,(i>>3)*104,80,104,u-80,v-188,160,208);c.globalAlpha=1}])
+    if(b)drawNativeProp(c,props,b,u-80,v-188);else c.drawImage(props,i%8*160/step,(i>>3)*208/step,160/step,208/step,u-80,v-188,160,208)
+    c.globalAlpha=1}])
   }
+ }
+ // Dynamic resource nodes keep their original interactive radius and foot
+ // position; only the tiny visible glyph uses the new environment art.
+ function gatherProp(c,k,x,y,now){
+  if(!map||map.id!=='inner'||!map.native)return false
+  if(k==='spring'){
+   c.fillStyle='#1d2c38';c.fillRect(x-6,y-2,12,3);c.fillRect(x-4,y-4,8,5)
+   c.fillStyle='#657f89';c.fillRect(x-4,y-3,8,1);c.fillRect(x-6,y-2,2,2)
+   c.fillStyle='#245777';c.fillRect(x-4,y-2,8,2)
+   c.fillStyle='#86d7e8';c.fillRect(x-3+((now/240|0)%3),y-2,3,1)
+   c.fillStyle='#def8ff';c.fillRect(x+2,y-1,1,1);return true
+  }
+  if(k!=='berry'&&k!=='herb')return false
+  const i=k==='herb'?24:25,r=map.native.slots[i]
+  c.drawImage(map.propsAtlas,r[0],r[1],r[2],r[3],x-6,y-8,12,8)
+  c.fillStyle=k==='herb'?'#d9e9a2':'#dc5f5e'
+  c.fillRect(x-3,y-4,1,1);c.fillRect(x+2,y-6,1,1)
+  return true
  }
  function air(c,now,vis){
   for(let [x,y] of map.lights)if(vis(x,y,72)){
@@ -102,5 +204,5 @@ window.WarpMap=(()=>{
    }}
   c.drawImage(sprites,fr*56,row*48,56,48,-28,-44,56,48);c.restore();return true
  }
- return {load,release,safe,path,world,air,beast,line,get map(){return map}}
+ return {load,release,safe,path,world,air,beast,line,gatherProp,drawNativeProp,drawTiles,get map(){return map}}
 })()

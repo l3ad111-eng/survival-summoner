@@ -7,7 +7,7 @@ window.WarpUI=api=>{
  const btn=(fn,t,k='',attr='')=>'<button type="button" onclick="W3.'+fn+'" '+attr+'>'+(k?icon(k):'')+t+'</button>'
  const keys=['inner','outer','prime'],list=z=>nodes.filter(n=>n.band===z),zones=()=>keys.map(z=>{
  let a=list(z),f=a.map(floor),b=a.filter(n=>n.act==='boss').length
- return `<button class="realm" style="--scene:url(assets/warp/${z}-card.webp)" onclick="W3.go2('${z}')"><strong>${tr(z)}</strong><span>${tr(z+'Lore')}</span><small>${tr('floor')} ${Math.min(...f)}–${Math.max(...f)}　${icon('sites')} ${a.length}　${icon('boss')} ${b}${z==='inner'?'　'+icon('fish'):''}</small></button>`
+ return `<button class="realm" style="--scene:url(assets/warp/${z}-card-native.webp)" onclick="W3.go2('${z}')"><strong>${tr(z)}</strong><span>${tr(z+'Lore')}</span><small>${tr('floor')} ${Math.min(...f)}–${Math.max(...f)}　${icon('sites')} ${a.length}　${icon('boss')} ${b}${z==='inner'?'　'+icon('fish'):''}</small></button>`
  }).join('')
  let prev='',old=0
  function shell(){
@@ -32,7 +32,7 @@ window.WarpUI=api=>{
  function mini(w,h){
  const m=get('wrMap');if(!m)return
  const c=m.getContext('2d'),W=s.WD.W,H=s.WD.H,u=m.width/W,v=m.height/H
- c.drawImage(WarpMap.map.bg,0,0,m.width,m.height)
+ c.drawImage(WarpMap.map.mini||WarpMap.map.bg,0,0,m.width,m.height)
  for(let n of list(s.zone).concat(s.zone==='inner'?[{id:'fish',p:s.WD.nodes.fish}]:[])){c.fillStyle=n.id===s.sel?'white':n.act==='boss'?'#ff765a':'#f9d37a';c.fillRect(u*n.p[0]-4,v*n.p[1]-4,8,8)}
  for(let t of s.T){c.fillStyle='#84ffee';c.fillRect(t.x*u-4,t.y*v-4,8,8)}
  c.lineWidth=2;c.strokeStyle='#fff';c.strokeRect((s.cx-w/2)*u,(s.cy-h/2)*v,w*u,h*v)
