@@ -291,7 +291,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.47"><script src="gear_affix60.js?v=29237"></script><script src="raid-core37.js?v=29237"></script><script src="version-safe.js?v=29247"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.48"><script src="gear_affix60.js?v=29237"></script><script src="raid-core37.js?v=29237"></script><script src="version-safe.js?v=29248"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -395,7 +395,7 @@ return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graph
 @media(prefers-reduced-motion:no-preference){.lv-gate-dialog .next strong{animation:lvg-reveal .34s ease-out}@keyframes lvg-reveal{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}}
 @media(prefers-reduced-motion:reduce){:is(.lv-gate,.lv-gate-dialog) *{transition:none!important;animation:none!important}}
 </style><script src="twimg.js?v=ac000289025b"></script>
-<script>window.TWI=window.TWI||{}</script>
+<script>window.TWI=window.TWI||{};for(const id of ['3c266366f1','81aa678b6d'])if(TWI[id])TWI[id]+='&p47=2'</script>
 <script>(function(){var off=false;try{var q=new URLSearchParams(location.search).get('errbox');if(q==='0')localStorage.setItem('errbox_off','1');if(q==='1')localStorage.removeItem('errbox_off');off=localStorage.getItem('errbox_off')==='1'}catch(e){}if(off)return;var n=0;function show(m){try{if(n++>2)return;var d=document.getElementById('errbox13');if(!d){d=document.createElement('div');d.id='errbox13';d.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;background:#2a0a10;color:#ffd0d0;font:12px/1.4 monospace;padding:8px 10px;border:1px solid #ff6a6a;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent+=(d.textContent?'\n':'')+'⚠️ '+String(m).slice(0,400)+(window.GAME_VER?' · v'+window.GAME_VER:'')}catch(e){}}window.addEventListener('error',function(e){if(performance.now()>45000)return;var m=(e&&e.message)||'error';if(e&&e.filename)m+=' @'+(e.lineno||0)+':'+(e.colno||0);if(e&&e.error&&e.error.stack)m+='\n'+String(e.error.stack).split('\n').slice(0,3).join('\n');if(/Script error|ResizeObserver/i.test(m))return;show(m)});setTimeout(function(){try{if(window.__INJERR)show('inject: '+window.__INJERR.join(' | '))}catch(e){}},4000)})();</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a080b"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAIS0lEQVR4nFWWa4xdVRXH//+1z+vec+dOZ6ad6WOGoYK1tBSaNi0CVUAMBBAQMEogigqJIsEYlE9+QBM/Ek1M4JMJRqIREI1RRCxqIFChNPTFsy3QlpZ22pk7d+7zvPZefjh3xnp2crJPztl7rf9aZ639YyWMicEYXKCqkgQAgMBgrhBDKp1zSpTfONXyM4VCAUBVFbp0FygG+5fvVMuVBIUE4FEMICDJTjtLswIiBHwKAcGSHwSh0P/5CgpFRKR8FooRI5TSX0MK4FMyoKWaqxZ5ceNN66am6kWa56otdTloSJ8iKJdRKOWm5Z4APKCckktBAQxFwC7UObvJC9cYs96PNtJ8+ZtXHXj2rXdmDx8JcTjLjhb5OzYLxISkVZXFiKkOdCiUtUp9yVqp15Ap4KtuFn97tXapF/gi+7L+wSRFUaiyFscXethoorrv/7vTfCHtHSqyQIyn6oiBjXKoMo6GlhRgMSYT0DvC4cur3uFu9ud+5+LJyRcbjSNJUqPxguzmrZue233IK9JtfnhLZWjM+G/myTOd5ikiWLRRZpjg/ynwKSlwHvC9eNlEGCZ3X/Hkrn3/eu3weFRdw6CibEil8KNpe2Y2l/dtf8voaOyQtprfGRk/m/Yf7zSPn2tDVaGDHCz5vkrx4NBIN7F/XZv+9Ns3n9Ai2nd0wkSHjJ80Ol+589HZIn3p6R+cP77yUhfOdXq78qRFzDRO3xfUH4hHftFtnCYDVZAOIOgJhYChAKC6O+JlPvik6+zfnXv3/Ch+r1eT+m7h2Z5s3nLP5Z+/deZouuu8Fw80d1cNJuA9GI/8YWH+YJY/N5rcmcd31kZ/2WmAhGqZZFmsI+2q7vDCbUH10dbc+043D4UXvKvvSfA3ZxtJMFyZuP/uR0LfJ7zbtv0kMiOFiw86uytzD1103r23XTS8fuhXaevKqHZNEPVUBYPCk8WUM1b9an3skNqxkdFVqncE8auB25O5cYTD4cS37vpZtRJkmVPYKKhfv+2RyIytMPFLrYVd0+FDt2/dtfOT/Zl9vjN3U6U+BDiirFMh4JF91S1BuNLzf9OaC0VuqAz90+av9LrDUlgbffEL91592efSVIxImvW6SePC1Vesm/5SJ81W1Wu/feHw/d999oaRZYHwT732ELnVD3sKUQjpCWihPrAlrO7vLJxWO9eY21EbOVtkK8U4ZybHt3H+00//+jVQALz90c52MmPEy22+LJxK7YdTQTgn2EozCl47ef7ZTndTEL2apySh6jkoIT7cRi98PukkLtggzi/y9bb4mFKIzM4dfK3/u/OHd+S270sE62d51zfVZvpxHUUMz9fueIGaL5PgzsZs2+Gm6pCvTbcYIhIg2C2KZXHl4a9dNB4FL6u+DTjKGUUULk+KU85kYVjxgoCEiGdR0HVTUztN6TB4G/qGyHIvONbvOiJTtRx0QRk0WSD2/dlO9/EXDta98GNbzAKqWqWxaq2b76RnBJ6qA5SUzHZ9RtTeWmUPXKB8VGSe8eBIwBAR4EoDZQV4IrHnO8X8nPWsA+EDM0SBgcwTrZetWgIAndo0nzNSGNZOkgkcoQR9keWjxkF9ZV2pAAGx6gCk1s5liZDWaMPZaeMVAh8sNFPXWy6xtXm/mCcNwdym1MJQUtfKNRVYC06K1yn6919/8Xgtblk7w7IUIAQV8IiKiABTlVpS5FPGa7ezLLcUUdfwtAekzf6HhgHA1C5EpqJgrjkBoZ+ru8APksw9+tS7891+zTPeYucXhRowAfan/R1h5brRsffgqlnx9Vs3TE7V0jSJYBuuS+SN5AOnVqHO9h0yT7WqPQuX2GzEeCspB1wRSLrZeO/kaY7FJBMEXAa8lacrjLfzxPGG06bLfnzX9ul1y/s5RLvKKDbDYXbsbPJBZttOFyKadnGStmnzItd0ypmZItswOraa5pJ4eG/Wz0CqghAHdYoK+GaetlRvrcQ53N/b6RP3/bHxyikT2kTZzw/BdftkNz2Zu54RT/ITkWtEhd26feqxh+++puL/I+kUqt+oL58p8j1ZEpOOUIUAsFCfXIA+12vdODS2yTNX37DqeS+/sRLfFsWjtr+gOpMfsmJOtf5zqr3b6sIxt5Co1Jn+8JotW6+86o1JOe50ttlYJ+bp1lyPJOAUCuVQZVhIIQXM1H2/NrpW5Pd+95VmfgHk+jA6S75Z5E2YwlmBKEAFxYyIbgGMS5sb63/ZNXNJLXiguuyIKx7rNn2KU3VQAKxXl5V/tyFycEL1odpokrsnkoUcZD/dJEE9inb3umpChQNpAqNJvj0Kuv10r+afmhqaTYvrsmh16P+8PX+a8FWVUIVTx6HKcHmiETREBq4Fr/SiWLzPjo2tun1d80Qrne2v2LS8dazpZyz62dwH86u2r2k1k6HPjPkLaed4+6MDp15NGmesfUOcryixzKojKAotu4VCncKHngD2JN1mlrd9h4udP83pbcNH5mdf33di8pbRYy7pGBevD1esq0QbXD4NN8FWns84C0UElr6XOKdQTxfZj6SDihJ0FeMV1s3nvb1PHTy6p33ZtSuGI64e5+svvdvvJ+1mttD/pDOff/JM7/De1so11ZbLPQePtOp08SwbgEUcDZ3LpgAMuMFixHix5yXOVSFt2ryKwJF9eB6DArMVF+QIc0ZGMl+9BCeLlORBGeS29Ns6y2pYG+TgHDoyYBmxUpooxNHBiRGnCpJWQVgqSDiFwAMd1J7Dws65Abaoqogs4RhJCxVSFrlWCBUViqoKqVD6LIuIoBoAKHSJt125J0koPKeOpHW2VACiPCDsIsETKKACDmiQS1SoCghgoRhwHJwbMN2Sjv8C4yHUda2S7LIAAAAASUVORK5CYII="><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Summoner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="application-name" content="Summoner"><title>Survival Summoner: Pick Up!</title><script src="config.js"></script><script src="sb-shim.js?v=29231"></script><script>/* PWR_OPT: พักลูป UI/เสียง (<=10วิ) และ AudioContext อัตโนมัติเมื่อพับจอ ลดอาการมือถือร้อน/แบตไหล/กระตุกบน iOS Safari · ปิด ?pwropt=0 */(function(){try{if(new URLSearchParams(location.search).get("pwropt")==="0")return}catch(e){}var _si=window.setInterval;window.setInterval=function(fn,ms){var args=Array.prototype.slice.call(arguments,2),d=+ms||0;if(typeof fn==="function"&&d>0&&d<=10000){return _si.call(window,function(){if(document.visibilityState==="hidden")return;return fn.apply(this,args)},ms)}return _si.apply(window,arguments)};document.addEventListener("visibilitychange",function(){try{var h=document.visibilityState==="hidden",acs=[window.AC,window.AU&&window.AU.ac];for(var i=0;i<acs.length;i++){var a=acs[i];if(!a||typeof a.suspend!=="function")continue;if(h&&a.state==="running")a.suspend().catch(function(){});else if(!h&&a.state==="suspended")a.resume().catch(function(){})}}catch(e){}})})();</script><script>
 window.IS_STAFF_UID=function(u){return !!u&&((!!window.GAME_OWNER_UID&&u===window.GAME_OWNER_UID)||(Array.isArray(window.GAME_ADMIN_UIDS)&&window.GAME_ADMIN_UIDS.includes(u)))};
 // กล่องยืนยันในเกม (ใช้แทน confirm() ของเบราว์เซอร์ ซึ่งบางแอป/บางเครื่องบล็อกไว้ ทำให้กดแล้วไม่มีอะไรเกิดขึ้น)
@@ -1722,7 +1722,7 @@ body.raidon{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
     const nf=p[7]||1;
     row=[0,()=>{const sm=c.imageSmoothingEnabled;if(sm)c.imageSmoothingEnabled=false;
      const f=nf>1?Math.floor(t.time/170+X*.13)%nf:0;
-     c.drawImage(IM,p[2]+f*(w+1),p[3],w,h,X,Y,w,h);if(sm)c.imageSmoothingEnabled=true}];
+     if(!G.P47?.drawOutdoorHD(c,p,f))c.drawImage(IM,p[2]+f*(w+1),p[3],w,h,X,Y,w,h);if(sm)c.imageSmoothingEnabled=true}];
     t.cache.set(p,row)
    }
    row[0]=on?p[6]:-1e9;it.push(row)
@@ -3095,7 +3095,7 @@ const it=[];{const g=WG();if(g[0]>_vx0-45&&g[0]<_vx1+45&&g[1]>_vy0-65&&g[1]<_vy1
 const nb=Math.min(12,S.b.deco*2);for(let i=0;i<nb;i++){const a=i/12*6.283+.26,x=LC[0]+Math.cos(a)*74,y=LC[1]+Math.sin(a)*45;if(x>_vx0-24&&x<_vx1+24&&y>_vy0-24&&y<_vy1+24)it.push([y,()=>braz(x,y,t,i)])}
 for(const h of act().slice(0,30)){let w=Wk[h.id];if(!w||w.v!==2){const p=spot(h);w=Wk[h.id]={x:p[0],y:p[1],tx:p[0],ty:p[1],t:0,v:2}}
 w.t-=dt;if(window.NAV3&&!w._nav3){w._nav3=1;NAV3.place(w)}const _sg=window.NAV3?NAV3.steer(h,w,1):null,dx=(_sg?_sg[0]:w.tx)-w.x,dy=(_sg?_sg[1]:w.ty)-w.y,d=Math.hypot(dx,dy),dF=Math.hypot(w.tx-w.x,w.ty-w.y),sp=14*(W().all||1)*(window.HLR?HLR.spd(h):1);if(d>.5){const _px=w.x,_py=w.y,_st=Math.min(d,sp*dt);w.x+=dx/d*_st;w.y+=dy/d*_st;if(window.NAV3)NAV3.clamp(w,_px,_py)}else if(dF<=.5&&w.t<=0){[w.tx,w.ty]=spot(h);w.t=2+Math.random()*4}if(w.x>_vx0-38&&w.x<_vx1+38&&w.y>_vy0-24&&w.y<_vy1+72)it.push([w.y,()=>hero(h,w,t)])}
-try{window.LBY13&&LBY13.on&&LBY13.items(it,t)}catch(e){}try{window.LPROP&&LPROP(it)}catch(e){}try{window.PETS&&PETS.iso(it,dt,t)}catch(e){}it.sort((a,b)=>a[0]-b[0]);for(let i=0;i<it.length;i++)it[i][1]();
+try{window.MARKET_DEPTH_ITEMS?.(it,t,_vx0,_vy0,_vx1,_vy1)}catch(e){}try{window.TOMB_DEPTH_ITEMS?.(it,t,_vx0,_vy0,_vx1,_vy1)}catch(e){}try{window.LBY13&&LBY13.on&&LBY13.items(it,t)}catch(e){}try{window.LPROP&&LPROP(it)}catch(e){}try{window.PETS&&PETS.iso(it,dt,t)}catch(e){}it.sort((a,b)=>a[0]-b[0]);for(let i=0;i<it.length;i++)it[i][1]();
 ox.setTransform(1,0,0,1,0,0);if(na>0){ox.fillStyle=`rgba(10,8,40,${na*.45})`;ox.fillRect(0,0,oc.width,oc.height);try{window.LPROPL&&LPROPL(na,ox)}catch(e){}ox.setTransform(1,0,0,1,0,0)}const wt=WTINT[S.wx];if(wt){ox.fillStyle=wt;ox.fillRect(0,0,oc.width,oc.height)}}
 function drawFx(dt,t,iso){const k=S.wx,na=nightA();
 if(iso&&na>.25){camT(cx);cx.globalCompositeOperation='lighter';for(const b in PL){if(!S.b[b])continue;const dd=bdim(b),c=[PL[b][0],PL[b][1]+dd.hh-dd.h*.3];if(!(window.SS65OPT&&SS65OPT.drawGlow(cx,c[0],c[1]-8,26,'rgb(255,190,90)',.45*na,1/26))){const g=cx.createRadialGradient(c[0],c[1]-8,1,c[0],c[1]-8,26);g.addColorStop(0,`rgba(255,190,90,${.45*na})`);g.addColorStop(1,'rgba(255,190,90,0)');cx.fillStyle=g;cx.fillRect(c[0]-30,c[1]-38,60,60)}}cx.globalCompositeOperation='source-over'}
@@ -9483,8 +9483,8 @@ function stallSprite(){return once('stl',()=>{const S=scene(34,30);const wd=S.ma
  S.r(wd,6,16,22,9,(x,y)=>y===16?4:y===24?0:x===6?3:2);S.r(wd,7,8,2,8,2);S.r(wd,26,8,2,8,1);
  for(let x=4;x<31;x++){const s=Math.floor((x-4)/4)%2;S.r(s?aw:aw2,x,4,1,5+(x%2),(a,b)=>b===4?(s?4:2):s?2:1)}S.ell(ir,11,27,3,3,(x,y,q)=>q>.5?1:-1);S.ell(ir,23,27,3,3,(x,y,q)=>q>.5?1:-1);
  S.r(gl,18,12,3,4,(a,b)=>a===18?5:3);return S.render()})}
-function stall(gx,mx,my,t){const sm=gx.imageSmoothingEnabled;gx.imageSmoothingEnabled=false;gx.fillStyle='#0008';gx.fillRect(mx+2,my-1,30,3);gx.drawImage(stallSprite(),mx,my-28);
- const p=Math.sin(t/260)>0;gx.fillStyle=p?'#ffd0ff':'#c48bff';gx.fillRect(mx+19,my-19,1,1);gx.fillStyle='#c48bff';if(p){gx.fillRect(mx+18,my-19,1,1);gx.fillRect(mx+20,my-19,1,1)}gx.imageSmoothingEnabled=sm}
+function stall(gx,mx,my,t){const sm=gx.imageSmoothingEnabled;gx.imageSmoothingEnabled=false;gx.fillStyle='#0008';gx.fillRect(mx+2,my-1,30,3);let dark=false;try{dark=Math.abs(mx+2-MPOS()[0])<1}catch{}const hd=window.P47Special?.draw(gx,dark?'black':'auction',Math.round(mx),Math.round(my)-28);if(!hd)gx.drawImage(stallSprite(),mx,my-28);
+ const p=Math.sin(t/260)>0;gx.fillStyle=p?'#ffd0ff':'#c48bff';gx.fillRect(mx+19,my-19,1,1);gx.fillStyle='#c48bff';if(p){gx.fillRect(mx+18,my-19,1,1);gx.fillRect(mx+20,my-19,1,1)}gx.imageSmoothingEnabled=sm;return !!hd}
 function resetStall(){const c=C.stl;if(c&&c.width)try{c.width=0;c.height=0}catch(e){}delete C.stl}
 G.PXSH={abg,merchant,bmScene,mountBM,stall,resetStall,last:()=>LAST,outBg,inBg,darkBg,bmBg,wagon};
 })(typeof window!=='undefined'?window:globalThis);
@@ -10398,7 +10398,7 @@ const s2=(k,arg,c,t)=>{const s=d2(k,arg);blit(c,s.bg,0,0,400,300);s.fx&&s.fx(c,t
 const TC={};const tone=a=>a.map(h=>TC[h]||(TC[h]=(()=>{const n=parseInt(h.slice(1),16);let r=n>>16&255,g=n>>8&255,b=n&255;const L=(r+g+b)/3;r=L+(r-L)*.55;g=L+(g-L)*.55;b=L+(b-L)*.55;r=r*.72+42*.28;g=g*.72+30*.28;b=b*.72+48*.28;return'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')})()));
 {const _bl=bld;bld=function(k,t=performance.now()){if(window.PX_OFF)return _bl(k,t);try{const[x,y]=PL[k],lv=S.b[k],{hw,hh,h}=bdim(k),tr=lv>=16?2:lv>=11?1:0,night=nightA()>.3;
  const sp=PXBLD.sprite(k,hw,h,tr,night,tone(BC[k]||['#6a6a7a','#4a4a5a','#5a4a6a'])),X=Math.round(x-sp.ax),Y=Math.round(y+hh-sp.ay);
- gx.fillStyle='#0007';gx.beginPath();gx.ellipse(x,y+3,hw+4,hh+3,0,0,7);gx.fill();blit(gx,sp,X,Y);
+ gx.fillStyle='#0007';gx.beginPath();gx.ellipse(x,y+3,hw+4,hh+3,0,0,7);gx.fill();if(!window.P47?.drawBuilding(gx,sp,X,Y))blit(gx,sp,X,Y);
  for(const f of sp.fx||[]){const fx=X+f[1],fy=Y+f[2];if(f[0]==='smoke')smokeP(fx,fy,t,'170,160,180');else if(f[0]==='forge'){PXSC.A.flame(gx,fx,fy+2,t,1,1);PXSC.A.flame(gx,fx+3,fy+2,t,1,2)}
   else if(f[0]==='holy'){for(let i=0;i<5;i++){const p=((t/2600)+i/5)%1;gx.fillStyle=`rgba(255,220,140,${(1-p).toFixed(2)})`;gx.fillRect(Math.round(fx+Math.sin(i*1.7+t/800)*7),Math.round(fy-p*24),1,1)}}else if(f[0]==='flame'){PXSC.A.flame(gx,fx,fy+2,t,1,3)}else if(f[0]==='mill'){const a0=t/1400;gx.strokeStyle='#4a3020';gx.lineWidth=1;for(let i=0;i<4;i++){const an=a0+i*1.5708,ex=fx+Math.cos(an)*11,ey=fy+Math.sin(an)*11;gx.beginPath();gx.moveTo(fx,fy);gx.lineTo(ex,ey);gx.stroke();gx.fillStyle='#b8a888';gx.fillRect(Math.round(fx+Math.cos(an)*7)-1,Math.round(fy+Math.sin(an)*7)-1,3,3)}gx.fillStyle='#2a1a10';gx.fillRect(Math.round(fx)-1,Math.round(fy)-1,2,2)}
   else if(f[0]==='runes'){for(let i=0;i<3;i++){const p=((t/2200)+i/3)%1;gx.fillStyle=['#ff3a6a','#ff8aa8','#ffd0e0'][i];gx.fillRect(Math.round(fx+Math.cos(i*2.1+t/900)*7),Math.round(fy-8-p*18),1,2)}}}
@@ -24303,13 +24303,21 @@ try{const _lc=lobbyC;lobbyC=function(t){const r=_lc.apply(this,arguments);try{co
 // ---------- ย่านตลาด (แปลงคู่กลางล่าง): พ่อค้าประมูล · พ่อค้าตลาดมืด · พ่อค้าเร่ ----------
 const MK={auc:[618*K,633*K+3],trv:[700*K,712*K],sign:[700*K,648*K]};
 function stallNPC(x,y,t,col,name,hood){try{if(G.PXSH&&!G.PX_OFF)PXSH.stall(gx,x-2,y,t);else{gx.fillStyle='#3a2a1e';gx.fillRect(x+6,y-9,16,8)}}catch(e){}try{chibi(gx,x,y,1.1,null,{hood:!!hood,col})}catch(e){}lbl(name,x+4,y-28,5.5,'#e6d4ff')}
-try{const _lc2=lobbyC;lobbyC=function(t){const r=_lc2.apply(this,arguments);try{
- stallNPC(MK.auc[0],MK.auc[1],t,'#5a3a14','พ่อค้าประมูล');{const st=G.AUCST?AUCST():'ประมูล 15:00 น.';lbl(st,MK.auc[0]+4,MK.auc[1]+8,4.4,st[0]==='🔴'?'#ffd24a':'#d8ccef')}
- if(!(S.bm&&S.bm.on)){const[mx,my]=MPOS();try{if(G.PXSH&&!G.PX_OFF)PXSH.stall(gx,mx-2,my,t)}catch(e){}lbl('ตลาดมืด · ปิด',mx+4,my-28,5,'#a99cc0')}
-}catch(e){}return r}}catch(e){}
+// Market stalls are scene objects, not part of the floor paint.
+// Enqueue at the same foot anchor as the existing open market renderer.
+G.MARKET_DEPTH_ITEMS=function(it,t,x0,y0,x1,y1){
+ const inView=(x,y)=>x>x0-48&&x<x1+48&&y>y0-52&&y<y1+40;
+ const [ax,ay]=MK.auc;if(inView(ax,ay))it.push([ay,()=>{
+  stallNPC(ax,ay,t,'#5a3a14','พ่อค้าประมูล');
+  const st=G.AUCST?AUCST():'ประมูล 15:00 น.';lbl(st,ax+4,ay+8,4.4,st[0]==='🔴'?'#ffd24a':'#d8ccef')
+ }]);
+ if(!(S.bm&&S.bm.on)){const[mx,my]=MPOS();if(inView(mx,my))it.push([my,()=>{
+  try{if(G.PXSH&&!G.PX_OFF)PXSH.stall(gx,mx-2,my,t)}catch(e){}lbl('ตลาดมืด · ปิด',mx+4,my-28,5,'#a99cc0')
+ }])}
+};
 // ---------- ประตูมิติโฉมใหม่: สไปรต์พิกเซลจากตัวสร้างอาคาร (PXBLD 'gate') ----------
 G.GATE_PX=function(t){if(!G.PXBLD||G.PX_OFF)return false;try{const[x,y]=WG(),c=gx,sp=PXBLD.sprite('gate',22,28,0,nightA()>.3,['#4a4458','#36304a','#2a2436']),X=Math.round(x-sp.ax),Y=Math.round(y-sp.ay);
- c.save();c.fillStyle='#0005';c.beginPath();c.ellipse(x,y-9,24,11.5,0,0,7);c.fill();c.imageSmoothingEnabled=false;c.drawImage(sp,X,Y);c.restore();
+ c.save();c.fillStyle='#0005';c.beginPath();c.ellipse(x,y-9,24,11.5,0,0,7);c.fill();c.imageSmoothingEnabled=false;if(!window.P47?.drawBuilding(c,sp,X,Y))c.drawImage(sp,X,Y);c.restore();
  const py=y-31,p=.5+.5*Math.sin(t/700);c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,py,1,x,py,15);g.addColorStop(0,`rgba(190,130,255,${.22+.14*p})`);g.addColorStop(1,'rgba(190,130,255,0)');c.fillStyle=g;c.fillRect(x-15,py-17,30,34);c.restore();
  for(let i=0;i<9;i++){const a=t/900+i*.698,r=1.2+(i%4)*1.7;c.fillStyle=`rgba(235,215,255,${(.45+.45*Math.sin(t/260+i)).toFixed(2)})`;c.fillRect(Math.round(x+Math.cos(a)*r),Math.round(py+Math.sin(a)*r*1.55),1,1)}
  for(let i=0;i<6;i++){const q=(t/1500+i/6)%1;c.fillStyle=`rgba(220,190,255,${(1-q).toFixed(2)})`;c.fillRect(Math.round(x-6+((i*37)%12)),Math.round(py+11-q*28),1,1)}
@@ -24634,7 +24642,14 @@ try{const _ds=doSac;doSac=function(){let L=[];try{const c=sacCalc();if(c&&c.f.le
 try{const _p=G.PETSTAT;G.PETSTAT=function(h){const a=_p?_p(h):null;if(!h||!h.leg||!h.leg.length)return a;const o=Object.assign({},a||{});for(const l of h.leg)if(LEG[l.k])o[l.k]=(o[l.k]||0)+l.v;return o}}catch(e){}
 try{const _d=dmUI;dmUI=function(){const r=_d.apply(this,arguments);try{const d=$('dm'),h=S.h.find(x=>x.id===dId);if(d&&h&&!d.hidden&&h.leg&&h.leg.length&&!d.querySelector('.legrow')){const c=d.querySelector('.card');if(c)c.insertAdjacentHTML('beforeend',`<div class="legrow" style="margin-top:6px;padding-top:6px;border-top:1px solid #ffffff14"><span class="lg">🕯️ มรดกที่สืบทอด:</span> ${h.leg.map(l=>`${LEG[l.k][0]}+${l.v}% <span class="lg">(${esc(l.n)})</span>`).join(' · ')}</div>`)}}catch(e){}return r}}catch(e){}
 // ---- วาดสุสานบนที่ดินว่าง (สไปรต์พิกเซล) ----
-function mkSpr(night){const L=T.vis().slice(0,11),W=148,H=96,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x|0,y|0,w,h)};
+function mkSpr(night){const L=T.vis().slice(0,11),W=148,H=96,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ // Preserve the existing combined raster exactly. Track which solid object owns
+ // each native pixel, so only that object's visible pixels go in its Y layer.
+ const own=new Uint8Array(W*H),feet=[-1],ids=new Map();let layer=0;
+ const depth=foot=>{if(!ids.has(foot)){ids.set(foot,feet.length);feet.push(foot)}layer=ids.get(foot)};
+ const R=(x,y,w,h,col)=>{x|=0;y|=0;g.fillStyle=col;g.fillRect(x,y,w,h);
+  const x0=Math.max(0,x),x1=Math.min(W,Math.ceil(x+w)),y0=Math.max(0,y),y1=Math.min(H,Math.ceil(y+h));for(let q=y0;q<y1;q++)own.fill(layer,q*W+x0,q*W+x1)
+ };
  const CX=74,CY=62,RX=68,RY=26,N=night;
  // ผืนดิน: หญ้าหม่นปนดิน ขอบกระจายตัวให้กลืนกับพื้นหลัง
  const gs=N?['#20262b','#262d31','#2d3437','#1a1f24','#2b2a30']:['#39423f','#424c47','#4c5750','#30383a','#4a4448'];
@@ -24644,16 +24659,16 @@ function mkSpr(night){const L=T.vis().slice(0,11),W=148,H=96,c=document.createEl
  // กอหญ้า
  for(let i=0;i<34;i++){const n=hs(i*977),x=CX-RX+8+n%(RX*2-16),y=CY-RY+6+(n>>8)%(RY*2-10);if((x-CX)**2/(RX*RX)+(y-CY)**2/(RY*RY)>.78)continue;const cg=N?'#34463a':'#5a7458',cd=N?'#28382f':'#46604a';R(x,y,1,3,cg);R(x+1,y+1,1,2,cd);R(x-1,y+1,1,2,cd)}
  // รั้วเหล็กโค้งด้านหลัง
- const fe=N?'#121118':'#1c1a24',fh=N?'#3c3948':'#5c5870';let px=null,py=null;for(let i=0;i<=22;i++){const a=3.1416+i/22*3.1416,x=Math.round(CX+Math.cos(a)*(RX-6)),y=Math.round(CY+Math.sin(a)*(RY-4));const tall=i%4===0;R(x,y-(tall?17:13),tall?2:1,tall?17:13,fe);R(x,y-(tall?19:14),tall?2:1,tall?2:1,fh);if(tall)R(x-1,y-17,4,1,fh);
+ const fe=N?'#121118':'#1c1a24',fh=N?'#3c3948':'#5c5870';let px=null,py=null;for(let i=0;i<=22;i++){const a=3.1416+i/22*3.1416,x=Math.round(CX+Math.cos(a)*(RX-6)),y=Math.round(CY+Math.sin(a)*(RY-4));const tall=i%4===0;depth(y);R(x,y-(tall?17:13),tall?2:1,tall?17:13,fe);R(x,y-(tall?19:14),tall?2:1,tall?2:1,fh);if(tall)R(x-1,y-17,4,1,fh);
   if(px!==null){const n=Math.max(1,Math.abs(x-px));for(let k=0;k<=n;k++){const xx=px+(x-px)*k/n,yy=py+(y-py)*k/n;R(xx,yy-10,1,1,fe);R(xx,yy-4,1,1,fe)}}px=x;py=y}
  // ต้นไม้แห้ง
- const tk=N?'#17131c':'#261f2c',tl=N?'#2a2432':'#40364a',B=(x,y,w,h)=>{R(x,y,w,h,tk)};B(122,10,4,32);R(123,12,1,28,tl);B(120,38,8,3);B(118,40,3,2);B(127,40,3,2);
+ depth(42);const tk=N?'#17131c':'#261f2c',tl=N?'#2a2432':'#40364a',B=(x,y,w,h)=>{R(x,y,w,h,tk)};B(122,10,4,32);R(123,12,1,28,tl);B(120,38,8,3);B(118,40,3,2);B(127,40,3,2);
  B(116,20,6,2);B(112,16,4,2);B(109,12,3,2);B(107,8,2,4);B(113,10,2,6);B(126,24,7,2);B(132,20,3,4);B(135,15,2,6);B(137,11,2,4);B(131,14,2,6);B(121,4,2,8);B(119,1,2,4);B(125,3,2,9);B(127,0,2,4);B(128,6,4,2);
  // ป้ายหลุม
  const P=[[30,62],[52,54],[76,50],[100,54],[40,74],[98,72],[20,52],[116,62],[62,66],[86,66],[66,80]];
  const st=N?{b:'#454250',l:'#636070',d:'#262430',e:'#1b1a22',m:'#30463a'}:{b:'#77738a',l:'#a09cb4',d:'#484558',e:'#2e2c3a',m:'#587a58'};
  const cand=[];
- L.map((e,i)=>[e,P[i]]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([e,p])=>{const x=p[0],y=p[1],v=hs(e.id)%3,n=hs(e.id*3+1);
+ L.map((e,i)=>[e,P[i]]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([e,p])=>{const x=p[0],y=p[1],v=hs(e.id)%3,n=hs(e.id*3+1);depth(y+2);
   g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x-6,y,15,3);g.fillRect(x-4,y+3,13,1);// เงา
   R(x-6,y+2,12,4,N?'#2a2529':'#4a4040');R(x-5,y+1,10,1,N?'#342e33':'#5a4e4c');R(x-4,y+3,3,1,N?'#201c20':'#3a3232');// เนินดินหน้าหลุม
   if(v===0){// ป้ายโค้งมน
@@ -24664,23 +24679,38 @@ function mkSpr(night){const L=T.vis().slice(0,11),W=148,H=96,c=document.createEl
   else{// แท่นเหลี่ยม
    R(x-5,y-11,11,12,st.b);R(x-6,y-13,13,2,st.b);R(x-4,y-15,9,2,st.b);R(x-5,y-11,2,11,st.l);R(x-6,y-13,4,1,st.l);R(x-4,y-15,3,1,st.l);R(x+4,y-11,2,12,st.d);R(x+5,y-13,2,2,st.d);
    R(x-2,y-9,5,1,st.e);R(x-2,y-7,4,1,st.e);R(x-2,y-5,5,1,st.e)}
+  R(x-4,y,9,1,st.d);R(x-3,y-1,6,1,st.l);if(v===1){R(x-1,y-13,2,2,'#bf9766');R(x-1,y-13,1,1,'#fff3c1')}else{R(x-3,y-11,7,1,st.d);R(x-2,y-12,5,1,st.l);R(x,y-13,1,2,'#bf9766')}
   if(n%2){R(x-5+(n%4),y-3,3,1,st.m);R(x-5+(n%4),y-2,2,1,st.m);R(x+2,y-8+(n%3),2,1,st.m)}// มอส
   if(n%5===0){R(x+1,y-10,1,3,st.e);R(x+2,y-8,1,2,st.e)}// รอยร้าว
   if(e.r>=5){const ty=y-(v===1?21:v===0?18:17);R(x-1,ty,2,2,'#e2bd6e');R(x-1,ty,1,1,'#fff2c4')}// ระดับสูง: ยอดทอง
   if(e.fl&&S.time-e.fl<2880){R(x-9,y+3,1,3,'#4f8f52');R(x-10,y+1,3,2,'#ff8fb0');R(x-9,y+1,1,1,'#fff0a0');R(x-7,y+4,1,2,'#4f8f52');R(x-8,y+2,3,2,'#f3e9ff');R(x-7,y+3,1,1,'#ffd27a')}// ดอกไม้ที่มีคนมาวาง
-  if(e.heir||S.time-(e.dt||0)<2880){R(x+7,y+1,2,4,'#ece4d2');R(x+8,y+1,1,4,'#bdb4a0');cand.push([x+7,y-1])}// เทียน
+  if(e.heir||S.time-(e.dt||0)<2880){R(x+7,y+1,2,4,'#ece4d2');R(x+8,y+1,1,4,'#bdb4a0');cand.push([x+7,y-1,0,y+2])}// เทียน
  });
  // ซุ้มประตูหินด้านหน้า + โคมไฟ
- const ar=N?'#33313e':'#55526a',ah=N?'#4d4a5c':'#7e7a96',ad=N?'#1e1d27':'#33313f';
+ depth(92);const ar=N?'#33313e':'#55526a',ah=N?'#4d4a5c':'#7e7a96',ad=N?'#1e1d27':'#33313f';
  for(const x of[60,84]){R(x,74,5,18,ar);R(x,74,2,18,ah);R(x+4,74,1,18,ad);R(x-1,72,7,2,ah);R(x-1,91,7,2,ad)}
  R(59,68,31,4,ar);R(59,68,31,1,ah);R(59,71,31,1,ad);R(70,64,9,4,ar);R(70,64,9,1,ah);R(73,61,3,3,ar);R(74,58,1,3,ah);R(72,60,5,1,ah);
- R(74,72,1,4,ad);R(72,76,5,5,N?'#3a2e22':'#4a3a2a');R(73,77,3,3,'#ffcf6a');cand.push([74,78,1]);
- G.SSTOWN60?.carve(c,"tomb");c.cand=cand;return c}
+ for(let s of [-1,1]){for(let j=0;j<6;j++){R(73+s*(j*2+1),63+j,3,2,ad);R(73+s*(j*2+1),63+j,2,1,ah)}for(let j=0;j<4;j++)R(71+s*12,75+j*4,7,1,ad)}
+ R(72,65,5,4,ad);R(73,65,3,3,'#ae804e');R(74,66,1,1,'#ffe6bc')
+ R(74,72,1,4,ad);R(72,76,5,5,N?'#3a2e22':'#4a3a2a');R(73,77,3,3,'#ffcf6a');cand.push([74,78,1,92]);
+ G.SSTOWN60?.carve(c,"tomb");c.cand=cand;
+ const full=g.getImageData(0,0,W,H),planes=feet.map(foot=>({foot,image:new ImageData(W,H)}));
+ for(let q=0;q<W*H;q++){const i=q*4,p=planes[own[q]].image.data;p[i]=full.data[i];p[i+1]=full.data[i+1];p[i+2]=full.data[i+2];p[i+3]=full.data[i+3]}
+ c.depth=planes.map(p=>{const a=document.createElement('canvas');a.width=W;a.height=H;a.getContext('2d').putImageData(p.image,0,0);return {foot:p.foot,c:a}});return c}
 try{const _lc=lobbyC;lobbyC=function(t){const r=_lc.apply(this,arguments);try{if(!S)return r;const nt=(typeof nightA==='function'?nightA():0)>.3,V=T.vis(),key=V.map(e=>e.id).join(',')+'|'+nt+'|'+V.filter(e=>e.heir||e.fl).length;if(!T.spr||T.key!==key){T.spr=mkSpr(nt);T.key=key}
-  const c=gx,x=GP[0]-37,y=GP[1]-31;c.save();c.imageSmoothingEnabled=false;c.drawImage(T.spr,x,y,74,48);
-  for(const[cx,cy,lan]of T.spr.cand||[]){const f=.6+.4*Math.sin(t/140+cx),wx=x+cx/2,wy=y+cy/2;if(!lan){c.fillStyle=`rgba(255,${200+Math.round(40*f)},110,${(.8+.2*f).toFixed(2)})`;c.fillRect(wx,wy-.5-.3*f,1,1+.3*f);c.fillStyle='#fff6d0';c.fillRect(wx+.25,wy,.5,.5)}
+  const c=gx,x=GP[0]-37,y=GP[1]-31;c.save();c.imageSmoothingEnabled=false;c.drawImage(T.spr.depth?T.spr.depth[0].c:T.spr,x,y,74,48);c.restore();
+  const n=V.length,f=1/Math.min(1,Math.max(.5,cam.z||1));lbl('🪦 สุสานผู้ล่วงลับ'+(n?` (${n})`:''),GP[0],GP[1]-34,5.6*f,'#d8ccef')}catch(e){if(!T.de){T.de=1;console.warn('tomb draw',e)}}return r}}catch(e){}
+G.TOMB_DEPTH_ITEMS=function(it,t,x0,y0,x1,y1){
+ const spr=T.spr;if(!spr?.depth)return;const c=gx,x=GP[0]-37,y=GP[1]-31;
+ if(x+74<x0||x>x1||y+48<y0||y>y1)return;
+ const nt=(typeof nightA==='function'?nightA():0)>.3;
+ for(const p of spr.depth.slice(1))it.push([y+p.foot/2,()=>{
+  c.save();c.imageSmoothingEnabled=false;c.drawImage(p.c,x,y,74,48);
+  for(const[cx,cy,lan,foot]of spr.cand||[]){if(foot!==p.foot)continue;const f=.6+.4*Math.sin(t/140+cx),wx=x+cx/2,wy=y+cy/2;if(!lan){c.fillStyle=`rgba(255,${200+Math.round(40*f)},110,${(.8+.2*f).toFixed(2)})`;c.fillRect(wx,wy-.5-.3*f,1,1+.3*f);c.fillStyle='#fff6d0';c.fillRect(wx+.25,wy,.5,.5)}
    c.globalCompositeOperation='lighter';const rr=(lan?5:3.4)*(nt?1.25:.8);if(!(window.SS65OPT&&SS65OPT.drawGlow(c,wx+.5,wy,rr,'rgb(255,180,80)',(nt?.34:.14)+.08*f,0))){const gr=c.createRadialGradient(wx+.5,wy,0,wx+.5,wy,rr);gr.addColorStop(0,`rgba(255,180,80,${((nt?.34:.14)+.08*f).toFixed(2)})`);gr.addColorStop(1,'rgba(255,160,60,0)');c.fillStyle=gr;c.fillRect(wx-rr,wy-rr,rr*2+1,rr*2);}c.globalCompositeOperation='source-over'}
-  c.restore();const n=V.length,f=1/Math.min(1,Math.max(.5,cam.z||1));lbl('🪦 สุสานผู้ล่วงลับ'+(n?` (${n})`:''),GP[0],GP[1]-34,5.6*f,'#d8ccef')}catch(e){if(!T.de){T.de=1;console.warn('tomb draw',e)}}return r}}catch(e){}
+  c.restore()
+ }])
+};
 G.TOMB_HIT=(wx,wy)=>Math.abs(wx-GP[0])<36&&wy>GP[1]-34&&wy<GP[1]+16;
 
 // ===================== ความสัมพันธ์ทุกแบบ =====================
@@ -26271,10 +26301,10 @@ const PAL=(k,z)=>z===1?['#5a5a62','#45454e','#2e3038']:['#3a3236','#2a2428','#5a
   const sp=PXBLD.sprite(k,hw,h,2,night,tone(PAL(k,z))),X=Math.round(x-sp.ax),Y=Math.round(y+hh-sp.ay);
   gx.fillStyle='#000a';gx.beginPath();gx.ellipse(x,y+3,hw+5,hh+4,0,0,7);gx.fill();
   palisade(x,y+2,hw+9,hh+6);if(z===2){pike(x-hw-10,y+4);pike(x+hw+10,y+4)}
-  const sm=gx.imageSmoothingEnabled;gx.imageSmoothingEnabled=false;gx.drawImage(grime(sp,z),X,Y);gx.imageSmoothingEnabled=sm;
+  const sm=gx.imageSmoothingEnabled;gx.imageSmoothingEnabled=false;if(!window.P47?.drawBuilding(gx,sp,X,Y))gx.drawImage(sp.p47?sp:grime(sp,z),X,Y);gx.imageSmoothingEnabled=sm;
   for(const f of sp.fx||[]){const fx=X+f[1],fy=Y+f[2];if(f[0]==='smoke')smokeP(fx,fy,t,z===2?'60,50,50':'110,104,110',z===2?6:4);else if(f[0]==='forge'&&G.PXSC){PXSC.A.flame(gx,fx,fy+2,t,1,1);PXSC.A.flame(gx,fx+3,fy+2,t,1,2)}
-   else if(f[0]==="runes"){for(let i=0;i<3;i++){const p=((t/2200)+i/3)%1;gx.fillStyle=['#ff3a6a','#ff8aa8','#ffd0e0'][i];gx.fillRect(Math.round(fx+Math.cos(i*2.1+t/900)*7),Math.round(fy-8-p*18),1,2)}}}
-  let top=Y+sp.top;spikes(x,top+3,5,3);
+   else if(sp.p47&&f[0]==="mill"){for(let i=0;i<6;i++){const a=t/1400+i*Math.PI/3;gx.fillStyle=i%2?'#e5b876':'#a2653a';gx.fillRect(Math.round(fx+Math.cos(a)*6)-1,Math.round(fy+Math.sin(a)*7)-1,2,2)}}else if(sp.p47&&f[0]==='flame')PXSC.A.flame(gx,fx,fy+2,t,1,3);else if(f[0]==="runes"){for(let i=0;i<3;i++){const p=((t/2200)+i/3)%1;gx.fillStyle=['#ff3a6a','#ff8aa8','#ffd0e0'][i];gx.fillRect(Math.round(fx+Math.cos(i*2.1+t/900)*7),Math.round(fy-8-p*18),1,2)}}}
+  let top=Y+sp.top;if(!sp.p47)spikes(x,top+3,5,3);
   warBanner(x-hw-6,y+2,z===2?'#4a0a0e':'#5a1218',t,-1,24);warBanner(x+hw+6,y+2,z===2?'#4a0a0e':'#5a1218',t,1,24);
   torch(x-hw*.55,y+hh+2,t,1,z===2);torch(x+hw*.55,y+hh+2,t,2,z===2);
   if(z===2){cracks(x,y,h,t);chain(x-hw-6,y-18,x-hw*.3,y-h*.55,3);chain(x+hw+6,y-18,x+hw*.3,y-h*.55,3);embers(x,top+6,hw*.7,t,7);smokeP(x-hw*.4,top+2,t+400,'40,34,34',5)}
@@ -38867,12 +38897,12 @@ I.F=F;
 // เงาในโซน: เงาใต้ผนังหลัง · ขอบซ้าย/ขวามืดเฉพาะผนังนอกอาคาร (ห้องติดกันไม่ดูเป็นกล่องแยก)
 function shade0(b,oL,oR){const W0=RW;for(let y=WALL;y<Math.min(RH,WALL+8);y++)for(let x=0;x<W0;x++){if(bay(x,y)<(8-(y-WALL))/8*.45)b.p(x,y,'#0a0608')}
  for(let y=0;y<RH;y++)for(let x=0;x<10;x++){const a=(10-x)/10*.5;if(oL&&bay(x,y)<a)b.p(x,y,'#0a0608');if(oR&&bay(W0-1-x,y)<a)b.p(W0-1-x,y,'#0a0608')}}
-function compose(R,roomKey){if(window.SSTOWN60)SSTOWN60.bind(N,SV);
+function compose(R,roomKey){const precached=window.P47?.prepare(roomKey);if(window.SSTOWN60)SSTOWN60.bind(N,SV);
 const M=R.map,W=M.W,H=M.H,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#07050a';g.fillRect(0,0,W,H);
  const items=[],slots=[],sleep=[],staff=[],fx=[],zones=[];
  for(const z of M.zones){RW=z.w;RH=z.h;WALL=z.wall;const b=PB(RW,RH);try{z.build(b)}catch(e){console.warn('zone',z.k,e)}
   if(z.k===M.main){const x=M.door[0]-z.x-14,y=RH-10;b.r(x,y,28,10,'#08050a');b.r(x+2,y+1,24,9,'#140c10');b.hl(x-2,y-1,32,RP.wood[4])}
-  if(window.SSTOWN60)SSTOWN60.zone(b,roomKey,z);
+  if(window.SSTOWN60&&!precached)SSTOWN60.zone(b,roomKey,z);
 shade0(b,z.x<=0,z.x+z.w>=W);g.drawImage(b.cv(),z.x,z.y);
   const off=o=>{const q=Object.assign({},o,{x:o.x+z.x,y:o.y+z.y,z:z.k});if(o.tb)q.tb=[o.tb[0]+z.x,o.tb[1]+z.y];return q};
   (z.items?z.items():[]).forEach(it=>items.push(Object.assign({},it,{x:it.x+z.x,y:it.y+z.y},it.zy!=null?{zy:it.zy+z.y}:{})));
@@ -38900,7 +38930,8 @@ shade0(b,z.x<=0,z.x+z.w>=W);g.drawImage(b.cv(),z.x,z.y);
  return{bg:cv,items,slots,sleep,W,H,zones,links:M.links||[],door:M.door}}
 function zoneAt(D,x,y){for(const z of D.zones)if(x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)return z;return null}
 // เส้นทางข้ามโซน: BFS บนประตู → จุดผ่าน [x,y,(จุดโผล่ถ้าเป็นประตูหลัง)]
-function zroute(D,x,y,tx,ty){const za=zoneAt(D,x,y),zb=zoneAt(D,tx,ty);if(!za||!zb||za===zb)return[[tx,ty]];
+function zroute(D,x,y,tx,ty){const q=rawRoute(D,x,y,tx,ty);return window.P47?.path?P47.path(D,x,y,q,zoneAt):q}
+function rawRoute(D,x,y,tx,ty){const za=zoneAt(D,x,y),zb=zoneAt(D,tx,ty);if(!za||!zb||za===zb)return[[tx,ty]];
  const prev={},q=[za.k];prev[za.k]=null;while(q.length){const c=q.shift();if(c===zb.k)break;for(const L of D.links){let n=null,f=null;if(L.a===c){n=L.b;f=[L.pa,L.pb,L.tp]}else if(L.b===c){n=L.a;f=[L.pb,L.pa,L.tp]}if(n&&!(n in prev)){prev[n]={c,f};q.push(n)}}}
  if(!(zb.k in prev))return[[tx,ty]];const st=[];for(let c=zb.k;prev[c];c=prev[c].c)st.unshift(prev[c].f);
  const out=[];for(const[pa,pb,tp]of st){if(tp)out.push([pa[0],pa[1],pb]);else{out.push([pa[0],pa[1]]);out.push([pb[0],pb[1]])}}out.push([tx,ty]);return out}
@@ -39852,7 +39883,7 @@ function upBar(){if(!bar||!I.k)return;const R=ROOMS[I.k],o=occ(I.k);
  const smEl=bar.querySelector('.it small');if(smEl&&smEl.textContent!==smTx)smEl.textContent=smTx;
  const imEl=bar.querySelector('.im');if(imEl&&imEl.textContent!==R.menu)imEl.textContent=R.menu;
  const nb=bar.querySelector('.inur');if(nb){const show=I.k==='inn'&&G.FAM&&G.FAM.ON;if(nb.hidden!==!show)nb.hidden=!show;if(show){const ks=(G.FAM.D().kids||[]).filter(x=>x&&!x.claimed),ad=ks.filter(x=>x.stage==='adult').length,nt=ad?`✨ อนุบาล (โตแล้ว ${ad}!)`:(ks.length?`👶 อนุบาล (${ks.length})`:'👶 อนุบาล');if(nb.dataset.nt!==nt){nb.dataset.nt=nt;nb.textContent=nt}nb.style.borderColor=ad?'#ffd86b':'';nb.style.boxShadow=ad?'0 0 10px rgba(255,216,107,.55)':''}}}
-function open(k,auto){if(!ROOMS[k]||!hasB(k))return;I.k=k;I.auto=auto?1:0;mkBar();document.body.classList.add('uxin');const D=roomData(k);D.pos={};D.wait={};D.V={};D.SO={};D.Q=[];D.PLT={};D.EX={};D.STP={};D.fresh=1;I.zm=1;camReset(D);upBar();zoneBar(k,D);topInset();try{AU.x('tap')}catch(e){}try{if(G.FAM&&G.FAM.updAlert)G.FAM.updAlert()}catch(e){}}
+function open(k,auto){if(!ROOMS[k]||!hasB(k))return;I.k=k;I.auto=auto?1:0;mkBar();document.body.classList.add('uxin');const D=roomData(k);window.P47?.recoverRoom?.(D,k);D.pos={};D.wait={};D.V={};D.SO={};D.Q=[];D.PLT={};D.EX={};D.STP={};D.fresh=1;I.zm=1;camReset(D);upBar();zoneBar(k,D);topInset();try{AU.x('tap')}catch(e){}try{if(G.FAM&&G.FAM.updAlert)G.FAM.updAlert()}catch(e){}}
 function topInset(){try{const cv=document.getElementById('cv'),r=Element.prototype.getBoundingClientRect.call(cv),b=bar.getBoundingClientRect();let y=b.bottom+6-r.top;
  if(zmb&&zmb.classList.contains('has')){const w=zmb.parentElement.getBoundingClientRect();zmb.style.top=(b.bottom+6-w.top)+'px'}
  if(zbar&&zbar.classList.contains('has')){const w=zbar.parentElement.getBoundingClientRect();zbar.style.top=(b.bottom+4-w.top)+'px';y+=zbar.getBoundingClientRect().height+4}
@@ -39990,13 +40021,13 @@ function waiter2(D,id,home,dt,now){let w=D.wait[id];if(!w)w=D.wait[id]={ph:'idle
    if(need){need.claim=id;w.v=need.id;w.ph='pick';w.t=.9}
    else{const dirty=Object.values(V).filter(v=>v.done&&D.PLT[v.key]&&D.PLT[v.key].p>=1&&!v.cl)[0];if(dirty&&CH(.5)){dirty.cl=1;w.v=dirty.id;w.ph='clear'}}}}
  else if(w.ph==='pick'){walkTo(D,id,home[0],home[1],dt,50);w.t-=dt;if(w.t<=0)w.ph='go'}
- else if(w.ph==='go'||w.ph==='clear'){const v=tgt();if(!v){w.ph='back';w.v=null}else{const q=walkTo(D,id,v.sl.x+(v.sl.d>0?-12:12),v.sl.y+10,dt,55);if(!q.mv){w.t=1.1;w.ph=w.ph==='go'?'serve':'take'}}}
+ else if(w.ph==='go'||w.ph==='clear'){const v=tgt();if(!v){w.ph='back';w.v=null}else{const q=walkTo(D,id,v.sl.tray?.[0]??(v.sl.x+(v.sl.d>0?-12:12)),v.sl.tray?.[1]??(v.sl.y+10),dt,55);if(!q.mv){w.t=1.1;w.ph=w.ph==='go'?'serve':'take'}}}
  else if(w.ph==='serve'||w.ph==='take'){w.t-=dt;if(w.t<=0){const v=tgt();if(v){if(w.ph==='serve'){if(v.await&&!D.PLT[v.key])D.PLT[v.key]={p:0};v.await=0}else{if(D.PLT[v.key]&&D.PLT[v.key].p>=1){delete D.PLT[v.key];w.dirty=1}}}w.ph='back';w.v=null}}
  else if(w.ph==='back'){const q=walkTo(D,id,home[0],home[1],dt,55);if(!q.mv){w.ph='idle';w.t=RN(.5,1.5);w.dirty=0}}
  return w}
 
 function drawFX(c,R,D,t,dt){for(const f of R.fx){if(f.k==='light'){const fl=.85+.15*Math.sin(t/180+f.x)+.05*Math.sin(t/53+f.y);c.globalCompositeOperation='lighter';c.globalAlpha=fl;c.drawImage(glow(f.c),f.x-f.r,f.y-f.r,f.r*2,f.r*2);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
-  else if(f.k==='fire'){const s=f.s||1;for(let i=0;i<9;i++){const q=((t/420+i*.137)%1),x=f.x+Math.sin(i*2.1+t/130)*4*s*(1-q),y=f.y-q*16*s,r=(1-q)*4*s;c.fillStyle=(q<.24?'#fff2b7':q<.46?'#ffc259':q<.72?'#f97728':'#d83b24');c.fillRect(Math.round(x-r/2),Math.round(y-r),Math.max(1,Math.round(r)),Math.max(1,Math.round(r*1.4)))}c.fillStyle=RP.fire[2];c.fillRect(f.x-7*s,f.y-2,14*s,3)}
+  else if(f.k==='fire'&&D._redone){if(f.x===246&&f.y===56)window.P47.hearth(c,f.x,f.y,t)}else if(f.k==='fire'){const s=f.s||1;for(let i=0;i<9;i++){const q=((t/420+i*.137)%1),x=f.x+Math.sin(i*2.1+t/130)*4*s*(1-q),y=f.y-q*16*s,r=(1-q)*4*s;c.fillStyle=(q<.24?'#fff2b7':q<.46?'#ffc259':q<.72?'#f97728':'#d83b24');c.fillRect(Math.round(x-r/2),Math.round(y-r),Math.max(1,Math.round(r)),Math.max(1,Math.round(r*1.4)))}c.fillStyle=RP.fire[2];c.fillRect(f.x-7*s,f.y-2,14*s,3)}
   else if(f.k==='candle'){const fl=Math.sin(t/90+f.x*3)>.6?1:0;c.fillStyle=RP.bone[4];c.fillRect(f.x-1,f.y-4,2,4);c.fillStyle='#ffad43';c.fillRect(f.x-(fl?1:0),f.y-7,1+fl,3);c.fillStyle=RP.fire[5];c.fillRect(f.x,f.y-6,1,1);c.globalCompositeOperation='lighter';c.globalAlpha=.55;c.drawImage(glow('rgba(255,170,80,.5)'),f.x-14,f.y-19,28,28);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   else if(f.k==='roast'){const ph=Math.floor(t/300)%2;c.fillStyle=RP.red[2];c.fillRect(f.x-9,f.y-4,18,7);c.fillStyle=RP.red[ph?4:3];c.fillRect(f.x-8,f.y-4+ph,16,2);c.fillStyle=RP.brick[4];c.fillRect(f.x-7,f.y+1-ph,14,1);c.fillStyle=RP.bone[5];c.fillRect(f.x-12,f.y-1,3,2);c.fillRect(f.x+9,f.y-1,3,2)}
   else if(f.k==='bubble'){for(let i=0;i<4;i++){const q=((t/900+i*.25)%1);c.fillStyle=q<.8?'#7aaa40':'#a8d060';c.fillRect(Math.round(f.x-7+i*4+Math.sin(t/200+i)),Math.round(f.y-q*4),2,2)}}
@@ -40049,7 +40080,7 @@ function drawRoom(c,W,H,dt,t){const k=I.k,R=ROOMS[k],D=roomData(k),now=t;
  const tgts=GL.filter(d=>d.v&&d.v.ph==='act'&&!d.sleep).map(d=>({x:d.sl.x,y:d.sl.y,d:d.sl.d||1,key:d.key}));
  for(const sd of staffD){const{r,h}=sd;let d;
   if(r.beh==='serve'&&k==='restaurant'){const w=waiter2(D,h.id,[r.x,r.y],dt,now);const p=D.pos[h.id];const tv=w.v!=null&&D.V?D.V[w.v]:null;
-   d={h,x:p.x,y:p.y,o:p.mv?{step:t/90+h.id,dir:p.f||1}:((w.ph==='serve'||w.ph==='take')?{pose:'serve',dir:tv&&tv.sl.d>0?1:-1}:{dir:-1}),carry:w.ph==='go'?PLATE:(w.ph==='back'&&w.dirty?PLATE_E:null),role:r.role}}
+   d={h,x:p.x,y:p.y,o:p.mv?{step:t/90+h.id,dir:p.f||1}:((w.ph==='serve'||w.ph==='take')?{pose:'serve',dir:tv?.sl.tray?(p.x<tv.sl.x?1:-1):tv&&tv.sl.d>0?1:-1}:{dir:-1}),carry:w.ph==='go'?PLATE:(w.ph==='back'&&w.dirty?PLATE_E:null),role:r.role}}
   else if(r.beh==='serve'){if(D.EX[h.id])delete D.EX[h.id];const w=waiter(D,null,h.id,[r.x,r.y],dt,now,tgts);const p=D.pos[h.id];
    d={h,x:p.x,y:p.y,o:p.mv?{step:t/90+h.id,dir:p.f||1}:(w.ph==='serve'?{pose:'serve',dir:w.tg&&w.tg.d>0?1:-1}:{dir:-1}),carry:w.ph==='go'?(k==='inn'?MUG:PLATE):null,role:r.role}}
   else{const p=walkTo(D,h.id,r.x,r.y,dt,50);d={h,x:p.x,y:p.y,o:p.mv?{step:t/90+h.id,dir:p.f||1}:{pose:r.pose,dir:r.d||1},role:r.role}}
@@ -40058,7 +40089,10 @@ function drawRoom(c,W,H,dt,t){const k=I.k,R=ROOMS[k],D=roomData(k),now=t;
  for(const d of GL)list.push(d);
  for(const d of list){D.byId[d.h.id]=d;if(!d.exit)D.drawn.push(d);d.lines=d.role?((R.stalk&&R.stalk[d.role])||R.talk):R.talk}
  // เรียงความลึก: เฟอร์นิเจอร์ + คน
- const Z=[];for(const it of D.items){const zy=it.zy!=null?it.zy:it.y;let dx=0;if(it.tag&&it.tag.startsWith('dummy')&&D.hit){const ht=D.hit[+it.tag.slice(5)];if(ht&&t-ht<250)dx=Math.round(Math.sin((t-ht)/30)*2)}Z.push([zy,()=>c.drawImage(it.s.c,Math.round(it.x-it.s.w/2+dx),Math.round(it.y-it.s.h))])}
+ const Z=[];for(const it of D.items){const zy=it.zy!=null?it.zy:it.y;let dx=0;if(it.tag&&it.tag.startsWith('dummy')&&D.hit){const ht=D.hit[+it.tag.slice(5)];if(ht&&t-ht<250)dx=Math.round(Math.sin((t-ht)/30)*2)}const ix=Math.round(it.x-it.s.w/2+dx),iy=Math.round(it.y-it.s.h);
+  // Only visual draws wholly outside the real clipped canvas are skipped. All item data, interaction and depth anchors stay unchanged.
+  if(ix*s+ox0>W+2||(ix+it.s.w)*s+ox0< -2||iy*s+oy0>T0+H2+2||(iy+it.s.h)*s+oy0<T0-2)continue;
+  Z.push([zy,()=>{if(!window.P47?.drawHDItem(c,it,dx,t))c.drawImage(it.p49?it.p49[Math.floor(t/70)%6]:it.s.c,ix,iy)}])}
  const CARRY={plate:PLATE,mug:MUG,sack:SACK};
  for(const d of list)Z.push([d.y+.5,()=>{const a0=c.globalAlpha;if(d.a!=null&&d.a<1)c.globalAlpha=a0*Math.max(0,d.a);try{const oo=Object.assign({name:d.h.npc?null:d.h.n,fs:5.5},d.o);if(d.h.npc)oo.name=null;chibi(c,d.x,d.y,1.5,d.h,oo)}catch(e){}
    const cr=typeof d.carry==='string'?CARRY[d.carry]:d.carry;if(cr){if(d.carry==='sack')c.drawImage(cr.c,Math.round(d.x-cr.w/2-(d.o.dir||1)*6),Math.round(d.y-16));else c.drawImage(cr.c,Math.round(d.x-cr.w/2+(d.o.dir||1)*4),Math.round(d.y-26))}c.globalAlpha=a0;
@@ -40112,6 +40146,48 @@ let off=0;try{const q=new URLSearchParams(location.search).get('farmx');if(q==='
 if(off||!G.FMINFO||!G.FMINFO.upd||!G.PXT||typeof G.openFarm!=='function'||!G.EVSPR)return;
 const X=G.FMINFO,{PB,RP,bay,rng,sp,glow}=G.PXT,SPR=G.EVSPR,PM=G.PXMAT;
 const FX=G.FARMX={on:0};
+const fieldParts={"base":[1,1,480,800],"plot0":[483,1,128,68],"plot1":[613,1,128,68],"plot2":[743,1,128,68],"front":[1,803,480,29],"well":[483,803,52,52],"doll":[537,803,32,68],"hay":[571,803,60,22],"water":[633,803,60,22],"arch":[695,803,84,42],"s0":[781,803,84,84],"s1":[1,889,84,84],"s2":[87,889,84,84],"s3":[173,889,84,84],"s4":[259,889,84,84],"s5":[345,889,84,84],"s6":[431,889,84,84],"s7":[517,889,84,84],"s8":[603,889,84,84],"s9":[689,889,84,84],"s10":[775,889,84,84],"s11":[1,975,84,84],"s12":[87,975,84,84],"s13":[173,975,84,84],"s14":[259,975,84,84],"s15":[345,975,84,84],"s16":[431,975,84,84],"s17":[517,975,84,84],"s18":[603,975,84,84],"s19":[689,975,84,84],"s20":[775,975,84,84],"s21":[1,1061,84,84],"s22":[87,1061,84,84],"s23":[173,1061,84,84],"s24":[259,1061,84,84],"s25":[345,1061,84,84],"s26":[431,1061,84,84],"s27":[517,1061,84,84],"s28":[603,1061,84,84],"s29":[689,1061,84,84],"s30":[775,1061,84,84],"s31":[1,1147,84,84]};
+let fieldImage,fieldLoad,fieldMaster,fieldMasterLoad;
+function requestField(){
+ if(!G.P47?.loadAsset)return;
+ if(!fieldLoad&&!fieldImage){
+  fieldLoad=G.P47.loadAsset('croft');
+  fieldLoad.then(img=>{if(img){fieldImage=img;bgC=null}fieldLoad=null})
+ }
+ if(!fieldMasterLoad&&!fieldMaster){
+  fieldMasterLoad=G.P47.loadAsset('masterhd');
+  fieldMasterLoad.then(img=>{if(img){fieldMaster=img;bgC=null}fieldMasterLoad=null})
+ }
+}
+function farmMasterDraw(c,key,x,y,w,h){const r=G.P47.masterData.rects[key];c.drawImage(fieldMaster,...r,x,y,w,h)}
+function farmMasterStatic(c){
+ for(const [key,[x,y,w,h]] of Object.entries(G.P47.masterData.farm_static))farmMasterDraw(c,key,x/2,y/2,w/2,h/2)
+}
+function farmMasterDynamic(c,key,x,y,r){
+ const a=G.P47.masterData.farm_dynamic[key];if(!fieldMaster||!a){paintField(c,r,x,y);return}
+ farmMasterDraw(c,'under_'+key,x,y,r[2]/2,r[3]/2);
+ farmMasterDraw(c,a[0],x+a[1]/2,y+a[2]/2,a[3]/2,a[4]/2)
+}
+G.addEventListener('online',()=>{if(FX.on)requestField()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FX.on)requestField()});
+function paintField(c,r,x,y){
+ c.drawImage(fieldImage,r[0],r[1],r[2],r[3],x,y,r[2]/2,r[3]/2)
+}
+function makeField(n){
+ let b=document.createElement('canvas');b.width=RW*2;b.height=RH*2;
+ const g=b.getContext('2d');g.imageSmoothingEnabled=false;g.scale(2,2);
+ if(fieldMaster)farmMasterDraw(g,'farmbase',0,0,RW,RH);else paintField(g,fieldParts.base,0,0);
+ for(let i=0;i<n&&i<PLOTS.length;i++){let p=PLOTS[i];paintField(g,fieldParts['plot'+i%3],p.x-2,p.y-2)}
+ return b
+}
+function rail(){paintField(cx,fieldParts.front,0,175.5)}
+function hay(){farmMasterDynamic(cx,'hay',30,171,fieldParts.hay)}
+function waterTub(){paintField(cx,fieldParts.water,180,171)}
+function scarecrow(){farmMasterDynamic(cx,'doll',73,266,fieldParts.doll)}
+function arch(){paintField(cx,fieldParts.arch,99,378)}
+function farmWell(){farmMasterDynamic(cx,'well',107,191,fieldParts.well)}
+const rotor=Array.from({length:32},(_,i)=>fieldParts['s'+i])
+
 const RN=(a,b)=>a+Math.random()*(b-a),P_=a=>a[Math.random()*a.length|0],CH=p=>Math.random()<p;
 const RW=240,RH=400;
 const PEN={x0:16,y0:78,x1:224,y1:188};
@@ -40164,13 +40240,33 @@ const LAMP=sp(6,20,b=>{b.r(2,4,2,16,RP.dwood[2]);b.r(0,0,6,5,RP.metal[2]);b.r(1,
 // =====================================================================
 // 2) พืช (แคชตามชนิด+ระยะ) · ไอคอน · ฟองสถานะ
 // =====================================================================
-const CPC={};function cropImg(t,st){const k=t+'|'+st;if(CPC[k])return CPC[k];const C=X.CR[t],b=PB(PW,PH+8);const stem=C.c||'#3a6a3a',fr=C.f||'#c83a3a';
+const CPC={};function cropImg(t,st){const art=window.P47?.crop(t,st);if(art)return art;const k=t+'|'+st;if(CPC[k])return CPC[k];const C=X.CR[t],b=PB(PW,PH+8);const stem=C.c||'#3a6a3a',fr=C.f||'#c83a3a';
  for(let row=0;row<3;row++)for(let col=0;col<5;col++){const x=6+col*12,y=12+row*10;
   if(st===0){b.p(x,y,stem);b.p(x-1,y-1,stem);b.p(x+1,y-1,stem)}
   else if(st===1){b.vl(x,y-4,4,stem);b.p(x-1,y-3,stem);b.p(x+1,y-2,stem);b.p(x-2,y-4,stem);b.p(x+2,y-3,stem)}
   else{const h=st===2?7:8;b.vl(x,y-h,h,stem);for(let i=0;i<4;i++){b.p(x-1-i%2,y-2-i*2,stem);b.p(x+1+i%2,y-3-i*2,stem)}b.ell(x,y-h+1,3,2,stem);
    if(st===3){b.ell(x-2,y-h+3,1,1,fr);b.ell(x+2,y-h+1,1,1,fr);b.p(x,y-h-1,fr);b.p(x-2,y-h+2,'#ffffff')}}}
  window.SSTOWN60?.leaf(b);b.out(.45);return CPC[k]=b.cv()}
+// Crop artwork is composed of three rows at the existing 10px spacing.
+// Cache disjoint original pixels per row: no rescaling, recolour or new growth logic.
+const CROP_DEPTH=new WeakMap();
+function cropDepth(t,st){
+ const im=cropImg(t,st);let rows=CROP_DEPTH.get(im);if(rows)return rows;
+ const w=im.width,h=im.height,a=im.getContext('2d').getImageData(0,0,w,h);
+ let top=h,bottom=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a.data[(y*w+x)*4+3]){top=Math.min(top,y);bottom=Math.max(bottom,y)}
+ if(bottom<0)return [];
+ const planes=Array.from({length:3},()=>new ImageData(w,h)),foot=bottom-20;
+ for(let y=top;y<=bottom;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4;if(!a.data[i+3])continue;
+  let r=Math.min(2,Math.max(0,Math.floor((y-top)/10)));
+  // At a shared row boundary the later plant owns its repeated top pixels.
+  // If it is transparent here, retain the earlier row's protruding root/leaf.
+  if(r>0&&y<=foot+10*(r-1)&&!a.data[((y-10*r)*w+x)*4+3])r--;
+  const p=planes[r].data;p[i]=a.data[i];p[i+1]=a.data[i+1];p[i+2]=a.data[i+2];p[i+3]=a.data[i+3];
+ }
+ rows=planes.map((p,r)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(p,0,0);return {c,foot:foot+r*10}});
+ CROP_DEPTH.set(im,rows);return rows
+}
 const IC={};function micon(k){if(IC[k])return IC[k];const im=new Image();try{im.src=PM.iconURL(k)}catch(e){}return IC[k]=im}
 const DROP=sp(7,9,b=>{b.p(3,0,RP.blue[5]);b.r(2,1,3,2,RP.blue[4]);b.ell(3,5,3,3,RP.blue[3]);b.p(2,4,'#ffffff')},.5);
 const BOWL=sp(10,7,b=>{b.ell(5,4,4,2,RP.wood[3]);b.ell(5,3,3,1,RP.straw[4]);b.hl(1,3,8,RP.wood[4])},.5);
@@ -40216,7 +40312,7 @@ function mk(){if(root)return;root=document.createElement('div');root.id='fmx';ro
  const bar=root.querySelector('.fxa');for(const[k,ic,n,f]of A){const b=document.createElement('button');b.type='button';b.dataset.k=k;const u=icUrl(k);b.innerHTML=`<i>${u?`<img src="${u}" alt="" style="width:26px;height:26px;object-fit:contain;image-rendering:pixelated">`:ic}</i><span>${n}</span><em hidden></em>`;b.onclick=e=>{e.stopPropagation();try{f()}catch(x){console.warn(x)}hud();if(pop.k)popup(pop.k,pop.i)};bar.appendChild(b)}}
 const orig=G.openFarm;
 function shop(v){try{orig(v);FMgo(v,'shop')}catch(e){}}
-function open(){mk();if(!FX._surface46&&G.SSTOWN60){for(const [s,key] of [[SCARE,"scare"],[PUMP,"pumpkin"],[LAMP,"lamp"],[DROP,"water"],[BOWL,"bowl"]])G.SSTOWN60.carve(s.c,key);FX._surface46=1}FX.on=1;root.classList.add('on');try{if(G.INS)INS.pause=1}catch(e){}try{X.upd()}catch(e){}hud();resize();if(!FX.raf)FX.raf=requestAnimationFrame(loop)}
+function open(){mk();requestField();if(!FX._surface46&&G.SSTOWN60){for(const [s,key] of [[SCARE,"scare"],[PUMP,"pumpkin"],[LAMP,"lamp"],[DROP,"water"],[BOWL,"bowl"]])G.SSTOWN60.carve(s.c,key);FX._surface46=1}FX.on=1;root.classList.add('on');try{if(G.INS)INS.pause=1}catch(e){}try{X.upd()}catch(e){}hud();resize();if(!FX.raf)FX.raf=requestAnimationFrame(loop)}
 function close(){FX.on=0;if(root)root.classList.remove('on');pop.k=null;if(root)root.querySelector('.fxp').hidden=true;try{if(G.INS)INS.pause=0}catch(e){}try{refresh()}catch(e){}}
 FX.open=open;FX.close=close;
 // คำสั่งเดิม openFarm() (ไม่ระบุหน้า) → ฟาร์มเต็มจอ · ระบุหน้า ('an'/'cr') = หน้าเดิม (ร้านค้า/รายละเอียด)
@@ -40258,19 +40354,19 @@ addEventListener('resize',()=>{if(FX.on)resize()});
 function loop(t){FX.raf=0;if(!FX.on)return;FX.raf=requestAnimationFrame(loop);try{if(typeof scr!=='undefined'&&scr!=='game'){close();return}}catch(e){}
  const dt=Math.min(.1,(t-(last||t))/1000);last=t;if(t-hudT>1000){hudT=t;hud();if(pop.k)popup(pop.k,pop.i,1);resize()}
  try{draw(t,dt)}catch(e){if(!FX._e){FX._e=1;console.warn('farmx',e)}}}
-function draw(t,dt){const W=cv.width,H=cv.height,s=st(),c=cx;const nP=X.pCap();if(!bgC||bgN!==nP){bgC=bg(nP);bgN=nP}
+function draw(t,dt){const W=cv.width,H=cv.height,s=st(),c=cx;const nP=X.pCap();if(!bgC||bgN!==nP){bgC=fieldImage?makeField(nP):bg(nP);bgN=nP}
  const top=FX.top||0,bot=FX.bot||0,H2=H-top-bot;let k=Math.min(W/RW,H2/RH);if(k>=2)k=Math.floor(k);const ox=Math.round((W-RW*k)/2),oy=Math.round(top+(H2-RH*k)/2);VW={k,x:ox,y:oy};
- c.setTransform(1,0,0,1,0,0);c.fillStyle='#0a0c08';c.fillRect(0,0,W,H);c.setTransform(k,0,0,k,ox,oy);c.imageSmoothingEnabled=false;c.drawImage(bgC,0,0);
+ c.setTransform(1,0,0,1,0,0);c.fillStyle='#0a0c08';c.fillRect(0,0,W,H);c.setTransform(k,0,0,k,ox,oy);c.imageSmoothingEnabled=false;c.drawImage(bgC,0,0,RW,RH);if(fieldImage&&fieldMaster)farmMasterStatic(c);
  // ใบพัดกังหัน
- {const a=t/2400,cx0=206,cy0=24;c.strokeStyle=RP.wood[3];c.lineWidth=2;for(let i=0;i<4;i++){const q=a+i*Math.PI/2;c.beginPath();c.moveTo(cx0,cy0);c.lineTo(cx0+Math.cos(q)*20,cy0+Math.sin(q)*20);c.stroke();c.fillStyle=RP.bone[2];c.fillRect(Math.round(cx0+Math.cos(q)*13)-2,Math.round(cy0+Math.sin(q)*13)-2,4,4)}c.fillStyle=RP.dwood[1];c.fillRect(cx0-2,cy0-2,4,4)}
+ if(fieldImage)paintField(c,rotor[Math.floor(t/2400*64/Math.PI)%32],185,3);else {const a=t/2400,cx0=206,cy0=24;c.strokeStyle=RP.wood[3];c.lineWidth=2;for(let i=0;i<4;i++){const q=a+i*Math.PI/2;c.beginPath();c.moveTo(cx0,cy0);c.lineTo(cx0+Math.cos(q)*20,cy0+Math.sin(q)*20);c.stroke();c.fillStyle=RP.bone[2];c.fillRect(Math.round(cx0+Math.cos(q)*13)-2,Math.round(cy0+Math.sin(q)*13)-2,4,4)}c.fillStyle=RP.dwood[1];c.fillRect(cx0-2,cy0-2,4,4)}
  // แปลง: ดินชุ่ม + พืช
- s.P.forEach((p,i)=>{const L=PLOTS[i];if(!L||p.c==null)return;const wet=(p.wu||0)>s.now;if(wet){c.fillStyle='rgba(20,10,30,.32)';c.fillRect(L.x,L.y,PW,PH)}
-  const g=p.dur?p.g/p.dur:0,stg=g>=1?3:g>.6?2:g>.25?1:0;c.drawImage(cropImg(p.c,stg),L.x,L.y-8)});
+ const Z=[];s.P.forEach((p,i)=>{const L=PLOTS[i];if(!L||p.c==null)return;const wet=(p.wu||0)>s.now;if(wet){c.fillStyle='rgba(20,10,30,.32)';c.fillRect(L.x,L.y,PW,PH)}
+  const g=p.dur?p.g/p.dur:0,stg=g>=1?3:g>.6?2:g>.25?1:0;for(const r of cropDepth(p.c,stg))Z.push([L.y-8+r.foot,()=>c.drawImage(r.c,L.x,L.y-8)])});
  // ของประดับ + สัตว์ + คนงาน เรียงความลึก
- animals(s.f,dt);const on=workers(s,dt),Z=[];
- Z.push([300,()=>c.drawImage(SCARE.c,81-SCARE.w/2,300-SCARE.h)]);for(const[x,y]of[[84,214],[158,216],[230,214]])Z.push([y,()=>c.drawImage(PUMP.c,x-5,y-8)]);
+ animals(s.f,dt);const on=workers(s,dt);
+ if(fieldImage)Z.push([300,scarecrow],[188,rail],[181,hay],[181,waterTub],[214,farmWell],[384,arch]);else Z.push([300,()=>G.P47?.crop(13,1)?c.drawImage(G.P47.crop(13,1),81-SCARE.w/2,300-SCARE.h,SCARE.w,SCARE.h):c.drawImage(SCARE.c,81-SCARE.w/2,300-SCARE.h)]);for(const[x,y]of[[84,214],[158,216],[230,214]])Z.push([y,()=>G.P47?.crop(14,1)?c.drawImage(G.P47.crop(14,1),x-5,y-8,10,8):c.drawImage(PUMP.c,x-5,y-8)]);
  for(const[x,y]of[[100,200],[140,200],[100,382],[140,382]])Z.push([y,()=>c.drawImage(LAMP.c,x-3,y-20)]);
- const an=[];for(const a of s.f.an){const w=AW[a.id];if(!w)continue;const A=X.AN[a.t];an.push({a,w,A});Z.push([w.y,()=>{const fr=(w.mv?(Math.floor(t/180+a.id)%2):0)+1;try{SPR.spr(c,A.sp+'_'+fr,w.x,w.y,{s:1.2,f:w.f<0})}catch(e){}}])}
+ const an=[];for(const a of s.f.an){const w=AW[a.id];if(!w)continue;const A=X.AN[a.t];an.push({a,w,A});Z.push([w.y,()=>{const fr=(w.mv?(Math.floor(t/180+a.id)%2):0)+1;try{if(!G.P47?.herd(c,a.t,fr,w.x,w.y,w.f<0))SPR.spr(c,A.sp+'_'+fr,w.x,w.y,{s:1.2,f:w.f<0})}catch(e){}}])}
  const wk=[];for(const h of on){const w=WK[h.id];if(!w)continue;wk.push({h,w});Z.push([w.y,()=>{try{chibi(c,w.x,w.y,1.35,h,w.mv?{step:t/90+h.id,dir:w.f||1,name:h.n,fs:5}:{pose:w.pz,dir:w.f||1,name:h.n,fs:5})}catch(e){}}])}
  Z.sort((a,b)=>a[0]-b[0]);for(const z of Z)z[1]();LAST={an,wk};
  // ฟองสถานะ
@@ -41684,9 +41780,9 @@ let paint60=null;
 const L3=G.LB3||{},GL=L3.glints||[],FA=L3.falls||[],LT=L3.lights||[];let T0=null;
 G.LPROP=function(it){try{if(!IM.complete||!IM.naturalWidth||typeof gx==='undefined'||!gx)return;const c=gx,T=c.getTransform();if(!T.a||!T.d)return;T0=T;
  const now=performance.now(),cw=c.canvas.width,ch=c.canvas.height,x0=-T.e/T.a-8,x1=(cw-T.e)/T.a+8,y0=-T.f/T.d-8,y1=(ch-T.f)/T.d+8;
- const ink60=window.SSTOWN60?(paint60||(paint60=SSTOWN60.sheet(IM,D.d))):IM;
+ const ink60=window.P47?.out()|| (window.SSTOWN60?(paint60||(paint60=SSTOWN60.sheet(IM,D.d))):IM);
 if(SSRender.fast)SSRender.foreground(D.d,x0,y0,x1,y1,c,ink60,now,on,it);else for(const p of D.d){const x=p[0],y=p[1],w=p[4],h=p[5];if(x+w<x0||x>x1||y+h<y0||y>y1)continue;const nf=p[7]||1;
-  it.push([on?p[6]:-1e9,()=>{const s=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;const f=nf>1?Math.floor(now/170+x*.13)%nf:0;c.drawImage(ink60,p[2]+f*(w+1),p[3],w,h,x,y,w,h);c.imageSmoothingEnabled=s}])}
+  it.push([on?p[6]:-1e9,()=>{const s=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;const f=nf>1?Math.floor(now/170+x*.13)%nf:0;if(!G.P47?.drawOutdoorHD(c,p,f))c.drawImage(ink60,p[2]+f*(w+1),p[3],w,h,x,y,w,h);c.imageSmoothingEnabled=s}])}
  // ประกายน้ำ + น้ำตก (ชั้นพื้น ใต้ทุกอย่าง)
  if(GL.length)it.push([-1e9+1,()=>{const t=now/1000;for(let i=0;i<GL.length;i++){const g=GL[i];if(g[0]<x0||g[0]>x1||g[1]<y0||g[1]>y1)continue;const ph=(t*.7+i*.618)%1;if(ph>.35)continue;
    c.fillStyle=ph<.12?'rgba(200,236,240,.85)':'rgba(140,200,210,.55)';c.fillRect(g[0]+(ph*6|0)*.5,g[1],ph<.18?2:1,1)}
@@ -43288,23 +43384,33 @@ let LQ=[],LQon=false;// ป้ายที่ถูกรูปปั้นบ�
 G.LBLQ=function(s,x,y,f,c){if(LQon&&Math.abs(x-LC[0])<40&&y>LC[1]-66&&y<LC[1]+16)LQ.push([s,x,y,f,c]);return false};
 function drawFountain(t){LQon=false;if(!FT)FT=buildFountain();const[x,y]=LC,X=Math.round(x-FAX),Y=Math.round(y-FAY),g=gx,e=t/1000;
  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+7,30,11,0,0,7);g.fill();
- g.drawImage(FT.c,X,Y);
+ const hdFountain=window.P47Special?.draw(g,"fountain",X,Y);if(!hdFountain)g.drawImage(FT.c,X,Y);
  // ระลอกน้ำ + ประกาย
  const night=(typeof nightA==='function'?nightA():0);g.save();
  for(let i=0;i<3;i++){const p=((e*.45)+i/3)%1,rx=4+p*15,ry=2+p*6.5;g.globalAlpha=(1-p)*.55;g.strokeStyle='#9ad8ff';g.lineWidth=.7;g.beginPath();g.ellipse(x+7,y+1,rx,ry,0,0,7);g.stroke()}
  g.globalAlpha=1;for(let i=0;i<6;i++){const a=i*1.05+e*.6,s=Math.sin(e*3+i*2);if(s<.55)continue;g.fillStyle=night>.3?'#e8f4ff':'#ffffff';g.fillRect(Math.round(x+Math.cos(a)*(8+i*1.6)),Math.round(y+1+Math.sin(a)*4),1,1)}
  // สายน้ำจากคนโท
- const[px,py]=FT.pour,sx=X+px,sy=Y+py,ex=x+8,ey=y+1;g.fillStyle='#bfe8ff';for(let i=0;i<14;i++){const q=((e*1.6)+i/14)%1,qx=sx+(ex-sx)*q,qy=sy+(ey-sy)*q*q+Math.sin(q*Math.PI)*-2;g.globalAlpha=.85;g.fillRect(Math.round(qx),Math.round(qy),1,1)}
+ const[px,py]=hdFountain?window.P47Special.meta.fountain.pour:FT.pour,sx=X+px,sy=Y+py,ex=x+8,ey=y+1;g.fillStyle='#bfe8ff';for(let i=0;i<14;i++){const q=((e*1.6)+i/14)%1,qx=sx+(ex-sx)*q,qy=sy+(ey-sy)*q*q+Math.sin(q*Math.PI)*-2;g.globalAlpha=.85;g.fillRect(Math.round(qx),Math.round(qy),1,1)}
  g.fillStyle='#e8f8ff';for(let i=0;i<5;i++){const q=((e*2.2)+i/5)%1;g.globalAlpha=1-q;g.fillRect(Math.round(ex+(i-2)*1.6*q*2),Math.round(ey-q*(3-Math.abs(i-2))),1,1)}
  g.restore();
  if(night>.25)GW(g,'#9ad0ff',x,y-14,20,22,night*.25);
  try{for(const a of LQ)lbl(a[0],a[1],a[2],a[3],a[4])}catch(er){}LQ=[]}
 // ================= วิหารอัญเชิญ (ล็อบบี้หลัก) =================
-const LAX=48,LAY=60;const LS={};
+const LAX=48,LAY=60;const LS={};let LSQ=[];
 const tierOf=lv=>lv>=20?2:lv>=10?1:0;
 const OBA=[-2.45,-.69,2.45,.69];// มุมเสา: หลังซ้าย หลังขวา หน้าซ้าย หน้าขวา
 const obPos=i=>[Math.round(LAX+Math.cos(OBA[i])*32),Math.round(LAY+Math.sin(OBA[i])*15)];
 function buildLobby(z){const c=mk(96,96),g=c.getContext('2d'),rnd=H('lobby'+z);
+ // Track ownership whilst painting the EXISTING art, not by guessing masks.
+ const own=new Uint8Array(c.width*c.height),feet=[-1],ids=new Map();let lid=0;
+ const depth=foot=>{if(foot<0){lid=0;return}if(!ids.has(foot)){ids.set(foot,feet.length);feet.push(foot)}lid=ids.get(foot)};
+ c._depthMark=depth;c._depthPixel=q=>{own[q]=lid};
+ const originalFill=g.fillRect;
+ g.fillRect=function(x,y,w,h){originalFill.apply(this,arguments);
+  const x0=Math.max(0,Math.floor(x)),x1=Math.min(c.width,Math.ceil(x+w)),y0=Math.max(0,Math.floor(y)),y1=Math.min(c.height,Math.ceil(y+h));
+  if(x1<=x0||y1<=y0)return;
+  for(let q=y0;q<y1;q++)own.fill(lid,q*c.width+x0,q*c.width+x1)
+ };
  // ---- ลานชั้นนอก: ผนังด้านหน้า + พื้นปูหินเป็นวง
  pel(g,LAX,LAY+5,40,20,ST.dk);pel(g,LAX,LAY+5,40,20,ST.vd,1);for(let x=10;x<88;x+=5)R(g,x,LAY+12+Math.round(Math.abs(x-LAX)*-.08),1,5,ST.vd);
  pel(g,LAX,LAY,40,20,ST.sh);pel(g,LAX,LAY,39,19,ST.mi);
@@ -43312,37 +43418,51 @@ function buildLobby(z){const c=mk(96,96),g=c.getContext('2d'),rnd=H('lobby'+z);
  for(let k=0;k<16;k++){const a=k/16*6.283;for(let r=14;r<38;r++){if(rnd()<.35)continue;R(g,Math.round(LAX+Math.cos(a)*r),Math.round(LAY+Math.sin(a)*r*.49),1,1,ST.sh)}}
  for(let i=0;i<110;i++){const a=rnd()*6.283,r=rnd()*37,x=Math.round(LAX+Math.cos(a)*r),y=Math.round(LAY+Math.sin(a)*r*.49);R(g,x,y,1,1,rnd()<.6?ST.li:ST.dk)}
  // กำแพงเตี้ยครึ่งวงด้านหลัง (ราวหิน)
- for(let x=-38;x<=38;x++){const ye=Math.round(LAY-19*Math.sqrt(Math.max(0,1-(x/40)**2)))+1,hh=5,f=(x+38)/76;for(let k=0;k<hh;k++)R(g,LAX+x,ye-k,1,1,k===hh-1?ST.hi:k===hh-2?ST.li:f<.35?ST.li:f<.7?ST.mi:ST.sh);R(g,LAX+x,ye+1,1,1,ST.dk);if((x+40)%7===0)R(g,LAX+x,ye-2,1,2,ST.dk)}
+ for(let x=-38;x<=38;x++){const ye=Math.round(LAY-19*Math.sqrt(Math.max(0,1-(x/40)**2)))+1,hh=5,f=(x+38)/76;depth(ye+1);for(let k=0;k<hh;k++)R(g,LAX+x,ye-k,1,1,k===hh-1?ST.hi:k===hh-2?ST.li:f<.35?ST.li:f<.7?ST.mi:ST.sh);R(g,LAX+x,ye+1,1,1,ST.dk);if((x+40)%7===0)R(g,LAX+x,ye-2,1,2,ST.dk)}
  // ขั้นบันไดด้านหน้า
- for(let s=0;s<3;s++){R(g,LAX-9+s,LAY+19+s*2,19-s*2,2,s%2?ST.mi:ST.li);R(g,LAX-9+s,LAY+20+s*2,19-s*2,1,ST.sh)}
+ depth(-1);for(let s=0;s<3;s++){R(g,LAX-9+s,LAY+19+s*2,19-s*2,2,s%2?ST.mi:ST.li);R(g,LAX-9+s,LAY+20+s*2,19-s*2,1,ST.sh)}
  // ---- เสาหลัง
- const ob=i=>{const[x,y]=obPos(i),h=z===2?26:z===1?23:20;R(g,x-4,y-2,9,4,ST.mi);R(g,x-4,y-2,9,1,ST.li);R(g,x-4,y+1,9,1,ST.dk);
+ const ob=i=>{const[x,y]=obPos(i),h=z===2?26:z===1?23:20;depth(y+2);R(g,x-4,y-2,9,4,ST.mi);R(g,x-4,y-2,9,1,ST.li);R(g,x-4,y+1,9,1,ST.dk);
   for(let k=0;k<h;k++){const w=k>h-4?1:2;R(g,x-w,y-3-k,w*2+1,1,ST.mi);R(g,x-w,y-3-k,1,1,ST.hi);R(g,x+w,y-3-k,1,1,ST.sh)}
   R(g,x,y-3-h,1,2,z===2?'#e8c46a':ST.hi);if(z===2){R(g,x-2,y-3-h+3,5,1,'#b8923a');R(g,x-2,y-4,5,1,'#b8923a')}
   R(g,x-1,y-3-Math.round(h*.55),3,4,ST.vd)};
- ob(0);ob(1);
+ ob(0);ob(1);depth(-1);
  // ---- ลานชั้นใน (ยกสูง)
  pel(g,LAX,LAY-1,21,10,ST.dk);pel(g,LAX,LAY-1,21,10,ST.vd,1);pel(g,LAX,LAY-4,21,10,ST.li);pel(g,LAX,LAY-4,19,9,ST.mi);
  for(let i=0;i<40;i++){const a=rnd()*6.283,r=rnd()*18,x=Math.round(LAX+Math.cos(a)*r),y=Math.round(LAY-4+Math.sin(a)*r*.48);R(g,x,y,1,1,rnd()<.5?ST.hi:ST.sh)}
  // ---- แท่นบูชากลาง
- R(g,LAX-5,LAY-11,11,6,ST.mi);R(g,LAX-5,LAY-11,11,1,ST.hi);R(g,LAX-5,LAY-10,3,5,ST.li);R(g,LAX+3,LAY-10,3,5,ST.sh);R(g,LAX-6,LAY-6,13,2,ST.dk);
+ depth(LAY-4);R(g,LAX-5,LAY-11,11,6,ST.mi);R(g,LAX-5,LAY-11,11,1,ST.hi);R(g,LAX-5,LAY-10,3,5,ST.li);R(g,LAX+3,LAY-10,3,5,ST.sh);R(g,LAX-6,LAY-6,13,2,ST.dk);
  R(g,LAX-3,LAY-13,7,2,ST.li);R(g,LAX-3,LAY-12,7,1,ST.sh);
  // ---- เสาหน้า + ธง (เลเวล 10+)
  ob(2);ob(3);
- if(z>=1)for(const i of[2,3]){const[x,y]=obPos(i),bx=x+(i===2?-1:-1),by=y-20;R(g,bx-2,by,5,11,'#4a1a6a');R(g,bx-2,by,5,1,'#6a2a8a');R(g,bx+2,by,1,11,'#2e0e44');R(g,bx-2,by+11,2,2,'#4a1a6a');R(g,bx+1,by+11,2,2,'#4a1a6a');R(g,bx,by+4,1,3,'#e8c46a');R(g,bx-1,by+5,3,1,'#e8c46a')}
- outline(c,ST.ol);if(window.SSTOWN60)SSTOWN60.dais(c,z,obPos);return c}
+ if(z>=1)for(const i of[2,3]){const[x,y]=obPos(i),bx=x+(i===2?-1:-1),by=y-20;depth(y+2);R(g,bx-2,by,5,11,'#4a1a6a');R(g,bx-2,by,5,1,'#6a2a8a');R(g,bx+2,by,1,11,'#2e0e44');R(g,bx-2,by+11,2,2,'#4a1a6a');R(g,bx+1,by+11,2,2,'#4a1a6a');R(g,bx,by+4,1,3,'#e8c46a');R(g,bx-1,by+5,3,1,'#e8c46a')}
+ depth(-1);const beforeOutline=g.getImageData(0,0,c.width,c.height).data;outline(c,ST.ol);g.fillRect=originalFill;
+ const afterOutline=g.getImageData(0,0,c.width,c.height).data,oldOwn=own.slice();
+ for(let q=0;q<own.length;q++)if(!beforeOutline[q*4+3]&&afterOutline[q*4+3]){
+  const x=q%c.width,y=Math.floor(q/c.width),neighbours=[x>0?q-1:-1,x<c.width-1?q+1:-1,y>0?q-c.width:-1,y<c.height-1?q+c.width:-1];
+  let best=0;for(const n of neighbours)if(n>=0&&beforeOutline[n*4+3]&&feet[oldOwn[n]]>feet[best])best=oldOwn[n];own[q]=best;
+ }
+ if(window.SSTOWN60)SSTOWN60.dais(c,z,obPos);
+ delete c._depthMark;delete c._depthPixel;
+ const full=g.getImageData(0,0,c.width,c.height),planes=feet.map(foot=>({foot,image:new ImageData(c.width,c.height)}));
+ for(let q=0;q<own.length;q++){const i=q*4,o=planes[own[q]].image.data;o[i]=full.data[i];o[i+1]=full.data[i+1];o[i+2]=full.data[i+2];o[i+3]=full.data[i+3]}
+ c.depth=planes.map(o=>{const a=mk(c.width,c.height);a.getContext('2d').putImageData(o.image,0,0);return {foot:o.foot,c:a}});return c}
 function drawLobby(t,noCry){const lv=(S.b&&S.b.lobby)||1,z=tierOf(lv);if(!LS[z])LS[z]=buildLobby(z);const[x,y]=LBP,X=Math.round(x-LAX),Y=Math.round(y-LAY),g=gx,e=t/1000,cap=window.PETS===null||!!noCry;
  g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(x,y+9,44,18,0,0,7);g.fill();
- g.drawImage(LS[z],X,Y);
+ const planes=LS[z].depth;LSQ=[];
+ if(planes){g.drawImage(planes[0].c,X,Y);
+  for(const p of planes.slice(1))LSQ.push([Y+p.foot,()=>{const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(p.c,X,Y);g.imageSmoothingEnabled=sm}])
+ }else g.drawImage(LS[z],X,Y);
  const night=(typeof nightA==='function'?nightA():0),pul=.55+.45*Math.sin(e*1.6);g.save();
  // วงเวทบนลานชั้นใน (หมุน)
  g.strokeStyle='#b07aff';g.lineWidth=.8;g.globalAlpha=.45+.3*pul;g.beginPath();g.ellipse(x,y-4,16,7.6,0,0,7);g.stroke();g.globalAlpha=.3+.2*pul;g.beginPath();g.ellipse(x,y-4,11,5.2,0,0,7);g.stroke();
  g.globalAlpha=.8;g.fillStyle='#d8b8ff';for(let i=0;i<8;i++){const a=e*.5+i*.785;g.fillRect(Math.round(x+Math.cos(a)*13.5),Math.round(y-4+Math.sin(a)*6.4),1,1)}
  // อักขระบนเสา
- for(let i=0;i<4;i++){const[ox,oy]=obPos(i),h=z===2?26:z===1?23:20,ry=Y+oy-3-Math.round(h*.55),fl=.6+.4*Math.sin(e*2.2+i*1.7);g.globalAlpha=fl;g.fillStyle='#c48bff';g.fillRect(X+ox,ry+1,1,2);g.fillStyle='#f0e0ff';g.fillRect(X+ox,ry+1,1,1);GW(g,'#a66bff',X+ox+.5,ry+2,6,6,fl*.5)}
- g.globalAlpha=1;
+ g.restore();for(let i=0;i<4;i++){const[ox,oy]=obPos(i),h=z===2?26:z===1?23:20,ry=Y+oy-3-Math.round(h*.55),fl=.6+.4*Math.sin(e*2.2+i*1.7);
+  LSQ.push([Y+oy+2,()=>{g.save();g.globalAlpha=fl;g.fillStyle='#c48bff';g.fillRect(X+ox,ry+1,1,2);g.fillStyle='#f0e0ff';g.fillRect(X+ox,ry+1,1,1);GW(g,'#a66bff',X+ox+.5,ry+2,6,6,fl*.5);g.restore()}])
+ }
  // ผลึกลอย (ซ่อนตอนจับภาพสนามรบ เพราะสนามรบวาดผลึกของตัวเอง)
- if(!cap){const cy=y-24+Math.sin(e*1.3)*2.2,s=4+Math.min(lv,20)*.15;GW(g,'#a66bff',x,cy,18+s,16+s,.55+.25*pul);
+ if(!cap)LSQ.push([y-4,()=>{g.save();const cy=y-24+Math.sin(e*1.3)*2.2,s=4+Math.min(lv,20)*.15;GW(g,'#a66bff',x,cy,18+s,16+s,.55+.25*pul);
   g.fillStyle='#4a1a8a';g.beginPath();g.moveTo(x,cy-s*2);g.lineTo(x+s,cy);g.lineTo(x,cy+s*1.6);g.lineTo(x-s,cy);g.closePath();g.fill();
   g.fillStyle='#8a4ad8';g.beginPath();g.moveTo(x,cy-s*2);g.lineTo(x+s,cy);g.lineTo(x,cy+s*1.6);g.closePath();g.fill();
   g.fillStyle='#c49cff';g.beginPath();g.moveTo(x,cy-s*2);g.lineTo(x-s,cy);g.lineTo(x,cy+s*.2);g.closePath();g.fill();
@@ -43350,13 +43470,18 @@ function drawLobby(t,noCry){const lv=(S.b&&S.b.lobby)||1,z=tierOf(lv);if(!LS[z])
   // ประกายลอยขึ้น
   for(let i=0;i<6;i++){const p=((e*.35)+i/6)%1;g.globalAlpha=(1-p)*.8;g.fillStyle=i%2?'#e6d4ff':'#b07aff';g.fillRect(Math.round(x+Math.sin(i*2.3+e)*9),Math.round(y-8-p*30),1,1)}
   g.globalAlpha=1;
-  if(z===2){g.strokeStyle='#e8c46a';g.lineWidth=.7;g.globalAlpha=.7;g.beginPath();g.ellipse(x,cy-s*2.6,7,2.4,0,0,7);g.stroke();g.fillStyle='#ffe9a0';for(let i=0;i<5;i++){const a=-e*.8+i*1.2566;g.fillRect(Math.round(x+Math.cos(a)*7),Math.round(cy-s*2.6+Math.sin(a)*2.4),1,1)}}}
- g.restore();if(night>.25)GW(g,'#a66bff',x,y-14,34,26,night*.35);
+  if(z===2){g.strokeStyle='#e8c46a';g.lineWidth=.7;g.globalAlpha=.7;g.beginPath();g.ellipse(x,cy-s*2.6,7,2.4,0,0,7);g.stroke();g.fillStyle='#ffe9a0';for(let i=0;i<5;i++){const a=-e*.8+i*1.2566;g.fillRect(Math.round(x+Math.cos(a)*7),Math.round(cy-s*2.6+Math.sin(a)*2.4),1,1)}}
+ g.restore()}]);
+ if(night>.25)LSQ.push([y+17,()=>GW(g,'#a66bff',x,y-14,34,26,night*.35)]);
  // ป้ายชื่อ
  try{if(window.PETS!==null){lbl((z===2?'✦ ':z?'★ ':'')+'Lv'+lv,x,Y+12,6.5,z===2?'#ffd86a':z?'#cfe6ff':'#f0e6ff');lbl('ล็อบบี้หลัก',x,y+29,6,'#e6dcff')}}catch(er){}
  return true}
 G.LBY13={on:true,_lq:()=>LQ,_sp:{ft:()=>buildFountain().c,lb:z=>buildLobby(z)},reset:()=>{for(const k in LS){const c=LS[k];if(c&&c.width)try{c.width=0;c.height=0}catch(e){}delete LS[k]}if(FT&&FT.c&&FT.c.width)try{FT.c.width=0;FT.c.height=0}catch(e){}FT=null},draw:t=>{LQ=[];LQon=true;try{return drawLobby(t)}catch(e){return false}},base:t=>{try{drawLobby(t,1)}catch(e){}},
- items:(it,t)=>{try{keepOut()}catch(e){}try{it.push([LC[1]+10,()=>{try{drawFountain(t)}catch(e){}}])}catch(e){}}};
+ items:(it,t)=>{try{keepOut()}catch(e){}try{
+  const tr=gx.getTransform(),x=LBP[0]-LAX,y=LBP[1]-LAY;
+  if(!tr.a||!tr.d||!(x+96<-tr.e/tr.a||x>(gx.canvas.width-tr.e)/tr.a||y+96<-tr.f/tr.d||y>(gx.canvas.height-tr.f)/tr.d))it.push(...LSQ);
+  LSQ=[];it.push([LC[1]+10,()=>{try{drawFountain(t)}catch(e){}}])
+ }catch(e){LSQ=[]}}};
 // ฮีโร่ไม่เดินลุยอ่างน้ำพุ: ดันตำแหน่ง/เป้าหมายที่อยู่ในอ่างออกไปที่ขอบอ่าง (เดินอ้อมรอบแทน)
 function keepOut(){if(typeof Wk==='undefined'||!Wk)return;const cx0=LC[0],cy0=LC[1]+1,RX=31,RY=14;
  const fix=(o,kx,ky)=>{const dx=o[kx]-cx0,dy=o[ky]-cy0,q=(dx/RX)**2+(dy/RY)**2;if(q>=1)return;if(q<1e-4){o[ky]=cy0+RY;return}const f=1/Math.sqrt(q);o[kx]=cx0+dx*f;o[ky]=cy0+dy*f};
@@ -53744,15 +53869,292 @@ let enabled=true;
 try{const v=new URLSearchParams(location.search).get('town60');if(v==='1'||v==='0')localStorage.setItem('ss.town60',v);enabled=localStorage.getItem('ss.town60')!=='0'}catch{}
 if(!enabled)return;
 const T=G.SSTOWN60={},R=Math.round,A=Math.abs,PI=Math.PI,cos=Math.cos,sin=Math.sin,clip=(x,m=255)=>x<0?0:x>m?m:x|0;
+/* Personal lobby • 2.92.47 | Native art coordinates are kept separately from display rectangles. */
+G.P47=(()=>{
+ const houses={"inn_0_0":[1,1,168,163],"inn_0_1":[171,1,168,163],"store_0_0":[341,1,149,151],"store_0_1":[492,1,149,151],"restaurant_0_0":[643,1,149,153],"restaurant_0_1":[794,1,149,153],"train_0_0":[945,1,120,116],"train_0_1":[1067,1,120,116],"smith_0_0":[1189,1,120,118],"smith_0_1":[1311,1,120,118],"mine_0_0":[1,166,120,112],"mine_0_1":[123,166,120,112],"infirmary_0_0":[245,166,157,211],"infirmary_0_1":[404,166,157,211],"altar_0_0":[563,166,120,120],"altar_0_1":[685,166,120,120],"inn_1_0":[807,166,168,161],"inn_1_1":[977,166,168,161],"store_1_0":[1147,166,149,136],"store_1_1":[1298,166,149,136],"restaurant_1_0":[1,379,149,147],"restaurant_1_1":[152,379,149,147],"train_1_0":[303,379,120,111],"train_1_1":[425,379,120,111],"smith_1_0":[547,379,120,118],"smith_1_1":[669,379,120,118],"mine_1_0":[791,379,120,101],"mine_1_1":[913,379,120,101],"infirmary_1_0":[1035,379,154,211],"infirmary_1_1":[1191,379,154,211],"altar_1_0":[1347,379,120,115],"altar_1_1":[1,592,120,115],"inn_2_0":[123,592,168,170],"inn_2_1":[293,592,168,170],"store_2_0":[463,592,149,149],"store_2_1":[614,592,149,149],"restaurant_2_0":[765,592,149,151],"restaurant_2_1":[916,592,149,151],"train_2_0":[1067,592,120,116],"train_2_1":[1189,592,120,116],"smith_2_0":[1311,592,120,118],"smith_2_1":[1,764,120,118],"mine_2_0":[123,764,120,132],"mine_2_1":[245,764,120,132],"infirmary_2_0":[367,764,150,211],"infirmary_2_1":[519,764,150,211],"altar_2_0":[671,764,120,128],"altar_2_1":[793,764,120,128],"gate_0_0":[915,764,92,103],"gate_0_1":[1009,764,92,103],"inn_3_0":[1103,764,168,168],"inn_3_1":[1273,764,168,168],"store_3_0":[1,977,149,144],"store_3_1":[152,977,149,144],"restaurant_3_0":[303,977,149,144],"restaurant_3_1":[454,977,149,144],"train_3_0":[605,977,120,125],"train_3_1":[727,977,120,125],"smith_3_0":[849,977,120,120],"smith_3_1":[971,977,120,120],"mine_3_0":[1093,977,120,142],"mine_3_1":[1215,977,120,142],"infirmary_3_0":[1337,977,166,211],"infirmary_3_1":[1,1190,166,211],"altar_3_0":[169,1190,120,124],"altar_3_1":[291,1190,120,124],"inn_4_0":[413,1190,168,180],"inn_4_1":[583,1190,168,180],"store_4_0":[753,1190,149,153],"store_4_1":[904,1190,149,153],"restaurant_4_0":[1055,1190,149,147],"restaurant_4_1":[1206,1190,149,147],"train_4_0":[1357,1190,120,124],"train_4_1":[1,1403,120,124],"smith_4_0":[123,1403,120,123],"smith_4_1":[245,1403,120,123],"mine_4_0":[367,1403,120,122],"mine_4_1":[489,1403,120,122],"infirmary_4_0":[611,1403,177,208],"infirmary_4_1":[790,1403,177,208],"altar_4_0":[969,1403,120,123],"altar_4_1":[1091,1403,120,123],"inn_5_0":[1213,1403,168,168],"inn_5_1":[1,1613,168,168],"store_5_0":[171,1613,149,149],"store_5_1":[322,1613,149,149],"restaurant_5_0":[473,1613,149,147],"restaurant_5_1":[624,1613,149,147],"train_5_0":[775,1613,120,112],"train_5_1":[897,1613,120,112],"smith_5_0":[1019,1613,120,116],"smith_5_1":[1141,1613,120,116],"mine_5_0":[1263,1613,120,113],"mine_5_1":[1385,1613,120,113],"infirmary_5_0":[1,1783,177,204],"infirmary_5_1":[180,1783,177,204],"altar_5_0":[359,1783,120,117],"altar_5_1":[481,1783,120,117]}, dims={"gate_0":[0,56,94,28,90,52,58],"infirmary_1":[0,64,90,32,86,59,79],"altar_1":[0,64,90,32,86,60,60],"train_1":[0,64,90,32,86,60,58],"smith_1":[0,64,90,32,86,60,59],"inn_1":[0,64,90,32,86,60,58],"store_1":[0,64,90,32,86,60,61],"restaurant_1":[0,64,90,32,86,60,62],"mine_1":[0,64,90,32,86,60,56],"infirmary_2":[0,66,95,33,91,59,79],"altar_2":[0,66,95,33,91,62,62],"train_2":[0,66,95,33,91,62,60],"smith_2":[0,66,95,33,91,62,61],"inn_2":[0,66,95,33,91,62,60],"store_2":[0,66,95,33,91,62,63],"restaurant_2":[0,66,95,33,91,62,64],"mine_2":[0,66,95,33,91,62,58],"infirmary_3":[0,70,101,35,97,59,79],"altar_3":[0,68,98,34,94,64,64],"train_3":[0,68,98,34,94,64,62],"smith_3":[0,68,98,34,94,64,63],"inn_3":[0,70,101,35,97,66,64],"store_3":[0,70,101,35,97,66,67],"restaurant_3":[0,70,101,35,97,66,68],"mine_3":[0,68,98,34,94,64,60],"infirmary_4":[0,72,104,36,100,59,79],"altar_4":[0,68,100,34,96,64,64],"train_4":[0,68,100,34,96,64,62],"smith_4":[0,68,100,34,96,64,63],"inn_4":[0,72,104,36,100,68,66],"store_4":[0,72,104,36,100,68,69],"restaurant_4":[0,72,104,36,100,68,70],"mine_4":[0,68,100,34,96,64,60],"infirmary_5":[1,76,110,38,106,61,83],"altar_5":[1,68,103,34,99,64,61],"train_5":[1,68,103,34,99,64,59],"smith_5":[1,68,103,34,99,64,63],"inn_5":[1,76,110,38,106,72,69],"store_5":[1,76,110,38,106,72,66],"restaurant_5":[1,76,110,38,106,72,71],"mine_5":[1,68,103,34,99,64,54],"infirmary_6":[1,80,116,40,112,61,83],"altar_6":[1,68,106,34,102,64,61],"train_6":[1,68,106,34,102,64,59],"smith_6":[1,68,106,34,102,64,63],"inn_6":[1,80,116,40,112,76,73],"store_6":[1,80,116,40,112,76,69],"restaurant_6":[1,80,116,40,112,76,75],"mine_6":[1,68,106,34,102,64,54],"infirmary_7":[1,82,121,41,117,61,83],"altar_7":[1,68,108,34,104,64,61],"train_7":[1,68,108,34,104,64,59],"smith_7":[1,68,108,34,104,64,63],"inn_7":[1,82,121,41,117,78,75],"store_7":[1,82,121,41,117,78,71],"restaurant_7":[1,82,121,41,117,78,77],"mine_7":[1,68,108,34,104,64,54],"infirmary_8":[1,86,127,43,123,61,83],"altar_8":[1,68,111,34,107,64,61],"train_8":[1,68,111,34,107,64,59],"smith_8":[1,68,111,34,107,64,63],"inn_8":[1,86,127,43,123,82,79],"store_8":[1,84,124,42,120,80,73],"restaurant_8":[1,84,124,42,120,80,79],"mine_8":[1,68,111,34,107,64,54],"infirmary_9":[1,88,130,44,126,61,83],"altar_9":[1,68,113,34,109,64,61],"train_9":[1,68,113,34,109,64,59],"smith_9":[1,68,113,34,109,64,63],"inn_9":[1,88,130,44,126,84,81],"store_9":[1,84,126,42,122,80,73],"restaurant_9":[1,84,126,42,122,80,79],"mine_9":[1,68,113,34,109,64,54],"infirmary_10":[1,92,136,46,132,61,83],"altar_10":[1,68,116,34,112,64,61],"train_10":[1,68,116,34,112,64,59],"smith_10":[1,68,116,34,112,64,63],"inn_10":[1,92,136,46,132,88,84],"store_10":[1,84,129,42,125,80,73],"restaurant_10":[1,84,129,42,125,80,79],"mine_10":[1,68,116,34,112,64,54],"infirmary_11":[2,92,157,46,153,61,86],"altar_11":[2,68,137,34,133,64,68],"train_11":[2,68,137,34,133,64,62],"smith_11":[2,68,137,34,133,64,63],"inn_11":[2,92,157,46,153,88,89],"store_11":[2,84,150,42,146,80,80],"restaurant_11":[2,84,150,42,146,80,81],"mine_11":[2,68,137,34,133,64,70],"infirmary_12":[2,92,157,46,153,61,86],"altar_12":[2,68,137,34,133,64,68],"train_12":[2,68,137,34,133,64,62],"smith_12":[2,68,137,34,133,64,63],"inn_12":[2,92,157,46,153,88,89],"store_12":[2,84,150,42,146,80,80],"restaurant_12":[2,84,150,42,146,80,81],"mine_12":[2,68,137,34,133,64,70],"infirmary_13":[2,92,157,46,153,61,86],"altar_13":[2,68,137,34,133,64,68],"train_13":[2,68,137,34,133,64,62],"smith_13":[2,68,137,34,133,64,63],"inn_13":[2,92,157,46,153,88,89],"store_13":[2,84,150,42,146,80,80],"restaurant_13":[2,84,150,42,146,80,81],"mine_13":[2,68,137,34,133,64,70],"infirmary_14":[2,92,157,46,153,61,86],"altar_14":[2,68,137,34,133,64,68],"train_14":[2,68,137,34,133,64,62],"smith_14":[2,68,137,34,133,64,63],"inn_14":[2,92,157,46,153,88,89],"store_14":[2,84,150,42,146,80,80],"restaurant_14":[2,84,150,42,146,80,81],"mine_14":[2,68,137,34,133,64,70],"infirmary_15":[2,92,157,46,153,61,86],"altar_15":[2,68,137,34,133,64,68],"train_15":[2,68,137,34,133,64,62],"smith_15":[2,68,137,34,133,64,63],"inn_15":[2,92,157,46,153,88,89],"store_15":[2,84,150,42,146,80,80],"restaurant_15":[2,84,150,42,146,80,81],"mine_15":[2,68,137,34,133,64,70],"infirmary_16":[3,92,157,46,153,68,87],"altar_16":[3,68,137,34,133,64,66],"train_16":[3,68,137,34,133,64,67],"smith_16":[3,68,137,34,133,64,64],"inn_16":[3,92,157,46,153,88,88],"store_16":[3,84,150,42,146,80,77],"restaurant_16":[3,84,150,42,146,80,77],"mine_16":[3,68,137,34,133,64,76],"infirmary_17":[3,92,157,46,153,68,87],"altar_17":[3,68,137,34,133,64,66],"train_17":[3,68,137,34,133,64,67],"smith_17":[3,68,137,34,133,64,64],"inn_17":[3,92,157,46,153,88,88],"store_17":[3,84,150,42,146,80,77],"restaurant_17":[3,84,150,42,146,80,77],"mine_17":[3,68,137,34,133,64,76],"infirmary_18":[3,92,157,46,153,68,87],"altar_18":[3,68,137,34,133,64,66],"train_18":[3,68,137,34,133,64,67],"smith_18":[3,68,137,34,133,64,64],"inn_18":[3,92,157,46,153,88,88],"store_18":[3,84,150,42,146,80,77],"restaurant_18":[3,84,150,42,146,80,77],"mine_18":[3,68,137,34,133,64,76],"infirmary_19":[3,92,157,46,153,68,87],"altar_19":[3,68,137,34,133,64,66],"train_19":[3,68,137,34,133,64,67],"smith_19":[3,68,137,34,133,64,64],"inn_19":[3,92,157,46,153,88,88],"store_19":[3,84,150,42,146,80,77],"restaurant_19":[3,84,150,42,146,80,77],"mine_19":[3,68,137,34,133,64,76],"infirmary_20":[3,92,157,46,153,68,87],"altar_20":[3,68,137,34,133,64,66],"train_20":[3,68,137,34,133,64,67],"smith_20":[3,68,137,34,133,64,64],"inn_20":[3,92,157,46,153,88,88],"store_20":[3,84,150,42,146,80,77],"restaurant_20":[3,84,150,42,146,80,77],"mine_20":[3,68,137,34,133,64,76],"infirmary_21":[4,92,157,46,153,76,89],"altar_21":[4,68,137,34,133,64,66],"train_21":[4,68,137,34,133,64,66],"smith_21":[4,68,137,34,133,64,66],"inn_21":[4,92,157,46,153,88,94],"store_21":[4,84,150,42,146,80,82],"restaurant_21":[4,84,150,42,146,80,79],"mine_21":[4,68,137,34,133,64,65],"infirmary_22":[4,92,157,46,153,76,89],"altar_22":[4,68,137,34,133,64,66],"train_22":[4,68,137,34,133,64,66],"smith_22":[4,68,137,34,133,64,66],"inn_22":[4,92,157,46,153,88,94],"store_22":[4,84,150,42,146,80,82],"restaurant_22":[4,84,150,42,146,80,79],"mine_22":[4,68,137,34,133,64,65],"infirmary_23":[4,92,157,46,153,76,89],"altar_23":[4,68,137,34,133,64,66],"train_23":[4,68,137,34,133,64,66],"smith_23":[4,68,137,34,133,64,66],"inn_23":[4,92,157,46,153,88,94],"store_23":[4,84,150,42,146,80,82],"restaurant_23":[4,84,150,42,146,80,79],"mine_23":[4,68,137,34,133,64,65],"infirmary_24":[4,92,157,46,153,76,89],"altar_24":[4,68,137,34,133,64,66],"train_24":[4,68,137,34,133,64,66],"smith_24":[4,68,137,34,133,64,66],"inn_24":[4,92,157,46,153,88,94],"store_24":[4,84,150,42,146,80,82],"restaurant_24":[4,84,150,42,146,80,79],"mine_24":[4,68,137,34,133,64,65],"infirmary_25":[4,92,157,46,153,76,89],"altar_25":[4,68,137,34,133,64,66],"train_25":[4,68,137,34,133,64,66],"smith_25":[4,68,137,34,133,64,66],"inn_25":[4,92,157,46,153,88,94],"store_25":[4,84,150,42,146,80,82],"restaurant_25":[4,84,150,42,146,80,79],"mine_25":[4,68,137,34,133,64,65],"infirmary_26":[4,92,157,46,153,76,89],"altar_26":[4,68,137,34,133,64,66],"train_26":[4,68,137,34,133,64,66],"smith_26":[4,68,137,34,133,64,66],"inn_26":[4,92,157,46,153,88,94],"store_26":[4,84,150,42,146,80,82],"restaurant_26":[4,84,150,42,146,80,79],"mine_26":[4,68,137,34,133,64,65],"infirmary_27":[4,92,157,46,153,76,89],"altar_27":[4,68,137,34,133,64,66],"train_27":[4,68,137,34,133,64,66],"smith_27":[4,68,137,34,133,64,66],"inn_27":[4,92,157,46,153,88,94],"store_27":[4,84,150,42,146,80,82],"restaurant_27":[4,84,150,42,146,80,79],"mine_27":[4,68,137,34,133,64,65],"infirmary_28":[4,92,157,46,153,76,89],"altar_28":[4,68,137,34,133,64,66],"train_28":[4,68,137,34,133,64,66],"smith_28":[4,68,137,34,133,64,66],"inn_28":[4,92,157,46,153,88,94],"store_28":[4,84,150,42,146,80,82],"restaurant_28":[4,84,150,42,146,80,79],"mine_28":[4,68,137,34,133,64,65],"infirmary_29":[4,92,157,46,153,76,89],"altar_29":[4,68,137,34,133,64,66],"train_29":[4,68,137,34,133,64,66],"smith_29":[4,68,137,34,133,64,66],"inn_29":[4,92,157,46,153,88,94],"store_29":[4,84,150,42,146,80,82],"restaurant_29":[4,84,150,42,146,80,79],"mine_29":[4,68,137,34,133,64,65],"infirmary_30":[4,92,157,46,153,76,89],"altar_30":[4,68,137,34,133,64,66],"train_30":[4,68,137,34,133,64,66],"smith_30":[4,68,137,34,133,64,66],"inn_30":[4,92,157,46,153,88,94],"store_30":[4,84,150,42,146,80,82],"restaurant_30":[4,84,150,42,146,80,79],"mine_30":[4,68,137,34,133,64,65],"infirmary_31":[5,92,157,46,153,78,90],"altar_31":[5,68,137,34,133,64,62],"train_31":[5,68,137,34,133,64,60],"smith_31":[5,68,137,34,133,64,62],"inn_31":[5,92,157,46,153,88,88],"store_31":[5,84,150,42,146,80,80],"restaurant_31":[5,84,150,42,146,80,79],"mine_31":[5,68,137,34,133,64,60],"infirmary_32":[5,92,157,46,153,78,90],"altar_32":[5,68,137,34,133,64,62],"train_32":[5,68,137,34,133,64,60],"smith_32":[5,68,137,34,133,64,62],"inn_32":[5,92,157,46,153,88,88],"store_32":[5,84,150,42,146,80,80],"restaurant_32":[5,84,150,42,146,80,79],"mine_32":[5,68,137,34,133,64,60],"infirmary_33":[5,92,157,46,153,78,90],"altar_33":[5,68,137,34,133,64,62],"train_33":[5,68,137,34,133,64,60],"smith_33":[5,68,137,34,133,64,62],"inn_33":[5,92,157,46,153,88,88],"store_33":[5,84,150,42,146,80,80],"restaurant_33":[5,84,150,42,146,80,79],"mine_33":[5,68,137,34,133,64,60],"infirmary_34":[5,92,157,46,153,78,90],"altar_34":[5,68,137,34,133,64,62],"train_34":[5,68,137,34,133,64,60],"smith_34":[5,68,137,34,133,64,62],"inn_34":[5,92,157,46,153,88,88],"store_34":[5,84,150,42,146,80,80],"restaurant_34":[5,84,150,42,146,80,79],"mine_34":[5,68,137,34,133,64,60],"infirmary_35":[5,92,157,46,153,78,90],"altar_35":[5,68,137,34,133,64,62],"train_35":[5,68,137,34,133,64,60],"smith_35":[5,68,137,34,133,64,62],"inn_35":[5,92,157,46,153,88,88],"store_35":[5,84,150,42,146,80,80],"restaurant_35":[5,84,150,42,146,80,79],"mine_35":[5,68,137,34,133,64,60],"infirmary_36":[5,92,157,46,153,78,90],"altar_36":[5,68,137,34,133,64,62],"train_36":[5,68,137,34,133,64,60],"smith_36":[5,68,137,34,133,64,62],"inn_36":[5,92,157,46,153,88,88],"store_36":[5,84,150,42,146,80,80],"restaurant_36":[5,84,150,42,146,80,79],"mine_36":[5,68,137,34,133,64,60],"infirmary_37":[5,92,157,46,153,78,90],"altar_37":[5,68,137,34,133,64,62],"train_37":[5,68,137,34,133,64,60],"smith_37":[5,68,137,34,133,64,62],"inn_37":[5,92,157,46,153,88,88],"store_37":[5,84,150,42,146,80,80],"restaurant_37":[5,84,150,42,146,80,79],"mine_37":[5,68,137,34,133,64,60],"infirmary_38":[5,92,157,46,153,78,90],"altar_38":[5,68,137,34,133,64,62],"train_38":[5,68,137,34,133,64,60],"smith_38":[5,68,137,34,133,64,62],"inn_38":[5,92,157,46,153,88,88],"store_38":[5,84,150,42,146,80,80],"restaurant_38":[5,84,150,42,146,80,79],"mine_38":[5,68,137,34,133,64,60],"infirmary_39":[5,92,157,46,153,78,90],"altar_39":[5,68,137,34,133,64,62],"train_39":[5,68,137,34,133,64,60],"smith_39":[5,68,137,34,133,64,62],"inn_39":[5,92,157,46,153,88,88],"store_39":[5,84,150,42,146,80,80],"restaurant_39":[5,84,150,42,146,80,79],"mine_39":[5,68,137,34,133,64,60],"infirmary_40":[5,92,157,46,153,78,90],"altar_40":[5,68,137,34,133,64,62],"train_40":[5,68,137,34,133,64,60],"smith_40":[5,68,137,34,133,64,62],"inn_40":[5,92,157,46,153,88,88],"store_40":[5,84,150,42,146,80,80],"restaurant_40":[5,84,150,42,146,80,79],"mine_40":[5,68,137,34,133,64,60]}, inside={"inn-0":[1,1,34,56],"inn-1":[37,1,16,22],"inn-2":[55,1,58,46],"inn-3":[115,1,34,12],"inn-4":[151,1,28,24],"inn-5":[181,1,14,10],"inn-6":[197,1,40,22],"inn-7":[239,1,22,26],"inn-8":[263,1,22,26],"inn-9":[287,1,26,26],"inn-10":[315,1,12,22],"inn-11":[329,1,10,30],"inn-12":[341,1,48,62],"inn-13":[391,1,32,62],"inn-14":[425,1,44,34],"inn-15":[471,1,12,12],"inn-16":[485,1,20,34],"inn-17":[507,1,16,22],"inn-18":[525,1,56,36],"inn-19":[583,1,30,11],"inn-20":[615,1,28,24],"inn-21":[645,1,16,30],"inn-22":[663,1,22,26],"inn-23":[687,1,16,16],"inn-24":[705,1,48,30],"inn-25":[755,1,27,9],"inn-26":[784,1,16,22],"inn-27":[802,1,48,30],"inn-28":[852,1,27,9],"inn-29":[881,1,18,30],"inn-30":[901,1,28,24],"inn-31":[931,1,16,40],"inn-32":[949,1,14,10],"inn-33":[965,1,16,16],"inn-34":[983,1,30,26],"inn-35":[1015,1,44,34],"inn-36":[1061,1,12,12],"inn-37":[1075,1,48,30],"inn-38":[1125,1,27,9],"inn-39":[1154,1,16,22],"inn-40":[1172,1,48,30],"inn-41":[1222,1,27,9],"inn-42":[1251,1,18,30],"inn-43":[1271,1,14,10],"inn-44":[1287,1,10,30],"inn-45":[1299,1,12,40],"inn-46":[1313,1,46,22],"inn-47":[1361,1,26,7],"inn-48":[1389,1,46,22],"inn-49":[1437,1,26,7],"inn-50":[1465,1,46,22],"inn-51":[1,65,26,7],"inn-52":[29,65,46,22],"inn-53":[77,65,26,7],"inn-54":[105,65,28,26],"inn-55":[135,65,12,12],"inn-56":[149,65,12,12],"inn-57":[163,65,16,12],"inn-58":[181,65,12,9],"inn-59":[195,65,20,8],"inn-60":[217,65,46,22],"inn-61":[265,65,26,7],"inn-62":[293,65,46,22],"inn-63":[341,65,26,7],"inn-64":[369,65,46,22],"inn-65":[417,65,26,7],"inn-66":[445,65,46,22],"inn-67":[493,65,26,7],"inn-68":[521,65,12,40],"inn-69":[535,65,12,11],"inn-70":[549,65,16,12],"inn-71":[567,65,16,16],"inn-72":[585,65,30,34],"inn-73":[617,65,58,26],"inn-74":[677,65,58,18],"inn-75":[737,65,58,26],"inn-76":[797,65,58,18],"inn-77":[857,65,30,34],"inn-78":[889,65,26,36],"inn-78_1":[917,65,26,36],"inn-78_2":[945,65,26,36],"inn-78_3":[973,65,26,36],"inn-78_4":[1001,65,26,36],"inn-78_5":[1029,65,26,36],"inn-79":[1057,65,40,16],"inn-80":[1099,65,18,24],"inn-81":[1119,65,12,12],"inn-82":[1133,65,58,26],"inn-83":[1193,65,58,18],"inn-84":[1253,65,58,26],"inn-85":[1313,65,58,18],"inn-86":[1373,65,30,44],"inn-87":[1405,65,36,40],"inn-88":[1443,65,12,22],"inn-89":[1457,65,30,34],"inn-90":[1489,65,42,12],"inn-91":[1,111,24,7],"inn-92":[27,111,42,12],"inn-93":[71,111,24,7],"inn-94":[97,111,42,12],"inn-95":[141,111,24,7],"inn-96":[167,111,42,12],"inn-97":[211,111,24,7],"inn-98":[237,111,42,12],"inn-99":[281,111,24,7],"inn-100":[307,111,12,11],"inn-101":[321,111,16,12],"inn-102":[339,111,12,9],"inn-103":[353,111,20,8],"inn-104":[375,111,42,12],"inn-105":[419,111,24,7],"inn-106":[445,111,42,12],"inn-107":[489,111,24,7],"inn-108":[515,111,42,12],"inn-109":[559,111,24,7],"inn-110":[585,111,42,12],"inn-111":[629,111,24,7],"inn-112":[655,111,42,12],"inn-113":[699,111,24,7],"inn-114":[725,111,12,40],"inn-115":[739,111,30,34],"inn-116":[771,111,16,12],"inn-117":[789,111,10,5],"inn-118":[801,111,56,70],"inn-118_1":[859,111,56,70],"inn-118_2":[917,111,56,70],"inn-118_3":[975,111,56,70],"inn-118_4":[1033,111,56,70],"inn-118_5":[1091,111,56,70],"inn-119":[1149,111,40,50],"inn-120":[1191,111,84,30],"inn-121":[1277,111,18,22],"inn-122":[1297,111,18,24],"inn-123":[1317,111,18,24],"inn-124":[1337,111,16,12],"inn-125":[1355,111,16,12],"inn-126":[1373,111,30,34],"inn-127":[1405,111,16,26],"inn-128":[1,183,118,64],"inn-129":[121,183,132,30],"inn-130":[255,183,62,40],"inn-131":[319,183,70,96],"inn-131_1":[391,183,70,96],"inn-131_2":[463,183,70,96],"inn-131_3":[535,183,70,96],"inn-131_4":[607,183,70,96],"inn-131_5":[679,183,70,96],"inn-132":[751,183,36,24],"inn-133":[789,183,100,31],"inn-134":[891,183,94,14],"inn-135":[987,183,94,14],"inn-136":[1083,183,100,31],"inn-137":[1185,183,94,14],"inn-138":[1281,183,94,14],"inn-139":[1377,183,36,26],"inn-140":[1415,183,14,22],"inn-141":[1431,183,14,22],"inn-142":[1447,183,64,34],"inn-143":[1,281,34,46],"inn-144":[37,281,16,40],"inn-145":[55,281,18,24],"inn-146":[75,281,18,24],"inn-147":[95,281,14,16],"inn-148":[111,281,14,16],"inn-149":[127,281,14,16],"inn-150":[143,281,14,16],"inn-151":[159,281,14,16],"inn-152":[175,281,16,34],"inn-153":[193,281,32,28],"inn-154":[227,281,16,34],"inn-155":[245,281,16,34],"inn-156":[263,281,32,28],"inn-157":[297,281,16,34],"inn-158":[315,281,16,34],"inn-159":[333,281,32,28],"inn-160":[367,281,16,34],"inn-161":[385,281,42,12],"inn-162":[429,281,24,7],"inn-163":[455,281,42,12],"inn-164":[499,281,24,7],"inn-165":[525,281,42,12],"inn-166":[569,281,24,7],"inn-167":[595,281,36,28],"inn-168":[633,281,12,12],"inn-169":[647,281,28,24],"inn-170":[677,281,12,22],"inn-171":[691,281,22,26],"inn-172":[715,281,22,26],"inn-173":[739,281,12,40],"inn-174":[753,281,12,40],"inn-175":[767,281,28,22],"inn-176":[797,281,28,22],"inn-177":[827,281,28,22],"inn-178":[857,281,28,22],"inn-179":[887,281,28,22],"inn-180":[917,281,28,22],"store-0":[947,281,76,70],"store-1":[1025,281,76,70],"store-2":[1103,281,76,70],"store-3":[1181,281,76,70],"store-4":[1259,281,76,70],"store-5":[1337,281,76,70],"store-6":[1415,281,76,70],"store-7":[1,353,76,70],"store-8":[79,353,76,70],"store-9":[157,353,76,70],"store-10":[235,353,76,70],"store-11":[313,353,76,70],"store-12":[391,353,52,34],"store-13":[445,353,30,34],"store-14":[477,353,46,34],"store-15":[525,353,12,12],"store-16":[539,353,30,50],"store-17":[571,353,26,30],"store-18":[599,353,32,62],"store-19":[633,353,20,26],"store-20":[655,353,24,34],"store-21":[681,353,26,20],"store-22":[709,353,26,20],"store-23":[737,353,20,26],"store-24":[759,353,52,34],"store-25":[813,353,40,40],"store-26":[855,353,50,30],"store-27":[907,353,20,12],"store-28":[929,353,20,12],"store-29":[951,353,30,45],"store-30":[983,353,36,22],"store-31":[1021,353,112,30],"store-32":[1135,353,18,24],"restaurant-0":[1155,353,122,30],"restaurant-1":[1279,353,46,28],"restaurant-2":[1327,353,14,26],"restaurant-3":[1343,353,46,28],"restaurant-4":[1391,353,14,26],"restaurant-5":[1407,353,76,46],"restaurant-6":[1485,353,22,34],"restaurant-7":[1509,353,22,34],"restaurant-8":[1,425,22,34],"restaurant-9":[25,425,40,46],"restaurant-10":[67,425,56,32],"restaurant-11":[125,425,14,26],"restaurant-12":[141,425,14,26],"restaurant-13":[157,425,14,26],"restaurant-14":[173,425,14,26],"restaurant-15":[189,425,56,32],"restaurant-16":[247,425,14,26],"restaurant-17":[263,425,14,26],"restaurant-18":[279,425,14,26],"restaurant-19":[295,425,14,26],"restaurant-20":[311,425,56,32],"restaurant-21":[369,425,14,26],"restaurant-22":[385,425,14,26],"restaurant-23":[401,425,14,26],"restaurant-24":[417,425,14,26],"restaurant-25":[433,425,266,34],"restaurant-26":[701,425,14,26],"restaurant-27":[717,425,14,26],"restaurant-28":[733,425,14,26],"restaurant-29":[749,425,14,26],"restaurant-30":[765,425,14,26],"restaurant-31":[781,425,14,26],"restaurant-32":[797,425,14,26],"restaurant-33":[813,425,14,26],"restaurant-34":[829,425,64,60],"restaurant-34_1":[895,425,64,60],"restaurant-34_2":[961,425,64,60],"restaurant-34_3":[1027,425,64,60],"restaurant-34_4":[1093,425,64,60],"restaurant-34_5":[1159,425,64,60],"restaurant-35":[1225,425,84,48],"restaurant-35_1":[1311,425,84,48],"restaurant-35_2":[1397,425,84,48],"restaurant-35_3":[1,487,84,48],"restaurant-35_4":[87,487,84,48],"restaurant-35_5":[173,487,84,48],"restaurant-36":[259,487,36,64],"restaurant-37":[297,487,74,30],"restaurant-38":[373,487,34,30],"restaurant-39":[409,487,40,34],"restaurant-40":[451,487,34,30],"restaurant-41":[487,487,40,30],"restaurant-42":[529,487,18,24],"restaurant-43":[549,487,36,22],"restaurant-44":[587,487,30,23],"restaurant-45":[619,487,40,40],"restaurant-46":[661,487,36,64],"restaurant-47":[699,487,34,24],"restaurant-48":[735,487,36,22],"restaurant-49":[773,487,36,22],"restaurant-50":[811,487,18,24],"restaurant-51":[831,487,18,24],"restaurant-52":[851,487,30,34],"restaurant-53":[883,487,30,36],"restaurant-54":[915,487,26,40],"restaurant-55":[943,487,72,20],"restaurant-56":[1017,487,22,34],"restaurant-57":[1041,487,22,34],"restaurant-58":[1065,487,40,46],"restaurant-59":[1107,487,16,40],"train-0":[1125,487,22,46],"train-1":[1149,487,24,48],"train-2":[1175,487,14,42],"train-3":[1191,487,22,46],"train-4":[1215,487,36,46],"train-5":[1253,487,24,48],"train-6":[1279,487,14,42],"train-7":[1295,487,240,16],"train-8":[1,553,12,44],"train-9":[15,553,12,44],"train-10":[29,553,240,16],"train-11":[271,553,18,24],"train-12":[291,553,50,30],"train-13":[343,553,30,18],"train-14":[375,553,30,18],"train-15":[407,553,30,18],"train-16":[439,553,30,40],"train-17":[471,553,30,40],"train-18":[503,553,30,40],"train-19":[535,553,16,30],"train-20":[553,553,16,30],"train-21":[571,553,34,40],"train-22":[607,553,44,42],"train-23":[653,553,36,42],"train-24":[691,553,40,42],"train-25":[733,553,36,34],"train-26":[771,553,26,48],"train-27":[799,553,50,30],"train-28":[851,553,44,24],"train-29":[897,553,44,24],"train-30":[943,553,44,24],"train-31":[989,553,18,24],"train-32":[1009,553,30,34],"train-33":[1041,553,14,10],"smith-0":[1057,553,46,22],"smith-1":[1105,553,46,22],"smith-2":[1153,553,36,20],"smith-3":[1191,553,36,20],"smith-4":[1229,553,34,20],"smith-5":[1265,553,34,20],"smith-6":[1301,553,30,26],"smith-7":[1333,553,30,26],"smith-8":[1365,553,18,24],"smith-9":[1385,553,30,34],"smith-10":[1417,553,20,22],"smith-11":[1439,553,52,34],"smith-12":[1,603,92,104],"smith-12_1":[95,603,92,104],"smith-12_2":[189,603,92,104],"smith-12_3":[283,603,92,104],"smith-12_4":[377,603,92,104],"smith-12_5":[471,603,92,104],"smith-13":[565,603,34,30],"smith-14":[601,603,34,30],"smith-15":[637,603,46,22],"smith-16":[685,603,20,22],"smith-17":[707,603,46,22],"smith-18":[755,603,18,24],"smith-19":[775,603,40,48],"smith-20":[817,603,12,12],"smith-21":[831,603,64,34],"smith-22":[897,603,94,34],"smith-23":[993,603,74,34],"smith-24":[1069,603,36,34],"smith-25":[1107,603,28,46],"smith-26":[1137,603,30,23],"smith-27":[1169,603,34,20],"smith-28":[1205,603,52,48],"smith-29":[1259,603,44,48],"smith-30":[1305,603,48,48],"smith-31":[1355,603,26,48],"smith-32":[1383,603,26,48],"smith-33":[1411,603,26,48],"smith-34":[1439,603,26,48],"smith-35":[1,709,98,30],"smith-36":[101,709,12,40],"infirmary-0":[115,709,44,92],"infirmary-1":[161,709,80,34],"infirmary-2":[243,709,24,44],"infirmary-3":[269,709,40,26],"infirmary-4":[311,709,40,36],"infirmary-5":[353,709,40,36],"infirmary-6":[395,709,28,26],"infirmary-7":[425,709,20,120],"infirmary-8":[447,709,20,120],"infirmary-9":[469,709,20,120],"infirmary-10":[491,709,20,120],"infirmary-11":[513,709,20,120],"infirmary-12":[535,709,20,120],"infirmary-13":[557,709,20,120],"infirmary-14":[579,709,20,120],"infirmary-15":[601,709,20,120],"infirmary-16":[623,709,20,120],"infirmary-17":[645,709,86,22],"infirmary-18":[733,709,86,22],"infirmary-19":[821,709,86,22],"infirmary-20":[909,709,86,22],"infirmary-21":[997,709,86,22],"infirmary-22":[1085,709,86,22],"infirmary-23":[1173,709,86,22],"infirmary-24":[1261,709,86,22],"infirmary-25":[1349,709,86,22],"infirmary-26":[1437,709,86,22],"infirmary-27":[1,831,86,22],"infirmary-28":[89,831,86,22],"infirmary-29":[177,831,46,40],"infirmary-30":[225,831,26,9],"infirmary-31":[253,831,8,44],"infirmary-32":[263,831,46,40],"infirmary-33":[311,831,26,9],"infirmary-34":[339,831,8,44],"infirmary-35":[349,831,46,40],"infirmary-36":[397,831,26,9],"infirmary-37":[425,831,8,44],"infirmary-38":[435,831,46,40],"infirmary-39":[483,831,26,9],"infirmary-40":[511,831,8,44],"infirmary-41":[521,831,46,40],"infirmary-42":[569,831,26,9],"infirmary-43":[597,831,8,44],"infirmary-44":[607,831,46,40],"infirmary-45":[655,831,26,9],"infirmary-46":[683,831,8,44],"infirmary-47":[693,831,46,40],"infirmary-48":[741,831,26,9],"infirmary-49":[769,831,8,44],"infirmary-50":[779,831,46,40],"infirmary-51":[827,831,26,9],"infirmary-52":[855,831,8,44],"infirmary-53":[865,831,46,40],"infirmary-54":[913,831,26,9],"infirmary-55":[941,831,8,44],"infirmary-56":[951,831,36,26],"infirmary-57":[989,831,18,22],"infirmary-58":[1009,831,52,46],"infirmary-59":[1063,831,44,40],"infirmary-60":[1109,831,34,26],"infirmary-61":[1145,831,36,46],"infirmary-62":[1183,831,18,24],"infirmary-63":[1203,831,36,22],"infirmary-64":[1241,831,48,30],"infirmary-65":[1291,831,27,9],"infirmary-66":[1320,831,44,34],"infirmary-67":[1366,831,12,12],"infirmary-68":[1380,831,22,14],"infirmary-69":[1404,831,28,40],"infirmary-70":[1434,831,32,62],"infirmary-71":[1468,831,30,34],"infirmary-72":[1500,831,26,20],"infirmary-73":[1,895,26,20],"infirmary-74":[29,895,42,46],"infirmary-75":[73,895,38,62],"infirmary-76":[113,895,40,34],"infirmary-77":[155,895,22,34],"infirmary-77_1":[179,895,22,34],"infirmary-77_2":[203,895,22,34],"infirmary-77_3":[227,895,22,34],"infirmary-77_4":[251,895,22,34],"infirmary-77_5":[275,895,22,34],"infirmary-78":[299,895,22,34],"infirmary-78_1":[323,895,22,34],"infirmary-78_2":[347,895,22,34],"infirmary-78_3":[371,895,22,34],"infirmary-78_4":[395,895,22,34],"infirmary-78_5":[419,895,22,34],"infirmary-79":[443,895,28,40],"infirmary-80":[473,895,22,14],"infirmary-81":[497,895,22,14],"altar-0":[521,895,28,46],"altar-1":[551,895,28,46],"altar-2":[581,895,36,18],"altar-3":[619,895,36,18],"altar-4":[657,895,28,46],"altar-5":[687,895,28,46],"altar-6":[717,895,18,10],"altar-7":[737,895,18,10],"altar-8":[757,895,20,48],"altar-9":[779,895,70,40],"altar-10":[851,895,24,96],"altar-11":[877,895,24,96],"altar-12":[903,895,24,96],"altar-13":[929,895,24,96],"altar-14":[955,895,24,40],"altar-14_1":[981,895,24,40],"altar-14_2":[1007,895,24,40],"altar-14_3":[1033,895,24,40],"altar-14_4":[1059,895,24,40],"altar-14_5":[1085,895,24,40],"altar-15":[1111,895,24,40],"altar-15_1":[1137,895,24,40],"altar-15_2":[1163,895,24,40],"altar-15_3":[1189,895,24,40],"altar-15_4":[1215,895,24,40],"altar-15_5":[1241,895,24,40],"altar-16":[1267,895,20,48],"altar-17":[1289,895,20,48],"altar-18":[1311,895,18,10],"altar-19":[1331,895,112,40],"altar-20":[1445,895,18,10],"altar-21":[1465,895,18,10],"altar-22":[1485,895,22,14],"altar-23":[1509,895,22,14],"altar-24":[1,993,22,14],"altar-25":[25,993,22,14],"altar-26":[49,993,40,36],"altar-27":[91,993,40,46],"altar-28":[133,993,34,26],"altar-29":[169,993,28,40],"altar-30":[199,993,26,20],"altar-31":[227,993,26,20],"altar-32":[255,993,36,18],"altar-33":[293,993,20,48],"hearth0":[315,993,48,48],"hearth1":[365,993,48,48],"hearth2":[415,993,48,48],"hearth3":[465,993,48,48],"hearth4":[515,993,48,48],"hearth5":[565,993,48,48],"crop-0-0":[615,993,60,38],"crop-0-1":[677,993,60,38],"crop-0-2":[739,993,60,38],"crop-0-3":[801,993,60,38],"crop-1-0":[863,993,60,38],"crop-1-1":[925,993,60,38],"crop-1-2":[987,993,60,38],"crop-1-3":[1049,993,60,38],"crop-2-0":[1111,993,60,38],"crop-2-1":[1173,993,60,38],"crop-2-2":[1235,993,60,38],"crop-2-3":[1297,993,60,38],"crop-3-0":[1359,993,60,38],"crop-3-1":[1421,993,60,38],"crop-3-2":[1,1043,60,38],"crop-3-3":[63,1043,60,38],"crop-4-0":[125,1043,60,38],"crop-4-1":[187,1043,60,38],"crop-4-2":[249,1043,60,38],"crop-4-3":[311,1043,60,38],"crop-5-0":[373,1043,60,38],"crop-5-1":[435,1043,60,38],"crop-5-2":[497,1043,60,38],"crop-5-3":[559,1043,60,38],"crop-6-0":[621,1043,60,38],"crop-6-1":[683,1043,60,38],"crop-6-2":[745,1043,60,38],"crop-6-3":[807,1043,60,38],"crop-7-0":[869,1043,60,38],"crop-7-1":[931,1043,60,38],"crop-7-2":[993,1043,60,38],"crop-7-3":[1055,1043,60,38],"crop-8-0":[1117,1043,60,38],"crop-8-1":[1179,1043,60,38],"crop-8-2":[1241,1043,60,38],"crop-8-3":[1303,1043,60,38],"crop-9-0":[1365,1043,60,38],"crop-9-1":[1427,1043,60,38],"crop-9-2":[1,1083,60,38],"crop-9-3":[63,1083,60,38],"crop-10-0":[125,1083,60,38],"crop-10-1":[187,1083,60,38],"crop-10-2":[249,1083,60,38],"crop-10-3":[311,1083,60,38],"crop-11-0":[373,1083,60,38],"crop-11-1":[435,1083,60,38],"crop-11-2":[497,1083,60,38],"crop-11-3":[559,1083,60,38],"crop-12-0":[621,1083,60,38],"crop-12-1":[683,1083,60,38],"crop-12-2":[745,1083,60,38],"crop-12-3":[807,1083,60,38]},moves={"inn":{"133":{"h":31},"134":{"h":14},"135":{"h":14,"z":990},"136":{"h":31},"137":{"h":14},"138":{"h":14,"z":1070}},"store":{},"restaurant":{"0":{"z":128},"1":{"w":46},"2":{"z":175},"3":{"w":46},"4":{"z":175},"5":{"x":91,"y":223,"z":223},"13":{"z":223},"14":{"z":223},"18":{"z":311},"19":{"z":311},"23":{"z":311},"24":{"z":311},"25":{"w":266},"26":{"x":86},"27":{"x":113},"28":{"x":287},"29":{"x":314},"30":{"x":86,"z":403},"31":{"x":113,"z":403},"32":{"x":287,"z":403},"33":{"x":314,"z":403}},"train":{},"smith":{},"infirmary":{},"altar":{}},moving={"inn-78":["inn-78","inn-78_1","inn-78_2","inn-78_3","inn-78_4","inn-78_5"],"inn-118":["inn-118","inn-118_1","inn-118_2","inn-118_3","inn-118_4","inn-118_5"],"inn-131":["inn-131","inn-131_1","inn-131_2","inn-131_3","inn-131_4","inn-131_5"],"restaurant-34":["restaurant-34","restaurant-34_1","restaurant-34_2","restaurant-34_3","restaurant-34_4","restaurant-34_5"],"restaurant-35":["restaurant-35","restaurant-35_1","restaurant-35_2","restaurant-35_3","restaurant-35_4","restaurant-35_5"],"smith-12":["smith-12","smith-12_1","smith-12_2","smith-12_3","smith-12_4","smith-12_5"],"infirmary-77":["infirmary-77","infirmary-77_1","infirmary-77_2","infirmary-77_3","infirmary-77_4","infirmary-77_5"],"infirmary-78":["infirmary-78","infirmary-78_1","infirmary-78_2","infirmary-78_3","infirmary-78_4","infirmary-78_5"],"altar-14":["altar-14","altar-14_1","altar-14_2","altar-14_3","altar-14_4","altar-14_5"],"altar-15":["altar-15","altar-15_1","altar-15_2","altar-15_3","altar-15_4","altar-15_5"]},blocks={"inn":[[8,88,36,101,0],[41,102,53,107,1],[58,100,106,117,2],[120,119,144,125,4],[205,136,223,141,7],[267,136,285,141,8],[234,139,256,145,9],[366,86,406,99,12],[415,86,441,99,13],[453,98,489,107,14],[466,114,476,119,15],[496,84,512,93,16],[514,102,526,107,17],[530,102,578,119,18],[596,125,620,131,20],[368,140,380,147,21],[401,144,419,149,22],[42,256,82,273,24],[110,256,122,261,26],[152,256,192,273,27],[231,254,245,261,29],[230,291,254,297,30],[188,297,212,303,34],[374,260,410,269,35],[387,276,397,281,36],[440,256,480,273,37],[510,256,522,261,39],[552,256,592,273,40],[615,288,629,295,42],[31,380,69,397,46],[111,380,149,397,48],[31,416,69,433,50],[111,416,149,433,52],[200,415,224,421,54],[187,422,197,427,55],[227,422,237,427,56],[395,386,433,403,60],[455,386,493,403,62],[515,386,553,403,64],[575,386,613,403,66],[610,436,634,445,72],[46,529,94,535,73],[146,529,194,535,75],[108,524,132,533,77],[241,534,263,543,78],[227,558,261,563,79],[17,553,31,559,80],[115,556,125,561,81],[436,529,484,535,82],[536,529,584,535,84],[372,538,396,549,86],[607,555,637,565,87],[390,556,414,565,89],[22,652,58,661,90],[82,656,118,665,92],[142,652,178,661,94],[202,656,238,665,96],[52,684,88,693,98],[392,652,428,661,104],[452,656,488,665,106],[512,652,548,661,108],[572,656,608,665,110],[542,684,578,693,112],[356,660,380,669,115],[16,846,64,859,118],[119,838,153,851,119],[48,944,120,951,120],[133,922,147,927,121],[13,989,27,995,122],[31,1001,45,1007,123],[136,1040,160,1049,126],[184,795,300,811,128],[177,851,307,867,129],[349,801,401,811,130],[390,968,450,981,131],[211,945,309,961,133],[220,940,300,945,134],[220,978,300,983,135],[211,1025,309,1041,136],[220,1020,300,1025,137],[220,1058,300,1063,138],[345,1049,375,1055,139],[332,1050,344,1055,140],[376,1050,388,1055,141],[563,1068,617,1077,142],[516,1061,544,1073,143],[621,843,635,849,145],[621,861,635,867,146],[186,882,198,887,147],[211,882,223,887,148],[236,882,248,887,149],[261,882,273,887,150],[286,882,298,887,151],[544,890,556,895,152],[562,888,588,895,153],[594,890,606,895,154],[544,956,556,961,155],[562,954,588,961,156],[594,956,606,961,157],[544,1022,556,1027,158],[562,1020,588,1027,159],[594,1022,606,1027,160],[337,990,373,999,161],[402,1010,438,1019,163],[472,1020,508,1029,165],[673,816,703,823,167],[683,830,693,835,168],[864,819,888,825,169],[659,990,677,995,171],[883,990,901,995,172],[683,859,707,864,175],[768,859,792,864,176],[853,859,877,864,177],[683,929,707,934,178],[768,929,792,934,179],[853,929,877,934,180]],"store":[[18,156,82,169,0],[138,156,202,169,1],[258,156,322,169,2],[378,156,442,169,3],[18,266,82,279,4],[138,266,202,279,5],[258,266,322,279,6],[378,266,442,279,7],[18,376,82,389,8],[138,376,202,389,9],[258,376,322,389,10],[378,376,442,389,11],[94,420,138,429,12],[224,422,248,431,13],[531,126,569,135,14],[545,144,555,149,15],[472,112,496,125,16],[605,112,627,119,17],[597,174,623,187,18],[492,323,508,329,19],[540,316,560,325,20],[589,328,611,333,21],[489,384,511,389,22],[592,389,608,395,23],[498,550,542,559,24],[403,539,437,549,25],[309,544,351,551,26],[592,556,608,559,27],[602,568,618,571,28],[28,543,52,555,29],[75,546,105,551,30],[145,539,255,555,31],[133,573,147,579,32]],"restaurant":[[33,128,75,136,0],[93,128,135,136,0],[32,145,76,161,1],[48,166,60,171,2],[92,145,136,161,3],[108,166,120,171,4],[54,206,128,222,5],[333,105,367,117,9],[273,195,327,211,10],[281,173,293,178,11],[307,173,319,178,12],[281,214,293,219,13],[307,214,319,219,14],[63,283,117,299,15],[71,261,83,266,16],[97,261,109,266,17],[71,302,83,307,18],[97,302,109,307,19],[273,283,327,299,20],[281,261,293,266,21],[307,261,319,266,22],[281,302,293,307,23],[307,302,319,307,24],[69,374,131,391,25],[269,374,331,391,25],[80,351,92,356,26],[107,351,119,356,27],[281,351,293,356,28],[308,351,320,356,29],[80,394,92,399,30],[107,394,119,399,31],[281,394,293,399,32],[308,394,320,399,33],[419,132,473,145,34],[516,127,588,139,35],[603,136,633,149,36],[482,221,554,237,37],[424,245,456,261,38],[581,252,615,261,39],[600,308,628,315,40],[407,206,441,213,41],[619,349,633,355,42],[413,350,443,355,43],[448,356,472,361,44],[423,473,457,483,45],[457,476,487,489,46],[568,485,596,491,47],[421,560,451,565,48],[455,574,485,579,49],[607,559,621,565,50],[589,571,603,577,51],[538,576,562,585,52],[258,532,282,541,53],[119,547,141,557,54],[30,516,90,521,55],[327,505,361,517,58]],"train":[[31,177,49,189,0],[100,181,120,193,1],[34,288,46,299,2],[101,287,119,299,3],[61,397,91,409,4],[30,497,50,509,5],[104,498,116,509,6],[197,334,207,345,8],[433,334,443,345,9],[173,353,187,359,11],[418,347,466,363,12],[566,579,594,589,21],[172,478,208,489,22],[229,478,259,489,23],[283,478,317,489,24],[175,550,205,559,25],[295,551,317,563,26],[226,543,274,559,27],[346,484,382,489,28],[422,484,458,489,29],[346,534,382,539,30],[449,539,463,545,31],[438,580,462,589,32]],"smith":[[113,433,127,439,8],[98,510,122,519,9],[54,362,98,371,11],[236,136,314,149,12],[226,216,254,223,13],[312,242,340,249,14],[331,178,369,183,15],[369,323,383,329,18],[253,317,287,329,19],[345,284,355,289,20],[179,279,241,295,21],[414,139,506,155,22],[514,133,586,149,23],[425,240,455,249,24],[538,249,562,261,25],[566,324,590,329,26],[168,465,212,477,28],[236,465,272,477,29],[490,465,530,477,30],[313,469,335,481,31],[339,471,361,483,32],[439,471,461,483,33],[465,469,487,481,34],[327,499,423,515,35]],"infirmary":[[302,156,338,169,0],[281,181,359,197,1],[366,198,386,209,2],[308,663,332,669,6],[181,216,195,229,7],[445,216,459,229,8],[181,316,195,329,9],[445,316,459,329,10],[181,416,195,429,11],[445,416,459,429,12],[181,516,195,529,13],[445,516,459,529,14],[181,616,195,629,15],[445,616,459,629,16],[216,256,288,261,17],[352,256,424,261,18],[216,314,288,319,19],[352,314,424,319,20],[216,372,288,377,21],[352,372,424,377,22],[216,430,288,435,23],[352,430,424,435,24],[216,488,288,493,25],[352,488,424,493,26],[216,546,288,551,27],[352,546,424,551,28],[25,132,63,149,29],[69,136,75,147,31],[107,132,145,149,32],[151,136,157,147,34],[25,192,63,209,35],[69,196,75,207,37],[107,192,145,209,38],[151,196,157,207,40],[25,252,63,269,41],[69,256,75,267,43],[107,252,145,269,44],[151,256,157,267,46],[25,312,63,329,47],[69,316,75,327,49],[107,312,145,329,50],[151,316,157,327,52],[25,372,63,389,53],[69,376,75,387,55],[105,377,135,383,56],[79,114,93,119,57],[14,523,58,535,58],[92,525,128,535,59],[36,613,64,619,60],[115,617,145,629,61],[13,675,27,681,62],[55,684,85,689,63],[496,108,536,125,64],[572,114,608,123,66],[585,130,595,135,67],[501,186,519,189,68],[547,192,573,205,70],[543,340,567,349,71],[489,384,511,389,72],[599,384,621,389,73],[482,437,518,449,74],[594,436,626,449,75],[538,600,572,609,76],[491,570,509,579,77],[601,570,619,579,78],[521,656,539,659,80],[571,656,589,659,81]],"altar":[[48,105,72,117,0],[108,109,132,121,1],[468,105,492,117,4],[528,109,552,121,5],[16,137,32,149,8],[270,319,330,329,9],[180,356,200,369,10],[400,356,420,369,11],[180,526,200,539,12],[400,526,420,539,13],[240,309,260,319,14],[340,309,360,319,15],[162,317,178,329,16],[422,317,438,329,17],[41,396,59,399,22],[91,396,109,399,23],[41,456,59,459,24],[91,456,109,459,25],[469,295,503,307,27],[546,273,574,279,28],[479,394,501,399,30],[549,404,571,409,31],[572,567,588,579,33]]};
+ const images=new Map, pending=new Map, props=new Map, sprites=new Map, failed=new Set;
+ function load(key){
+  if(images.has(key))return Promise.resolve(images.get(key));
+  if(!pending.has(key)){
+   const promise=new Promise(resolve=>{
+    function attempt(n){
+     const pic=new Image;
+     pic.onload=()=>{images.set(key,pic);failed.delete(key);if(key==='out')outdoors=section(pic,[0,0,pic.width,pic.height]);resolve(pic)};
+     pic.onerror=()=>{if(n<2)setTimeout(()=>attempt(n+1),n?750:250);else{failed.add(key);resolve(null)}};
+     pic.src='assets/p47/'+key+'.webp?v='+(key==='croft'?1:2)+(n?'&retry='+n:'');
+    }
+    attempt(0)
+   });
+   pending.set(key,promise);
+   promise.then(()=>{if(pending.get(key)===promise)pending.delete(key)})
+  }
+  return pending.get(key)
+ }
+ function section(im,rect,w=rect[2],h=rect[3]){
+  const c=canvas(w,h),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  g.drawImage(im,...rect,0,0,w,h);return c
+ }
+ let outdoors=null;
+ load('out');
+ load('houses');load('inside');
+ const masterData={"rects":{"barn":[2,2,353,286],"bread":[357,2,283,207],"hay":[642,2,348,176],"ingredients":[992,2,251,319],"meat":[1245,2,289,281],"mill":[2,323,233,311],"plates":[237,323,323,239],"pots":[562,323,322,230],"produce":[886,323,307,238],"scarecrow":[1195,323,275,309],"silo":[2,636,172,309],"spices":[176,636,231,303],"tools":[409,636,257,280],"tree":[668,636,307,307],"vegetables":[977,636,340,232],"well":[2,947,240,301],"farmbase":[244,947,480,800],"under_well":[726,947,52,52],"under_doll":[780,947,32,68],"under_hay":[814,947,60,22],"kitchenbase_36":[876,947,36,64],"kitchenbase_37":[914,947,74,30],"kitchenbase_38":[990,947,34,30],"kitchenbase_40":[1026,947,34,30],"kitchenbase_44":[1062,947,30,23],"kitchenbase_45":[1094,947,40,40],"kitchenbase_46":[1136,947,36,64],"kitchenbase_52":[1174,947,30,34]},"kitchen":{"36":["spices",1,16,34,44],"37":["vegetables",17,2,40,25],"38":["meat",2,1,30,28],"40":["plates",1,6,33,23],"44":["produce",2,1,27,21],"45":["bread",4,14,20,13],"46":["ingredients",1,19,34,44],"52":["pots",1,9,28,21]},"farm_static":{"barn":[29,9,142,116],"silo":[197,58,39,70],"mill":[368,11,88,116],"tree":[258,34,93,94],"tools":[332,97,32,34]},"farm_dynamic":{"well":["well",8,1,36,46],"doll":["scarecrow",1,0,30,37],"hay":["hay",0,1,60,21]}};
+ const extraHD={"roomRects":{"anim_inn-78":[2,2,294,307],"anim_inn-131":[298,2,294,307],"anim_inn-118":[594,2,298,305],"x_book_shelf":[894,2,282,304],"anim_restaurant-34":[1178,2,297,303],"anim_smith-12":[1477,2,295,303],"lamp":[1774,2,101,301],"x_chair_red":[1877,2,159,301],"x_food_shelf":[2,311,262,298],"x_armor_shelf":[266,311,273,297],"x_crest":[541,311,227,297],"x_questboard":[770,311,257,296],"x_bowrack":[1029,311,290,296],"x_distillery":[1321,311,286,296],"quiver":[1609,311,156,294],"mirror":[1767,311,210,291],"x_warehouse_shelf":[2,611,256,291],"x_weaponrack2":[260,611,284,287],"x_cloak":[546,611,236,286],"x_vase2":[784,611,231,286],"x_fruit_shelf":[1017,611,286,286],"screen":[1305,611,266,284],"x_sink":[1573,611,264,284],"x_armor":[1839,611,202,281],"vase":[2,904,222,280],"x_scales":[226,904,275,279],"x_angel2":[503,904,180,279],"x_desk_books":[685,904,305,276],"washstand":[992,904,232,274],"clean_0":[1226,904,299,274],"clean_1":[1226,904,299,274],"clean_2":[1226,904,299,274],"x_chair_green":[1527,904,165,265],"clean_3":[1694,904,300,265],"x_telescope":[2,1186,229,263],"x_grindstone":[233,1186,282,257],"x_bed_blue":[517,1186,283,247],"x_cart":[802,1186,285,242],"x_orb":[1089,1186,180,238],"cauldron":[1271,1186,261,237],"x_cauldron":[1534,1186,261,237],"x_rope":[1797,1186,237,236],"potions":[2,1451,250,235],"x_bag":[254,1451,253,234],"clean_4":[509,1451,263,229],"clean_5":[509,1451,263,229],"clean_6":[509,1451,263,229],"clean_7":[509,1451,263,229],"x_weaponrack":[774,1451,289,228],"x_boots":[1065,1451,223,223],"x_bed_med":[1290,1451,296,214],"x_inn_counter":[1588,1451,285,213],"x_bed_plain":[2,1688,292,207],"x_wood":[296,1688,253,205],"x_stool_red":[551,1688,161,202],"x_anvil2":[714,1688,195,190],"bones":[911,1688,284,188],"x_gold":[1197,1688,288,187],"x_coal":[1487,1688,284,158],"anim_smith-12_0":[1773,1688,92,104],"anim_smith-12_1":[1867,1688,92,104],"anim_smith-12_2":[2,1897,92,104],"anim_smith-12_3":[96,1897,92,104],"anim_smith-12_4":[190,1897,92,104],"anim_smith-12_5":[284,1897,92,104],"anim_inn-131_0":[378,1897,70,96],"anim_inn-131_1":[450,1897,70,96],"anim_inn-131_2":[522,1897,70,96],"anim_inn-131_3":[594,1897,70,96],"anim_inn-131_4":[666,1897,70,96],"anim_inn-131_5":[738,1897,70,96],"anim_inn-118_0":[810,1897,56,70],"anim_inn-118_1":[868,1897,56,70],"anim_inn-118_2":[926,1897,56,70],"anim_inn-118_3":[984,1897,56,70],"anim_inn-118_4":[1042,1897,56,70],"anim_inn-118_5":[1100,1897,56,70],"anim_restaurant-34_0":[1158,1897,64,60],"anim_restaurant-34_1":[1224,1897,64,60],"anim_restaurant-34_2":[1290,1897,64,60],"anim_restaurant-34_3":[1356,1897,64,60],"anim_restaurant-34_4":[1422,1897,64,60],"anim_restaurant-34_5":[1488,1897,64,60],"anim_inn-78_0":[1554,1897,26,36],"anim_inn-78_1":[1582,1897,26,36],"anim_inn-78_2":[1610,1897,26,36],"anim_inn-78_3":[1638,1897,26,36],"anim_inn-78_4":[1666,1897,26,36],"anim_inn-78_5":[1694,1897,26,36]},"roomMap":{"inn":{"86":["mirror",0,2,30,42],"87":["screen",0,2,36,38],"45":["lamp",0,4,12,36],"68":["lamp",0,4,12,36],"114":["lamp",0,4,12,36],"173":["lamp",0,4,12,36],"174":["lamp",0,4,12,36],"10":["vase",0,7,12,15],"88":["vase",0,7,12,15],"170":["vase",0,7,12,15],"143":["x_questboard",0,7,34,39],"77":["x_warehouse_shelf",0,0,30,34],"89":["x_warehouse_shelf",0,0,30,34],"18":["x_bed_blue",8,0,41,36],"132":["x_wood",3,0,30,24],"119":["x_food_shelf",0,5,40,45],"31":["x_cloak",0,21,16,19],"144":["x_cloak",0,21,16,19],"21":["x_orb",0,9,16,21],"46":["x_bed_plain",8,0,31,22],"48":["x_bed_plain",8,0,31,22],"50":["x_bed_plain",8,0,31,22],"52":["x_bed_plain",8,0,31,22],"60":["x_bed_plain",8,0,31,22],"62":["x_bed_plain",8,0,31,22],"64":["x_bed_plain",8,0,31,22],"66":["x_bed_plain",8,0,31,22],"24":["x_bed_plain",3,0,42,30],"27":["x_bed_plain",3,0,42,30],"37":["x_bed_plain",3,0,42,30],"40":["x_bed_plain",3,0,42,30],"5":["x_boots",2,0,10,10],"32":["x_boots",2,0,10,10],"43":["x_boots",2,0,10,10],"147":["x_stool_red",1,0,13,16],"148":["x_stool_red",1,0,13,16],"149":["x_stool_red",1,0,13,16],"150":["x_stool_red",1,0,13,16],"151":["x_stool_red",1,0,13,16],"15":["x_stool_red",1,0,10,12],"36":["x_stool_red",1,0,10,12],"55":["x_stool_red",1,0,10,12],"56":["x_stool_red",1,0,10,12],"81":["x_stool_red",1,0,10,12],"168":["x_stool_red",1,0,10,12],"16":["x_telescope",0,11,20,23],"152":["x_chair_red",0,4,16,30],"154":["x_chair_red",0,4,16,30],"155":["x_chair_red",0,4,16,30],"157":["x_chair_red",0,4,16,30],"158":["x_chair_red",0,4,16,30],"160":["x_chair_red",0,4,16,30],"7":["x_chair_red",4,0,14,26],"8":["x_chair_red",4,0,14,26],"22":["x_chair_red",4,0,14,26],"171":["x_chair_red",4,0,14,26],"172":["x_chair_red",4,0,14,26],"23":["x_bag",0,1,16,15],"33":["x_bag",0,1,16,15],"71":["x_bag",0,1,16,15],"58":["x_cauldron",1,0,10,9],"102":["x_cauldron",1,0,10,9],"29":["x_sink",0,11,18,19],"42":["x_sink",0,11,18,19],"121":["x_sink",0,3,18,19],"2":["clean_3",3,0,52,46]},"infirmary":{"76":["washstand",6,0,29,34],"60":["cauldron",3,0,29,26],"6":["washstand",3,0,22,26],"61":["x_armor_shelf",0,7,36,39],"69":["x_cloak",0,6,28,34],"79":["x_cloak",0,6,28,34],"0":["x_angel2",0,23,44,69],"71":["x_vase2",2,0,27,34],"64":["x_bed_plain",3,0,42,30],"1":["x_inn_counter",18,0,45,34],"67":["x_stool_red",1,0,10,12],"58":["x_book_shelf",5,0,43,46],"74":["x_book_shelf",0,1,42,45],"56":["x_fruit_shelf",5,0,26,26],"29":["x_bed_med",0,7,46,33],"32":["x_bed_med",0,7,46,33],"35":["x_bed_med",0,7,46,33],"38":["x_bed_med",0,7,46,33],"41":["x_bed_med",0,7,46,33],"44":["x_bed_med",0,7,46,33],"47":["x_bed_med",0,7,46,33],"50":["x_bed_med",0,7,46,33],"53":["x_bed_med",0,7,46,33],"57":["x_sink",0,3,18,19],"59":["x_distillery",3,0,39,40],"63":["clean_7",6,0,25,22]},"altar":{"27":["potions",0,8,40,38],"2":["bones",5,0,27,18],"3":["bones",5,0,27,18],"32":["bones",5,0,27,18],"29":["x_cloak",0,6,28,34],"9":["x_inn_counter",8,0,54,40]},"train":{"19":["quiver",0,0,16,30],"20":["quiver",0,0,16,30],"32":["x_warehouse_shelf",0,0,30,34],"26":["x_armor",0,12,26,36],"25":["x_crest",5,0,26,34],"23":["x_weaponrack2",0,6,36,36],"33":["x_boots",2,0,10,10],"12":["x_desk_books",9,0,33,30],"27":["x_desk_books",9,0,33,30],"21":["x_weaponrack",0,14,34,26],"24":["x_bowrack",0,1,40,41],"22":["x_bowrack",2,0,41,42]},"smith":{"36":["lamp",0,4,12,36],"0":["x_coal",3,0,40,22],"1":["x_coal",3,0,40,22],"17":["x_coal",3,0,40,22],"2":["x_coal",0,0,36,20],"3":["x_coal",0,0,36,20],"10":["x_coal",0,11,20,11],"16":["x_coal",0,11,20,11],"25":["x_armor",0,7,28,39],"31":["x_armor",0,12,26,36],"32":["x_armor",0,12,26,36],"33":["x_armor",0,12,26,36],"34":["x_armor",0,12,26,36],"11":["x_cart",6,0,40,34],"6":["x_wood",0,2,30,24],"7":["x_wood",0,2,30,24],"24":["x_grindstone",0,1,36,33],"29":["x_weaponrack2",0,4,44,44],"19":["x_weaponrack2",0,8,40,40],"20":["x_stool_red",1,0,10,12],"4":["x_gold",2,0,31,20],"5":["x_gold",2,0,31,20],"27":["x_gold",2,0,31,20],"13":["x_anvil2",2,0,31,30],"14":["x_anvil2",2,0,31,30],"28":["x_bowrack",3,0,47,48],"30":["x_bowrack",1,0,47,48]},"store":{"1":["x_warehouse_shelf",7,0,62,70],"5":["x_warehouse_shelf",7,0,62,70],"9":["x_warehouse_shelf",7,0,62,70],"12":["x_cart",6,0,40,34],"24":["x_cart",6,0,40,34],"3":["x_armor_shelf",6,0,64,70],"7":["x_armor_shelf",6,0,64,70],"11":["x_armor_shelf",6,0,64,70],"0":["x_food_shelf",7,0,62,70],"4":["x_food_shelf",7,0,62,70],"8":["x_food_shelf",7,0,62,70],"25":["x_scales",1,0,39,40],"20":["x_vase2",0,4,24,30],"19":["x_orb",0,0,20,26],"23":["x_orb",0,0,20,26],"15":["x_stool_red",1,0,10,12],"27":["x_rope",4,0,12,12],"28":["x_rope",4,0,12,12],"2":["clean_0",0,0,76,70],"6":["clean_1",0,0,76,70],"10":["clean_2",0,0,76,70],"30":["clean_4",6,0,25,22]},"restaurant":{"59":["x_cloak",0,21,16,19],"6":["x_vase2",0,7,22,27],"7":["x_vase2",0,7,22,27],"8":["x_vase2",0,7,22,27],"56":["x_vase2",0,7,22,27],"57":["x_vase2",0,7,22,27],"11":["x_chair_red",1,2,13,24],"12":["x_chair_red",1,2,13,24],"16":["x_chair_red",1,2,13,24],"17":["x_chair_red",1,2,13,24],"21":["x_chair_red",1,2,13,24],"22":["x_chair_red",1,2,13,24],"26":["x_chair_red",1,2,13,24],"27":["x_chair_red",1,2,13,24],"28":["x_chair_red",1,2,13,24],"29":["x_chair_red",1,2,13,24],"2":["x_chair_green",2,10,10,16],"4":["x_chair_green",2,10,10,16],"13":["x_chair_green",2,10,10,16],"14":["x_chair_green",2,10,10,16],"18":["x_chair_green",2,10,10,16],"19":["x_chair_green",2,10,10,16],"23":["x_chair_green",2,10,10,16],"24":["x_chair_green",2,10,10,16],"30":["x_chair_green",2,10,10,16],"31":["x_chair_green",2,10,10,16],"32":["x_chair_green",2,10,10,16],"33":["x_chair_green",2,10,10,16],"39":["x_sink",4,0,32,34],"43":["clean_5",6,0,25,22],"49":["clean_6",6,0,25,22]}},"outRects":{"tower":[2,2,146,320],"angel":[150,2,268,312],"pine":[420,2,249,307],"x_pine2":[671,2,244,307],"x_pine":[917,2,249,307],"well":[1168,2,197,305],"x_coldpine":[1367,2,251,299],"x_greenpine":[1620,2,230,297],"x_slimpine":[1852,2,179,296],"x_questboard":[2,324,257,296],"grave":[261,324,192,292],"x_dummy":[455,324,233,287],"x_target2":[690,324,230,281],"x_autumn":[922,324,321,274],"oak":[1245,324,331,269],"x_oak":[1578,324,331,269],"x_willow":[2,622,269,265],"x_cart":[273,622,285,242],"x_anvil":[560,622,258,230],"bush":[820,622,204,188],"x_bush":[1026,622,204,188],"roses":[1232,622,239,186],"x_roses":[1473,622,239,186]},"outMap":{"655,80,28,34":["pine",0,0,27,34],"576,80,22,29":["pine",0,2,22,27],"153,121,22,27":["pine",0,0,22,27],"94,202,25,27":["pine",1,0,22,27],"376,243,28,27":["pine",3,0,22,27],"368,564,25,27":["pine",1,0,22,27],"398,691,22,28":["pine",0,1,22,27],"211,727,22,34":["pine",0,7,22,27],"732,727,22,34":["pine",0,7,22,27],"114,767,22,28":["pine",0,1,22,27],"542,767,25,27":["pine",1,0,22,27],"697,767,22,29":["pine",0,2,22,27],"693,805,25,27":["pine",1,0,22,27],"66,885,22,27":["pine",0,0,22,27],"631,243,22,46":["tower",0,1,21,45],"654,243,22,46":["tower",0,1,21,45],"43,602,22,46":["tower",0,1,21,45],"66,602,22,46":["tower",0,1,21,45],"970,40,24,30":["pine",0,0,24,30],"73,80,25,30":["pine",0,0,24,30],"990,602,24,32":["pine",0,2,24,30],"1000,767,24,30":["pine",0,0,24,30],"773,885,28,30":["pine",2,0,24,30],"513,727,28,32":["pine",1,0,26,32],"51,926,28,32":["pine",1,0,26,32],"299,40,25,31":["pine",0,0,25,31],"750,345,25,31":["pine",0,0,25,31],"362,805,25,33":["pine",0,2,25,31],"968,885,28,31":["pine",1,0,25,31],"659,926,25,32":["pine",0,1,25,31],"50,0,16,22":["pine",0,2,16,20],"84,0,16,22":["pine",0,2,16,20],"132,0,19,20":["pine",1,0,16,20],"356,0,19,20":["pine",1,0,16,20],"473,0,19,20":["pine",1,0,16,20],"825,0,19,20":["pine",1,0,16,20],"884,0,18,20":["pine",1,0,16,20],"307,121,18,20":["pine",1,0,16,20],"805,161,16,22":["pine",0,2,16,20],"184,290,18,20":["pine",1,0,16,20],"474,290,16,22":["pine",0,2,16,20],"723,564,18,20":["pine",1,0,16,20],"998,649,19,20":["pine",1,0,16,20],"554,845,19,20":["pine",1,0,16,20],"381,885,16,21":["pine",0,1,16,20],"835,885,18,20":["pine",1,0,16,20],"787,121,19,22":["pine",0,0,18,22],"62,290,19,22":["pine",0,0,18,22],"483,385,19,22":["pine",0,0,18,22],"221,805,19,22":["pine",0,0,18,22],"907,805,19,22":["pine",0,0,18,22],"86,969,19,22":["pine",0,0,18,22],"871,40,28,29":["pine",2,0,23,29],"523,243,24,29":["pine",0,0,23,29],"972,564,28,29":["pine",2,0,23,29],"784,727,24,29":["pine",0,0,23,29],"107,805,28,29":["pine",2,0,23,29],"517,805,28,29":["pine",2,0,23,29],"132,969,24,29":["pine",0,0,23,29],"57,805,28,28":["pine",2,0,23,28],"201,969,25,28":["pine",1,0,23,28],"788,243,19,21":["pine",1,0,17,21],"61,345,19,21":["pine",1,0,17,21],"764,691,19,21":["pine",1,0,17,21],"587,767,19,21":["pine",1,0,17,21],"147,885,19,21":["pine",1,0,17,21],"236,0,19,19":["pine",2,0,15,19],"515,0,19,19":["pine",2,0,15,19],"600,0,19,19":["pine",2,0,15,19],"681,0,18,19":["pine",1,0,15,19],"446,40,19,19":["pine",2,0,15,19],"643,40,18,19":["pine",1,0,15,19],"814,40,19,19":["pine",2,0,15,19],"441,161,18,19":["pine",1,0,15,19],"88,385,19,19":["pine",2,0,15,19],"549,564,18,19":["pine",1,0,15,19],"653,691,18,19":["pine",1,0,15,19],"253,727,18,19":["pine",1,0,15,19],"352,767,19,19":["pine",2,0,15,19],"494,767,19,19":["pine",2,0,15,19],"736,121,20,30":["pine",0,5,20,25],"273,649,20,27":["pine",0,2,20,25],"265,691,20,31":["pine",0,6,20,25],"463,727,20,33":["pine",0,8,20,25],"0,767,20,27":["pine",0,2,20,25],"311,767,20,32":["pine",0,7,20,25],"764,767,20,33":["pine",0,8,20,25],"305,805,20,27":["pine",0,2,20,25],"775,926,20,31":["pine",0,6,20,25],"442,0,19,18":["pine",2,0,15,18],"717,0,16,18":["pine",0,0,15,18],"370,40,18,18":["pine",1,0,15,18],"831,80,18,18":["pine",1,0,15,18],"589,161,18,18":["pine",1,0,15,18],"863,161,16,18":["pine",0,0,15,18],"234,202,19,18":["pine",2,0,15,18],"488,243,16,18":["pine",0,0,15,18],"537,290,19,18":["pine",2,0,15,18],"263,345,19,18":["pine",2,0,15,18],"723,385,19,18":["pine",2,0,15,18],"681,525,18,18":["pine",1,0,15,18],"421,564,19,18":["pine",2,0,15,18],"0,727,18,18":["pine",1,0,15,18],"314,727,16,18":["pine",0,0,15,18],"947,727,18,18":["pine",1,0,15,18],"952,767,18,18":["pine",1,0,15,18],"432,845,19,18":["pine",2,0,15,18],"599,845,19,18":["pine",2,0,15,18],"314,885,18,18":["pine",1,0,15,18],"271,926,18,18":["pine",1,0,15,18],"322,926,18,18":["pine",1,0,15,18],"548,926,19,18":["pine",2,0,15,18],"865,767,10,15":["grave",0,0,10,15],"351,805,10,15":["grave",0,0,10,15],"680,805,12,15":["grave",1,0,10,15],"191,845,10,15":["grave",0,0,10,15],"202,845,10,15":["grave",0,0,10,15],"660,290,28,35":["pine",0,0,28,35],"134,845,28,35":["pine",0,0,28,35],"185,80,16,16":["grave",2,0,11,16],"916,290,39,54":["oak",0,22,39,32],"245,40,28,38":["oak",0,15,28,23],"547,80,28,38":["oak",0,15,28,23],"713,80,28,37":["oak",0,14,28,23],"75,121,28,39":["oak",0,16,28,23],"599,121,28,38":["oak",0,15,28,23],"927,121,28,39":["oak",0,16,28,23],"983,121,28,38":["oak",0,15,28,23],"473,161,28,38":["oak",0,15,28,23],"459,243,28,37":["oak",0,14,28,23],"267,290,28,38":["oak",0,15,28,23],"0,345,28,38":["oak",0,15,28,23],"584,425,28,38":["oak",0,15,28,23],"319,602,28,39":["oak",0,16,28,23],"38,649,28,38":["oak",0,15,28,23],"617,649,28,37":["oak",0,14,28,23],"642,805,28,39":["oak",0,16,28,23],"396,845,28,39":["oak",0,16,28,23],"395,649,30,38":["oak",0,14,30,24],"471,926,30,40":["oak",0,16,30,24],"623,161,20,39":["angel",0,16,20,23],"359,290,20,39":["angel",0,16,20,23],"272,727,20,39":["angel",0,16,20,23],"293,727,20,39":["angel",0,16,20,23],"514,40,26,36":["oak",0,15,26,21],"573,40,26,36":["oak",0,15,26,21],"850,80,26,37":["oak",0,16,26,21],"903,80,26,35":["oak",0,14,26,21],"641,121,26,36":["oak",0,15,26,21],"668,121,26,38":["oak",0,17,26,21],"956,121,26,37":["oak",0,16,26,21],"141,161,26,39":["oak",0,18,26,21],"535,161,26,38":["oak",0,17,26,21],"624,202,26,36":["oak",0,15,26,21],"919,243,26,36":["oak",0,15,26,21],"894,345,26,39":["oak",0,18,26,21],"117,602,26,38":["oak",0,17,26,21],"174,602,26,38":["oak",0,17,26,21],"176,649,26,36":["oak",0,15,26,21],"337,649,26,35":["oak",0,14,26,21],"899,727,26,37":["oak",0,16,26,21],"61,767,26,37":["oak",0,16,26,21],"702,885,26,36":["oak",0,15,26,21],"80,564,21,37":["oak",0,20,21,17],"894,602,21,36":["oak",0,19,21,17],"923,0,29,39":["oak",0,15,29,24],"432,121,29,39":["oak",0,15,29,24],"757,121,29,39":["oak",0,15,29,24],"750,161,29,39":["oak",0,15,29,24],"120,202,29,39":["oak",0,15,29,24],"509,385,29,38":["oak",0,14,29,24],"937,385,29,39":["oak",0,15,29,24],"220,649,29,38":["oak",0,14,29,24],"0,40,27,36":["oak",0,14,27,22],"184,40,27,39":["oak",0,17,27,22],"410,40,27,37":["oak",0,15,27,22],"268,161,27,36":["oak",0,14,27,22],"351,202,27,35":["oak",0,13,27,22],"567,202,27,40":["oak",0,18,27,22],"0,243,27,38":["oak",0,16,27,22],"75,243,27,35":["oak",0,13,27,22],"595,243,27,36":["oak",0,14,27,22],"991,243,27,37":["oak",0,15,27,22],"218,290,27,38":["oak",0,16,27,22],"618,290,27,39":["oak",0,17,27,22],"643,345,27,37":["oak",0,15,27,22],"648,385,27,37":["oak",0,15,27,22],"890,385,27,37":["oak",0,15,27,22],"0,425,27,36":["oak",0,14,27,22],"786,425,27,41":["oak",0,19,27,22],"864,425,27,38":["oak",0,16,27,22],"0,602,27,39":["oak",0,17,27,22],"355,602,27,36":["oak",0,14,27,22],"428,602,27,38":["oak",0,16,27,22],"488,649,27,38":["oak",0,16,27,22],"562,649,27,37":["oak",0,15,27,22],"95,926,27,39":["oak",0,17,27,22],"600,40,22,37":["oak",0,19,22,18],"707,40,22,38":["oak",0,20,22,18],"0,161,22,36":["oak",0,18,22,18],"150,202,22,37":["oak",0,19,22,18],"250,649,22,36":["oak",0,18,22,18],"812,691,22,33":["oak",0,15,22,18],"752,926,22,33":["oak",0,15,22,18],"178,969,22,36":["oak",0,18,22,18],"460,767,12,13":["grave",1,0,9,13],"491,290,26,31":["well",3,1,20,30],"23,80,23,38":["oak",0,19,23,19],"13,121,23,36":["oak",0,17,23,19],"488,121,23,38":["oak",0,19,23,19],"309,161,23,35":["oak",0,16,23,19],"948,161,23,39":["oak",0,20,23,19],"221,385,23,39":["oak",0,20,23,19],"595,385,23,35":["oak",0,16,23,19],"582,485,23,35":["oak",0,16,23,19],"979,485,23,37":["oak",0,18,23,19],"274,40,24,38":["oak",0,18,24,20],"160,80,24,35":["oak",0,15,24,20],"902,121,24,35":["oak",0,15,24,20],"333,161,24,38":["oak",0,18,24,20],"780,161,24,38":["oak",0,18,24,20],"280,243,24,40":["oak",0,20,24,20],"43,425,24,40":["oak",0,20,24,20],"982,691,24,35":["oak",0,15,24,20],"280,805,24,35":["oak",0,15,24,20],"433,805,24,35":["oak",0,15,24,20],"761,805,24,35":["oak",0,15,24,20],"926,727,20,34":["oak",0,18,20,16],"239,885,20,34":["oak",0,18,20,16],"638,926,20,34":["oak",0,18,20,16],"919,40,24,34":["bush",0,13,24,21],"755,485,24,34":["bush",0,13,24,21],"344,40,25,37":["oak",0,17,25,20],"399,80,25,36":["oak",0,16,25,20],"761,80,25,36":["oak",0,16,25,20],"930,80,25,38":["oak",0,18,25,20],"176,121,25,36":["oak",0,16,25,20],"710,121,25,38":["oak",0,18,25,20],"229,161,25,36":["oak",0,16,25,20],"694,161,25,36":["oak",0,16,25,20],"822,161,25,38":["oak",0,18,25,20],"325,202,25,37":["oak",0,17,25,20],"394,202,25,39":["oak",0,19,25,20],"541,202,25,36":["oak",0,16,25,20],"825,243,25,36":["oak",0,16,25,20],"401,290,25,37":["oak",0,17,25,20],"890,290,25,39":["oak",0,19,25,20],"112,345,25,38":["oak",0,18,25,20],"556,385,25,37":["oak",0,17,25,20],"654,425,25,38":["oak",0,18,25,20],"680,425,25,38":["oak",0,18,25,20],"952,525,25,38":["oak",0,18,25,20],"132,649,25,35":["oak",0,15,25,20],"879,885,25,40":["oak",0,20,25,20],"0,926,25,36":["oak",0,16,25,20],"884,767,32,33":["roses",0,8,32,25],"400,805,32,34":["roses",0,9,32,25],"702,290,34,34":["roses",0,8,34,26],"490,885,34,33":["roses",0,7,34,26],"149,926,34,33":["roses",0,7,34,26],"743,40,28,34":["x_slimpine",3,0,21,34],"398,161,22,34":["x_slimpine",0,0,21,34],"15,845,20,27":["x_slimpine",2,1,16,26],"99,80,19,19":["x_slimpine",4,1,11,18],"219,885,19,18":["x_slimpine",4,1,11,17],"241,805,20,35":["x_slimpine",0,3,20,32],"602,885,25,33":["x_slimpine",2,1,20,32],"157,969,20,35":["x_slimpine",0,3,20,32],"836,767,28,31":["x_slimpine",4,1,19,30],"723,926,28,31":["x_slimpine",4,1,19,30],"630,525,19,22":["x_slimpine",4,1,12,21],"997,885,14,22":["x_slimpine",1,1,12,21],"95,691,22,29":["x_slimpine",3,1,16,28],"411,0,19,21":["x_slimpine",4,1,12,20],"96,290,19,21":["x_slimpine",4,1,12,20],"729,845,28,32":["x_slimpine",5,1,18,31],"291,202,16,21":["x_slimpine",2,1,12,20],"422,243,14,21":["x_slimpine",1,1,12,20],"408,345,14,21":["x_slimpine",1,1,12,20],"540,425,19,20":["x_slimpine",4,1,11,19],"56,525,27,20":["x_cart",1,0,24,20],"978,525,27,20":["x_cart",1,0,24,20],"607,767,18,20":["x_coldpine",0,0,17,20],"212,40,19,18":["x_coldpine",2,0,14,18],"256,0,16,18":["x_coldpine",0,0,14,18],"563,0,16,18":["x_coldpine",0,0,14,18],"60,202,18,18":["x_coldpine",1,0,14,18],"918,385,18,18":["x_coldpine",1,0,14,18],"430,885,25,28":["x_coldpine",0,1,24,27],"608,161,14,20":["x_coldpine",0,4,14,16],"694,564,16,22":["x_coldpine",0,4,16,18],"516,649,18,19":["x_coldpine",1,1,16,18],"19,727,16,22":["x_coldpine",0,4,16,18],"90,649,20,27":["x_coldpine",0,4,20,23],"188,767,31,34":["x_roses",0,10,31,24],"796,926,31,34":["x_roses",0,10,31,24],"209,564,33,34":["x_roses",0,8,33,26],"535,345,14,26":["x_questboard",0,10,14,16],"298,385,14,26":["x_questboard",0,10,14,16],"256,485,14,26":["x_questboard",0,10,14,16],"0,80,22,37":["x_willow",0,15,22,22],"220,767,22,33":["x_willow",0,11,22,22],"333,885,22,33":["x_willow",0,11,22,22],"849,40,21,36":["x_willow",0,15,21,21],"423,385,29,38":["x_willow",0,9,28,29],"646,649,26,35":["x_willow",0,9,25,26],"564,525,28,37":["x_willow",0,9,27,28],"525,885,27,38":["x_willow",0,11,26,27],"202,121,23,37":["x_willow",0,14,22,23],"267,202,23,35":["x_willow",0,12,22,23],"38,290,23,35":["x_willow",0,12,22,23],"628,425,25,37":["x_willow",0,12,24,25],"407,485,25,37":["x_willow",0,12,24,25],"369,926,25,39":["x_willow",0,14,24,25],"316,290,15,18":["x_target2",0,0,15,18],"237,345,25,36":["x_autumn",0,15,25,21],"599,80,29,40":["x_autumn",0,15,29,25],"294,649,29,38":["x_autumn",0,13,29,25],"386,345,21,35":["x_autumn",0,17,21,18],"631,485,30,37":["x_autumn",0,11,30,26],"550,121,28,38":["x_autumn",0,14,28,24],"55,40,26,36":["x_autumn",0,14,26,22],"562,161,26,40":["x_autumn",0,18,26,22],"735,243,26,35":["x_autumn",0,13,26,22],"617,805,24,35":["x_autumn",0,15,24,20],"47,121,20,34":["x_autumn",0,17,20,17],"802,885,20,34":["x_autumn",0,17,20,17],"496,202,22,36":["x_autumn",0,17,22,19],"299,485,22,39":["x_autumn",0,20,22,19],"854,485,22,33":["x_autumn",0,14,22,19],"947,564,24,29":["x_pine2",1,0,21,29],"119,80,25,27":["x_pine2",2,0,20,27],"524,121,25,27":["x_pine2",2,0,20,27],"138,727,22,27":["x_pine2",1,0,20,27],"372,727,28,27":["x_pine2",4,0,20,27],"437,727,25,27":["x_pine2",2,0,20,27],"88,767,25,27":["x_pine2",2,0,20,27],"735,767,28,27":["x_pine2",4,0,20,27],"952,805,22,27":["x_pine2",1,0,20,27],"684,80,20,27":["x_pine2",1,2,18,25],"246,290,20,35":["x_pine2",1,10,18,25],"850,290,20,32":["x_pine2",1,7,18,25],"111,649,20,35":["x_pine2",1,10,18,25],"426,649,20,32":["x_pine2",1,7,18,25],"118,691,20,31":["x_pine2",1,6,18,25],"244,691,20,31":["x_pine2",1,6,18,25],"817,727,20,29":["x_pine2",1,4,18,25],"290,767,20,30":["x_pine2",1,5,18,25],"473,767,20,27":["x_pine2",1,2,18,25],"86,805,20,31":["x_pine2",1,6,18,25],"165,805,20,35":["x_pine2",1,10,18,25],"561,805,20,33":["x_pine2",1,8,18,25],"990,805,20,31":["x_pine2",1,6,18,25],"456,885,20,32":["x_pine2",1,7,18,25],"144,243,28,34":["x_pine2",0,0,26,34],"744,885,28,34":["x_pine2",0,0,26,34],"406,121,25,30":["x_pine2",0,0,23,30],"978,727,28,30":["x_pine2",2,0,23,30],"785,767,24,30":["x_pine2",0,0,23,30],"574,845,24,32":["x_pine2",0,2,23,30],"41,885,24,31":["x_pine2",0,1,23,30],"356,885,24,32":["x_pine2",0,2,23,30],"854,885,24,31":["x_pine2",0,1,23,30],"26,926,24,32":["x_pine2",0,2,23,30],"242,926,28,30":["x_pine2",2,0,23,30],"459,649,28,35":["x_pine2",0,0,27,35],"755,727,28,35":["x_pine2",0,0,27,35],"504,845,28,35":["x_pine2",0,0,27,35],"902,926,28,35":["x_pine2",0,0,27,35],"971,767,28,32":["x_pine2",2,0,24,32],"791,40,22,34":["x_pine2",1,6,20,28],"278,121,28,28":["x_pine2",4,0,20,28],"762,243,25,28":["x_pine2",2,0,20,28],"791,345,22,29":["x_pine2",1,1,20,28],"476,602,22,34":["x_pine2",1,6,20,28],"137,767,22,34":["x_pine2",1,6,20,28],"494,805,22,29":["x_pine2",1,1,20,28],"326,845,22,29":["x_pine2",1,1,20,28],"685,926,22,34":["x_pine2",1,6,20,28],"57,969,28,28":["x_pine2",4,0,20,28],"30,0,19,22":["x_pine2",1,0,16,22],"845,0,19,22":["x_pine2",1,0,16,22],"671,345,19,22":["x_pine2",1,0,16,22],"730,345,19,22":["x_pine2",1,0,16,22],"243,767,19,22":["x_pine2",1,0,16,22],"877,80,25,31":["x_pine2",0,0,24,31],"663,885,25,33":["x_pine2",0,2,24,31],"106,969,25,32":["x_pine2",0,1,24,31],"626,767,28,31":["x_pine2",1,0,24,31],"668,767,28,31":["x_pine2",1,0,24,31],"67,0,16,18":["x_pine2",2,0,12,18],"195,0,14,19":["x_pine2",1,1,12,18],"295,0,14,21":["x_pine2",1,3,12,18],"580,0,19,18":["x_pine2",3,0,12,18],"771,0,16,18":["x_pine2",2,0,12,18],"623,40,19,18":["x_pine2",3,0,12,18],"900,40,18,18":["x_pine2",3,0,12,18],"425,80,16,18":["x_pine2",2,0,12,18],"475,80,19,18":["x_pine2",3,0,12,18],"308,202,16,18":["x_pine2",2,0,12,18],"548,243,14,20":["x_pine2",1,2,12,18],"677,243,19,18":["x_pine2",3,0,12,18],"459,290,14,21":["x_pine2",1,3,12,18],"879,345,14,22":["x_pine2",1,4,12,18],"619,385,16,18":["x_pine2",2,0,12,18],"68,425,14,22":["x_pine2",1,4,12,18],"780,485,18,18":["x_pine2",3,0,12,18],"534,564,14,21":["x_pine2",1,3,12,18],"144,602,14,22":["x_pine2",1,4,12,18],"970,602,19,18":["x_pine2",3,0,12,18],"203,649,16,18":["x_pine2",2,0,12,18],"920,649,19,18":["x_pine2",3,0,12,18],"979,649,18,18":["x_pine2",3,0,12,18],"333,691,14,21":["x_pine2",1,3,12,18],"568,767,18,18":["x_pine2",3,0,12,18],"40,805,16,18":["x_pine2",2,0,12,18],"201,805,19,18":["x_pine2",3,0,12,18],"589,805,19,18":["x_pine2",3,0,12,18],"734,805,14,22":["x_pine2",1,4,12,18],"89,885,14,22":["x_pine2",1,4,12,18],"132,885,14,22":["x_pine2",1,4,12,18],"577,885,16,18":["x_pine2",2,0,12,18],"307,926,14,22":["x_pine2",1,4,12,18],"581,926,14,21":["x_pine2",1,3,12,18],"112,0,19,19":["x_pine2",3,0,13,19],"421,161,19,19":["x_pine2",3,0,13,19],"851,243,19,19":["x_pine2",3,0,13,19],"421,691,19,19":["x_pine2",3,0,13,19],"542,727,19,19":["x_pine2",3,0,13,19],"879,727,19,19":["x_pine2",3,0,13,19],"114,845,19,19":["x_pine2",3,0,13,19],"758,845,19,19":["x_pine2",3,0,13,19],"0,885,19,19":["x_pine2",3,0,13,19],"742,80,18,19":["x_pine2",2,0,13,19],"675,161,18,19":["x_pine2",2,0,13,19],"518,290,18,19":["x_pine2",2,0,13,19],"42,345,18,19":["x_pine2",2,0,13,19],"673,649,18,19":["x_pine2",2,0,13,19],"234,727,18,19":["x_pine2",2,0,13,19],"377,845,18,19":["x_pine2",2,0,13,19],"620,0,19,21":["x_pine2",2,0,15,21],"953,0,19,21":["x_pine2",2,0,15,21],"553,40,19,21":["x_pine2",2,0,15,21],"270,602,19,21":["x_pine2",2,0,15,21],"469,845,19,21":["x_pine2",2,0,15,21],"715,243,19,38":["x_oak",0,23,19,15],"90,727,28,35":["x_greenpine",0,1,27,34],"178,0,16,18":["x_greenpine",1,1,14,17],"835,290,14,20":["x_greenpine",0,3,14,17],"831,649,14,22":["x_greenpine",0,5,14,17],"961,691,14,22":["x_greenpine",0,5,14,17],"719,805,14,19":["x_greenpine",0,2,14,17],"905,885,19,18":["x_greenpine",2,1,14,17],"80,926,14,21":["x_greenpine",0,4,14,17],"963,80,28,31":["x_greenpine",2,1,24,30],"927,805,24,29":["x_greenpine",1,1,22,28],"493,40,20,28":["x_greenpine",0,3,20,25],"454,80,20,29":["x_greenpine",0,4,20,25],"807,121,20,28":["x_greenpine",0,3,20,25],"972,161,20,32":["x_greenpine",0,7,20,25],"953,649,25,30":["x_greenpine",1,1,23,29],"326,805,24,30":["x_greenpine",0,1,23,29],"136,805,28,33":["x_greenpine",1,1,26,32],"325,0,19,21":["x_greenpine",1,1,16,20],"917,767,16,22":["x_greenpine",0,2,16,20],"452,845,16,21":["x_greenpine",0,1,16,20],"95,40,19,22":["x_greenpine",1,1,17,21],"189,345,19,22":["x_greenpine",1,1,17,21],"927,564,19,22":["x_greenpine",1,1,17,21],"695,727,19,22":["x_greenpine",1,1,17,21],"247,602,22,29":["x_greenpine",0,2,22,27],"579,121,19,20":["x_greenpine",2,1,15,19],"46,161,19,20":["x_greenpine",2,1,15,19],"325,40,18,20":["x_greenpine",1,1,15,19],"11,0,18,19":["x_greenpine",1,1,15,18],"975,845,18,19":["x_greenpine",1,1,15,18],"843,926,18,19":["x_greenpine",1,1,15,18],"23,161,22,35":["x_bush",1,16,21,19],"118,161,22,35":["x_bush",1,16,21,19],"993,161,22,35":["x_bush",1,16,21,19],"638,564,22,35":["x_bush",1,16,21,19],"67,649,22,35":["x_bush",1,16,21,19],"875,691,22,35":["x_bush",1,16,21,19],"176,727,22,35":["x_bush",1,16,21,19],"38,767,22,35":["x_bush",1,16,21,19],"241,80,23,34":["x_bush",0,14,22,20],"595,202,23,34":["x_bush",0,14,22,20],"208,243,23,34":["x_bush",0,14,22,20],"371,649,23,33":["x_bush",0,13,22,20],"48,845,23,34":["x_bush",0,14,22,20],"202,80,25,34":["x_bush",1,12,24,22],"629,80,25,34":["x_bush",1,12,24,22],"810,767,25,34":["x_bush",1,12,24,22],"404,885,25,34":["x_bush",1,12,24,22],"184,926,25,34":["x_bush",1,12,24,22],"946,926,25,34":["x_bush",1,12,24,22],"603,290,14,24":["x_dummy",0,7,14,17],"993,290,14,24":["x_dummy",0,7,14,17],"399,40,10,27":["x_pine",1,16,9,11],"163,0,14,20":["x_pine",0,4,14,16],"210,0,14,21":["x_pine",0,5,14,16],"310,0,14,22":["x_pine",0,6,14,16],"396,0,14,21":["x_pine",0,5,14,16],"756,0,14,21":["x_pine",0,5,14,16],"788,0,14,21":["x_pine",0,5,14,16],"692,40,14,19":["x_pine",0,3,14,16],"145,80,14,20":["x_pine",0,4,14,16],"1004,80,14,19":["x_pine",0,3,14,16],"358,161,14,19":["x_pine",0,3,14,16],"341,243,14,21":["x_pine",0,5,14,16],"1006,345,14,22":["x_pine",0,6,14,16],"283,385,14,21":["x_pine",0,5,14,16],"1003,485,14,20":["x_pine",0,4,14,16],"159,602,14,20":["x_pine",0,4,14,16],"905,649,14,22":["x_pine",0,6,14,16],"847,691,14,19":["x_pine",0,3,14,16],"263,767,14,20":["x_pine",0,4,14,16],"786,805,14,19":["x_pine",0,3,14,16],"975,805,14,22":["x_pine",0,6,14,16],"0,845,14,21":["x_pine",0,5,14,16],"213,845,14,22":["x_pine",0,6,14,16],"349,845,14,21":["x_pine",0,5,14,16],"489,845,14,20":["x_pine",0,4,14,16],"260,885,14,22":["x_pine",0,6,14,16],"938,885,14,22":["x_pine",0,6,14,16],"206,385,14,13":["x_anvil",0,0,14,13]},"animMap":{"inn":{"78":["anim_inn-78",0,9,26,27,["anim_inn-78_0","anim_inn-78_1","anim_inn-78_2","anim_inn-78_3","anim_inn-78_4","anim_inn-78_5"]],"131":["anim_inn-131",0,22,70,74,["anim_inn-131_0","anim_inn-131_1","anim_inn-131_2","anim_inn-131_3","anim_inn-131_4","anim_inn-131_5"]],"118":["anim_inn-118",0,13,56,57,["anim_inn-118_0","anim_inn-118_1","anim_inn-118_2","anim_inn-118_3","anim_inn-118_4","anim_inn-118_5"]]},"restaurant":{"34":["anim_restaurant-34",3,0,59,60,["anim_restaurant-34_0","anim_restaurant-34_1","anim_restaurant-34_2","anim_restaurant-34_3","anim_restaurant-34_4","anim_restaurant-34_5"]]},"smith":{"12":["anim_smith-12",0,10,92,94,["anim_smith-12_0","anim_smith-12_1","anim_smith-12_2","anim_smith-12_3","anim_smith-12_4","anim_smith-12_5"]]}}};
+ const kitchenTiles={"35_0":[1,1,84,48],"35_1":[87,1,84,48],"35_2":[173,1,84,48],"35_3":[259,1,84,48],"35_4":[345,1,84,48],"35_5":[1,51,84,48],"36_0":[87,51,36,64],"37_0":[125,51,74,30],"38_0":[201,51,34,30],"40_0":[237,51,34,30],"41_0":[273,51,40,30],"44_0":[315,51,30,23],"45_0":[347,51,40,40],"46_0":[389,51,36,64],"48_0":[427,51,36,22],"51_0":[465,51,18,24],"52_0":[1,117,30,34]};
+ function furnishKitchen(d,im){
+  if(!im||d._scullery)return;
+  for(let id in kitchenTiles){
+    const [slot,frame]=id.split('_').map(Number),item=d.items[slot],r=kitchenTiles[id];
+    if(!item||item.s.w!==r[2]||item.s.h!==r[3]||frame&&!item.p49)return;
+  }
+  for(let id in kitchenTiles){
+    const [slot,frame]=id.split('_').map(Number),item=d.items[slot],tile=section(im,kitchenTiles[id]);
+    if(frame===0)item.s.c=tile;
+    if(item.p49)item.p49[frame]=tile
+  }
+  d._scullery=true;recoverMasterKitchen(d)
+ }
+
+ function room(d,k){
+  if(!inside[k+'-0'])return false;
+  if(d._building===k)return recoverRoom(d,k);
+  d._building=k;
+  for(let [i,m] of Object.entries(moves[k])){let it=d.items[i];if(m.x!=null)it.x=m.x;if(m.y!=null)it.y=m.y;if(m.z!=null)it.zy=m.z}
+  if(k==='restaurant'){
+   for(let i=12;i<20;i++){let seat=d.slots[i];seat.x=d.items[i+14].x;seat.tb[0]=seat.x}
+   for(let seat of d.slots)if(seat.tb){
+    let cx=seat.y<180?seat.x:seat.x>200?300:seat.y>340?100:90;
+    let side=seat.y<180?(seat.x===54?-1:1):seat.x<cx?-1:1;
+    seat.tray=[cx+side*(seat.y<180?27:seat.y>340?37:33),seat.tb[1]]
+   }
+  }
+  return recoverRoom(d,k)
+ }
+ function recoverMasterRoom(d,k){
+  const M=extraHD.roomMap[k],A=extraHD.animMap[k];if((!M&&!A)||!d||!d._redone||d._roomMasterReady||d._roomMasterLoading)return;
+  const apply=im=>{if(!im)return;for(const [id,v] of Object.entries(M||{})){
+   const o=d.items[+id];if(!o||o.p49)continue;
+   o._p47HD={image:im,source:extraHD.roomRects[v[0]],under:null,dest:v.slice(1)};
+  }for(const [id,v] of Object.entries(A||{})){
+   const o=d.items[+id];if(!o||!o.p49)continue;
+   o._p47HD={image:im,source:extraHD.roomRects[v[0]],under:null,dest:v.slice(1,5),frames:v[5].map(n=>extraHD.roomRects[n])};
+  }d._roomMasterReady=true};
+  const im=images.get('masterhd-rooms');if(im){apply(im);return}
+  d._roomMasterLoading=true;load('masterhd-rooms').then(im=>{d._roomMasterLoading=false;apply(im)})
+ }
+ function recoverMasterKitchen(d){
+  if(!d||d._building!=='restaurant'||!d._scullery||d._masterReady||d._masterLoading)return;
+  const apply=im=>{if(!im)return;for(const [id,v] of Object.entries(masterData.kitchen)){
+   const o=d.items[+id];if(!o||o.p49)continue;
+   o._p47HD={image:im,source:masterData.rects[v[0]],under:masterData.rects['kitchenbase_'+id],dest:v.slice(1)};
+  }d._masterReady=true};
+  const im=images.get('masterhd');
+  if(im){apply(im);return}
+  d._masterLoading=true;load('masterhd').then(im=>{d._masterLoading=false;apply(im)})
+ }
+ function drawHDItem(c,it,dx,t){
+  const a=it._p47HD;if(!a)return false;
+  const x=R(it.x-it.s.w/2+dx),y=R(it.y-it.s.h),[u,v,w,h]=a.dest;
+  if(a.under)c.drawImage(a.image,...a.under,x,y,it.s.w,it.s.h);
+  c.drawImage(a.image,...a.source,x+u,y+v,w,h);
+  if(a.frames){const f=a.frames[Math.floor(t/70)%6];if(f)c.drawImage(a.image,...f,x,y,it.s.w,it.s.h)}
+  return true
+ }
+ function recoverKitchen(d){
+  if(!d||d._building!=='restaurant'||!d._redone||d._scullery||d._sculleryLoading)return;
+  const im=images.get('scullery');
+  if(im){furnishKitchen(d,im);return}
+  d._sculleryLoading=true;
+  load('scullery').then(im=>{d._sculleryLoading=false;furnishKitchen(d,im)})
+ }
+ function recoverRoom(d,k){
+  if(!d||d._building!==k||d._p47Loading)return true;
+  if(d._redone){recoverKitchen(d);recoverMasterKitchen(d);recoverMasterRoom(d,k);return true}
+  const fill=()=>{
+   const background=images.get(k),atlas=images.get('inside');
+   if(!background||!atlas||background.width!==d.bg.width||background.height!==d.bg.height)return false;
+   for(let i=0;i<d.items.length;i++){
+    const s=d.items[i].s,r=inside[k+'-'+i];
+    if(!r||(moves[k][i]?.w||s.w)!==r[2]||(moves[k][i]?.h||s.h)!==r[3])return false
+   }
+   const g=d.bg.getContext('2d');g.clearRect(0,0,d.bg.width,d.bg.height);g.drawImage(background,0,0);
+   for(let i=0;i<d.items.length;i++){
+    const o=d.items[i],key=k+'-'+i,r=inside[key],m=moving[key];
+    o.s={...o.s,w:r[2],h:r[3],c:section(atlas,r)};
+    if(m)o.p49=m.map((id,n)=>n?section(atlas,inside[id]):o.s.c)
+   }
+   d._redone=true;recoverMasterRoom(d,k);
+   if(k==='restaurant')recoverKitchen(d)
+   return true
+  };
+  if(fill())return true;
+  d._p47Loading=true;
+  Promise.all([load(k),load('inside')]).then(()=>{d._p47Loading=false;fill()});
+  return true
+ }
+ function crop(t,s){
+  if(t>=13){const key=t+'_'+s;if(!animals[key]||!images.has('herd'))return null;if(!props.has(key))props.set(key,section(images.get('herd'),animals[key]));return props.get(key)}
+  const key='crop-'+t+'-'+s;
+  if(!inside[key]||!images.has('inside'))return null;
+  if(!props.has(key))props.set(key,section(images.get('inside'),inside[key]));
+  return props.get(key)
+ }
+ function building(k,n){
+  const im=images.get('houses');if(!im||typeof S==='undefined'||!S)return null;
+  const v=k==='gate'?0:S.b?.[k],m=dims[k+'_'+v];if(!m)return null;
+  const [tier,W,H,ax,ay,w,h]=m,key=k+'_'+tier+'_'+(n?1:0),tag=key+'_'+W+'_'+H;
+  if(sprites.has(tag))return sprites.get(tag);
+  const src=houses[key],c=canvas(W,H),dx=R(ax-w/2),dy=ay-h;
+  const draw=(g,x,y)=>g.drawImage(im,...src,x+dx,y+dy,w,h),ctx=c.getContext('2d');
+  ctx.imageSmoothingEnabled=false;draw(ctx,0,0);
+  const fx=[],add=(name,x,y)=>fx.push([name,dx+R(w*x),dy+R(h*y)]);
+  if(k==='infirmary')add('holy',.5,.34);
+  if(k==='altar')add('runes',.5,.66);
+  if(k==='smith'){add('smoke',[.70,.66,.67,.62,.76,.68][tier],.04);add('forge',[.79,.8,.78,.74,.78,.57][tier],.75)}
+  if(k==='restaurant')add('smoke',[.72,.75,.69,.32,.7,.68][tier],.08);
+  if(k==='mine'&&tier>=2)add('mill',[0,0,.8,.72,.5,.53][tier],[0,0,.22,.22,.74,.73][tier]);
+  if(k==='gate'||k==='infirmary'||k==='train'&&tier>=2||k==='altar'||k==='restaurant'){
+   for(let side of [-1,1]){
+    if(k==='restaurant'&&side>0)continue;
+    const x=ax+side*R(w*(k==='infirmary'?.29:.39)),y=ay-6;
+    fx.push(['flame',x,y]);
+    ctx.fillStyle='#311723';ctx.fillRect(x-2,y+1,5,3);ctx.fillRect(x-1,y+3,3,3);ctx.fillStyle='#d69150';ctx.fillRect(x-2,y+1,5,1);ctx.fillRect(x,y+2,1,4)
+   }
+  }
+  Object.assign(c,{ax,ay,top:dy,fx,p47:true,p47Source:{image:im,rect:src,dx,dy,w,h,key}});
+  sprites.set(tag,c);return c
+ }
+ const animals={"0_1":[1,1,56,48],"0_2":[59,1,56,48],"1_1":[117,1,64,48],"1_2":[183,1,64,48],"2_1":[249,1,68,44],"2_2":[319,1,68,44],"3_1":[389,1,72,52],"3_2":[463,1,72,52],"4_1":[537,1,72,44],"4_2":[611,1,72,44],"5_1":[685,1,52,56],"5_2":[1,59,52,56],"6_1":[55,59,72,56],"6_2":[129,59,72,56],"7_1":[203,59,72,56],"7_2":[277,59,72,56],"8_1":[351,59,64,48],"8_2":[417,59,64,48],"9_1":[483,59,56,48],"9_2":[541,59,56,48],"10_1":[599,59,72,40],"10_2":[673,59,72,40],"11_1":[1,117,72,56],"11_2":[75,117,72,56],"12_1":[149,117,72,48],"12_2":[223,117,72,48],"13_1":[297,117,64,136],"14_1":[363,117,40,32]};load("herd");
+ function herd(c,i,fr,x,y,flip){const im=images.get("herd"),rect=animals[i+"_"+fr];if(!rect||!im)return false;const w=rect[2]*.3,h=rect[3]*.3;c.save();c.imageSmoothingEnabled=false;c.translate(R(x),R(y));if(flip)c.scale(-1,1);c.drawImage(im,...rect,R(-w/2),R(-h),w,h);c.restore();return true}
+ const networks=new WeakMap;
+ const contains=([x,y],[a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d;
+ function crosses([x,y],[u,v],[a,b,c,d]){
+  let dx=u-x,dy=v-y;
+  if(!dx&&(x<a||x>c)||!dy&&(y<b||y>d))return false;
+  const lo=Math.max(0,dx?(dx>0?a-x:c-x)/dx:0,dy?(dy>0?b-y:d-y)/dy:0);
+  return lo<=Math.min(1,dx?(dx>0?c-x:a-x)/dx:1,dy?(dy>0?d-y:b-y)/dy:1)
+ }
+ function network(D,z){
+  if(networks.has(z))return networks.get(z);
+  const boxes=blocks[D._building].filter(([a,b,c,d])=>a<z.x+z.w&&c>=z.x&&b<z.y+z.h&&d>=z.y);
+  const nodes=[],edges=[],cost=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+  function clear(a,b){return !boxes.some(r=>crosses(a,b,r)&&!contains(a,r)&&!contains(b,r))}
+  function connect(p){
+   let links=[];
+   for(let i=0;i<nodes.length;i++)if(clear(p,nodes[i]))links.push([i,cost(p,nodes[i])]);
+   return links
+  }
+  let seen=new Set;
+  for(const [a,b,c,d] of boxes)for(let x of [a-2,c+2])for(let y of [b-2,d+2]){
+   const p=[x,y];if(x<z.x+1||x>=z.x+z.w-1||y<z.y+1||y>=z.y+z.h-1||boxes.some(r=>contains(p,r))||seen.has(x+','+y))continue;
+   seen.add(x+','+y);let links=connect(p);for(let [i,w] of links)edges[i].push([nodes.length,w]);
+   edges.push(links);nodes.push(p)
+  }
+  function detour(a,b,out){
+   if(clear(a,b))return;
+   const N=nodes.length,dist=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),done=new Uint8Array(N);
+   for(let [i,w] of connect(a))dist[i]=w;
+   let best=-1,end=Infinity;
+   for(;;){
+    let u=-1,m=end;
+    for(let i=0;i<N;i++)if(!done[i]&&dist[i]<m){m=dist[i];u=i}
+    if(u<0)break;
+    done[u]=1;
+    const guess=m+cost(nodes[u],b);
+    if(guess<end&&clear(nodes[u],b)){best=u;end=guess}
+    for(const [i,w] of edges[u])if(m+w<dist[i]){dist[i]=m+w;prev[i]=u}
+   }
+   if(best<0){D._unrouted=(D._unrouted||0)+1;return}
+   const extra=[];for(let u=best;u>=0;u=prev[u])extra.push(nodes[u]);out.push(...extra.reverse())
+  }
+  networks.set(z,detour);return detour
+ }
+ function path(D,x,y,q,at){
+  if(!D._building)return q;
+  let a=[x,y],out=[];
+  for(const b of q){const z=at(D,a[0],a[1]);if(z&&z===at(D,b[0],b[1]))network(D,z)(a,b,out);
+   out.push(b);a=b[2]||b}
+  return out
+ }
+
+ function hearth(c,x,y,t){let r=inside['hearth'+Math.floor(t/70)%6];c.drawImage(images.get('inside'),...r,x-24,y-44,48,48)}
+ // Start only the requested room. Keep native geometry as the failure fallback.
+ const buildingMasterMap={"gate_0_0":["masterhd-house0-0",[2,2,379,424],[0,0,92,103,92,103]],"infirmary_0_0":["masterhd-house0-0",[383,2,250,335],[0,0,157,211,157,211]],"mine_0_0":["masterhd-house0-0",[2,428,358,334],[0,0,120,112,120,112]],"gate_0_1":["masterhd-house0-1",[2,2,379,424],[0,0,92,103,92,103]],"infirmary_0_1":["masterhd-house0-1",[383,2,250,335],[0,0,157,211,157,211]],"mine_0_1":["masterhd-house0-1",[2,428,358,334],[0,0,120,112,120,112]],"infirmary_1_0":["masterhd-house1-0",[2,2,302,415],[0,0,154,211,154,211]],"smith_1_0":["masterhd-house1-0",[306,2,387,380],[0,0,120,118,120,118]],"restaurant_1_0":["masterhd-house1-0",[695,2,379,373],[0,0,149,147,149,147]],"altar_1_0":["masterhd-house1-0",[2,419,378,362],[0,0,120,115,120,115]],"inn_1_0":["masterhd-house1-0",[382,419,376,361],[0,0,168,161,168,161]],"train_1_0":["masterhd-house1-0",[760,419,388,359],[0,0,120,111,120,111]],"mine_1_0":["masterhd-house1-0",[2,783,420,354],[0,0,120,101,120,101]],"store_1_0":["masterhd-house1-0",[424,783,367,336],[0,0,149,136,149,136]],"infirmary_1_1":["masterhd-house1-1",[2,2,302,415],[0,0,154,211,154,211]],"smith_1_1":["masterhd-house1-1",[306,2,387,380],[0,0,120,118,120,118]],"restaurant_1_1":["masterhd-house1-1",[695,2,379,373],[0,0,149,147,149,147]],"altar_1_1":["masterhd-house1-1",[2,419,378,362],[0,0,120,115,120,115]],"inn_1_1":["masterhd-house1-1",[382,419,376,361],[0,0,168,161,168,161]],"train_1_1":["masterhd-house1-1",[760,419,388,359],[0,0,120,111,120,111]],"mine_1_1":["masterhd-house1-1",[2,783,420,354],[0,0,120,101,120,101]],"store_1_1":["masterhd-house1-1",[424,783,367,336],[0,0,149,136,149,136]],"mine_2_0":["masterhd-house2-0",[2,2,404,443],[0,0,120,132,120,132]],"infirmary_2_0":["masterhd-house2-0",[408,2,308,432],[0,0,150,211,150,211]],"altar_2_0":["masterhd-house2-0",[718,2,375,400],[0,0,120,128,120,128]],"restaurant_2_0":["masterhd-house2-0",[2,447,394,399],[0,0,149,151,149,151]],"inn_2_0":["masterhd-house2-0",[398,447,392,396],[0,0,168,170,168,170]],"smith_2_0":["masterhd-house2-0",[2,848,390,385],[0,0,120,118,120,118]],"store_2_0":["masterhd-house2-0",[394,848,382,382],[0,0,149,149,149,149]],"train_2_0":["masterhd-house2-0",[2,1235,390,372],[0,0,120,116,120,116]],"mine_2_1":["masterhd-house2-1",[2,2,404,443],[0,0,120,132,120,132]],"infirmary_2_1":["masterhd-house2-1",[408,2,308,432],[0,0,150,211,150,211]],"altar_2_1":["masterhd-house2-1",[718,2,375,400],[0,0,120,128,120,128]],"restaurant_2_1":["masterhd-house2-1",[2,447,394,399],[0,0,149,151,149,151]],"inn_2_1":["masterhd-house2-1",[398,447,392,396],[0,0,168,170,168,170]],"smith_2_1":["masterhd-house2-1",[2,848,390,385],[0,0,120,118,120,118]],"store_2_1":["masterhd-house2-1",[394,848,382,382],[0,0,149,149,149,149]],"train_2_1":["masterhd-house2-1",[2,1235,390,372],[0,0,120,116,120,116]],"mine_3_0":["masterhd-house3-0",[2,2,434,515],[0,0,120,142,120,142]],"infirmary_3_0":["masterhd-house3-0",[2,519,393,500],[0,0,166,211,166,211]],"mine_3_1":["masterhd-house3-1",[2,2,434,515],[0,0,120,142,120,142]],"infirmary_3_1":["masterhd-house3-1",[2,519,393,500],[0,0,166,211,166,211]],"infirmary_4_0":["masterhd-house4-0",[2,2,442,520],[0,0,177,208,177,208]],"train_4_0":["masterhd-house4-0",[446,2,379,391],[0,0,120,124,120,124]],"smith_4_0":["masterhd-house4-0",[2,524,380,391],[0,0,120,123,120,123]],"mine_4_0":["masterhd-house4-0",[384,524,386,391],[0,1,120,121,120,122]],"altar_4_0":["masterhd-house4-0",[2,917,379,389],[0,0,120,123,120,123]],"inn_4_0":["masterhd-house4-0",[383,917,361,387],[0,0,168,180,168,180]],"store_4_0":["masterhd-house4-0",[746,917,376,387],[0,0,149,153,149,153]],"restaurant_4_0":["masterhd-house4-0",[2,1308,393,387],[0,0,149,147,149,147]],"infirmary_4_1":["masterhd-house4-1",[2,2,442,520],[0,0,177,208,177,208]],"train_4_1":["masterhd-house4-1",[446,2,379,391],[0,0,120,124,120,124]],"smith_4_1":["masterhd-house4-1",[2,524,380,391],[0,0,120,123,120,123]],"mine_4_1":["masterhd-house4-1",[384,524,386,391],[0,1,120,121,120,122]],"altar_4_1":["masterhd-house4-1",[2,917,379,389],[0,0,120,123,120,123]],"inn_4_1":["masterhd-house4-1",[383,917,361,387],[0,0,168,180,168,180]],"store_4_1":["masterhd-house4-1",[746,917,376,387],[0,0,149,153,149,153]],"restaurant_4_1":["masterhd-house4-1",[2,1308,393,387],[0,0,149,147,149,147]],"infirmary_5_0":["masterhd-house5-0",[2,2,483,557],[0,0,177,204,177,204]],"altar_5_0":["masterhd-house5-0",[487,2,414,404],[0,0,120,117,120,117]],"restaurant_5_0":["masterhd-house5-0",[2,561,382,378],[0,0,149,147,149,147]],"inn_5_0":["masterhd-house5-0",[386,561,374,373],[0,0,168,168,168,168]],"store_5_0":["masterhd-house5-0",[762,561,368,368],[0,0,149,149,149,149]],"smith_5_0":["masterhd-house5-0",[2,941,377,365],[0,0,120,116,120,116]],"train_5_0":["masterhd-house5-0",[381,941,389,363],[0,0,120,112,120,112]],"mine_5_0":["masterhd-house5-0",[2,1308,381,359],[0,0,120,113,120,113]],"infirmary_5_1":["masterhd-house5-1",[2,2,483,557],[0,0,177,204,177,204]],"altar_5_1":["masterhd-house5-1",[487,2,414,404],[0,0,120,117,120,117]],"restaurant_5_1":["masterhd-house5-1",[2,561,382,378],[0,0,149,147,149,147]],"inn_5_1":["masterhd-house5-1",[386,561,374,373],[0,0,168,168,168,168]],"store_5_1":["masterhd-house5-1",[762,561,368,368],[0,0,149,149,149,149]],"smith_5_1":["masterhd-house5-1",[2,941,377,365],[0,0,120,116,120,116]],"train_5_1":["masterhd-house5-1",[381,941,389,363],[0,0,120,112,120,112]],"mine_5_1":["masterhd-house5-1",[2,1308,381,359],[0,0,120,113,120,113]]};
+ const buildingMasterRequested=new Set,buildingMasterLastUse=new Map;
+ let buildingMasterSweep=-Infinity;
+ function touchBuildingMaster(key){
+  const now=performance.now();buildingMasterLastUse.set(key,now);
+  if(now-buildingMasterSweep<5000)return;
+  buildingMasterSweep=now;
+  // Sweep after the current synchronous draw completes so every visible building
+  // has refreshed its last-use marker before any previously inactive image is freed.
+  Promise.resolve().then(()=>{
+   const t=performance.now();
+   for(const [id,at] of buildingMasterLastUse){
+    if(t-at<60000||pending.has(id))continue;
+    images.delete(id);failed.delete(id);buildingMasterRequested.delete(id);buildingMasterLastUse.delete(id)
+   }
+  })
+ }
+ function drawBuilding(g,sp,X,Y){
+  const r=sp?.p47Source;if(!r)return false;
+  g.save();g.imageSmoothingEnabled=false;
+  const a=buildingMasterMap[r.key];if(a)touchBuildingMaster(a[0]);const hd=a&&images.get(a[0]);
+  if(hd){
+   const [x,y,w,h,tw,th]=a[2];
+   g.drawImage(hd,...a[1],X+r.dx+r.w*x/tw,Y+r.dy+r.h*y/th,r.w*w/tw,r.h*h/th)
+  }else{
+   if(a&&!buildingMasterRequested.has(a[0])){buildingMasterRequested.add(a[0]);load(a[0])}
+   g.drawImage(r.image,...r.rect,X+r.dx,Y+r.dy,r.w,r.h);
+  }
+  for(const f of sp.fx||[])if(f[0]==='flame'){
+   const x=X+f[1],y=Y+f[2];g.fillStyle='#311723';g.fillRect(x-2,y+1,5,3);g.fillRect(x-1,y+3,3,3);g.fillStyle='#d69150';g.fillRect(x-2,y+1,5,1);g.fillRect(x,y+2,1,4)
+  }
+  g.restore();return true
+ }
+ function prepare(k){if(!inside[k+'-0'])return false;load(k);if(extraHD.roomMap[k])load('masterhd-rooms');if(k==="restaurant"){load("scullery");load("masterhd")}return true}
+ let outMasterRequested=false;const outMasterLookup=new WeakMap();
+ function getOutdoor(){
+  if(!outMasterRequested){outMasterRequested=true;load('masterhd-out')}
+  return outdoors
+ }
+ function drawOutdoorHD(c,p,f){
+  if(f||p[7]>1||!outdoors)return false;
+  const im=images.get('masterhd-out');if(!im)return false;
+  let a=outMasterLookup.get(p);
+  if(a===undefined){a=extraHD.outMap[[p[2],p[3],p[4],p[5]].join(',')]||null;outMasterLookup.set(p,a)}
+  if(!a)return false;
+  c.drawImage(im,...extraHD.outRects[a[0]],p[0]+a[1],p[1]+a[2],a[3],a[4]);return true
+ }
+ function retryFailed(){
+  if(!failed.size)return;
+  for(const key of [...failed])load(key);
+  if(typeof INS!=='undefined'&&INS.k)recoverRoom(INS.dbg(),INS.k)
+ }
+ G.addEventListener('online',retryFailed);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)retryFailed()});
+ return {prepare,path,hearth,building,room,recoverRoom,loadAsset:load,masterData,extraHD,drawHDItem,drawBuilding,drawOutdoorHD,crop,herd,out:getOutdoor,images}
+})();
+
+// P47 special props: new authored native-resolution transparent sprites, logical footprint unchanged.
+G.P47Special=(()=>{
+ const meta={"fountain":{"src":[2,2,497,687],"dst":[7,3,59,78],"sheet_bbox":[83,102,580,789],"pour":[40.7143,10.2664]},"auction":{"src":[503,2,396,392],"dst":[3,1,29,29],"sheet_bbox":[705,216,1101,608]},"black":{"src":[903,2,396,392],"dst":[3,1,29,29],"sheet_bbox":[1207,216,1603,608]},"atlas":[1303,691]};
+ G.P47.loadAsset('specialhd');
+ function draw(c,key,x,y){
+  const im=G.P47.images.get('specialhd'),r=meta[key];if(!im||!r||im.width!==meta.atlas[0]||im.height!==meta.atlas[1])return false;
+  const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;
+  try{c.drawImage(im,...r.src,x+r.dst[0],y+r.dst[1],r.dst[2],r.dst[3]);return true}finally{c.imageSmoothingEnabled=sm}
+ }
+ return {draw,meta};
+})();
 const rgba=(r,g,b,a=255)=>(a<<24|clip(b)<<16|clip(g)<<8|clip(r))>>>0;
 const col=h=>rgba(h>>16&255,h>>8&255,h&255),pal=s=>s.split(' ').map(x=>col(parseInt(x,16)));
 const [K,V,D,M,H,L,W,F,C,B,Y,Q,X,red,blue]=pal('110f20 241b30 382d42 53475e 817387 b8a6a3 ffe4aa fff4d5 e9ac5f a86644 63372d f87939 ffca67 a8384c 91dcff');
 const steel=pal('151523 28283c 44455d 65657e 9da3b2 dddcd1'),oak=pal('1e1321 3d2530 633b32 8e5541 c6844e f3b575');
 const noise=(x,y,s=0)=>{let m=Math.imul(x^s,374761393)+Math.imul(y,668265263)|0;m=Math.imul(m^m>>>13,1274126177);return (m^m>>>16)>>>0};
 function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function ink(cv,raw){
+function ink(cv,raw,mark){
  const w=raw?cv.w:cv.width,h=raw?cv.h:cv.height,g=raw?null:cv.getContext('2d'),im=raw?null:g.getImageData(0,0,w,h),d=raw?cv.d:new Uint32Array(im.data.buffer);
- const p=(x,y,c)=>{x=R(x);y=R(y);if(x>=0&&y>=0&&x<w&&y<h)d[y*w+x]=c};
+ const p=mark?(x,y,c)=>{x=R(x);y=R(y);if(x>=0&&y>=0&&x<w&&y<h){const i=y*w+x;d[i]=c;mark(i)}}:(x,y,c)=>{x=R(x);y=R(y);if(x>=0&&y>=0&&x<w&&y<h)d[y*w+x]=c};
  const r=(x,y,a,b,c)=>{x=R(x);y=R(y);for(let j=0;j<b;j++)for(let i=0;i<a;i++)p(x+i,y+j,c)};
  const line=(x,y,a,b,c,t=1)=>{let n=Math.max(A(a-x),A(b-y),1);for(let i=0;i<=n;i++)r(x+(a-x)*i/n,y+(b-y)*i/n,t,t,c)};
  function oval(x,y,a,b,c,fill=false){for(let i=-a;i<=a;i++){const e=R(b*Math.sqrt(1-(i/a)**2));if(fill)r(x+i,y-e,1,e*2+1,c);else{p(x+i,y-e,c);p(x+i,y+e,c)}}}
@@ -54052,6 +54454,7 @@ function exterior(src,key,w,h,t,n){
 if(G.PXBLD){
  const old=PXBLD.sprite;
  PXBLD.sprite=function(k,w,h,tr,n){
+  const art=G.P47.building(k,n);if(art)return art;
   const src=old.apply(this,arguments);if(!dirs[k]&&k!=='gate')return src;
   if(!newArt.has(src)){
    try{newArt.set(src,k==='gate'?gate(src):exterior(src,k,R(w),R(h),Math.max(tr,depth(k)),n))}
@@ -54166,6 +54569,7 @@ function furnish(sp,type,a){
  inlay(g,type);g.end()
 }
 T.room=guarded('room',function(d,k){
+ if(G.P47.room(d,k))return;
  if(!themes[k])return;
  const c=d.bg.getContext('2d');c.save();c.fillStyle='rgba(12,7,23,.29)';
  for(const o of d.items){const s=o.s,ty=names.get(s)||'';
@@ -54207,6 +54611,24 @@ T.farm=guarded('farm',function(b,plots,n,pw,ph){
   for(let j=-1;j<=ph;j+=ph+1){r(x,y+j,pw,1,oak[3]);for(let v=2;v<pw;v+=7)r(x+v,y+j,2,1,oak[4])}
   for(let u of [x,x+pw-2])for(let v of [y-1,y+ph]){r(u-1,v-2,4,4,oak[1]);r(u,v-2,2,1,C);p(u,v-1,B)}
  });
+
+ for(let i of [-1,1]){
+  for(let j=0;j<3;j++)line(50,6+j,50+i*36,24+j,[K,B,oak[3]][j]);
+  for(let y of [48,60])line(50+i*10,y,50+i*34,y,oak[1],2);
+  line(50+i*11,60,50+i*32,48,oak[4],2);line(50+i*11,48,50+i*32,60,oak[3],2);
+  for(let y of [78,188])for(let x=16;x<=210;x+=12){if(x>=100&&x<=130)continue;
+   r(x+2,y-5,10,2,oak[1]);r(x+2,y-5,10,1,oak[4]);line(x+2,y-1,x+11,y-6,oak[2])
+  }
+  line(120,191,120+i*14,199,oak[4],2);line(120+i*8,199,120+i*8,209,oak[1],2);
+  line(120,382,120+i*19,389,B);r(120+i*19,381,2,17,steel[2])
+ }
+ gem(50,16,5,K,C);gem(50,16,3,oak[3],X);gem(120,193,2,K,C);
+ for(const {x,y} of plots.slice(0,n)){
+  for(let i=1;i<ph;i+=6)for(let j=2;j<pw-1;j++){
+    p(x+j,y+i,oak[1]);if((i*7+j)%6>1)p(x+j,y+i+1,oak[3])
+  }
+ }
+
  for(let x of [101,138]){r(x-2,383,5,16,steel[1]);r(x-2,383,1,16,H);gem(x,381,3,B,C)}
 });
 // Local coordinates only. Draw below furniture, actors, triggers and links.
@@ -54270,6 +54692,7 @@ function insignia(g,k,z,a){
 
 // One derived atlas. The original source remains available to movement and occlusion tests.
 T.sheet=guarded('sheet',function(im,rows){
+ if(G.P47.out())return G.P47.out();
  const cv=canvas(im.naturalWidth,im.naturalHeight);cv.getContext('2d').drawImage(im,0,0);
  const buf=ink(cv),{w:sw,d}=buf;
  const src=d.slice(),a=themes.lobby,seen=new Set(),fir=pal('111325 152234 193440 275050 407266 73a27b a4bc84');
@@ -54348,13 +54771,13 @@ function gate(sp){
  for(const k of ['ax','ay','fx','top'])c[k]=sp[k];return c
 }
 T.dais=guarded('dais',function(c,z,pos){
- const g=ink(c),{r,p,line,gem,oval}=g,a=themes.lobby;
- for(let s of [-1,1]){
+ const g=ink(c,false,c._depthPixel),{r,p,line,gem,oval}=g,a=themes.lobby,mark=foot=>c._depthMark?.(foot);
+ mark(45);for(let s of [-1,1]){
   line(48,33-5*z,48+s*25,45,steel[0],3);line(48,33-5*z,48+s*25,45,z?C:L);
   if(z>0)for(let i=1;i<=3;i++)gem(48+s*i*6,34-z*5+i*4,2,a[3],C);
  }
- gem(48,33-z*5,4+z,K,B);gem(48,33-z*5,2+z,a[3],a[4]);
- for(let j=0;j<144;j++){
+ mark(56);gem(48,33-z*5,4+z,K,B);gem(48,33-z*5,2+z,a[3],a[4]);
+ mark(-1);for(let j=0;j<144;j++){
   const t=j*PI/72;
   if(sin(t)>-.33){
    for(let i=0;i<3;i++)p(48+(39-i)*cos(t),60+(19-i*.5)*sin(t),[K,z?C:H,a[1]][i]);
@@ -54363,13 +54786,20 @@ T.dais=guarded('dais',function(c,z,pos){
   if(sin(t)>.1)p(48+21*cos(t),56+10*sin(t),j%9===0?W:z?C:B)
  }
  for(let i=0;i<4;i++){
-  const [x,y]=pos(i),h=20+3*z;
+  const [x,y]=pos(i),h=20+3*z;mark(y+2);
   r(x-2,y-h,5,h-2,steel[1]);r(x-2,y-h,1,h-2,H);r(x,y-h,1,h-2,a[3]);
   for(let j of [y-h,y-5,y-2]){r(x-3,j,7,2,K);r(x-3,j,7,1,z?C:L)}
   gem(x,y-h-3,3+z,K,z?B:H);gem(x,y-h-3,1+z,a[3],a[4]);gem(x,y-h/2,1,a[3],W);
   if(z===2)for(let s of [-1,1])line(x+s*3,y-h,x+s*5,y-h-6,C)
  }
- for(let j=0;j<3;j++){r(44,79+j*2,9,2,a[1]);r(44,79+j*2,9,1,a[3]);for(let x of [43,53])p(x,79+j*2,C)}
+ mark(-1);for(let j=0;j<3;j++){r(44,79+j*2,9,2,a[1]);r(44,79+j*2,9,1,a[3]);for(let x of [43,53])p(x,79+j*2,C)}
+
+ mark(47);for(let i=-1;i<=1;i+=2){
+   line(48,25-5*z,48+22*i,42,K,3);line(48,25-5*z,48+22*i,42,B);
+   for(let j=0;j<3;j++){let x=48+(13+j*6)*i;line(x,47,x,40-j*3,steel[0],3);gem(x,39-j*3,2,B,z?C:H)}
+ }
+ mark(-1);for(let j=0;j<4;j++){r(38-j,77+j*2,20+j*2,2,steel[0]);r(38-j,77+j*2,20+j*2,1,steel[3]);r(45,77+j*2,6,2,a[2]);p(45,77+j*2,B);p(50,77+j*2,B)}
+
  inlay(g,"dais");g.end()
 });
 T.fountain=guarded('fountain',function(c){
@@ -54383,6 +54813,13 @@ T.fountain=guarded('fountain',function(c){
   if(i%12===0)gem(36+u*27,65+v*12,2,B,blue);
   if(i%9===0)r(35+u*21,62+v*8,2,1,blue)
  }
+
+ for(let s of [-1,1]){
+  g.line(36+s*4,51,36+s*13,57,steel[0],3);g.line(36+s*4,50,36+s*13,56,B);
+  for(let i=0;i<4;i++){const x=36+(5+3*i)*s,y=46-i*i*.5;g.line(x,y,x+s*3,y-4,steel[1],3);g.line(x,y-1,x+s*3,y-5,C);gem(x,y,1,B,blue)}
+ }
+ for(let j=0;j<80;j++){let t=j*PI/80;p(36+18*cos(t),44+5*sin(t),j%11?B:W)}
+
  inlay(g,"fountain");g.end()
 });
 const _lobbyResets=[];
@@ -54407,6 +54844,7 @@ if(G.PXSH&&PXSH.stall){
  _lobbyResets.push(()=>{for(const c of tents)if(c&&c.width)try{c.width=0;c.height=0}catch(e){}tents.length=0});
  PXSH.stall=function(c,x,y,t){
   const ans=stall.apply(this,arguments);
+  if(ans)return ans;
   let dark=false;try{dark=A(x+2-MPOS()[0])<1}catch{}
   const id=dark?1:0,a=dark?themes.lobby:themes.inn;
   if(!tents[id]){
@@ -54422,6 +54860,15 @@ if(G.PXSH&&PXSH.stall){
    for(let u of [11,23]){oval(u,26,3,3,K);oval(u,26,2,2,oak[3]);p(u,26,C)}
    gem(17,5,3,K,B);gem(17,5,1,a[4]);gem(17,21,3,a[1],B);p(17,21,a[4]);
    if(dark){gem(19,14,1,a[4]);r(22,14,2,2,blue)}else{r(12,14,4,2,B);r(13,13,2,2,X);p(14,13,F)}
+
+   for(let i=0;i<7;i++){
+    let x=3+4*i,y=R(2+A(x-16)*.22);
+    r(x,y,4,10-y,i%2?(dark?steel[2]:C):a[2]);r(x,9,4,1,K);
+    r(x+1,10,2,1,i%2?B:a[3]);p(x+1,11,W)
+   }
+   for(let x of [4,29]){r(x,8,1,14,oak[3]);p(x,9,C);p(x,22,B)}
+   gem(17,5,3,K,B);gem(17,5,1,a[4])
+
    inlay(g,"tent");tents[id]=g.end()
   }
   c.drawImage(tents[id],R(x),R(y)-28);return ans
