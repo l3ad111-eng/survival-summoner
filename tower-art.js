@@ -14,7 +14,7 @@ function load(e,master=false){
  const im=e.im=new Image(),token=epoch,cache=master?masters:entries;e.state='loading';e.tries++;requests++;im.decoding='async';
  const end=ok=>{if(token!==epoch||cache.get(e.key)!==e)return;im.onload=im.onerror=null;const w=master?e.w:e.w*SCALE,h=master?e.h:e.h*SCALE;
   if(ok&&im.naturalWidth===w&&im.naturalHeight===h){e.state='ready';return}e.state='failed';e.retry=performance.now()+Math.pow(2,e.tries)*1500;failures++;dispose(e)};
- im.onload=()=>end(true);im.onerror=()=>end(false);im.src=BASE+(master?'master/'+e.key+'.webp':'ground/'+id+'/'+e.x/TS+'-'+e.y/TS+'.webp')+'?v=native1';
+ im.onload=()=>end(true);im.onerror=()=>end(false);im.src=BASE+(master?'master/'+e.key+'.webp':'ground/'+id+'/'+e.x/TS+'-'+e.y/TS+'.webp')+'?v='+encodeURIComponent(master?(DATA.master[e.key]?.[3]||'native1'):'native1');
 }
 function box(x,y,w,h,W,H,pad=0){const res=[],x0=Math.max(0,Math.floor((x-pad)/TS)),y0=Math.max(0,Math.floor((y-pad)/TS)),x1=Math.min(Math.ceil(W/TS)-1,Math.floor((x+w+pad-.001)/TS)),y1=Math.min(Math.ceil(H/TS)-1,Math.floor((y+h+pad-.001)/TS));for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++)res.push(i+'-'+j);return res}
 function visible(md,keys,x,y,w,h,pad=0){const a=DATA.maps[id];if(!a)return[];const vis=new Set();for(const k of keys)for(const p of a.bins[k]||[])vis.add(p);
