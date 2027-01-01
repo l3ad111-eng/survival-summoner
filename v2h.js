@@ -2194,12 +2194,12 @@ const loopK=(ch,keys,ez)=>{const n=keys.length;return keys.map((k,i)=>[i/n,baseK
 const artIdle=(ch,sideLook)=>{
  const f=ch.sp.sx==='f',a=ch.R3.A.sh[2],b=ch.R3.B.sh[2];
  const cat=ch.sp.race?.startsWith('b_'),calm=ch.sp.horn&&ch.sp.horn!=='hcurve';
- const hold=(t)=>({P:[0,-.92+t*.62,f?1.7:-1.1],FA:[sideLook?-6:-.5,f?1:5],FB:[sideLook?7:2,f?-3:-6],
+ const hold=(t)=>({P:[0,-.92,f?1.7:-1.1],FA:[sideLook?-6:-.5,f?1:5],FB:[sideLook?7:2,f?-3:-6],
  lean:1.3-t,sl:(f?-3.8:2.3)+.8*t,tw:f?-9:6,hd:t*.6,
  A:calm?[4,-31+t,3]:cat?[7,-6+t,-9-a]:f?[5,-20+t,9-a]:[5,-31+t,3],B:cat?[9,-8+t,8-b]:f?[5,-31+t,-4]:[8,-23+t,-11-b]});
  return {relaxed:true,k:loopK(ch,[hold(0),hold(1),hold(.74),hold(.1)])}
 };
-const IDLE=ch=>({k:loopK(ch,[{P:[0,0,0]},{P:[0,-.8,0],A:V3.add(ch.R3.A.hang,[0,.5,.6]),B:V3.add(ch.R3.B.hang,[0,.5,-.6])}])});
+const IDLE=ch=>({k:loopK(ch,[{P:[0,0,0]},{P:[0,0,0],A:V3.add(ch.R3.A.hang,[0,.5,.6]),B:V3.add(ch.R3.B.hang,[0,.5,-.6])}])});
 const WALK=ch=>{const r=baseWalk8(ch);return turn8?step8(ch,r):r};const baseWalk8=ch=>{const a=ch.R3.A.hang,b=ch.R3.B.hang,K=[];for(let i=0;i<4;i++){const s=i<2?1:-1,m=i%2;K.push(m?{P:[0,-1.6,0],FA:[0,0],FB:[0,0],FAlift:s<0?3:0,FBlift:s>0?3:0,A:a,B:b}:{P:[0,0,0],FA:[7*s,0],FB:[-7*s,0],A:V3.add(a,[-6*s,1,0]),B:V3.add(b,[6*s,1,0])})}return{k:loopK(ch,K,'lin')}};
 const HURT=ch=>({k:[[0,baseKey(ch,{}),'out'],[.25,baseKey(ch,{P:[-3,-1.5,0],lean:-12,A:[-4,-14,6],B:[-4,-14,-6],FB:[4,0],face:'z'}),'io'],[1,baseKey(ch,{}),'io']]});
 const KNEEL=ch=>({k:[[0,baseKey(ch,{P:[2,-17,0],lean:12,FA:[9,0],FB:[-9,0],A:[6,-16,2],B:[6,-16,-2]}),'io'],[1,baseKey(ch,{P:[2,-17.5,0],lean:13,FA:[9,0],FB:[-9,0],A:[6,-16,2],B:[6,-16,-2]})]]});
@@ -2228,13 +2228,13 @@ const HOLD=(ch,cat)=>{
  if(ch.sp.art){
   const f=ch.sp.sx==='f',up=UPR[cat],light=['pistol','shield','fist','dual_daggers','grimoire','whip'].includes(cat);
   const a=ch.R3.B.sh[2];
-  const k=t=>({P:[0,-1.8+t*.8,f?-1.4:1.35],sl:f?3.6-t:-2.7+t,tw:f?-7:9,lean:1.5-t*.7,
+  const k=t=>({P:[0,-1.8,f?-1.4:1.35],sl:f?3.6-t:-2.7+t,tw:f?-7:9,lean:1.5-t*.7,
    FA:[-1,f?6:7],FB:[2,-7],A:up?[6,-23+t,6]:light?[7,-23+t,7]:[7,-15+t,6],
    B:f?[5,-20+t,-9-a]:[6,-30+t,-4],W:up?[.17,1,.18]:light?[.42,-.88,.39]:[.58,.83,.39]});
   return {k:loopK(ch,[k(0),k(1),k(.8),k(.12)])}
  }
  const up=UPR[cat],a=up?V3.add(ch.R3.A.hang,[3,5,1.5]):[4,-9,1.5],w=up?[.06,1,.12]:cat==='grimoire'||cat==='shield'||cat==='fist'||cat==='dual_daggers'||cat==='whip'||cat==='pistol'?[.3,-.95,.1]:[-.42,.86,.28];
- return{k:loopK(ch,[{A:a,W:w},{P:[0,-.8,0],A:V3.add(a,[0,.5,0]),W:w}])}};
+ return{k:loopK(ch,[{A:a,W:w},{P:[0,0,0],A:V3.add(a,[0,.5,0]),W:w}])}};
 // ---------- ท่าล็อบบี้/ในอาคาร: แปลงจากข้อมูลท่าเดิม (ตำแหน่งมือบนจอเดิม → IK ร่าง v2) ----------
 const RQ=H2/55,toV=(x,y)=>[56+(x-20)*RQ,151+(y-63.5)*RQ];
 // Normalise only named lobby motions. The supplied keys can be shared by several heroes.

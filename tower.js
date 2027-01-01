@@ -1803,7 +1803,7 @@ function draw(now){const cv=R.cv,c=R.c;if(!cv||!c)return;const dpr=Math.min(_dgP
   else{const a=e.a;if(a.dead){try{drawDeath(c,a.gore.ty,a.h,Math.min(6,R.t-a.gore.t0),a.x,a.y,1)}catch(er){}continue}let wp=a.wt||wpo(a.h),ar=a._ar;if(ar===undefined){try{ar=arOf(a.h)}catch(er){ar=null}a._ar=ar}
    let sw=0,ox=0,oy=0,gl=a.h.r>=5;const pp=a.at>0?1-a.at/a.ad:-1,ee=pp<0?0:Math.sin(pp*Math.PI),D=a.dir||1,B=a.big?1.5:1;
    if(pp>=0){switch(a.ak){case'sw':sw=pp<.35?-1.5*(pp/.35):-1.5+2.9*Math.min(1,(pp-.35)/.4);ox=D*ee*5*B;break;case'slam':sw=pp<.45?-2.2*(pp/.45):-2.2+3.8*Math.min(1,(pp-.45)/.25);oy=-Math.sin(Math.min(1,pp/.6)*Math.PI)*4*B;ox=D*ee*4*B;break;case'thr':sw=.15;ox=D*(pp<.3?-2*pp/.3:-2+14*Math.sin(Math.min(1,(pp-.3)/.7)*Math.PI))*B;break;case'jab':sw=-.3;ox=D*ee*7*B;break;case'bow':sw=-.5;ox=-D*ee*2.5;break;case'gun':sw=-.35;ox=-D*ee*3;break;case'cast':sw=-1.1*ee;oy=-ee*2*B;gl=true;break}}
-   else if(!a.mv&&(R.ph==='wave'||R.ph==='rescue'))oy=Math.sin(now/260+a.i)*.7;
+   // Standing hero feet remain at the world anchor. Attack/status offsets above/below are preserved.
    if(a.ak==='cast'&&pp>=0){c.save();c.globalAlpha=ee*.8;c.strokeStyle=a.heal?'#9fffb0':'#c49cff';c.lineWidth=1;c.beginPath();c.ellipse(a.x,a.y+1,10+ee*4,4+ee*1.5,0,0,7);c.stroke();c.beginPath();c.ellipse(a.x,a.y+1,6,2.4,0,0,7);c.stroke();c.restore()}
    if(a.ak==='gun'&&pp>=0&&pp<.3){c.fillStyle='#fff3a0';c.beginPath();c.arc(a.x+D*13+ox,a.y-11,2.5*(1-pp/.3)+1,0,7);c.fill()}
    if(a.big&&pp>=0){c.save();c.globalAlpha=ee*.35;c.fillStyle='#ffd34a';c.beginPath();c.ellipse(a.x,a.y-10,12,18,0,0,7);c.fill();c.restore()}
@@ -10856,7 +10856,7 @@ OD.fbH=function(c,m,now){const X=SPX[m.k]||{},h=X.hh;if(!h){return}const ag=fbHe
  if(m.dead){if(m.f>4.5)return;c.save();if(m.f>2.8)c.globalAlpha=Math.max(0,1-(m.f-2.8)/1.7);if(!m.gore)m.gore={ty:gty(null,(m.dot||0)>0),t0:R.t-m.f};try{drawDeath(c,m.gore.ty,h,Math.min(6,R.t-m.gore.t0),x,y,1)}catch(e){try{heroDraw(c,ag,x,y,1,{kneel:1,name:'',fs:5,ar,dir:m.dir},wp,1,0,now)}catch(_){}}c.restore();return}
  let ox=0,oy=0,gl=h.r>=5;const pp=ag.at>0&&ag.ad?1-ag.at/ag.ad:-1,ee=pp<0?0:Math.sin(pp*Math.PI),D=m.dir||1,B=m.big?1.5:1;
  if(pp>=0){switch(ag.ak){case'sw':ox=D*ee*5*B;break;case'slam':oy=-Math.sin(Math.min(1,pp/.6)*Math.PI)*4*B;ox=D*ee*4*B;break;case'thr':ox=D*(pp<.3?-2*pp/.3:-2+14*Math.sin(Math.min(1,(pp-.3)/.7)*Math.PI))*B;break;case'jab':ox=D*ee*7*B;break;case'bow':ox=-D*ee*2.5;break;case'gun':ox=-D*ee*3;break;case'cast':oy=-ee*2*B;gl=true;break}}
- else if(!m.mv&&(R.ph==='wave'||R.ph==='rescue'))oy=Math.sin(now/260+(h.id|0))*.7;
+ // Standing opposing hero feet remain at the world anchor.
  c.fillStyle='#0006';c.beginPath();c.ellipse(x,y+1,7,2.5,0,0,7);c.fill();c.strokeStyle='rgba(255,70,90,.7)';c.lineWidth=1;c.beginPath();c.ellipse(x,y+1,8,3,0,0,7);c.stroke();
  if(ag.ak==='cast'&&pp>=0){c.save();c.globalAlpha=ee*.8;c.strokeStyle=ag.heal?'#9fffb0':'#ff9aa8';c.lineWidth=1;c.beginPath();c.ellipse(x,y+1,10+ee*4,4+ee*1.5,0,0,7);c.stroke();c.beginPath();c.ellipse(x,y+1,6,2.4,0,0,7);c.stroke();c.restore()}
  if(ag.ak==='gun'&&pp>=0&&pp<.3){c.fillStyle='#fff3a0';c.beginPath();c.arc(x+D*13+ox,y-11,2.5*(1-pp/.3)+1,0,7);c.fill()}

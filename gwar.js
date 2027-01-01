@@ -1503,7 +1503,7 @@ function gwFire5(c,x,y,s,now,sd,smoke){const t=now/1000;
       const using=ST.mode==='sandbox'?u.use7?.kind:u.using7,casting=ST.mode==='sandbox'?u.cast7:u.casting7;
       const pose=using?(using==='food'?'eat':'drink'):casting&&ag.at<=0?'pray':undefined;
       const step=(u.mv&&!u.dead&&!pose)?u.walkPhase5||0:null;
-      const idleBob=!u.mv&&!u.dead&&ag.at<=0?Math.sin(now/260+(Number(String(u.id).split('_').pop())||0))*.35:0;
+      const idleBob=0; // Keep standing heroes grounded; intentional defense/cast/attack offsets follow.
       const aura8=auraInfo8(u);if(aura8?.t&&!u.dead&&G.AU22GWFX){const age=ST.mode==='sandbox'?Math.max(0,ST.sim.time-u.auraAct8.start):(u.auraAge8||0)/10;try{G.AU22GWFX(c,ag,now,0,1,aura8.t,age)}catch(_){}}
 
       let drewReal = false;

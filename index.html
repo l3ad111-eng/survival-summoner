@@ -291,7 +291,7 @@ function memoryText(record){
 return Object.freeze({clip,compatible,repair,candidates,itemName,skillName,graphemes,ellipsis,clipMemory,memoryText});
 });
 
-</script><meta name="game-ver" content="2.92.50"><script src="gear_affix60.js?v=29237"></script><script src="raid-core37.js?v=29237"></script><script src="version-safe.js?v=29252"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
+</script><meta name="game-ver" content="2.92.53"><script src="gear_affix60.js?v=29237"></script><script src="raid-core37.js?v=29237"></script><script src="version-safe.js?v=29253"></script><style>html,body{background:#09070d;color:#f0e6d2;margin:0}</style><style>/* 2.92.04: individual hero advancement, scoped to level-gate UI only. */
 .lv-gate{--lvg-gold:#e6c68b;--lvg-muted:#b8a9c3;--lvg-line:#61516c;position:relative;min-width:0;margin:10px 0;padding:11px 12px 10px;border:1px solid #5c4966;border-radius:10px;background:radial-gradient(ellipse at 90% 0,rgba(124,85,151,.15),transparent 58%),linear-gradient(140deg,#241b2f,#15101d 72%);color:#f1e6d4;box-shadow:inset 0 0 0 2px #17101e}
 .lv-gate *,.lv-gate-dialog *{box-sizing:border-box}
 .lv-gate:before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#c5a46e,transparent)}
@@ -12008,7 +12008,7 @@ function hubDuelStage(c,L,nowMs){
     case'bow':sw=-.5;ox=-dir*ee*2.5;break;
     case'gun':sw=-.35;ox=-dir*ee*3;break;
     case'cast':sw=-1.1*ee;oy=-ee*2*B;gl=true;break}}
-   else oy=Math.sin(nowMs/240+i*2)*.7;
+   // Standing duel hero feet remain at the world anchor.
    if(st.hit>0)ox-=dir*Math.sin(Math.min(1,st.hit/.22)*Math.PI)*2.4;
    // วงเวทร่ายสกิล / แสงปากกระบอกปืน / ออร่าสกิลใหญ่ / โล่
    if(st.ak==='cast'&&pp>=0){c.save();c.globalAlpha=ee*.8;c.strokeStyle=st.heal?'#9fffb0':'#c49cff';c.lineWidth=1.1;c.beginPath();c.ellipse(px,py+1,11+ee*4,4.5+ee*1.5,0,0,7);c.stroke();c.restore()}
@@ -30496,7 +30496,7 @@ function draw(c, o){
 
 G.FCT={on:1, draw, classify};
 })(window);
-</script><script src="assets/arena/visual-v1.js?v=29249"></script><script src="assets/tower/placements.js?v=29252"></script><script src="tower-art.js?v=29252"></script><script src="tower.js?v=29249"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
+</script><script src="assets/arena/visual-v1.js?v=29249"></script><script src="assets/tower/placements.js?v=29252"></script><script src="tower-art.js?v=29252"></script><script src="tower.js?v=29253"></script><script>try{CHANGES['1.81.9-t']=['หอคอยแบบใหม่ ชั้น 1 (กำลังสร้าง): ค่ายผู้รอดหน้าประตูเหนือของอาณาจักรที่ล่มสลาย · ยันฝูงมอนสเตอร์ 3 คลื่นจนรุ่งเช้า · ต้องตั้งลีดเดอร์ · โหมดทดสอบ ไม่มีผลกับเซฟ']}catch(e){}</script>
 <!-- ===== PXC: เอนจินตัวละครพิกเซล (ปิดได้ด้วย ?pxc=0) ===== -->
 <script>
 /* =====================================================================
@@ -50350,7 +50350,7 @@ if(G.DG&&typeof G.DG.open==='function'){
 }
 })();
 </script>
-<script src="v2h.js?v=29229"></script>
+<script src="v2h.js?v=29253"></script>
 <script>
 (function(){const G=window;if(!G.V2H||typeof chibi!=='function')return;
 const mkLook=(h,o)=>{const c=(o&&o.col)||'#5a5068';return{sk:'#e7c09c',hc:(o&&o.hair)||'#3a2a1a',ec:'#ddd',ot:'tunic',cl:[c,c],hs:'short',ac:(o&&o.hood)?'hood':'none'}};
@@ -62161,7 +62161,7 @@ html body #sheet #petd canvas.pcv{border-radius:8px!important;background:radial-
 <script src="mwave.js?v=29246"></script>
 <script src="gw_combat_core.js?v=29242"></script>
 <script src="gw-choir/renderer.js?v=29216"></script>
-<script src="gwar.js?v=29242"></script>
+<script src="gwar.js?v=29253"></script>
 <style id="grimoire72-css">
 /* =====================================================================
  *  GRIMOIRE72 · ยูนิฟายธีมทั้งเกม (Obsidian Enamel · Aged Brass · Garnet)
