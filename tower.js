@@ -10239,7 +10239,7 @@ try{G.FBR=()=>R;G.FBM=()=>MD}catch(e){}   // 2.28.0 ใช้ตรวจสอ�
 // ภาพพื้นหลังล็อบบี้ (ภาพเดียวกับที่ล็อบบี้ใช้) · ใน IIFE นี้มีตัวแปรชื่อ IMG ของตัวเองอยู่แล้ว จึงโหลดแยก
 const FB_LIMG=new Image();try{FB_LIMG.src=window.LOBBY_FULL_SRC||LOBBY_SRC}catch(e){}
 let fbLobbyRetryAt=0;function fbLobbyReady(target){const legacy=!!(FB_LIMG.complete&&FB_LIMG.naturalWidth>0);if(!legacy&&FB_LIMG.complete&&Date.now()-fbLobbyRetryAt>3000){fbLobbyRetryAt=Date.now();try{FB_LIMG.src=window.LOBBY_FULL_SRC||LOBBY_SRC}catch(e){}}
- if(!G.SSFB_DRAW_WORLD||!G.LB3||!G.P47?.lobbyReady)return legacy;
+ if(!G.SSFB_DRAW_WORLD||!G.LB3||!G.P47?.lobbyReady)return false;
  const lv=target?.name?fbBotLv(target):target||S?.b;
  const ready=G.P47.lobbyReady(lv);return !!(G.SSFB_BASE_READY?.()&&G.SSFB_PROPS_READY?.()&&ready);
 }   // 2.26.0 ลอบบี้ใหม่: พื้น+พร็อพรวมเป็นภาพเดียว (สนามรบไม่ได้ใช้ระบบพร็อพเรียงลึก)
@@ -10416,8 +10416,9 @@ function fbDrawNativeLobbyLayer(c,l,now,md){
  c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.drawImage(s,0,0,w,h,x0,y0,w,h);c.restore()
 }
 function fbLobbyMap(lv,atk,upgrade=true){
- if(!upgrade||!G.SSFB_DRAW_WORLD||!G.LB3||!G.P47?.lobbyReady)return fbLobbyMapLegacy(lv,atk);
- try{return fbLobbyMapHD(lv,atk)}catch(e){console.warn('lobby native layer capture fallback',e);return fbLobbyMapLegacy(lv,atk)}
+ if(!upgrade)return fbLobbyMapLegacy(lv,atk);
+ if(!fbLobbyReady(lv))throw Error('Lobby native assets not ready');
+ return fbLobbyMapHD(lv,atk)
 }
 function fbLobbyMapHD(lv,atk){
  fbPos();
@@ -10900,7 +10901,7 @@ function fbFloor(cfg,U){const P=FB_PT,K=FB_CORE,sp=[-22,0,22],gy=P.y-K.y,atk=!!c
   return{x:K.x+(i-(n-1)/2)*w+a.jx*.1,y:y0+a.jy*.08}};
  return F}
 // ---------- เริ่มสนามรบ ----------
-function fbStart(cfg){if(!FBS.on||fbBusy())return false;const team=(cfg.team||[]).filter(h=>h&&S.h.includes(h));if(!team.length)return false;if(cfg.mode==='pvp'&&!cfg.ar&&!cfg.wp)try{fbLobbyReady(cfg.lv||S.b)}catch(e){}const U=fbUnits(cfg);if(!U||!U.W.length)return false;
+function fbStart(cfg){if(!FBS.on||fbBusy())return false;const team=(cfg.team||[]).filter(h=>h&&S.h.includes(h));if(!team.length)return false;if(cfg.mode==='pvp'&&!cfg.ar&&!cfg.wp)try{if(!fbLobbyReady(cfg.lv||S.b))return false}catch(e){return false}const U=fbUnits(cfg);if(!U||!U.W.length)return false;
  try{const tp=team.reduce((t,h)=>t+cpw(h),0);cfg._fl=FLOOR;
   if(MAPS[FBF]?.d?.lobbyOccScale||MAPS[FBF]?.d?.lobbyNativeLayers)fbReleaseLobbyMap(MAPS[FBF]);MAPS[FBF]=cfg.ar?fbArenaMap(cfg):cfg.wp?fbWarpMap(cfg):fbLobbyMap(cfg.lv||S.b,!!cfg.atk,cfg.mode==='pvp');MAPID=null;FLOOR=FBF;FN[FBF]=[cfg.title,cfg.title];DFT[FBF]=[1,1];FLS[FBF]=cfg.ar?fbArenaFloor(cfg,U):cfg.wp?fbWarpFloor(cfg,U):fbFloor(cfg,U);WDR=[];WDRK=[];
   useMap(FBF);const fo=FO();C0.x=fo.camp[0];C0.y=fo.camp[1];TENTS=fo.hide;CAST.x=fo.pan[0];CAST.y=fo.pan[1];RS=fo.roads;
@@ -11082,12 +11083,12 @@ function fbVEnd(w,b){const o=FBV.o;if(!o)return;let d=FBV.d;
 if(typeof ivvOpen==='function'&&typeof invClaim==='function'){FB_CL=invClaim;const _vo=ivvOpen;
  ivvOpen=async function(o,dt){if(!FBS.on||!o||o.done||fbBusy()||FBV.o)return _vo.apply(this,arguments);
   try{if(o.lv==null){const x=[...(INV.tg||[]),...(INV.rev||[])].find(t=>(t.uid||t.id)===o.def);o.lv=x&&x.lv?+x.lv:1;try{save()}catch(e){}}}catch(e){}
-  FBV.o=o;FBV.d=null;FBV.go=0;FBV.st='load';const p=_vo.apply(this,arguments);// ใช้จอเดิมดึงข้อมูลทีมฝ่ายตั้งรับ/ตรวจผล แล้วซ่อน
+  G.SSArtViewer={o};FBV.o=o;FBV.d=null;FBV.go=0;FBV.st='load';const p=_vo.apply(this,arguments);// ใช้จอเดิมดึงข้อมูลทีมฝ่ายตั้งรับ/ตรวจผล แล้วซ่อน
   try{IVV.open=0;const e=document.getElementById('ivv');if(e)e.hidden=true;if(IVV.raf){cancelAnimationFrame(IVV.raf);IVV.raf=0}}catch(e){}
   try{await p}catch(e){}if(FBV.o!==o)return;
   if(G.P47?.lobbyPrepare&&G.SSFB_DRAW_WORLD&&G.LB3){try{await Promise.race([G.P47.lobbyPrepare(fbBotLv({name:'p'+o.def,lv:Math.max(1,Math.min(40,+o.lv||1))})),new Promise(resolve=>setTimeout(resolve,8000))])}catch(e){}if(FBV.o!==o)return}
   const team=ivvMine().filter(h=>S.h.includes(h)),D=(IVV.dt&&IVV.dt.length?IVV.dt:dt)||[];let ok=false;try{ok=team.length&&D.length&&fbIvvStart(o,D,team)}catch(e){console.error('FB ivv',e)}
-  if(!ok){const d=FBV.d;FBV.o=null;FBV.st='';_vo.call(this,o,dt);if(d)setTimeout(()=>ivvDone(o,d),300)}};
+  if(ok){G.SSArtViewer=null}else{const d=FBV.d;FBV.o=null;FBV.st='';_vo.call(this,o,dt);if(d)setTimeout(()=>ivvDone(o,d),300)}};
  {const _dn=ivvDone;ivvDone=function(o,d){if(fbVHit(o)){if(!FBV.d&&!FBV.go){FBV.d=d;if(FBV.st==='on')fbVRes()}return}return _dn.apply(this,arguments)}}
  invClaim=function(o,d){if(!FBV.claim&&fbVHit(o)){if(!FBV.d&&!FBV.go){FBV.d=d;if(FBV.st==='on')fbVRes()}return}return FB_CL.apply(this,arguments)};
  if(typeof invBotRes==='function'){const _br=invBotRes;invBotRes=function(o){if(fbVHit(o))return;return _br.apply(this,arguments)}}}
